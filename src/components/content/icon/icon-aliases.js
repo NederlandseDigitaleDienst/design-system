@@ -30,6 +30,9 @@ export const aliases = {
 	// arrow-up-arrow-down
 	'sort': 'arrow-up-arrow-down',
 
+	// arrow-up-circle
+	'upgrade': 'arrow-up-circle',
+
 	// arrow-u-turn-backward
 	'undo': 'arrow-u-turn-backward',
 
@@ -418,6 +421,9 @@ export const aliases = {
 
 	// kanban-columns
 	'kanban': 'kanban-columns',
+
+	// languages
+	'translate': 'languages',
 
 	// lightbulb
 	'idea': 'lightbulb',
