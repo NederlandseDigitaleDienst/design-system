@@ -368,6 +368,25 @@ describe('nldd-form-field description wiring', () => {
 		expect(describedBy(el.querySelector('#ctrl-2')!)).toHaveLength(2);
 	});
 
+	it('leaves a list in a wrapper alone: only a direct child is the field\'s', async () => {
+		el = await fixture(`
+			<nldd-form-field label="E-mail">
+				<input id="mail" invalid value="a">
+				<div>
+					<nldd-validation-list>
+						<nldd-validation-item id="mail-rule" match="@">Een apenstaartje</nldd-validation-item>
+					</nldd-validation-list>
+				</div>
+			</nldd-form-field>
+		`);
+		await waitForUpdate(el);
+		const list = el.querySelector('nldd-validation-list') as HTMLElement & { control: Element | null };
+		expect(list.control).toBeNull();
+		list.setAttribute('for', 'mail');
+		await waitForUpdate(el);
+		expect(describedBy(el.querySelector('#mail')!)).toEqual([]);
+	});
+
 	it('describes the control a list with `for` names, not the input of the field (#415)', async () => {
 		el = await fixture(`
 			<nldd-form-field label="Rol">

@@ -3,9 +3,11 @@
  *
  * A part of a form: a header, and the fields under it in the rhythm of a form.
  * The section owns the distances: between the header and the fields, between
- * the fields, and, in an nldd-form, between one section and the next. What
- * stands in the header is yours, such as an nldd-title, with a text under it
- * or a button beside it, and so is the space between those.
+ * the fields, and, in an nldd-form, between one section and the next. That
+ * last distance is set by the form, on a section that is a direct child of its
+ * form element: a section in a wrapper of its own gets the distance of a field.
+ * What stands in the header is yours, such as an nldd-title, with a text under
+ * it or a button beside it, and so is the space between those.
  *
  * A section is no group. A question that takes more than one control is an
  * nldd-form-field with `group`; a section holds questions, and its title is a

@@ -17,7 +17,9 @@
  * such as a password found in a breach, the app names in `unmet` on the input
  * itself: see nldd-validation-list. The field hands the list its input and puts
  * the list in the input's accessible description, before the help text. A list
- * with a `for` of its own describes the control it names instead.
+ * with a `for` of its own describes the control it names instead. The list is
+ * a direct child of the field, also when the input sits in a wrapper: a list
+ * deeper down is not the field's, and the field does not touch it.
  *
  * Plain help text goes in `help-text`. Help text with more in it, such as a
  * link, goes in an nldd-text in the `help-text` slot. The field gives that
@@ -44,7 +46,7 @@
  * @attr {'top'|'right'|'left'} label-alignment - 'top' (default) | 'right' | 'left'. A value of its own wins over the one of a wrapping nldd-form.
  * @attr {string} label - Field label text. Omit for no-label layout. Supports **bold** markdown syntax, for the word to type in a confirmation; the accessible name of the control takes the text without the markers.
  * @attr {string} supporting-label - Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input.
- * @attr {string} help-text - Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the validation and the supporting label. Help text with a link goes in the `help-text` slot, which takes its place.
+ * @attr {string} help-text - Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the validation and the supporting label. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.
  * @attr {boolean} optional - Shows an optional badge next to the label, and adds it to the accessible name of the input. Its text is the translation key `components.form-field.optional-label` ("Optioneel"); the name is `components.form-field.optional-accessible-label` ("{label}, optioneel").
  * @attr {boolean} group - One question answered with more than one control, such as a postcode and a house number. The field is then a group named by the label, as a fieldset with a legend is, and each control names itself. Without a `label` it takes no role. A radio group or a checkbox group is a group of its own already and needs no `group`.
  * @attr {object} translations - Override translation keys, such as the text of the optional badge; unset keys fall back to Dutch
