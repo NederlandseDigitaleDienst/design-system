@@ -136,6 +136,7 @@ export const fileFieldStyles = css`
 
 	.file-field.is-refused {
 		cursor: default;
+		-webkit-user-select: none;
 		user-select: none;
 	}
 
