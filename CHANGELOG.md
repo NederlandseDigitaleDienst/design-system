@@ -35,6 +35,7 @@ here; consult the commit history if you need that level of detail.
 - **`form-field-validation-no-multiple-controls` is about a group field now**: a validation list without `for` that reads a value reads the first control of the group.
 - **Two lint rules for help text:** `form-field-help-text-needs-text` (`warn`) for something else than an `nldd-text` in the `help-text` slot, and the hint `form-field-help-text-style-no-effect` for a `size`, `color` or `weight` on it, which the field sets.
 - **A screen reader hears what the field shows around the label.** The "Optioneel" badge is now part of the accessible name of the input ("Tussenvoegsel, optioneel"), and `supporting-label` is now part of its description, after what is wrong and before the help text. Both were on screen only. The name comes from the new translation key `components.form-field.optional-accessible-label` (`{label}, optioneel`).
+- **A page on browser support, at [Browserondersteuning](https://design.digitaledienst.overheid.nl/handleidingen/browserondersteuning/).** It says which web features the components use that are not yet Baseline "widely available", and what you get in a browser without them. A test reads the source against the `web-features` data and fails on a feature that is used but not on the page. One of them a component needs: a field points a screen reader at its description with `ariaDescribedByElements`, which takes Chrome and Edge 135, Firefox 136 or Safari 16.4.
 
 ### Changed
 
@@ -50,6 +51,8 @@ here; consult the commit history if you need that level of detail.
 - **`nldd-search-field` keeps the `accessible-description` of the app while it shows its keyboard shortcut.** The shortcut replaced it.
 - **A long press on `nldd-button` or `nldd-icon-button` with a popover in its `interest` slot opens that popover, not the link preview of iOS.** The rule that stops the preview used `:host(:has())`, which not every browser supports, and a browser that does not drops the whole rule, `interestfor` included. The control now says it has a popover with a class.
 - **`nldd-toggle-button` on `size="lg"` stacks an icon in the `icon` slot above its text,** as it already did with the `icon` attribute. A slotted icon stood beside the text.
+- **`nldd-file-field` keeps the text of a refused file from being selected in Safari too**, with `-webkit-user-select` beside `user-select`.
+- **The mention popups of `nldd-text-editor` set `popover` as an attribute**, as every browser with popovers has it; the `popover` property only came to iOS in 18.3.
 
 ## [0.29.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.29.2...v0.29.3) (2026-11-26)
 
