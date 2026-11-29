@@ -401,6 +401,7 @@ function toolbar({ compact = false } = {}) {
 				<nldd-toolbar-title
 					slot="start"
 					text="${SITE_NAME}"
+					href="/"
 					min-width="0"
 				></nldd-toolbar-title>
 				<nldd-toolbar-item

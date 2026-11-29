@@ -596,6 +596,8 @@ nldd-rich-text summary {
 	font: var(--_rich-text-details-summary-font);
 	cursor: default;
 	list-style: none;
+	/* A question over two lines ends on more than one word. */
+	text-wrap: pretty;
 	/* wrapUiText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
 	overflow-wrap: break-word;
 	-webkit-hyphens: auto;

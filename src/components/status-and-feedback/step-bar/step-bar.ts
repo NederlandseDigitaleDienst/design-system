@@ -45,7 +45,7 @@
  *
  * @element nldd-step-bar
  * @keywords stappen
- * @related nldd-progress-bar
+ * @related nldd-progress-bar, nldd-step-cell
  *
  * @attr {string} accessible-label - Name of the nav; defaults to the i18n value ("Voortgang")
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch

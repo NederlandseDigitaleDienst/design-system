@@ -4075,6 +4075,8 @@ A cell component that provides fixed horizontal spacing within list items.
 
 A cell that draws steps under each other in an `nldd-list`: a vertical track with a dot per row, colored by how far along each step is. It is the vertical counterpart of `nldd-step-bar`, with the same `status` values. Other systems call this a stepper, a progress list or a timeline. The row's block padding belongs to the cell itself (via `--context-cell-padding-block`), so the line spans the cell's own box edge to edge and consecutive steps connect without gaps. By default the dot is small and empty, for steps without a number, such as the moments in the history of a case. With `size="md"` it grows big enough for a number or an icon. The size belongs to the lane rather than to the content: every dot in a list is the same size, or the track would jump.
 
+**Related:** `<nldd-step-bar>`.
+
 **Rules** (`nldd lint`)
 
 - `row-link-needs-chevron` (hint): End the row with an nldd-icon-cell with icon="chevron-right", which says there is more behind it without the word "openen".
@@ -5083,7 +5085,7 @@ Shows where you are in a process of several steps: a row of discs with a number 
 
 **Keywords:** stappen.
 
-**Related:** `<nldd-progress-bar>`.
+**Related:** `<nldd-progress-bar>`, `<nldd-step-cell>`.
 
 **Rules** (`nldd lint`)
 

@@ -46737,6 +46737,9 @@
           },
           "tagName": "nldd-step-cell",
           "customElement": true,
+          "related": [
+            "nldd-step-bar"
+          ],
           "slots": [
             {
               "name": "",
@@ -55075,7 +55078,8 @@
             "stappen"
           ],
           "related": [
-            "nldd-progress-bar"
+            "nldd-progress-bar",
+            "nldd-step-cell"
           ],
           "slots": [
             {

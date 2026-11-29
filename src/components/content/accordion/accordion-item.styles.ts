@@ -139,6 +139,8 @@ export const accordionItemStyles = css`
 		min-width: 0;
 		flex: 1 1 0;
 		${wrapUiText}
+		/* A title over two lines ends on more than one word. */
+		text-wrap: pretty;
 	}
 
 	.accordion-item__disclosure-icon {

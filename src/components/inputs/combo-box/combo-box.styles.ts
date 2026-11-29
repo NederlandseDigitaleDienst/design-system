@@ -17,6 +17,8 @@ export const comboBoxStyles = css`
 		--_combo-box-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
 		--_combo-box-text-font: var(--semantics-input-fields-md-text-font);
 		--_combo-box-end-padding-right: calc((var(--_combo-box-min-size) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
+		--_combo-box-input-fade-width: var(--primitives-space-24);
+		--_combo-box-input-fade-focus-width: var(--primitives-space-8);
 		--_combo-box-nested-control-corner-radius: calc(var(--_combo-box-corner-radius) - var(--_combo-box-end-padding-right) - var(--semantics-input-fields-border-width));
 		--_combo-box-button-focus-z-index: 1;
 		--_combo-box-validation-icon-size: var(--semantics-input-fields-md-validation-icon-size);
@@ -138,7 +140,14 @@ export const comboBoxStyles = css`
 		border-radius: 0 calc(var(--_combo-box-corner-radius) - var(--semantics-input-fields-border-width)) calc(var(--_combo-box-corner-radius) - var(--semantics-input-fields-border-width)) 0;
 		background: linear-gradient(90deg, color-mix(in oklch, var(--_combo-box-background-color) 0%, transparent) 0%, var(--_combo-box-background-color) 100%);
 		pointer-events: none;
-		width: var(--primitives-space-8);
+		width: var(--_combo-box-input-fade-width);
+	}
+
+	/* A value wider than the field fades out before the buttons instead of
+	   stopping at a hard edge. Narrow while you type: the caret is at the end
+	   then, and a wide fade would dim what you just typed. */
+	.combo-box:has(.combo-box__input:focus) .combo-box__input-fade::after {
+		width: var(--_combo-box-input-fade-focus-width);
 	}
 
 	.combo-box__end {
