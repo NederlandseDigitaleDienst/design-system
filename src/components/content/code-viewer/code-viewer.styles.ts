@@ -28,6 +28,8 @@ export const codeViewerStyles = css`
 		--_code-viewer-actions-z-index: 1;
 		--_code-viewer-actions-fade-color: var(--_code-viewer-background-color);
 		--_code-viewer-actions-fade-size: var(--primitives-space-24);
+		/* The room the fade takes beside the button, at the end of a line. */
+		--_code-viewer-actions-fade-room: var(--primitives-space-0);
 		--_code-viewer-highlight-border-z-index: 1;
 		--_code-viewer-max-height: none;
 		--_code-viewer-diff-added-background-color: light-dark(var(--primitives-color-success-100), var(--primitives-color-success-200));
@@ -119,7 +121,7 @@ export const codeViewerStyles = css`
 	}
 
 	:host(:not([no-copy]):not([copy-unavailable])) .code-viewer .cm-scroller .cm-content {
-		padding-right: var(--_code-viewer-actions-area-size);
+		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-fade-room));
 	}
 
 	:host([appearance="simple"]:not([no-copy]):not([copy-unavailable])) {
@@ -127,7 +129,7 @@ export const codeViewerStyles = css`
 	}
 
 	:host([appearance="simple"]:not([no-copy]):not([copy-unavailable])) .code-viewer .cm-scroller .cm-content {
-		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-gap));
+		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-gap) + var(--_code-viewer-actions-fade-room));
 	}
 
 	/* The horizontally-scrollable region is CodeMirror's scroller; it gets
@@ -194,7 +196,7 @@ export const codeViewerStyles = css`
 	}
 
 	:host([diff]:not([no-copy]):not([copy-unavailable])) .cm-line {
-		padding-right: var(--_code-viewer-actions-area-size);
+		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-fade-room));
 	}
 
 	/* The gutters stay put while the code scrolls sideways under them. The
@@ -337,6 +339,11 @@ export const codeViewerStyles = css`
 	   button nor stops short at a hard edge. Only while the code overflows:
 	   otherwise no line reaches this corner, and the fade would only dim the
 	   end of a line that fits. */
+	/* Scrolled to its end, a line stops before the fade, not under it. */
+	.code-viewer:has(.cm-scroller[tabindex]) {
+		--_code-viewer-actions-fade-room: var(--_code-viewer-actions-fade-size);
+	}
+
 	.code-viewer:has(.cm-scroller[tabindex]) .code-viewer__actions::before {
 		content: '';
 		position: absolute;

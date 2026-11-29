@@ -123,10 +123,21 @@ describe('nldd-code-viewer', () => {
 		await waitForUpdate(el);
 		await expect.poll(() => el.shadowRoot!.querySelector('.cm-scroller')!.getAttribute('tabindex')).toBe('0');
 		expect(fade()).toMatch(/^radial-gradient/);
+		// Scrolled to its end, the line stops where the fade ends, not under it.
+		const room = (viewer: HTMLElement) => {
+			const actions = viewer.shadowRoot!.querySelector('.code-viewer__actions')!;
+			// The fade reaches from the right edge of the box as far as it is wide.
+			return parseFloat(getComputedStyle(viewer.shadowRoot!.querySelector('.cm-content')!).paddingRight)
+				- parseFloat(getComputedStyle(actions, '::before').width);
+		};
+		expect(Math.abs(room(el))).toBeLessThan(1);
+		const padding = (viewer: HTMLElement) => parseFloat(getComputedStyle(viewer.shadowRoot!.querySelector('.cm-content')!).paddingRight);
+		const overflowing = padding(el);
 		el.parentElement!.remove();
 		el = await fixture('<nldd-code-viewer>a: 1</nldd-code-viewer>');
 		await waitForUpdate(el);
 		expect(fade()).toBe('none');
+		expect(padding(el)).toBeLessThan(overflowing);
 	});
 
 	it('reflects the wrap attribute', async () => {
