@@ -205,7 +205,9 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 
 	/** The last label this field wrote onto the control, so it only takes back its own. */
 	private _appliedLabel: string | null = null;
-	/** The aria-description this field wrote onto a control without the DescribedBy channel. */
+	/** The aria-description this field wrote onto a control without the DescribedBy channel.
+	 *  One value, not one per control: only the field's own `_input` (or the field itself, as a
+	 *  group) is described with texts. Describe a second control this way and it needs a map. */
 	private _appliedDescription: string | null = null;
 	/** The control this field is about now, to hand back what it wrote when that changes. */
 	private _input: Element | null = null;
