@@ -26,6 +26,8 @@ export const codeViewerStyles = css`
 		--_code-viewer-actions-gap: var(--primitives-space-8);
 		--_code-viewer-actions-area-size: calc(var(--_code-viewer-actions-button-size) + var(--_code-viewer-actions-area-padding) * 2);
 		--_code-viewer-actions-z-index: 1;
+		--_code-viewer-actions-fade-color: var(--_code-viewer-background-color);
+		--_code-viewer-actions-fade-size: var(--primitives-space-24);
 		--_code-viewer-highlight-border-z-index: 1;
 		--_code-viewer-max-height: none;
 		--_code-viewer-diff-added-background-color: light-dark(var(--primitives-color-success-100), var(--primitives-color-success-200));
@@ -64,6 +66,7 @@ export const codeViewerStyles = css`
 	}
 
 	:host([appearance="simple"]) {
+		--_code-viewer-actions-fade-color: var(--context-background-color);
 		--_code-viewer-corner-radius: 0;
 		--_code-viewer-background-color: transparent;
 		--_code-viewer-highlight-border-color: transparent;
@@ -327,6 +330,23 @@ export const codeViewerStyles = css`
 		top: var(--_code-viewer-actions-area-padding);
 		right: var(--_code-viewer-actions-area-padding);
 		z-index: var(--_code-viewer-actions-z-index);
+	}
+
+	/* Code that scrolls passes under the button. From the corner the button
+	   sits in, the surface fades in over it, so a line neither runs into the
+	   button nor stops short at a hard edge. Only while the code overflows:
+	   otherwise no line reaches this corner, and the fade would only dim the
+	   end of a line that fits. */
+	.code-viewer:has(.cm-scroller[tabindex]) .code-viewer__actions::before {
+		content: '';
+		position: absolute;
+		top: calc(var(--_code-viewer-actions-area-padding) * -1);
+		right: calc(var(--_code-viewer-actions-area-padding) * -1);
+		z-index: -1;
+		width: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-fade-size));
+		height: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-fade-size));
+		background: radial-gradient(farthest-side at top right, var(--_code-viewer-actions-fade-color) 70%, transparent);
+		pointer-events: none;
 	}
 
 	.code-viewer__live-region {
