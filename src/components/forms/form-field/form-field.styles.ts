@@ -190,7 +190,9 @@ export const formFieldStyles = css`
 	   field draws for the attribute does: all: revert drops its own size, color
 	   and measure, and it keeps the inline styles of nldd-text (a link, bold,
 	   code). Set here and not as properties on it, so it holds before nldd-text
-	   is defined and no framework writes them back. */
+	   is defined and no framework writes them back. !important because a rule
+	   of the page beats a normal ::slotted() declaration whatever its
+	   specificity, as slottedBlockReset says. */
 	::slotted([slot="help-text"]) {
 		${slottedBlockReset}
 		margin-block-start: var(--_form-field-description-gap) !important;

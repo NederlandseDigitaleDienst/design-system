@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, onTestFinished } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import { internalsOf } from '../../../utilities/element-state.js';
@@ -135,6 +135,16 @@ describe('nldd-form-field', () => {
 		await waitForUpdate(el);
 		const input = el.querySelector('input')!;
 		expect(describedBy(input)).toContain(el.querySelector('#help-static'));
+	});
+
+	it('looks once for a change in a wrapper, and does not set itself off again', async () => {
+		el = await fixture('<nldd-form-field label="Naam"><div><input></div></nldd-form-field>');
+		await waitForUpdate(el);
+		const look = vi.spyOn(el as unknown as { _onSlotChange: () => void }, '_onSlotChange');
+		el.querySelector('div')!.append(document.createElement('span'));
+		await waitForUpdate(el);
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(look).toHaveBeenCalledTimes(1);
 	});
 
 	it('leaves hidden help text out of the description, and takes it back when it shows', async () => {
