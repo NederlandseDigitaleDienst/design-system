@@ -18,7 +18,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Breaking
 
-- **`nldd-form-field-help-text` is gone.** Put plain help text in `help-text` on the field, and help text with a link in an `nldd-text` with `slot="help-text"`, which the field gives the size, color and weight of help text. `nldd lint --fix` turns `<nldd-form-field-help-text>` into `<nldd-text slot="help-text">` (rule `form-field-help-text-renamed`), and then wraps its text in a `<p>` as `nldd-text` asks. A stylesheet or script that names the old tag is listed, not renamed: `nldd-text` alone would match every text on the page.
+- **`nldd-form-field-help-text` is gone.** Put plain help text in `help-text` on the field, and help text with a link in an `nldd-text` with `slot="help-text"`, which takes the look of help text, as the attribute does, also before `nldd-text` is defined. `nldd lint --fix` turns `<nldd-form-field-help-text>` into `<nldd-text slot="help-text">` (rule `form-field-help-text-renamed`), and then wraps its text in a `<p>` as `nldd-text` asks. A stylesheet or script that names the old tag is listed, not renamed: `nldd-text` alone would match every text on the page.
 
 - **A `nldd-form-field` with more than one control has to be a `group`.** It named and described only the first control, and the ones after it went without its label and its help text. Make it a `group` when the controls answer one question, as a radio group with an "Anders" text field does, or give each question a field of its own. The new rule `form-field-max-one-input` reports it in the browser in development, as `error`.
 
@@ -33,7 +33,7 @@ here; consult the commit history if you need that level of detail.
 - **`form-title-goes-in-form-section` points at the `header` slot of `nldd-form-section`**, and `title-needs-level` now also asks for the `heading-level` of a title there.
 - **`nldd lint --fix` can move attributes to a new child element, and give a renamed tag attributes of its own.** The rule options are `child` and `attributes`.
 - **`form-field-validation-no-multiple-controls` is about a group field now**: a validation list without `for` that reads a value reads the first control of the group.
-- **Two lint rules for help text:** `form-field-help-text-needs-text` (`warn`) for something else than an `nldd-text` in the `help-text` slot, and the hint `form-field-help-text-style-no-effect` for a `size`, `color` or `weight` on it, which the field sets.
+- **Two lint rules for help text:** `form-field-help-text-needs-text` (`warn`) for something else than an `nldd-text` in the `help-text` slot, and the hint `form-field-help-text-style-no-effect` for a `size`, `color` or `weight` on it, which does nothing there.
 - **A screen reader hears what the field shows around the label.** The "Optioneel" badge is now part of the accessible name of the input ("Tussenvoegsel, optioneel"), and `supporting-label` is now part of its description, after what is wrong and before the help text. Both were on screen only. The name comes from the new translation key `components.form-field.optional-accessible-label` (`{label}, optioneel`).
 - **Two icon aliases:** `upgrade` for `arrow-up-circle` and `translate` for `languages`.
 - **`text-slotted-style-no-effect` (hint)** for a `size`, `color`, `weight`, `line-height`, `hyphens` or `horizontal-alignment` on an `nldd-text` in a slot of a cell or `nldd-identity`, which takes the text style of that place.

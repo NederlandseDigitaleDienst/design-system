@@ -1,6 +1,6 @@
 severity: hint
 context: 'nldd-form-field > nldd-text[slot="help-text"]:is([size], [color], [weight])'
-message: 'nldd-form-field sets `size`, `color` and `weight` on its help text, so a value of your own does nothing.'
+message: 'nldd-form-field gives its help text the look of help text, so a `size`, `color` or `weight` of your own does nothing.'
 see: componenten/form-field
 examples:
   passed: ['<nldd-form-field label="E-mailadres"><nldd-text-field></nldd-text-field><nldd-text slot="help-text"><p>Zie het <a href="/privacy">privacybeleid</a>.</p></nldd-text></nldd-form-field>']

@@ -29,7 +29,7 @@ export default {
 		appearance: {
 			control: 'select',
 			options: ['neutral-tinted', 'neutral-base'],
-			description: 'Visuele stijl, inclusief kleur. <code>neutral-base</code> staat op een getint vlak.',
+			description: 'Visuele stijl, inclusief kleur. `neutral-base` staat op een getint vlak.',
 			table: { defaultValue: { summary: 'neutral-tinted' } },
 		},
 		size: {

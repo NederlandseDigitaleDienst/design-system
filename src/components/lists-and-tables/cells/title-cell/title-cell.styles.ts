@@ -224,6 +224,14 @@ export const titleCellStyles = css`
 	   hyphenation reach it by inheritance, before nldd-text is defined. */
 	::slotted(nldd-text) {
 		${slottedBlockReset}
+	}
+
+	::slotted(nldd-text:not([hidden])) {
 		display: block !important;
+	}
+
+	/* all: revert also drops what hides an element with hidden. */
+	::slotted(nldd-text[hidden]) {
+		display: none !important;
 	}
 `;

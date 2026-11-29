@@ -22,8 +22,9 @@
  * deeper down is not the field's, and the field does not touch it.
  *
  * Plain help text goes in `help-text`. Help text with more in it, such as a
- * link, goes in an nldd-text in the `help-text` slot. The field gives that
- * nldd-text its size, color and weight, so every help text looks the same.
+ * link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the
+ * look of help text, as the attribute does, so every help text looks the same:
+ * a size, color or weight of its own does nothing there.
  *
  * A field is about one control. A question that takes more than one, such as
  * a date in three fields or a radio group with an "Anders" text field, is a
@@ -52,7 +53,7 @@
  * @attr {object} translations - Override translation keys, such as the text of the optional badge; unset keys fall back to Dutch
  *
  * @slot - The slotted input (e.g. nldd-text-field) and its nldd-validation-list.
- * @slot help-text - Help text with more than plain text in it, such as a link: an nldd-text. The field sets its `size`, `color` and `weight`. Takes the place of `help-text`.
+ * @slot help-text - Help text with more than plain text in it, such as a link: an nldd-text with a `<p>` in it. It takes the look of help text, whatever `size`, `color` or `weight` it has. Takes the place of `help-text`.
  *
  * @example
  * <nldd-form-field label="Password">
@@ -82,17 +83,6 @@ export type LabelAlignment = 'top' | 'left' | 'right';
 
 /** Help text in the `help-text` slot, which is never the input. */
 const isHelpText = (el: Element): boolean => el.getAttribute('slot') === 'help-text';
-
-/**
- * What the field sets on an nldd-text in its `help-text` slot. One look for
- * every help text: the size and weight of body text a step down, in the color
- * of the text around it.
- *
- * Properties and not attributes: nldd-text writes no attribute for a default
- * value, so an attribute set to one is taken away again. A property set before
- * the nldd-text is defined is picked up by Lit when it upgrades.
- */
-const HELP_TEXT_PROPERTIES = { size: 'sm', color: 'content', weight: 'regular' } as const;
 
 /**
  * Whether this element is the input a field is about.
@@ -384,10 +374,6 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 
 	private _onSlotChange() {
 		this._awaitUndefined();
-		for (const help of this._helpTexts()) {
-			if (help.localName !== 'nldd-text') continue;
-			Object.assign(help, HELP_TEXT_PROPERTIES);
-		}
 		const inputs = this._findInputs();
 		this._inputs = inputs;
 		const input = inputs[0];

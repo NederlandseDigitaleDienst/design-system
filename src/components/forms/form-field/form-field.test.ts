@@ -730,24 +730,42 @@ describe('nldd-form-field – help text in the slot', () => {
 		if (el) cleanup(el);
 	});
 
-	it('gives the nldd-text its size, color and weight, over values of its own', async () => {
+	/** Font and color of help text, whichever way it came in. */
+	const look = (node: Element) => {
+		const style = getComputedStyle(node);
+		return { font: `${style.fontWeight} ${style.fontSize}/${style.lineHeight} ${style.fontFamily}`, color: style.color };
+	};
+
+	it('gives the nldd-text the look of help text, over values of its own', async () => {
+		onTestFinished(loadTokens());
 		el = await fixture(`
-			<nldd-form-field label="E-mailadres">
-				<nldd-text-field></nldd-text-field>
-				<nldd-text slot="help-text" size="lg" color="accent"><p>Zie het <a href="/privacy">privacybeleid</a>.</p></nldd-text>
-			</nldd-form-field>
+			<div>
+				<nldd-form-field label="E-mailadres" help-text="Zie het privacybeleid.">
+					<nldd-text-field></nldd-text-field>
+				</nldd-form-field>
+				<nldd-form-field label="E-mailadres">
+					<nldd-text-field></nldd-text-field>
+					<nldd-text slot="help-text" size="lg" color="accent" weight="bold"><p>Zie het <a href="/privacy">privacybeleid</a> en dan nog een zin die lang genoeg is om voorbij de maat van veertig em te lopen.</p></nldd-text>
+				</nldd-form-field>
+			</div>
 		`);
-		await waitForUpdate(el);
-		const help = el.querySelector('nldd-text') as HTMLElement & { size: string; color: string; weight: string };
-		expect([help.size, help.color, help.weight]).toEqual(['sm', 'content', 'regular']);
+		const [plain, slotted] = el.querySelectorAll('nldd-form-field');
+		await Promise.all([waitForUpdate(plain), waitForUpdate(slotted)]);
+		const drawn = plain.shadowRoot!.querySelector('.form-field__help-text')!;
+		expect(look(slotted.querySelector('nldd-text p')!)).toEqual(look(drawn));
+		// The width of the field, not the measure of nldd-text.
+		const main = slotted.shadowRoot!.querySelector('.form-field__main')!;
+		expect(Math.round(slotted.querySelector('nldd-text')!.getBoundingClientRect().width)).toBe(Math.round(main.getBoundingClientRect().width));
 	});
 
-	it('styles help text that arrives later', async () => {
+	it('writes nothing on the nldd-text, so a framework has nothing to write back', async () => {
 		el = await fixture('<nldd-form-field label="E-mailadres"><nldd-text-field></nldd-text-field></nldd-form-field>');
 		await waitForUpdate(el);
 		el.insertAdjacentHTML('beforeend', '<nldd-text slot="help-text"><p>Later</p></nldd-text>');
 		await waitForUpdate(el);
-		expect((el.querySelector('nldd-text') as HTMLElement & { size: string }).size).toBe('sm');
+		const help = el.querySelector('nldd-text') as HTMLElement & { size: string };
+		expect(help.size).toBe('md');
+		expect(help.getAttributeNames()).toEqual(['slot']);
 	});
 
 	it('takes the place of help-text, on screen and in the description', async () => {

@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
-import { wrapBodyText, wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { important, wrapBodyText, wrapUiText } from '../../../assets/styles/text-wrap.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, slottedBlockReset } from '../../../assets/styles/shadow-resets.js';
 
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
@@ -186,14 +186,31 @@ export const formFieldStyles = css`
 
 	/* # Help text */
 
-	/* The nldd-text in the slot takes its look from the properties the field
-	   sets on it, and its place from here. */
+	/* The nldd-text in the slot takes the look of help text, as the <p> the
+	   field draws for the attribute does: all: revert drops its own size, color
+	   and measure, and it keeps the inline styles of nldd-text (a link, bold,
+	   code). Set here and not as properties on it, so it holds before nldd-text
+	   is defined and no framework writes them back. */
 	::slotted([slot="help-text"]) {
-		margin-block-start: var(--_form-field-description-gap);
+		${slottedBlockReset}
+		margin-block-start: var(--_form-field-description-gap) !important;
+		--context-content-color: var(--semantics-content-color) !important;
+		color: var(--semantics-content-color) !important;
+		font: var(--primitives-font-body-sm-regular-snug) !important;
+		${important(wrapBodyText)}
 	}
 
-	/* Snug and not tight, as the nldd-text in the slot: help text can run to a
-	   paragraph, and body text takes a line height of 1.5. */
+	::slotted([slot="help-text"]:not([hidden])) {
+		display: block !important;
+	}
+
+	/* all: revert also drops what hides an element with hidden. */
+	::slotted([slot="help-text"][hidden]) {
+		display: none !important;
+	}
+
+	/* Snug and not tight: help text can run to a paragraph, and body text takes
+	   a line height of 1.5. */
 	.form-field__help-text {
 		margin: var(--_form-field-description-gap) 0 0;
 		--context-content-color: var(--semantics-content-color);

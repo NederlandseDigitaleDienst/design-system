@@ -69,4 +69,10 @@ describe('an nldd-text in a slot', () => {
 			expect(Math.round(withSlot.querySelector('nldd-text')!.getBoundingClientRect().width)).toBe(Math.round(region_.getBoundingClientRect().width));
 		});
 	}
+
+	it('stays hidden with hidden', async () => {
+		el = await fixture<HTMLElement>('<div><nldd-text-cell><nldd-text hidden><p>Verborgen</p></nldd-text></nldd-text-cell><nldd-identity><nldd-text slot="text" hidden><p>Verborgen</p></nldd-text></nldd-identity><nldd-title-cell text="A-1042"><nldd-text slot="supporting-text" hidden><p>Verborgen</p></nldd-text></nldd-title-cell></div>');
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		for (const text of el.querySelectorAll('nldd-text')) expect(getComputedStyle(text).display).toBe('none');
+	});
 });
