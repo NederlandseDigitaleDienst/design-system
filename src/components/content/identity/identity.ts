@@ -8,11 +8,14 @@
  * The name line and the supporting text come in as an attribute, which the
  * component draws as a `<p>`, or as a `<p>` of your own in the slot. Use the
  * slot for richer content and put it in that `<p>`: a `<time datetime="…">`
- * for a machine-readable date, or a link to the author's profile. Slotted
+ * for a machine-readable date, or an `nldd-link` to the author's profile. Text
+ * with a plain link, bold or code in it goes in the slot as an `nldd-text`
+ * with the `<p>` in it, which brings the inline styles of nldd-text. Slotted
  * content replaces the matching attribute. Each of the two chooses for itself,
  * so a `<p>` with a link in `text` can go with plain `supporting-text`.
- * The element in a slot takes the text style of the identity: a font, margin or
- * other style the page sets on it does not apply.
+ * The element in a slot takes the text style of the identity, an nldd-text
+ * too: a font, margin or other style the page sets on it does not apply, and
+ * nor does a `size`, `color` or `weight` on the nldd-text.
  *
  * One avatar you slot as it is, and identity gives it its size. For more than
  * one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the
@@ -42,8 +45,8 @@
  *
  * @slot avatars - One avatar (`nldd-avatar` or `img`), or an `nldd-avatar-group` for more
  * @accepts img, p
- * @slot text - A `<p>` of your own for a name line that is more than text (with a link to the author's profile, for instance)
- * @slot supporting-text - A `<p>` of your own for supporting text that is more than text (with a time element, for instance)
+ * @slot text - A `<p>` of your own for a name line that is more than text (with a link to the author's profile, for instance), or an nldd-text with a `<p>` in it for text with a link, bold or code
+ * @slot supporting-text - A `<p>` of your own for supporting text that is more than text (with a time element, for instance), or an nldd-text with a `<p>` in it for text with a link, bold or code
  */
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';

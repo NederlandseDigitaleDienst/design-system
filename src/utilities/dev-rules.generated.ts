@@ -936,8 +936,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "slot-needs-element",
-		"message": "A slot for text takes the element that carries it: a `<p>`, or a heading in the default slot of nldd-title and nldd-title-cell. Put inline markup inside that element, and plain text in the attribute.",
-		"context": ":is(nldd-title, nldd-title-cell):has(> :not([slot]):not(h1, h2, h3, h4, h5, h6, p)), nldd-text-cell:has(> :not([slot]):not(p)), :is(nldd-title, nldd-title-cell, nldd-text-cell):has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p)), nldd-identity:has(> :is([slot=\"text\"], [slot=\"supporting-text\"]):not(p))"
+		"message": "A slot for text takes the element that carries it: a `<p>`, or a heading in the default slot of nldd-title and nldd-title-cell. In a cell or nldd-identity, text with a link, bold or code goes in an nldd-text with the `<p>` in it. Put inline markup inside that element, and plain text in the attribute.",
+		"context": ":is(nldd-title, nldd-title-cell):has(> :not([slot]):not(h1, h2, h3, h4, h5, h6, p)), nldd-text-cell:has(> :not([slot]):not(p, nldd-text)), nldd-title:has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p)), :is(nldd-title-cell, nldd-text-cell):has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p, nldd-text)), nldd-identity:has(> :is([slot=\"text\"], [slot=\"supporting-text\"]):not(p, nldd-text))"
 	},
 	{
 		"id": "slot-text-needs-element",

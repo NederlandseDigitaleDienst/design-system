@@ -19,8 +19,12 @@
  * wins over the attribute, and `heading-level` only applies to the attribute.
  * Each region chooses for itself, so an attribute and a slot stand side by
  * side: plain text in `supporting-text`, a heading with a tag in the default slot.
- * The element in a slot takes the text style of the cell: a font, margin or
- * other style the page sets on it does not apply.
+ * An overline or supporting text with a link, bold or code in it goes in its
+ * slot as an `nldd-text` with the `<p>` in it, which brings the inline styles
+ * of nldd-text.
+ * The element in a slot takes the text style of the cell, an nldd-text too:
+ * a font, margin or other style the page sets on it does not apply, and nor
+ * does a `size`, `color` or `weight` on the nldd-text.
  * Note that `query` highlighting and `**bold**` parsing only apply to the
  * attribute path; slotted content is rendered as-is.
  *
@@ -55,9 +59,9 @@
  * @attr {number} heading-level - Heading level for the title element: 1–6 (default: none, renders a <p>)
  * @attr {boolean} hyphens - Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-text does. Needs a `lang` on the page (`lang="nl"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters.
  *
- * @slot overline - A `<p>` of your own for an overline that is more than text. Wins over `overline`.
+ * @slot overline - A `<p>` of your own for an overline that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `overline`.
  * @slot - (default) A heading (`h1`–`h6`) or `<p>` of your own for a title that is more than text. Wins over `text`.
- * @slot supporting-text - A `<p>` of your own for supporting text that is more than text. Wins over `supporting-text`.
+ * @slot supporting-text - A `<p>` of your own for supporting text that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `supporting-text`.
  * @accepts h1, h2, h3, h4, h5, h6, p
  *
  * ### Query mark

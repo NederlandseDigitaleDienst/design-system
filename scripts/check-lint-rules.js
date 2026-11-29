@@ -134,6 +134,14 @@ async function checkFixEndsFinding(rule, example) {
 	}
 }
 
+/** The components with a page: every `<slug>/<slug>.stories.ts` under src/components. */
+const componentPages = new Set(
+	readdirSync(join(repoRoot, 'src/components'), { recursive: true })
+		.map((path) => String(path).split(/[\\/]/))
+		.filter((parts) => parts.length >= 2 && parts.at(-1) === `${parts.at(-2)}.stories.ts`)
+		.map((parts) => parts.at(-2)),
+);
+
 function checkSee(rule) {
 	if (!rule.see) return;
 	const [kind, slug] = rule.see.split('/');
@@ -143,8 +151,9 @@ function checkSee(rule) {
 	if (kind === 'ontwerprichtlijnen' && !guidelineHeadings.has(slug)) {
 		problems.push(`${rule.id}: see points at section "${slug}" of the guidelines, which does not exist.`);
 	}
-	// A component has a page because it has stories.
-	if (kind === 'componenten' && !readdirSync(join(repoRoot, 'src/components')).some((group) => existsSync(join(repoRoot, 'src/components', group, slug, `${slug}.stories.ts`)))) {
+	// A component has a page because it has stories, at any depth: the cells
+	// live in lists-and-tables/cells/, as the website finds them.
+	if (kind === 'componenten' && !componentPages.has(slug)) {
 		problems.push(`${rule.id}: see points at component "${slug}", which has no page.`);
 	}
 	if (!['patronen', 'ontwerprichtlijnen', 'componenten'].includes(kind)) {

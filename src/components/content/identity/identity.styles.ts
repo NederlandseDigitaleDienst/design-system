@@ -124,4 +124,13 @@ export const identityStyles = css`
 	::slotted(p) {
 		${slottedBlockReset}
 	}
+
+	/* An nldd-text in a slot takes the text style of the region, as a <p>
+	   does, and keeps its inline styles (a link, code, bold). all: revert
+	   drops its own size, color and measure; the region's font, color and
+	   hyphenation reach it by inheritance, before nldd-text is defined. */
+	::slotted(nldd-text) {
+		${slottedBlockReset}
+		display: block !important;
+	}
 `;
