@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
-import { wrapCodeText, wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { wrapFileName, wrapUiText } from '../../../assets/styles/text-wrap.js';
 
 export const fileFieldStyles = css`
 	:host {
@@ -434,7 +434,7 @@ export const fileFieldStyles = css`
 	:is(.file-field__name, .file-field__folder).is-wrapped {
 		display: block;
 		white-space: normal;
-		${wrapCodeText}
+		${wrapFileName}
 		text-wrap: balance;
 	}
 

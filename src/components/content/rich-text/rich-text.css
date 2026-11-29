@@ -425,7 +425,9 @@ nldd-rich-text code {
 	font-family: var(--primitives-font-family-monospace);
 	font-size: var(--semantics-code-inline-font-size);
 	/* wrapCodeText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
+	-webkit-hyphens: manual;
+	hyphens: manual;
 }
 
 /* A markdown renderer emits a fenced block as `<pre><code>`, so the frame goes

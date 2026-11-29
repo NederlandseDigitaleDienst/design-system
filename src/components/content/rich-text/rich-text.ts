@@ -77,8 +77,10 @@
  *   hyphenate. Without this attribute, a word wider than the column still
  *   breaks between two letters, in p, li, dt and dd, so no text runs out of
  *   it. In a table a column is never narrower than its longest word: the
- *   table scrolls instead. Inline `code` breaks between any two characters,
- *   also in a table cell. Headings are hyphenated regardless of this
+ *   table scrolls instead. Inline `code` breaks as the text around it does,
+ *   at its own hyphens and never by syllable, so a column with code in it is
+ *   as wide as its longest piece, and a long URL makes the table scroll as a
+ *   URL outside code does. Headings are hyphenated regardless of this
  *   attribute, but only a word of at least 12 letters, as in `nldd-title`, so
  *   a short word moves to the next line whole. A soft hyphen (`&shy;`) adds a
  *   place to break of your own.

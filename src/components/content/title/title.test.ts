@@ -456,8 +456,10 @@ describe('nldd-title – breaking long words', () => {
 		document.head.append(style);
 		el = await fixture('<nldd-title><h2>Zet <code>a</code></h2><p slot="supporting-text">Zet <code>b</code></p></nldd-title>');
 		await waitForUpdate(el);
+		// The heading is hyphenated; the code in it is not.
+		const codeWrap = (w: Record<string, string>) => ({ 'overflow-wrap': w['overflow-wrap'], hyphens: w.hyphens });
 		for (const code of el.querySelectorAll('code')) {
-			expect(wrapOf(code)['overflow-wrap']).toBe(wrapOfSets(wrapCodeText)['overflow-wrap']);
+			expect(codeWrap(wrapOf(code))).toEqual(codeWrap(wrapOfSets(wrapCodeText)));
 		}
 		style.remove();
 	});
