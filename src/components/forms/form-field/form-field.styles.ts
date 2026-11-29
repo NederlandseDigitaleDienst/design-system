@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import { important, wrapBodyText, wrapUiText } from '../../../assets/styles/text-wrap.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { inheritedTextReset, slottedBlockReset } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, slottedText } from '../../../assets/styles/shadow-resets.js';
 
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
@@ -187,28 +187,17 @@ export const formFieldStyles = css`
 	/* # Help text */
 
 	/* The nldd-text in the slot takes the look of help text, as the <p> the
-	   field draws for the attribute does: all: revert drops its own size, color
-	   and measure, and it keeps the inline styles of nldd-text (a link, bold,
-	   code). Set here and not as properties on it, so it holds before nldd-text
-	   is defined and no framework writes them back. !important because a rule
-	   of the page beats a normal ::slotted() declaration whatever its
-	   specificity, as slottedBlockReset says. */
+	   field draws for the attribute does (see slottedText). Set here and not as
+	   properties on it, so it holds before nldd-text is defined and no
+	   framework writes them back. !important for the reason slottedText gives. */
+	${slottedText('[slot="help-text"]')}
+
 	::slotted([slot="help-text"]) {
-		${slottedBlockReset}
 		margin-block-start: var(--_form-field-description-gap) !important;
 		--context-content-color: var(--semantics-content-color) !important;
 		color: var(--semantics-content-color) !important;
 		font: var(--primitives-font-body-sm-regular-snug) !important;
 		${important(wrapBodyText)}
-	}
-
-	::slotted([slot="help-text"]:not([hidden])) {
-		display: block !important;
-	}
-
-	/* all: revert also drops what hides an element with hidden. */
-	::slotted([slot="help-text"][hidden]) {
-		display: none !important;
 	}
 
 	/* Snug and not tight: help text can run to a paragraph, and body text takes

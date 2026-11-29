@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { hyphenateBodyText, wrapBodyText } from '../../../../assets/styles/text-wrap.js';
-import { inheritedTextReset, slottedBlockReset } from '../../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, slottedBlockReset, slottedText } from '../../../../assets/styles/shadow-resets.js';
 
 export const titleCellStyles = css`
 	:host {
@@ -218,20 +218,6 @@ export const titleCellStyles = css`
 		${slottedBlockReset}
 	}
 
-	/* An nldd-text in a slot takes the text style of the region, as a <p>
-	   does, and keeps its inline styles (a link, code, bold). all: revert
-	   drops its own size, color and measure; the region's font, color and
-	   hyphenation reach it by inheritance, before nldd-text is defined. */
-	::slotted(nldd-text) {
-		${slottedBlockReset}
-	}
-
-	::slotted(nldd-text:not([hidden])) {
-		display: block !important;
-	}
-
-	/* all: revert also drops what hides an element with hidden. */
-	::slotted(nldd-text[hidden]) {
-		display: none !important;
-	}
+	/* An nldd-text in a slot takes the text style of the region. */
+	${slottedText('nldd-text')}
 `;
