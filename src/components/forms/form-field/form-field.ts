@@ -297,9 +297,9 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		for (const el of Array.from(this.querySelectorAll(':not(:defined)'))) {
 			const tag = el.localName;
 			if (this._pendingTags.has(tag)) continue;
-			// Once per tag for as long as the field lives: a field that leaves and
-			// comes back while the tag is still undefined keeps the first wait,
-			// which still looks when the tag arrives.
+			// One wait per tag while it is undefined: a field that leaves and comes
+			// back before the tag arrives keeps the first wait, which still looks
+			// when it does. Once defined, the tag no longer matches :not(:defined).
 			this._pendingTags.add(tag);
 			// A tag that is never defined, such as one of a framework, leaves the
 			// promise waiting for good: it holds on to nothing more than a weak

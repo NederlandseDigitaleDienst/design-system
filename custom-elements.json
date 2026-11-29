@@ -9317,7 +9317,7 @@
           "slots": [
             {
               "name": "header",
-              "description": "What stands above the fields, such as an nldd-title with a `heading-level`."
+              "description": "What stands above the fields, such as an nldd-title with a `heading-level`. Takes an element: bare text in it counts as no header."
             },
             {
               "name": "",

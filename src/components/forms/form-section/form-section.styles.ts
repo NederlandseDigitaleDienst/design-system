@@ -32,13 +32,6 @@ export const formSectionStyles = css`
 	}
 
 
-	/* # Header */
-
-	.form-section__header[hidden] {
-		display: none;
-	}
-
-
 	/* # Main */
 
 	/* A gap and not a margin: a hidden child, such as a hidden input of a

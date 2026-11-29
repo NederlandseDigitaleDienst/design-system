@@ -1290,7 +1290,7 @@ A part of a form: a header, and the fields under it in the rhythm of a form. The
 
 | Slot | Description |
 | --- | --- |
-| `header` | What stands above the fields, such as an nldd-title with a `heading-level`. |
+| `header` | What stands above the fields, such as an nldd-title with a `heading-level`. Takes an element: bare text in it counts as no header. |
 | _(default)_ | The fields of this part of the form. |
 
 ### `<nldd-validation-item>`

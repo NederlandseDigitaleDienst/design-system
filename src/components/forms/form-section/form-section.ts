@@ -19,7 +19,7 @@
  * @element nldd-form-section
  * @keywords formuliersectie
  *
- * @slot header - What stands above the fields, such as an nldd-title with a `heading-level`.
+ * @slot header - What stands above the fields, such as an nldd-title with a `heading-level`. Takes an element: bare text in it counts as no header.
  * @slot - The fields of this part of the form.
  *
  * @example
