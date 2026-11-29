@@ -828,6 +828,10 @@ nldd-rich-text th {
 	border-bottom: var(--semantics-tables-border-width) solid var(--semantics-tables-border-color);
 	font: var(--primitives-font-body-md-bold-tight);
 	text-align: start;
+	/* A row reads across from its first line: a cell of one line stands
+	   beside the first line of a cell of four, not in its middle. Baseline
+	   rather than top, so text and smaller code line up on the same line. */
+	vertical-align: baseline;
 	/* wrapBodyText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
 	overflow-wrap: break-word;
 }
@@ -839,7 +843,8 @@ nldd-rich-text td {
 	padding-inline: calc(var(--semantics-tables-column-gap) / 2);
 	border-bottom: var(--semantics-tables-border-width) solid var(--semantics-tables-border-color);
 	font: var(--primitives-font-body-md-regular-tight);
-	text-align: left;
+	text-align: start;
+	vertical-align: baseline;
 	/* wrapBodyText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
 	overflow-wrap: break-word;
 }

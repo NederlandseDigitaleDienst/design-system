@@ -706,6 +706,19 @@ describe('nldd-rich-text breaking long words', () => {
 		}
 	});
 
+	it('zet de eerste regel van elke cel in een rij op één lijn', () => {
+		render('<nldd-rich-text><table><tbody><tr><td><code>backdrop-filter</code></td><td>Kort</td><td>Een lange beschrijving die over meer regels loopt in een smalle kolom, zodat de rij hoger wordt dan een regel.</td></tr></tbody></table></nldd-rich-text>', 320);
+		const first = (td: Element) => {
+			const range = document.createRange();
+			range.selectNodeContents(td);
+			return range.getClientRects()[0].bottom;
+		};
+		// The bottom of the first line of each cell: text and code on one line.
+		const [code, short, long] = [...wrap.querySelectorAll('td')].map(first);
+		expect(Math.abs(short - long)).toBeLessThan(2);
+		expect(Math.abs(code - short)).toBeLessThan(4);
+	});
+
 	// Code broke between any two characters, so beside a URL that cannot break,
 	// the table gave the code column a single character: a-r-i-a on 25 lines.
 	it('breekt code in een tabelcel bij zijn streepjes, niet letter voor letter', () => {
