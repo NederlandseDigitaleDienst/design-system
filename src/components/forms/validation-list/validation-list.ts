@@ -267,6 +267,9 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 	override connectedCallback() {
 		super.connectedCallback();
 		this._resolve();
+		// Back on the page, it judges again and gives its items back to the
+		// control: leaving took them away.
+		if (this.hasUpdated) this.requestUpdate();
 	}
 
 	override disconnectedCallback() {

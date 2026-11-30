@@ -209,7 +209,7 @@ export const toggleButtonStyles = css`
 		width: auto;
 		padding-block: var(--_toggle-button-block-padding);
 		padding-inline: var(--_toggle-button-inline-padding);
-		gap: calc(var(--_toggle-button-gap) - var(--_toggle-button-text-inline-padding));
+		gap: max(0px, calc(var(--_toggle-button-gap) - var(--_toggle-button-text-inline-padding)));
 	}
 
 	.toggle-button__text {

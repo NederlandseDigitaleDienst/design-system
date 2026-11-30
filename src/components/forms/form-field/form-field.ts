@@ -476,7 +476,10 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 			const own = !list.getAttribute('for');
 			if (own) list.control = input;
 			list.describes = own ? group : undefined;
-			list.judgedBy = own && this.group ? [...inputs] : [];
+			// Only a new array when the controls changed: a new one each time
+			// would render every list again on each look.
+			const judgedBy = own && this.group ? inputs : [];
+			if (!sameElements(list.judgedBy, judgedBy)) list.judgedBy = [...judgedBy];
 		}
 		// A list that left the field is about no control of it any more: one with
 		// a `for` of its own describes that control, one without describes none.
@@ -486,7 +489,7 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 			if (list.parentElement?.localName === 'nldd-form-field') continue;
 			if (!list.getAttribute('for')) list.control = null;
 			list.describes = undefined;
-			list.judgedBy = [];
+			if (list.judgedBy.length) list.judgedBy = [];
 		}
 		this._lists = lists;
 		if (!import.meta.env?.DEV) return;
@@ -562,6 +565,11 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	private _helpTexts(): Element[] {
 		return Array.from(this.children).filter(isHelpText);
 	}
+}
+
+/** Whether two lists hold the same elements in the same order. */
+function sameElements(a: readonly Element[], b: readonly Element[]): boolean {
+	return a.length === b.length && a.every((el, i) => el === b[i]);
 }
 
 declare global {

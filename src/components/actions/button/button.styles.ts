@@ -480,7 +480,9 @@ export const buttonStyles = css`
 		align-items: center;
 		/* Space between the icons and the text-area, less the padding of the text,
 		   which makes it whole again: an icon stands as far from the text as ever. */
-		gap: calc(var(--_button-gap) - var(--_button-text-inline-padding));
+		/* Never below 0: a theme with more room for the text than the gap would
+		   otherwise make it negative, and drop the declaration. */
+		gap: max(0px, calc(var(--_button-gap) - var(--_button-text-inline-padding)));
 		transition: opacity var(--primitives-transition-duration-slow) var(--primitives-transition-easing-default);
 	}
 
@@ -638,7 +640,7 @@ export const buttonStyles = css`
 	/* Room for the chevron, which is positioned, not laid out: the text ends a
 	   gap before it, of which the padding of the text is already part. */
 	:host([expandable]) .button {
-		--_button-padding-inline-end: calc(var(--_button-inline-padding) + var(--_button-gap) - var(--_button-text-inline-padding) + var(--_button-disclosure-icon-size));
+		--_button-padding-inline-end: max(var(--_button-inline-padding), calc(var(--_button-inline-padding) + var(--_button-gap) - var(--_button-text-inline-padding) + var(--_button-disclosure-icon-size)));
 	}
 
 	.button__disclosure-icon {
