@@ -3,6 +3,11 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import { wrapBodyText, wrapUiText } from '../../../assets/styles/text-wrap.js';
 import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import '../../layout/page-sections/hero/hero.js';
+import '../../layout/page-sections/simple-section/simple-section.js';
+import '../../navigation/link/link.js';
+import '../text/text.js';
+import textCss from '../text/text.css?raw';
 import './identity.js';
 
 const AVATAR = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\'/%3E%3C/svg%3E';
@@ -279,5 +284,80 @@ describe('nldd-identity – breaking long words', () => {
 		const root = el.shadowRoot!;
 		expect(wrapOf(root.querySelector('.identity__text')!)).toEqual(wrapOfSets(wrapUiText));
 		expect(wrapOf(root.querySelector('.identity__supporting-text')!)).toEqual(wrapOfSets(wrapBodyText));
+	});
+});
+
+describe('nldd-identity – colors of the surface', () => {
+	let el: HTMLElement;
+	let unloadTokens: () => void;
+	let textStyle: HTMLStyleElement;
+
+	beforeEach(() => {
+		unloadTokens = loadTokens();
+		textStyle = document.createElement('style');
+		textStyle.textContent = textCss;
+		document.head.append(textStyle);
+	});
+
+	afterEach(() => {
+		cleanup(el);
+		textStyle.remove();
+		unloadTokens();
+	});
+
+	const IDENTITY = '<nldd-identity text="Jan Jansen" supporting-text="Team Uitvoering"></nldd-identity>';
+	const SLOTTED = `
+		<nldd-identity>
+			<p slot="text">Door <nldd-link href="#auteur" text="Jan Jansen"></nldd-link></p>
+			<nldd-text slot="supporting-text"><p>Team <a href="#team">Uitvoering</a></p></nldd-text>
+		</nldd-identity>
+	`;
+
+	/** The resolved value of a token, in the given color scheme. */
+	function token(name: string, scheme: string): string {
+		const probe = document.createElement('div');
+		probe.style.cssText = `color-scheme: ${scheme}; color: var(${name})`;
+		document.body.append(probe);
+		const { color } = getComputedStyle(probe);
+		probe.remove();
+		return color;
+	}
+
+	async function render(markup: string, scheme: string): Promise<HTMLElement> {
+		el = await fixture(`<div style="color-scheme: ${scheme}">${markup}</div>`);
+		const identity = el.querySelector('nldd-identity')!;
+		await waitForUpdate(identity);
+		return identity;
+	}
+
+	const colorOf = (identity: HTMLElement, selector: string) => getComputedStyle(identity.shadowRoot!.querySelector(selector)!).color;
+
+	describe.each(['light', 'dark'])('in the %s scheme', (scheme) => {
+		it('takes the colors of the accent panel of a hero', async () => {
+			const identity = await render(`<nldd-hero>${IDENTITY}</nldd-hero>`, scheme);
+			expect(colorOf(identity, '.identity__text')).toBe(token('--semantics-content-on-accent-filled-color', scheme));
+			expect(colorOf(identity, '.identity__supporting-text')).toBe(token('--semantics-content-on-accent-filled-secondary-color', scheme));
+		});
+
+		it.each([
+			['without a surface', IDENTITY],
+			['on base', `<nldd-simple-section background="base">${IDENTITY}</nldd-simple-section>`],
+			['on tinted', `<nldd-simple-section background="tinted">${IDENTITY}</nldd-simple-section>`],
+			['on the base panel of a hero', `<nldd-hero main-background="base">${IDENTITY}</nldd-hero>`],
+		])('keeps the default colors %s', async (_name, markup) => {
+			const identity = await render(markup, scheme);
+			expect(colorOf(identity, '.identity__text')).toBe(token('--semantics-content-color', scheme));
+			expect(colorOf(identity, '.identity__supporting-text')).toBe(token('--semantics-content-secondary-color', scheme));
+		});
+
+		it('lets slotted text and links follow the accent panel', async () => {
+			const identity = await render(`<nldd-hero>${SLOTTED}</nldd-hero>`, scheme);
+			const content = token('--semantics-content-on-accent-filled-color', scheme);
+			const link = identity.querySelector('nldd-link')!.shadowRoot!.querySelector('a')!;
+			expect(getComputedStyle(identity.querySelector('p[slot="text"]')!).color).toBe(content);
+			expect(getComputedStyle(link).color).toBe(content);
+			expect(getComputedStyle(identity.querySelector('nldd-text p')!).color).toBe(token('--semantics-content-on-accent-filled-secondary-color', scheme));
+			expect(getComputedStyle(identity.querySelector('nldd-text a')!).color).toBe(content);
+		});
 	});
 });
