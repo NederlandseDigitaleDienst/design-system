@@ -61349,6 +61349,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/same-items.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "sameItems",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "a",
+              "type": {
+                "text": "readonly T[] | null | undefined"
+              }
+            },
+            {
+              "name": "b",
+              "type": {
+                "text": "readonly T[] | null | undefined"
+              }
+            }
+          ],
+          "description": "Whether two lists hold the same items in the same order, by identity. A list\nthat is not there (null or undefined) is the same as none only when the other\nis empty too.\n\nFor a property that takes a new array: setting one that holds the same items\nstill counts as a change for Lit and renders the element again."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "sameItems",
+          "declaration": {
+            "name": "sameItems",
+            "module": "src/utilities/same-items.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/sanitize-url.ts",
       "declarations": [
         {
