@@ -23,8 +23,7 @@ export function imageTemplate(component: NLDDImage) {
 	}
 
 	const isEmpty = component._isEmpty;
-	const mediaClasses = classMap({
-		'image__media': true,
+	const mediaStates = classMap({
 		// No image at all: a neutral area with an icon, where an image belongs.
 		'image__media--empty': isEmpty,
 		// The built-in img is on its way and there is no LQIP to show meanwhile:
@@ -97,7 +96,7 @@ export function imageTemplate(component: NLDDImage) {
 	// An empty image conveys nothing, so the whole area is hidden from
 	// assistive technology. The slot stays, so media that arrives later is seen.
 	const media = html`
-		<div class=${mediaClasses}
+		<div class="image__media ${mediaStates}"
 			style=${styleMap(mediaStyles)}
 			aria-hidden=${isEmpty ? 'true' : nothing}
 		>

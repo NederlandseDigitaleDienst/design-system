@@ -1,18 +1,16 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDBadge } from './badge.js';
 
 export function template(component: NLDDBadge) {
-	const modifiers = [];
-	if (component._isDot) modifiers.push('badge--dot');
-	if (component._isIconOnly) modifiers.push('badge--icon-only');
-	const classes = ['badge', ...modifiers].join(' ');
+	const states = classMap({ 'badge--dot': component._isDot, 'badge--icon-only': component._isIconOnly });
 	// A badge without text or an icon-only badge has nothing to read, so it carries
 	// its own label. Unless it is decorative: then the words beside it already say
 	// what the color says, and announcing it again is noise.
 	const needsAriaImg = !component.decorative && (component._isDot || component._isIconOnly);
 
 	return html`
-		<span class=${classes}
+		<span class="badge ${states}"
 			role=${needsAriaImg ? 'img' : nothing}
 			aria-label=${needsAriaImg ? component._ariaLabel : nothing}
 			aria-hidden=${component.decorative ? 'true' : nothing}

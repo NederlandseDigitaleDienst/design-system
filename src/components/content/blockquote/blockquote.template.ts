@@ -1,4 +1,5 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDBlockquote } from './blockquote.js';
 
 export function template(component: NLDDBlockquote) {
@@ -9,7 +10,7 @@ export function template(component: NLDDBlockquote) {
 			<div class="blockquote__quote">
 				<slot></slot>
 			</div>
-			<slot class="blockquote__attribution${component._hasIdentityAttribution ? ' is-identity' : ''}"
+			<slot class="blockquote__attribution ${classMap({ 'is-identity': component._hasIdentityAttribution })}"
 				name="attribution"
 				?hidden=${!component._hasAttribution}
 				@slotchange=${component._handleAttributionSlotChange}

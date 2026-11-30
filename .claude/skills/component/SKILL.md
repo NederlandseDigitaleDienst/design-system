@@ -761,6 +761,7 @@ Er is geen automatische formatter. Volg deze regels handmatig.
   - `class` staat altijd op **dezelfde regel** als het element
   - Een element met **één enkel attribuut** (zonder `class`) staat op één regel: `<nldd-title slot="header">`, niet over drie regels
   - Een **inline element in lopende tekst** (een `<span>` naast andere tekst, een `<a>` in een zin) staat in zijn geheel op één regel, attributen en inhoud erbij. Het is een stuk van de zin, en de zin moet leesbaar blijven. Heeft het zoveel attributen dat die regel te lang wordt, dan is het waarschijnlijk geen inline element
+- **Een toestand als klasse:** de blok- of elementklasse staat vast in de markup, en alleen de toestanden gaan door `classMap`: `class="toggle-button ${classMap({ 'has-icon': hasIcon })}"`, of met de `classMap` in een constante `states`. Geen ternary in de string (`${x ? 'is-active' : ''}`), geen array met `join(' ')`, en de blokklasse niet als `true` in de `classMap`. Lit staat één expressie naast vaste tekst in `class` toe, dus een klasse die een waarde in zijn naam draagt (`is-${status}`, `slider__input--${thumb}`) blijft een gewone interpolatie
 - **Nooit een class op een child component** — wrap het in een container die positie en size bepaalt; het child vult die container (bijv. `--_icon-size: 100%`). De container heet naar de functie van het child: een wrapper om een knop is `__…-button` (`toolbar__overflow-button`, niet `toolbar__overflow`)
 - Geen lege regels in templates
 - **Element-content op een eigen ingesprongen regel** — ook een enkele `${...}`-interpolatie; de open- en sluittag staan dan op hun eigen regel. Zo blijven regels kort en tonen diffs alleen de gewijzigde inhoud, niet de hele tag-regel. Geldt voor losstaande elementen in de template-body, en alleen als het element een blok-, flex- of grid-vak is: daar valt de witruimte aan het begin en eind van de regel weg. Een inline element in lopende tekst staat in zijn geheel op één regel (zie hierboven), want daar wordt die witruimte een spatie die je ziet, bijvoorbeeld als een onderstreping die te ver doorloopt. In `textContent` zit de witruimte altijd; trim in een test. Een kort inline `html`-fragment binnen een expressie of ternary mag op één regel blijven (zie het voorbeeld hieronder); dat opsplitsen levert juist lelijke fragmenten op.
@@ -793,6 +794,9 @@ Er is geen automatische formatter. Volg deze regels handmatig.
 	<nldd-icon icon="check-mark-small"></nldd-icon>
 </span>
 
+<!-- GOED — een toestand door classMap, de klasse vast in de markup -->
+<div class="file-field__replace-area ${classMap({ 'is-active': replaced })}">
+
 <!-- GOED — element-content op een eigen regel -->
 <p class="dialog__supporting-text">
 	${component.supportingText}
@@ -815,6 +819,10 @@ ${component.hasBadge ? html`<span class="dialog__badge">${component.badge}</span
 
 <!-- FOUT — content inline op de tag-regel -->
 <p class="dialog__supporting-text">${component.supportingText}</p>
+
+<!-- FOUT — een toestand als ternary in de string, of de klasse in de classMap -->
+<div class="file-field__replace-area ${replaced ? 'is-active' : ''}">
+<div class=${classMap({ 'file-field__replace-area': true, 'is-active': replaced })}>
 
 <!-- FOUT — class op child component -->
 <nldd-icon class="checkbox__icon" icon="check-mark-small"></nldd-icon>

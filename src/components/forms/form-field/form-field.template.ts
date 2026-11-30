@@ -1,5 +1,6 @@
 /* eslint-disable lit-a11y/click-events-have-key-events -- label delegates to inner input */
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import { renderBold } from '../../../utilities/render-marked.js';
 import type { NLDDFormField } from './form-field.js';
 
@@ -24,7 +25,7 @@ export function formFieldTemplate(component: NLDDFormField): TemplateResult {
 	// A group has no control to label or to focus: its label is the name of the
 	// group, which the field gives itself.
 	const headerEl = html`
-		<div class="form-field__header ${isHeaderEmpty ? 'is-empty' : ''}">
+		<div class="form-field__header ${classMap({ 'is-empty': isHeaderEmpty })}">
 			${hasLabel && component.group ? html`
 				<span class="form-field__label">
 					${labelContent}
