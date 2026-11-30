@@ -28,8 +28,8 @@ export const codeViewerStyles = css`
 		--_code-viewer-actions-z-index: 1;
 		--_code-viewer-actions-fade-color: var(--_code-viewer-background-color);
 		--_code-viewer-actions-fade-size: var(--primitives-space-24);
-		/* The room the fade takes beside the button, at the end of a line. */
-		--_code-viewer-actions-fade-room: var(--primitives-space-0);
+		/* Extra padding at the end of the lines while the code overflows: room for the fade. */
+		--_code-viewer-overflow-padding-right: var(--primitives-space-0);
 		--_code-viewer-highlight-border-z-index: 1;
 		--_code-viewer-max-height: none;
 		--_code-viewer-diff-added-background-color: light-dark(var(--primitives-color-success-100), var(--primitives-color-success-200));
@@ -121,7 +121,7 @@ export const codeViewerStyles = css`
 	}
 
 	:host(:not([no-copy]):not([copy-unavailable])) .code-viewer .cm-scroller .cm-content {
-		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-fade-room));
+		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-overflow-padding-right));
 	}
 
 	:host([appearance="simple"]:not([no-copy]):not([copy-unavailable])) {
@@ -129,7 +129,7 @@ export const codeViewerStyles = css`
 	}
 
 	:host([appearance="simple"]:not([no-copy]):not([copy-unavailable])) .code-viewer .cm-scroller .cm-content {
-		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-gap) + var(--_code-viewer-actions-fade-room));
+		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-gap) + var(--_code-viewer-overflow-padding-right));
 	}
 
 	/* The horizontally-scrollable region is CodeMirror's scroller; it gets
@@ -196,7 +196,7 @@ export const codeViewerStyles = css`
 	}
 
 	:host([diff]:not([no-copy]):not([copy-unavailable])) .cm-line {
-		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-actions-fade-room));
+		padding-right: calc(var(--_code-viewer-actions-area-size) + var(--_code-viewer-overflow-padding-right));
 	}
 
 	/* The gutters stay put while the code scrolls sideways under them. The
@@ -341,7 +341,7 @@ export const codeViewerStyles = css`
 	   end of a line that fits. */
 	/* Scrolled to its end, a line stops before the fade, not under it. */
 	.code-viewer:has(.cm-scroller[tabindex]) {
-		--_code-viewer-actions-fade-room: var(--_code-viewer-actions-fade-size);
+		--_code-viewer-overflow-padding-right: var(--_code-viewer-actions-fade-size);
 	}
 
 	.code-viewer:has(.cm-scroller[tabindex]) .code-viewer__actions::before {

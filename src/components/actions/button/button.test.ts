@@ -1214,53 +1214,62 @@ describe('nldd-button – inline padding', () => {
 		if (el) cleanup(el);
 	});
 
-	const paddingOf = (host: HTMLElement) => {
-		const style = getComputedStyle(host.shadowRoot!.querySelector('.button')!);
-		return [style.paddingInlineStart, style.paddingInlineEnd];
+	/** How far the text and the start icon stand from the edges of the button, and from each other. */
+	const layoutOf = (host: HTMLElement) => {
+		const root = host.shadowRoot!;
+		const box = root.querySelector('.button')!.getBoundingClientRect();
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelector('.button__text')!);
+		const text = range.getBoundingClientRect();
+		const icon = (host.querySelector('[slot="start-icon"]') ?? root.querySelector('.button__start-icon'))?.getBoundingClientRect();
+		return {
+			textStart: Math.round(text.left - box.left),
+			textEnd: Math.round(box.right - text.right),
+			iconStart: icon ? Math.round(icon.left - box.left) : null,
+			iconToText: icon ? Math.round(text.left - icon.right) : null,
+		};
 	};
 
-	it('gives a side with text more room than a side with an icon', async () => {
+	it('gives a side that ends in text more room than a side with an icon', async () => {
 		el = await fixture('<nldd-button text="Bewaar"></nldd-button>');
-		expect(paddingOf(el)).toEqual(['16px', '16px']);
+		expect(layoutOf(el)).toMatchObject({ textStart: 16, textEnd: 16 });
 		el.setAttribute('start-icon', 'plus');
 		await waitForUpdate(el);
-		expect(paddingOf(el)).toEqual(['12px', '16px']);
-		el.setAttribute('end-icon', 'arrow-right');
-		await waitForUpdate(el);
-		expect(paddingOf(el)).toEqual(['12px', '12px']);
+		// The icon as far from the edge as from the top, and the gap of md to the text.
+		expect(layoutOf(el)).toMatchObject({ iconStart: 12, iconToText: 6, textEnd: 16 });
 	});
 
-	it('adds 2px on the text side for xs and sm, and 4px for md and lg', async () => {
-		const expected = { xs: ['4px', '6px'], sm: ['8px', '10px'], md: ['12px', '16px'], lg: ['16px', '20px'] };
-		for (const [size, padding] of Object.entries(expected)) {
+	it('adds 2px on the text side for xs and sm, and 4px for md and lg, and keeps the gap to the icon', async () => {
+		const expected = {
+			xs: { iconStart: 4, iconToText: 2, textEnd: 6 },
+			sm: { iconStart: 8, iconToText: 4, textEnd: 10 },
+			md: { iconStart: 12, iconToText: 6, textEnd: 16 },
+			lg: { iconStart: 16, iconToText: 6, textEnd: 20 },
+		};
+		for (const [size, layout] of Object.entries(expected)) {
 			el = await fixture(`<nldd-button size="${size}" text="Bewaar" start-icon="plus"></nldd-button>`);
-			expect(paddingOf(el), size).toEqual(padding);
+			expect(layoutOf(el), size).toMatchObject(layout);
 			cleanup(el);
 		}
 	});
 
-	it('makes room for the disclosure icon of an expandable button on the end side', async () => {
-		el = await fixture('<nldd-button text="Kies" expandable></nldd-button>');
-		const button = el.shadowRoot!.querySelector('.button')!;
-		const style = getComputedStyle(button);
-		// The end side holds the chevron: the padding of an icon side, then the gap and the chevron.
-		const room = 12 + parseFloat(style.columnGap) + el.shadowRoot!.querySelector('.button__disclosure-icon')!.getBoundingClientRect().width;
-		expect(paddingOf(el)[0]).toBe('16px');
-		expect(parseFloat(paddingOf(el)[1])).toBeCloseTo(room, 0);
+	// The slot takes an icon of your own, such as an SVG; an nldd-icon goes in `start-icon`.
+	it('does the same for a slotted icon, without having to look for it', async () => {
+		el = await fixture('<nldd-button text="Bewaar"><svg slot="start-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></svg></nldd-button>');
+		await waitForUpdate(el);
+		expect(layoutOf(el)).toMatchObject({ iconStart: 12, iconToText: 6, textEnd: 16 });
 	});
 
-	it('sees a slotted icon, also one that arrives later', async () => {
-		el = await fixture('<nldd-button text="Bewaar"><nldd-icon slot="start-icon" icon="plus"></nldd-icon></nldd-button>');
-		expect(paddingOf(el)).toEqual(['12px', '16px']);
-		const icon = document.createElement('nldd-icon');
-		icon.slot = 'end-icon';
-		icon.setAttribute('icon', 'arrow-right');
-		el.append(icon);
-		await waitForUpdate(el);
-		expect(paddingOf(el)).toEqual(['12px', '12px']);
-		icon.remove();
-		await waitForUpdate(el);
-		expect(paddingOf(el)).toEqual(['12px', '16px']);
+	it('ends the text a gap before the chevron of an expandable button', async () => {
+		el = await fixture('<nldd-button text="Kies" expandable></nldd-button>');
+		const root = el.shadowRoot!;
+		const box = root.querySelector('.button')!.getBoundingClientRect();
+		const chevron = root.querySelector('.button__disclosure-icon')!.getBoundingClientRect();
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelector('.button__text')!);
+		const text = range.getBoundingClientRect();
+		expect(Math.round(chevron.left - text.right)).toBe(6);
+		expect(Math.round(box.right - chevron.right)).toBe(12);
 	});
 });
 

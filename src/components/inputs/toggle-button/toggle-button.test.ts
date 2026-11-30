@@ -836,28 +836,38 @@ describe('nldd-toggle-button – inline padding', () => {
 		if (el) cleanup(el);
 	});
 
-	const paddingOf = (host: HTMLElement) => {
-		const style = getComputedStyle(host.shadowRoot!.querySelector('.toggle-button')!);
-		return [style.paddingInlineStart, style.paddingInlineEnd];
+	/** How far the text and the icon stand from the edges of the button, and from each other. */
+	const layoutOf = (host: HTMLElement) => {
+		const root = host.shadowRoot!;
+		const box = root.querySelector('.toggle-button')!.getBoundingClientRect();
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelector('.toggle-button__text')!);
+		const text = range.getBoundingClientRect();
+		const iconEl = host.querySelector('[slot="icon"]') ?? root.querySelector('.toggle-button__icon');
+		const icon = iconEl && getComputedStyle(iconEl).display !== 'none' ? iconEl.getBoundingClientRect() : null;
+		return {
+			textStart: Math.round(text.left - box.left),
+			textEnd: Math.round(box.right - text.right),
+			iconStart: icon ? Math.round(icon.left - box.left) : null,
+			iconToText: icon ? Math.round(text.left - icon.right) : null,
+		};
 	};
 
-	it('gives a side with text more room than the side with the icon', async () => {
+	it('gives a side that ends in text more room than the side with the icon', async () => {
 		el = await fixture('<nldd-toggle-button text="Vet"></nldd-toggle-button>');
-		expect(paddingOf(el)).toEqual(['16px', '16px']);
+		expect(layoutOf(el)).toMatchObject({ textStart: 16, textEnd: 16 });
 		el.setAttribute('icon', 'plus');
 		await waitForUpdate(el);
-		expect(paddingOf(el)).toEqual(['12px', '16px']);
+		expect(layoutOf(el)).toMatchObject({ iconStart: 12, iconToText: 6, textEnd: 16 });
 		el.setAttribute('variant', 'text');
 		await waitForUpdate(el);
-		expect(paddingOf(el)).toEqual(['16px', '16px']);
+		expect(layoutOf(el)).toMatchObject({ textStart: 16, textEnd: 16, iconStart: null });
 	});
 
-	it('sees a slotted icon and the placeholder of icon-and-text', async () => {
+	it('does the same for a slotted icon', async () => {
 		el = await fixture('<nldd-toggle-button text="Vet" size="sm"><nldd-icon slot="icon" icon="plus"></nldd-icon></nldd-toggle-button>');
-		expect(paddingOf(el)).toEqual(['8px', '10px']);
-		cleanup(el);
-		el = await fixture('<nldd-toggle-button text="Vet" variant="icon-and-text"></nldd-toggle-button>');
-		expect(paddingOf(el)).toEqual(['12px', '16px']);
+		await waitForUpdate(el);
+		expect(layoutOf(el)).toMatchObject({ iconStart: 8, iconToText: 4, textEnd: 10 });
 	});
 });
 

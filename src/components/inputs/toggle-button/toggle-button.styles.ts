@@ -201,18 +201,19 @@ export const toggleButtonStyles = css`
 		appearance: none;
 	}
 
-	/* The icon side is as far from the edge as the icon is from the top and
-	   bottom; the side that ends in text gets a little more, or the label looks
-	   cramped. The icon only ever stands at the start. */
+	/* An icon side is as far from the edge as the icon is from the top and
+	   bottom. A side that ends in text gets a little more from the padding of
+	   the text itself, or the label looks cramped; beside the icon the smaller
+	   gap gives that back. */
 	.toggle-button:has(.toggle-button__text) {
-		--_toggle-button-padding-inline-start: var(--_toggle-button-text-inline-padding);
 		width: auto;
 		padding-block: var(--_toggle-button-block-padding);
-		padding-inline: var(--_toggle-button-padding-inline-start) var(--_toggle-button-text-inline-padding);
+		padding-inline: var(--_toggle-button-inline-padding);
+		gap: calc(var(--_toggle-button-gap) - var(--_toggle-button-text-inline-padding));
 	}
 
-	.toggle-button.has-icon {
-		--_toggle-button-padding-inline-start: var(--_toggle-button-inline-padding);
+	.toggle-button__text {
+		padding-inline: var(--_toggle-button-text-inline-padding);
 	}
 
 	@media (hover: hover) {
@@ -301,6 +302,7 @@ export const toggleButtonStyles = css`
 
 	:host([size="lg"][variant="icon-and-text"]) .toggle-button__text,
 	:host([size="lg"]:not([variant])) .toggle-button.has-icon .toggle-button__text {
+		padding-inline: 0;
 		font: var(--_toggle-button-stacked-text-font);
 	}
 

@@ -406,12 +406,11 @@ export const buttonStyles = css`
 		max-width: 100%;
 		min-height: var(--_button-min-size);
 		/* A side with an icon is as far from the edge as the icon is from the top
-		   and bottom; a side that ends in text gets a little more, or the label
-		   looks cramped. The icon rules below switch a side back. */
-		--_button-padding-inline-start: var(--_button-text-inline-padding);
-		--_button-padding-inline-end: var(--_button-text-inline-padding);
+		   and bottom. A side that ends in text gets a little more from the padding
+		   of the text itself (see .button__text-area), or the label looks cramped. */
+		--_button-padding-inline-end: var(--_button-inline-padding);
 		padding-block: var(--_button-block-padding);
-		padding-inline: var(--_button-padding-inline-start) var(--_button-padding-inline-end);
+		padding-inline: var(--_button-inline-padding) var(--_button-padding-inline-end);
 		gap: var(--_button-gap);
 		align-items: center;
 		justify-content: center;
@@ -479,9 +478,9 @@ export const buttonStyles = css`
 		max-width: 100%;
 		min-width: 0;
 		align-items: center;
-		/* Space between the icons and the text-area. Was padding-inline on the
-		   text-area; a flex gap keeps it off the text and out of the no-icon edges. */
-		gap: var(--_button-gap);
+		/* Space between the icons and the text-area, less the padding of the text,
+		   which makes it whole again: an icon stands as far from the text as ever. */
+		gap: calc(var(--_button-gap) - var(--_button-text-inline-padding));
 		transition: opacity var(--primitives-transition-duration-slow) var(--primitives-transition-easing-default);
 	}
 
@@ -525,10 +524,14 @@ export const buttonStyles = css`
 		white-space: nowrap;
 	}
 
+	/* The text keeps a little room of its own on both sides. Beside an icon the
+	   gap gives it back; at the edge of the button it is the extra a side that
+	   ends in text gets. So the button does not need to know where its icons are. */
 	.button__text-area {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		padding-inline: var(--_button-text-inline-padding);
 	}
 
 	:host([size="xs"]) .button__text-area,
@@ -576,7 +579,6 @@ export const buttonStyles = css`
 		--_button-font: var(--semantics-buttons-sm-primary-text-font);
 		--_button-icon-size: var(--semantics-buttons-md-has-supporting-text-icon-size);
 		--_button-inline-padding: var(--semantics-buttons-md-has-supporting-text-inline-padding);
-		--_button-text-inline-padding: var(--semantics-buttons-md-has-supporting-text-text-inline-padding);
 		--_button-block-padding: var(--primitives-space-4);
 	}
 
@@ -584,7 +586,6 @@ export const buttonStyles = css`
 		--_button-font: var(--semantics-buttons-md-primary-text-font);
 		--_button-icon-size: var(--semantics-buttons-lg-has-supporting-text-icon-size);
 		--_button-inline-padding: var(--semantics-buttons-lg-has-supporting-text-inline-padding);
-		--_button-text-inline-padding: var(--semantics-buttons-lg-has-supporting-text-text-inline-padding);
 		--_button-block-padding: var(--primitives-space-4);
 	}
 
@@ -634,16 +635,10 @@ export const buttonStyles = css`
 		height: var(--_button-icon-size);
 	}
 
-	.button.has-start-icon {
-		--_button-padding-inline-start: var(--_button-inline-padding);
-	}
-
-	.button.has-end-icon {
-		--_button-padding-inline-end: var(--_button-inline-padding);
-	}
-
+	/* Room for the chevron, which is positioned, not laid out: the text ends a
+	   gap before it, of which the padding of the text is already part. */
 	:host([expandable]) .button {
-		--_button-padding-inline-end: calc(var(--_button-inline-padding) + var(--_button-gap) + var(--_button-disclosure-icon-size));
+		--_button-padding-inline-end: calc(var(--_button-inline-padding) + var(--_button-gap) - var(--_button-text-inline-padding) + var(--_button-disclosure-icon-size));
 	}
 
 	.button__disclosure-icon {
