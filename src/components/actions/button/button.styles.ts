@@ -643,7 +643,7 @@ export const buttonStyles = css`
 	}
 
 	:host([expandable]) .button {
-		padding-inline-end: calc(var(--_button-inline-padding) + var(--_button-gap) + var(--_button-disclosure-icon-size));
+		--_button-padding-inline-end: calc(var(--_button-inline-padding) + var(--_button-gap) + var(--_button-disclosure-icon-size));
 	}
 
 	.button__disclosure-icon {

@@ -1239,6 +1239,16 @@ describe('nldd-button – inline padding', () => {
 		}
 	});
 
+	it('makes room for the disclosure icon of an expandable button on the end side', async () => {
+		el = await fixture('<nldd-button text="Kies" expandable></nldd-button>');
+		const button = el.shadowRoot!.querySelector('.button')!;
+		const style = getComputedStyle(button);
+		// The end side holds the chevron: the padding of an icon side, then the gap and the chevron.
+		const room = 12 + parseFloat(style.columnGap) + el.shadowRoot!.querySelector('.button__disclosure-icon')!.getBoundingClientRect().width;
+		expect(paddingOf(el)[0]).toBe('16px');
+		expect(parseFloat(paddingOf(el)[1])).toBeCloseTo(room, 0);
+	});
+
 	it('sees a slotted icon, also one that arrives later', async () => {
 		el = await fixture('<nldd-button text="Bewaar"><nldd-icon slot="start-icon" icon="plus"></nldd-icon></nldd-button>');
 		expect(paddingOf(el)).toEqual(['12px', '16px']);
