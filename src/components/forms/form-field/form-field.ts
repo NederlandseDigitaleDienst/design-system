@@ -629,7 +629,8 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		if (control !== this) this._written.set(control, { elements: [...elements], texts: texts && [...texts] });
 		if (control === this) {
 			// The group points at its own children, which it may: they are in its
-			// tree. The text as an attribute, as below, and one this field wrote.
+			// tree. Its texts go in an aria-description on itself, which this field
+			// owns: setOwnedAttribute only replaces or removes the one it wrote.
 			applyDescribedBy(this, elements, true);
 			this._appliedGroupDescription = setOwnedAttribute(this, 'aria-description', texts?.join(' ') ?? '', this._appliedGroupDescription);
 			return;
