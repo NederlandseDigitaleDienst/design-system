@@ -278,6 +278,8 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		// says it again.
 		if (this._input) this._release(this._input);
 		this._input = null;
+		// The role and name of a group stay: they are this element's own, and
+		// say nothing while it is off the page.
 		if (this._describing) withdrawInputDescribedBy(this._describing, this);
 		this._describing = null;
 	}
@@ -477,8 +479,10 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		}
 		// A list that left the field is about no control of it any more: one with
 		// a `for` of its own describes that control, one without describes none.
+		// One that is in another field now is that field's to set.
 		for (const list of this._lists) {
 			if (lists.includes(list)) continue;
+			if (list.parentElement?.localName === 'nldd-form-field') continue;
 			if (!list.getAttribute('for')) list.control = null;
 			list.describes = undefined;
 			list.judgedBy = [];

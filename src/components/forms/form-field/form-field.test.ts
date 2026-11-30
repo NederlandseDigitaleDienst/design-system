@@ -368,6 +368,30 @@ describe('nldd-form-field description wiring', () => {
 		expect(describedBy(input)).toEqual([capital]);
 	});
 
+	it('leaves a list that moved to another field to that field, also when it returns itself', async () => {
+		el = await fixture(`
+			<div>
+				<nldd-form-field id="first" label="Voornaam">
+					<input id="first-input">
+					<nldd-validation-list>
+						<nldd-validation-item required>Vul je voornaam in.</nldd-validation-item>
+					</nldd-validation-list>
+				</nldd-form-field>
+				<nldd-form-field id="second" label="Achternaam"><input id="second-input"></nldd-form-field>
+			</div>
+		`);
+		const [first, second] = el.querySelectorAll('nldd-form-field');
+		await waitForUpdate(first as HTMLElement);
+		const list = el.querySelector('nldd-validation-list') as HTMLElement & { control: Element | null };
+		first.remove();
+		second.append(list);
+		await waitForUpdate(second as HTMLElement);
+		expect(list.control).toBe(el.querySelector('#second-input'));
+		el.prepend(first);
+		await waitForUpdate(first as HTMLElement);
+		expect(list.control).toBe(el.querySelector('#second-input'));
+	});
+
 	it('takes the name it gave its input back when it leaves the page, and gives it again when it returns', async () => {
 		el = await fixture('<nldd-form-field label="Tussenvoegsel" optional><input></nldd-form-field>');
 		await waitForUpdate(el);
