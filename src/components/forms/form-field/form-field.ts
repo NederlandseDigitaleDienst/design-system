@@ -479,7 +479,8 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 			// Only a new array when the controls changed: a new one each time
 			// would render every list again on each look.
 			const judgedBy = own && this.group ? inputs : [];
-			if (!sameElements(list.judgedBy, judgedBy)) list.judgedBy = [...judgedBy];
+			// `?? []`: a list that is not defined yet, as with the autoloader, has none.
+			if (!sameElements(list.judgedBy ?? [], judgedBy)) list.judgedBy = [...judgedBy];
 		}
 		// A list that left the field is about no control of it any more: one with
 		// a `for` of its own describes that control, one without describes none.
@@ -489,7 +490,7 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 			if (list.parentElement?.localName === 'nldd-form-field') continue;
 			if (!list.getAttribute('for')) list.control = null;
 			list.describes = undefined;
-			if (list.judgedBy.length) list.judgedBy = [];
+			if (list.judgedBy?.length) list.judgedBy = [];
 		}
 		this._lists = lists;
 		if (!import.meta.env?.DEV) return;
