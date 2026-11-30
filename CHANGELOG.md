@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.30.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.29.3...v0.30.0) (2026-11-30)
+
 ### Highlights
 
 - **`nldd-form-field` names and describes its input with the autoloader too.** A field that was defined before its input never wired that input up: no name, no error on screen. See Fixed.
