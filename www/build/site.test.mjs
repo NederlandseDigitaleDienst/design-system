@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildPages } from './site.js';
 import { collectComponents, repoRoot, storyName } from './sources.js';
+import { COMPONENT_ORDER } from './component-order.js';
 import { controlFor } from './attribute-values.js';
 import { headingId, renderMarkdown } from './markdown.js';
 import { WCAG } from '../../lint/wcag.js';
@@ -27,6 +28,12 @@ test('every component with stories gets a page', () => {
 	assert.equal(counts.components, files.length);
 	const componentPages = Object.keys(pages).filter((path) => /^componenten\/[^/]+\/index\.html$/.test(path));
 	assert.equal(componentPages.length, files.length);
+});
+
+test('every component has one place in the order of the list, in its own group', () => {
+	const placed = Object.entries(COMPONENT_ORDER).flatMap(([group, sets]) => sets.flat().map((slug) => `${group}/${slug}`));
+	const components = collectComponents().map(({ title, slug }) => `${title.split('/')[1]}/${slug}`);
+	assert.deepEqual(placed.toSorted(), components.toSorted());
 });
 
 test('every pattern directory gets a page', () => {
