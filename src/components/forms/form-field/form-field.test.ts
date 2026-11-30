@@ -368,6 +368,19 @@ describe('nldd-form-field description wiring', () => {
 		expect(describedBy(input)).toEqual([capital]);
 	});
 
+	it('takes the name it gave its input back when it leaves the page, and gives it again when it returns', async () => {
+		el = await fixture('<nldd-form-field label="Tussenvoegsel" optional><input></nldd-form-field>');
+		await waitForUpdate(el);
+		const input = el.querySelector('input')!;
+		expect(input.getAttribute('aria-label')).toBe('Tussenvoegsel, optioneel');
+		const parent = el.parentElement!;
+		el.remove();
+		expect(input.hasAttribute('aria-label')).toBe(false);
+		parent.append(el);
+		await waitForUpdate(el);
+		expect(input.getAttribute('aria-label')).toBe('Tussenvoegsel, optioneel');
+	});
+
 	it('lets go of a validation list that leaves it, and of its input when it leaves the page', async () => {
 		el = await fixture(`
 			<nldd-form-field label="Wachtwoord" help-text="Kies een sterk wachtwoord">

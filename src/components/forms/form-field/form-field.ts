@@ -274,7 +274,10 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		super.disconnectedCallback();
 		this._childObserver?.disconnect();
 		// Its input may stay on the page, moved elsewhere: take back what this
-		// field said about it. Connecting again says it again.
+		// field said about it, its name and its description. Connecting again
+		// says it again.
+		if (this._input) this._release(this._input);
+		this._input = null;
 		if (this._describing) withdrawInputDescribedBy(this._describing, this);
 		this._describing = null;
 	}
