@@ -15,11 +15,12 @@
  * guidelines say why. Put the requirements on a value in an
  * nldd-validation-list inside the same field. What only your server knows,
  * such as a password found in a breach, the app names in `unmet` on the input
- * itself: see nldd-validation-list. The field hands the list its input and puts
- * the list in the input's accessible description, before the help text. A list
- * with a `for` of its own describes the control it names instead. The list is
- * a direct child of the field, also when the input sits in a wrapper: a list
- * deeper down is not the field's, and the field does not touch it.
+ * itself: see nldd-validation-list. The field hands the list its input, and
+ * the list adds its items on screen to the accessible description of that
+ * input itself. A list with a `for` of its own describes the control it names
+ * instead. The list is a direct child of the field, also when the input sits in
+ * a wrapper: a list deeper down is not the field's, and the field does not
+ * touch it.
  *
  * Plain help text goes in `help-text`. Help text with more in it, such as a
  * link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the
@@ -33,21 +34,22 @@
  * fields.
  *
  * The accessible name is the label, followed by "optioneel" when the field is
- * `optional`. The accessible description is what is wrong first, then the help
- * text in the slot, then the supporting label and `help-text`. Those last two
- * are text in the field itself. A control that carries its own role, such as
- * a radio group or a native input, and a field that is a `group`, can only take
- * text as `aria-description`, which a browser reads only while no element
- * describes it: not while an error shows, and not beside help text in the
- * slot. Put the supporting label in that help text then.
+ * `optional`. The accessible description follows the order on screen: the
+ * supporting label, then what is wrong, then the help text, from the slot or
+ * `help-text`. The supporting label and `help-text` are text in the field
+ * itself. A control that carries its own role, such as a radio group or a
+ * native input, and a field that is a `group`, can only take text as
+ * `aria-description`, which a browser reads only while no element describes
+ * it: not while an error shows, and not beside help text in the slot. Put the
+ * supporting label in that help text then.
  *
  * @element nldd-form-field
  * @keywords veld, label
  *
  * @attr {'top'|'right'|'left'} label-alignment - 'top' (default) | 'right' | 'left'. A value of its own wins over the one of a wrapping nldd-form.
  * @attr {string} label - Field label text. Omit for no-label layout. Supports **bold** markdown syntax, for the word to type in a confirmation; the accessible name of the control takes the text without the markers.
- * @attr {string} supporting-label - Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input.
- * @attr {string} help-text - Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the validation and the supporting label. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.
+ * @attr {string} supporting-label - Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input, first, before the validation and the help text.
+ * @attr {string} help-text - Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the supporting label and the validation. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.
  * @attr {boolean} optional - Shows an optional badge next to the label, and adds it to the accessible name of the input. Its text is the translation key `components.form-field.optional-label` ("Optioneel"); the name is `components.form-field.optional-accessible-label` ("{label}, optioneel").
  * @attr {boolean} group - One question answered with more than one control, such as a postcode and a house number. The field is then a group named by the label, as a fieldset with a legend is, and each control names itself. Without a `label` it takes no role. A radio group or a checkbox group is a group of its own already and needs no `group`.
  * @attr {object} translations - Override translation keys, such as the text of the optional badge; unset keys fall back to Dutch
@@ -72,7 +74,7 @@ import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
 import { stripBold } from '../../../utilities/render-marked.js';
-import { applyDescribedBy, type DescribedElement } from '../../../utilities/described-by-mixin.js';
+import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { formFieldStyles } from './form-field.styles.js';
 import { formFieldTemplate } from './form-field.template.js';
 import { internalsOf, setState, styleValueState } from '../../../utilities/element-state.js';
@@ -129,8 +131,8 @@ function generateId(): string {
    nldd-form-field
    ============================================================ */
 
-/** A validation list as the field sees it: it says when one of its items shows or hides. */
-type ValidationListHost = HTMLElement & { onItemVisibilityChange: (() => void) | null };
+/** A validation list as the field sees it: what it reads, what it describes, and in a group what it judges by. */
+type FieldValidationList = HTMLElement & { control: Element | null; describes: Element | null | undefined; judgedBy: readonly Element[] };
 
 @customElement('nldd-form-field')
 export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTranslations) {
@@ -198,30 +200,21 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	group = false;
 
 	private _childObserver: MutationObserver | null = null;
-	/** Handed to each validation list, which calls it when an item shows or hides. */
-	private _onItemVisibilityChange = () => this._syncDescription();
-	/** The lists that hold that callback now, to take it back from. */
-	private _watchedLists: ValidationListHost[] = [];
+	/** The validation lists this field told what to read and describe, to take that back from one that leaves. */
+	private _lists: FieldValidationList[] = [];
 
 	/** The last label this field wrote onto the control, so it only takes back its own. */
 	private _appliedLabel: string | null = null;
-	/** The aria-description this field wrote onto each control without the DescribedBy channel,
-	 *  so it only takes back its own: one per control, as a second control may get texts too. */
-	private _appliedDescriptions = new WeakMap<Element, string | null>();
 	/** The control this field is about now, to hand back what it wrote when that changes. */
 	private _input: Element | null = null;
-	/** Controls other than the input that a validation list with `for` describes. */
-	private _describedOthers = new Set<Element>();
+	/** The element this field contributes its supporting label and help text to: its input, or itself as a group. */
+	private _describing: Element | null = null;
 	/** Tags of children that are not defined yet, waited for once each. */
 	private _pendingTags = new Set<string>();
 	/** The inputs found last time, whose own content the observer leaves alone. */
 	private _inputs: readonly Element[] = [];
 	/** Whether this field gave itself the role of a group, to take it back. */
 	private _grouped = false;
-	/** The aria-description this field wrote on itself as a group. */
-	private _appliedGroupDescription: string | null = null;
-	/** What this field last handed each control as its description, so it only takes back its own. */
-	private _written = new WeakMap<Element, { elements: readonly Element[]; texts?: readonly string[] }>();
 	/** Whether the first update is behind us: Lit reports every property as changed on that one. */
 	private _settled = false;
 
@@ -250,25 +243,23 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	override connectedCallback() {
 		super.connectedCallback();
 		// The whole subtree: an input that appears later inside a wrapper (a `v-if`
-		// in a `div`) is as much the field's input as a direct child.
-		// That covers the items of a validation list too. Then help text that is
-		// hidden or shown, since a hidden element that is referenced is still read
-		// out, and a list that names another control with `for`.
+		// in a `div`) is as much the field's input as a direct child. Then a list
+		// that names another control with `for`, and help text that is hidden or
+		// shown, since a hidden element that is referenced is still read out.
 		// Only the attributes of its own children count: a slot or a `for` deeper
 		// down, such as in a toolbar of a text editor, is about something else.
 		// What changes inside an input it found is the input's own business, such
-		// as the options an app slots into a combo box on every keystroke, and
-		// what changes in a validation list only touches the description.
+		// as the options an app slots into a combo box on every keystroke, and a
+		// validation list describes its control with its items itself.
 		this._childObserver = new MutationObserver((mutations) => {
 			const ownChild = (m: MutationRecord) => (m.target as Element).parentElement === this;
 			const inInput = (m: MutationRecord) => this._inputs.some(input => input.contains(m.target));
 			const inList = (m: MutationRecord) => Boolean((m.target as Element).closest?.('nldd-validation-list'));
 			const elementsMoved = (m: MutationRecord) => [...m.addedNodes, ...m.removedNodes].some(n => n.nodeType === Node.ELEMENT_NODE);
-			const moved = mutations.some(m => (m.attributeName === 'slot' && ownChild(m))
+			const moved = mutations.some(m => (ownChild(m) && (m.attributeName === 'slot' || m.attributeName === 'for'))
 				|| (elementsMoved(m) && !inInput(m) && !inList(m)));
 			if (moved) this._onSlotChange();
-			else if (mutations.some(m => (elementsMoved(m) && inList(m))
-				|| (ownChild(m) && (m.attributeName === 'for' || (m.attributeName === 'hidden' && isHelpText(m.target as Element)))))) this._syncDescription();
+			else if (mutations.some(m => ownChild(m) && m.attributeName === 'hidden' && isHelpText(m.target as Element))) this._syncDescription();
 		});
 		this._childObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot', 'hidden', 'for'] });
 		// Moved in the DOM: `firstUpdated` does not come again.
@@ -282,7 +273,10 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	override disconnectedCallback() {
 		super.disconnectedCallback();
 		this._childObserver?.disconnect();
-		this._watchLists([]);
+		// Its input may stay on the page, moved elsewhere: take back what this
+		// field said about it. Connecting again says it again.
+		if (this._describing) withdrawInputDescribedBy(this._describing, this);
+		this._describing = null;
 	}
 
 	/**
@@ -320,34 +314,6 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		const attribute = this._labelAttribute(control);
 		if (attribute) setOwnedAttribute(control, attribute, '', this._appliedLabel);
 		this._appliedLabel = null;
-		const written = this._written.get(control);
-		if (written && this._stillOurs(control, written)) this._describe(control, [], []);
-		this._appliedDescriptions.delete(control);
-		this._written.delete(control);
-	}
-
-	/**
-	 * Whether a control still carries the description this field gave it. A
-	 * control that moved to another field may have one from there already,
-	 * which is not this field's to take back.
-	 */
-	private _stillOurs(control: Element, written: { elements: readonly Element[]; texts?: readonly string[] }): boolean {
-		if ('describedByElements' in control) {
-			const described = control as unknown as DescribedElement;
-			return sameItems(described.describedByElements, written.elements)
-				&& (!written.texts || !('describedByTexts' in control) || sameItems(described.describedByTexts, written.texts));
-		}
-		const current = (control as Element & { ariaDescribedByElements?: readonly Element[] | null }).ariaDescribedByElements ?? [];
-		return sameItems(current, written.elements);
-	}
-
-	/** Hands the visibility callback to these lists, and takes it back from the others. */
-	private _watchLists(lists: ValidationListHost[]): void {
-		for (const list of this._watchedLists) {
-			if (!lists.includes(list) && list.onItemVisibilityChange === this._onItemVisibilityChange) list.onItemVisibilityChange = null;
-		}
-		for (const list of lists) list.onItemVisibilityChange = this._onItemVisibilityChange;
-		this._watchedLists = lists;
 	}
 
 	/**
@@ -388,6 +354,7 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		this._input = named ?? null;
 		if (!input) {
 			if (import.meta.env?.DEV) setState(this, 'list-reads-first-control', false);
+			this._adoptValidationLists(null, inputs);
 			this._syncDescription();
 			return;
 		}
@@ -423,7 +390,6 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		const name = this.group ? this._accessibleName() : '';
 		internals.role = name ? 'group' : null;
 		internals.ariaLabel = name || null;
-		if (!name) this._describe(this, [], []);
 		this._grouped = this.group;
 	}
 
@@ -483,24 +449,38 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	}
 
 	/**
-	 * Hands every validation list in this field the control it is about, so it
-	 * does not have to go looking for one.
+	 * Tells every validation list in this field what it is about, so it does
+	 * not have to go looking. The list describes that control with its items
+	 * itself.
 	 *
 	 * A list with a `for` of its own is left alone: that is how you say it is
-	 * about a different control than the first.
+	 * about a different control than the first, and it describes that one.
 	 *
-	 * In a `group` the list is about the first control too, which the list needs
-	 * to know when the field has been judged. A list that reads a value would
-	 * then quietly read the first one, and nothing on screen would show it: the
-	 * rules simply never match. Such a list needs a `for`.
+	 * In a `group` a list without `for` reads the value of the first control,
+	 * judges as soon as any control of the group is `invalid`, and describes
+	 * the group: what it says is about the question as a whole. A list that
+	 * reads a value then quietly reads the first one, and nothing on screen
+	 * would show it: the rules simply never match. Such a list needs a `for`.
 	 */
-	private _adoptValidationLists(input: Element, inputs: readonly Element[]): void {
+	private _adoptValidationLists(input: Element | null, inputs: readonly Element[]): void {
 		const lists = Array.from(this.children)
-			.filter((el): el is HTMLElement & { control: Element | null } =>
-				el.tagName.toLowerCase() === 'nldd-validation-list');
+			.filter((el): el is FieldValidationList => el.tagName.toLowerCase() === 'nldd-validation-list');
+		const group = this.group ? (this._accessibleName() ? this : null) : undefined;
 		for (const list of lists) {
-			if (!list.getAttribute('for')) list.control = input;
+			const own = !list.getAttribute('for');
+			if (own) list.control = input;
+			list.describes = own ? group : undefined;
+			list.judgedBy = own && this.group ? [...inputs] : [];
 		}
+		// A list that left the field is about no control of it any more: one with
+		// a `for` of its own describes that control, one without describes none.
+		for (const list of this._lists) {
+			if (lists.includes(list)) continue;
+			if (!list.getAttribute('for')) list.control = null;
+			list.describes = undefined;
+			list.judgedBy = [];
+		}
+		this._lists = lists;
 		if (!import.meta.env?.DEV) return;
 
 		const readsValue = lists.some(list => !list.getAttribute('for') && Array.from(list.children)
@@ -542,28 +522,11 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	}
 
 	/**
-	 * Hands each control the elements that describe it.
-	 *
-	 * Elements and not ids. An IDREF resolves inside the tree of the element
-	 * that carries it, so an id written here cannot be found from inside a
-	 * component's shadow root: the attribute lands, the id is right, and the
-	 * description comes out empty. A control that renders its own input takes
-	 * `describedByElements` and puts the references where they belong; anything
-	 * that is the control itself, a native input or a host with a role of its
-	 * own, is pointed at directly.
-	 *
-	 * The items of a validation list that are on screen, not the list. Safari
-	 * passes nothing on to VoiceOver for an element whose text sits in a
-	 * `role="list"`, which the list renders, so a reference to the list was an
-	 * empty description there. Only the visible items, because an element
-	 * referenced directly is read even while it is hidden: a met requirement
-	 * would still be read out. The references change when an item shows or
-	 * hides, which is when the description changes anyway.
-	 *
-	 * A list with a `for` describes the control it names, and the input of the
-	 * field only through the lists without one. The "Anders" field beside a
-	 * radio group carries its own error; handing that to the group read it out
-	 * on the wrong control and left the field that was wrong without it (#415).
+	 * Says the supporting label and the help text of this field to what it is
+	 * about: its input, or itself as a group. A group without a name has no role
+	 * to carry a description, so nothing. The validation lists say their own
+	 * part, and the input puts the parts in their order: the supporting label,
+	 * what is wrong, the help text (see `contributeInputDescribedBy`).
 	 *
 	 * The supporting label and `help-text` sit in this shadow root, where no
 	 * reference from the control can reach them, so they go over as text. Help
@@ -571,43 +534,20 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	 * every control can point at: a host that carries its own role, such as a
 	 * radio group, says text only as `aria-description`, and a browser drops
 	 * that as soon as there is an `aria-describedby`.
-	 *
-	 * What is wrong first: it is why you are here. Then the help text, with the
-	 * supporting label and `help-text` after the elements.
 	 */
 	private _syncDescription() {
-		// What the field describes: itself as a group, or else its input. A group
-		// without a name has no role to carry a description, so nothing.
-		const input = this.group ? (this._accessibleName() ? this : null) : this._input;
-
-		const children = Array.from(this.children);
-		const tag = (el: Element) => el.tagName.toLowerCase();
-		const lists = children.filter(el => tag(el) === 'nldd-validation-list');
-		this._watchLists(lists as ValidationListHost[]);
-
-		const root = this.getRootNode() as Document | ShadowRoot;
-		const visibleItems = (list: Element) => Array.from(list.children)
-			.filter(el => tag(el) === 'nldd-validation-item' && (el as HTMLElement & { visible?: boolean }).visible);
-		const byControl = new Map<Element, Element[]>();
-		for (const list of lists) {
-			const id = list.getAttribute('for');
-			const control = id ? root.getElementById?.(id) ?? null : input;
-			if (!control) continue;
-			byControl.set(control, [...(byControl.get(control) ?? []), ...visibleItems(list)]);
-		}
-
-		for (const control of this._describedOthers) {
-			if (control !== input && !byControl.has(control)) this._describe(control, []);
-		}
-		this._describedOthers = new Set([...byControl.keys()].filter(control => control !== input));
-		for (const control of this._describedOthers) this._describe(control, byControl.get(control) ?? []);
-
-		if (!input) return;
+		const target = this.group ? (this._accessibleName() ? this : null) : this._input;
+		if (this._describing && this._describing !== target) withdrawInputDescribedBy(this._describing, this);
+		this._describing = target;
+		if (!target) return;
 		// Help text in the slot takes the place of `help-text`, also while it is hidden.
 		const slotted = this._helpTexts();
-		const help = slotted.filter(el => !(el as HTMLElement).hidden);
-		const texts = [stripBold(this.supportingLabel), slotted.length ? '' : stripBold(this.helpText)].map(text => text.trim()).filter(Boolean);
-		this._describe(input, [...(byControl.get(input) ?? []), ...help], texts);
+		const supporting = stripBold(this.supportingLabel).trim();
+		const helpText = stripBold(this.helpText).trim();
+		contributeInputDescribedBy(target, this, 'supporting-label', supporting ? [supporting] : []);
+		contributeInputDescribedBy(target, this, 'help-text', slotted.length
+			? slotted.filter(el => !(el as HTMLElement).hidden)
+			: helpText ? [helpText] : []);
 	}
 
 	/** The elements in the `help-text` slot. */
@@ -615,44 +555,8 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		return Array.from(this.children).filter(isHelpText);
 	}
 
-	/**
-	 * Hands one control its description: elements to point at and, for the
-	 * input of the field, texts to say. Texts left out leave what the control
-	 * says alone, so a control that only a list with `for` describes keeps an
-	 * `aria-description` of its own.
-	 *
-	 * Only what changed is written: a control renders on each new array, and
-	 * one that adds a child of its own on render would otherwise set off the
-	 * observer on this field again.
-	 */
-	private _describe(control: Element, elements: readonly Element[], texts?: readonly string[]): void {
-		if (control !== this) this._written.set(control, { elements: [...elements], texts: texts && [...texts] });
-		if (control === this) {
-			// The group points at its own children, which it may: they are in its
-			// tree. Its texts go in an aria-description on itself, which this field
-			// owns: setOwnedAttribute only replaces or removes the one it wrote.
-			applyDescribedBy(this, elements, true);
-			this._appliedGroupDescription = setOwnedAttribute(this, 'aria-description', texts?.join(' ') ?? '', this._appliedGroupDescription);
-			return;
-		}
-		if ('describedByElements' in control) {
-			const described = control as unknown as DescribedElement;
-			if (!sameItems(described.describedByElements, elements)) described.describedByElements = [...elements];
-			if (texts && 'describedByTexts' in control && !sameItems(described.describedByTexts, texts)) described.describedByTexts = [...texts];
-			return;
-		}
-		applyDescribedBy(control, elements);
-		// Not every browser reflects `ariaDescription`, so the attribute. Support
-		// for it is not complete everywhere; a native input in a field is rare,
-		// and every input of this system takes the texts as elements instead.
-		if (texts) this._appliedDescriptions.set(control, setOwnedAttribute(control, 'aria-description', texts.join(' '), this._appliedDescriptions.get(control) ?? null));
-	}
 }
 
-/** Whether two lists hold the same items in the same order. */
-function sameItems<T>(a: readonly T[] | undefined, b: readonly T[]): boolean {
-	return Boolean(a) && a!.length === b.length && a!.every((item, i) => item === b[i]);
-}
 
 
 declare global {

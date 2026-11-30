@@ -802,7 +802,7 @@ describe('nldd-toggle-button – description', () => {
 			el = await fixture<NLDDToggleButton>(`<nldd-toggle-button type="${type}" text="Lijst"></nldd-toggle-button>`);
 			const help = document.createElement('p');
 			document.body.append(help);
-			el.describedByElements = [help];
+			el.describedByParts = [help];
 			await waitForUpdate(el);
 			const target = type === 'radio' ? el : el.shadowRoot!.querySelector(type === 'button' ? 'button' : 'input')!;
 			expect((target as Element & { ariaDescribedByElements: Element[] | null }).ariaDescribedByElements).toEqual([help]);

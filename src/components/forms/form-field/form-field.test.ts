@@ -33,6 +33,12 @@ import '../../actions/button/button.js';
 import '../validation-list/validation-list.js';
 import '../../content/text/text.js';
 
+/** The texts a field hands a control of this system, in their order. */
+function textsOf(control: Element): readonly string[] {
+	return (control as unknown as { describedByParts: readonly (Element | string)[] }).describedByParts
+		.filter((part): part is string => typeof part === 'string');
+}
+
 /** The elements a control points at as its description, in order. */
 function describedBy(el: Element): readonly Element[] {
 	return (el as Element & { ariaDescribedByElements?: readonly Element[] | null })
@@ -362,28 +368,35 @@ describe('nldd-form-field description wiring', () => {
 		expect(describedBy(input)).toEqual([capital]);
 	});
 
-	it('takes its callback back from a validation list that leaves it, and when it leaves the page', async () => {
+	it('lets go of a validation list that leaves it, and of its input when it leaves the page', async () => {
 		el = await fixture(`
-			<nldd-form-field label="Wachtwoord">
-				<input value="abc">
+			<nldd-form-field label="Wachtwoord" help-text="Kies een sterk wachtwoord">
+				<input invalid value="abc">
 				<nldd-validation-list>
-					<nldd-validation-item minlength="8">Minimaal 8 tekens</nldd-validation-item>
+					<nldd-validation-item id="rule-len" minlength="8">Minimaal 8 tekens</nldd-validation-item>
 				</nldd-validation-list>
 				<nldd-validation-list>
-					<nldd-validation-item match="[A-Z]">Een hoofdletter</nldd-validation-item>
+					<nldd-validation-item id="rule-cap" match="[A-Z]">Een hoofdletter</nldd-validation-item>
 				</nldd-validation-list>
 			</nldd-form-field>
 		`);
 		await waitForUpdate(el);
-		const [first, second] = el.querySelectorAll('nldd-validation-list') as unknown as (HTMLElement & { onItemVisibilityChange: (() => void) | null })[];
-		expect(first.onItemVisibilityChange).toBeTypeOf('function');
+		const input = el.querySelector('input')!;
+		const [first] = el.querySelectorAll('nldd-validation-list') as unknown as (HTMLElement & { control: Element | null })[];
+		expect(describedBy(input)).toEqual([el.querySelector('#rule-len'), el.querySelector('#rule-cap')]);
 		document.body.appendChild(first);
 		await waitForUpdate(el);
-		expect(first.onItemVisibilityChange).toBeNull();
-		expect(second.onItemVisibilityChange).toBeTypeOf('function');
+		await waitForUpdate(first);
+		// Out of the field, it is about no control unless it names one with `for`.
+		expect(first.control).toBeNull();
+		expect(describedBy(input)).toEqual([el.querySelector('#rule-cap')]);
+		expect(input.getAttribute('aria-description')).toBe('Kies een sterk wachtwoord');
+		// The input stays on the page, moved out of a field that leaves.
+		document.body.appendChild(input);
 		el.remove();
-		expect(second.onItemVisibilityChange).toBeNull();
+		expect(input.hasAttribute('aria-description')).toBe(false);
 		first.remove();
+		input.remove();
 	});
 
 	it('keeps describing the input when the control turns valid again', async () => {
@@ -420,7 +433,7 @@ describe('nldd-form-field description wiring', () => {
 		expect(describedBy(el.querySelector('#ctrl-2')!)).toHaveLength(2);
 	});
 
-	it('leaves a list in a wrapper alone: only a direct child is the field\'s', async () => {
+	it('leaves a list in a wrapper to itself: only a direct child is the field\'s, and one with `for` describes its control on its own', async () => {
 		el = await fixture(`
 			<nldd-form-field label="E-mail">
 				<input id="mail" invalid value="a">
@@ -434,9 +447,11 @@ describe('nldd-form-field description wiring', () => {
 		await waitForUpdate(el);
 		const list = el.querySelector('nldd-validation-list') as HTMLElement & { control: Element | null };
 		expect(list.control).toBeNull();
+		expect(describedBy(el.querySelector('#mail')!)).toEqual([]);
 		list.setAttribute('for', 'mail');
 		await waitForUpdate(el);
-		expect(describedBy(el.querySelector('#mail')!)).toEqual([]);
+		await waitForUpdate(list);
+		expect(describedBy(el.querySelector('#mail')!)).toEqual([el.querySelector('#mail-rule')]);
 	});
 
 	it('describes the control a list with `for` names, not the input of the field (#415)', async () => {
@@ -565,7 +580,7 @@ describe('nldd-form-field – name and description in words', () => {
 		expect(help.querySelector('b')?.textContent).toBe('in je paspoort');
 	});
 
-	it('reads the errors, then the supporting label, then the help text to a control of this system', async () => {
+	it('reads the supporting label, then the errors, then the help text to a control of this system', async () => {
 		el = await fixture(`
 			<nldd-form-field label="Email" supporting-label="Je **werk**adres" help-text="We sturen hier de bevestiging heen">
 				<nldd-text-field invalid value="a"></nldd-text-field>
@@ -578,18 +593,22 @@ describe('nldd-form-field – name and description in words', () => {
 		const control = el.querySelector('nldd-text-field') as HTMLElement & { updateComplete: Promise<boolean> };
 		await control.updateComplete;
 		const refs = describedBy(control.shadowRoot!.querySelector('input')!);
-		expect(refs[0]).toBe(el.querySelector('#rule-mail'));
-		expect(refs.slice(1).map(ref => ref.textContent)).toEqual(['Je werkadres', 'We sturen hier de bevestiging heen']);
+		// The order on screen: the supporting label under the label, the error
+		// under the input, the help text under that.
+		expect(refs[0].textContent).toBe('Je werkadres');
+		expect(refs[1]).toBe(el.querySelector('#rule-mail'));
+		expect(refs[2].textContent).toBe('We sturen hier de bevestiging heen');
+		expect(refs).toHaveLength(3);
 	});
 
 	it('follows a change of help-text', async () => {
 		el = await fixture('<nldd-form-field label="Naam" help-text="Eerst"><nldd-text-field></nldd-text-field></nldd-form-field>');
 		await waitForUpdate(el);
-		const control = el.querySelector('nldd-text-field') as HTMLElement & { describedByTexts: readonly string[] };
-		expect(control.describedByTexts).toEqual(['Eerst']);
+		const control = el.querySelector('nldd-text-field')!;
+		expect(textsOf(control)).toEqual(['Eerst']);
 		(el as HTMLElement & { helpText: string }).helpText = '';
 		await waitForUpdate(el);
-		expect(control.describedByTexts).toEqual([]);
+		expect(textsOf(control)).toEqual([]);
 	});
 
 	it('says the texts as aria-description on a native input, and leaves one of its own alone', async () => {
@@ -640,8 +659,8 @@ describe('nldd-form-field – group', () => {
 	it('describes itself, not its first control', async () => {
 		el = await fixture(MARKUP);
 		await waitForUpdate(el);
-		const control = el.querySelector('nldd-text-field') as HTMLElement & { describedByTexts: readonly string[] };
-		expect(control.describedByTexts).toEqual([]);
+		const control = el.querySelector('nldd-text-field')!;
+		expect(textsOf(control)).toEqual([]);
 		expect(el.getAttribute('aria-description')).toBe('Zoals op je paspoort');
 	});
 
@@ -649,15 +668,41 @@ describe('nldd-form-field – group', () => {
 		el = await fixture(MARKUP);
 		await waitForUpdate(el);
 		const field = el as HTMLElement & { group: boolean };
-		const control = el.querySelector('nldd-text-field') as HTMLElement & { describedByTexts: readonly string[] };
+		const control = el.querySelector('nldd-text-field')!;
 		field.group = false;
 		await waitForUpdate(el);
 		expect(el.hasAttribute('aria-description')).toBe(false);
-		expect(control.describedByTexts).toEqual(['Zoals op je paspoort']);
+		expect(textsOf(control)).toEqual(['Zoals op je paspoort']);
 		field.group = true;
 		await waitForUpdate(el);
-		expect(control.describedByTexts).toEqual([]);
+		expect(textsOf(control)).toEqual([]);
 		expect(el.getAttribute('aria-description')).toBe('Zoals op je paspoort');
+	});
+
+	it('judges as soon as any of its controls is invalid, and says so on the group', async () => {
+		el = await fixture(`
+			<nldd-form-field label="Adres" group>
+				<nldd-text-field accessible-label="Postcode"></nldd-text-field>
+				<nldd-number-field accessible-label="Huisnummer"></nldd-number-field>
+				<nldd-validation-list>
+					<nldd-validation-item id="address-missing">Vul je adres in.</nldd-validation-item>
+				</nldd-validation-list>
+			</nldd-form-field>
+		`);
+		await waitForUpdate(el);
+		const list = el.querySelector('nldd-validation-list') as HTMLElement & { judging: boolean; updateComplete: Promise<boolean> };
+		const item = el.querySelector('#address-missing') as HTMLElement & { unmet: boolean };
+		// Not the first control: the house number is what is missing.
+		const number = el.querySelector('nldd-number-field')!;
+		number.setAttribute('unmet', 'address-missing');
+		number.setAttribute('invalid', '');
+		await list.updateComplete;
+		await waitForUpdate(el);
+		expect(list.judging).toBe(true);
+		expect(item.unmet).toBe(true);
+		// About the question as a whole: read when the group is reached.
+		expect(describedBy(el)).toEqual([item]);
+		expect(textsOf(el.querySelector('nldd-text-field')!)).toEqual([]);
 	});
 
 	it('takes no role without a label, as an unnamed group says nothing', async () => {

@@ -635,25 +635,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -1450,25 +1437,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -9098,7 +9072,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input and puts the list in the input's accessible description, before the help text. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a date in three fields or a radio group with an \"Anders\" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. More than one question are more fields. The accessible name is the label, followed by \"optioneel\" when the field is `optional`. The accessible description is what is wrong first, then the help text in the slot, then the supporting label and `help-text`. Those last two are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.",
+          "description": "A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a date in three fields or a radio group with an \"Anders\" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. More than one question are more fields. The accessible name is the label, followed by \"optioneel\" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.",
           "name": "NLDDFormField",
           "members": [
             {
@@ -9205,7 +9179,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input.",
+              "description": "Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input, first, before the validation and the help text.",
               "fieldName": "supportingLabel"
             },
             {
@@ -9214,7 +9188,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the validation and the supporting label. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.",
+              "description": "Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the supporting label and the validation. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.",
               "fieldName": "helpText"
             },
             {
@@ -9609,7 +9583,7 @@
         },
         {
           "kind": "class",
-          "description": "Nederlandse Digitale Dienst Validation List (Lit + TypeScript) Everything a value has to satisfy, in one list. A requirement you can state up front is an item with a rule, and it checks itself while you type. One only a server can decide is an item without a rule, and the app names it in `unmet` on the control. The list has two modes and `judging` is the switch. Before a verdict it shows its hints, which are the requirements of the field. After one it shows everything the value does not satisfy, and the hints are gone. It throws that switch itself the moment its control turns `invalid`, so when the field is judged is the consumer's decision, and the right moment is on submit. Hints are off by default. A phone number does not need its format spelled out before anyone has typed, while the rules for a password do. There are no checkmarks. The control already shows a validation icon of its own, and repeating that per line says the same thing three times. A field can be `invalid` while no item fails: the browser rejects `naam@` as an e-mail address, and a `match=\"@\"` item passes it. The list then says what it can itself, so a field never turns red without a reason under it. It reads the control's `validity` and names what is wrong (an invalid e-mail or web address, an empty required field, too short, too long, too low, too high), and says \"Dit klopt nog niet.\" when it cannot tell. An item of your own that fails always wins over this line. The line is an nldd-validation-item the list adds to its own children while it is needed, so nldd-form-field reads it to the control as it does every other item: a line in the list's shadow root would be out of its reach.",
+          "description": "Nederlandse Digitale Dienst Validation List (Lit + TypeScript) Everything a value has to satisfy, in one list. A requirement you can state up front is an item with a rule, and it checks itself while you type. One only a server can decide is an item without a rule, and the app names it in `unmet` on the control. The list has two modes and `judging` is the switch. Before a verdict it shows its hints, which are the requirements of the field. After one it shows everything the value does not satisfy, and the hints are gone. It throws that switch itself the moment its control turns `invalid`, so when the field is judged is the consumer's decision, and the right moment is on submit. Hints are off by default. A phone number does not need its format spelled out before anyone has typed, while the rules for a password do. There are no checkmarks. The control already shows a validation icon of its own, and repeating that per line says the same thing three times. A field can be `invalid` while no item fails: the browser rejects `naam@` as an e-mail address, and a `match=\"@\"` item passes it. The list then says what it can itself, so a field never turns red without a reason under it. It reads the control's `validity` and names what is wrong (an invalid e-mail or web address, an empty required field, too short, too long, too low, too high), and says \"Dit klopt nog niet.\" when it cannot tell. An item of your own that fails always wins over this line. The line is an nldd-validation-item the list adds to its own children while it is needed, so the control can point at it as at every other item: a line in the list's shadow root would be out of its reach. The list describes its control itself with the items on screen, whether it sits in an nldd-form-field or stands on its own with `for`. Its part comes after the supporting label of a field and before its help text, the order they stand in on screen.",
           "name": "NLDDValidationList",
           "members": [
             {
@@ -9699,7 +9673,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Id of the control this list is about. Not needed inside an nldd-form-field, which hands its own control over.",
+              "description": "Id of the control this list is about, which it reads and describes with its items on screen, inside an nldd-form-field or outside one. Not needed for the input of the field it sits in, which the field hands over.",
               "fieldName": "for"
             },
             {
@@ -11016,25 +10990,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -11866,25 +11827,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -12439,25 +12387,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -13547,25 +13482,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -14672,25 +14594,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -15457,25 +15366,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -16130,25 +16026,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -17042,25 +16925,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -17804,25 +17674,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -18685,25 +18542,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -19513,25 +19357,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -20339,25 +20170,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -21090,25 +20908,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -21936,25 +21741,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -22705,25 +22497,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -24430,25 +24209,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -25166,25 +24932,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -26585,25 +26338,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -27220,25 +26960,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -31271,25 +30998,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -32563,25 +32277,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -33756,25 +33457,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -34537,25 +34225,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -35651,25 +35326,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -36512,25 +36174,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -50018,25 +49667,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -56052,25 +55688,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -56126,7 +55749,7 @@
                 "text": "HTMLElement[]"
               },
               "default": "[]",
-              "description": "The hidden elements that carry `describedByTexts`. Public for the same\nreason as `describedTarget()`.",
+              "description": "The hidden elements that carry the texts of `describedByParts`. Public\nfor the same reason as `describedTarget()`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -56161,7 +55784,7 @@
                   }
                 }
               ],
-              "description": "The texts nldd-form-field hands over, as hidden elements in this shadow\nroot for the control to point at. Public for the same reason as\n`describedTarget()`.",
+              "description": "`describedByParts` as elements, in their order: an element as it is, a\ntext as a hidden element in this shadow root for the control to point\nat. A control that is this element says the texts itself instead (see\n`_appDescriptions`). Public for the same reason as `describedTarget()`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -57035,6 +56658,66 @@
         },
         {
           "kind": "function",
+          "name": "contributeInputDescribedBy",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "source",
+              "type": {
+                "text": "object"
+              }
+            },
+            {
+              "name": "kind",
+              "type": {
+                "text": "InputDescriptionKind"
+              }
+            },
+            {
+              "name": "parts",
+              "type": {
+                "text": "readonly DescriptionPart[]"
+              }
+            }
+          ],
+          "description": "Adds what one source says about an input to its description, or replaces\nwhat that source said before as this kind.\n\nThe description of an input comes from more than one place: nldd-form-field\ngives its supporting label and help text, an nldd-validation-list gives the\nitems on screen. Each says only its own part, and the input hears all of\nthem, in the order of `InputDescriptionKind`. No source overwrites another,\nand none has to know what the others said, so a list outside a form field\ndescribes its input as well as one inside.\n\n`input` is the element the description belongs to: a control of this\nsystem, which puts the parts where it renders them; a native control, which\nis pointed at the elements and says the texts as `aria-description`; or a\nform field that is a `group`, described as a native element is.\n\nOnly what changed is written: a control renders on each new list, and one\nthat adds a child of its own on render would set its observers off again."
+        },
+        {
+          "kind": "function",
+          "name": "withdrawInputDescribedBy",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "source",
+              "type": {
+                "text": "object"
+              }
+            }
+          ],
+          "description": "Takes back everything one source said about an input."
+        },
+        {
+          "kind": "function",
           "name": "applyInvalid",
           "return": {
             "type": {
@@ -57068,21 +56751,12 @@
           "members": [
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`."
-            },
-            {
-              "kind": "field",
-              "name": "describedByTexts",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "default": "[]",
-              "description": "Set by nldd-form-field: its supporting label and help text, which it\nrenders in its own shadow root where no reference from here can reach\nthem. Each becomes a hidden element in this shadow root, read after\n`describedByElements`. A consumer never writes this."
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`."
             },
             {
               "kind": "field",
@@ -57122,7 +56796,7 @@
                 "text": "HTMLElement[]"
               },
               "default": "[]",
-              "description": "The hidden elements that carry `describedByTexts`. Public for the same\nreason as `describedTarget()`."
+              "description": "The hidden elements that carry the texts of `describedByParts`. Public\nfor the same reason as `describedTarget()`."
             },
             {
               "kind": "field",
@@ -57149,7 +56823,7 @@
                   }
                 }
               ],
-              "description": "The texts nldd-form-field hands over, as hidden elements in this shadow\nroot for the control to point at. Public for the same reason as\n`describedTarget()`."
+              "description": "`describedByParts` as elements, in their order: an element as it is, a\ntext as a hidden element in this shadow root for the control to point\nat. A control that is this element says the texts itself instead (see\n`_appDescriptions`). Public for the same reason as `describedTarget()`."
             },
             {
               "kind": "method",
@@ -57226,6 +56900,22 @@
           "name": "applyDescribedBy",
           "declaration": {
             "name": "applyDescribedBy",
+            "module": "src/utilities/described-by-mixin.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "contributeInputDescribedBy",
+          "declaration": {
+            "name": "contributeInputDescribedBy",
+            "module": "src/utilities/described-by-mixin.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "withdrawInputDescribedBy",
+          "declaration": {
+            "name": "withdrawInputDescribedBy",
             "module": "src/utilities/described-by-mixin.ts"
           }
         },

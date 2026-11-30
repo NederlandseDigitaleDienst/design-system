@@ -309,7 +309,7 @@ describe('nldd-search-field – dismiss', () => {
 			el = await fixture<NLDDSearchField>('<nldd-search-field placeholder="Zoek" shortcut="/"></nldd-search-field>');
 			const help = document.createElement('span');
 			document.body.append(help);
-			el.describedByElements = [help];
+			el.describedByParts = [help];
 			await waitForUpdate(el);
 			const hint = el.shadowRoot!.querySelector('.search-field__shortcut')!;
 			const input = el.shadowRoot!.querySelector('input') as HTMLInputElement & { ariaDescribedByElements: Element[] | null };

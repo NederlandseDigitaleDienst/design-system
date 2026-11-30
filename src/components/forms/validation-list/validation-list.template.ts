@@ -1,12 +1,12 @@
 import { html, TemplateResult } from 'lit';
 import type { NLDDValidationList, NLDDValidationItem } from './validation-list.js';
 
-export function validationListTemplate(_component: NLDDValidationList): TemplateResult {
+export function validationListTemplate(component: NLDDValidationList): TemplateResult {
 	return html`
 		<div class="validation-list"
 			role="list"
 		>
-			<slot></slot>
+			<slot @slotchange=${() => component.requestUpdate()}></slot>
 		</div>
 	`;
 }

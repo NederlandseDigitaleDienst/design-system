@@ -517,6 +517,31 @@ describe('nldd-validation-list', () => {
 	});
 });
 
+describe('nldd-validation-list on its own', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	it('describes the control its `for` names, outside a form field too', async () => {
+		el = await fixture(`
+			<div>
+				<input id="postcode" invalid value="12">
+				<nldd-validation-list for="postcode">
+					<nldd-validation-item id="postcode-length" minlength="6">Zes tekens, zoals 1234 AB</nldd-validation-item>
+				</nldd-validation-list>
+			</div>
+		`);
+		const list = el.querySelector('nldd-validation-list') as NLDDValidationList;
+		await list.updateComplete;
+		const input = el.querySelector('input') as HTMLInputElement & { ariaDescribedByElements: Element[] | null };
+		expect(input.ariaDescribedByElements).toEqual([el.querySelector('#postcode-length')]);
+		list.remove();
+		expect(input.ariaDescribedByElements).toBeNull();
+	});
+});
+
 describe('nldd-form markeert een control op het moment dat het platform het zegt', () => {
 	let el: HTMLElement;
 

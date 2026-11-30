@@ -26,15 +26,20 @@
  * too low, too high), and says "Dit klopt nog niet." when it
  * cannot tell. An item of your own that fails always wins over this line.
  * The line is an nldd-validation-item the list adds to its own children while
- * it is needed, so nldd-form-field reads it to the control as it does every
- * other item: a line in the list's shadow root would be out of its reach.
+ * it is needed, so the control can point at it as at every other item: a line
+ * in the list's shadow root would be out of its reach.
+ *
+ * The list describes its control itself with the items on screen, whether it
+ * sits in an nldd-form-field or stands on its own with `for`. Its part comes
+ * after the supporting label of a field and before its help text, the order
+ * they stand in on screen.
  *
  * @element nldd-validation-list
  * @keywords error message, form validation, foutmelding, validatie
  *
  * @attr {boolean} hint - Show every item before there is a verdict, as the requirements of the field. Overridable per item.
  * @attr {boolean} judging - Drop the hints, because this field has been judged. Turned on by the list itself once its control is `invalid`, and settable by hand. What turns red follows `invalid`, not this.
- * @attr {string} for - Id of the control this list is about. Not needed inside an nldd-form-field, which hands its own control over.
+ * @attr {string} for - Id of the control this list is about, which it reads and describes with its items on screen, inside an nldd-form-field or outside one. Not needed for the input of the field it sits in, which the field hands over.
  * @attr {object} translations - Override translation keys (the line the list shows when the field is invalid and no item fails); unset keys fall back to Dutch.
  *
  * @slot - nldd-validation-item elements.
@@ -78,6 +83,7 @@ import { validationListTemplate, validationItemTemplate } from './validation-lis
 import { setState, styleState } from '../../../utilities/element-state.js';
 import { nlddValidationListTranslations } from './validation-list.i18n.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
+import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 
 /** A control that can report its own validity to the form. */
 interface ValidatableControl extends Element {
@@ -166,10 +172,7 @@ export class NLDDValidationItem extends LitElement {
 	override updated(changed: PropertyValues) {
 		const list = this.parentElement instanceof NLDDValidationList ? this.parentElement : null;
 		if (changed.has('unmet')) styleState(this, 'unmet', this.unmet);
-		if (changed.has('visible')) {
-			styleState(this, 'visible', this.visible);
-			list?.onItemVisibilityChange?.();
-		}
+		if (changed.has('visible')) styleState(this, 'visible', this.visible);
 		if (['match', 'minlength', 'maxlength', 'required'].some((key) => changed.has(key))) list?.requestUpdate();
 	}
 
@@ -236,10 +239,24 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 	value?: string;
 
 	/**
-	 * @internal Called when one of the items shows or hides. Set by
-	 * nldd-form-field, which describes its control with the items on screen.
+	 * @internal The element the items on screen describe, when that is not the
+	 * control: a form field that is a `group` describes itself with the list,
+	 * and one without a name, which has no role to carry it, describes nothing
+	 * (null). Set by nldd-form-field; unset, the list describes its control.
 	 */
-	onItemVisibilityChange: (() => void) | null = null;
+	@property({ attribute: false })
+	describes: Element | null | undefined = undefined;
+
+	/**
+	 * @internal In a `group`, every control of the group: the list judges and
+	 * turns critical as soon as one of them is `invalid`, and reads `unmet` on
+	 * each, while it reads the value of `control`. Set by nldd-form-field.
+	 */
+	@property({ attribute: false })
+	judgedBy: readonly Element[] = [];
+
+	/** The element this list described last, to take that back when it changes. */
+	private _described: Element | null = null;
 
 	@state()
 	private _resolved: Element | null = null;
@@ -255,6 +272,7 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 	override disconnectedCallback() {
 		super.disconnectedCallback();
 		this._detach();
+		this._describe([]);
 	}
 
 	/**
@@ -267,7 +285,7 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 	 * found by id or handed over as a property, and the items are light DOM.
 	 */
 	override willUpdate(changed: PropertyValues) {
-		if (changed.has('for') || changed.has('control')) this._resolve();
+		if (changed.has('for') || changed.has('control') || changed.has('judgedBy')) this._resolve();
 		this._latchJudging();
 	}
 
@@ -281,7 +299,14 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 	 * whether the hints are still on screen.
 	 */
 	private _latchJudging(): void {
-		if (this._resolved?.hasAttribute('invalid')) this.judging = true;
+		if (this._watched().some((control) => control.hasAttribute('invalid'))) this.judging = true;
+	}
+
+	/** The controls whose `invalid` and `unmet` count: its own, and in a group every control of it. */
+	private _watched(): Element[] {
+		const own = this._resolved ? [this._resolved] : [];
+		if (this.for) return own;
+		return [...own, ...this.judgedBy.filter((control) => control !== this._resolved)];
 	}
 
 	override render() {
@@ -311,7 +336,8 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 		// body does, runs disconnectedCallback and takes the listener with it. The
 		// control never changed, so comparing only that would find no work to do
 		// and the list would sit there reacting to nothing.
-		if (next === this._resolved && this._observer) return;
+		const watched = [...new Set([next, ...(this.for ? [] : this.judgedBy)].filter((el): el is Element => Boolean(el)))];
+		if (next === this._resolved && this._observer && sameElements(watched, this._observing)) return;
 
 		this._detach();
 		this._resolved = next;
@@ -322,13 +348,37 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 			this._latchJudging();
 			this._evaluate();
 		});
-		this._observer.observe(next, { attributes: true, attributeFilter: ['invalid', 'unmet', 'required'] });
+		this._observing = watched;
+		for (const control of this._observing) {
+			this._observer.observe(control, { attributes: true, attributeFilter: ['invalid', 'unmet', 'required'] });
+		}
 	}
+
+	/** The controls the observer watches now. */
+	private _observing: Element[] = [];
 
 	private _detach(): void {
 		this._resolved?.removeEventListener('input', this._onInput);
 		this._observer?.disconnect();
 		this._observer = null;
+		this._observing = [];
+	}
+
+	/**
+	 * Describes its control, or what `describes` names, with the items on
+	 * screen, and takes that back from what it described before.
+	 *
+	 * The items and not the list. Safari passes nothing on to VoiceOver for an
+	 * element whose text sits in a `role="list"`, which the list renders, so a
+	 * reference to the list was an empty description there. Only the visible
+	 * items, because an element referenced directly is read even while it is
+	 * hidden: a met requirement would still be read out.
+	 */
+	private _describe(items: readonly Element[]): void {
+		const target = this.isConnected ? (this.describes === undefined ? this._resolved : this.describes) : null;
+		if (this._described && this._described !== target) withdrawInputDescribedBy(this._described, this);
+		this._described = target;
+		if (target) contributeInputDescribedBy(target, this, 'validation', items);
 	}
 
 	private _currentValue(): string {
@@ -357,8 +407,9 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 		// `invalid` decides what turns critical, so a line never goes red under a
 		// field that looks fine; `judging` only decides whether the hints are
 		// still on screen, and unlike `invalid` it does not come back off.
-		const invalid = control?.hasAttribute('invalid') ?? false;
-		const named = (control?.getAttribute('unmet') ?? '').split(' ').filter(Boolean);
+		const watched = this._watched();
+		const invalid = watched.some((el) => el.hasAttribute('invalid'));
+		const named = watched.flatMap((el) => (el.getAttribute('unmet') ?? '').split(' ').filter(Boolean));
 		const value = this._currentValue();
 		const items = this._items;
 		// Read as a property and as an attribute, which covers the nldd controls
@@ -393,6 +444,7 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 
 		const fallback = invalid && !items.some((item) => item.unmet) ? this._fallbackText() : '';
 		this._syncFallbackItem(fallback);
+		this._describe([...items, ...(this._fallbackItem ? [this._fallbackItem] : [])].filter((item) => item.visible));
 		this.classList.toggle('has-items', anyVisible || Boolean(fallback));
 		setState(this, 'rule-and-unmet', ruleAndUnmet);
 		this._reportValidity(anyRuleFails, messages);
@@ -458,6 +510,12 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 		if (!control?.setCustomValidity) return;
 		control.setCustomValidity(fails ? messages.filter(Boolean).join('. ') : '');
 	}
+}
+
+
+/** Whether two lists hold the same elements in the same order. */
+function sameElements(a: readonly Element[], b: readonly Element[]): boolean {
+	return a.length === b.length && a.every((el, i) => el === b[i]);
 }
 
 

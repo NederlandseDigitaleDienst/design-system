@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../test-utils.js';
+import { contributeInputDescribedBy, withdrawInputDescribedBy } from './described-by-mixin.js';
 import '../components/actions/button/button.js';
 import '../components/actions/icon-button/icon-button.js';
 import '../components/navigation/link/link.js';
@@ -177,5 +178,79 @@ describe('accessible-described-by and accessible-description', () => {
 		texted.removeAttribute('accessible-description');
 		await waitForUpdate(texted);
 		expect(second.getAttribute('aria-description')).not.toContain('Alleen lezen');
+	});
+});
+
+describe('contributeInputDescribedBy', () => {
+	let root: HTMLElement;
+
+	afterEach(() => {
+		if (root) cleanup(root);
+	});
+
+	const parts = (el: Element) => (el as unknown as { describedByParts: readonly (Element | string)[] }).describedByParts;
+
+	it('puts the parts in the order of their kind, whoever said them first', async () => {
+		root = await fixture('<div><nldd-text-field></nldd-text-field><p id="error">Fout</p><p id="help">Hulp</p></div>');
+		const field = root.querySelector('nldd-text-field')!;
+		const [error, help] = [root.querySelector('#error')!, root.querySelector('#help')!];
+		const formField = {};
+		const list = {};
+		contributeInputDescribedBy(field, formField, 'help-text', [help]);
+		contributeInputDescribedBy(field, list, 'validation', [error]);
+		contributeInputDescribedBy(field, formField, 'supporting-label', ['Voluit']);
+		expect(parts(field)).toEqual(['Voluit', error, help]);
+	});
+
+	it('takes back only what one source said', async () => {
+		root = await fixture('<div><nldd-text-field></nldd-text-field><p id="error">Fout</p></div>');
+		const field = root.querySelector('nldd-text-field')!;
+		const error = root.querySelector('#error')!;
+		const formField = {};
+		const list = {};
+		contributeInputDescribedBy(field, formField, 'help-text', ['Hulp']);
+		contributeInputDescribedBy(field, list, 'validation', [error]);
+		withdrawInputDescribedBy(field, formField);
+		expect(parts(field)).toEqual([error]);
+		contributeInputDescribedBy(field, list, 'validation', []);
+		expect(parts(field)).toEqual([]);
+	});
+
+	it('points a native input at the elements, and says the texts as an aria-description it owns', async () => {
+		root = await fixture('<div><input><p id="error">Fout</p></div>');
+		const input = root.querySelector('input')! as unknown as Described;
+		const error = root.querySelector('#error')!;
+		const source = {};
+		contributeInputDescribedBy(input, source, 'validation', [error]);
+		contributeInputDescribedBy(input, source, 'supporting-label', ['Voluit']);
+		expect(input.ariaDescribedByElements).toEqual([error]);
+		expect(input.getAttribute('aria-description')).toBe('Voluit');
+		withdrawInputDescribedBy(input, source);
+		expect(input.ariaDescribedByElements).toBeNull();
+		expect(input.hasAttribute('aria-description')).toBe(false);
+	});
+
+	it('leaves an aria-description the app wrote on a native input alone', async () => {
+		root = await fixture('<div><input aria-description="Eigen"></div>');
+		const input = root.querySelector('input')!;
+		const source = {};
+		contributeInputDescribedBy(input, source, 'help-text', ['Hulp']);
+		expect(input.getAttribute('aria-description')).toBe('Eigen');
+		withdrawInputDescribedBy(input, source);
+		expect(input.getAttribute('aria-description')).toBe('Eigen');
+	});
+
+	it('reads the texts of a control of this system in their place among the elements', async () => {
+		root = await fixture('<div><nldd-text-field></nldd-text-field><p id="error">Fout</p></div>');
+		const field = root.querySelector('nldd-text-field')! as HTMLElement & { updateComplete: Promise<boolean> };
+		const error = root.querySelector('#error')!;
+		const source = {};
+		contributeInputDescribedBy(field, source, 'supporting-label', ['Voluit']);
+		contributeInputDescribedBy(field, source, 'validation', [error]);
+		contributeInputDescribedBy(field, source, 'help-text', ['Hulp']);
+		await field.updateComplete;
+		const input = field.shadowRoot!.querySelector('input')! as unknown as Described;
+		expect(textOf(input.ariaDescribedByElements)).toEqual(['Voluit', 'Fout', 'Hulp']);
+		expect(input.ariaDescribedByElements![1]).toBe(error);
 	});
 });
