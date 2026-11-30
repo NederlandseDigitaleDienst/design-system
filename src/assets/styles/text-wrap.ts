@@ -113,7 +113,9 @@ export const wrapCodeText = css`
  * piece without a space or a hyphen. Breaks as code does, and the component
  * that shows the name adds places to break after a dot, an underscore and a
  * slash with {@link fileNameBreaks}, which CSS cannot. A piece without any
- * still breaks between two characters at the edge.
+ * still breaks between two characters at the edge. The same declarations as
+ * `wrapCodeText` today, and a set of its own so that one can change without
+ * the other.
  */
 export const wrapFileName = css`
 	overflow-wrap: break-word;

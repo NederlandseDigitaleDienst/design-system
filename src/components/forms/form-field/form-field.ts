@@ -223,7 +223,8 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	}
 
 	override updated(changed: Map<PropertyKey, unknown>) {
-		// `firstUpdated` has looked already.
+		// `firstUpdated` has looked already, with every property as it is now:
+		// Lit calls it in the same update, just before this.
 		if (!this._settled) {
 			this._settled = true;
 			return;
