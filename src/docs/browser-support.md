@@ -1,6 +1,6 @@
 # Browserondersteuning
 
-De componenten werken in de huidige versies van Chrome, Edge, Firefox en Safari, op de computer en op de telefoon. Wat ze van een browser vragen, lees je af aan [Baseline](https://web.dev/baseline): de status die de WebDX Community Group van het W3C aan elke webfeature geeft. Een feature is *nieuw beschikbaar* zodra hij in al die browsers zit, en *breed beschikbaar* 30 maanden later, als bijna iedereen een versie heeft die hem ondersteunt.
+De componenten werken in de huidige versies van Chrome, Edge, Firefox en Safari, op de computer en op de telefoon. Wat ze van een browser vragen, toetsen we aan [Baseline](https://web.dev/baseline): de status die de WebDX Community Group van het W3C aan elke webfeature geeft. Een feature is *nieuw beschikbaar* zodra hij in al die browsers zit, en *breed beschikbaar* 30 maanden later, als bijna iedereen een versie heeft die hem ondersteunt.
 
 ## Wat we gebruiken
 
