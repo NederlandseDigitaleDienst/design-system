@@ -1,4 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDToggleButton } from './toggle-button.js';
 import { hasShortcut, shortcutLabel } from '../../../utilities/shortcut.js';
 import '../../content/tooltip/tooltip.js';
@@ -53,10 +54,8 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 			></nldd-icon>` : nothing}</slot>`;
 
 	/* What the stylesheet can't see for itself: a slotted icon lives in the
-	 * light DOM. The side with an icon gets less padding than the side with text. */
-	const blockClass = component.variant !== 'text' && (component._hasIcon || showPlaceholder)
-		? 'toggle-button has-icon'
-		: 'toggle-button';
+	 * light DOM. On lg the icon then stands above the text. */
+	const states = classMap({ 'has-icon': component.variant !== 'text' && (component._hasIcon || showPlaceholder) });
 
 	const textContent = showText
 		? html`<span class="toggle-button__text">${component.text}</span>`
@@ -73,7 +72,7 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 		// a missing value. It is hidden, since rendered it would be a radio inside the
 		// element that is the radio, and hidden it still reports.
 		result = html`
-			<div class=${blockClass}>
+			<div class="toggle-button ${states}">
 				<input class="toggle-button__validation-input"
 					type="radio"
 					name="nldd-validation"
@@ -88,7 +87,7 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 		`;
 	} else if (component.type === 'checkbox') {
 		result = html`
-			<label class=${blockClass}>
+			<label class="toggle-button ${states}">
 				<input class="toggle-button__input"
 					type="checkbox"
 					.checked=${component.selected}
@@ -105,7 +104,7 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 		`;
 	} else {
 		result = html`
-			<button class=${blockClass}
+			<button class="toggle-button ${states}"
 				type="button"
 				aria-pressed=${component.selected}
 				?disabled=${component.disabled}
