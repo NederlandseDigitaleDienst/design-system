@@ -1,4 +1,5 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDButton } from './button.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
@@ -54,12 +55,13 @@ function renderContent(component: NLDDButton) {
 export function template(this: NLDDButton, helpers: TemplateHelpers) {
 	const content = renderContent(this);
 
-	const buttonClass = ['button',
-		this.supportingText ? 'has-supporting-text' : '',
-		this._hasStartIcon ? 'has-start-icon' : '',
-		this._hasEndIcon ? 'has-end-icon' : '',
-		this._interest.overlay ? 'has-interest' : '',
-	].filter(Boolean).join(' ');
+	const buttonClass = classMap({
+		button: true,
+		'has-supporting-text': Boolean(this.supportingText),
+		'has-start-icon': this._hasStartIcon,
+		'has-end-icon': this._hasEndIcon,
+		'has-interest': Boolean(this._interest.overlay),
+	});
 
 	// `expandable` (disclosure widget signal) or `popup-type` (popup container
 	// signal) both require aria-expanded to always be present so screen

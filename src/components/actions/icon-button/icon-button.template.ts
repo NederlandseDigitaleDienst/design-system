@@ -1,4 +1,5 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDIconButton } from './icon-button.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
@@ -77,7 +78,7 @@ export function template(this: NLDDIconButton) {
 		`
 		: nothing;
 
-	const controlClass = this._interest.overlay ? 'icon-button has-interest' : 'icon-button';
+	const controlClass = classMap({ 'icon-button': true, 'has-interest': Boolean(this._interest.overlay) });
 
 	const renderButton = () => {
 		if (this.href) {
