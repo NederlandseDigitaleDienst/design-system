@@ -147,6 +147,36 @@ describe('nldd-form-field', () => {
 		expect(look).toHaveBeenCalledTimes(1);
 	});
 
+	// An input that adds options on every key, as a combo box filters, would
+	// otherwise make the field look again each time.
+	it('does not look again for what changes inside an input it found', async () => {
+		el = await fixture('<nldd-form-field label="Gemeente"><div><select><option>A</option></select></div></nldd-form-field>');
+		await waitForUpdate(el);
+		const look = vi.spyOn(el as unknown as { _onSlotChange: () => void }, '_onSlotChange');
+		const select = el.querySelector('select')!;
+		for (let i = 0; i < 20; i++) select.append(new Option(`Optie ${i}`));
+		select.options[0].hidden = true;
+		await waitForUpdate(el);
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(look).not.toHaveBeenCalled();
+	});
+
+	it('takes back only the description it wrote on each control', async () => {
+		el = await fixture('<nldd-form-field label="Naam" help-text="Zoals in je paspoort"><div><input></div></nldd-form-field>');
+		await waitForUpdate(el);
+		const first = el.querySelector('input')!;
+		expect(first.getAttribute('aria-description')).toBe('Zoals in je paspoort');
+		// The input is swapped for another, as a framework does; the first one now
+		// carries a description of the app's own, which the field leaves alone.
+		first.setAttribute('aria-description', 'Van de app');
+		const second = document.createElement('input');
+		first.replaceWith(second);
+		await waitForUpdate(el);
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(second.getAttribute('aria-description')).toBe('Zoals in je paspoort');
+		expect(first.getAttribute('aria-description')).toBe('Van de app');
+	});
+
 	it('leaves hidden help text out of the description, and takes it back when it shows', async () => {
 		// A hidden element that is referenced is still read out.
 		el = await fixture(`

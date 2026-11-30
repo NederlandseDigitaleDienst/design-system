@@ -205,10 +205,9 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 
 	/** The last label this field wrote onto the control, so it only takes back its own. */
 	private _appliedLabel: string | null = null;
-	/** The aria-description this field wrote onto a control without the DescribedBy channel.
-	 *  One value, not one per control: only the field's own `_input` (or the field itself, as a
-	 *  group) is described with texts. Describe a second control this way and it needs a map. */
-	private _appliedDescription: string | null = null;
+	/** The aria-description this field wrote onto each control without the DescribedBy channel,
+	 *  so it only takes back its own: one per control, as a second control may get texts too. */
+	private _appliedDescriptions = new WeakMap<Element, string | null>();
 	/** The control this field is about now, to hand back what it wrote when that changes. */
 	private _input: Element | null = null;
 	/** Controls other than the input that a validation list with `for` describes. */
@@ -323,7 +322,7 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		this._appliedLabel = null;
 		const written = this._written.get(control);
 		if (written && this._stillOurs(control, written)) this._describe(control, [], []);
-		this._appliedDescription = null;
+		this._appliedDescriptions.delete(control);
 		this._written.delete(control);
 	}
 
@@ -645,7 +644,7 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		// Not every browser reflects `ariaDescription`, so the attribute. Support
 		// for it is not complete everywhere; a native input in a field is rare,
 		// and every input of this system takes the texts as elements instead.
-		if (texts) this._appliedDescription = setOwnedAttribute(control, 'aria-description', texts.join(' '), this._appliedDescription);
+		if (texts) this._appliedDescriptions.set(control, setOwnedAttribute(control, 'aria-description', texts.join(' '), this._appliedDescriptions.get(control) ?? null));
 	}
 }
 
