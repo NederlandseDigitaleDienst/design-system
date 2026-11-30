@@ -554,10 +554,7 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	private _helpTexts(): Element[] {
 		return Array.from(this.children).filter(isHelpText);
 	}
-
 }
-
-
 
 declare global {
 	interface HTMLElementTagNameMap {
