@@ -78,13 +78,13 @@ export function template(this: NLDDIconButton) {
 		`
 		: nothing;
 
-	const controlClass = classMap({ 'icon-button': true, 'has-interest': Boolean(this._interest.overlay) });
+	const states = classMap({ 'has-interest': Boolean(this._interest.overlay) });
 
 	const renderButton = () => {
 		if (this.href) {
 			const resolvedRel = linkRel(this.rel, this.target);
 			return html`
-				<a class=${controlClass}
+				<a class="icon-button ${states}"
 					href=${this.href}
 					target=${this.target || nothing}
 					rel=${resolvedRel || nothing}
@@ -109,7 +109,7 @@ export function template(this: NLDDIconButton) {
 		// but those browsers don't support the Popover API at all, so the menu
 		// this button drives is non-functional regardless. No capability check.
 		return html`
-			<button class=${controlClass}
+			<button class="icon-button ${states}"
 				type=${this.type}
 				?disabled=${this.disabled}
 				aria-disabled=${this.disabled ? 'true' : nothing}

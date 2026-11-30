@@ -55,8 +55,7 @@ function renderContent(component: NLDDButton) {
 export function template(this: NLDDButton, helpers: TemplateHelpers) {
 	const content = renderContent(this);
 
-	const buttonClass = classMap({
-		button: true,
+	const states = classMap({
 		'has-supporting-text': Boolean(this.supportingText),
 		'has-interest': Boolean(this._interest.overlay),
 	});
@@ -124,7 +123,7 @@ export function template(this: NLDDButton, helpers: TemplateHelpers) {
 	if (this.href) {
 		const resolvedRel = linkRel(this.rel, this.target);
 		return html`
-			<a class=${buttonClass}
+			<a class="button ${states}"
 				href=${sanitizeUrl(this.href, { allowData: typeof this.download === 'string' }) || nothing}
 				target=${this.target || nothing}
 				rel=${resolvedRel || nothing}
@@ -151,7 +150,7 @@ export function template(this: NLDDButton, helpers: TemplateHelpers) {
 	// browsers don't support the Popover API at all, so the menu this button
 	// drives is non-functional regardless. No per-binding capability check.
 	return html`
-		<button class=${buttonClass}
+		<button class="button ${states}"
 			type=${this.type}
 			?disabled=${this.disabled}
 			aria-disabled=${this.disabled ? 'true' : nothing}
