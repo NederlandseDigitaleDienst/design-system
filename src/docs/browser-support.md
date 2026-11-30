@@ -39,7 +39,7 @@ Nog niet in elke grote browser. Een deel ervan heeft alleen op een telefoon of a
 | Feature | Waar | Zonder |
 | --- | --- | --- |
 | `autocapitalize` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/) met `uppercase` | Het toetsenbord van de telefoon schakelt niet vanzelf naar hoofdletters. |
-| `box-decoration-break` | Een vermelding in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-text-editor`](/componenten/text-editor/) | Loopt een vermelding over meer regels, dan krijgen de regels niet afzonderlijk ronde hoeken en een rand. |
+| `box-decoration-break` | Een mention in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-text-editor`](/componenten/text-editor/) | Loopt een mention over meer regels, dan krijgen de regels niet afzonderlijk ronde hoeken en een rand. |
 | `cursor` | Wat je kunt aanklikken of slepen | De gewone cursor. Een touchscreen heeft er geen. |
 | `forced-colors` | [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/), [`nldd-swatch-picker`](/componenten/swatch-picker/) en de cellen | `forced-color-adjust` speelt alleen bij geforceerde kleuren, en die kent Safari niet. |
 | `grid-lanes` | [`nldd-collection`](/componenten/collection/) en [`nldd-container`](/componenten/container/) met `layout="lanes"` | Een gewoon raster in de collectie en kolommen in de container, in plaats van banen waarin elk item onder het kortste komt. |
