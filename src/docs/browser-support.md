@@ -23,7 +23,7 @@ Werkt in alle grote browsers, maar is nog geen 30 maanden beschikbaar.
 | `aria-attribute-reflection` | Elk invoerveld, [`nldd-form-field`](/componenten/form-field/), [`nldd-tab-bar`](/componenten/tab-bar/) | Een schermlezer hoort de beschrijving van een veld niet (zie hierboven), en een tab heeft geen relatie met zijn paneel als dat in een andere shadow root staat. |
 | `backdrop-filter` | [`nldd-activity-indicator`](/componenten/activity-indicator/) over een vlak | Wat eronder ligt, wordt gedimd maar niet vervaagd. |
 | `content-visibility` | [`nldd-accordion`](/componenten/accordion/), [`nldd-admonition`](/componenten/admonition/), een `<details>` in [`nldd-rich-text`](/componenten/rich-text/) | Openen en sluiten gaan zonder overgang. |
-| `contrast-color` | Tekst op een gekleurd vlak, zoals in [`nldd-badge`](/componenten/badge/) | Een formule kiest zwart of wit, met minstens 4,5:1 contrast. |
+| `contrast-color` | Tekst op een gekleurd vlak, zoals in [`nldd-badge`](/componenten/badge/) | Een fallback in de tokens maakt dezelfde keuze: zwart of wit, met minstens 4,5:1 contrast. Je ziet geen verschil. |
 | `details-content` | [`nldd-accordion`](/componenten/accordion/), [`nldd-admonition`](/componenten/admonition/), een `<details>` in [`nldd-rich-text`](/componenten/rich-text/) | Openen en sluiten gaan zonder overgang. |
 | `fetch-priority` | [`nldd-image`](/componenten/image/) met `fetchpriority` | De browser bepaalt zelf wanneer de afbeelding laadt. |
 | `field-sizing` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/) | Het veld groeit niet mee met de tekst. Het houdt de hoogte van `rows`, en de tekst scrolt erin. |
