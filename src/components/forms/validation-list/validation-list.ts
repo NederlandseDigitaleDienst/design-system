@@ -78,6 +78,7 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
+import { sameItems } from '../../../utilities/same-items.js';
 import { validationListStyles, validationItemStyles } from './validation-list.styles.js';
 import { validationListTemplate, validationItemTemplate } from './validation-list.template.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
@@ -340,7 +341,7 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 		// control never changed, so comparing only that would find no work to do
 		// and the list would sit there reacting to nothing.
 		const watched = [...new Set([next, ...(this.for ? [] : this.judgedBy)].filter((el): el is Element => Boolean(el)))];
-		if (next === this._resolved && this._observer && sameElements(watched, this._observing)) return;
+		if (next === this._resolved && this._observer && sameItems(watched, this._observing)) return;
 
 		this._detach();
 		this._resolved = next;
@@ -513,12 +514,6 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 		if (!control?.setCustomValidity) return;
 		control.setCustomValidity(fails ? messages.filter(Boolean).join('. ') : '');
 	}
-}
-
-
-/** Whether two lists hold the same elements in the same order. */
-function sameElements(a: readonly Element[], b: readonly Element[]): boolean {
-	return a.length === b.length && a.every((el, i) => el === b[i]);
 }
 
 

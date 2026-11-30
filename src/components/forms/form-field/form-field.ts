@@ -72,6 +72,7 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
+import { sameItems } from '../../../utilities/same-items.js';
 import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
 import { stripBold } from '../../../utilities/render-marked.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
@@ -279,6 +280,8 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		// says it again.
 		if (this._input) this._release(this._input);
 		this._input = null;
+		for (const list of this._lists) this._letGo(list);
+		this._lists = [];
 		// The role and name of a group stay: they are this element's own, and
 		// say nothing while it is off the page.
 		if (this._describing) withdrawInputDescribedBy(this._describing, this);
@@ -479,18 +482,11 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 			// Only a new array when the controls changed: a new one each time
 			// would render every list again on each look.
 			const judgedBy = own && this.group ? inputs : [];
-			// `?? []`: a list that is not defined yet, as with the autoloader, has none.
-			if (!sameElements(list.judgedBy ?? [], judgedBy)) list.judgedBy = [...judgedBy];
+			// A list that is not defined yet, as with the autoloader, has none: sameItems takes that as empty.
+			if (!sameItems(list.judgedBy, judgedBy)) list.judgedBy = [...judgedBy];
 		}
-		// A list that left the field is about no control of it any more: one with
-		// a `for` of its own describes that control, one without describes none.
-		// One that is in another field now is that field's to set.
 		for (const list of this._lists) {
-			if (lists.includes(list)) continue;
-			if (list.parentElement?.localName === 'nldd-form-field') continue;
-			if (!list.getAttribute('for')) list.control = null;
-			list.describes = undefined;
-			if (list.judgedBy?.length) list.judgedBy = [];
+			if (!lists.includes(list)) this._letGo(list);
 		}
 		this._lists = lists;
 		if (!import.meta.env?.DEV) return;
@@ -498,6 +494,19 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 		const readsValue = lists.some(list => !list.getAttribute('for') && Array.from(list.children)
 			.some(item => item.hasAttribute('match') || item.hasAttribute('minlength') || item.hasAttribute('maxlength')));
 		setState(this, 'list-reads-first-control', readsValue && inputs.length > 1);
+	}
+
+	/**
+	 * Takes back what this field told a validation list that is no longer its
+	 * own: a list without `for` is about no control of it any more, one with a
+	 * `for` describes that control. One that is in another field now is that
+	 * field's to set.
+	 */
+	private _letGo(list: FieldValidationList): void {
+		if (list.parentElement?.localName === 'nldd-form-field' && list.parentElement !== this) return;
+		if (!list.getAttribute('for')) list.control = null;
+		list.describes = undefined;
+		if (list.judgedBy?.length) list.judgedBy = [];
 	}
 
 	/**
@@ -566,11 +575,6 @@ export class NLDDFormField extends withTranslations(LitElement, nlddFormFieldTra
 	private _helpTexts(): Element[] {
 		return Array.from(this.children).filter(isHelpText);
 	}
-}
-
-/** Whether two lists hold the same elements in the same order. */
-function sameElements(a: readonly Element[], b: readonly Element[]): boolean {
-	return a.length === b.length && a.every((el, i) => el === b[i]);
 }
 
 declare global {

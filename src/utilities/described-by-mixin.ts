@@ -2,6 +2,7 @@ import { property } from 'lit/decorators.js';
 import { LitElement, type ReactiveController } from 'lit';
 import { setState } from './element-state.js';
 import { setOwnedAttribute } from './owned-attribute.js';
+import { sameItems } from './same-items.js';
 
 // Abstract, so an abstract base (nldd-code-editor and nldd-text-editor share
 // NLDDCodeMirrorElement) can be mixed in too.
@@ -51,17 +52,12 @@ export function applyDescribedBy(
 	// one knows which element inside itself is the control.
 	if (!onSelf && 'describedByParts' in target) {
 		const described = target as unknown as DescribedElement;
-		if (!sameParts(described.describedByParts, elements)) described.describedByParts = [...elements];
+		if (!sameItems(described.describedByParts, elements)) described.describedByParts = [...elements];
 		return;
 	}
 
 	const el = target as Element & { ariaDescribedByElements: readonly Element[] | null };
 	el.ariaDescribedByElements = elements.length ? [...elements] : null;
-}
-
-/** Whether two lists of parts hold the same items in the same order. */
-function sameParts(a: readonly DescriptionPart[] | null | undefined, b: readonly DescriptionPart[]): boolean {
-	return Boolean(a) && a!.length === b.length && a!.every((part, i) => part === b[i]);
 }
 
 /**
@@ -108,7 +104,7 @@ export function contributeInputDescribedBy(input: Element, source: object, kind:
 	if (!bySource) contributions.set(input, (bySource = new Map()));
 	let byKind = bySource.get(source);
 	const before = byKind?.get(kind) ?? [];
-	if (sameParts(before, parts)) return;
+	if (sameItems(before, parts)) return;
 	if (!byKind) bySource.set(source, (byKind = new Map()));
 	if (parts.length) byKind.set(kind, [...parts]);
 	else byKind.delete(kind);
@@ -131,7 +127,7 @@ function writeInputDescription(input: Element): void {
 	}
 	if ('describedByParts' in input) {
 		const described = input as unknown as DescribedElement;
-		if (!sameParts(described.describedByParts, parts)) described.describedByParts = parts;
+		if (!sameItems(described.describedByParts, parts)) described.describedByParts = parts;
 		return;
 	}
 	// A native control, or a form field that is a group: the elements by
@@ -141,7 +137,7 @@ function writeInputDescription(input: Element): void {
 	const elements = parts.filter((part): part is Element => typeof part !== 'string');
 	const texts = parts.filter((part): part is string => typeof part === 'string');
 	const el = input as Element & { ariaDescribedByElements: readonly Element[] | null };
-	if (!sameParts(writtenElements.get(input) ?? [], elements)) {
+	if (!sameItems(writtenElements.get(input) ?? [], elements)) {
 		el.ariaDescribedByElements = elements.length ? elements : null;
 		if (elements.length) writtenElements.set(input, elements);
 		else writtenElements.delete(input);

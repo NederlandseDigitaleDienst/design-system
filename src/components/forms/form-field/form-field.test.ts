@@ -392,6 +392,26 @@ describe('nldd-form-field description wiring', () => {
 		expect(list.control).toBe(el.querySelector('#second-input'));
 	});
 
+	it('lets go of its lists when it leaves the page, so one moved out later points at no old control', async () => {
+		el = await fixture(`
+			<div>
+				<nldd-form-field label="Naam">
+					<input>
+					<nldd-validation-list>
+						<nldd-validation-item required>Vul je naam in.</nldd-validation-item>
+					</nldd-validation-list>
+				</nldd-form-field>
+			</div>
+		`);
+		const field = el.querySelector('nldd-form-field') as HTMLElement;
+		await waitForUpdate(field);
+		const list = el.querySelector('nldd-validation-list') as HTMLElement & { control: Element | null };
+		expect(list.control).toBe(el.querySelector('input'));
+		field.remove();
+		el.append(list);
+		expect(list.control).toBeNull();
+	});
+
 	it('takes the name it gave its input back when it leaves the page, and gives it again when it returns', async () => {
 		el = await fixture('<nldd-form-field label="Tussenvoegsel" optional><input></nldd-form-field>');
 		await waitForUpdate(el);
