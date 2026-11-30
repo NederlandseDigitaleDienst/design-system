@@ -44,6 +44,8 @@
  * a narrow box. Set `hyphens` to break long words by syllable instead, with a
  * hyphen. A display size always does that for a word of at least 12 letters.
  * A soft hyphen (`&shy;`) in the text marks a break of your own at any size.
+ * Inline `<code>` breaks as the text does, at its own hyphens, and is never
+ * hyphenated by syllable: a hyphen the browser adds would read as code.
  *
  * @element nldd-text
  * @keywords tekst

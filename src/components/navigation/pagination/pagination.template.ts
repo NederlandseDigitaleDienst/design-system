@@ -1,4 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDPagination } from './pagination.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
@@ -17,7 +18,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 
 		if (hasHref) {
 			return html`
-				<a class="pagination__page-button ${isCurrent ? 'is-current' : ''}"
+				<a class="pagination__page-button ${classMap({ 'is-current': isCurrent })}"
 					href=${!isDisabled ? component._hrefForPage(page) : nothing}
 					aria-label=${label}
 					aria-current=${isCurrent ? 'page' : nothing}
@@ -31,7 +32,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 		}
 
 		return html`
-			<button class="pagination__page-button ${isCurrent ? 'is-current' : ''}"
+			<button class="pagination__page-button ${classMap({ 'is-current': isCurrent })}"
 				type="button"
 				aria-label=${label}
 				aria-current=${isCurrent ? 'page' : nothing}

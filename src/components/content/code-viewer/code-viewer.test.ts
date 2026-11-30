@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate, nextFrames, until } from '../../../test-utils.js';
 import type { NLDDCodeViewer } from './code-viewer.js';
 import './code-viewer.js';
@@ -113,6 +113,31 @@ describe('nldd-code-viewer', () => {
 		const scroller = el.shadowRoot!.querySelector('.cm-scroller') as HTMLElement;
 		expect(block.getBoundingClientRect().height).toBeLessThan(200);
 		expect(scroller.hasAttribute('tabindex')).toBe(false);
+	});
+
+	// A line that scrolls passed under the copy button and stopped at its edge.
+	it('fades the surface in behind the copy button while the code overflows, and not before', async () => {
+		onTestFinished(loadTokens());
+		const fade = () => getComputedStyle(el.shadowRoot!.querySelector('.code-viewer__actions')!, '::before').backgroundImage;
+		el = await fixture(`<div style="width: 240px"><nldd-code-viewer>${'regel '.repeat(60)}</nldd-code-viewer></div>`).then((wrap) => wrap.firstElementChild as HTMLElement);
+		await waitForUpdate(el);
+		await expect.poll(() => el.shadowRoot!.querySelector('.cm-scroller')!.getAttribute('tabindex')).toBe('0');
+		expect(fade()).toMatch(/^radial-gradient/);
+		// Scrolled to its end, the line stops where the fade ends, not under it.
+		const room = (viewer: HTMLElement) => {
+			const actions = viewer.shadowRoot!.querySelector('.code-viewer__actions')!;
+			// The fade reaches from the right edge of the box as far as it is wide.
+			return parseFloat(getComputedStyle(viewer.shadowRoot!.querySelector('.cm-content')!).paddingRight)
+				- parseFloat(getComputedStyle(actions, '::before').width);
+		};
+		expect(Math.abs(room(el))).toBeLessThan(1);
+		const padding = (viewer: HTMLElement) => parseFloat(getComputedStyle(viewer.shadowRoot!.querySelector('.cm-content')!).paddingRight);
+		const overflowing = padding(el);
+		el.parentElement!.remove();
+		el = await fixture('<nldd-code-viewer>a: 1</nldd-code-viewer>');
+		await waitForUpdate(el);
+		expect(fade()).toBe('none');
+		expect(padding(el)).toBeLessThan(overflowing);
 	});
 
 	it('reflects the wrap attribute', async () => {

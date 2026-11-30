@@ -47,6 +47,7 @@ const PROSE = [
 	{ path: '/iconen/', file: 'src/docs/icons.md', stories: 'src/components/content/icon/icon-gallery.stories.ts', fills: true, description: 'Alle iconen, met hun aliassen.' },
 	{ path: '/handleidingen/linter/', file: 'www/content/linter.md', description: 'Controleer je code met nldd lint, en wat hij vindt.' },
 	{ path: '/handleidingen/breakpoints/', file: 'src/docs/breakpoints.md', description: 'Bij welke breedtes de layout verandert.' },
+	{ path: '/handleidingen/browserondersteuning/', file: 'src/docs/browser-support.md', description: 'In welke browsers de componenten werken, en wat je in een oudere mist.' },
 	{ path: '/handleidingen/vertalingen/', file: 'src/docs/translations.md', description: 'Een interface in een andere taal dan Nederlands.' },
 	{ path: '/handleidingen/toegankelijkheid/', file: 'docs/ACCESSIBILITY.md', rules: 'wcag', description: 'Wat het systeem voor toegankelijkheid regelt, en wat jij nog doet.' },
 ];
@@ -137,6 +138,7 @@ const NAVIGATION = [
 			['AI-assistent', '/handleidingen/ai-assistent/'],
 			['Linter', '/handleidingen/linter/'],
 			['Breakpoints', '/handleidingen/breakpoints/'],
+			['Browserondersteuning', '/handleidingen/browserondersteuning/'],
 			['Vertalingen', '/handleidingen/vertalingen/'],
 		],
 	],
@@ -399,6 +401,7 @@ function toolbar({ compact = false } = {}) {
 				<nldd-toolbar-title
 					slot="start"
 					text="${SITE_NAME}"
+					href="/"
 					min-width="0"
 				></nldd-toolbar-title>
 				<nldd-toolbar-item

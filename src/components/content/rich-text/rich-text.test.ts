@@ -697,12 +697,47 @@ describe('nldd-rich-text breaking long words', () => {
 		expect(wrapOf(wrap.querySelector('blockquote > p')!)).toEqual(wrapOfSets(wrapDisplayText));
 	});
 
-	it('geeft inline code wrapCodeText', () => {
-		render('<nldd-rich-text><p><code>a</code></p><dl><dt>Veld</dt><dd><code>b</code></dd></dl></nldd-rich-text>');
-		const expected = wrapOfSets(wrapCodeText);
+	it('geeft inline code wrapCodeText, ook in een kop en met hyphens', () => {
+		render('<nldd-rich-text hyphens><p><code>a</code></p><dl><dt>Veld</dt><dd><code>b</code></dd></dl><h2>Zet <code>c</code></h2><table><tbody><tr><td><code>d</code></td></tr></tbody></table></nldd-rich-text>');
+		const codeWrap = (w: Record<string, string>) => ({ 'overflow-wrap': w['overflow-wrap'], hyphens: w.hyphens });
+		const expected = codeWrap(wrapOfSets(wrapCodeText));
 		for (const code of wrap.querySelectorAll('code')) {
-			expect(wrapOf(code)['overflow-wrap']).toBe(expected['overflow-wrap']);
+			expect(codeWrap(wrapOf(code)), code.textContent!).toEqual(expected);
 		}
+	});
+
+	it('zet de eerste regel van elke cel in een rij op één lijn', () => {
+		render('<nldd-rich-text><table><tbody><tr><td><code>backdrop-filter</code></td><td>Kort</td><td>Een lange beschrijving die over meer regels loopt in een smalle kolom, zodat de rij hoger wordt dan een regel.</td></tr></tbody></table></nldd-rich-text>', 320);
+		const first = (td: Element) => {
+			const range = document.createRange();
+			range.selectNodeContents(td);
+			return range.getClientRects()[0].bottom;
+		};
+		// The bottom of the first line of each cell: text and code on one line.
+		const [code, short, long] = [...wrap.querySelectorAll('td')].map(first);
+		expect(Math.abs(short - long)).toBeLessThan(2);
+		expect(Math.abs(code - short)).toBeLessThan(4);
+	});
+
+	it('zet een kop van één regel in het midden van de rij', () => {
+		render('<nldd-rich-text><table><thead><tr><th>Feature</th><th>Waar</th></tr></thead><tbody><tr><td>a</td><td>b</td></tr></tbody></table></nldd-rich-text>');
+		for (const cell of wrap.querySelectorAll('th, td')) {
+			const range = document.createRange();
+			range.selectNodeContents(cell);
+			const text = range.getBoundingClientRect();
+			const box = cell.getBoundingClientRect();
+			const border = parseFloat(getComputedStyle(cell).borderBottomWidth);
+			expect(Math.abs((text.top - box.top) - (box.bottom - border - text.bottom)), cell.textContent!).toBeLessThan(2);
+		}
+	});
+
+	// Code broke between any two characters, so beside a URL that cannot break,
+	// the table gave the code column a single character: a-r-i-a on 25 lines.
+	it('breekt code in een tabelcel bij zijn streepjes, niet letter voor letter', () => {
+		const url = 'https://design.digitaledienst.overheid.nl/handleidingen/browserondersteuning/';
+		render(`<nldd-rich-text><table><tbody><tr><td><code>aria-attribute-reflection</code></td><td>${url}</td></tr></tbody></table></nldd-rich-text>`);
+		// One box per line: `aria-` / `attribute-` / `reflection`.
+		expect(wrap.querySelector('code')!.getClientRects().length).toBeLessThanOrEqual(3);
 	});
 
 	// #425: a hash in a dd ran out of the column; its grid column kept the

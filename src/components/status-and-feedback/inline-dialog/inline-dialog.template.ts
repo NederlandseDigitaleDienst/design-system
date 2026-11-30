@@ -1,14 +1,13 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDInlineDialog } from './inline-dialog.js';
 
 export function inlineDialogTemplate(component: NLDDInlineDialog) {
 	const alignment = component._resolvedHorizontalAlignment;
-	const blockClass = ['inline-dialog',
-		alignment === 'left' ? 'inline-dialog--left-aligned' : '',
-	].filter(Boolean).join(' ');
+	const modifiers = { 'inline-dialog--left-aligned': alignment === 'left' };
 
 	return html`
-		<div class=${blockClass}>
+		<div class="inline-dialog ${classMap(modifiers)}">
 			<div class="inline-dialog__main">
 				${component.variant === 'loading' ? html`
 					<div class="inline-dialog__icon">

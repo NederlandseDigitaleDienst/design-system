@@ -107,7 +107,7 @@ export default {
 			options: ['(geen)', 1, 2, 3, 4, 5, 6],
 			mapping: { '(geen)': undefined },
 			name: 'heading-level',
-			description: 'Heading-niveau (1–6). Zonder waarde wordt een &lt;p&gt; gerenderd.',
+			description: 'Heading-niveau (1–6). Zonder waarde wordt een `<p>` gerenderd.',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 	},

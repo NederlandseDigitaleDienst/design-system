@@ -420,7 +420,8 @@ const VIEWPORT_MARGIN = 16;
 
 function topLayerPopups(): Extension {
 	const frame = document.createElement('div');
-	frame.popover = 'manual';
+	// The attribute, not the `popover` property: that one came to iOS later.
+	frame.setAttribute('popover', 'manual');
 	frame.className = 'cm-nldd-popups';
 
 	const sync = () => {

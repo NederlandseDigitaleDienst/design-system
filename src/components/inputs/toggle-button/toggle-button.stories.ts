@@ -70,7 +70,7 @@ export default {
 			control: 'select',
 			options: ['(geen)', ...ICONS],
 			mapping: { '(geen)': '' },
-			description: 'Icoon in plaats van <code>icon</code> zolang de knop aan staat. Met een vlak vult het vlak; bij de transparante appearances draagt alleen het icoon de toestand.',
+			description: 'Icoon in plaats van `icon` zolang de knop aan staat. Met een vlak vult het vlak; bij de transparante appearances draagt alleen het icoon de toestand.',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		accessibleLabel: {

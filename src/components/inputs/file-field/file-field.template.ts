@@ -9,6 +9,7 @@ import '../../actions/menu/menu.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 import type { DropRejection } from './file-field.drop.js';
 import { splitName, splitForTruncation } from './file-field.truncate.js';
+import { fileNameBreaks } from '../../../utilities/file-name-breaks.js';
 
 /** Format icons by extension; a format without one gets the plain file. */
 const FORMAT_ICONS: Record<string, string> = {
@@ -282,10 +283,10 @@ function renderName(component: NLDDFileField, name: string): TemplateResult {
 		? html`<span class="file-field__name-start">${start}</span>${end
 			? html`<span class="file-field__name-end">${end}</span>`
 			: nothing}`
-		: html`<span class="file-field__name-start">${component._fittedName}</span>`;
+		: html`<span class="file-field__name-start">${component._nameLines > 1 ? fileNameBreaks(component._fittedName) : component._fittedName}</span>`;
 	return html`
 		<nldd-tooltip text=${name} timing=${component._nameTruncated ? 'delay' : 'never'}>
-			<span class=${classMap({ 'file-field__name': true, 'is-wrapped': component._nameLines > 1 })} aria-hidden="true">${shown}</span>
+			<span class="file-field__name ${classMap({ 'is-wrapped': component._nameLines > 1 })}" aria-hidden="true">${shown}</span>
 		</nldd-tooltip>
 		<span class="file-field__full-name">${name}</span>
 	`;
@@ -303,7 +304,7 @@ function renderFolderLabel(component: NLDDFileField, folder: string): TemplateRe
 		const at = text.indexOf(folder);
 		if (wrapped) {
 			const fitted = at < 0 ? text : text.slice(0, at) + (component._fittedFolder ?? folder) + text.slice(at + folder.length);
-			return html`<span class="file-field__folder file-field__folder--${length} is-wrapped" aria-hidden="true">${fitted}</span>`;
+			return html`<span class="file-field__folder file-field__folder--${length} is-wrapped" aria-hidden="true">${fileNameBreaks(fitted)}</span>`;
 		}
 		const [before, name, after] = at < 0 ? ['', text, ''] : [text.slice(0, at), folder, text.slice(at + folder.length)];
 		return html`<span class="file-field__folder file-field__folder--${length}" aria-hidden="true">${before
@@ -373,7 +374,7 @@ function renderChosen(component: NLDDFileField): TemplateResult {
 		: files.length === 1 ? renderName(component, files[0].name) : component._valueLabel();
 	return html`
 		<div class="file-field__chosen-area" ?inert=${component._refused}>
-			<div class=${classMap({ 'file-field__chosen-file': true, 'is-active': !replaced })}>
+			<div class="file-field__chosen-file ${classMap({ 'is-active': !replaced })}">
 				<nldd-icon class="file-field__file-icon" icon=${fileIcon(component)} aria-hidden="true"></nldd-icon>
 				${renderStack('value', [{ content: name, kind: 'idle', active: true }])}
 				${area ? html`
@@ -406,7 +407,7 @@ function renderChosen(component: NLDDFileField): TemplateResult {
 				`}
 				${renderValidationIcon(component)}
 			</div>
-			<div class=${classMap({ 'file-field__replace-area': true, 'is-active': replaced })}>
+			<div class="file-field__replace-area ${classMap({ 'is-active': replaced })}">
 				<nldd-icon class="file-field__upload-icon" icon="upload-to-cloud" aria-hidden="true"></nldd-icon>
 				${renderStack('text', [...drags, ...reservedVariants(component)])}
 				${renderValidationIcon(component)}
@@ -419,13 +420,12 @@ export function fileFieldTemplate(component: NLDDFileField): TemplateResult {
 	const hasFiles = component.files.length > 0 && !component._reading;
 
 	return html`
-		<div aria-busy=${component._reading ? 'true' : nothing} class=${classMap({
-			'file-field': true,
+		<div aria-busy=${component._reading ? 'true' : nothing} class="file-field ${classMap({
 			'file-field--area': component.variant === 'area',
 			'has-files': hasFiles,
 			'is-refused': component._refused,
 			[`is-drag-${component._drag}`]: component._drag !== 'none',
-		})}>
+		})}">
 			<input class="file-field__input"
 				type="file"
 				id=${component.inputId || nothing}

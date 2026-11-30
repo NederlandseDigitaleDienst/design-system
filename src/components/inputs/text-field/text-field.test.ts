@@ -115,7 +115,7 @@ describe('nldd-text-field', () => {
 		await waitForUpdate(el);
 		const hint = document.createElement('p');
 		document.body.appendChild(hint);
-		(el as unknown as { describedByElements: readonly Element[] }).describedByElements = [hint];
+		(el as unknown as { describedByParts: readonly Element[] }).describedByParts = [hint];
 		await waitForUpdate(el);
 		const inner = el.shadowRoot!.querySelector('input')! as Element & { ariaDescribedByElements?: readonly Element[] | null };
 		expect(inner.ariaDescribedByElements).toEqual([hint]);

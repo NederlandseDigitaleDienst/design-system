@@ -1206,3 +1206,99 @@ describe('nldd-button – breaking long words', () => {
 		expect((el as NLDDButton).shadowRoot!.querySelector('a')?.getAttribute('href')).toBeNull();
 	});
 });
+
+describe('nldd-button – inline padding', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	/** How far the text and the start icon stand from the edges of the button, and from each other. */
+	const layoutOf = (host: HTMLElement) => {
+		const root = host.shadowRoot!;
+		const box = root.querySelector('.button')!.getBoundingClientRect();
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelector('.button__text')!);
+		const text = range.getBoundingClientRect();
+		const icon = (host.querySelector('[slot="start-icon"]') ?? root.querySelector('.button__start-icon'))?.getBoundingClientRect();
+		return {
+			textStart: Math.round(text.left - box.left),
+			textEnd: Math.round(box.right - text.right),
+			iconStart: icon ? Math.round(icon.left - box.left) : null,
+			iconToText: icon ? Math.round(text.left - icon.right) : null,
+		};
+	};
+
+	it('gives a side that ends in text more room than a side with an icon', async () => {
+		el = await fixture('<nldd-button text="Bewaar"></nldd-button>');
+		expect(layoutOf(el)).toMatchObject({ textStart: 16, textEnd: 16 });
+		el.setAttribute('start-icon', 'plus');
+		await waitForUpdate(el);
+		// The icon as far from the edge as from the top, and the gap of md to the text.
+		expect(layoutOf(el)).toMatchObject({ iconStart: 12, iconToText: 6, textEnd: 16 });
+	});
+
+	it('adds 2px on the text side for xs and sm, and 4px for md and lg, and keeps the gap to the icon', async () => {
+		const expected = {
+			xs: { iconStart: 4, iconToText: 2, textEnd: 6 },
+			sm: { iconStart: 8, iconToText: 4, textEnd: 10 },
+			md: { iconStart: 12, iconToText: 6, textEnd: 16 },
+			lg: { iconStart: 16, iconToText: 6, textEnd: 20 },
+		};
+		for (const [size, layout] of Object.entries(expected)) {
+			el = await fixture(`<nldd-button size="${size}" text="Bewaar" start-icon="plus"></nldd-button>`);
+			expect(layoutOf(el), size).toMatchObject(layout);
+			cleanup(el);
+		}
+	});
+
+	// The slot takes an icon of your own, such as an SVG; an nldd-icon goes in `start-icon`.
+	it('does the same for a slotted icon, without having to look for it', async () => {
+		el = await fixture('<nldd-button text="Bewaar"><svg slot="start-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></svg></nldd-button>');
+		await waitForUpdate(el);
+		expect(layoutOf(el)).toMatchObject({ iconStart: 12, iconToText: 6, textEnd: 16 });
+	});
+
+	it('ends the text a gap before the chevron of an expandable button', async () => {
+		el = await fixture('<nldd-button text="Kies" expandable></nldd-button>');
+		const root = el.shadowRoot!;
+		const box = root.querySelector('.button')!.getBoundingClientRect();
+		const chevron = root.querySelector('.button__disclosure-icon')!.getBoundingClientRect();
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelector('.button__text')!);
+		const text = range.getBoundingClientRect();
+		expect(Math.round(chevron.left - text.right)).toBe(6);
+		expect(Math.round(box.right - chevron.right)).toBe(12);
+	});
+});
+
+describe('nldd-button – long press on iOS', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	/** The rule that stops the iOS link preview, as the browser parsed it. Found
+	 *  by its selector: a browser other than Safari drops the declaration. */
+	const calloutRule = (host: HTMLElement) => host.shadowRoot!.adoptedStyleSheets
+		.flatMap(sheet => [...sheet.cssRules])
+		.find(rule => rule instanceof CSSStyleRule && rule.selectorText.includes('.has-interest')) as CSSStyleRule | undefined;
+
+	it('keeps the rule: a selector the browser does not know would drop it whole', async () => {
+		el = await fixture('<nldd-button text="Uitleg"></nldd-button>');
+		expect(calloutRule(el)?.selectorText).toContain('[interestfor]');
+	});
+
+	it('marks the control while a popover is in the interest slot', async () => {
+		el = await fixture('<nldd-button text="Uitleg"><nldd-popover slot="interest"><p>Uitleg</p></nldd-popover></nldd-button>');
+		await waitForUpdate(el);
+		const control = () => el.shadowRoot!.querySelector('.button')!;
+		expect(control().matches(calloutRule(el)!.selectorText)).toBe(true);
+		el.querySelector('nldd-popover')!.remove();
+		await waitForUpdate(el);
+		// Looked up again: without the popover, the tooltip may wrap a new control.
+		expect(control().classList.contains('has-interest')).toBe(false);
+	});
+});

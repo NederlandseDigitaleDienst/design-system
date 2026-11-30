@@ -2,14 +2,18 @@ import { property } from 'lit/decorators.js';
 import { LitElement, type ReactiveController } from 'lit';
 import { setState } from './element-state.js';
 import { setOwnedAttribute } from './owned-attribute.js';
+import { sameItems } from './same-items.js';
 
 // Abstract, so an abstract base (nldd-code-editor and nldd-text-editor share
 // NLDDCodeMirrorElement) can be mixed in too.
 type Constructor<T = Record<string, unknown>> = abstract new (...args: any[]) => T;
 
+/** A part of a description: an element to point at, or a text to say. */
+export type DescriptionPart = Element | string;
+
 /** An element that accepts references to the elements describing it. */
 export interface DescribedElement {
-	describedByElements: readonly Element[];
+	describedByParts: readonly DescriptionPart[];
 	accessibleDescription: string;
 	accessibleDescribedBy: string;
 	/** The element the description belongs to. Override where it differs. */
@@ -18,6 +22,10 @@ export interface DescribedElement {
 	ownDescriptions(): readonly Element[];
 	/** The hidden element in the shadow root that carries `accessible-description`. */
 	_descriptionTextElement: HTMLElement | null;
+	/** The hidden elements in the shadow root that carry the texts of `describedByParts`. */
+	_fieldTextElements: HTMLElement[];
+	/** `describedByParts` as elements, with each text in a hidden element of its own. */
+	_fieldDescriptions(onSelf: boolean): readonly Element[];
 	/** What the app gives as the description. */
 	_appDescriptions(onSelf: boolean): readonly Element[];
 }
@@ -42,13 +50,99 @@ export function applyDescribedBy(
 	// A component that wraps another one hands the question on rather than
 	// answering it. nldd-checkbox-field renders an nldd-checkbox, and only that
 	// one knows which element inside itself is the control.
-	if (!onSelf && 'describedByElements' in target) {
-		(target as unknown as DescribedElement).describedByElements = [...elements];
+	if (!onSelf && 'describedByParts' in target) {
+		const described = target as unknown as DescribedElement;
+		if (!sameItems(described.describedByParts, elements)) described.describedByParts = [...elements];
 		return;
 	}
 
 	const el = target as Element & { ariaDescribedByElements: readonly Element[] | null };
 	el.ariaDescribedByElements = elements.length ? [...elements] : null;
+}
+
+/**
+ * What a part of the description of an input is, which decides where it is
+ * read: the supporting label, then what is wrong, then the help text. That is
+ * the order they stand in on screen: the supporting label under the label, the
+ * validation under the input, the help text under that.
+ */
+export type InputDescriptionKind = 'supporting-label' | 'validation' | 'help-text';
+
+const KIND_ORDER: readonly InputDescriptionKind[] = ['supporting-label', 'validation', 'help-text'];
+
+/** Per input, what each source contributes, per kind. */
+const contributions = new WeakMap<Element, Map<object, Map<InputDescriptionKind, readonly DescriptionPart[]>>>();
+
+/** Per input without `describedByParts`, the aria-description written here, so only that is taken back. */
+const ownedDescriptions = new WeakMap<Element, string | null>();
+
+/** Per input without `describedByParts`, the elements written here. Not read back from
+ *  `ariaDescribedByElements`, which leaves out an element that left the page. */
+const writtenElements = new WeakMap<Element, readonly Element[]>();
+
+/**
+ * Adds what one source says about an input to its description, or replaces
+ * what that source said before as this kind.
+ *
+ * The description of an input comes from more than one place: nldd-form-field
+ * gives its supporting label and help text, an nldd-validation-list gives the
+ * items on screen. Each says only its own part, and the input hears all of
+ * them, in the order of `InputDescriptionKind`. No source overwrites another,
+ * and none has to know what the others said, so a list outside a form field
+ * describes its input as well as one inside.
+ *
+ * `input` is the element the description belongs to: a control of this
+ * system, which puts the parts where it renders them; a native control, which
+ * is pointed at the elements and says the texts as `aria-description`; or a
+ * form field that is a `group`, described as a native element is.
+ *
+ * Only what changed is written: a control renders on each new list, and one
+ * that adds a child of its own on render would set its observers off again.
+ */
+export function contributeInputDescribedBy(input: Element, source: object, kind: InputDescriptionKind, parts: readonly DescriptionPart[]): void {
+	let bySource = contributions.get(input);
+	if (!bySource) contributions.set(input, (bySource = new Map()));
+	let byKind = bySource.get(source);
+	const before = byKind?.get(kind) ?? [];
+	if (sameItems(before, parts)) return;
+	if (!byKind) bySource.set(source, (byKind = new Map()));
+	if (parts.length) byKind.set(kind, [...parts]);
+	else byKind.delete(kind);
+	if (!byKind.size) bySource.delete(source);
+	writeInputDescription(input);
+}
+
+/** Takes back everything one source said about an input. */
+export function withdrawInputDescribedBy(input: Element, source: object): void {
+	if (!contributions.get(input)?.delete(source)) return;
+	writeInputDescription(input);
+}
+
+/** Writes the description of an input from what every source contributed, in the order of the kinds. */
+function writeInputDescription(input: Element): void {
+	const bySource = contributions.get(input);
+	const parts: DescriptionPart[] = [];
+	for (const kind of KIND_ORDER) {
+		for (const byKind of bySource?.values() ?? []) parts.push(...(byKind.get(kind) ?? []));
+	}
+	if ('describedByParts' in input) {
+		const described = input as unknown as DescribedElement;
+		if (!sameItems(described.describedByParts, parts)) described.describedByParts = parts;
+		return;
+	}
+	// A native control, or a form field that is a group: the elements by
+	// reference, the texts as an attribute. Not every browser reflects
+	// `ariaDescription`, and support for the attribute is not complete
+	// everywhere; every input of this system takes the texts as elements.
+	const elements = parts.filter((part): part is Element => typeof part !== 'string');
+	const texts = parts.filter((part): part is string => typeof part === 'string');
+	const el = input as Element & { ariaDescribedByElements: readonly Element[] | null };
+	if (!sameItems(writtenElements.get(input) ?? [], elements)) {
+		el.ariaDescribedByElements = elements.length ? elements : null;
+		if (elements.length) writtenElements.set(input, elements);
+		else writtenElements.delete(input);
+	}
+	ownedDescriptions.set(input, setOwnedAttribute(input, 'aria-description', texts.join(' '), ownedDescriptions.get(input) ?? null));
 }
 
 /**
@@ -91,10 +185,14 @@ export function DescribedBy<T extends Constructor<LitElement>>(
 	Base: T,
 ): T & Constructor<DescribedElement> {
 	abstract class DescribedByMixin extends Base implements DescribedElement {
-		/** Set by nldd-form-field. A consumer never writes this: the app has
-		 *  `accessible-described-by` and `accessible-description`. */
+		/** What nldd-form-field and nldd-validation-list say about this control,
+		 *  in the order it is read: elements to point at, and texts that sit in a
+		 *  shadow root no reference from here can reach, such as the supporting
+		 *  label of a field. Each text becomes a hidden element in this shadow root.
+		 *  Written by `contributeInputDescribedBy`; a consumer never writes this:
+		 *  the app has `accessible-described-by` and `accessible-description`. */
 		@property({ attribute: false })
-		describedByElements: readonly Element[] = [];
+		describedByParts: readonly DescriptionPart[] = [];
 
 		/**
 		 * A description in words, read after the name, role and state, as
@@ -123,6 +221,10 @@ export function DescribedBy<T extends Constructor<LitElement>>(
 		 *  `describedTarget()`. */
 		_descriptionTextElement: HTMLElement | null = null;
 
+		/** The hidden elements that carry the texts of `describedByParts`. Public
+		 *  for the same reason as `describedTarget()`. */
+		_fieldTextElements: HTMLElement[] = [];
+
 		/** The aria-description this element wrote on itself, so it only takes
 		 *  back its own. */
 		_appliedDescription: string | null = null;
@@ -137,7 +239,7 @@ export function DescribedBy<T extends Constructor<LitElement>>(
 					// element. Handing it on there would hand it to itself, and a
 					// component that does that renders forever.
 					const onSelf = target === this;
-					applyDescribedBy(target, [...this.describedByElements, ...this._appDescriptions(onSelf), ...this.ownDescriptions()], onSelf);
+					applyDescribedBy(target, [...this._fieldDescriptions(onSelf), ...this._appDescriptions(onSelf), ...this.ownDescriptions()], onSelf);
 					// Optional: nldd-button carries this mixin for its description and
 					// has no validity of its own.
 					const invalid = (this as { invalid?: boolean }).invalid;
@@ -153,10 +255,42 @@ export function DescribedBy<T extends Constructor<LitElement>>(
 		}
 
 		/**
+		 * `describedByParts` as elements, in their order: an element as it is, a
+		 * text as a hidden element in this shadow root for the control to point
+		 * at. A control that is this element says the texts itself instead (see
+		 * `_appDescriptions`). Public for the same reason as `describedTarget()`.
+		 */
+		_fieldDescriptions(onSelf: boolean): readonly Element[] {
+			const parts = this.describedByParts.filter((part) => typeof part !== 'string' || (!onSelf && part.trim()));
+			const texts = parts.filter((part): part is string => typeof part === 'string').map((text) => text.trim());
+			const elements = this._fieldTextElements;
+			while (elements.length > texts.length) elements.pop()?.remove();
+			texts.forEach((text, i) => {
+				let el = elements[i];
+				// Made again when it left the shadow root, which a component that
+				// clears its root or renders a new one does.
+				if (!el || el.getRootNode() !== this.shadowRoot) {
+					el = document.createElement('span');
+					el.hidden = true;
+					el.dataset.fieldDescription = '';
+					// Beside Lit's content, as the element of `accessible-description`.
+					this.shadowRoot?.append(el);
+					elements[i] = el;
+				}
+				el.textContent = text;
+			});
+			let next = 0;
+			return parts.map((part) => (typeof part === 'string' ? elements[next++] : part));
+		}
+
+		/**
 		 * What the app gives as the description: the elements that
 		 * `accessible-described-by` names, or else the text of
 		 * `accessible-description`. Public for the same reason as
 		 * `describedTarget()`.
+		 *
+		 * A control that is this element cannot point into its own shadow root,
+		 * so it says the texts of nldd-form-field here too, before its own.
 		 */
 		_appDescriptions(onSelf: boolean): readonly Element[] {
 			const ids = (this.accessibleDescribedBy ?? '').split(/\s+/).filter(Boolean);
@@ -170,7 +304,8 @@ export function DescribedBy<T extends Constructor<LitElement>>(
 			// root, so it says the text itself. As an attribute: not every browser
 			// reflects `ariaDescription`. Only ever takes back what it wrote.
 			if (onSelf) {
-				this._appliedDescription = setOwnedAttribute(this, 'aria-description', text, this._appliedDescription);
+				const said = [...this.describedByParts.filter((part): part is string => typeof part === 'string').map((t) => t.trim()), text].filter(Boolean).join(' ');
+				this._appliedDescription = setOwnedAttribute(this, 'aria-description', said, this._appliedDescription);
 				return named;
 			}
 			if (text) {

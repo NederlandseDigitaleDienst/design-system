@@ -1,4 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDPasswordField } from './password-field.js';
 import './../../content/icon/icon.js';
 import './../../actions/button/button.js';
@@ -50,7 +51,7 @@ function renderVisibilityToggle(component: NLDDPasswordField): TemplateResult {
 export function passwordFieldTemplate(component: NLDDPasswordField): TemplateResult {
 	return html`
 		<div class="password-field">
-			<input class="password-field__input ${component.masked ? 'is-masked' : ''}"
+			<input class="password-field__input ${classMap({ 'is-masked': component.masked })}"
 				pattern=${component.pattern || nothing}
 				minlength=${component.minlength ?? nothing}
 				maxlength=${component.maxlength ?? nothing}

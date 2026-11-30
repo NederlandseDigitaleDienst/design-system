@@ -8,7 +8,7 @@ function renderBox(component: NLDDOneTimeCodeField, index: number): TemplateResu
 	const active = index === component.activeBox;
 	const caret = active && !component.readonly;
 	return html`
-		<div class=${classMap({ 'one-time-code-field__box': true, 'is-filled': character !== '', 'is-active': active })}>
+		<div class="one-time-code-field__box ${classMap({ 'is-filled': character !== '', 'is-active': active })}">
 			${character === '' ? (caret ? html`<span class="one-time-code-field__caret"></span>` : nothing) : html`
 				<span class="one-time-code-field__character">
 					${character}

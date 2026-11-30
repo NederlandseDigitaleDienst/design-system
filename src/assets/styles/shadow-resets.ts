@@ -1,4 +1,4 @@
-import { css } from 'lit';
+import { css, unsafeCSS, type CSSResult } from 'lit';
 
 /**
  * Reset for slotted (light-DOM) content in shadow-DOM components.
@@ -51,6 +51,36 @@ export const slottedBlockReset = css`
 	margin: 0 !important;
 	font: inherit !important;
 `;
+
+/**
+ * The rules for an nldd-text in a slot whose region the component draws, such
+ * as the text of a cell or the help text of a field: it takes the text style
+ * of that region, as a `<p>` does, and keeps the inline styles of nldd-text (a
+ * link, code, bold). `all: revert` drops its own size, color and measure; the
+ * region's font, color and hyphenation reach it by inheritance, also before
+ * nldd-text is defined. `all: revert` drops what hides an element with
+ * `hidden` too, so a rule gives that back. Each is `!important`, because a
+ * rule of the page (`nldd-text { display: … }`) beats a normal `::slotted()`
+ * declaration whatever its specificity.
+ *
+ * `selector` is what goes in `::slotted()`: `nldd-text`, or `[slot="help-text"]`.
+ */
+export const slottedText = (selector: string): CSSResult => {
+	const slotted = unsafeCSS(selector);
+	return css`
+		::slotted(${slotted}) {
+			${slottedBlockReset}
+		}
+
+		::slotted(${slotted}:not([hidden])) {
+			display: block !important;
+		}
+
+		::slotted(${slotted}[hidden]) {
+			display: none !important;
+		}
+	`;
+};
 
 /**
  * Inherited typography that the `font` shorthand does NOT cover and that a host

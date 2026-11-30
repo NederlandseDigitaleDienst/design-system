@@ -425,7 +425,9 @@ nldd-rich-text code {
 	font-family: var(--primitives-font-family-monospace);
 	font-size: var(--semantics-code-inline-font-size);
 	/* wrapCodeText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
+	-webkit-hyphens: manual;
+	hyphens: manual;
 }
 
 /* A markdown renderer emits a fenced block as `<pre><code>`, so the frame goes
@@ -594,6 +596,7 @@ nldd-rich-text summary {
 	font: var(--_rich-text-details-summary-font);
 	cursor: default;
 	list-style: none;
+	text-wrap: pretty;
 	/* wrapUiText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
 	overflow-wrap: break-word;
 	-webkit-hyphens: auto;
@@ -821,11 +824,19 @@ nldd-rich-text tr {
 /* ## Table Header Cell */
 
 nldd-rich-text th {
-	padding-block: var(--semantics-tables-row-padding-block);
+	/* A row of one line fills the minimum height with its padding, so its text
+	   stands in the middle; a row of more lines starts at the top. With
+	   vertical-align: middle the first line of a long cell would leave the
+	   first line of a short one. */
+	padding-block: max(var(--semantics-tables-row-padding-block), calc((var(--semantics-tables-row-min-height) - 1lh) / 2));
 	padding-inline: calc(var(--semantics-tables-column-gap) / 2);
 	border-bottom: var(--semantics-tables-border-width) solid var(--semantics-tables-border-color);
 	font: var(--primitives-font-body-md-bold-tight);
 	text-align: start;
+	/* A row reads across from its first line: a cell of one line stands
+	   beside the first line of a cell of four, not in its middle. Baseline
+	   rather than top, so text and smaller code line up on the same line. */
+	vertical-align: baseline;
 	/* wrapBodyText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
 	overflow-wrap: break-word;
 }
@@ -833,11 +844,12 @@ nldd-rich-text th {
 /* ## Table Data Cell */
 
 nldd-rich-text td {
-	padding-block: var(--semantics-tables-row-padding-block);
+	padding-block: max(var(--semantics-tables-row-padding-block), calc((var(--semantics-tables-row-min-height) - 1lh) / 2));
 	padding-inline: calc(var(--semantics-tables-column-gap) / 2);
 	border-bottom: var(--semantics-tables-border-width) solid var(--semantics-tables-border-color);
 	font: var(--primitives-font-body-md-regular-tight);
-	text-align: left;
+	text-align: start;
+	vertical-align: baseline;
 	/* wrapBodyText in text-wrap.ts; rich-text.test.ts keeps the two equal. */
 	overflow-wrap: break-word;
 }

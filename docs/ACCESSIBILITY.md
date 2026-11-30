@@ -147,6 +147,8 @@ Elke rij is een samenvatting: ze zegt waar het systeem helpt en waar het ophoudt
 - **Op de website.** `npm run test:a11y` laat axe over elke pagina en elk voorbeeld lopen, in CI. De documentatie volgt ook de eigen lintregels.
 - **Met de hand.** Met het toetsenbord, met VoiceOver in Safari, op 200% tekstgrootte en in de contrastmodus. Dat vinden de automatische controles niet: of een volgorde logisch is, of een melding op het juiste moment komt, of een naam iets zegt.
 
+In welke browsers de componenten werken, en wat een schermlezer in een oudere browser mist, staat bij [Browserondersteuning](https://design.digitaledienst.overheid.nl/handleidingen/browserondersteuning/).
+
 ## Bekende afwijkingen
 
 - **De rij waar je bent.** Een `nldd-list-item` met `current` heeft een lichtgrijs vlak met 1,3:1 contrast in de lichte weergave en 1,5:1 in de donkere. Dat is te weinig voor 1.4.11, en een audit rekent het ook 1.4.1 aan. Het is een bewuste keuze: de titel van de pagina en de kop zeggen al waar je bent, en `aria-current` zegt het tegen een schermlezer. Neem het op in je toegankelijkheidsverklaring.

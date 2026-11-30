@@ -46,10 +46,9 @@ export function activityIndicatorTemplate(component: NLDDActivityIndicator) {
 					pathLength="100"
 				></circle>
 			</svg>
-			<span class=${classMap({
-				'activity-indicator__text': true,
+			<span class="activity-indicator__text ${classMap({
 				'activity-indicator__text--visually-hidden': !component.showText,
-			})}>${text}</span>
+			})}">${text}</span>
 		</div>
 	`;
 }

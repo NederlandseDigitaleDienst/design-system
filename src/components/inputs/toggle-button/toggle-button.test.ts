@@ -802,7 +802,7 @@ describe('nldd-toggle-button – description', () => {
 			el = await fixture<NLDDToggleButton>(`<nldd-toggle-button type="${type}" text="Lijst"></nldd-toggle-button>`);
 			const help = document.createElement('p');
 			document.body.append(help);
-			el.describedByElements = [help];
+			el.describedByParts = [help];
 			await waitForUpdate(el);
 			const target = type === 'radio' ? el : el.shadowRoot!.querySelector(type === 'button' ? 'button' : 'input')!;
 			expect((target as Element & { ariaDescribedByElements: Element[] | null }).ariaDescribedByElements).toEqual([help]);
@@ -826,5 +826,61 @@ describe('nldd-toggle-button – in a field', () => {
 		await waitForUpdate(nested as HTMLElement);
 		expect(radius(nested)).toBe('5px');
 		expect(radius(own)).not.toBe('5px');
+	});
+});
+
+describe('nldd-toggle-button – inline padding', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	/** How far the text and the icon stand from the edges of the button, and from each other. */
+	const layoutOf = (host: HTMLElement) => {
+		const root = host.shadowRoot!;
+		const box = root.querySelector('.toggle-button')!.getBoundingClientRect();
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelector('.toggle-button__text')!);
+		const text = range.getBoundingClientRect();
+		const iconEl = host.querySelector('[slot="icon"]') ?? root.querySelector('.toggle-button__icon');
+		const icon = iconEl && getComputedStyle(iconEl).display !== 'none' ? iconEl.getBoundingClientRect() : null;
+		return {
+			textStart: Math.round(text.left - box.left),
+			textEnd: Math.round(box.right - text.right),
+			iconStart: icon ? Math.round(icon.left - box.left) : null,
+			iconToText: icon ? Math.round(text.left - icon.right) : null,
+		};
+	};
+
+	it('gives a side that ends in text more room than the side with the icon', async () => {
+		el = await fixture('<nldd-toggle-button text="Vet"></nldd-toggle-button>');
+		expect(layoutOf(el)).toMatchObject({ textStart: 16, textEnd: 16 });
+		el.setAttribute('icon', 'plus');
+		await waitForUpdate(el);
+		expect(layoutOf(el)).toMatchObject({ iconStart: 12, iconToText: 6, textEnd: 16 });
+		el.setAttribute('variant', 'text');
+		await waitForUpdate(el);
+		expect(layoutOf(el)).toMatchObject({ textStart: 16, textEnd: 16, iconStart: null });
+	});
+
+	it('does the same for a slotted icon', async () => {
+		el = await fixture('<nldd-toggle-button text="Vet" size="sm"><nldd-icon slot="icon" icon="plus"></nldd-icon></nldd-toggle-button>');
+		await waitForUpdate(el);
+		expect(layoutOf(el)).toMatchObject({ iconStart: 8, iconToText: 4, textEnd: 10 });
+	});
+});
+
+describe('nldd-toggle-button – stacked on lg', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	it('stacks a slotted icon above the text, as it does the icon attribute', async () => {
+		el = await fixture('<nldd-toggle-button size="lg" text="Vet"><nldd-icon slot="icon" icon="plus"></nldd-icon></nldd-toggle-button>');
+		await waitForUpdate(el);
+		expect(getComputedStyle(el.shadowRoot!.querySelector('.toggle-button')!).flexDirection).toBe('column');
 	});
 });

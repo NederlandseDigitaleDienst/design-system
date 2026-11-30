@@ -635,12 +635,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -1437,12 +1437,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -6503,7 +6503,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "An editorial line that shows authors or editors: optional avatar or avatars, a name line and supporting text (a role or a date, for instance). Every part is optional. The name line and the supporting text come in as an attribute, which the component draws as a `<p>`, or as a `<p>` of your own in the slot. Use the slot for richer content and put it in that `<p>`: a `<time datetime=\"…\">` for a machine-readable date, or a link to the author's profile. Slotted content replaces the matching attribute. Each of the two chooses for itself, so a `<p>` with a link in `text` can go with plain `supporting-text`. The element in a slot takes the text style of the identity: a font, margin or other style the page sets on it does not apply. One avatar you slot as it is, and identity gives it its size. For more than one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the surface color. Identity does not build that group itself, because the avatars are the consumer's light DOM and a group can only style what arrives as its own child. On a colored surface, pass that color on through `--context-background-color` so the ring follows it. Set the avatars to decorative (or an `img` to `alt=\"\"`) when the names already stand in the text. On narrow widths (an sm container, 640px and under) with more than one avatar the row of avatars moves above the names, so the text keeps the full width. With one avatar the identity stays on a single line. For a single avatar you can also hand over `avatar-src` (with an optional `avatar-srcset`) as an attribute instead of slotting; its size is fixed at 40px. Slotted avatars take precedence over `avatar-src`.",
+          "description": "An editorial line that shows authors or editors: optional avatar or avatars, a name line and supporting text (a role or a date, for instance). Every part is optional. The name line and the supporting text come in as an attribute, which the component draws as a `<p>`, or as a `<p>` of your own in the slot. Use the slot for richer content and put it in that `<p>`: a `<time datetime=\"…\">` for a machine-readable date, or an `nldd-link` to the author's profile. Text with a plain link, bold or code in it goes in the slot as an `nldd-text` with the `<p>` in it, which brings the inline styles of nldd-text. Slotted content replaces the matching attribute. Each of the two chooses for itself, so a `<p>` with a link in `text` can go with plain `supporting-text`. The element in a slot takes the text style of the identity, an nldd-text too: a font, margin or other style the page sets on it does not apply, and nor does a `size`, `color` or `weight` on the nldd-text. One avatar you slot as it is, and identity gives it its size. For more than one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the surface color. Identity does not build that group itself, because the avatars are the consumer's light DOM and a group can only style what arrives as its own child. On a colored surface, pass that color on through `--context-background-color` so the ring follows it. Set the avatars to decorative (or an `img` to `alt=\"\"`) when the names already stand in the text. On narrow widths (an sm container, 640px and under) with more than one avatar the row of avatars moves above the names, so the text keeps the full width. With one avatar the identity stays on a single line. For a single avatar you can also hand over `avatar-src` (with an optional `avatar-srcset`) as an attribute instead of slotting; its size is fixed at 40px. Slotted avatars take precedence over `avatar-src`.",
           "name": "NLDDIdentity",
           "members": [
             {
@@ -6627,11 +6627,11 @@
             },
             {
               "name": "text",
-              "description": "A `<p>` of your own for a name line that is more than text (with a link to the author's profile, for instance)"
+              "description": "A `<p>` of your own for a name line that is more than text (with a link to the author's profile, for instance), or an nldd-text with a `<p>` in it for text with a link, bold or code"
             },
             {
               "name": "supporting-text",
-              "description": "A `<p>` of your own for supporting text that is more than text (with a time element, for instance)"
+              "description": "A `<p>` of your own for supporting text that is more than text (with a time element, for instance), or an nldd-text with a `<p>` in it for text with a link, bold or code"
             }
           ]
         }
@@ -7500,7 +7500,7 @@
               },
               "default": "false",
               "fieldName": "hyphens",
-              "description": "Opt-in automatic hyphenation for running text (p, li, dd, td). Needs a correct `lang` on the page (`lang=\"nl\"` on `<html>`, for instance): without language information the browser does not hyphenate. Without this attribute, a word wider than the column still breaks between two letters, in p, li, dt and dd, so no text runs out of it. In a table a column is never narrower than its longest word: the table scrolls instead. Inline `code` breaks between any two characters, also in a table cell. Headings are hyphenated regardless of this attribute, but only a word of at least 12 letters, as in `nldd-title`, so a short word moves to the next line whole. A soft hyphen (`&shy;`) adds a place to break of your own."
+              "description": "Opt-in automatic hyphenation for running text (p, li, dd, td). Needs a correct `lang` on the page (`lang=\"nl\"` on `<html>`, for instance): without language information the browser does not hyphenate. Without this attribute, a word wider than the column still breaks between two letters, in p, li, dt and dd, so no text runs out of it. In a table a column is never narrower than its longest word: the table scrolls instead. Inline `code` breaks as the text around it does, at its own hyphens and never by syllable, so a column with code in it is as wide as its longest piece, and a long URL makes the table scroll as a URL outside code does. Headings are hyphenated regardless of this attribute, but only a word of at least 12 letters, as in `nldd-title`, so a short word moves to the next line whole. A soft hyphen (`&shy;`) adds a place to break of your own."
             },
             {
               "name": "translations",
@@ -7989,7 +7989,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "One run of body text at a size from the type scale. It is what you reach for where an app would otherwise write a bare `<p>` and inherit whatever the page happens to set: a line under a title, a sentence in a panel, a caption. Every combination it offers exists as a token, so it cannot invent typography: it only names what the scale already has. The three axes are the same three the tokens carry: size, weight and line height. Plain text goes in `text`, and the component draws a `<p>` for it. Text with a link, a `<strong>` or a tag goes in the slot, in a `<p>` of your own, or a `<span>` where the text is no paragraph, such as a label or a number. What is in the slot is in the HTML before any script runs; `text` is drawn in the browser. On a page of a website that has to read without script, use the slot. The element in the slot takes the text style of the component: a font, margin or other style the page sets on it does not apply. Not for headings, which is `nldd-title`, and not for a block of prose with its own rhythm, spacing and media widths, which is `nldd-rich-text`. This is one run of text and nothing around it. For large letters that are not a heading, such as a number or a statement on a landing page, take a display size: `display-6` to `display-1` are the sizes of `nldd-title`, with its weight, typeface and line height, and they follow the breakpoint as a title does. `weight` and `line-height` belong to the body sizes and do nothing at a display size. For a statement larger than `display-1`, give each breakpoint a size of its own with `sm-custom-size`, `md-custom-size` and `lg-custom-size`. Color follows the context channel a list item, menu or table sets on its content, so text inside a row travels with that row as it is hovered or selected. Standalone that channel is unset and the semantic color answers. A line stops at `--semantics-text-max-width`, 40em, so it holds the same number of characters at every size and a wide column does not turn one sentence into a ruler. Override that variable, or `max-width` on the element, where a line is meant to run the full width: a label in a table cell, a value beside its own heading. Text breaks at spaces and hyphens. A word wider than the line, such as a long compound, a URL or a code, breaks between two letters, so no text runs out of a narrow box. Set `hyphens` to break long words by syllable instead, with a hyphen. A display size always does that for a word of at least 12 letters. A soft hyphen (`&shy;`) in the text marks a break of your own at any size.",
+          "description": "One run of body text at a size from the type scale. It is what you reach for where an app would otherwise write a bare `<p>` and inherit whatever the page happens to set: a line under a title, a sentence in a panel, a caption. Every combination it offers exists as a token, so it cannot invent typography: it only names what the scale already has. The three axes are the same three the tokens carry: size, weight and line height. Plain text goes in `text`, and the component draws a `<p>` for it. Text with a link, a `<strong>` or a tag goes in the slot, in a `<p>` of your own, or a `<span>` where the text is no paragraph, such as a label or a number. What is in the slot is in the HTML before any script runs; `text` is drawn in the browser. On a page of a website that has to read without script, use the slot. The element in the slot takes the text style of the component: a font, margin or other style the page sets on it does not apply. Not for headings, which is `nldd-title`, and not for a block of prose with its own rhythm, spacing and media widths, which is `nldd-rich-text`. This is one run of text and nothing around it. For large letters that are not a heading, such as a number or a statement on a landing page, take a display size: `display-6` to `display-1` are the sizes of `nldd-title`, with its weight, typeface and line height, and they follow the breakpoint as a title does. `weight` and `line-height` belong to the body sizes and do nothing at a display size. For a statement larger than `display-1`, give each breakpoint a size of its own with `sm-custom-size`, `md-custom-size` and `lg-custom-size`. Color follows the context channel a list item, menu or table sets on its content, so text inside a row travels with that row as it is hovered or selected. Standalone that channel is unset and the semantic color answers. A line stops at `--semantics-text-max-width`, 40em, so it holds the same number of characters at every size and a wide column does not turn one sentence into a ruler. Override that variable, or `max-width` on the element, where a line is meant to run the full width: a label in a table cell, a value beside its own heading. Text breaks at spaces and hyphens. A word wider than the line, such as a long compound, a URL or a code, breaks between two letters, so no text runs out of a narrow box. Set `hyphens` to break long words by syllable instead, with a hyphen. A display size always does that for a word of at least 12 letters. A soft hyphen (`&shy;`) in the text marks a break of your own at any size. Inline `<code>` breaks as the text does, at its own hyphens, and is never hyphenated by syllable: a hyphen the browser adds would read as code.",
           "name": "NLDDText",
           "members": [
             {
@@ -9072,7 +9072,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input and puts the list in the input's accessible description, before the help text.",
+          "description": "A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a date in three fields or a radio group with an \"Anders\" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. More than one question are more fields. The accessible name is the label, followed by \"optioneel\" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.",
           "name": "NLDDFormField",
           "members": [
             {
@@ -9103,8 +9103,18 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Short supporting text shown below the label. Same typography as the\noptional badge. Use nldd-form-field-help-text for longer descriptive text.",
+              "description": "Short supporting text shown below the label. Same typography as the\noptional badge. Use `help-text` for longer descriptive text.",
               "attribute": "supporting-label"
+            },
+            {
+              "kind": "field",
+              "name": "helpText",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain help text below the input. Help text with a link goes in the `help-text` slot.",
+              "attribute": "help-text"
             },
             {
               "kind": "field",
@@ -9115,6 +9125,17 @@
               "default": "false",
               "description": "When true an \"Optional\" badge is shown next to the label.\nRequired fields are intentionally left unmarked per design spec.\n\nNote: nldd-form-field does not auto-propagate `required` or `aria-required`\nto the slotted input. If the field is required, set `required` directly\non the slotted input element so screen readers announce it correctly.",
               "attribute": "optional"
+            },
+            {
+              "kind": "field",
+              "name": "group",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Makes the field a group around more than one control, named by the label.\n\nThrough its own role and not a `<fieldset>`: a legend in a shadow root\ndoes not name the controls in its slot for NVDA in Firefox, which is why\nnldd-form-section rendered its fieldset in the light DOM. A role and a\nname on the host are the same thing to assistive software, and reach.",
+              "attribute": "group",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -9158,8 +9179,17 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax.",
+              "description": "Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input, first, before the validation and the help text.",
               "fieldName": "supportingLabel"
+            },
+            {
+              "name": "help-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the supporting label and the validation. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.",
+              "fieldName": "helpText"
             },
             {
               "name": "optional",
@@ -9167,8 +9197,17 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Shows an optional badge next to the label. Its text is the translation key `components.form-field.optional-label` (\"Optioneel\").",
+              "description": "Shows an optional badge next to the label, and adds it to the accessible name of the input. Its text is the translation key `components.form-field.optional-label` (\"Optioneel\"); the name is `components.form-field.optional-accessible-label` (\"{label}, optioneel\").",
               "fieldName": "optional"
+            },
+            {
+              "name": "group",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "One question answered with more than one control, such as a postcode and a house number. The field is then a group named by the label, as a fieldset with a legend is, and each control names itself. Without a `label` it takes no role. A radio group or a checkbox group is a group of its own already and needs no `group`.",
+              "fieldName": "group"
             },
             {
               "name": "translations",
@@ -9203,34 +9242,11 @@
           "slots": [
             {
               "name": "",
-              "description": "The slotted input (e.g. nldd-text-field), its nldd-validation-list and its nldd-form-field-help-text."
-            }
-          ]
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "NLDDFormFieldHelpText",
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "nldd-form-field-help-text",
-          "customElement": true,
-          "accepts": [
-            "a",
-            "strong",
-            "b",
-            "em",
-            "i",
-            "code",
-            "mark"
-          ],
-          "slots": [
+              "description": "The slotted input (e.g. nldd-text-field) and its nldd-validation-list."
+            },
             {
-              "name": "",
-              "description": "Help text content. Inline elements in it look as they do in nldd-text: `<strong>` and `<b>` take the bold weight from the scale, `<em>` and `<i>` are italic, `<a>` is an underlined link, `<code>` sits on a tinted surface in the monospace font and `<mark>` is highlighted. Only direct children get that styling: an element inside another (a `<code>` in an `<a>`) is left as it is."
+              "name": "help-text",
+              "description": "Help text with more than plain text in it, such as a link: an nldd-text with a `<p>` in it. It takes the look of help text, whatever `size`, `color` or `weight` it has. Takes the place of `help-text`."
             }
           ]
         }
@@ -9251,22 +9267,6 @@
             "name": "NLDDFormField",
             "module": "src/components/forms/form-field/form-field.ts"
           }
-        },
-        {
-          "kind": "js",
-          "name": "NLDDFormFieldHelpText",
-          "declaration": {
-            "name": "NLDDFormFieldHelpText",
-            "module": "src/components/forms/form-field/form-field.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "nldd-form-field-help-text",
-          "declaration": {
-            "name": "NLDDFormFieldHelpText",
-            "module": "src/components/forms/form-field/form-field.ts"
-          }
         }
       ]
     },
@@ -9276,48 +9276,27 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Nederlandse Digitale Dienst Form Section Component Plain custom element (extends HTMLElement, no Lit). The light-DOM render works around an NVDA + Firefox a11y bug where a shadow-DOM `<fieldset>` + `<legend>` is not reliably announced as the group label for slotted controls. A native fieldset/legend in the light DOM works correctly across all AT/browser combinations. **Differs from shadow components:** - No shadowRoot: all children live in the light DOM (inside the rendered `<fieldset>`). - No Lit: a plain HTMLElement with manual DOM mutation. - **Requires a global stylesheet import**: `dist/css/form-section.css` (or `global.css`). Form-section has no shadow stylesheet. **Accessibility note**: the title renders as a `<legend>`. Semantically that is a **group label**, not a heading. Screen readers announce it when the user enters the fieldset, but users jumping through headings with the H key skip it. Visually it looks like a heading, so use this component for *form grouping*, not as page structure. For real page headings, use a separate heading element above the form. **Supporting-text length**: the supporting text sits as a `<span>` inside the `<legend>` so a screen reader reads it along as the group label. Side effect: on every field entry within the section, the whole legend (title + supporting text) is spoken again. Keep `supporting-text` short (roughly 80 characters or less) and use it to introduce the group (\"Vul je adresgegevens in\"), not for detailed instructions. For a longer explanation on one specific field, use `nldd-form-field-help-text` on that field.",
+          "description": "A part of a form: a header, and the fields under it in the rhythm of a form. The section owns the distances: between the header and the fields, between the fields, and, in an nldd-form, between one section and the next. That last distance is set by the form, on a section that is a direct child of its form element: a section in a wrapper of its own gets the distance of a field. What stands in the header is yours, such as an nldd-title, with a text under it or a button beside it, and so is the space between those. A section is no group. A question that takes more than one control is an nldd-form-field with `group`; a section holds questions, and its title is a heading, which a screen reader user can jump to. Give that nldd-title the `heading-level` that fits the page. Outside a form, use an nldd-container.",
           "name": "NLDDFormSection",
-          "members": [
-            {
-              "kind": "field",
-              "name": "text",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "supportingText",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "text",
-              "description": "Heading text (rendered in the `<legend>`).",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "supporting-text",
-              "description": "Short description under the heading. Keep it to roughly 80 characters or less (see the a11y note).",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
+          "members": [],
           "superclass": {
-            "name": "PlainElement",
-            "module": "/src/utilities/custom-element.js"
+            "name": "LitElement",
+            "package": "lit"
           },
           "tagName": "nldd-form-section",
           "customElement": true,
           "keywords": [
             "formuliersectie"
+          ],
+          "slots": [
+            {
+              "name": "header",
+              "description": "What stands above the fields, such as an nldd-title with a `heading-level`. Takes an element: bare text in it counts as no header."
+            },
+            {
+              "name": "",
+              "description": "The fields of this part of the form."
+            }
           ]
         }
       ],
@@ -9604,7 +9583,7 @@
         },
         {
           "kind": "class",
-          "description": "Nederlandse Digitale Dienst Validation List (Lit + TypeScript) Everything a value has to satisfy, in one list. A requirement you can state up front is an item with a rule, and it checks itself while you type. One only a server can decide is an item without a rule, and the app names it in `unmet` on the control. The list has two modes and `judging` is the switch. Before a verdict it shows its hints, which are the requirements of the field. After one it shows everything the value does not satisfy, and the hints are gone. It throws that switch itself the moment its control turns `invalid`, so when the field is judged is the consumer's decision, and the right moment is on submit. Hints are off by default. A phone number does not need its format spelled out before anyone has typed, while the rules for a password do. There are no checkmarks. The control already shows a validation icon of its own, and repeating that per line says the same thing three times. A field can be `invalid` while no item fails: the browser rejects `naam@` as an e-mail address, and a `match=\"@\"` item passes it. The list then says what it can itself, so a field never turns red without a reason under it. It reads the control's `validity` and names what is wrong (an invalid e-mail or web address, an empty required field, too short, too long, too low, too high), and says \"Dit klopt nog niet.\" when it cannot tell. An item of your own that fails always wins over this line. The line is an nldd-validation-item the list adds to its own children while it is needed, so nldd-form-field reads it to the control as it does every other item: a line in the list's shadow root would be out of its reach.",
+          "description": "Nederlandse Digitale Dienst Validation List (Lit + TypeScript) Everything a value has to satisfy, in one list. A requirement you can state up front is an item with a rule, and it checks itself while you type. One only a server can decide is an item without a rule, and the app names it in `unmet` on the control. The list has two modes and `judging` is the switch. Before a verdict it shows its hints, which are the requirements of the field. After one it shows everything the value does not satisfy, and the hints are gone. It throws that switch itself the moment its control turns `invalid`, so when the field is judged is the consumer's decision, and the right moment is on submit. Hints are off by default. A phone number does not need its format spelled out before anyone has typed, while the rules for a password do. There are no checkmarks. The control already shows a validation icon of its own, and repeating that per line says the same thing three times. A field can be `invalid` while no item fails: the browser rejects `naam@` as an e-mail address, and a `match=\"@\"` item passes it. The list then says what it can itself, so a field never turns red without a reason under it. It reads the control's `validity` and names what is wrong (an invalid e-mail or web address, an empty required field, too short, too long, too low, too high), and says \"Dit klopt nog niet.\" when it cannot tell. An item of your own that fails always wins over this line. The line is an nldd-validation-item the list adds to its own children while it is needed, so the control can point at it as at every other item: a line in the list's shadow root would be out of its reach. The list describes its control itself with the items on screen, whether it sits in an nldd-form-field or stands on its own with `for`. Its part comes after the supporting label of a field and before its help text, the order they stand in on screen.",
           "name": "NLDDValidationList",
           "members": [
             {
@@ -9694,7 +9673,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Id of the control this list is about. Not needed inside an nldd-form-field, which hands its own control over.",
+              "description": "Id of the control this list is about, which it reads and describes with its items on screen, inside an nldd-form-field or outside one. Not needed for the input of the field it sits in, which the field hands over.",
               "fieldName": "for"
             },
             {
@@ -11011,12 +10990,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -11848,12 +11827,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -12408,12 +12387,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -13503,12 +13482,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -14615,12 +14594,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -15387,12 +15366,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -16047,12 +16026,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -16613,7 +16592,7 @@
               }
             }
           ],
-          "description": "Tells whether text fits in `lines` lines of `width`, wrapped the way\n`container` wraps it: anywhere, as a file name has few spaces. Call `done`\nafter."
+          "description": "Tells whether text fits in `lines` lines of `width`, wrapped the way the\nfield shows a name on more lines: with `wrapFileName` and the places to\nbreak of `fileNameBreaks`, so the measure and the name break alike. Call\n`done` after."
         },
         {
           "kind": "function",
@@ -16946,12 +16925,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -17695,12 +17674,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -18563,12 +18542,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -19378,12 +19357,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -20191,12 +20170,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -20929,12 +20908,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -21762,12 +21741,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -22471,6 +22450,20 @@
             },
             {
               "kind": "method",
+              "name": "ownDescriptions",
+              "return": {
+                "type": {
+                  "text": "readonly Element[]"
+                }
+              },
+              "description": "The shortcut hint, read after the help and error texts of an\nnldd-form-field and after the description the app gives.",
+              "inheritedFrom": {
+                "name": "DescribedBy",
+                "module": "src/utilities/described-by-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "formValue",
               "return": {
                 "type": {
@@ -22504,12 +22497,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -22554,20 +22547,6 @@
                 }
               },
               "description": "The element the description belongs to. Override where it differs.\n\nPublic rather than protected because TypeScript refuses to emit a\ndeclaration for an anonymous class with protected members, and a mixin\nreturns exactly that. Same reason `formValue()` is public in\nFormAssociated.",
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "ownDescriptions",
-              "return": {
-                "type": {
-                  "text": "readonly Element[]"
-                }
-              },
-              "description": "Elements the component itself adds to the description, after those of\nnldd-form-field: the popover in the `interest` slot of nldd-button.\nRequest an update when this changes. Public for the same reason as\n`describedTarget()`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -24230,12 +24209,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -24953,12 +24932,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -26359,12 +26338,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -26981,12 +26960,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -31019,12 +30998,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -32298,12 +32277,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -33478,12 +33457,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -34246,12 +34225,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -35347,12 +35326,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -36195,12 +36174,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -41404,7 +41383,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A page section with a left sidebar alongside the main content. - **Wide (section >= 1008px):** two columns. The sidebar is a sticky, scrollable box (max-width 320px) beside the main content. It takes the surface of the section around it and is edged by a divider line, so it reads as a block without drawing the eye away from the main. Its sticky top/bottom insets default to 16px; override with `sticky-top` / `sticky-bottom` so it clears other sticky page elements (e.g. a sticky header). - **Narrow (section < 1008px):** the sidebar collapses behind a sheet (a left panel on md+ viewports, a bottom sheet on mobile), and the host reflects a `collapsed` attribute. The consumer owns the trigger: place any chrome (a button, a chosen-filters bar, …) wherever you want, show it only while collapsed with `sidebar-section-only=\"collapsed\"` on it, and call `show()` / `toggle()` to open the sheet. Bind `aria-expanded` via the `open`/`close` events. The sheet gets a sticky title bar by default, with the `sidebar-label` as title and a \"Sluit\" button. Replace it through the `sheet-top-title-bar` slot. A link in the sheet to a place on the page beside it, such as a row of a table of contents, closes the sheet first and then scrolls to that place and moves focus there, with a temporary tab stop as a skip link does. Left to the browser, the page would scroll under a sheet that is still open, and on closing the browser gives focus back to the trigger without scrolling to it, so focus ends up out of sight. A link that opens elsewhere (another page, a new tab, a modifier key, a `download`) or points into the sidebar itself is left alone, as is a click the consumer has already handled with `preventDefault()`. The address gets the fragment through `replaceState`, without a new history entry and without a `hashchange` event or a `:target` match: a router that listens for those does not see the jump. The sidebar content lives in `slot=\"sidebar\"`. Its slot outlet moves between the box (expanded) and the sheet (collapsed) so there is a single, never-duplicated copy: the light DOM (and its state) is preserved across the switch. Like every section it goes in an nldd-page, never in another section, and lays out by the width of that page, not the viewport. A page in a narrow split-view pane collapses the sidebar to the sheet just like a narrow window, and the sidebar never stacks above or crowds the main. Set `no-collapse` to opt out: a narrow section then stacks the sidebar (full-width) above the main instead of using a sheet. A resize across the breakpoint switches a frame after it paints, so the old layout shows for one frame. Inherits block `padding` and `height` from PageSectionMixin.",
+          "description": "A page section with a left sidebar alongside the main content. The sidebar stands on the left, and there is no way to put it on the right. It comes before the main in the source, so a keyboard and a screen reader reach it first; on the left, what you see follows that order on every width. On the right, a wide section would show the main first and then go back to the sidebar. WCAG does not forbid that, but W3C advises a focus order that follows what you see. On a narrow section the order already matches, with the button that opens the sheet under the title. It is also the same on every site that uses NLDD, so a visitor finds a table of contents in one place, whether they look or listen. Content that goes with the main but is no navigation, such as related links, goes under the main. - **Wide (section >= 1008px):** two columns. The sidebar is a sticky, scrollable box (max-width 320px) beside the main content. It takes the surface of the section around it and is edged by a divider line, so it reads as a block without drawing the eye away from the main. Its sticky top/bottom insets default to 16px; override with `sticky-top` / `sticky-bottom` so it clears other sticky page elements (e.g. a sticky header). - **Narrow (section < 1008px):** the sidebar collapses behind a sheet (a left panel on md+ viewports, a bottom sheet on mobile), and the host reflects a `collapsed` attribute. The consumer owns the trigger: place any chrome (a button, a chosen-filters bar, …) wherever you want, show it only while collapsed with `sidebar-section-only=\"collapsed\"` on it, and call `show()` / `toggle()` to open the sheet. Bind `aria-expanded` via the `open`/`close` events. The sheet gets a sticky title bar by default, with the `sidebar-label` as title and a \"Sluit\" button. Replace it through the `sheet-top-title-bar` slot. A link in the sheet to a place on the page beside it, such as a row of a table of contents, closes the sheet first and then scrolls to that place and moves focus there, with a temporary tab stop as a skip link does. Left to the browser, the page would scroll under a sheet that is still open, and on closing the browser gives focus back to the trigger without scrolling to it, so focus ends up out of sight. A link that opens elsewhere (another page, a new tab, a modifier key, a `download`) or points into the sidebar itself is left alone, as is a click the consumer has already handled with `preventDefault()`. The address gets the fragment through `replaceState`, without a new history entry and without a `hashchange` event or a `:target` match: a router that listens for those does not see the jump. The sidebar content lives in `slot=\"sidebar\"`. Its slot outlet moves between the box (expanded) and the sheet (collapsed) so there is a single, never-duplicated copy: the light DOM (and its state) is preserved across the switch. Like every section it goes in an nldd-page, never in another section, and lays out by the width of that page, not the viewport. A page in a narrow split-view pane collapses the sidebar to the sheet just like a narrow window, and the sidebar never stacks above or crowds the main. Set `no-collapse` to opt out: a narrow section then stacks the sidebar (full-width) above the main instead of using a sheet. A resize across the breakpoint switches a frame after it paints, so the old layout shows for one frame. Inherits block `padding` and `height` from PageSectionMixin.",
           "name": "NLDDSidebarSection",
           "members": [
             {
@@ -45352,7 +45331,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A cell component for displaying a title-description pair in lists. `vertical-alignment=\"center\"` (default) stretches the cell to fill the full row height and centers its content within that space. Use `min-height` to set a minimum centered region. For strict top alignment without a minimum height, use `vertical-alignment=\"top\"`. A cell of `width=\"full\"` takes the room the row has left, but not less than 160px, so its text stays readable: about 20 characters. In a row too narrow for that the row runs wider than its box, which is the sign to hide a cell at that width (`hide-below`) or to combine two. In `nldd-table` the columns set the width, so a cell there has no floor. A `width=\"fit-content\"` cell is as wide as its text on one line, and never narrower than its longest word. `min-width` always wins: `0` lets the cell shrink freely, so a long URL breaks; `min-content` keeps the longest word whole; `max-content` keeps the text on one line. A `max-width` below 160px lowers the floor with it. Text breaks at spaces and hyphens. A word wider than the cell breaks between two letters, without a hyphen. Set `hyphens` to break long words by syllable instead. The cell gives the element in a slot its font and color, and styles nothing inside it. For a link, code or bold text in the description, put an `nldd-text` in the slot, with a `<p>` in it: that brings the inline styles of nldd-text, and its own rules for breaking.",
+          "description": "A cell component for displaying a title-description pair in lists. `vertical-alignment=\"center\"` (default) stretches the cell to fill the full row height and centers its content within that space. Use `min-height` to set a minimum centered region. For strict top alignment without a minimum height, use `vertical-alignment=\"top\"`. A cell of `width=\"full\"` takes the room the row has left, but not less than 160px, so its text stays readable: about 20 characters. In a row too narrow for that the row runs wider than its box, which is the sign to hide a cell at that width (`hide-below`) or to combine two. In `nldd-table` the columns set the width, so a cell there has no floor. A `width=\"fit-content\"` cell is as wide as its text on one line, and never narrower than its longest word. `min-width` always wins: `0` lets the cell shrink freely, so a long URL breaks; `min-content` keeps the longest word whole; `max-content` keeps the text on one line. A `max-width` below 160px lowers the floor with it. Text breaks at spaces and hyphens. A word wider than the cell breaks between two letters, without a hyphen. Set `hyphens` to break long words by syllable instead. The cell gives the element in a slot its font and color, and styles nothing inside it. For a link, code or bold text in the description, put an `nldd-text` in the slot, with a `<p>` in it: that brings the inline styles of nldd-text, in the text style of the cell. A `size`, `color` or `weight` on the nldd-text does nothing there.",
           "name": "NLDDDescriptionCell",
           "members": [
             {
@@ -45518,7 +45497,7 @@
               },
               "default": "false",
               "fieldName": "hyphens",
-              "description": "Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-text does. Needs a `lang` on the page (`lang=\"nl\"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters. Reaches text in the two slots, not an `nldd-text` in them: that has a `hyphens` of its own."
+              "description": "Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-text does. Needs a `lang` on the page (`lang=\"nl\"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters. Reaches the text in the two slots, an `nldd-text` in them too, which takes the text style of the cell."
             },
             {
               "name": "reorder-handle",
@@ -46407,6 +46386,9 @@
           },
           "tagName": "nldd-step-cell",
           "customElement": true,
+          "related": [
+            "nldd-step-bar"
+          ],
           "slots": [
             {
               "name": "",
@@ -46440,7 +46422,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A cell component for displaying text content in lists with configurable alignment, size and color. This is the most fundamental list cell component. `vertical-alignment=\"center\"` (default) stretches the cell to fill the full row height and centers its content within that space. Use `min-height` to set a minimum centered region. For strict top alignment without a minimum height, use `vertical-alignment=\"top\"`. Each text region (overline, main text, supporting text) takes plain text in its attribute, which the cell draws as a `<p>`, or a `<p>` of your own in its slot. Use the slot when you need components mixed with text, such as `<nldd-link>`, `<nldd-tag>` or `<nldd-icon>`, and put them in that `<p>`: the paragraph is then in the HTML before any script runs. The slot wins over the attribute. Each region chooses for itself, so an attribute and a slot stand side by side: plain text in `overline`, a `<p>` with a tag in the default slot. The cell does not style plain HTML: for bold, write `**bold**` in the attribute, and for code put an `<nldd-text>` in the `<p>`, with the `<code>` in a `<span>` of its own. The element in a slot takes the text style of the cell: a font, margin or other style the page sets on it does not apply. Note that `query` highlighting and `**bold**` parsing only apply to the attribute path; slotted content is rendered as-is. A cell of `width=\"full\"` takes the room the row has left, but not less than 160px, so its text stays readable: about 20 characters. In a row too narrow for that the row runs wider than its box, which is the sign to hide a cell at that width (`hide-below`) or to combine two. In `nldd-table` the columns set the width, so a cell there has no floor. A `width=\"fit-content\"` cell is as wide as its text on one line, and never narrower than its longest word. `min-width` always wins: `0` lets the cell shrink freely, so a long URL breaks; `min-content` keeps the longest word whole; `max-content` keeps the text on one line. A `max-width` below 160px lowers the floor with it. `fit-content` is for short text of a known length: a label, a status, an amount. A long value, such as a URL, goes in the `full` cell, beside a label of `fit-content`. The value then takes the room the label leaves and breaks within it, and the label only breaks between its words when the value would otherwise drop below its floor:\n\n```html\n<nldd-list-item>\n  <nldd-text-cell width=\"fit-content\" text=\"Bestand\"></nldd-text-cell>\n  <nldd-spacer-cell></nldd-spacer-cell>\n  <nldd-text-cell text=\"https://mijndienst.example.nl/aanvragen/A-1042/besluit\"></nldd-text-cell>\n</nldd-list-item>\n```\n\nText breaks at spaces and hyphens. A word wider than the cell breaks between two letters, without a hyphen. Set `hyphens` to break long words by syllable instead.",
+          "description": "A cell component for displaying text content in lists with configurable alignment, size and color. This is the most fundamental list cell component. `vertical-alignment=\"center\"` (default) stretches the cell to fill the full row height and centers its content within that space. Use `min-height` to set a minimum centered region. For strict top alignment without a minimum height, use `vertical-alignment=\"top\"`. Each text region (overline, main text, supporting text) takes plain text in its attribute, which the cell draws as a `<p>`, or a `<p>` of your own in its slot: the paragraph is then in the HTML before any script runs. Text with a link, bold or code in it goes in the slot as an `nldd-text` with the `<p>` in it, which brings the inline styles of nldd-text. Components such as `<nldd-tag>` or `<nldd-icon>` style themselves and can go in either. The slot wins over the attribute. Each region chooses for itself, so an attribute and a slot stand side by side: plain text in `overline`, an nldd-text with a link in the default slot. The element in a slot takes the text style of the cell, an nldd-text too: a font, margin or other style the page sets on it does not apply, and nor does a `size`, `color` or `weight` on the nldd-text. Set those on the cell. Note that `query` highlighting and `**bold**` parsing only apply to the attribute path; slotted content is rendered as-is. A cell of `width=\"full\"` takes the room the row has left, but not less than 160px, so its text stays readable: about 20 characters. In a row too narrow for that the row runs wider than its box, which is the sign to hide a cell at that width (`hide-below`) or to combine two. In `nldd-table` the columns set the width, so a cell there has no floor. A `width=\"fit-content\"` cell is as wide as its text on one line, and never narrower than its longest word. `min-width` always wins: `0` lets the cell shrink freely, so a long URL breaks; `min-content` keeps the longest word whole; `max-content` keeps the text on one line. A `max-width` below 160px lowers the floor with it. `fit-content` is for short text of a known length: a label, a status, an amount. A long value, such as a URL, goes in the `full` cell, beside a label of `fit-content`. The value then takes the room the label leaves and breaks within it, and the label only breaks between its words when the value would otherwise drop below its floor:\n\n```html\n<nldd-list-item>\n  <nldd-text-cell width=\"fit-content\" text=\"Bestand\"></nldd-text-cell>\n  <nldd-spacer-cell></nldd-spacer-cell>\n  <nldd-text-cell text=\"https://mijndienst.example.nl/aanvragen/A-1042/besluit\"></nldd-text-cell>\n</nldd-list-item>\n```\n\nText breaks at spaces and hyphens. A word wider than the cell breaks between two letters, without a hyphen. Set `hyphens` to break long words by syllable instead.",
           "name": "NLDDTextCell",
           "members": [
             {
@@ -46840,15 +46822,15 @@
           "slots": [
             {
               "name": "overline",
-              "description": "A `<p>` of your own for an overline that is more than text. Wins over `overline`."
+              "description": "A `<p>` of your own for an overline that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `overline`."
             },
             {
               "name": "",
-              "description": "(default) A `<p>` of your own for main text that is more than text. Wins over `text`."
+              "description": "(default) A `<p>` of your own for main text that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `text`."
             },
             {
               "name": "supporting-text",
-              "description": "A `<p>` of your own for supporting text that is more than text. Wins over `supporting-text`."
+              "description": "A `<p>` of your own for supporting text that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `supporting-text`."
             }
           ]
         }
@@ -46878,7 +46860,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A cell component for displaying a title with optional overline and supporting text in lists. `vertical-alignment=\"center\"` (default) stretches the cell to fill the full row height and centers its content within that space. Use `min-height` to set a minimum centered region. For strict top alignment without a minimum height, use `vertical-alignment=\"top\"`. Each text region (overline, title, supporting text) takes plain text in its attribute, or the element itself in its slot: a heading (`h1`–`h6`) or a `<p>` for the title, a `<p>` for the other two, as the cell draws them for the attribute. Use the slot when you need inline elements like `<nldd-tag>`, `<nldd-icon>` or other components mixed with text, and put them in that element: the heading is then in the HTML before any script runs. The slot wins over the attribute, and `heading-level` only applies to the attribute. Each region chooses for itself, so an attribute and a slot stand side by side: plain text in `supporting-text`, a heading with a tag in the default slot. The element in a slot takes the text style of the cell: a font, margin or other style the page sets on it does not apply. Note that `query` highlighting and `**bold**` parsing only apply to the attribute path; slotted content is rendered as-is. A cell of `width=\"full\"` takes the room the row has left, but not less than 160px, so its text stays readable: about 20 characters. In a row too narrow for that the row runs wider than its box, which is the sign to hide a cell at that width (`hide-below`) or to combine two. In `nldd-table` the columns set the width, so a cell there has no floor. A `width=\"fit-content\"` cell is as wide as its text on one line, and never narrower than its longest word. `min-width` always wins: `0` lets the cell shrink freely, so a long URL breaks; `min-content` keeps the longest word whole; `max-content` keeps the text on one line. A `max-width` below 160px lowers the floor with it. Text breaks at spaces and hyphens. A word wider than the cell breaks between two letters, without a hyphen. Set `hyphens` to break long words by syllable instead.",
+          "description": "A cell component for displaying a title with optional overline and supporting text in lists. `vertical-alignment=\"center\"` (default) stretches the cell to fill the full row height and centers its content within that space. Use `min-height` to set a minimum centered region. For strict top alignment without a minimum height, use `vertical-alignment=\"top\"`. Each text region (overline, title, supporting text) takes plain text in its attribute, or the element itself in its slot: a heading (`h1`–`h6`) or a `<p>` for the title, a `<p>` for the other two, as the cell draws them for the attribute. Use the slot when you need inline elements like `<nldd-tag>`, `<nldd-icon>` or other components mixed with text, and put them in that element: the heading is then in the HTML before any script runs. The slot wins over the attribute, and `heading-level` only applies to the attribute. Each region chooses for itself, so an attribute and a slot stand side by side: plain text in `supporting-text`, a heading with a tag in the default slot. An overline or supporting text with a link, bold or code in it goes in its slot as an `nldd-text` with the `<p>` in it, which brings the inline styles of nldd-text. The element in a slot takes the text style of the cell, an nldd-text too: a font, margin or other style the page sets on it does not apply, and nor does a `size`, `color` or `weight` on the nldd-text. Note that `query` highlighting and `**bold**` parsing only apply to the attribute path; slotted content is rendered as-is. A cell of `width=\"full\"` takes the room the row has left, but not less than 160px, so its text stays readable: about 20 characters. In a row too narrow for that the row runs wider than its box, which is the sign to hide a cell at that width (`hide-below`) or to combine two. In `nldd-table` the columns set the width, so a cell there has no floor. A `width=\"fit-content\"` cell is as wide as its text on one line, and never narrower than its longest word. `min-width` always wins: `0` lets the cell shrink freely, so a long URL breaks; `min-content` keeps the longest word whole; `max-content` keeps the text on one line. A `max-width` below 160px lowers the floor with it. Text breaks at spaces and hyphens. A word wider than the cell breaks between two letters, without a hyphen. Set `hyphens` to break long words by syllable instead.",
           "name": "NLDDTitleCell",
           "members": [
             {
@@ -47302,7 +47284,7 @@
           "slots": [
             {
               "name": "overline",
-              "description": "A `<p>` of your own for an overline that is more than text. Wins over `overline`."
+              "description": "A `<p>` of your own for an overline that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `overline`."
             },
             {
               "name": "",
@@ -47310,7 +47292,7 @@
             },
             {
               "name": "supporting-text",
-              "description": "A `<p>` of your own for supporting text that is more than text. Wins over `supporting-text`."
+              "description": "A `<p>` of your own for supporting text that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `supporting-text`."
             }
           ]
         }
@@ -49685,12 +49667,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -54732,7 +54714,8 @@
             "stappen"
           ],
           "related": [
-            "nldd-progress-bar"
+            "nldd-progress-bar",
+            "nldd-step-cell"
           ],
           "slots": [
             {
@@ -54903,7 +54886,7 @@
           "type": {
             "text": "Record<string, () => Promise<unknown>>"
           },
-          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-field-help-text': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
+          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
           "description": "Per nldd-* tag, a dynamic import of the module that defines it."
         }
       ],
@@ -55705,12 +55688,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`.",
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -55761,12 +55744,47 @@
             },
             {
               "kind": "field",
+              "name": "_fieldTextElements",
+              "type": {
+                "text": "HTMLElement[]"
+              },
+              "default": "[]",
+              "description": "The hidden elements that carry the texts of `describedByParts`. Public\nfor the same reason as `describedTarget()`.",
+              "inheritedFrom": {
+                "name": "DescribedBy",
+                "module": "src/utilities/described-by-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "_appliedDescription",
               "type": {
                 "text": "string | null"
               },
               "default": "null",
               "description": "The aria-description this element wrote on itself, so it only takes\nback its own.",
+              "inheritedFrom": {
+                "name": "DescribedBy",
+                "module": "src/utilities/described-by-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_fieldDescriptions",
+              "return": {
+                "type": {
+                  "text": "readonly Element[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "onSelf",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "`describedByParts` as elements, in their order: an element as it is, a\ntext as a hidden element in this shadow root for the control to point\nat. A control that is this element says the texts itself instead (see\n`_appDescriptions`). Public for the same reason as `describedTarget()`.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -55788,7 +55806,7 @@
                   }
                 }
               ],
-              "description": "What the app gives as the description: the elements that\n`accessible-described-by` names, or else the text of\n`accessible-description`. Public for the same reason as\n`describedTarget()`.",
+              "description": "What the app gives as the description: the elements that\n`accessible-described-by` names, or else the text of\n`accessible-description`. Public for the same reason as\n`describedTarget()`.\n\nA control that is this element cannot point into its own shadow root,\nso it says the texts of nldd-form-field here too, before its own.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -56640,6 +56658,66 @@
         },
         {
           "kind": "function",
+          "name": "contributeInputDescribedBy",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "source",
+              "type": {
+                "text": "object"
+              }
+            },
+            {
+              "name": "kind",
+              "type": {
+                "text": "InputDescriptionKind"
+              }
+            },
+            {
+              "name": "parts",
+              "type": {
+                "text": "readonly DescriptionPart[]"
+              }
+            }
+          ],
+          "description": "Adds what one source says about an input to its description, or replaces\nwhat that source said before as this kind.\n\nThe description of an input comes from more than one place: nldd-form-field\ngives its supporting label and help text, an nldd-validation-list gives the\nitems on screen. Each says only its own part, and the input hears all of\nthem, in the order of `InputDescriptionKind`. No source overwrites another,\nand none has to know what the others said, so a list outside a form field\ndescribes its input as well as one inside.\n\n`input` is the element the description belongs to: a control of this\nsystem, which puts the parts where it renders them; a native control, which\nis pointed at the elements and says the texts as `aria-description`; or a\nform field that is a `group`, described as a native element is.\n\nOnly what changed is written: a control renders on each new list, and one\nthat adds a child of its own on render would set its observers off again."
+        },
+        {
+          "kind": "function",
+          "name": "withdrawInputDescribedBy",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "source",
+              "type": {
+                "text": "object"
+              }
+            }
+          ],
+          "description": "Takes back everything one source said about an input."
+        },
+        {
+          "kind": "function",
           "name": "applyInvalid",
           "return": {
             "type": {
@@ -56673,12 +56751,12 @@
           "members": [
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedByParts",
               "type": {
-                "text": "readonly Element[]"
+                "text": "readonly DescriptionPart[]"
               },
               "default": "[]",
-              "description": "Set by nldd-form-field. A consumer never writes this: the app has\n`accessible-described-by` and `accessible-description`."
+              "description": "What nldd-form-field and nldd-validation-list say about this control,\nin the order it is read: elements to point at, and texts that sit in a\nshadow root no reference from here can reach, such as the supporting\nlabel of a field. Each text becomes a hidden element in this shadow root.\nWritten by `contributeInputDescribedBy`; a consumer never writes this:\nthe app has `accessible-described-by` and `accessible-description`."
             },
             {
               "kind": "field",
@@ -56713,12 +56791,39 @@
             },
             {
               "kind": "field",
+              "name": "_fieldTextElements",
+              "type": {
+                "text": "HTMLElement[]"
+              },
+              "default": "[]",
+              "description": "The hidden elements that carry the texts of `describedByParts`. Public\nfor the same reason as `describedTarget()`."
+            },
+            {
+              "kind": "field",
               "name": "_appliedDescription",
               "type": {
                 "text": "string | null"
               },
               "default": "null",
               "description": "The aria-description this element wrote on itself, so it only takes\nback its own."
+            },
+            {
+              "kind": "method",
+              "name": "_fieldDescriptions",
+              "return": {
+                "type": {
+                  "text": "readonly Element[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "onSelf",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "`describedByParts` as elements, in their order: an element as it is, a\ntext as a hidden element in this shadow root for the control to point\nat. A control that is this element says the texts itself instead (see\n`_appDescriptions`). Public for the same reason as `describedTarget()`."
             },
             {
               "kind": "method",
@@ -56736,7 +56841,7 @@
                   }
                 }
               ],
-              "description": "What the app gives as the description: the elements that\n`accessible-described-by` names, or else the text of\n`accessible-description`. Public for the same reason as\n`describedTarget()`."
+              "description": "What the app gives as the description: the elements that\n`accessible-described-by` names, or else the text of\n`accessible-description`. Public for the same reason as\n`describedTarget()`.\n\nA control that is this element cannot point into its own shadow root,\nso it says the texts of nldd-form-field here too, before its own."
             },
             {
               "kind": "method",
@@ -56795,6 +56900,22 @@
           "name": "applyDescribedBy",
           "declaration": {
             "name": "applyDescribedBy",
+            "module": "src/utilities/described-by-mixin.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "contributeInputDescribedBy",
+          "declaration": {
+            "name": "contributeInputDescribedBy",
+            "module": "src/utilities/described-by-mixin.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "withdrawInputDescribedBy",
+          "declaration": {
+            "name": "withdrawInputDescribedBy",
             "module": "src/utilities/described-by-mixin.ts"
           }
         },
@@ -57197,6 +57318,98 @@
           "declaration": {
             "name": "FileDragAndDropAvailabilityController",
             "module": "src/utilities/file-drag-and-drop.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/file-name-breaks.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "fileNameParts",
+          "return": {
+            "type": {
+              "text": "string[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The pieces of a file name between the places it may break."
+        },
+        {
+          "kind": "function",
+          "name": "fileNameBreaks",
+          "return": {
+            "type": {
+              "text": "TemplateResult"
+            }
+          },
+          "parameters": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "A file name with a `<wbr>` at each place it may break, for a template. The\ntext stays the same: a copy, a search in the page and a screen reader get the\nname as it is. Use it with `wrapFileName` from text-wrap.ts, for a name that\nmay take more than one line."
+        },
+        {
+          "kind": "function",
+          "name": "setFileNameBreaks",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "el",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The same in an element of your own, such as a probe that measures the name."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "fileNameParts",
+          "declaration": {
+            "name": "fileNameParts",
+            "module": "src/utilities/file-name-breaks.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "fileNameBreaks",
+          "declaration": {
+            "name": "fileNameBreaks",
+            "module": "src/utilities/file-name-breaks.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "setFileNameBreaks",
+          "declaration": {
+            "name": "setFileNameBreaks",
+            "module": "src/utilities/file-name-breaks.ts"
           }
         }
       ]
@@ -61130,6 +61343,46 @@
           "declaration": {
             "name": "RowHeaderMixin",
             "module": "src/utilities/row-header-mixin.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/same-items.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "sameItems",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "a",
+              "type": {
+                "text": "readonly T[] | null | undefined"
+              }
+            },
+            {
+              "name": "b",
+              "type": {
+                "text": "readonly T[] | null | undefined"
+              }
+            }
+          ],
+          "description": "Whether two lists hold the same items in the same order, by identity. A list\nthat is not there (null or undefined) is the same as none only when the other\nis empty too.\n\nFor a property that takes a new array: setting one that holds the same items\nstill counts as a change for Lit and renders the element again."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "sameItems",
+          "declaration": {
+            "name": "sameItems",
+            "module": "src/utilities/same-items.ts"
           }
         }
       ]

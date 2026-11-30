@@ -25,13 +25,13 @@ export function navigationSplitViewTemplate(component: NLDDNavigationSplitView):
 			` : nothing}
 			${dividerAfterPrimary ? html`<nldd-split-view-divider orientation="vertical"></nldd-split-view-divider>` : nothing}
 			${showSecondary ? html`
-				<div class=${classMap({ 'navigation-split-view__secondary-sidebar-pane': true, 'navigation-split-view__pane--no-back': component._hidesBack('secondary-sidebar') })}>
+				<div class="navigation-split-view__secondary-sidebar-pane ${classMap({ 'navigation-split-view__pane--no-back': component._hidesBack('secondary-sidebar') })}">
 					<slot name="secondary-sidebar"></slot>
 				</div>
 			` : nothing}
 			${dividerAfterSecondary ? html`<nldd-split-view-divider orientation="vertical"></nldd-split-view-divider>` : nothing}
 			${showMain ? html`
-				<div class=${classMap({ 'navigation-split-view__main-pane': true, 'navigation-split-view__pane--no-back': component._hidesBack('main') })}>
+				<div class="navigation-split-view__main-pane ${classMap({ 'navigation-split-view__pane--no-back': component._hidesBack('main') })}">
 					<slot name="main"></slot>
 				</div>
 			` : nothing}

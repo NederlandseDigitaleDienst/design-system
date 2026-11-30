@@ -313,9 +313,19 @@ describe('nldd-text – inline code follows wrapCodeText', () => {
 		if (el) cleanup(el);
 	});
 
+	/** What wrapCodeText decides; the rest inherits from the text around the code. */
+	const codeWrap = (wrap: Record<string, string>) => ({ 'overflow-wrap': wrap['overflow-wrap'], hyphens: wrap.hyphens });
+
 	it('geeft een code in het slot wrapCodeText', async () => {
 		el = await fixture('<nldd-text><p>Zet <code>type_spec.precision</code> op de kolom.</p></nldd-text>');
 		await waitForUpdate(el);
-		expect(wrapOf(el.querySelector('code')!)['overflow-wrap']).toBe(wrapOfSets(wrapCodeText)['overflow-wrap']);
+		expect(codeWrap(wrapOf(el.querySelector('code')!))).toEqual(codeWrap(wrapOfSets(wrapCodeText)));
+	});
+
+	it('breekt code niet op lettergrepen, ook met hyphens', async () => {
+		el = await fixture('<nldd-text hyphens><p>Zet <code>aria-attribute-reflection</code> aan.</p></nldd-text>');
+		await waitForUpdate(el);
+		expect(getComputedStyle(el.querySelector('p')!).hyphens).toBe('auto');
+		expect(getComputedStyle(el.querySelector('code')!).hyphens).toBe('manual');
 	});
 });

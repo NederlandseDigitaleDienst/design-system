@@ -1,4 +1,5 @@
 import { nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import { html as staticHtml, literal } from 'lit/static-html.js';
 import type { NLDDPage } from './page.js';
 
@@ -18,7 +19,7 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 		<${outer} class="page"
 			aria-label=${region ? label : nothing}
 		>
-			<header class="page__header ${component._scrolled ? 'is-scrolled' : ''}">
+			<header class="page__header ${classMap({ 'is-scrolled': component._scrolled })}">
 				<slot name="header"></slot>
 			</header>
 			<div class="page__scroll">
@@ -27,7 +28,7 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 				>
 					<slot></slot>
 				</${body}>
-				<footer class="page__footer ${component._atEnd ? 'is-at-end' : ''}">
+				<footer class="page__footer ${classMap({ 'is-at-end': component._atEnd })}">
 					<slot name="footer"></slot>
 				</footer>
 			</div>

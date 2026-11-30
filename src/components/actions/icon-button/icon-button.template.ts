@@ -1,4 +1,5 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDIconButton } from './icon-button.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
@@ -77,11 +78,13 @@ export function template(this: NLDDIconButton) {
 		`
 		: nothing;
 
+	const states = { 'has-interest': Boolean(this._interest.overlay) };
+
 	const renderButton = () => {
 		if (this.href) {
 			const resolvedRel = linkRel(this.rel, this.target);
 			return html`
-				<a class="icon-button"
+				<a class="icon-button ${classMap(states)}"
 					href=${this.href}
 					target=${this.target || nothing}
 					rel=${resolvedRel || nothing}
@@ -106,7 +109,7 @@ export function template(this: NLDDIconButton) {
 		// but those browsers don't support the Popover API at all, so the menu
 		// this button drives is non-functional regardless. No capability check.
 		return html`
-			<button class="icon-button"
+			<button class="icon-button ${classMap(states)}"
 				type=${this.type}
 				?disabled=${this.disabled}
 				aria-disabled=${this.disabled ? 'true' : nothing}

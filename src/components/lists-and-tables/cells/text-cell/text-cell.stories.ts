@@ -390,9 +390,32 @@ export const TagInDeSlot = {
 				story: `
 Elk tekstgebied (overline, default, supporting-text) accepteert óf een attribuut óf slotted DOM. Wanneer een slot gevuld is, vervangt het de attribuut-render voor dat gebied.
 
-Gebruik dit voor zelfdragende custom elementen zoals \`<nldd-tag>\`, \`<nldd-icon>\` of \`<nldd-badge>\`. Die hebben hun eigen shadow DOM en zien er overal goed uit. Voor rauwe inline elementen zoals \`<a>\`, \`<strong>\` of \`<code>\` styled een cell niets. Gebruik daar \`<nldd-cell>\` met \`<nldd-rich-text>\` voor.
+Gebruik dit voor zelfdragende custom elementen zoals \`<nldd-tag>\`, \`<nldd-icon>\` of \`<nldd-badge>\`. Die hebben hun eigen shadow DOM en zien er overal goed uit. Voor kale inline elementen zoals \`<a>\`, \`<strong>\` of \`<code>\` zet je de \`<p>\` in een \`<nldd-text>\`: zie het volgende voorbeeld.
 
 \`query\` highlighting en \`**bold**\` parsing zijn alleen actief op de attribuut-route. Slotted content wordt as-is getoond.
+				`.trim(),
+			},
+		},
+	},
+};
+
+export const OpgemaakteTekstInDeSlot = {
+	render: () => html`
+		<nldd-list accessible-label="Aanvragen" style="max-width: 480px">
+			<nldd-list-item>
+				<nldd-text-cell overline="Aanvraag A-1042">
+					<nldd-text><p>Dakisolatie, <strong>in behandeling</strong> bij <a href="#dossier">Dossier D-318</a></p></nldd-text>
+					<nldd-text slot="supporting-text"><p>Bijlage <code>offerte-dakisolatie.pdf</code></p></nldd-text>
+				</nldd-text-cell>
+			</nldd-list-item>
+		</nldd-list>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: `
+Tekst met een link, vet of code zet je in de slot als een \`<nldd-text>\` met de \`<p>\` erin. Die brengt de opmaak van de inline elementen mee, en neemt de lettergrootte en kleur van het tekstgebied over: een \`size\` of \`color\` op de \`<nldd-text>\` doet hier niets.
 				`.trim(),
 			},
 		},

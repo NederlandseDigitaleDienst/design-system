@@ -1,4 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDToggleButton } from './toggle-button.js';
 import { hasShortcut, shortcutLabel } from '../../../utilities/shortcut.js';
 import '../../content/tooltip/tooltip.js';
@@ -52,6 +53,10 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 				icon=${fallbackIcon}
 			></nldd-icon>` : nothing}</slot>`;
 
+	/* What the stylesheet can't see for itself: a slotted icon lives in the
+	 * light DOM. On lg the icon then stands above the text. */
+	const states = { 'has-icon': component.variant !== 'text' && (component._hasIcon || showPlaceholder) };
+
 	const textContent = showText
 		? html`<span class="toggle-button__text">${component.text}</span>`
 		: nothing;
@@ -67,7 +72,7 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 		// a missing value. It is hidden, since rendered it would be a radio inside the
 		// element that is the radio, and hidden it still reports.
 		result = html`
-			<div class="toggle-button">
+			<div class="toggle-button ${classMap(states)}">
 				<input class="toggle-button__validation-input"
 					type="radio"
 					name="nldd-validation"
@@ -82,7 +87,7 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 		`;
 	} else if (component.type === 'checkbox') {
 		result = html`
-			<label class="toggle-button">
+			<label class="toggle-button ${classMap(states)}">
 				<input class="toggle-button__input"
 					type="checkbox"
 					.checked=${component.selected}
@@ -99,7 +104,7 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 		`;
 	} else {
 		result = html`
-			<button class="toggle-button"
+			<button class="toggle-button ${classMap(states)}"
 				type="button"
 				aria-pressed=${component.selected}
 				?disabled=${component.disabled}

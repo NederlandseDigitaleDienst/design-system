@@ -91,13 +91,36 @@ export const wrapDisplayText = css`
 `;
 
 /**
- * Inline code and file names: a tag name, a hash, a path, `besluit-A-1042.pdf`.
- * They have no spaces or syllables to break at, so they break between any two
- * characters, and their minimum width is one character: a column with code in
- * it, in a table or a grid, does not widen to the longest token.
+ * Inline code: a tag name, an attribute, a hash, a URL. It breaks as body text
+ * does, at spaces and hyphens, and between two characters only when a piece is
+ * wider than the line, so it never runs out of its box. `break-word` and not
+ * `anywhere`: in a table, a grid or a flex row that sizes to its content, the
+ * column stays as wide as the longest piece, so `aria-attribute-reflection`
+ * breaks after a hyphen instead of letter by letter beside a column that
+ * cannot give way. A long URL keeps a column wide, as a URL outside code does,
+ * and a table scrolls. Never hyphenated by syllable, also where the text
+ * around it is: a hyphen the browser adds would read as part of the code.
  */
 export const wrapCodeText = css`
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
+	-webkit-hyphens: manual;
+	hyphens: manual;
+`;
+
+/**
+ * A file name: `besluit-A-1042.pdf`, `IMG_20261128_123456.jpg`, a path in a
+ * folder. Chosen by the user, not written for the page, and often one long
+ * piece without a space or a hyphen. Breaks as code does, and the component
+ * that shows the name adds places to break after a dot, an underscore and a
+ * slash with {@link fileNameBreaks}, which CSS cannot. A piece without any
+ * still breaks between two characters at the edge. The same declarations as
+ * `wrapCodeText` today, and a set of its own so that one can change without
+ * the other.
+ */
+export const wrapFileName = css`
+	overflow-wrap: break-word;
+	-webkit-hyphens: manual;
+	hyphens: manual;
 `;
 
 /**

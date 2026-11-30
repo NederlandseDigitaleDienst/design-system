@@ -1,4 +1,5 @@
 import { html, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDContainer } from './container.js';
 
 export function containerTemplate(component: NLDDContainer): TemplateResult {
@@ -9,7 +10,7 @@ export function containerTemplate(component: NLDDContainer): TemplateResult {
 	// flex, columns) — the CSS spec forbids an element from matching its own
 	// container queries, so the layout rules live on a descendant.
 	return html`
-		<div class="container ${component._isSizedByContent ? 'is-sized-by-content' : ''}">
+		<div class="container ${classMap({ 'is-sized-by-content': component._isSizedByContent })}">
 			<div class="container__inner">
 				<slot @slotchange=${component._onSlotChange}></slot>
 			</div>

@@ -1,0 +1,9 @@
+severity: hint
+context: ':is(nldd-text-cell, nldd-title-cell, nldd-description-cell, nldd-identity) > nldd-text:is([size], [color], [weight], [line-height], [hyphens], [horizontal-alignment])'
+message: 'In a slot of a cell or nldd-identity, an nldd-text takes the text style of that place, so a `size`, `color`, `weight`, `line-height`, `hyphens` or `horizontal-alignment` of your own does nothing. Set `size`, `color` or `hyphens` on the cell.'
+see: componenten/text-cell
+examples:
+  passed: ['<nldd-text-cell><nldd-text><p>Zie het <a href="/aanvragen/A-1042">besluit</a>.</p></nldd-text></nldd-text-cell>']
+  failed:
+    - '<nldd-text-cell><nldd-text size="sm"><p>Zie het <a href="/aanvragen/A-1042">besluit</a>.</p></nldd-text></nldd-text-cell>'
+    - '<nldd-identity><nldd-text slot="supporting-text" color="secondary"><p>Team <a href="/dossiers/D-318">Uitvoering</a></p></nldd-text></nldd-identity>'
