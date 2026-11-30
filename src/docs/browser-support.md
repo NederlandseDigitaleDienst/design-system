@@ -10,11 +10,13 @@ De twee lijsten op deze pagina worden gecontroleerd. Een test leest de styleshee
 
 ## Wat een component nodig heeft
 
-Een invoerveld laat een schermlezer zijn beschrijving voorlezen: wat er mis is en de helptekst. Die tekst staat in de light DOM en het veld zelf in een shadow root. Een `aria-describedby` met een id komt daar niet overheen, en daarom wijst het veld met `ariaDescribedByElements` naar de elementen zelf. Dat kan in Chrome en Edge vanaf versie 135, Firefox vanaf 136 en Safari vanaf 16.4. In een oudere browser werkt het veld, maar hoort een schermlezer de beschrijving niet.
+Een invoerveld laat een schermlezer zijn beschrijving voorlezen: wat er mis is en de helptekst. Die tekst staat in de light DOM en het veld zelf in een shadow root. Een `aria-describedby` met een id komt daar niet overheen, en daarom wijst het veld met `ariaDescribedByElements` naar de elementen zelf.
+
+Dat kan in Chrome en Edge vanaf versie 135, Firefox vanaf 136 en Safari vanaf 16.4. In een oudere browser werkt het veld, maar hoort een schermlezer de beschrijving niet.
 
 ## Nieuw beschikbaar
 
-In elke grote browser, maar nog geen 30 maanden.
+Werkt in alle grote browsers, maar is nog geen 30 maanden beschikbaar.
 
 | Feature | Waar | Zonder |
 | --- | --- | --- |
@@ -27,7 +29,7 @@ In elke grote browser, maar nog geen 30 maanden.
 | `field-sizing` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/) | Het veld groeit niet mee met de tekst. Het houdt de hoogte van `rows`, en de tekst scrolt erin. |
 | `input-file-webkitdirectory` | [`nldd-file-field`](/componenten/file-field/) | Van een bestand uit een map toont het veld de naam, niet het pad. |
 | `scroll-driven-animations` | Wat scrolt in [`nldd-menu`](/componenten/menu/), [`nldd-popover`](/componenten/popover/) en de zijbalk van [`nldd-sidebar-section`](/componenten/sidebar-section/), en [`nldd-top-navigation-bar`](/componenten/top-navigation-bar/) en [`nldd-status-bar`](/componenten/status-bar/) in Safari | Geen vervaging aan de rand waar meer inhoud wacht, en geen kleur boven de pagina als je voorbij de bovenkant scrolt. |
-| `scrollbar-width` | [`nldd-collection`](/componenten/collection/), [`nldd-time-picker`](/componenten/time-picker/), [`nldd-rich-text`](/componenten/rich-text/) | De gewone scrollbalk van de browser, in plaats van een smalle of geen. |
+| `scrollbar-width` | [`nldd-collection`](/componenten/collection/), [`nldd-time-picker`](/componenten/time-picker/), [`nldd-rich-text`](/componenten/rich-text/) | De gewone scrollbalk van de browser, in plaats van een smallere of verborgen scrollbalk. |
 | `starting-style` | [`nldd-tooltip`](/componenten/tooltip/), [`nldd-popover`](/componenten/popover/), [`nldd-activity-indicator`](/componenten/activity-indicator/), [`nldd-just-in-time-education`](/componenten/just-in-time-education/) | Het verschijnt zonder in te faden. |
 
 ## Nog niet overal
@@ -37,7 +39,7 @@ Nog niet in elke grote browser. Een deel ervan heeft alleen op een telefoon of a
 | Feature | Waar | Zonder |
 | --- | --- | --- |
 | `autocapitalize` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/) met `uppercase` | Het toetsenbord van de telefoon schakelt niet vanzelf naar hoofdletters. |
-| `box-decoration-break` | Een vermelding in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-text-editor`](/componenten/text-editor/) | Loopt een vermelding over twee regels, dan krijgt alleen het geheel ronde hoeken en een rand, niet elke regel. |
+| `box-decoration-break` | Een vermelding in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-text-editor`](/componenten/text-editor/) | Loopt een vermelding over meer regels, dan krijgen de regels niet afzonderlijk ronde hoeken en een rand. |
 | `cursor` | Wat je kunt aanklikken of slepen | De gewone cursor. Een touchscreen heeft er geen. |
 | `forced-colors` | [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/), [`nldd-swatch-picker`](/componenten/swatch-picker/) en de cellen | `forced-color-adjust` speelt alleen bij geforceerde kleuren, en die kent Safari niet. |
 | `grid-lanes` | [`nldd-collection`](/componenten/collection/) en [`nldd-container`](/componenten/container/) met `layout="lanes"` | Een gewoon raster in de collectie en kolommen in de container, in plaats van banen waarin elk item onder het kortste komt. |
@@ -64,4 +66,4 @@ De componenten volgen wat iemand in het besturingssysteem of de browser instelt:
 - **Automatisch:** de tests van de componenten en de controle met axe over de website draaien in Chromium.
 - **Met de hand:** met het toetsenbord, met VoiceOver in Safari, op 200% tekstgrootte en met geforceerde kleuren. Wat we verder doen, staat bij [Toegankelijkheid](/handleidingen/toegankelijkheid/).
 
-Werkt iets niet in een browser die hierboven staat, of mist een schermlezer iets, [meld het dan in een issue](https://github.com/NederlandseDigitaleDienst/design-system/issues), met de browser, de versie en wat je deed.
+Werkt iets niet in een browser die hierboven staat, of mist een schermlezer iets? [Meld het dan in een issue](https://github.com/NederlandseDigitaleDienst/design-system/issues), met de browser, de versie en wat je deed.
