@@ -149,6 +149,18 @@ describe('nldd-form-field', () => {
 
 	// An input that adds options on every key, as a combo box filters, would
 	// otherwise make the field look again each time.
+	it('takes an element as help text when it gets the slot later', async () => {
+		el = await fixture('<nldd-form-field label="Naam"><input><nldd-text id="later"><p>Zoals in je paspoort</p></nldd-text></nldd-form-field>');
+		await waitForUpdate(el);
+		const input = el.querySelector('input')! as HTMLInputElement & { ariaDescribedByElements: Element[] | null };
+		const help = el.querySelector('nldd-text')!;
+		expect(input.ariaDescribedByElements ?? []).not.toContain(help);
+		help.slot = 'help-text';
+		await waitForUpdate(el);
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(input.ariaDescribedByElements).toContain(help);
+	});
+
 	it('does not look again for what changes inside an input it found', async () => {
 		el = await fixture('<nldd-form-field label="Gemeente"><div><select><option>A</option></select></div></nldd-form-field>');
 		await waitForUpdate(el);

@@ -75,6 +75,8 @@ describe('nldd-form-section', () => {
 			// The hidden input has no box, so it adds no gap of its own.
 			expect(top('[name="b"]') - bottom('[name="a"]')).toBe(16);
 			expect(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom).toBe(24);
+			// Without a header the hidden header takes no box, so no gap above the first field.
+			expect(top('[name="c"]') - second.getBoundingClientRect().top).toBe(0);
 			// A hidden input first, as a server puts its CSRF token, adds no distance on top.
 			expect(first.getBoundingClientRect().top - el.querySelector('form')!.getBoundingClientRect().top).toBe(0);
 		} finally {
