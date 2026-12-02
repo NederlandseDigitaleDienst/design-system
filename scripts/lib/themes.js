@@ -744,8 +744,7 @@ export const STATUS_TINT_IN_DARK = new Set([
 export const STATUS_IN_COLOR = new Set([
 	'--semantics-steps-is-current-background-color',
 	'--semantics-text-selection-background-color',
-	'--components-code-editor-caret-color',
-	'--components-text-editor-caret-color',
+	'--semantics-input-fields-caret-color',
 	'--components-text-editor-drop-cursor-color',
 	'--components-text-editor-link-badge-content-color',
 	'--components-text-editor-link-badge-background-color',
@@ -784,6 +783,7 @@ const SECTIONS = [
 	['## Mentions', '--semantics-mentions-'],
 	['## Controls', '--semantics-controls-'],
 	['## Buttons', '--semantics-buttons-'],
+	['## Input fields', '--semantics-input-fields-'],
 	['## Focus ring', '--semantics-focus-ring-'],
 	['## List items', '--semantics-list-items-'],
 	['## Steps', '--semantics-steps-'],

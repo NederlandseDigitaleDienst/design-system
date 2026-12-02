@@ -10,8 +10,8 @@ export const codeEditorStyles = css`
 	/* # Host */
 
 	:host {
-		--_code-editor-caret-width: var(--primitives-border-width-regular);
-		--_code-editor-caret-color: var(--components-code-editor-caret-color);
+		--_code-editor-caret-width: var(--semantics-input-fields-caret-width);
+		--_code-editor-caret-color: var(--semantics-input-fields-caret-color);
 		--_code-editor-corner-radius: var(--primitives-corner-radius-lg);
 		--_code-editor-background-color: var(--semantics-input-fields-background-color);
 		--_code-editor-gutter-background-color: var(--_code-editor-background-color);

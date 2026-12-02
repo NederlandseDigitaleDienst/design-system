@@ -14,6 +14,7 @@ export const timeFieldStyles = css`
 
 	:host {
 		--_time-field-text-width: 5.5ch;
+		--_time-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_time-field-edge-width: calc(var(--_time-field-inline-padding) + var(--semantics-input-fields-border-width));
 		--_time-field-validation-icon-area-width: calc(var(--_time-field-validation-icon-size) + var(--primitives-space-8));
 		--_time-field-picker-button-size: var(--semantics-controls-sm-min-size);
@@ -129,6 +130,7 @@ export const timeFieldStyles = css`
 		flex-grow: 1;
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_time-field-caret-color);
 		font: var(--_time-field-text-font);
 		appearance: none;
 	}

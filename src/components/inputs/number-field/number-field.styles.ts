@@ -11,6 +11,7 @@ export const numberFieldStyles = css`
 
 	:host {
 		--_number-field-width: auto;
+		--_number-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_number-field-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_number-field-min-size: var(--semantics-controls-md-min-size);
 		--_number-field-spin-button-padding: calc((var(--_number-field-min-size) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
@@ -124,6 +125,7 @@ export const numberFieldStyles = css`
 		text-align: start;
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_number-field-caret-color);
 		font: var(--_number-field-text-font);
 		appearance: none;
 	}

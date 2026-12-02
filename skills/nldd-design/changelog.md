@@ -19,6 +19,10 @@ here; consult the commit history if you need that level of detail.
 
 - **`nldd-text-editor` gets merge fields and highlighting.** `{{key}}` shows a value the app has, and the key again where the caret is; `==text==` marks text. See Added.
 
+### Breaking
+
+- **`--components-text-editor-caret-color` and `--components-code-editor-caret-color` are now one token, `--semantics-input-fields-caret-color`.** A theme that set one of them sets the caret of every text field with the new one. `nldd lint` reports the old names as `token-not-found`, and `--fix` renames them.
+
 ### Added
 
 - **Merge fields in `nldd-text-editor`.** A text built on a template can name data the app already has: `Je begint op {{startdatum}}.` Give the editor `variables`, each `{ key, label, value? }`, and it shows the value in the place of the key, with the label on hover. Where the caret is, the key shows as text to edit, and a click on a value puts the caret at the end of the name, inside the braces. Without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key, so it stays right when the value changes; fill in the values when you render it, with Mustache for example, and not with a template engine that runs code. A key you do not list stays text. A field goes in like any text: from a typeahead whose `insert` writes `{{key}}`, or with `insertAtCursor()`. Such a typeahead can leave its trigger off the rows with `showTrigger: false`, since the `{` is not what the text will show; other lists keep showing `#kanaal`.
@@ -27,14 +31,15 @@ here; consult the commit history if you need that level of detail.
 ### Changed
 
 - **A space before a list item in `nldd-text-editor` nests it.** Typed before the marker of an item that is there already, each space nests it one level deeper, as Cmd/Ctrl+] does: next to a nested item above it first, then under it. A numbered item takes up the count of its new level, or starts again at 1. It moved the item one space, between two levels, which the page renders as the next item of the same list. On a phone, without Tab or Cmd, this is the way to nest.
-- **The caret of `nldd-text-editor` is 1.5px wide, without its halo.** The halo was a line in the background color around the caret, which at the end of a word wiped a pixel off the letter before it. A `t` or an `r` looked cut off.
+- **The caret of `nldd-text-editor` has no halo.** The halo was a line in the background color around the caret, which at the end of a word wiped a pixel off the letter before it. A `t` or an `r` looked cut off.
 - **The typeahead of `nldd-text-editor` keeps the text of a row whole.** A long supporting text, such as an address, made the list grow to 700px and then cut off the row, the text first. The list is now at most 400px wide, and the supporting text gives way with an ellipsis; the text only when it is too long on its own.
+- **Every text field has the caret of `nldd-text-editor`, in the accent color.** `nldd-text-field`, `nldd-multi-line-text-field`, `nldd-number-field`, `nldd-password-field`, `nldd-search-field`, `nldd-combo-box`, `nldd-date-field`, `nldd-time-field`, `nldd-token-field`, `nldd-one-time-code-field` and `nldd-code-editor` read the new token `--semantics-input-fields-caret-color`, so the caret no longer changes color from one field to the next. In `nldd-code-editor` it is a shade darker than it was. The carets the package draws itself, in both editors and `nldd-one-time-code-field`, stay 2px wide, now from the new token `--semantics-input-fields-caret-width`: as wide as the caret Safari draws in a native field. A native field keeps the width of its browser.
 - **`nldd-text-editor` hides the marks of the last selection when it loses focus.** Bold, a link or a heading showed its `**`, `[]()` or `#` where the caret had been, also after you clicked elsewhere. Without focus every mark is hidden.
-
 - **The thumb of `nldd-switch` is filled when the switch is off.** It was an outline in the color of the track's edge, and is now a disc in that color, so off reads as a position of the thumb as clearly as on does. The size and the room around it stay the same.
 
 ### Fixed
 
+- **The arrow keys of `nldd-one-time-code-field` reach every box.** Right stopped at the first empty box, so after Backspace had emptied a box before them, the characters after it could only be reached with a click. The arrows now move over empty boxes too, and End goes to the box after the last character.
 - **A link to `google.com` in `nldd-text-editor` goes to the site.** `[tekst](google.com)` is a path under the page that renders it, and its badge opened a page on your own site. A destination typed without a scheme now gets `https://` when the caret leaves it if it names a host, such as `google.com` or `www.gov.uk/x`, or `mailto:` for an email address, so the stored text holds a link that works. One that starts with `/`, `#`, `?` or `.` stays relative, as do `docs/handleiding`, `v1.2` and a file such as `handleiding.pdf` or `README.md`, and so do pasted text and a value the app sets. The badge reads every destination that way, older values included; let your renderer do the same.
 - **A toolbar of `nldd-text-editor` keeps the formats of a checkbox group right.** With bold and italic in one `nldd-segmented-control type="checkbox"`, a press on one could turn the other off, or on, while the text had not changed. The group rebuilt its buttons from its own list of what was on, which only knew about earlier presses and not about the text.
 

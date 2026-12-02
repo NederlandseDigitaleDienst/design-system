@@ -7,8 +7,8 @@ export const textEditorStyles = css`
 	/* # Host */
 
 	:host {
-		--_text-editor-caret-width: calc((var(--primitives-border-width-thin) + var(--primitives-border-width-regular)) / 2);
-		--_text-editor-caret-color: var(--components-text-editor-caret-color);
+		--_text-editor-caret-width: var(--semantics-input-fields-caret-width);
+		--_text-editor-caret-color: var(--semantics-input-fields-caret-color);
 		--_text-editor-drop-cursor-color: var(--components-text-editor-drop-cursor-color);
 		--_text-editor-drag-ghost-background-color: var(--components-text-editor-drag-ghost-background-color);
 		--_text-editor-drop-cursor-ring-color: var(--semantics-surfaces-base-background-color);

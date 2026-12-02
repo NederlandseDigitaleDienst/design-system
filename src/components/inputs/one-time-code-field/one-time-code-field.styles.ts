@@ -17,7 +17,8 @@ export const oneTimeCodeFieldStyles = css`
 		--_one-time-code-field-box-background-color: var(--semantics-input-fields-background-color);
 		--_one-time-code-field-font: var(--semantics-input-fields-md-text-font);
 		--_one-time-code-field-box-font: var(--primitives-font-monospace-md-regular-flat);
-		--_one-time-code-field-caret-width: var(--primitives-space-2);
+		--_one-time-code-field-caret-width: var(--semantics-input-fields-caret-width);
+		--_one-time-code-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_one-time-code-field-caret-height: var(--primitives-space-20);
 		--_one-time-code-field-space-width: var(--primitives-space-12);
 		--_one-time-code-field-dash-width: var(--primitives-space-12);
@@ -189,7 +190,7 @@ export const oneTimeCodeFieldStyles = css`
 	}
 
 	.one-time-code-field__caret {
-		background-color: currentColor;
+		background-color: var(--_one-time-code-field-caret-color);
 		width: var(--_one-time-code-field-caret-width);
 		height: var(--_one-time-code-field-caret-height);
 		animation: one-time-code-field-blink 1s step-end infinite;
@@ -300,7 +301,7 @@ export const oneTimeCodeFieldStyles = css`
 		color: var(--semantics-content-color);
 		font: var(--_one-time-code-field-box-font);
 		letter-spacing: var(--_one-time-code-field-letter-spacing);
-		caret-color: auto;
+		caret-color: var(--_one-time-code-field-caret-color);
 	}
 
 	:host([data-fit="field"]) .one-time-code-field__input:-webkit-autofill,
