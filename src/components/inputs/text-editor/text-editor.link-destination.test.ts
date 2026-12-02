@@ -49,6 +49,7 @@ describe('withScheme', () => {
 		expect(withScheme('wies.nl:8080')).toBe('https://wies.nl:8080');
 		expect(withScheme('localhost:3000/x')).toBe('https://localhost:3000/x');
 		expect(withScheme('piet@wies.nl')).toBe('mailto:piet@wies.nl');
+		expect(withScheme('jan@wies.nl?subject=Hoi')).toBe('mailto:jan@wies.nl?subject=Hoi');
 		expect(withScheme('www.gov.uk?x=1')).toBe('https://www.gov.uk?x=1');
 		expect(withScheme('пример.xn--p1ai')).toBe('https://пример.xn--p1ai');
 	});
@@ -60,7 +61,7 @@ describe('withScheme', () => {
 	});
 
 	it('leaves a scheme, a relative path and a merge field alone', () => {
-		for (const href of ['https://google.com', 'http://localhost:3000', 'file:///C:/x.pdf', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './README.md', '//host/x', '{{url}}', '{{ url }}/pad', 'contact', 'contact#adres', 'docs/handleiding', 'docs/v1.2/', 'v1.2', 'v1.2/notes', '']) {
+		for (const href of ['https://google.com', 'http://localhost:3000', 'file:///C:/x.pdf', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './README.md', '//host/x', '{{url}}', '{{ url }}/pad', 'contact', 'contact#adres', 'docs/handleiding', 'docs/v1.2/', 'v1.2', 'v1.2/notes', 'jan@wies.nl/pad', 'zie dit.nl', 'www. dit.nl', '']) {
 			expect(withScheme(href)).toBe(href);
 		}
 	});

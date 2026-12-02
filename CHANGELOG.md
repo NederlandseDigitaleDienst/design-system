@@ -12,7 +12,7 @@ here; consult the commit history if you need that level of detail.
 ### Highlights
 
 - **`nldd-text-editor` gets merge fields and highlighting.** `{{key}}` shows a value the app has, as one fixed piece; `==text==` marks text. See Added.
-- **1 accessibility fix:** a screen reader hears the name of a mention in `nldd-text-editor`. See Fixed.
+- **2 accessibility fixes:** a screen reader hears the name of a mention in `nldd-text-editor`, and the arrow keys of `nldd-one-time-code-field` reach every box. See Fixed.
 
 ### Breaking
 
@@ -37,7 +37,7 @@ here; consult the commit history if you need that level of detail.
 
 - **A screen reader hears the name of a mention in `nldd-text-editor`.** The name of `@Sam` was only generated content, which assistive technology reads unevenly, and the @ is a hidden icon, so the mention could be skipped. The chip now holds `@Sam` in hidden text.
 - **The arrow keys of `nldd-one-time-code-field` reach every box.** Right stopped at the first empty box, so after Backspace had emptied a box before them, the characters after it could only be reached with a click. The arrows now move over empty boxes too, and End goes to the box after the last character.
-- **A link to `google.com` in `nldd-text-editor` goes to the site.** `[tekst](google.com)` is a path under the page that renders it, and its badge opened a page on your own site. A destination typed without a scheme now gets one when the caret leaves it, and a link pasted or dropped whole gets one at once, so the stored text holds a link that works: `mailto:` for an email address, and `https://` for whatever ends its first part in a dot and letters, as a host does. Whether `handleiding.md` is a file or a site cannot be told, as `.md` is a top-level domain too, so write a relative path to a file with `/`, `./`, `#` or `?` in front, and `http:` or `file:` in full. Any other path, such as `contact`, `docs/handleiding` or `v1.2`, a merge field such as `{{url}}` and a value the app sets stay as they are. The badge reads every destination that way, older values included; let your renderer do the same.
+- **A link to `google.com` in `nldd-text-editor` goes to the site.** `[tekst](google.com)` is a path under the page that renders it, and its badge opened a page on your own site. A destination typed without a scheme now gets one when the caret leaves it, and a link pasted or dropped whole gets one at once, so the stored text holds a link that works: `mailto:` for an email address, and `https://` for whatever ends its first part in a dot and letters, as a host does. `handleiding.pdf` and `handleiding.md` get it too: whether such a name is a file or a site cannot be told, as `.md` is a top-level domain too, so write a relative path to a file with `/`, `./`, `#` or `?` in front, and `http:` or `file:` in full. Any other path, such as `contact`, `docs/handleiding` or `v1.2`, a merge field such as `{{url}}` and a value the app sets stay as they are. The badge reads every destination that way, older values included; let your renderer do the same.
 - **A toolbar of `nldd-text-editor` keeps the formats of a checkbox group right.** With bold and italic in one `nldd-segmented-control type="checkbox"`, a press on one could turn the other off, or on, while the text had not changed. The group rebuilt its buttons from its own list of what was on, which only knew about earlier presses and not about the text.
 
 ## [0.30.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.0...v0.30.1) (2026-12-02)

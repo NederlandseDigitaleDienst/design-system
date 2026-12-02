@@ -123,7 +123,8 @@ function referenceDefs(state: EditorState): Map<string, string> {
  *  parser reads the host as a scheme, so it is recognized before the scheme is. */
 const HOST_PORT_RE = /^(?:localhost|[^\s/?#:@]+\.[^\s/?#:@]+):\d+(?:[/?#]|$)/i;
 const SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
-const EMAIL_RE = /^[^\s@/?#:]+@[^\s@/?#:]+$/;
+/** An email address, with the query `mailto:` takes (`?subject=Hoi`). */
+const EMAIL_RE = /^[^\s@/?#:]+@[^\s@/?#:]+(?:\?\S*)?$/;
 
 /** The destination as a browser should follow it. The value is rendered on a page
  *  of the app's choosing, where a relative `google.com` would resolve to a path
@@ -146,7 +147,8 @@ export function withScheme(destination: string): string {
 	if (EMAIL_RE.test(href)) return `mailto:${href}`;
 	// A host starts with `www.`, or ends in a dot and a top-level domain of
 	// letters (or punycode): `contact`, `docs/handleiding` and `v1.2` are paths.
-	if (!/^www\./i.test(href) && !/^[^/?#]*\.(?:\p{L}{2,}|xn--[a-z0-9-]+)(?:[/?#]|$)/iu.test(href)) return destination;
+	// It holds no `@`, `:` or space: `jan@wies.nl/pad` is no site to guess.
+	if (!/^www\.[^\s@:/?#]/i.test(href) && !/^[^/?#@:\s]*\.(?:\p{L}{2,}|xn--[a-z0-9-]+)(?:[/?#]|$)/iu.test(href)) return destination;
 	return `https://${href}`;
 }
 
