@@ -47,8 +47,14 @@ describe('withScheme', () => {
 		expect(withScheme('пример.xn--p1ai')).toBe('https://пример.xn--p1ai');
 	});
 
-	it('leaves a scheme and a real relative path alone', () => {
-		for (const href of ['https://google.com', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './x', '//host/x', 'docs/handleiding', 'contact', 'contact#adres', 'handleiding.pdf', 'index.html', 'Rapport.DOCX', 'README.md', 'archive.zip', 'app.js', 'style.css', 'v1.2', 'docs/v1.2/', '']) {
+	it('gives https:// to everything else without a scheme, as a file and a site cannot be told apart', () => {
+		for (const href of ['handleiding.md', 'www.example.md', 'www.foo.zip', 'index.ts', 'build.sh', 'README.md', 'v1.2', 'contact', 'docs/handleiding']) {
+			expect(withScheme(href)).toBe(`https://${href}`);
+		}
+	});
+
+	it('leaves a scheme, a relative path and a merge field alone', () => {
+		for (const href of ['https://google.com', 'http://localhost:3000', 'file:///C:/x.pdf', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './README.md', '//host/x', '{{url}}', '{{ url }}/pad', '']) {
 			expect(withScheme(href)).toBe(href);
 		}
 	});

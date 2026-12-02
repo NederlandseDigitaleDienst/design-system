@@ -124,29 +124,22 @@ function referenceDefs(state: EditorState): Map<string, string> {
 const HOST_PORT_RE = /^(?:localhost|[^\s/?#:@]+\.[^\s/?#:@]+):\d+(?:[/?#]|$)/i;
 const SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
 const EMAIL_RE = /^[^\s@/?#:]+@[^\s@/?#:]+$/;
-// A file next to the page, `handleiding.pdf`, and not a host. Some of these are
-// top-level domains too (`.md`, `.zip`, `.mov`), but rarely the one someone means.
-const FILE_RE = /\.(?:pdf|html?|php|aspx?|txt|md|csv|json|xml|ya?ml|docx?|xlsx?|pptx?|odt|ods|odp|rtf|epub|jpe?g|png|gif|svg|webp|heic|mp3|mp4|m4a|wav|ogg|webm|mov|zip|tar|gz|tgz|7z|rar|js|mjs|css|ics|vcf)$/i;
-// The last part of a host: letters, or a domain in punycode (`xn--p1ai`).
-const TLD_RE = /\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i;
 
 /** The destination as a browser should follow it. The value is rendered on a page
  *  of the app's choosing, where a relative `google.com` would resolve to a path
  *  under that page, which nobody who typed it meant. So whatever has no scheme
- *  gets one: `mailto:` for an email address, `https://` for a host, whose first
- *  part ends in a dot and a top-level domain (`google.com`,
- *  `www.rijksoverheid.nl/onderwerpen`). A relative path stays: one that starts
- *  with `/`, `#`, `?` or `.`, one whose first part has no such ending
- *  (`docs/handleiding`, `contact`, `v1.2`), and a file (`handleiding.pdf`,
- *  `README.md`, `app.js`). */
+ *  gets one: `mailto:` for an email address, and `https://` for everything else
+ *  (`google.com`, `www.rijksoverheid.nl/onderwerpen`, `localhost:3000`). Whether
+ *  `handleiding.md` is a file or a site cannot be told, as `.md` is a top-level
+ *  domain too, so there is no guessing: a relative path says so by starting with
+ *  `/`, `./`, `../`, `#` or `?`, and `http:`, `file:` or `tel:` is written out.
+ *  A merge field (`{{url}}`) stays as it is: its value has the scheme. */
 export function withScheme(destination: string): string {
 	const href = destination.trim();
-	if (!href || /^[/#?.]/.test(href)) return destination;
+	if (!href || /^(?:[/#?.]|\{\{)/.test(href)) return destination;
 	if (HOST_PORT_RE.test(href)) return `https://${href}`;
 	if (SCHEME_RE.test(href)) return destination;
 	if (EMAIL_RE.test(href)) return `mailto:${href}`;
-	const first = /^[^/?#]*/.exec(href)![0];
-	if (!TLD_RE.test(first) || FILE_RE.test(first)) return destination;
 	return `https://${href}`;
 }
 
