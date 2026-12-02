@@ -157,7 +157,8 @@ function decorate(state: EditorState, matches: Match[], emptyText: (label: strin
 function clickIntoKey(field: StateField<VariableTokens>) {
 	return EditorView.domEventHandlers({
 		mousedown(event, view) {
-			if (event.button !== 0 || event.shiftKey || event.detail > 1) return false;
+			// Read-only shows no key to type in: the editor selects as usual.
+			if (view.state.readOnly || event.button !== 0 || event.shiftKey || event.detail > 1) return false;
 			const token = (event.target as Element).closest?.('.cm-md-variable-token');
 			if (!token || !view.contentDOM.contains(token)) return false;
 			const from = view.posAtDOM(token);

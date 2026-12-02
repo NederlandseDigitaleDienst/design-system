@@ -47,9 +47,11 @@ function queryPattern(trigger: string, query: string): RegExp | null {
 	if (queryPatterns.has(key)) return queryPatterns.get(key)!;
 	let pattern: RegExp | null;
 	try {
-		const marks = ['*', '_', '~', '='].filter((mark) => mark !== trigger).join('');
+		const marks = ['*', '_', '~'].filter((mark) => mark !== trigger).join('');
+		// A highlight opens with exactly two `=`; one is just text.
+		const highlight = trigger === '=' ? '' : '|==';
 		const escaped = trigger.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
-		pattern = new RegExp(`((?:^|[\\s\\p{Ps}\\p{Pi}"'])[${marks}]*)(${escaped})(${query})$`, 'u');
+		pattern = new RegExp(`((?:^|[\\s\\p{Ps}\\p{Pi}"'])(?:[${marks}]${highlight})*)(${escaped})(${query})$`, 'u');
 	} catch {
 		pattern = query === DEFAULT_TYPEAHEAD_QUERY ? null : queryPattern(trigger, DEFAULT_TYPEAHEAD_QUERY);
 	}

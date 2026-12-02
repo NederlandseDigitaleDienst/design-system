@@ -249,8 +249,11 @@ export class ToolbarBinding {
 		// from it on the next press: a list left behind turned the other buttons off.
 		for (const group of new Set(this.controls().map((el) => el.closest('nldd-segmented-control[type="checkbox"]')))) {
 			if (!group) continue;
-			(group as unknown as { values: string[] }).values = [...group.querySelectorAll('nldd-segmented-control-item[selected]')]
+			const control = group as unknown as { values: string[] };
+			const values = [...group.querySelectorAll('nldd-segmented-control-item[selected]')]
 				.map((item) => (item as unknown as { value: string }).value);
+			// Only on a change: a new list re-renders the group, on every keystroke.
+			if (values.length !== control.values.length || values.some((value, i) => value !== control.values[i])) control.values = values;
 		}
 	}
 }

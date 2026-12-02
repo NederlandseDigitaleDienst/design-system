@@ -120,6 +120,19 @@ describe('nldd-text-editor variables', () => {
 		cleanup(el);
 	});
 
+	it('leaves a click on a value to the editor when it is read-only', async () => {
+		const el = await withValue('In {{standplaats}} beginnen.');
+		el.setAttribute('readonly', '');
+		await waitForUpdate(el);
+		const text = el.shadowRoot.querySelector<HTMLElement>('.cm-md-variable-token-text')!;
+		const rect = text.getBoundingClientRect();
+		const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true, clientX: rect.left + 2, clientY: rect.top + rect.height / 2, button: 0, detail: 1 });
+		text.dispatchEvent(event);
+		await waitForUpdate(el);
+		expect(el.view.state.selection.main.head).not.toBe('In {{standplaats'.length);
+		cleanup(el);
+	});
+
 	it('keeps the value under a selection, selected when it is taken in whole, and the key for a selection inside it', async () => {
 		const el = await withValue('Op {{startdatum}} beginnen.');
 		await focus(el);

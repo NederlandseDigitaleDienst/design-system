@@ -116,6 +116,21 @@ describe('nldd-text-editor toolbar in a slot', () => {
 		expect([bold.hasAttribute('selected'), highlight.hasAttribute('selected')]).toEqual([true, true]);
 	});
 
+	it('leaves the list of a checkbox group alone while the formats stay the same', async () => {
+		const el = await make(`
+			<nldd-segmented-control slot="toolbar" type="checkbox" accessible-label="Nadruk">
+				<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet"></nldd-segmented-control-item>
+			</nldd-segmented-control>`, '**een woord**');
+		const group = el.querySelector('nldd-segmented-control') as HTMLElement & { values: string[] };
+		el.view.dispatch({ selection: { anchor: 4 } });
+		await settle(el);
+		const values = group.values;
+		expect(values).toEqual(['bold']);
+		el.view.dispatch({ selection: { anchor: 6 } });
+		await settle(el);
+		expect(group.values).toBe(values);
+	});
+
 	it('turns the list off with a second press on the keyboard too', async () => {
 		const el = await make(`
 			<nldd-segmented-control slot="toolbar" text-editor-command="setList" accessible-label="Lijst">
