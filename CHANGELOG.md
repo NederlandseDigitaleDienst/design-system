@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.30.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.0...v0.30.1) (2026-12-02)
+
 ### Fixed
 
 - **`nldd-identity` takes its text colors from the surface it stands on**, as `nldd-text` and `nldd-title` do. On the accent panel of `nldd-hero` the name was dark gray on blue in the light scheme, and the supporting text was gray on blue in both. An `nldd-text` with a `color` inside the slots to work around that can go. On `base` and `tinted` nothing changes. The docs now advise `color="content"` for the avatar on a colored surface: the neutral fill hardly stands out there in the dark scheme.
