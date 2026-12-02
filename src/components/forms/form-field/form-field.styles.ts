@@ -179,6 +179,15 @@ export const formFieldStyles = css`
 		flex-basis: 0;
 	}
 
+	/* The tooltip of a slider reaches the label: while it shows, the slider lies
+	   above the header. Inside .form-field, which isolates, never above the page. */
+	::slotted(nldd-slider:hover),
+	::slotted(nldd-slider:focus-within),
+	::slotted(nldd-slider:active) {
+		position: relative;
+		z-index: 2;
+	}
+
 	::slotted(nldd-validation-list) {
 		margin-block-start: var(--_form-field-description-gap);
 	}

@@ -28,10 +28,10 @@
  * in the `header` slot of nldd-page. In an application with
  * nldd-bar-split-view it goes first in the split view, as a bar of its own
  * (`slot="status-bar"`), above the toolbar. Below a top bar, or below a toolbar
- * in a bar of the split view it stands in, it says so in development. At the top of the page, in Safari, its color carries on above
- * the page when the page is pulled down, and the ribbon of an
- * nldd-top-navigation-bar below it then starts under the bar, as it does at
- * rest.
+ * in a bar of the split view it stands in, it says so in development. At the
+ * top of the page, in Safari, its color carries on above the page when the page
+ * is pulled down, and the ribbon of an nldd-top-navigation-bar below it then
+ * starts under the bar, as it does at rest.
  *
  * ## ARIA
  * role and aria-live are set automatically from the variant:
