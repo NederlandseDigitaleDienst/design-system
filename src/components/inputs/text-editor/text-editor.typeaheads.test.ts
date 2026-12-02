@@ -142,6 +142,14 @@ describe('nldd-text-editor typeaheads', () => {
 		expect(el.value).toBe('hoi :smile: ');
 	});
 
+	it('leaves the trigger off the rows of a list that asks', async () => {
+		el = await make('zie #alg', [{ trigger: '#', source: byLabel(channels) }]);
+		expect(labels(await openList(el))).toEqual(['#algemeen']);
+		el.typeaheads = [{ trigger: '#', source: byLabel(channels), showTrigger: false }];
+		el.view.dispatch({ changes: { from: 0, to: el.view.state.doc.length, insert: 'zie #alg' }, selection: { anchor: 8 } });
+		expect(labels(await openList(el))).toEqual(['algemeen']);
+	});
+
 	it('puts an avatar or an icon in front of a row, the avatar on a row of two lines', async () => {
 		el = await make('#al', [{ trigger: '#', source: byLabel(channels) }], byLabel(people));
 		const channelRows = await openList(el);

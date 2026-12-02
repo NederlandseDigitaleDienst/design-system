@@ -36,7 +36,7 @@ function currentList(state: TextEditorState): ListValue {
 	return active.taskList ? 'task' : active.orderedList ? 'ordered' : active.bulletList ? 'bullet' : 'none';
 }
 
-const TOGGLES = new Set(['bold', 'italic', 'inlineCode', 'strikethrough', 'link', 'quote', 'codeBlock', 'taskList']);
+const TOGGLES = new Set(['bold', 'italic', 'inlineCode', 'strikethrough', 'highlight', 'link', 'quote', 'codeBlock', 'taskList']);
 
 /** Whether the command is on at the caret, for a toggle or a menu item. */
 function isActive(name: string, arg: unknown, state: TextEditorState): boolean {
@@ -51,7 +51,7 @@ function isActive(name: string, arg: unknown, state: TextEditorState): boolean {
 
 // Formatting inside code is literal text: the inline formats are off in any
 // code, the block formats in a code block. A text style stays, as the way out.
-const INLINE = new Set(['bold', 'italic', 'strikethrough', 'link']);
+const INLINE = new Set(['bold', 'italic', 'strikethrough', 'highlight', 'link']);
 const BLOCK = new Set(['inlineCode', 'quote', 'bulletList', 'taskList', 'setList', 'heading']);
 
 /** Whether the command can run now. */

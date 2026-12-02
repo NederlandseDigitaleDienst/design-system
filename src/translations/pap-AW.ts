@@ -222,6 +222,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.text-editor.code-copy-failure-text': 'Copiamento no a logra',
 	'components.text-editor.task-open-label': 'Tarea, habri',
 	'components.text-editor.task-done-label': 'Tarea, kla',
+	'components.text-editor.variable-empty-text': '{label} no a worde yena ainda',
 	'components.time-field.default-label': 'Ora',
 	'components.time-field.to-pick-time-action': 'Scoge un ora',
 	'components.time-field.confirm-action': 'Cla',

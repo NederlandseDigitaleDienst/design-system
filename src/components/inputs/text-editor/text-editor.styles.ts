@@ -7,12 +7,11 @@ export const textEditorStyles = css`
 	/* # Host */
 
 	:host {
-		--_text-editor-caret-width: var(--primitives-border-width-regular);
+		--_text-editor-caret-width: calc((var(--primitives-border-width-thin) + var(--primitives-border-width-regular)) / 2);
 		--_text-editor-caret-color: var(--components-text-editor-caret-color);
 		--_text-editor-drop-cursor-color: var(--components-text-editor-drop-cursor-color);
 		--_text-editor-drag-ghost-background-color: var(--components-text-editor-drag-ghost-background-color);
-		--_text-editor-caret-ring-width: var(--primitives-border-width-thin);
-		--_text-editor-caret-ring-color: var(--semantics-surfaces-base-background-color);
+		--_text-editor-drop-cursor-ring-color: var(--semantics-surfaces-base-background-color);
 		--_text-editor-corner-radius: var(--primitives-corner-radius-lg);
 		--_text-editor-background-color: var(--semantics-input-fields-background-color);
 		--_text-editor-toolbar-background-color: var(--_text-editor-background-color);
@@ -28,6 +27,11 @@ export const textEditorStyles = css`
 		--_text-editor-padding-block: var(--semantics-controls-md-inline-padding);
 		--_text-editor-padding-inline: var(--semantics-controls-md-inline-padding);
 		--_text-editor-content-color: var(--semantics-content-color);
+		--_text-editor-highlight-background-color: var(--semantics-content-mark-background-color);
+		--_text-editor-highlight-color: var(--semantics-content-mark-color);
+		--_text-editor-highlight-bare-inline-padding: var(--primitives-space-2);
+		--_text-editor-highlight-is-selected-background-color: light-dark(var(--primitives-color-mark-200), var(--primitives-color-mark-400));
+		--_text-editor-highlight-is-selected-color: var(--primitives-color-neutral-950);
 		--_text-editor-mark-color: var(--semantics-content-secondary-color);
 		--_text-editor-link-color: var(--semantics-links-color);
 		--_text-editor-strong-font-weight: var(--primitives-font-weight-body-bold);
@@ -115,6 +119,11 @@ export const textEditorStyles = css`
 		--_text-editor-mention-token-content-color: var(--semantics-mentions-content-color);
 		--_text-editor-mention-token-is-selected-background-color: var(--semantics-mentions-is-selected-background-color);
 		--_text-editor-mention-token-is-selected-content-color: var(--semantics-mentions-is-selected-content-color);
+		--_text-editor-variable-token-background-color: var(--semantics-surfaces-tinted-background-color);
+		--_text-editor-variable-token-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
+		--_text-editor-variable-token-content-color: var(--semantics-content-color);
+		--_text-editor-variable-token-empty-content-color: var(--semantics-content-secondary-color);
+		--_text-editor-variable-token-is-selected-background-color: var(--_text-editor-code-token-is-selected-background-color);
 		--_text-editor-rows: 6;
 		--_text-editor-popup-corner-radius: var(--semantics-overlays-corner-radius);
 		--_text-editor-popup-background-color: var(--semantics-surfaces-base-background-color);
@@ -122,6 +131,7 @@ export const textEditorStyles = css`
 		--_text-editor-popup-font-family: var(--primitives-font-family-body);
 		--_text-editor-popup-font-size: var(--primitives-font-size-100);
 		--_text-editor-popup-min-width: var(--primitives-area-280);
+		--_text-editor-popup-max-width: var(--primitives-area-400);
 		--_text-editor-popup-max-height: 14em;
 		--_text-editor-popup-padding: var(--primitives-space-8);
 		--_text-editor-popup-row-min-height: var(--semantics-controls-sm-min-size);
@@ -187,9 +197,9 @@ export const textEditorStyles = css`
 		--_text-editor-toolbar-padding: 0px;
 		--_text-editor-stuck-gap: var(--_text-editor-toolbar-gap);
 		--_text-editor-padding-block: 0px;
-		/* Room for the caret's own ink at the first and last position of a line:
-		   its width plus its ring. Without it the edge carets are clipped. */
-		--_text-editor-padding-inline: calc(var(--_text-editor-caret-width) + var(--_text-editor-caret-ring-width));
+		/* Room for the caret's own ink at the first and last position of a line.
+		   Without it the edge carets are clipped. */
+		--_text-editor-padding-inline: var(--_text-editor-caret-width);
 	}
 
 
@@ -330,10 +340,6 @@ export const textEditorStyles = css`
 		/* CodeMirror centers its own 1.2px caret with a -0.6px margin. Ours is wider,
 		   so recenter it on the insertion point from its own width. */
 		margin-left: calc(var(--_text-editor-caret-width) / -2);
-		/* A thin surface-colored ring, like the drop cursor, so the caret stays legible
-		   even over a tinted token (annotation, inline code) where the accent alone can
-		   blend in. Blinks with the caret (opacity covers the shadow too). */
-		box-shadow: 0 0 0 var(--_text-editor-caret-ring-width) var(--_text-editor-caret-ring-color);
 	}
 
 	:host .cm-scroller {
@@ -390,6 +396,47 @@ export const textEditorStyles = css`
 	}
 	.cm-md-strike {
 		text-decoration: line-through;
+	}
+
+	.cm-md-highlight {
+		padding-block: var(--_text-editor-token-block-padding-fit);
+		background-color: var(--_text-editor-highlight-background-color);
+		--context-content-color: var(--_text-editor-highlight-color);
+		color: var(--_text-editor-highlight-color);
+		border-radius: var(--_text-editor-token-corner-radius);
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
+	.cm-md-highlight-bare {
+		padding-inline: var(--_text-editor-highlight-bare-inline-padding);
+	}
+
+	.cm-md-highlight-selected {
+		padding-block: var(--_text-editor-token-block-padding-fit);
+		background-color: var(--_text-editor-highlight-is-selected-background-color);
+		--context-content-color: var(--_text-editor-highlight-is-selected-color);
+		color: var(--_text-editor-highlight-is-selected-color);
+	}
+
+	.cm-md-highlight-selected .cm-md-highlight {
+		background-color: transparent;
+	}
+
+	.cm-md-highlight-selected-start {
+		border-start-start-radius: var(--_text-editor-token-corner-radius);
+		border-end-start-radius: var(--_text-editor-token-corner-radius);
+	}
+
+	.cm-md-highlight-selected-end {
+		border-start-end-radius: var(--_text-editor-token-corner-radius);
+		border-end-end-radius: var(--_text-editor-token-corner-radius);
+	}
+
+	:host .cm-md-highlight-selected ::selection,
+	:host .cm-md-highlight-selected::selection {
+		--context-content-color: var(--_text-editor-highlight-is-selected-color);
+		color: var(--_text-editor-highlight-is-selected-color);
 	}
 
 	/* The selected run is darkened with a decoration (see cm-md-code-selected
@@ -563,6 +610,45 @@ export const textEditorStyles = css`
 		--context-content-color: var(--_text-editor-mention-token-is-selected-content-color);
 		color: var(--_text-editor-mention-token-is-selected-content-color);
 		background-color: var(--_text-editor-mention-token-is-selected-background-color);
+	}
+
+	.cm-md-variable-token {
+		position: relative;
+		padding-block: var(--_text-editor-token-block-padding-fit);
+		padding-inline: var(--_text-editor-token-inline-padding);
+		box-shadow: inset 0 0 0 var(--_text-editor-token-highlight-border-width) var(--_text-editor-variable-token-highlight-border-color);
+		--context-content-color: var(--_text-editor-variable-token-content-color);
+		color: var(--_text-editor-variable-token-content-color);
+		background-color: var(--_text-editor-variable-token-background-color);
+		border-radius: var(--_text-editor-token-corner-radius);
+		white-space: nowrap;
+		cursor: text;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+		text-indent: 0;
+	}
+
+	.cm-md-variable-token[data-empty] {
+		--context-content-color: var(--_text-editor-variable-token-empty-content-color);
+		color: var(--_text-editor-variable-token-empty-content-color);
+	}
+
+	.cm-md-variable-token-text::after {
+		content: attr(data-text);
+	}
+
+	.cm-md-variable-token[data-selected] {
+		box-shadow: none;
+		background-color: var(--_text-editor-variable-token-is-selected-background-color);
+	}
+
+	.cm-md-variable-key {
+		padding-block: var(--_text-editor-token-block-padding-fit);
+		box-shadow: inset 0 0 0 var(--_text-editor-token-highlight-border-width) var(--_text-editor-variable-token-highlight-border-color);
+		background-color: var(--_text-editor-variable-token-background-color);
+		border-radius: var(--_text-editor-token-corner-radius);
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 	}
 
 	/* A native selection over a mention keeps its text light on the filled accent.
@@ -816,6 +902,7 @@ export const textEditorStyles = css`
 		margin: 0;
 		padding: var(--_text-editor-popup-padding);
 		min-width: var(--_text-editor-popup-min-width);
+		max-width: var(--_text-editor-popup-max-width);
 		max-height: var(--_text-editor-popup-max-height);
 		font-family: var(--_text-editor-popup-font-family);
 		font-size: var(--_text-editor-popup-font-size);
@@ -836,6 +923,22 @@ export const textEditorStyles = css`
 
 	:host .cm-tooltip.cm-tooltip-autocomplete > ul > li > :is(nldd-avatar, nldd-icon, .cm-nldd-symbol) {
 		flex: none;
+	}
+
+	/* A long supporting text gives way first: the text is what you choose. */
+	:host .cm-tooltip.cm-tooltip-autocomplete > ul > li > :is(.cm-completionLabel, .cm-completionDetail) {
+		overflow: hidden;
+		min-width: 0;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	:host .cm-tooltip.cm-tooltip-autocomplete > ul > li > .cm-completionLabel {
+		flex: 0 1 auto;
+	}
+
+	:host .cm-tooltip.cm-tooltip-autocomplete > ul > li > .cm-completionDetail {
+		flex: 0 10000 auto;
 	}
 
 	:host .cm-nldd-symbol {
@@ -1045,7 +1148,7 @@ export const textEditorStyles = css`
 		width: var(--primitives-border-width-regular);
 		border-radius: var(--primitives-border-width-thin);
 		background-color: var(--_text-editor-drop-cursor-color);
-		box-shadow: 0 0 0 var(--primitives-border-width-thin) var(--_text-editor-caret-ring-color);
+		box-shadow: 0 0 0 var(--primitives-border-width-thin) var(--_text-editor-drop-cursor-ring-color);
 		pointer-events: none;
 		z-index: 4;
 	}

@@ -1,0 +1,35 @@
+import type { MarkdownConfig } from '@lezer/markdown';
+
+/* `==text==` marks text, as a highlighter does on paper (#528). Not CommonMark
+ * or GFM, but the form markdown-it-mark, Obsidian, Typora and Pandoc's `mark`
+ * extension read, and it renders to `<mark>`. It parses the way GFM's
+ * strikethrough does: two characters that open and close by the same flanking
+ * rules, so `a == b` stays text. */
+
+const PUNCTUATION = /[\p{S}\p{P}]/u;
+const EQUALS = 61;
+const HighlightDelim = { resolve: 'Highlight', mark: 'HighlightMark' };
+
+export const Highlight: MarkdownConfig = {
+	defineNodes: ['Highlight', 'HighlightMark'],
+	parseInline: [{
+		name: 'Highlight',
+		parse(cx, next, pos) {
+			if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS) return -1;
+			const before = cx.slice(pos - 1, pos);
+			const after = cx.slice(pos + 2, pos + 3);
+			const sBefore = /\s|^$/.test(before);
+			const sAfter = /\s|^$/.test(after);
+			const pBefore = PUNCTUATION.test(before);
+			const pAfter = PUNCTUATION.test(after);
+			return cx.addDelimiter(
+				HighlightDelim,
+				pos,
+				pos + 2,
+				!sAfter && (!pAfter || sBefore || pBefore),
+				!sBefore && (!pBefore || sAfter || pAfter),
+			);
+		},
+		after: 'Emphasis',
+	}],
+};

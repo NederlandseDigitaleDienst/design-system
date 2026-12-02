@@ -36,7 +36,8 @@ export type TypeaheadTrigger = string | { trigger: string; query?: string };
 /** The query being typed: a trigger at the start of the line, after whitespace
  *  or after an opening bracket or quote (`(@sam`, `"@sam`), followed by what the
  *  list allows, up to the caret. The marks that open bold, italic or
- *  strikethrough may come in between (`**@sam`, what Cmd+B leaves to type in).
+ *  strikethrough or highlight may come in between (`**@sam`, what Cmd+B leaves
+ *  to type in).
  *  Anchored that way so a trigger inside a word (an e-mail address, `piet@sam`)
  *  stays a plain character, and so does one in a URL (`https://`). */
 const queryPatterns = new Map<string, RegExp | null>();
@@ -46,7 +47,7 @@ function queryPattern(trigger: string, query: string): RegExp | null {
 	if (queryPatterns.has(key)) return queryPatterns.get(key)!;
 	let pattern: RegExp | null;
 	try {
-		const marks = ['*', '_', '~'].filter((mark) => mark !== trigger).join('');
+		const marks = ['*', '_', '~', '='].filter((mark) => mark !== trigger).join('');
 		const escaped = trigger.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
 		pattern = new RegExp(`((?:^|[\\s\\p{Ps}\\p{Pi}"'])[${marks}]*)(${escaped})(${query})$`, 'u');
 	} catch {
@@ -134,8 +135,8 @@ export type TypeaheadSource = (query: string) => TypeaheadCandidate[] | Promise<
 
 export interface Typeahead {
 	/** One character that opens the list at a line start, after whitespace or
-	 *  after an opening bracket or quote, with the marks of bold, italic or
-	 *  strikethrough allowed in between: `#`, `:`, `/`. Not a letter, digit or
+	 *  after an opening bracket or quote, with the marks of bold, italic,
+	 *  strikethrough or highlight allowed in between: `#`, `:`, `/`. Not a letter, digit or
 	 *  whitespace. */
 	trigger: string;
 	source: TypeaheadSource;
@@ -157,6 +158,10 @@ export interface Typeahead {
 	 *  was typed. Return the symbol for an emoji, or `@username ` for a system
 	 *  that wants a plain mention. */
 	insert?: (candidate: TypeaheadCandidate) => string;
+	/** Whether a row shows the trigger before its text, `#kanaal`. Set it to
+	 *  false for a list whose choice does not write the trigger, such as a merge
+	 *  field. */
+	showTrigger?: boolean;
 }
 
 /** Kept under their old names for the built-in @-mention. */
@@ -264,7 +269,7 @@ function completionSource(
 			const insert = typeahead.insert ?? defaultInsert(match.trigger);
 			for (const candidate of candidates ?? []) {
 				options.push({
-					label: `${match.trigger}${candidate.text}`,
+					label: `${typeahead.showTrigger === false ? '' : match.trigger}${candidate.text}`,
 					detail: candidate.supportingText,
 					candidate,
 					apply: (view, _completion, from, to) => {

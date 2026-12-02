@@ -56,11 +56,13 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 					<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
 					<nldd-segmented-control-item text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
 					<nldd-segmented-control-item text-editor-command="strikethrough" value="strikethrough" text="Doorhalen" icon="strikethrough"></nldd-segmented-control-item>
+					<nldd-segmented-control-item text-editor-command="highlight" value="highlight" text="Markeren" icon="highlighter"></nldd-segmented-control-item>
 				</nldd-segmented-control>
 				<nldd-menu-group slot="overflow" text="Nadruk">
 					<nldd-menu-item type="checkbox" text-editor-command="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-menu-item>
 					<nldd-menu-item type="checkbox" text-editor-command="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-menu-item>
 					<nldd-menu-item type="checkbox" text-editor-command="strikethrough" text="Doorhalen" icon="strikethrough"></nldd-menu-item>
+					<nldd-menu-item type="checkbox" text-editor-command="highlight" text="Markeren" icon="highlighter"></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
 			<nldd-toolbar-item slot="start" label="Code">
@@ -507,6 +509,42 @@ export const Typeaheads = {
 		docs: {
 			description: {
 				story: 'Naast de ingebouwde `@`-mention geef je eigen lijsten op via de `typeaheads`-property: een trigger-teken, een `source` met kandidaten voor wat er na de trigger is getypt, en optioneel een `insert` die bepaalt wat een keuze schrijft. Standaard is dat de trigger, de `text` en een spatie: met `text: "smile:"` dus `:smile: `, de shortcode die Mattermost en Slack zelf renderen. Deze editor doet dat niet, dus hier schrijft `:` de emoji zelf. Meerdere lijsten op één trigger worden samengevoegd. Een kandidaat kan een `avatar` meekrijgen (persoon of organisatie, initialen of een afbeelding; de rij wordt dan tweeregelig met `supportingText` eronder), een `icon` (op de maat van een menu-item) of een `symbol` (een teken of emoji, de emoji zelf als beeld). Een keuze uit een eigen lijst vuurt `typeahead` met de trigger, de kandidaat en de positie. Vindt een lijst niets, dan zegt hij "Typ om te zoeken" of "Niets gevonden"; met `emptyText` geeft een lijst een eigen tekst, zoals het kanaal hier (typ `#xyz`). De knop laat `insertAtCursor(tekst)` zien: tekst op de caret, in plaats van een selectie.',
+			},
+		},
+	},
+};
+
+export const Samenvoegvelden = {
+	render: () => {
+		const variables = [
+			{ key: 'aanvraag', label: 'Aanvraagnummer', value: 'A-1042' },
+			{ key: 'onderwerp', label: 'Onderwerp', value: 'Dakisolatie' },
+			{ key: 'team', label: 'Team' },
+		];
+		const typeaheads = [{
+			trigger: '{',
+			source: (query: string) => variables
+				.filter((variable) => variable.label.toLowerCase().includes(query.toLowerCase()))
+				.map((variable) => ({ id: variable.key, text: variable.label, supportingText: variable.value ?? 'Nog niet ingevuld' })),
+			showTrigger: false,
+			insert: (candidate: { id: string }) => `{{${candidate.id}}} `,
+		}];
+		const sample = 'Aanvraag {{aanvraag}} voor {{onderwerp}} is in behandeling bij team {{team}}.\n\n==Vul hier de toelichting voor de aanvrager in.==';
+		return html`
+			<nldd-text-editor
+				rows="6"
+				accessible-label="Brief"
+				.value=${sample}
+				.variables=${variables}
+				.typeaheads=${typeaheads}
+			></nldd-text-editor>
+		`;
+	},
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Een samenvoegveld noemt gegevens die de applicatie al heeft: `{{onderwerp}}` in de tekst, met de waarde uit de `variables`-property in beeld. De opgeslagen tekst houdt de sleutel, dus de tekst klopt nog als de waarde verandert. Klik je op een waarde of komt de cursor ertegen, dan staat er weer `{{onderwerp}}`, om te bewerken. Een veld zonder waarde zegt dat het nog niet is ingevuld. Typ `{` om een veld in te voegen: dat is een gewone typeahead met een `insert` die `{{sleutel}}` schrijft. De tweede alinea is met `==` gemarkeerd: een plek die de schrijver nog moet invullen.',
 			},
 		},
 	},
