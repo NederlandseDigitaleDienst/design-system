@@ -36,7 +36,7 @@ function currentList(state: TextEditorState): ListValue {
 	return active.taskList ? 'task' : active.orderedList ? 'ordered' : active.bulletList ? 'bullet' : 'none';
 }
 
-const TOGGLES = new Set(['bold', 'italic', 'inlineCode', 'strikethrough', 'link', 'quote', 'codeBlock', 'taskList']);
+const TOGGLES = new Set(['bold', 'italic', 'inlineCode', 'strikethrough', 'highlight', 'link', 'quote', 'codeBlock', 'taskList']);
 
 /** Whether the command is on at the caret, for a toggle or a menu item. */
 function isActive(name: string, arg: unknown, state: TextEditorState): boolean {
@@ -51,7 +51,7 @@ function isActive(name: string, arg: unknown, state: TextEditorState): boolean {
 
 // Formatting inside code is literal text: the inline formats are off in any
 // code, the block formats in a code block. A text style stays, as the way out.
-const INLINE = new Set(['bold', 'italic', 'strikethrough', 'link']);
+const INLINE = new Set(['bold', 'italic', 'strikethrough', 'highlight', 'link']);
 const BLOCK = new Set(['inlineCode', 'quote', 'bulletList', 'taskList', 'setList', 'heading']);
 
 /** Whether the command can run now. */
@@ -244,6 +244,16 @@ export class ToolbarBinding {
 			if (kind === 'nldd-toggle-button' || kind === 'nldd-menu-item' || kind === 'nldd-segmented-control-item') {
 				el.toggleAttribute('selected', isActive(name, arg, state));
 			}
+		}
+		// A checkbox group keeps its own list of what is on, and rebuilds its items
+		// from it on the next press: a list left behind turned the other buttons off.
+		for (const group of new Set(this.controls().map((el) => el.closest('nldd-segmented-control[type="checkbox"]')))) {
+			if (!group) continue;
+			const control = group as unknown as { values: string[] };
+			const values = [...group.querySelectorAll('nldd-segmented-control-item[selected]')]
+				.map((item) => (item as unknown as { value: string }).value);
+			// Only on a change: a new list re-renders the group, on every keystroke.
+			if (values.length !== control.values.length || values.some((value, i) => value !== control.values[i])) control.values = values;
 		}
 	}
 }

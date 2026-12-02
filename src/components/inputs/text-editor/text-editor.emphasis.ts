@@ -27,6 +27,7 @@ export const EMPHASIS_MARKERS: ReadonlyMap<string, string> = new Map([
 	['StrongEmphasis', '**'],
 	['Emphasis', '*'],
 	['Strikethrough', '~~'],
+	['Highlight', '=='],
 ]);
 
 /** The blocks that hold inline content. A held emphasis must stay within one:
@@ -105,6 +106,10 @@ function mapHeld(held: HeldEmphasis, through: { changes: { mapPos(pos: number, a
 export const heldEmphasisField = StateField.define<HeldEmphasis | null>({
 	create: (state) => liveEmphasis(state),
 	update(prev, tr) {
+		// Neither the text nor the caret moved (focus came, the parse went on):
+		// a hold stays. `****` on a line of its own parses as a rule, not as an
+		// empty bold, and would end the hold before anything is typed.
+		if (prev && !prev.live && !tr.docChanged && !tr.selection) return prev;
 		// The run the caret was in comes first, live or held: if the tree has let
 		// go of it (or still has not taken it up) it is held from here. The tree
 		// may well parse an outer emphasis around it, and that one needs no holding.

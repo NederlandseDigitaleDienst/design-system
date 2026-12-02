@@ -10,7 +10,8 @@
  * The characters are monospace, so 0 and O, or 1, l and I, read apart.
  *
  * Typing fills the boxes from the left. The arrow keys, Home, End and a click
- * move the caret from box to box. In a filled box it stands after the
+ * move the caret from box to box, empty ones too; End goes to the box after
+ * the last character. In a filled box it stands after the
  * character: Backspace empties that box, without moving the rest up, so you
  * type the right one straight in. A pasted code drops whatever is not part of
  * one, so "123 456" or "123-456" becomes "123456", and a whole code replaces
@@ -26,7 +27,7 @@
  * says where the code comes from ("Code uit de sms").
  *
  * @element nldd-one-time-code-field
- * @keywords otp, pin, verification code, eenmalige code, verificatiecode
+ * @keywords otp, otc, pin, verification code, eenmalige code, verificatiecode
  * @related nldd-password-field
  *
  * @attr {number} length - How many characters the code has (default: 6).
@@ -389,6 +390,12 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 		return empty === -1 ? this.boxes - 1 : empty;
 	}
 
+	/** The box after the last character, or the last box: where End goes, past any gap left by Backspace. */
+	private get _endBox(): number {
+		const last = this._chars.findLastIndex((char) => char !== '');
+		return Math.min(last + 1, this.boxes - 1);
+	}
+
 	private _moveTo(box: number): void {
 		this._box = Math.max(0, Math.min(box, this.boxes - 1));
 	}
@@ -572,9 +579,9 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 		}
 		const moves: Record<string, () => number> = {
 			ArrowLeft: () => this._box - 1,
-			ArrowRight: () => Math.min(this._box + 1, this._nextBox),
+			ArrowRight: () => this._box + 1,
 			Home: () => 0,
-			End: () => this._nextBox,
+			End: () => this._endBox,
 		};
 		const move = moves[e.key];
 		if (!move) return;

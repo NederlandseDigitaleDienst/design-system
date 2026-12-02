@@ -19,6 +19,7 @@ export interface TextEditorActiveFormats {
 	inlineCode: boolean;
 	codeBlock: boolean;
 	strikethrough: boolean;
+	highlight: boolean;
 	link: boolean;
 	bulletList: boolean;
 	orderedList: boolean;
@@ -46,6 +47,7 @@ export const EMPTY_FORMATS: TextEditorActiveFormats = {
 	inlineCode: false,
 	codeBlock: false,
 	strikethrough: false,
+	highlight: false,
 	link: false,
 	bulletList: false,
 	orderedList: false,
@@ -499,6 +501,7 @@ export function readActiveFormats(view: EditorView): TextEditorActiveFormats {
 		inlineCode: has('InlineCode'),
 		codeBlock,
 		strikethrough: has('Strikethrough'),
+		highlight: has('Highlight'),
 		link: realLinkAt(view, pos) !== null,
 		// Lists from the line's own marker. (Resolving the tree at a line-end caret
 		// can spill into the next line and flip-flop the toolbar state.)

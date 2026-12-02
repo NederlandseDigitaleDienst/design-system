@@ -15,6 +15,39 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.31.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.1...v0.31.0) (2026-12-02)
+
+### Highlights
+
+- **`nldd-text-editor` gets merge fields and highlighting.** `{{key}}` shows a value the app has, as one fixed piece; `==text==` marks text. See Added.
+- **2 accessibility fixes:** a screen reader hears the name of a mention in `nldd-text-editor`, and the arrow keys of `nldd-one-time-code-field` reach every box. See Fixed.
+
+### Breaking
+
+- **`--components-text-editor-caret-color` and `--components-code-editor-caret-color` are now one token, `--semantics-input-fields-caret-color`.** A theme that set one of them sets the caret of every text field with the new one. `nldd lint` reports the old names as `token-not-found`, and `--fix` renames them.
+
+### Added
+
+- **Merge fields in `nldd-text-editor`.** A text built on a template can name data the app already has: `Je begint op {{startdatum}}.` Give the editor `variables`, each `{ key, label, value? }`, and it shows the value in the place of the key, with the label on hover; a screen reader hears both. A field is one fixed piece, as a mention is: the caret steps over it, the first Backspace or Delete next to it selects it and the second removes it, and to change it you put another in its place. Without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key, so it stays right when the value changes; fill in the values when you render it, with Mustache for example, and not with a template engine that runs code. A key you do not list stays text. A field goes in like any text: from a typeahead whose `insert` writes `{{key}}`, with `insertAtCursor()`, or typed whole, when its closing braces make it one. Such a typeahead can leave its trigger off the rows with `showTrigger: false`, since the `{` is not what the text will show; other lists keep showing `#kanaal`.
+- **Highlighting in `nldd-text-editor`.** `==text==` marks text, in the color `<mark>` has in `nldd-rich-text`: for a place someone still has to fill in or look at. The command is `highlight` (`toggleHighlight()`, `text-editor-command="highlight"`), and `getState()` reports it. It is no CommonMark or GFM, so your renderer needs it too: markdown-it-mark in markdown-it, the `mark` extension of pymdown-extensions in Python-Markdown.
+- **Caret tokens for every text field.** `--semantics-input-fields-caret-color` and `--semantics-input-fields-caret-width` (2px). The width is for a caret the design system draws itself; a native field keeps the width of its browser.
+
+### Changed
+
+- **A space before a list item in `nldd-text-editor` nests it.** Typed before the marker of an item that is there already, each space nests it one level deeper, as Cmd/Ctrl+] does: next to a nested item above it first, then under it. A numbered item takes up the count of its new level, or starts again at 1. It moved the item one space, between two levels, which the page renders as the next item of the same list. On a phone, without Tab or Cmd, this is the way to nest.
+- **The caret of `nldd-text-editor` has no halo.** The halo was a line in the background color around the caret, which at the end of a word wiped a pixel off the letter before it. A `t` or an `r` looked cut off.
+- **The typeahead of `nldd-text-editor` keeps the text of a row whole.** A long supporting text, such as an address, made the list grow to 700px and then cut off the row, the text first. The list is now at most 400px wide, and the supporting text gives way with an ellipsis; the text only when it is too long on its own.
+- **Every text field has the caret of `nldd-text-editor`, in the accent color.** `nldd-text-field`, `nldd-multi-line-text-field`, `nldd-number-field`, `nldd-password-field`, `nldd-search-field`, `nldd-combo-box`, `nldd-date-field`, `nldd-time-field`, `nldd-token-field`, `nldd-one-time-code-field` and `nldd-code-editor` read the new token `--semantics-input-fields-caret-color`, so the caret no longer changes color from one field to the next. In `nldd-code-editor` it is a shade darker than it was. The carets the package draws itself, in both editors and `nldd-one-time-code-field`, stay 2px wide, now from the new token `--semantics-input-fields-caret-width`: as wide as the caret Safari draws in a native field. A native field keeps the width of its browser.
+- **`nldd-text-editor` hides the marks of the last selection when it loses focus.** Bold, a link or a heading showed its `**`, `[]()` or `#` where the caret had been, also after you clicked elsewhere. Without focus every mark is hidden.
+- **The thumb of `nldd-switch` is filled when the switch is off.** It was an outline in the color of the track's edge, and is now a disc in that color, so off reads as a position of the thumb as clearly as on does. The size and the room around it stay the same.
+
+### Fixed
+
+- **A screen reader hears the name of a mention in `nldd-text-editor`.** The name of `@Sam` was only generated content, which assistive technology reads unevenly, and the @ is a hidden icon, so the mention could be skipped. The chip now holds `@Sam` in hidden text.
+- **The arrow keys of `nldd-one-time-code-field` reach every box.** Right stopped at the first empty box, so after Backspace had emptied a box before them, the characters after it could only be reached with a click. The arrows now move over empty boxes too, and End goes to the box after the last character.
+- **A link to `google.com` in `nldd-text-editor` goes to the site.** `[tekst](google.com)` is a path under the page that renders it, and its badge opened a page on your own site. A destination typed without a scheme now gets one when the caret leaves it, and a link pasted or dropped whole gets one at once, so the stored text holds a link that works: `mailto:` for an email address, and `https://` for whatever ends its first part in a dot and letters, as a host does. `handleiding.pdf` and `handleiding.md` get it too: whether such a name is a file or a site cannot be told, as `.md` is a top-level domain too, so write a relative path to a file with `/`, `./`, `#` or `?` in front, and `http:` or `file:` in full. Any other path, such as `contact`, `docs/handleiding` or `v1.2`, a merge field such as `{{url}}` and a value the app sets stay as they are. The badge reads every destination that way, older values included; let your renderer do the same.
+- **A toolbar of `nldd-text-editor` keeps the formats of a checkbox group right.** With bold and italic in one `nldd-segmented-control type="checkbox"`, a press on one could turn the other off, or on, while the text had not changed. The group rebuilt its buttons from its own list of what was on, which only knew about earlier presses and not about the text.
+
 ## [0.30.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.0...v0.30.1) (2026-12-02)
 
 ### Fixed

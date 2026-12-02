@@ -11,6 +11,7 @@ export const comboBoxStyles = css`
 
 	:host {
 		--_combo-box-width: 100%;
+		--_combo-box-caret-color: var(--semantics-input-fields-caret-color);
 		--_combo-box-background-color: var(--semantics-input-fields-background-color);
 		--_combo-box-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_combo-box-min-size: var(--semantics-controls-md-min-size);
@@ -107,6 +108,7 @@ export const comboBoxStyles = css`
 		align-self: stretch;
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_combo-box-caret-color);
 		font: var(--_combo-box-text-font);
 		appearance: none;
 	}

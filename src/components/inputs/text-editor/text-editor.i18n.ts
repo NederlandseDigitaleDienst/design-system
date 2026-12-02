@@ -25,6 +25,9 @@ export const nlddTextEditorTranslations = {
 	// Read by a screen reader in place of a task's box, `- [ ]` and `- [x]`.
 	'components.text-editor.task-open-label': 'Taak, open',
 	'components.text-editor.task-done-label': 'Taak, afgerond',
+	// Shown in the place of a variable (`{{startdatum}}`) that has no value yet.
+	// {label} is the variable's label, such as "Startdatum".
+	'components.text-editor.variable-empty-text': '{label} nog niet ingevuld',
 };
 
 export type NLDDTextEditorTranslations = typeof nlddTextEditorTranslations;

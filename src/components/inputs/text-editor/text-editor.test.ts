@@ -5,7 +5,7 @@ import { mentionToken, unescapeMentionLabel, decodeMentionId } from './text-edit
 import { isSafeHref } from './text-editor.links.js';
 import { loadTokens } from '../../../test-tokens.js';
 
-type TextEditorEl = HTMLElement & { value: string; syntax: string; view: { dispatch(spec: unknown): void }; updateComplete: Promise<boolean> };
+type TextEditorEl = HTMLElement & { value: string; syntax: string; view: { dispatch(spec: unknown): void; focus(): void }; updateComplete: Promise<boolean> };
 
 async function withValue(markdown: string): Promise<TextEditorEl> {
 	const el = await fixture<TextEditorEl>('<nldd-text-editor accessible-label="Tekst" syntax="visible"></nldd-text-editor>');
@@ -716,6 +716,9 @@ describe('nldd-text-editor', () => {
 		expect(name.dataset.label).toBe('Anouk');
 		expect(name.textContent).toBe('');
 		expect(getComputedStyle(name, '::after').content).toBe('"Anouk"');
+		// Assistive technology reads hidden text instead of the generated name.
+		expect(name.getAttribute('aria-hidden')).toBe('true');
+		expect(chip!.querySelector('.cm-md-token-spoken')!.textContent).toBe('@Anouk');
 		expect(el2.shadowRoot!.querySelector('.cm-content')!.textContent).not.toContain('(user:1)');
 		cleanup(el2);
 	});
@@ -745,7 +748,9 @@ describe('nldd-text-editor', () => {
 		el2.syntax = 'hidden';
 		await el2.updateComplete;
 		expect(tooltip()?.getAttribute('text')).toBe('https://example.org');
-		// With the caret in the link its marks show, the URL with them.
+		// With the caret in the link of a focused editor its marks show, the URL with them.
+		el2.view.focus();
+		await new Promise((resolve) => setTimeout(resolve, 30));
 		el2.view.dispatch({ selection: { anchor: 'Zie [si'.length } });
 		expect(tooltip()).toBeNull();
 		cleanup(el2);

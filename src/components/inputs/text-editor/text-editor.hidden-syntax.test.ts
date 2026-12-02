@@ -32,7 +32,20 @@ async function make(attrs = 'syntax="hidden"'): Promise<El> {
 	el.value = DOC;
 	await el.updateComplete;
 	await waitForUpdate(el);
+	await focus(el);
 	return el;
+}
+
+/** Marks show only in a focused editor. CodeMirror reports a change of focus
+ *  a moment after the event. */
+async function focus(el: El): Promise<void> {
+	el.view.focus();
+	await new Promise((resolve) => setTimeout(resolve, 30));
+}
+
+async function blur(el: El): Promise<void> {
+	el.view.contentDOM.blur();
+	await new Promise((resolve) => setTimeout(resolve, 30));
 }
 
 function caret(el: El, pos: number, head = pos): void {
@@ -55,6 +68,32 @@ function lineText(line: Element): string {
 describe('nldd-text-editor syntax="hidden"', () => {
 	let el: El;
 	afterEach(() => cleanup(el));
+
+	it('hides every mark when the editor loses focus, the last selection too', async () => {
+		el = await make();
+		caret(el, 'Het **bur'.length + '# Titel\n\n'.length);
+		const marks = () => [...el.view.contentDOM.querySelectorAll('.cm-md-strong .cm-md-mark')].map((n) => n.textContent).join('');
+		expect(marks()).toBe('****');
+		await blur(el);
+		expect(marks()).toBe('');
+		await focus(el);
+		expect(marks()).toBe('****');
+	});
+
+	it('shows the marks again after a toolbar button had focus during its command', async () => {
+		el = await make();
+		const marks = () => [...el.view.contentDOM.querySelectorAll('.cm-md-strong .cm-md-mark')].map((n) => n.textContent).join('');
+		const button = document.createElement('button');
+		el.after(button);
+		// As a press does it: the button takes focus, the command runs, the text
+		// gets focus back.
+		button.focus();
+		caret(el, 'Het **bur'.length + '# Titel\n\n'.length);
+		el.view.focus();
+		await new Promise((resolve) => setTimeout(resolve, 30));
+		expect(marks()).toBe('****');
+		button.remove();
+	});
 
 	it('hides the marks of inline constructs and headings where the caret is not', async () => {
 		el = await make();

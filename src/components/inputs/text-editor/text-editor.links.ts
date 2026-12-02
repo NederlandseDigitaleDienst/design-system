@@ -119,6 +119,39 @@ function referenceDefs(state: EditorState): Map<string, string> {
 	return defs;
 }
 
+/** A destination that ends in a port (`wies.nl:8080`, `localhost:3000`). The URL
+ *  parser reads the host as a scheme, so it is recognized before the scheme is. */
+const HOST_PORT_RE = /^(?:localhost|[^\s/?#:@]+\.[^\s/?#:@]+):\d+(?:[/?#]|$)/i;
+const SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+/** An email address, with the query `mailto:` takes (`?subject=Hoi`). */
+const EMAIL_RE = /^[^\s@/?#:]+@[^\s@/?#:]+(?:\?\S*)?$/;
+
+/** The destination as a browser should follow it. The value is rendered on a page
+ *  of the app's choosing, where a relative `google.com` would resolve to a path
+ *  under that page, which nobody who typed it meant. So whatever has no scheme
+ *  gets one: `mailto:` for an email address, and `https://` for whatever starts
+ *  with `www.` or ends its first part in a dot and a top-level domain of
+ *  letters, as a host does
+ *  (`google.com`, `www.rijksoverheid.nl/onderwerpen`), or has a port
+ *  (`localhost:3000`). Whether
+ *  `handleiding.md` is a file or a site cannot be told, as `.md` is a top-level
+ *  domain too, so there is no guessing: a relative path to a file says so by
+ *  starting with `/`, `./`, `../`, `#` or `?`, and `http:`, `file:` or `tel:` is
+ *  written out. A path without such an ending (`contact`, `docs/handleiding`,
+ *  `v1.2`) and a merge field (`{{url}}`) stay as they are. */
+export function withScheme(destination: string): string {
+	const href = destination.trim();
+	if (!href || /^(?:[/#?.]|\{\{)/.test(href)) return destination;
+	if (HOST_PORT_RE.test(href)) return `https://${href}`;
+	if (SCHEME_RE.test(href)) return destination;
+	if (EMAIL_RE.test(href)) return `mailto:${href}`;
+	// A host starts with `www.`, or ends in a dot and a top-level domain of
+	// letters (or punycode): `contact`, `docs/handleiding` and `v1.2` are paths.
+	// It holds no `@`, `:` or space: `jan@wies.nl/pad` is no site to guess.
+	if (!/^www\.[^\s@:/?#]/i.test(href) && !/^[^/?#@:\s]*\.(?:\p{L}{2,}|xn--[a-z0-9-]+)(?:[/?#]|$)/iu.test(href)) return destination;
+	return `https://${href}`;
+}
+
 /** Only follow schemes that are safe to put in a clickable anchor. The editor's
  *  value is consumer/document-supplied Markdown, so a `[text](javascript:…)` (or
  *  `data:` / `vbscript:`) link must never become a real, clickable badge.
@@ -146,13 +179,14 @@ function hrefOf(state: EditorState, link: SyntaxNode, refs: () => Map<string, st
 	let label: string | null = null;
 	for (let child = link.firstChild; child; child = child.nextSibling) {
 		if (child.name === 'URL') {
-			const href = state.sliceDoc(child.from, child.to);
+			const href = withScheme(state.sliceDoc(child.from, child.to));
 			return href && !isMentionHref(href) && isSafeHref(href) ? href : null;
 		}
 		if (child.name === 'LinkLabel') label = normaliseLabel(state.sliceDoc(child.from, child.to));
 	}
 	if (label) {
-		const href = refs().get(label);
+		const ref = refs().get(label);
+		const href = ref && withScheme(ref);
 		return href && !isMentionHref(href) && isSafeHref(href) ? href : null;
 	}
 	return null;
@@ -177,13 +211,7 @@ export function inLinkContext(node: SyntaxNode): boolean {
 function bareHref(state: EditorState, node: SyntaxNode): string | null {
 	const raw = state.sliceDoc(node.from, node.to);
 	if (!raw || isMentionHref(raw)) return null;
-	let href = raw;
-	// An already-schemed URL (https://, mailto:, …) is taken as-is; only GFM's
-	// scheme-less autolink forms need one added.
-	if (!/^[a-z][a-z0-9+.-]*:/i.test(raw)) {
-		if (/^www\./i.test(raw)) href = `https://${raw}`;            // GFM www autolink
-		else if (/^[^\s@]+@[^\s@]+$/.test(raw)) href = `mailto:${raw}`; // GFM email autolink
-	}
+	const href = withScheme(raw);
 	return isSafeHref(href) ? href : null;
 }
 
@@ -234,7 +262,7 @@ export function linkOpenBadge(label: OpenInNewTabLabel): ViewPlugin<{ decoration
 			}
 
 			update(update: ViewUpdate): void {
-				if (update.docChanged || update.viewportChanged || treeAdvanced(update.startState, update.state) || update.transactions.some((tr) => tr.effects.some((e) => e.is(relabel))) || update.startState.facet(linkBadgeTooltip) !== update.state.facet(linkBadgeTooltip) || (update.selectionSet && update.state.facet(linkBadgeTooltip))) {
+				if (update.docChanged || update.viewportChanged || treeAdvanced(update.startState, update.state) || update.transactions.some((tr) => tr.effects.some((e) => e.is(relabel))) || update.startState.facet(linkBadgeTooltip) !== update.state.facet(linkBadgeTooltip) || ((update.selectionSet || update.focusChanged) && update.state.facet(linkBadgeTooltip))) {
 					this.decorations = buildBadges(update.view, label);
 				}
 			}

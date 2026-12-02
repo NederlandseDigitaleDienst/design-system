@@ -11,6 +11,7 @@ export const textFieldStyles = css`
 
 	:host {
 		--_text-field-width: 100%;
+		--_text-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_text-field-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_text-field-background-color: var(--semantics-input-fields-background-color);
 		--_text-field-min-size: var(--semantics-controls-md-min-size);
@@ -102,6 +103,7 @@ export const textFieldStyles = css`
 		flex-grow: 1;
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_text-field-caret-color);
 		font: var(--_text-field-font);
 		appearance: none;
 	}

@@ -224,6 +224,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.text-editor.code-copy-failure-text': 'Copy failed',
 	'components.text-editor.task-open-label': 'Task, open',
 	'components.text-editor.task-done-label': 'Task, done',
+	'components.text-editor.variable-empty-text': '{label} not filled in yet',
 	'components.time-field.default-label': 'Time',
 	'components.time-field.to-pick-time-action': 'Choose time',
 	'components.time-field.confirm-action': 'Done',

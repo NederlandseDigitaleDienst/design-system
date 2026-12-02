@@ -36,6 +36,12 @@ describe('mention trigger', () => {
 		expect(typeaheadQueryAt(state, pos, ['@'])).toEqual({ from: 11, to: 12, query: '', trigger: '@' });
 	});
 
+	it('opent na de twee = van een markering, maar niet na één =', () => {
+		expect(typeaheadQueryAt(at('zie ==@sam|').state, at('zie ==@sam|').pos, ['@'])?.query).toBe('sam');
+		expect(typeaheadQueryAt(at('zie =@sam|').state, at('zie =@sam|').pos, ['@'])).toBeNull();
+		expect(typeaheadQueryAt(at('zie **@sam|').state, at('zie **@sam|').pos, ['@'])?.query).toBe('sam');
+	});
+
 	// #199: an @ inside a word is a character, not a trigger. An e-mail address
 	// is the case that bit: the list opened as soon as the domain matched a name.
 	it('opent niet middenin een woord', () => {

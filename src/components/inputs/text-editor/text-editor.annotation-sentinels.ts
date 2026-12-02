@@ -133,7 +133,8 @@ const LINE_START_MARKER = /^(\s*)(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|`{3,}|~{3,})/;
 
 /** Default placement guard. Blocks the sentinel where U+2060 would break the
  *  markdown parse: right before a line-start block marker, and inside a GFM
- *  strikethrough run (`~~...~~`). Blocked edges fall back to a single caret stop. */
+ *  strikethrough or highlight run (`~~...~~`, `==...==`). Blocked edges fall back
+ *  to a single caret stop. */
 export function canPlaceSentinel(cleanText: string, pos: number, _kind: 'start' | 'end'): boolean {
 	// Line start (or the whole leading marker) directly ahead -> a sentinel here
 	// pushes the marker off column 0 (or between marker and text) and kills the block.
@@ -150,9 +151,11 @@ export function canPlaceSentinel(cleanText: string, pos: number, _kind: 'start' 
 		// an annotation opening the line (e.g. right after "- ") keeps both caret stops.
 		if (pos < markerEnd) return false;
 	}
-	// Inside a strikethrough run on this line: count unescaped `~~` before pos.
-	const before = lineText.slice(0, pos - lineStart);
-	const strikes = (before.match(/~~/g) ?? []).length;
-	if (strikes % 2 === 1) return false; // odd number of ~~ before -> inside a run
-	return true;
+	// Inside a strikethrough or highlight run on this line: an odd number of
+	// `~~` or `==` before pos. A highlight takes exactly two `=`, so `a === b`
+	// opens none (see text-editor.highlight.ts). Inline code is quoted as it is,
+	// so its marks open nothing either.
+	const prose = lineText.replace(/(`+)(?!`)(.*?[^`])\1(?!`)/g, (code) => ' '.repeat(code.length));
+	const before = prose.slice(0, pos - lineStart);
+	return (before.match(/~~/g) ?? []).length % 2 === 0 && (before.match(/(?<!=)==(?!=)/g) ?? []).length % 2 === 0;
 }

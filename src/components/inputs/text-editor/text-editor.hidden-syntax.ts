@@ -1,5 +1,6 @@
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { Prec, StateField, type EditorState, type Range } from '@codemirror/state';
+import { focusChanged, hasFocus } from './text-editor.focus.js';
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
 import { isMentionLink } from './text-editor.mention.js';
@@ -7,7 +8,7 @@ import { forEachLineStart, treeAdvanced } from './text-editor.syntax.js';
 import { prefixLength } from './text-editor.markdown.js';
 import { taskBox } from './text-editor.tasks.js';
 
-/* syntax="hidden": the formatting marks of bold, italic, strikethrough, inline
+/* syntax="hidden": the formatting marks of bold, italic, strikethrough, highlight, inline
  * code, links and headings are hidden, a bullet reads as a dot, a quote as a
  * line on the left and a `---` line as a divider.
  * Where the caret or the selection touches a construct, its marks come back,
@@ -24,6 +25,7 @@ import { taskBox } from './text-editor.tasks.js';
 const INLINE_MARKS: Record<string, readonly string[]> = {
 	EmphasisMark: ['Emphasis', 'StrongEmphasis'],
 	StrikethroughMark: ['Strikethrough'],
+	HighlightMark: ['Highlight'],
 	CodeMark: ['InlineCode'],
 };
 
@@ -74,6 +76,8 @@ const quoteGap = Decoration.mark({ class: 'cm-md-quote-gap' });
 // With its backticks hidden, inline code gets room inside its tint as padding on
 // the text. Not as a widget: Safari measured the selection wrong beside one.
 const bareCode = Decoration.mark({ class: 'cm-md-code-bare' });
+// Highlighted text the same, with the room a rendered <mark> has.
+const bareHighlight = Decoration.mark({ class: 'cm-md-highlight-bare' });
 
 class RuleWidget extends WidgetType {
 	toDOM(): HTMLElement {
@@ -165,11 +169,11 @@ function quoteColumns(state: EditorState, quote: SyntaxNode): Map<number, number
 }
 
 function revealsAnything(state: EditorState): boolean {
-	return !state.readOnly && state.facet(EditorView.editable);
+	return !state.readOnly && state.facet(EditorView.editable) && hasFocus(state);
 }
 
 /** Whether the marks of the construct from `from` to `to` show: the caret or
- *  the selection touches it, in an editor that reveals marks at all. */
+ *  the selection touches it, in a focused editor that reveals marks at all. */
 export function touchesSelection(state: EditorState, from: number, to: number): boolean {
 	return revealsAnything(state) && state.selection.ranges.some((range) => range.from <= to && range.to >= from);
 }
@@ -236,7 +240,7 @@ function touchedFences(state: EditorState): string {
 const hiddenFences = StateField.define<DecorationSet>({
 	create: buildHiddenFences,
 	update: (value, tr) => {
-		if (tr.docChanged || tr.reconfigured || treeAdvanced(tr.startState, tr.state)) return buildHiddenFences(tr.state);
+		if (tr.docChanged || tr.reconfigured || focusChanged(tr) || treeAdvanced(tr.startState, tr.state)) return buildHiddenFences(tr.state);
 		if (tr.selection && touchedFences(tr.startState) !== touchedFences(tr.state)) return buildHiddenFences(tr.state);
 		return value;
 	},
@@ -343,6 +347,10 @@ function buildHidden(view: EditorView): DecorationSet {
 					const close = parent.lastChild;
 					if (close && close.from > node.to) ranges.push(bareCode.range(node.to, close.from));
 				}
+				if (node.name === 'HighlightMark' && node.from === parent.from) {
+					const close = parent.lastChild;
+					if (close && close.name === 'HighlightMark' && close.from > node.to) ranges.push(bareHighlight.range(node.to, close.from));
+				}
 			},
 		});
 	}
@@ -376,7 +384,7 @@ class HiddenSyntaxPlugin {
 
 	update(update: ViewUpdate): void {
 		this.observeLayer();
-		if (update.docChanged || update.selectionSet || update.viewportChanged || treeAdvanced(update.startState, update.state) || update.transactions.some((tr) => tr.reconfigured)) {
+		if (update.docChanged || update.selectionSet || update.viewportChanged || update.transactions.some(focusChanged) || treeAdvanced(update.startState, update.state) || update.transactions.some((tr) => tr.reconfigured)) {
 			this.decorations = buildHidden(update.view);
 		}
 	}

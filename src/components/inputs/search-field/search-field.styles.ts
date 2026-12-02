@@ -11,6 +11,7 @@ export const searchFieldStyles = css`
 
 	:host {
 		--_search-field-width: 100%;
+		--_search-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_search-field-background-color: var(--semantics-input-fields-background-color);
 		--_search-field-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_search-field-min-size: var(--semantics-controls-md-min-size);
@@ -116,6 +117,7 @@ export const searchFieldStyles = css`
 		align-self: stretch;
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_search-field-caret-color);
 		font: var(--_search-field-text-font);
 		appearance: none;
 	}

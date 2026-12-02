@@ -455,7 +455,7 @@ describe('nldd-one-time-code-field', () => {
 		expect(el.value).toBe('123456');
 	});
 
-	it('moves with the arrow keys, Home and End, but not past the first empty box', async () => {
+	it('moves with the arrow keys, Home and End, over empty boxes too', async () => {
 		el = await fixture('<nldd-one-time-code-field value="123"></nldd-one-time-code-field>');
 		el.focus();
 		await el.updateComplete;
@@ -466,7 +466,22 @@ describe('nldd-one-time-code-field', () => {
 		await key('End');
 		expect(active()).toBe(3);
 		await key('ArrowRight');
-		expect(active()).toBe(3);
+		expect(active()).toBe(4);
+		await key('ArrowRight');
+		await key('ArrowRight');
+		expect(active()).toBe(5);
+	});
+
+	it('reaches the characters after a gap with the arrow keys and End', async () => {
+		el = await fixture('<nldd-one-time-code-field value="123456"></nldd-one-time-code-field>');
+		await press(3);
+		for (let i = 0; i < 4; i++) await beforeInput('deleteContentBackward');
+		expect(el.value).toBe('56');
+		await key('Home');
+		await key('ArrowRight');
+		expect(active()).toBe(1);
+		await key('End');
+		expect(active()).toBe(5);
 	});
 
 	it('writes the next box when the caret stands after a character', async () => {
