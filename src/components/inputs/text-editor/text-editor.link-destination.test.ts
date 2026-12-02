@@ -28,6 +28,12 @@ function type(el: Api, text: string, userEvent = 'input.type'): void {
 	el.view.dispatch({ changes: { from: head, insert: text }, selection: { anchor: head + text.length }, userEvent });
 }
 
+function paste(el: Api, text: string): void {
+	const data = new DataTransfer();
+	data.setData('text/plain', text);
+	el.view.contentDOM.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+}
+
 function select(el: Api, anchor: number): void {
 	el.view.dispatch({ selection: { anchor } });
 }
@@ -107,19 +113,56 @@ describe('nldd-text-editor link destination', () => {
 		cleanup(el);
 	});
 
-	it('leaves a value the app sets, a pasted link, a relative path and an image alone', async () => {
+	it('leaves a value the app sets, a relative path and an image alone', async () => {
 		const el = await withValue('[tekst](google.com)');
 		select(el, 0);
 		await waitForUpdate(el);
 		expect(el.value).toBe('[tekst](google.com)');
-		type(el, '[plak](wies.nl) ', 'input.paste');
-		await waitForUpdate(el);
-		expect(el.value).toBe('[plak](wies.nl) [tekst](google.com)');
 		select(el, el.value.length);
 		type(el, ' [pad](/pad) ![beeld](beeld.png)');
 		select(el, 0);
 		await waitForUpdate(el);
-		expect(el.value).toBe('[plak](wies.nl) [tekst](google.com) [pad](/pad) ![beeld](beeld.png)');
+		expect(el.value).toBe('[tekst](google.com) [pad](/pad) ![beeld](beeld.png)');
+		cleanup(el);
+	});
+
+	it('writes the scheme into every link of a paste at once', async () => {
+		const el = await withValue('');
+		paste(el, '- [site](wies.nl)\n- [mail](piet@wies.nl)\n- [pad](/pad)');
+		await waitForUpdate(el);
+		expect(el.value).toBe('- [site](https://wies.nl)\n- [mail](mailto:piet@wies.nl)\n- [pad](/pad)');
+		cleanup(el);
+	});
+
+	it('does so in a paste longer than CodeMirror parses at once', async () => {
+		const el = await withValue('');
+		const line = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.';
+		paste(el, Array.from({ length: 3000 }, (_, i) => `${line} Zie [site](site${i}.nl).`).join('\n\n'));
+		await waitForUpdate(el);
+		expect(el.value).not.toMatch(/\]\(site/);
+		expect(el.value.match(/\]\(https:\/\/site/g)).toHaveLength(3000);
+		cleanup(el);
+	});
+
+	it('does so in the middle of a line, and keeps the caret after the paste', async () => {
+		const el = await withValue('Zie  hier.');
+		select(el, 4);
+		paste(el, '[de site](google.com)');
+		await waitForUpdate(el);
+		expect(el.value).toBe('Zie [de site](https://google.com) hier.');
+		expect(el.view.state.selection.main.head).toBe(33);
+		cleanup(el);
+	});
+
+	it('treats a destination pasted between the parentheses as typed', async () => {
+		const el = await withValue('[tekst]()');
+		select(el, 8);
+		paste(el, 'google.com');
+		await waitForUpdate(el);
+		expect(el.value).toBe('[tekst](google.com)');
+		select(el, 0);
+		await waitForUpdate(el);
+		expect(el.value).toBe('[tekst](https://google.com)');
 		cleanup(el);
 	});
 });

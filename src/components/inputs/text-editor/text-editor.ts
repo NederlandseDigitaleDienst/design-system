@@ -100,15 +100,15 @@
  *
  * A link destination typed without a scheme gets one when the caret leaves it:
  * `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address
- * gets `mailto:`. Whatever ends its first part in a dot and letters, as a host
- * does, gets `https://`, also `handleiding.md`, which may be a file or a site
- * (`.md` is a top-level domain): a relative path to a file starts with `/`,
- * `./`, `#` or `?`. Any other path (`contact`, `docs/handleiding`, `v1.2`)
- * stays relative, `http:` or
- * `file:` is written out, and a merge field (`{{url}}`), pasted text and a value
- * the app sets stay as they are. The open-link badge reads every destination
- * that way, so a renderer should too: an older value
- * can still hold `google.com`, which a browser reads as a path under the page.
+ * gets `mailto:`. A link pasted or dropped whole gets it at once. Whatever ends
+ * its first part in a dot and letters, as a host does, gets `https://`, also
+ * `handleiding.md`, which may be a file or a site (`.md` is a top-level
+ * domain): a relative path to a file starts with `/`, `./`, `#` or `?`. Any
+ * other path (`contact`, `docs/handleiding`, `v1.2`) stays relative, `http:` or
+ * `file:` is written out, and a merge field (`{{url}}`) and a value the app sets
+ * stay as they are. The open-link badge reads every destination that way, so a
+ * renderer should too: an older value can still hold `google.com`, which a
+ * browser reads as a path under the page.
  *
  * A line indented four spaces stays text, unlike CommonMark, where it starts a
  * code block: in a field for prose that is pasted or indented text, and code
