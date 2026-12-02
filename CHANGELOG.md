@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.31.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.1...v0.31.0) (2026-12-02)
+
 ### Highlights
 
 - **`nldd-text-editor` gets merge fields and highlighting.** `{{key}}` shows a value the app has, as one fixed piece; `==text==` marks text. See Added.
