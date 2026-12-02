@@ -91,7 +91,10 @@ class VariableWidget extends WidgetType {
 
 const keyMark = Decoration.mark({ class: 'cm-md-variable-key' });
 
-/** Every `{{key}}` the app lists, outside code. */
+/** Every `{{key}}` the app lists, outside code. A scan of the whole text on
+ *  each change, on purpose: a text with merge fields is a letter, not a book,
+ *  and scanning only the changed lines would mean mapping every match through
+ *  the change and waiting for the syntax tree to say what is code. */
 function findVariables(state: EditorState): Match[] {
 	const variables = state.field(variablesField);
 	if (!variables.size) return [];
