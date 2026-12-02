@@ -7,6 +7,7 @@ Een applicatie gebruik je als bezoekers tijdens een taak vaak tussen verschillen
 ```
 nldd-shell                                 de buitenste schil
   └─ nldd-bar-split-view                      balken boven of onder de inhoud
+       ├─ nldd-status-bar                     slot="status-bar", alleen als er iets te melden is
        ├─ nldd-container                      slot="toolbar-md", only="md", met padding
        │    └─ nldd-toolbar                   de hoofdwerkbalk, met een zoekknop
        ├─ nldd-container                      slot="toolbar-lg", above="lg", met padding
@@ -35,6 +36,8 @@ Een rij opent het dossier in een sheet, want het detail hoeft hier niet altijd i
 **Twee werkbalken, twee bereiken.** Wat voor het hele scherm geldt, hangt in de hoofdwerkbalk, een balk om de panelen heen: een [`nldd-bar-split-view`](/componenten/bar-split-view/) met die balk in een eigen slot en de split view in `slot="main"`. Zet je de hoofdwerkbalk in een paneel, dan scrolt hij mee met de inhoud van dat ene paneel en geldt hij niet meer voor het scherm. Wat over de inhoud van één paneel gaat, zoals hier "Nieuw dossier" en het filter boven de lijst, krijgt juist wel een eigen [`nldd-toolbar`](/componenten/toolbar/) in dat paneel. Zo blijft de hoofdwerkbalk hetzelfde terwijl je van scherm wisselt, en verhuist de andere mee met wat je aan het doen bent. Geef de hoofdwerkbalk een [`nldd-container`](/componenten/container/) met padding, want de bar split view zet die zelf niet.
 
 **Op kleine schermen hoort de hoofdwerkbalk onderaan.** Dat is bijna altijd een telefoon, en daar ligt de bovenkant buiten het bereik van een duim. Geef de [`nldd-bar-split-view`](/componenten/bar-split-view/) daarom een eigen balk met `only="sm"`, op een plek ná `slot="main"` in de HTML. Die onderste krijgt ook `size="lg"`, waarmee de [`nldd-tab-bar`](/componenten/tab-bar/) en de knoppen hun label onder het icoon zetten in plaats van ernaast. Een [`nldd-button`](/componenten/button/) met tekst wordt daar een [`nldd-icon-button`](/componenten/icon-button/) met dezelfde tekst als label: even groot om aan te raken, een stuk smaller, en je leest nog steeds wat de knop doet. Zo passen de secties en de acties naast elkaar op één rij. Dat is meteen de reden voor een eigen balk en niet één verschoven paneel: op zo’n scherm veranderen ook de knoppen.
+
+**Een statusmelding staat boven de hoofdwerkbalk.** Is er iets dat iedereen in de applicatie moet weten, zoals een storing, gepland onderhoud of dat dit een testomgeving is, zet dan een [`nldd-status-bar`](/componenten/status-bar/) als eerste in de [`nldd-bar-split-view`](/componenten/bar-split-view/), met `slot="status-bar"`. Hij gaat over de hele dienst en niet over één paneel, en staat daarom niet in de pagina van een paneel. Ook op een telefoon, waar de hoofdwerkbalk onderaan staat, blijft hij bovenaan.
 
 **Wat verborgen wordt, blijft bereikbaar met een terugknop.** Op een kleiner scherm valt het paneel weg waar je vandaan kwam, en zonder weg terug zit je vast in het paneel dat overblijft. Geef de titelbalk van een paneel daarom een `back-text` met de naam van dat vorige paneel. De split view bepaalt zelf wanneer de knop nodig is en verbergt hem anders.
 

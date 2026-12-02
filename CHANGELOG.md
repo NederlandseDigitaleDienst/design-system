@@ -18,6 +18,7 @@ here; consult the commit history if you need that level of detail.
 - **A long `details` no longer squeezes the text of an `nldd-menu-item` to nothing.** The text took what was left over, down to one letter per line. It now keeps its longest word, up to half the item, and `details` wraps.
 - **`collapse-anchor` on `nldd-top-title-bar` no longer gives a Lit warning in development** (`change-in-update`), in the console of every app with such a bar.
 - **The overflow button of an `nldd-tab-bar` with `size="lg"` shows the word "Meer" when the tabs have a word under their icon.** It did so only with `variant="icon-and-text"` on the bar, and not when each tab derived that from its own `icon` and `text`. The word is "Meer" instead of "Meer tabs", to leave room for the tabs; the accessible name and the tooltip stay "Meer tabs". The translation key of the word is `components.tab-bar.overflow-short-action`.
+- **`nldd-status-bar` says where it goes in an application**: first in `nldd-bar-split-view`, with `slot="status-bar"`, above the toolbar. The patterns for an application and for the page structure say so too, and `status-bar-goes-above-top-bar` now also reports a status bar below a toolbar of that split view, in development.
 
 ## [0.30.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.29.3...v0.30.0) (2026-11-30)
 
