@@ -28948,7 +28948,7 @@
           "type": {
             "text": "MarkdownConfig"
           },
-          "default": "{ defineNodes: ['Highlight', 'HighlightMark'], parseInline: [{ name: 'Highlight', parse(cx, next, pos) { if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS) return -1; const before = cx.slice(pos - 1, pos); const after = cx.slice(pos + 2, pos + 3); const sBefore = /\\s|^$/.test(before); const sAfter = /\\s|^$/.test(after); const pBefore = PUNCTUATION.test(before); const pAfter = PUNCTUATION.test(after); return cx.addDelimiter( HighlightDelim, pos, pos + 2, !sAfter && (!pAfter || sBefore || pBefore), !sBefore && (!pBefore || sAfter || pAfter), ); }, after: 'Emphasis', }], }"
+          "default": "{ defineNodes: ['Highlight', 'HighlightMark'], parseInline: [{ name: 'Highlight', parse(cx, next, pos) { // Exactly two: not the last two of `===`, nor the first two. if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS || cx.char(pos - 1) === EQUALS) return -1; const before = cx.slice(pos - 1, pos); const after = cx.slice(pos + 2, pos + 3); const sBefore = /\\s|^$/.test(before); const sAfter = /\\s|^$/.test(after); const pBefore = PUNCTUATION.test(before); const pAfter = PUNCTUATION.test(after); return cx.addDelimiter( HighlightDelim, pos, pos + 2, !sAfter && (!pAfter || sBefore || pBefore), !sBefore && (!pBefore || sAfter || pAfter), ); }, after: 'Emphasis', }], }"
         }
       ],
       "exports": [
@@ -29079,7 +29079,7 @@
               }
             }
           ],
-          "description": "The destination as a browser should follow it. The value is rendered on a page\nof the app's choosing, where a relative `google.com` would resolve to a path\nunder that page, which nobody who typed it meant. So whatever has no scheme\ngets one: `mailto:` for an email address, `https://` for the rest. A real\nrelative path stays: one that starts with `/`, `#`, `?` or `.`."
+          "description": "The destination as a browser should follow it. The value is rendered on a page\nof the app's choosing, where a relative `google.com` would resolve to a path\nunder that page, which nobody who typed it meant. So whatever has no scheme\ngets one: `mailto:` for an email address, `https://` for a host, whose first\npart has a dot (`google.com`, `www.rijksoverheid.nl/onderwerpen`). A relative\npath stays: one that starts with `/`, `#`, `?` or `.`, and one whose first\npart has no dot (`docs/handleiding`, `contact`)."
         },
         {
           "kind": "function",

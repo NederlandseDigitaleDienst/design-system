@@ -128,14 +128,17 @@ const EMAIL_RE = /^[^\s@/?#:]+@[^\s@/?#:]+$/;
 /** The destination as a browser should follow it. The value is rendered on a page
  *  of the app's choosing, where a relative `google.com` would resolve to a path
  *  under that page, which nobody who typed it meant. So whatever has no scheme
- *  gets one: `mailto:` for an email address, `https://` for the rest. A real
- *  relative path stays: one that starts with `/`, `#`, `?` or `.`. */
+ *  gets one: `mailto:` for an email address, `https://` for a host, whose first
+ *  part has a dot (`google.com`, `www.rijksoverheid.nl/onderwerpen`). A relative
+ *  path stays: one that starts with `/`, `#`, `?` or `.`, and one whose first
+ *  part has no dot (`docs/handleiding`, `contact`). */
 export function withScheme(destination: string): string {
 	const href = destination.trim();
 	if (!href || /^[/#?.]/.test(href)) return destination;
 	if (HOST_PORT_RE.test(href)) return `https://${href}`;
 	if (SCHEME_RE.test(href)) return destination;
-	return EMAIL_RE.test(href) ? `mailto:${href}` : `https://${href}`;
+	if (EMAIL_RE.test(href)) return `mailto:${href}`;
+	return /^[^/?#]*\./.test(href) ? `https://${href}` : destination;
 }
 
 /** Only follow schemes that are safe to put in a clickable anchor. The editor's

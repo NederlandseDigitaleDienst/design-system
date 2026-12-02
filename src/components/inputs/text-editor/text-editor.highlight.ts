@@ -15,7 +15,8 @@ export const Highlight: MarkdownConfig = {
 	parseInline: [{
 		name: 'Highlight',
 		parse(cx, next, pos) {
-			if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS) return -1;
+			// Exactly two: not the last two of `===`, nor the first two.
+			if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS || cx.char(pos - 1) === EQUALS) return -1;
 			const before = cx.slice(pos - 1, pos);
 			const after = cx.slice(pos + 2, pos + 3);
 			const sBefore = /\s|^$/.test(before);

@@ -31,6 +31,12 @@ describe('nldd-text-editor highlight', () => {
 		cleanup(el);
 	});
 
+	it('opens no highlight on the last two of three', async () => {
+		const el = await withValue('a ===b== en c==');
+		expect(highlighted(el)).toBe('');
+		cleanup(el);
+	});
+
 	it('gives highlighted text room at its edges where the == is hidden', async () => {
 		const el = await withValue('Vul ==de functie== in.', 'hidden');
 		expect(el.shadowRoot.querySelector('.cm-md-highlight-bare')?.textContent).toBe('de functie');
