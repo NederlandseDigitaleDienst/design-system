@@ -68,7 +68,7 @@ class VariableWidget extends WidgetType {
 		// label is otherwise only on hover: say both in real, hidden text.
 		text.setAttribute('aria-hidden', 'true');
 		const spoken = document.createElement('span');
-		spoken.className = 'cm-md-variable-token-spoken';
+		spoken.className = 'cm-md-token-spoken';
 		spoken.textContent = this.empty ? this.text : `${this.text} (${this.label})`;
 		token.append(spoken);
 		// Where the value comes from, on hover. Not when the text already says it.

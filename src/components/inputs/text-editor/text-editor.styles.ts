@@ -637,7 +637,7 @@ export const textEditorStyles = css`
 		content: attr(data-text);
 	}
 
-	.cm-md-variable-token-spoken {
+	.cm-md-token-spoken {
 		position: absolute;
 		margin: -1px;
 		width: 1px;

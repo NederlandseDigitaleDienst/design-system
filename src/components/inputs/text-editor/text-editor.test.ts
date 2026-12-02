@@ -716,6 +716,9 @@ describe('nldd-text-editor', () => {
 		expect(name.dataset.label).toBe('Anouk');
 		expect(name.textContent).toBe('');
 		expect(getComputedStyle(name, '::after').content).toBe('"Anouk"');
+		// Assistive technology reads hidden text instead of the generated name.
+		expect(name.getAttribute('aria-hidden')).toBe('true');
+		expect(chip!.querySelector('.cm-md-token-spoken')!.textContent).toBe('@Anouk');
 		expect(el2.shadowRoot!.querySelector('.cm-content')!.textContent).not.toContain('(user:1)');
 		cleanup(el2);
 	});

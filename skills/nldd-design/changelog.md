@@ -18,6 +18,7 @@ here; consult the commit history if you need that level of detail.
 ### Highlights
 
 - **`nldd-text-editor` gets merge fields and highlighting.** `{{key}}` shows a value the app has, and the key again where the caret is; `==text==` marks text. See Added.
+- **1 accessibility fix:** a screen reader hears the name of a mention in `nldd-text-editor`. See Fixed.
 
 ### Breaking
 
@@ -39,6 +40,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **A screen reader hears the name of a mention in `nldd-text-editor`.** The name of `@Sam` was only generated content, which assistive technology reads unevenly, and the @ is a hidden icon, so the mention could be skipped. The chip now holds `@Sam` in hidden text.
 - **The arrow keys of `nldd-one-time-code-field` reach every box.** Right stopped at the first empty box, so after Backspace had emptied a box before them, the characters after it could only be reached with a click. The arrows now move over empty boxes too, and End goes to the box after the last character.
 - **A link to `google.com` in `nldd-text-editor` goes to the site.** `[tekst](google.com)` is a path under the page that renders it, and its badge opened a page on your own site. A destination typed without a scheme now gets `https://` when the caret leaves it if it names a host, such as `google.com` or `www.gov.uk/x`, or `mailto:` for an email address, so the stored text holds a link that works. One that starts with `/`, `#`, `?` or `.` stays relative, as do `docs/handleiding`, `v1.2` and a file such as `handleiding.pdf` or `README.md`, and so do pasted text and a value the app sets. The badge reads every destination that way, older values included; let your renderer do the same.
 - **A toolbar of `nldd-text-editor` keeps the formats of a checkbox group right.** With bold and italic in one `nldd-segmented-control type="checkbox"`, a press on one could turn the other off, or on, while the text had not changed. The group rebuilt its buttons from its own list of what was on, which only knew about earlier presses and not about the text.

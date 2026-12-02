@@ -62,7 +62,7 @@ describe('nldd-text-editor variables', () => {
 
 	it('says the value and its label in text, not only in generated content', async () => {
 		const el = await withValue('{{startdatum}} {{standplaats}}');
-		const spoken = [...el.shadowRoot.querySelectorAll('.cm-md-variable-token-spoken')].map((span) => span.textContent);
+		const spoken = [...el.shadowRoot.querySelectorAll('.cm-md-token-spoken')].map((span) => span.textContent);
 		expect(spoken).toEqual(['1 maart (Startdatum)', 'Standplaats nog niet ingevuld']);
 		for (const text of el.shadowRoot.querySelectorAll('.cm-md-variable-token-text')) expect(text.getAttribute('aria-hidden')).toBe('true');
 		cleanup(el);

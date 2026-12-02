@@ -103,7 +103,13 @@ class MentionWidget extends WidgetType {
 		const name = document.createElement('span');
 		name.className = 'cm-md-mention-token-name';
 		name.dataset.label = this.label;
-		token.append(at, name);
+		// Generated content is read unevenly by assistive technology: say the
+		// name in real, hidden text.
+		name.setAttribute('aria-hidden', 'true');
+		const spoken = document.createElement('span');
+		spoken.className = 'cm-md-token-spoken';
+		spoken.textContent = `@${this.label}`;
+		token.append(spoken, at, name);
 		return token;
 	}
 }
