@@ -637,6 +637,16 @@ export const textEditorStyles = css`
 		content: attr(data-text);
 	}
 
+	.cm-md-variable-token-spoken {
+		position: absolute;
+		margin: -1px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+		clip-path: inset(50%);
+	}
+
 	.cm-md-variable-token[data-selected] {
 		box-shadow: none;
 		background-color: var(--_text-editor-variable-token-is-selected-background-color);

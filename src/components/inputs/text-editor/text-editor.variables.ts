@@ -64,6 +64,13 @@ class VariableWidget extends WidgetType {
 		const text = document.createElement('span');
 		text.className = 'cm-md-variable-token-text';
 		text.dataset.text = this.text;
+		// Generated content is read unevenly by assistive technology, and the
+		// label is otherwise only on hover: say both in real, hidden text.
+		text.setAttribute('aria-hidden', 'true');
+		const spoken = document.createElement('span');
+		spoken.className = 'cm-md-variable-token-spoken';
+		spoken.textContent = this.empty ? this.text : `${this.text} (${this.label})`;
+		token.append(spoken);
 		// Where the value comes from, on hover. Not when the text already says it.
 		if (this.empty) {
 			token.append(text);
