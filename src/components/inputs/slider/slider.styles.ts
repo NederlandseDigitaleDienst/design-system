@@ -60,6 +60,12 @@ export const sliderStyles = css`
 		-webkit-tap-highlight-color: transparent;
 	}
 
+	/* The tooltip reaches above the slider, over the label of nldd-form-field. */
+	:host(:is(:hover, :focus-within, :active)) {
+		position: relative;
+		z-index: 2;
+	}
+
 	:host([size="sm"]) {
 		--_slider-icon-size: var(--primitives-space-24);
 		--_slider-control-height: var(--semantics-controls-sm-min-size);
