@@ -128,22 +128,24 @@ const EMAIL_RE = /^[^\s@/?#:]+@[^\s@/?#:]+$/;
 /** The destination as a browser should follow it. The value is rendered on a page
  *  of the app's choosing, where a relative `google.com` would resolve to a path
  *  under that page, which nobody who typed it meant. So whatever has no scheme
- *  gets one: `mailto:` for an email address, and `https://` for whatever has a
- *  dot in its first part, as a host does (`google.com`,
- *  `www.rijksoverheid.nl/onderwerpen`), or a port (`localhost:3000`). Whether
+ *  gets one: `mailto:` for an email address, and `https://` for whatever ends
+ *  its first part in a dot and a top-level domain of letters, as a host does
+ *  (`google.com`, `www.rijksoverheid.nl/onderwerpen`), or has a port
+ *  (`localhost:3000`). Whether
  *  `handleiding.md` is a file or a site cannot be told, as `.md` is a top-level
  *  domain too, so there is no guessing: a relative path to a file says so by
  *  starting with `/`, `./`, `../`, `#` or `?`, and `http:`, `file:` or `tel:` is
- *  written out. A path without a dot (`contact`, `docs/handleiding`) and a merge
- *  field (`{{url}}`) stay as they are. */
+ *  written out. A path without such an ending (`contact`, `docs/handleiding`,
+ *  `v1.2`) and a merge field (`{{url}}`) stay as they are. */
 export function withScheme(destination: string): string {
 	const href = destination.trim();
 	if (!href || /^(?:[/#?.]|\{\{)/.test(href)) return destination;
 	if (HOST_PORT_RE.test(href)) return `https://${href}`;
 	if (SCHEME_RE.test(href)) return destination;
 	if (EMAIL_RE.test(href)) return `mailto:${href}`;
-	// A host has a dot in it: `contact` and `docs/handleiding` are paths.
-	if (!/^[^/?#]*\./.test(href)) return destination;
+	// A host ends in a dot and a top-level domain of letters (or punycode):
+	// `contact`, `docs/handleiding` and `v1.2` are paths.
+	if (!/^[^/?#]*\.(?:\p{L}{2,}|xn--[a-z0-9-]+)(?:[/?#]|$)/iu.test(href)) return destination;
 	return `https://${href}`;
 }
 

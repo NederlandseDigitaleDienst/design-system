@@ -100,10 +100,11 @@
  *
  * A link destination typed without a scheme gets one when the caret leaves it:
  * `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address
- * gets `mailto:`. Whatever has a dot in its first part gets `https://`, also
- * `handleiding.md`, which may be a file or a site (`.md` is a top-level
- * domain): a relative path to a file starts with `/`, `./`, `#` or `?`. A path
- * without a dot (`contact`, `docs/handleiding`) stays relative, `http:` or
+ * gets `mailto:`. Whatever ends its first part in a dot and letters, as a host
+ * does, gets `https://`, also `handleiding.md`, which may be a file or a site
+ * (`.md` is a top-level domain): a relative path to a file starts with `/`,
+ * `./`, `#` or `?`. Any other path (`contact`, `docs/handleiding`, `v1.2`)
+ * stays relative, `http:` or
  * `file:` is written out, and a merge field (`{{url}}`), pasted text and a value
  * the app sets stay as they are. The open-link badge reads every destination
  * that way, so a renderer should too: an older value
