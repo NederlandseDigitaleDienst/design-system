@@ -48,7 +48,7 @@ describe('withScheme', () => {
 	});
 
 	it('gives https:// to whatever ends its first part in a dot and letters, as a file and a site cannot be told apart', () => {
-		for (const href of ['handleiding.md', 'www.example.md', 'www.foo.zip', 'index.ts', 'build.sh', 'README.md', 'пример.xn--p1ai', 'пример.рф']) {
+		for (const href of ['handleiding.md', 'www.example.md', 'www.foo.zip', 'index.ts', 'build.sh', 'README.md', 'пример.xn--p1ai', 'пример.рф', 'www.x', 'www.x.nl']) {
 			expect(withScheme(href)).toBe(`https://${href}`);
 		}
 	});
@@ -64,6 +64,13 @@ describe('nldd-text-editor link destination', () => {
 	it('badges a destination without a scheme as the site it names', async () => {
 		const el = await withValue('[inderdaad](google.com) en [mail](piet@wies.nl) en [pad](/pad)');
 		expect(badges(el)).toEqual(['https://google.com', 'mailto:piet@wies.nl', '/pad']);
+		cleanup(el);
+	});
+
+	it('badges a bare www. autolink as a site, whatever its last part', async () => {
+		// `www.x` alone is no autolink to the parser; as a destination it is a site.
+		const el = await withValue('zie www.x.nl, www.voorbeeld.md en [x](www.x)');
+		expect(badges(el)).toEqual(['https://www.x.nl', 'https://www.voorbeeld.md', 'https://www.x']);
 		cleanup(el);
 	});
 
