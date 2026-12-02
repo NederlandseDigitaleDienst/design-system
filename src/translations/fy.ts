@@ -220,6 +220,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.text-editor.code-copy-failure-text': 'Kopiearjen mislearre',
 	'components.text-editor.task-open-label': 'Taak, iepen',
 	'components.text-editor.task-done-label': 'Taak, ôfrûne',
+	'components.text-editor.variable-empty-text': '{label} noch net ynfolle',
 	'components.time-field.default-label': 'Tiid',
 	'components.time-field.to-pick-time-action': 'Tiid kieze',
 	'components.time-field.confirm-action': 'Klear',

@@ -11,6 +11,7 @@ export const multiLineTextFieldStyles = css`
 
 	:host {
 		--_multi-line-text-field-width: 100%;
+		--_multi-line-text-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_multi-line-text-field-background-color: var(--semantics-input-fields-background-color);
 		--_multi-line-text-field-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_multi-line-text-field-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
@@ -104,6 +105,7 @@ export const multiLineTextFieldStyles = css`
 		padding-inline: var(--_multi-line-text-field-inline-padding);
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_multi-line-text-field-caret-color);
 		font: var(--_multi-line-text-field-text-font);
 		appearance: none;
 		resize: none;

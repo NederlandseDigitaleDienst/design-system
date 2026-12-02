@@ -14,6 +14,7 @@ export const dateFieldStyles = css`
 		   tabular, so every date measures the same), but as air around the date and
 		   as a grip to select and drag by. */
 		--_date-field-text-width: 10.5ch;
+		--_date-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_date-field-choice-hold-duration: var(--primitives-transition-duration-slow);
 		/* Room reserved for the separator. The character itself gets its own width,
 		   because it is translatable and would clip in a fixed box. Whatever that
@@ -154,6 +155,7 @@ export const dateFieldStyles = css`
 		flex-grow: 1;
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_date-field-caret-color);
 		font: var(--_date-field-text-font);
 		appearance: none;
 	}

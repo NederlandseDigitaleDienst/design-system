@@ -155,6 +155,39 @@ describe('nldd-text-editor typing a list', () => {
 		expect(doc(el)).toBe('1. Aanvraag');
 	});
 
+	it('nests an item that is there already when a space is typed before its marker', async () => {
+		await editor('1. Aanvraag indienen\n2. Beoordeling\n3. Besluit');
+		el.view.dispatch({ selection: { anchor: el.view.state.doc.line(3).from } });
+		type(el, ' ');
+		await waitForUpdate(el);
+		expect(doc(el)).toBe('1. Aanvraag indienen\n2. Beoordeling\n   1. Besluit');
+		// No deeper level: a second space changes nothing.
+		type(el, ' ');
+		await waitForUpdate(el);
+		expect(doc(el)).toBe('1. Aanvraag indienen\n2. Beoordeling\n   1. Besluit');
+	});
+
+	it('nests one level per space where the item above is nested already', async () => {
+		await editor('1. Aanvraag indienen\n   1. Beoordeling\n2. Besluit');
+		el.view.dispatch({ selection: { anchor: el.view.state.doc.line(3).from } });
+		type(el, ' ');
+		await waitForUpdate(el);
+		expect(doc(el)).toBe('1. Aanvraag indienen\n   1. Beoordeling\n   2. Besluit');
+		type(el, ' ');
+		await waitForUpdate(el);
+		expect(doc(el)).toBe('1. Aanvraag indienen\n   1. Beoordeling\n      1. Besluit');
+	});
+
+	it('nests a bullet under a bullet the same way, and leaves the first item alone', async () => {
+		await editor('- eerste\n- tweede');
+		el.view.dispatch({ selection: { anchor: el.view.state.doc.line(2).from } });
+		type(el, ' ');
+		expect(doc(el)).toBe('- eerste\n  - tweede');
+		el.view.dispatch({ selection: { anchor: 0 } });
+		type(el, ' ');
+		expect(doc(el)).toBe(' - eerste\n  - tweede');
+	});
+
 	it('leaves a code block alone', async () => {
 		await editor('```\n- a\n');
 		type(el, ' - b');

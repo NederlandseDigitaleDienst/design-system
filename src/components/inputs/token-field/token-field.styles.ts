@@ -11,6 +11,7 @@ export const tokenFieldStyles = css`
 
 	:host {
 		--_token-field-width: 100%;
+		--_token-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_token-field-background-color: var(--semantics-input-fields-background-color);
 		--_token-field-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_token-field-min-size: var(--semantics-controls-md-min-size);
@@ -131,6 +132,7 @@ export const tokenFieldStyles = css`
 		outline: none;
 		background: transparent;
 		color: inherit;
+		caret-color: var(--_token-field-caret-color);
 		font: var(--_token-field-text-font);
 		height: var(--semantics-controls-sm-min-size);
 		/* Rounds the autofill mask (below) like a token. */

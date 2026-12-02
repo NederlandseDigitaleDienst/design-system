@@ -11,6 +11,7 @@ export const passwordFieldStyles = css`
 
 	:host {
 		--_password-field-width: 100%;
+		--_password-field-caret-color: var(--semantics-input-fields-caret-color);
 		--_password-field-background-color: var(--semantics-input-fields-background-color);
 		--_password-field-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_password-field-min-size: var(--semantics-controls-md-min-size);
@@ -103,6 +104,7 @@ export const passwordFieldStyles = css`
 		flex-grow: 1;
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);
+		caret-color: var(--_password-field-caret-color);
 		font: var(--_password-field-text-font);
 		appearance: none;
 	}

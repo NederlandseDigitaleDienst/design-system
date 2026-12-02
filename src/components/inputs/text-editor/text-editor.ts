@@ -23,6 +23,7 @@
  * There is no built-in toolbar: which controls, in what order, is the app's. A
  * consumer can also drive formatting itself via the
  * command methods (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/
+ * toggleHighlight/
  * toggleHeading/toggleBulletList/toggleTaskList/toggleQuote/toggleLink/runCommand
  * to toggle, and
  * setHeading/setList for picker-style "set" semantics), reads the active formats
@@ -38,7 +39,10 @@
  * kind takes the place of the editor's: `1. ` on `- ` makes a numbered list at
  * that level. Spaces typed before a
  * marker nest it one level under the item above, at the indent markdown needs
- * (2 spaces under `- `, 3 under `1. `); Cmd/Ctrl+] does the same. Backspace right
+ * (2 spaces under `- `, 3 under `1. `); Cmd/Ctrl+] does the same, and so does a
+ * space typed before the marker of an item that is there already, the way to
+ * nest on a phone: each space one level deeper, next to a nested item above
+ * first and then under it. Backspace right
  * after a marker is the way back: a nested item steps one level out, an item
  * on the first level leaves the list. Cmd/Ctrl+Z brings back what was typed. Pasted text and a value the app sets stay as they are.
  *
@@ -77,6 +81,35 @@
  * `span` when there is no page for the person), without the `@`. A link reads
  * as the same token there; a span keeps the color and the icon without the tint.
  *
+ * `==text==` marks text, as a highlighter does: for what someone still has to
+ * fill in or look at, not for a remark (that is an annotation). It is no
+ * CommonMark or GFM, so the renderer needs it too: markdown-it-mark in
+ * markdown-it, the `mark` extension in Python-Markdown's pymdown-extensions.
+ * It renders to `<mark>`, which nldd-rich-text shows in the same color.
+ *
+ * A variable is data the app already has, named in the text as `{{key}}`, as
+ * in a mail merge: `Je begint op {{startdatum}}.` The editor shows the value
+ * from `variables` in its place, and the stored text keeps the key, so it stays
+ * right when the value changes. A variable is one fixed piece, as a mention
+ * is: the caret steps over it, the first Backspace or Delete next to it selects
+ * it and the second removes it, and to change it you put another in its place. The app fills in the values when it renders the
+ * text, with Mustache for example. Not with a template engine that runs code,
+ * such as Jinja: the text is the user's. A variable goes in like any other
+ * text: from a typeahead whose `insert` writes `{{key}}`, with
+ * insertAtCursor(), or typed whole, when its closing braces make it one.
+ *
+ * A link destination typed without a scheme gets one when the caret leaves it:
+ * `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address
+ * gets `mailto:`. A link pasted or dropped whole gets it at once. Whatever ends
+ * its first part in a dot and letters, as a host does, gets `https://`, also
+ * `handleiding.md`, which may be a file or a site (`.md` is a top-level
+ * domain): a relative path to a file starts with `/`, `./`, `#` or `?`. Any
+ * other path (`contact`, `docs/handleiding`, `v1.2`) stays relative, `http:` or
+ * `file:` is written out, and a merge field (`{{url}}`) and a value the app sets
+ * stay as they are. The open-link badge reads every destination that way, so a
+ * renderer should too: an older value can still hold `google.com`, which a
+ * browser reads as a path under the page.
+ *
  * A line indented four spaces stays text, unlike CommonMark, where it starts a
  * code block: in a field for prose that is pasted or indented text, and code
  * takes a fence. That holds whatever the line starts with, so `    - punt` is no
@@ -103,7 +136,7 @@
  * @attr {boolean} embedded - Drops the frame, fill, padding and focus ring, for an editor inside a composition that provides them
  * @attr {string} accessible-label - Accessible label forwarded to the editor. Set automatically by nldd-form-field.
  * @attr {boolean} wrap - Wrap long lines (default true; prose wraps)
- * @attr {string} syntax - 'hidden' (default) or 'visible'. 'visible': every formatting mark stays in view, dimmed, a bullet as the character you typed (`-`, `*` or `+`), for people who write markdown. 'hidden': the marks of bold, italic, strikethrough, inline code, links and the `#` of a heading are hidden and come back where the caret or the selection touches that construct, so the text reads closer to the result while what you edit is still the markdown. A bullet reads as a dot, and shows its character on the line the caret is on. A quote reads as a line on the left per level, at the level the result gives each line, as in nldd-rich-text, with the spaces after a `>` beyond the first hidden and a missing one made room for, so every level is the same step; with the caret anywhere in it, its `>` marks and spaces show instead. A `---` line reads as a divider until the caret is on it, and a code block loses its closing ``` line until the caret is in it, since its own tint and edge already say what it is. Its opening line stays as the head of the block, with only the backticks hidden: the language as a label on the left, the copy button on the right. The numbers of a numbered list stay, in the color of the text: they are content. Read-only and disabled hide every mark, which makes a clean read view. The value is plain markdown either way.
+ * @attr {string} syntax - 'hidden' (default) or 'visible'. 'visible': every formatting mark stays in view, dimmed, a bullet as the character you typed (`-`, `*` or `+`), for people who write markdown. 'hidden': the marks of bold, italic, strikethrough, highlight, inline code, links and the `#` of a heading are hidden and come back where the caret or the selection touches that construct, so the text reads closer to the result while what you edit is still the markdown. A bullet reads as a dot, and shows its character on the line the caret is on. A quote reads as a line on the left per level, at the level the result gives each line, as in nldd-rich-text, with the spaces after a `>` beyond the first hidden and a missing one made room for, so every level is the same step; with the caret anywhere in it, its `>` marks and spaces show instead. A `---` line reads as a divider until the caret is on it, and a code block loses its closing ``` line until the caret is in it, since its own tint and edge already say what it is. Its opening line stays as the head of the block, with only the backticks hidden: the language as a label on the left, the copy button on the right. The numbers of a numbered list stay, in the color of the text: they are content. Read-only and disabled hide every mark, which makes a clean read view. The value is plain markdown either way.
  * @attr {boolean} annotatable - Enable the annotation overlay (off by default). Annotations only render when this is set.
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Field name for form submission
@@ -113,13 +146,14 @@
  * @attr {boolean} no-spellcheck - Turns spellchecking off. It is on by default, like the other text fields, and leaves out what is not running text: inline code and code blocks, the address of a link and a bare URL (the link text is checked), and mentions. Autocorrect and autocapitalize follow the user's own settings, as in the other fields, also with `no-spellcheck`. Two limits come from the browser: text that was already there is checked once you edit near it, not when the editor opens (the editor lives in a shadow root; Firefox only checks around the caret), and markup that changes how a line is built, such as starting a list item, hides the underlines on that line until you type on.
  * @attr {boolean} readonly - Readonly state (focusable and selectable, not editable)
  * @attr {boolean} disabled - Disabled state
- * @attr {object} translations - Override the editor's assistive-tech strings (the open-in-new-tab link badge, the annotation count badge, the label of a task's box and the copy button of a code block). Unset keys fall back to Dutch.
+ * @attr {object} translations - Override the editor's assistive-tech strings (the open-in-new-tab link badge, the annotation count badge, the label of a task's box, the copy button of a code block and the text of a variable without a value). Unset keys fall back to Dutch.
  *
  * @prop {MentionSource} mentionSource - Consumer-supplied @-mention candidate source (property only). Without it, @-typeahead is inert.
  * @prop {string} mentionQuery - What may follow the `@` of a mention, as a regular expression source (property only). Default: letters with any accent, digits, `_`, `.`, `+` and `-`. Allow one space to search on a full name, as in `@sam jansen`.
  * @prop {Function} mentionEmptyText - What to say when the @-list has no candidates, called with the typed query (property only). Without it the list says "Typ om te zoeken" or "Niets gevonden", both translatable. Return null to close the list without a word.
- * @prop {Typeahead[]} typeaheads - Your own typeahead lists next to the @-mention (property only): each a trigger character (`#`, `:`, `/`) that opens its list at a line start, after whitespace or after an opening bracket or quote, also with `**`, `_` or `~~` in between (`(@sam`, `**@sam`), not inside a word, a `source` that returns candidates for the text typed after it, an optional `query` (a regular expression for what may follow the trigger, such as a space in a full name), an optional `emptyText` (what to say when there are no candidates, instead of the translated default) and an optional `insert` that decides what a choice writes (by default the trigger, the text and a space). Lists on one trigger are merged in order. A screen reader hears how many candidates there are when the list opens or changes length, and the empty text when there are none. A candidate is `{ id, text, supportingText? }` and can carry an `avatar` (its row then takes two lines, the supporting text under the text; `avatar.name` or `avatar.initials` set the initials when `text` is not the name), an `icon` or a `symbol` for its row.
+ * @prop {Typeahead[]} typeaheads - Your own typeahead lists next to the @-mention (property only): each a trigger character (`#`, `:`, `/`) that opens its list at a line start, after whitespace or after an opening bracket or quote, also with `**`, `_`, `~~` or `==` in between (`(@sam`, `**@sam`), not inside a word, a `source` that returns candidates for the text typed after it, an optional `query` (a regular expression for what may follow the trigger, such as a space in a full name), an optional `emptyText` (what to say when there are no candidates, instead of the translated default) an optional `insert` that decides what a choice writes (by default the trigger, the text and a space) and an optional `showTrigger` (false leaves the trigger off the rows). Lists on one trigger are merged in order. A screen reader hears how many candidates there are when the list opens or changes length, and the empty text when there are none. A candidate is `{ id, text, supportingText? }` and can carry an `avatar` (its row then takes two lines, the supporting text under the text; `avatar.name` or `avatar.initials` set the initials when `text` is not the name), an `icon` or a `symbol` for its row.
  * @prop {Annotation[]} annotations - Consumer-supplied annotation overlay (property only). Anchored by offset and mapped through edits; the text stays clean. Requires `annotatable`. Assign a NEW array to apply changes (Lit dirty-checks by identity, so in-place mutation like `.push()` won't re-render): `editor.annotations = [...editor.annotations, next]`.
+ * @prop {TextEditorVariable[]} variables - Data the text can name as `{{key}}` (property only): each `{ key, label, value? }`. The editor shows the value in the place of the key, with the label on hover, as one piece the caret steps over and a second Backspace removes; without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key. A key that is not listed stays text. Assign a new array to apply a change.
  *
  * @slot toolbar - An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks.
  *
@@ -155,6 +189,8 @@ import {
 	type TypeaheadChoice,
 } from './text-editor.mentions.js';
 import { repairHeldEmphasis } from './text-editor.emphasis.js';
+import { completeLinkDestination } from './text-editor.link-destination.js';
+import { setVariables, variableTokens, type TextEditorVariable } from './text-editor.variables.js';
 import { spellcheck } from './text-editor.spellcheck.js';
 import { annotations as annotationExtension, setAnnotations, currentAnnotations, type Annotation } from './text-editor.annotations.js';
 import { AnnotationClipboard } from './text-editor.clipboard.js';
@@ -228,6 +264,7 @@ export type {
 } from './text-editor.mentions.js';
 export { DEFAULT_TYPEAHEAD_QUERY } from './text-editor.mentions.js';
 export type { Annotation } from './text-editor.annotations.js';
+export type { TextEditorVariable } from './text-editor.variables.js';
 
 @customElement('nldd-text-editor')
 export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTextEditorTranslations) {
@@ -309,6 +346,11 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	@property({ attribute: false })
 	annotations: Annotation[] = [];
 
+	/** The data the text can name as `{{key}}`, each with its label and, once
+	 *  known, its value. Property only. Assign a new array to apply a change. */
+	@property({ attribute: false })
+	variables: TextEditorVariable[] = [];
+
 	@query('.text-editor')
 	private _container!: HTMLElement;
 
@@ -367,6 +409,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 			'components.text-editor.task-open-label',
 			'components.text-editor.task-done-label',
 			'components.text-editor.copy-code-action',
+			'components.text-editor.variable-empty-text',
 		].map((key) => this._t(key as keyof NLDDTextEditorTranslations)).join('\n');
 	}
 
@@ -404,6 +447,8 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 			// Prec.highest so the badge nests inside a heading/bold run and scales with
 			// it, like the mention and annotation, instead of staying at the base size.
 			Prec.highest(linkOpenBadge((url) => this._t('components.text-editor.open-in-new-tab-label', { url }))),
+			// `{{key}}` drawn as the app's value. See text-editor.variables.ts.
+			variableTokens((label) => this._t('components.text-editor.variable-empty-text', { label })),
 			// A copy button on the head of each code block. See text-editor.code-copy.ts.
 			codeCopy({
 				copy: () => this._t('components.text-editor.copy-code-action'),
@@ -534,9 +579,11 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	}
 
 	/** An emphasis held together while it was being typed is closed properly
-	 *  first, so the committed value renders the way it looked. */
+	 *  first, so the committed value renders the way it looked, and a link
+	 *  destination being typed gets its scheme. */
 	protected override beforeChangeCheck(view: EditorView): void {
 		repairHeldEmphasis(view);
+		completeLinkDestination(view);
 	}
 
 	/* Runs on the initial mount and on every re-mount after a detach/reattach
@@ -551,6 +598,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 		// the tinted text itself stays plain-clickable for caret placement.
 		this.view?.contentDOM.addEventListener('click', this._onAnnotationBadgeClick);
 		this._syncAnnotations();
+		this._syncVariables();
 		// Emit one state snapshot on mount so a consumer's toolbar initializes to the
 		// real state (e.g. undo/redo disabled with no history yet) instead of its
 		// default, without waiting for the first edit or selection change.
@@ -583,6 +631,11 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 		if (changed.has('annotations') || changed.has('annotatable')) {
 			this._syncAnnotations();
 		}
+		if (changed.has('variables')) this._syncVariables();
+	}
+
+	private _syncVariables(): void {
+		this.view?.dispatch({ effects: setVariables.of(this.variables) });
 	}
 
 
@@ -613,6 +666,11 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 
 	toggleStrikethrough(): void {
 		if (this.view) toggleInlineWrap(this.view, '~~', 'Strikethrough');
+	}
+
+	/** Marks the selection as `==text==`, or unmarks the run the caret is in. */
+	toggleHighlight(): void {
+		if (this.view) toggleInlineWrap(this.view, '==', 'Highlight');
 	}
 
 	toggleHeading(level: HeadingLevel): void {
@@ -811,7 +869,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	 *  markup instead of a method reference. Every method above is reachable.
 	 *
 	 *  Toggles (no payload): `bold`, `italic`, `inlineCode`, `strikethrough`,
-	 *  `bulletList`, `taskList`, `quote`, `codeBlock`, `heading` (payload: the
+	 *  `highlight`, `bulletList`, `taskList`, `quote`, `codeBlock`, `heading` (payload: the
 	 *  level, default 1), `link` (payload: the href).
 	 *  Setters: `setHeading` (payload: the level, 0 for a paragraph), `setList`
 	 *  (payload: 'none' | 'bullet' | 'ordered' | 'task').
@@ -826,6 +884,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 			case 'italic': this.toggleItalic(); break;
 			case 'inlineCode': this.toggleInlineCode(); break;
 			case 'strikethrough': this.toggleStrikethrough(); break;
+			case 'highlight': this.toggleHighlight(); break;
 			case 'bulletList': this.toggleBulletList(); break;
 			case 'taskList': this.toggleTaskList(); break;
 			case 'quote': this.toggleQuote(); break;

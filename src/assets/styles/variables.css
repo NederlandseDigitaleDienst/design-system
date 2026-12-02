@@ -1578,6 +1578,8 @@
 	--semantics-input-fields-border: var(--semantics-input-fields-border-width) solid var(--semantics-input-fields-border-color);
 	--semantics-input-fields-background-color: var(--semantics-surfaces-base-background-color);
 	--semantics-input-fields-placeholder-color: light-dark(var(--primitives-color-neutral-550), var(--primitives-color-neutral-650));
+	--semantics-input-fields-caret-color: var(--primitives-color-accent-700);
+	--semantics-input-fields-caret-width: var(--primitives-space-2);
 	--semantics-input-fields-is-valid-border-color: light-dark(var(--primitives-color-success-550), var(--primitives-color-success-650));
 	--semantics-input-fields-is-valid-icon-color: light-dark(var(--primitives-color-success-550), var(--primitives-color-success-650));
 	--semantics-input-fields-is-invalid-border-color: light-dark(var(--primitives-color-critical-550), var(--primitives-color-critical-650));
@@ -1814,11 +1816,6 @@
 	--components-card-is-active-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-300));
 
 
-	/* ## Code editor */
-
-	--components-code-editor-caret-color: var(--primitives-color-accent-600);
-
-
 	/* ## Date picker */
 
 	--components-date-picker-day-is-in-range-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
@@ -1845,7 +1842,6 @@
 
 	/* ## Text editor */
 
-	--components-text-editor-caret-color: var(--primitives-color-accent-700);
 	--components-text-editor-drop-cursor-color: var(--primitives-color-accent-600);
 	--components-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
 	--components-text-editor-link-badge-content-color: var(--primitives-color-accent-700);

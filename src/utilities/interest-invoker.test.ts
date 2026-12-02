@@ -109,6 +109,10 @@ describe('nldd-button interest slot', () => {
 		await waitForUpdate(popover);
 		expect(popover.matches(':popover-open')).toBe(true);
 		expect(button.shadowRoot!.activeElement).toBe(inner);
+		// The real pointer may rest where an earlier test file left it, over the
+		// button or the popover that just opened; hover would keep it open.
+		pointer('pointerleave', popover, 'mouse');
+		pointer('pointerleave', button, 'mouse');
 		inner.blur();
 		await waitForUpdate(popover);
 		expect(popover.matches(':popover-open')).toBe(false);

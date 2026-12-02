@@ -20,7 +20,7 @@ export const switchStyles = css`
 		--_switch-is-selected-background-color: var(--semantics-controls-is-selected-indicator-color);
 		--_switch-thumb-border-width: var(--primitives-border-width-regular);
 		--_switch-thumb-border-color: light-dark(var(--primitives-color-neutral-550), var(--primitives-color-neutral-650));
-		--_switch-thumb-background-color: var(--semantics-surfaces-base-background-color);
+		--_switch-thumb-background-color: var(--_switch-thumb-border-color);
 		--_switch-is-selected-thumb-background-color: var(--semantics-controls-is-selected-mark-color);
 
 		display: inline-block;

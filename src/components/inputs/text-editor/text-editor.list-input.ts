@@ -22,7 +22,12 @@ import { inCodeBlock } from './text-editor.syntax.js';
  * Spaces before a marker typed at the start of a line take the indent markdown
  * needs: one level deeper than the item above sits exactly under that item's
  * text (2 spaces under `- `, 3 under `1. `), whatever the number of spaces. So
- * what the editor shows as nested is nested in the rendered page too. */
+ * what the editor shows as nested is nested in the rendered page too.
+ *
+ * The same holds for an item that is there already: a space typed before its
+ * marker nests it one level under the item above, as Cmd/Ctrl+] does. On a
+ * phone, without Tab or Cmd, that is the way to nest. A space where no deeper
+ * level exists does nothing, rather than leave an item between two levels. */
 
 /** Enter and Backspace in markdown, in place of the language's own keymap. */
 export const listKeymap: Extension = Prec.high(keymap.of([
@@ -113,12 +118,40 @@ function rewriteLine(state: EditorState, lineNumber: number, text: string): stri
 	return null;
 }
 
+/** The indent for an item that is there already, with a space typed before its
+ *  marker: one level deeper, or its own indent when there is none. Null when
+ *  the caret is not before the marker of an item in a list. */
+function nestedIndent(state: EditorState, lineNumber: number, text: string, col: number): number | null {
+	const item = ITEM_RE.exec(text);
+	if (!item || item[3] === '' || col > item[1].length) return null;
+	const chain = itemsAbove(state, lineNumber);
+	if (chain.length === 0) return null;
+	// The levels it can go to: next to each item above, and under the nearest.
+	// Each space goes one level deeper than where it is.
+	const current = item[1].length;
+	const levels = [...chain.map((above) => above.markerCol), chain[0].contentCol];
+	const deeper = levels.filter((level) => level > current);
+	return deeper.length ? Math.min(...deeper) : current;
+}
+
 /** Puts the typed space in first, as its own undo step, then the rewrite: Cmd+Z
  *  brings back what was typed, as it does after an autocorrection. */
 export const listMarkerInput: Extension = EditorView.inputHandler.of((view, from, to, text) => {
 	if (text !== ' ' || from !== to || view.state.readOnly) return false;
 	const line = view.state.doc.lineAt(from);
 	if (inCodeBlock(view.state, line.from)) return false;
+	const indent = nestedIndent(view.state, line.number, line.text, from - line.from);
+	if (indent !== null) {
+		const current = ITEM_RE.exec(line.text)![1].length;
+		if (indent > current) {
+			view.dispatch({
+				changes: { from: line.from, to: line.from + current, insert: ' '.repeat(indent) },
+				selection: { anchor: line.from + indent },
+				userEvent: 'input.type',
+			});
+		}
+		return true;
+	}
 	// The line up to the caret, with the space: the markers. Text after the
 	// caret, as when a marker is typed before an item's text, stays as it is.
 	const typed = line.text.slice(0, from - line.from) + ' ';

@@ -2270,6 +2270,11 @@
 	--semantics-buttons-accent-transparent-is-active-content-secondary-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-800));
 
 
+	/* ## Input fields */
+
+	--semantics-input-fields-caret-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
+
+
 	/* ## Focus ring */
 
 	--semantics-focus-ring-outline: var(--primitives-border-width-regular) solid light-dark(var(--primitives-color-neutral-750), var(--primitives-color-accent-750));
@@ -2318,11 +2323,6 @@
 	--components-banner-accent-icon-color: light-dark(var(--primitives-color-neutral-750), var(--primitives-color-accent-800));
 
 
-	/* ## Code editor */
-
-	--components-code-editor-caret-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
-
-
 	/* ## Date picker */
 
 	--components-date-picker-day-is-in-range-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
@@ -2361,7 +2361,6 @@
 
 	/* ## Text editor */
 
-	--components-text-editor-caret-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
 	--components-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
 	--components-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
 
@@ -2534,6 +2533,11 @@
 	--semantics-buttons-accent-transparent-is-active-content-secondary-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-900));
 
 
+	/* ## Input fields */
+
+	--semantics-input-fields-caret-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
+
+
 	/* ## Focus ring */
 
 	--semantics-focus-ring-outline: var(--primitives-border-width-regular) solid light-dark(var(--primitives-color-neutral-750), var(--primitives-color-accent-750));
@@ -2582,11 +2586,6 @@
 	--components-banner-accent-icon-color: light-dark(var(--primitives-color-neutral-750), var(--primitives-color-accent-900));
 
 
-	/* ## Code editor */
-
-	--components-code-editor-caret-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
-
-
 	/* ## Date picker */
 
 	--components-date-picker-day-is-in-range-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
@@ -2625,7 +2624,6 @@
 
 	/* ## Text editor */
 
-	--components-text-editor-caret-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
 	--components-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
 	--components-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
 
