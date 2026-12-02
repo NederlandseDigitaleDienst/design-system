@@ -18,7 +18,6 @@ export const iconCellStyles = css`
 		width: var(--_icon-cell-size);
 		flex-direction: column;
 		align-items: center;
-		color: var(--_icon-cell-content-color);
 	}
 
 	:host([hidden]) {
@@ -103,6 +102,8 @@ export const iconCellStyles = css`
 		width: 100%;
 		justify-content: center;
 		align-items: center;
+		--context-content-color: var(--_icon-cell-content-color);
+		color: var(--_icon-cell-content-color);
 		rotate: var(--context-cell-glyph-rotation, 0deg);
 		transition: rotate var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default);
 	}
