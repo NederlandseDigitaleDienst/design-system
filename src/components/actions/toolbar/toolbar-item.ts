@@ -54,13 +54,7 @@ export class NLDDToolbarItem extends LitElement {
 	// recompute (its observer watches the attribute). The converter reflects the
 	// default 0 as *no attribute* (toAttribute → null), so the DOM isn't polluted
 	// with `priority="0"` on every item; 0 means "no explicit priority".
-	@property({
-		reflect: true,
-		converter: {
-			fromAttribute: (value: string | null) => (value === null ? 0 : Number(value)),
-			toAttribute: (value: number) => (value === 0 ? null : String(value)),
-		},
-	})
+	@property({ reflect: true, converter: reflectNonDefault<number>(0) })
 	priority = 0;
 
 	// Layout state, owned by nldd-toolbar. Not attributes: a consumer never sets

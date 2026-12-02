@@ -24,11 +24,14 @@
  * The bar is the first thing on the screen: above nldd-top-navigation-bar or
  * nldd-top-title-bar, across the whole app, also when a split view shows
  * several panes. It reports the state of the service, not of one page, so it
- * never sits inside the content or below a top bar. Below a top bar it says so
- * in development. At the top of the page, in Safari, its color carries on above
- * the page when the page is pulled down, and the ribbon of an
- * nldd-top-navigation-bar below it then starts under the bar, as it does at
- * rest.
+ * never sits inside the content or below a top bar. In a website it goes first
+ * in the `header` slot of nldd-page. In an application with
+ * nldd-bar-split-view it goes first in the split view, as a bar of its own
+ * (`slot="status-bar"`), above the toolbar. Below a top bar, or below a toolbar
+ * in a bar of the split view it stands in, it says so in development. At the
+ * top of the page, in Safari, its color carries on above the page when the page
+ * is pulled down, and the ribbon of an nldd-top-navigation-bar below it then
+ * starts under the bar, as it does at rest.
  *
  * ## ARIA
  * role and aria-live are set automatically from the variant:
@@ -153,7 +156,9 @@ export class NLDDStatusBar extends LitElement {
 		announce();
 	}
 
-	/** Whether a top bar comes before the status bar. Top bars in an overlay are left out, since a sheet or dialog has its own. */
+	/** Whether a top bar, or a toolbar in a bar of the split view around it,
+	 *  comes before the status bar. Top bars in an overlay are left out, since a
+	 *  sheet or dialog has its own. */
 	private _checkPlacement(): void {
 		if (!import.meta.env?.DEV) return;
 		const root = this.getRootNode() as Document | ShadowRoot;
@@ -161,7 +166,24 @@ export class NLDDStatusBar extends LitElement {
 			!bar.closest('nldd-sheet, nldd-modal-dialog, nldd-popover, dialog')
 			&& (bar.compareDocumentPosition(this) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 			&& !bar.contains(this));
-		setState(this, 'below-top-bar', above);
+		setState(this, 'below-top-bar', above || this._isBelowToolbarPane());
+	}
+
+	private _isBelowToolbarPane(): boolean {
+		const ordered = (pane: Element) => pane.matches('[sm-order], [md-order], [lg-order]');
+		for (let view = this.closest('nldd-bar-split-view'); view; view = view.parentElement?.closest('nldd-bar-split-view') ?? null) {
+			const panes = [...view.children];
+			const own = panes.findIndex((pane) => pane.contains(this));
+			// An order attribute decides per breakpoint, so the DOM order says nothing.
+			if (own < 0 || ordered(panes[own])) continue;
+			const below = panes.slice(0, own).some((pane) =>
+				pane.slot !== 'main'
+				&& !ordered(pane)
+				&& [pane, ...pane.querySelectorAll('nldd-toolbar')].some((el) =>
+					el.localName === 'nldd-toolbar' && !el.closest('nldd-sheet, nldd-modal-dialog, nldd-popover, dialog')));
+			if (below) return true;
+		}
+		return false;
 	}
 
 	override updated(changed: Map<string, unknown>): void {

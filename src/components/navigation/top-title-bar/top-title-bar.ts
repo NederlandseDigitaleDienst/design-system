@@ -168,7 +168,10 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 		this._teardownAnchor();
 	}
 
-	override updated(changed: Map<string, unknown>): void {
+	override willUpdate(changed: Map<string, unknown>): void {
+		super.willUpdate(changed);
+		// Not in updated(): the anchor is reactive, so connecting it there
+		// schedules a second update (Lit's change-in-update warning).
 		if (changed.has('collapseAnchor')) {
 			this._teardownAnchor();
 			if (this.collapseAnchor) {
@@ -178,6 +181,9 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 		} else if (changed.has('text')) {
 			this._updateAutoCompact();
 		}
+	}
+
+	override updated(changed: Map<string, unknown>): void {
 		if (changed.has('_anchorElement') || (changed.has('headingLevel') && this._gaveHeadingLevel)) {
 			this._syncAnchorHeading();
 		}

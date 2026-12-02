@@ -12,6 +12,11 @@ describe('reflectNonDefault', () => {
 		expect(conv.toAttribute!('md')).toBeNull();
 	});
 
+	// #519: String(undefined) became the attribute "undefined".
+	it.each([undefined, null])('gives %s no attribute', (value) => {
+		expect(conv.toAttribute!(value as unknown as string)).toBeNull();
+	});
+
 	it('parses a present attribute to its value', () => {
 		expect(conv.fromAttribute!('lg')).toBe('lg');
 	});

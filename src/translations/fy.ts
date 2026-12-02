@@ -285,6 +285,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.link.link-hint-download-lowercase-label': 'downloadt bestân',
 	'components.menu-bar.overflow-action': 'Mear opsjes',
 	'components.tab-bar.overflow-action': 'Mear ljepblêden',
+	'components.tab-bar.overflow-short-action': 'Mear',
 	'components.pagination.accessible-label': 'Paginearring',
 	'components.pagination.go-to-previous-page-action': 'Gean nei de foarige side',
 	'components.pagination.go-to-next-page-action': 'Gean nei de folgjende side',

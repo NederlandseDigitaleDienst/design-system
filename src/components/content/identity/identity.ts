@@ -17,6 +17,12 @@
  * too: a font, margin or other style the page sets on it does not apply, and
  * nor does a `size`, `color` or `weight` on the nldd-text.
  *
+ * The name line, the supporting text and the links in them take their colors
+ * from the surface the identity stands on, such as the accent panel of
+ * `nldd-hero`. On such a colored surface, slot the avatar and give it
+ * `color="content"`: the neutral fill hardly stands out there in the dark
+ * scheme. An avatar from `avatar-src` is always neutral.
+ *
  * One avatar you slot as it is, and identity gives it its size. For more than
  * one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the
  * surface color. Identity does not build that group itself, because the avatars

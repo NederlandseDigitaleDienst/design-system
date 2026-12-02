@@ -985,7 +985,7 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "status-bar-goes-above-top-bar",
-		"message": "The status bar sits below a top bar. It belongs above it, as the first thing on the screen.",
+		"message": "The status bar sits below a top bar or toolbar. It belongs above it, as the first thing on the screen.",
 		"context": "nldd-status-bar:state(below-top-bar)"
 	},
 	{

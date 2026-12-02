@@ -7,7 +7,8 @@ import type { ComplexAttributeConverter } from 'lit';
  * It reflects any non-default value to the attribute (so `:host([prop="x"])`
  * styling and framework property binding keep working), but maps the default to
  * *no* attribute (`toAttribute` returns null), so the DOM isn't polluted with a
- * redundant `prop="<default>"` on every instance.
+ * redundant `prop="<default>"` on every instance. `undefined` and `null`, which
+ * a framework passes for a prop that is left out, get no attribute either.
  *
  * Pair it with `reflect: true`. The component's default styling must then live
  * on the bare `:host` (not `:host([prop="<default>"])`), since a default-valued
@@ -33,6 +34,6 @@ export function reflectNonDefault<T extends string | number>(defaultValue: T): C
 		: (value: string): T => value as T;
 	return {
 		fromAttribute: (value: string | null): T => (value === null ? defaultValue : parse(value)),
-		toAttribute: (value: T): string | null => (value === defaultValue ? null : String(value)),
+		toAttribute: (value: T): string | null => ((value ?? defaultValue) === defaultValue ? null : String(value)),
 	};
 }

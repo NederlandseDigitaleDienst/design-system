@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../../test-utils.js';
+import '../../../../assets/styles/variables.css';
 import './icon-cell.js';
 
 describe('nldd-icon-cell', () => {
@@ -47,6 +48,32 @@ describe('nldd-icon-cell', () => {
 		const icon = el.shadowRoot!.querySelector('nldd-icon');
 		expect(icon).not.toBeNull();
 		expect(icon!.getAttribute('icon')).toBe('house');
+	});
+
+	// #518: nldd-icon reads --context-content-color, which the cell did not set.
+	it.each(['secondary', 'accent', 'success', 'warning', 'critical'])('gives its icon, and one in the slot, the color %s', async (color) => {
+		el = await fixture(`
+			<div>
+				<span style="color: var(--semantics-content-${color}-color)"></span>
+				<nldd-icon-cell icon="house" color="${color}"></nldd-icon-cell>
+				<nldd-icon-cell color="${color}"><nldd-icon icon="house"></nldd-icon></nldd-icon-cell>
+			</div>
+		`);
+		const [own, slotted] = [...el.querySelectorAll('nldd-icon-cell')];
+		await waitForUpdate(own as HTMLElement);
+		await waitForUpdate(slotted as HTMLElement);
+		const expected = getComputedStyle(el.querySelector('span')!).color;
+		expect(getComputedStyle(own.shadowRoot!.querySelector('nldd-icon')!).color).toBe(expected);
+		expect(getComputedStyle(slotted.querySelector('nldd-icon')!).color).toBe(expected);
+	});
+
+	it('leaves an icon in the slot its own color', async () => {
+		el = await fixture('<nldd-icon-cell color="critical"><nldd-icon icon="house" color="success"></nldd-icon></nldd-icon-cell>');
+		await waitForUpdate(el);
+		const probe = document.createElement('span');
+		probe.style.color = 'var(--semantics-content-success-color)';
+		el.append(probe);
+		expect(getComputedStyle(el.querySelector('nldd-icon')!).color).toBe(getComputedStyle(probe).color);
 	});
 
 	it('falls back to the default slot when icon attribute is not set', async () => {

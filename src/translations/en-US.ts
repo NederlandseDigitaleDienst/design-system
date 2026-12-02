@@ -282,6 +282,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.link.link-hint-download-lowercase-label': 'downloads file',
 	'components.menu-bar.overflow-action': 'More options',
 	'components.tab-bar.overflow-action': 'More tabs',
+	'components.tab-bar.overflow-short-action': 'More',
 	'components.pagination.accessible-label': 'Pagination',
 	'components.pagination.go-to-previous-page-action': 'Go to previous page',
 	'components.pagination.go-to-next-page-action': 'Go to next page',

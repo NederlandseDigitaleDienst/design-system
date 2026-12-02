@@ -756,7 +756,18 @@ function siblingNav(groups, current, hrefOf, { label, search, idle } = {}) {
 							}
 						>
 							<nldd-text-cell text="${escapeHtml(item.name)}"></nldd-text-cell>
-							<nldd-spacer-cell size="12"></nldd-spacer-cell>
+							<nldd-spacer-cell size="12"></nldd-spacer-cell>${
+								item.detail
+									? `
+							<nldd-text-cell
+								width="fit-content"
+								horizontal-alignment="right"
+								color="secondary"
+								text="${escapeHtml(item.detail)}"
+							></nldd-text-cell>
+							<nldd-spacer-cell size="12"></nldd-spacer-cell>`
+									: ''
+							}
 							<nldd-icon-cell
 								size="20"
 								color="secondary"
@@ -1071,8 +1082,18 @@ function changelogEntries(markdown) {
 			body: body.join('\n').trim(),
 		};
 	});
-	if (coming) entries.unshift({ name: 'Komende versie', slug: '', date: '', body: coming });
+	// The list says when each version came out: the day and month, and the year
+	// where it is not that of the newest version.
+	const newest = entries.find((entry) => entry.date)?.date.slice(0, 4);
+	for (const entry of entries) entry.detail = entry.date ? releaseDate(entry.date, entry.date.slice(0, 4) !== newest) : '';
+	if (coming) entries.unshift({ name: 'Komende versie', slug: '', date: '', detail: '', body: coming });
 	return entries;
+}
+
+/** "30 nov", or "30 nov 2025" with the year. */
+function releaseDate(iso, withYear) {
+	const format = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+	return format.format(new Date(`${iso}T00:00:00Z`)).replace('.', '');
 }
 
 const changelogPath = (entry) => `/changelog/${entry.slug || 'komende-versie'}/`;

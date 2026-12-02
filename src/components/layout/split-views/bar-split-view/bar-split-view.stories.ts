@@ -8,6 +8,7 @@ import '../../container/container.js';
 import '../../../actions/toolbar/toolbar.js';
 import '../../../inputs/segmented-control/segmented-control.js';
 import '../../../inputs/search-field/search-field.js';
+import '../../../status-and-feedback/status-bar/status-bar.js';
 
 import '../../../actions/menu/menu.js';
 import { syncToolbarOverflow } from '../../../actions/toolbar/toolbar.story-sync.js';
@@ -17,14 +18,15 @@ syncToolbarOverflow();
 /**
  * `nldd-bar-split-view` is een verticale layout met een main-gebied en een
  * onbeperkt aantal balkpanelen erboven en eronder. Gebruik hem voor een scherm
- * met een werkbalk, tabbalk of statusbalk rond de inhoud.
+ * met een werkbalk, tabbalk of statusbalk rond de inhoud. Een `nldd-status-bar`
+ * staat als eerste, boven de werkbalk.
  *
  * ## Gebruik
  * ```html
  * <nldd-bar-split-view>
- *   <nldd-container slot="toolbar" sm-order="1" md-order="1">...</nldd-container>
- *   <nldd-page slot="main" sm-order="2" md-order="2">...</nldd-page>
- *   <nldd-container slot="status-bar" sm-order="3" md-order="3">...</nldd-container>
+ *   <nldd-status-bar slot="status-bar" text="..."></nldd-status-bar>
+ *   <nldd-container slot="toolbar">...</nldd-container>
+ *   <nldd-page slot="main">...</nldd-page>
  * </nldd-bar-split-view>
  * ```
  */
@@ -224,10 +226,30 @@ export const MetStatusbalk = {
 		style="height: 600px;"
 		background=${args.background}
 	>
+		<nldd-status-bar
+			slot="status-bar"
+			sm-order="1"
+			md-order="1"
+			lg-order="1"
+			variant="warning"
+			text="Gepland onderhoud: zaterdagavond niet bereikbaar"
+		></nldd-status-bar>
+		${toolbar({ order: [2, 2, 2] })}
+		${mainContent({ order: [3, 3, 3] })}
+	</nldd-bar-split-view>
+`,
+};
+
+export const MetBalkOnderaan = {
+	render: (args: Record<string, any>) => html`
+	<nldd-bar-split-view
+		style="height: 600px;"
+		background=${args.background}
+	>
 		${toolbar({ order: [1, 1, 1] })}
 		${mainContent({ order: [2, 2, 2] })}
 		<nldd-container
-			slot="status-bar"
+			slot="bottom-bar"
 			sm-order="3"
 			md-order="3"
 			lg-order="3"

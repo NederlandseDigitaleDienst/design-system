@@ -17,9 +17,9 @@ export const identityStyles = css`
 		--_identity-gap: var(--primitives-space-8);
 		--_identity-avatar-size: var(--primitives-space-40);
 		--_identity-avatar-corner-radius: var(--primitives-corner-radius-full);
-		--_identity-text-color: var(--semantics-content-color);
+		--_identity-text-color: var(--context-content-color);
 		--_identity-text-font: var(--primitives-font-body-md-medium-tight);
-		--_identity-supporting-text-color: var(--semantics-content-secondary-color);
+		--_identity-supporting-text-color: var(--context-content-secondary-color);
 		--_identity-supporting-text-font: var(--primitives-font-body-sm-regular-tight);
 
 		${inheritedTextReset}

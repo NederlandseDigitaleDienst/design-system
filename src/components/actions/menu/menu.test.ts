@@ -4161,4 +4161,38 @@ describe('nldd-menu-item – breaking long words', () => {
 		const box = root.querySelector('.menu__item')!;
 		expect(box.scrollWidth).toBeLessThanOrEqual(Math.ceil(box.getBoundingClientRect().width));
 	});
+
+	const parts = async (width: number, attrs: string) => {
+		el = await fixture(`<div style="width: ${width}px"><nldd-menu-item ${attrs}></nldd-menu-item></div>`);
+		const item = el.querySelector('nldd-menu-item') as HTMLElement & { updateComplete: Promise<unknown> };
+		await item.updateComplete;
+		const root = item.shadowRoot!;
+		return {
+			box: root.querySelector<HTMLElement>('.menu__item')!,
+			text: root.querySelector<HTMLElement>('.menu__item-text')!,
+			details: root.querySelector<HTMLElement>('.menu__item-details')!,
+		};
+	};
+
+	const wordWidth = (word: string, like: HTMLElement) => {
+		const probe = document.createElement('span');
+		probe.style.font = getComputedStyle(like).font;
+		probe.textContent = word;
+		el.append(probe);
+		return probe.getBoundingClientRect().width;
+	};
+
+	// #520: text took what a long details left over, down to 0px.
+	it.each([280, 346])('keeps text at its longest word beside a long details, at %ipx', async (width) => {
+		const { box, text } = await parts(width, 'text="Voornaam Achternaam" details="Senior beleidsadviseur digitale overheid"');
+		expect(text.getBoundingClientRect().width).toBeGreaterThanOrEqual(Math.floor(wordWidth('Achternaam', text)));
+		expect(box.scrollWidth).toBeLessThanOrEqual(Math.ceil(box.getBoundingClientRect().width));
+	});
+
+	it('keeps a short details on one line beside a long text', async () => {
+		const { text, details } = await parts(280, 'text="Een nieuwe aanvraag voor dakisolatie indienen" details="Team Beleid"');
+		expect(details.getClientRects().length).toBe(1);
+		expect(details.getBoundingClientRect().width).toBeGreaterThanOrEqual(Math.floor(wordWidth('Team Beleid', details)));
+		expect(text.getBoundingClientRect().width).toBeGreaterThan(100);
+	});
 });

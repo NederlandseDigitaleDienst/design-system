@@ -1156,7 +1156,7 @@ export class SiteStage extends HTMLElement {
 		}
 		// The manifest writes a missing default as the word.
 		// The default is marked as in a dropdown; the value stays the bare word.
-		const label = (value: string) => (value === control.default ? `${value} (standaard)` : value);
+		const label = (value: string) => (value !== control.default ? value : value ? `${value} (standaard)` : '(standaard)');
 		const placeholder: Record<string, string> =
 			control.default && control.default !== 'undefined' ? { placeholder: label(control.default) } : {};
 		if (values) {

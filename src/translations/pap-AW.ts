@@ -287,6 +287,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.link.link-hint-download-lowercase-label': 'ta descarga e archivo',
 	'components.menu-bar.overflow-action': 'Mas opcion',
 	'components.tab-bar.overflow-action': 'Mas tab',
+	'components.tab-bar.overflow-short-action': 'Mas',
 	'components.pagination.accessible-label': 'Paginacion',
 	'components.pagination.go-to-previous-page-action': 'Bay na pagina anterior',
 	'components.pagination.go-to-next-page-action': 'Bay na pagina siguiente',

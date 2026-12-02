@@ -4,6 +4,7 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDSlider } from './slider.js';
 import './slider.js';
+import '../../forms/form-field/form-field.js';
 
 const inputs = (el: NLDDSlider) => Array.from(el.shadowRoot!.querySelectorAll<HTMLInputElement>('.slider__input'));
 
@@ -475,5 +476,17 @@ describe('nldd-slider', () => {
 		await new Promise(requestAnimationFrame);
 		expect(slider.classList.contains('is-merged')).toBe(true);
 		unloadTokens();
+	});
+
+	it('paints above the label of nldd-form-field while its tooltip shows', async () => {
+		const field = await fixture<HTMLElement>('<nldd-form-field label="Doorlooptijd in dagen"><nldd-slider min="0" max="60"></nldd-slider></nldd-form-field>');
+		el = field as unknown as NLDDSlider;
+		const slider = field.querySelector<NLDDSlider>('nldd-slider')!;
+		await slider.updateComplete;
+		const header = field.shadowRoot!.querySelector('.form-field__header')!;
+		const above = () => Number(getComputedStyle(slider).zIndex) > Number(getComputedStyle(header).zIndex);
+		expect(above()).toBe(false);
+		inputs(slider)[0].focus();
+		expect(above()).toBe(true);
 	});
 });

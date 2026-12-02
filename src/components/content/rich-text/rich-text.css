@@ -16,6 +16,7 @@ nldd-rich-text {
 	--_rich-text-dt-width: var(--primitives-area-200);
 	--_rich-text-dl-column-gap: var(--primitives-space-16);
 	--_rich-text-dl-gap: calc(var(--_rich-text-spacing) / 2);
+	--_rich-text-table-cell-min-width: var(--primitives-area-120);
 
 	container-type: inline-size;
 	box-sizing: border-box;
@@ -824,6 +825,8 @@ nldd-rich-text tr {
 /* ## Table Header Cell */
 
 nldd-rich-text th {
+	box-sizing: border-box;
+	min-width: var(--_rich-text-table-cell-min-width);
 	/* A row of one line fills the minimum height with its padding, so its text
 	   stands in the middle; a row of more lines starts at the top. With
 	   vertical-align: middle the first line of a long cell would leave the
@@ -844,6 +847,8 @@ nldd-rich-text th {
 /* ## Table Data Cell */
 
 nldd-rich-text td {
+	box-sizing: border-box;
+	min-width: var(--_rich-text-table-cell-min-width);
 	padding-block: max(var(--semantics-tables-row-padding-block), calc((var(--semantics-tables-row-min-height) - 1lh) / 2));
 	padding-inline: calc(var(--semantics-tables-column-gap) / 2);
 	border-bottom: var(--semantics-tables-border-width) solid var(--semantics-tables-border-color);

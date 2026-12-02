@@ -76,14 +76,14 @@
  *   for instance): without language information the browser does not
  *   hyphenate. Without this attribute, a word wider than the column still
  *   breaks between two letters, in p, li, dt and dd, so no text runs out of
- *   it. In a table a column is never narrower than its longest word: the
- *   table scrolls instead. Inline `code` breaks as the text around it does,
- *   at its own hyphens and never by syllable, so a column with code in it is
- *   as wide as its longest piece, and a long URL makes the table scroll as a
- *   URL outside code does. Headings are hyphenated regardless of this
- *   attribute, but only a word of at least 12 letters, as in `nldd-title`, so
- *   a short word moves to the next line whole. A soft hyphen (`&shy;`) adds a
- *   place to break of your own.
+ *   it. In a table a column is never narrower than 120px, about 15 characters,
+ *   or its longest word: the table scrolls instead. Inline `code` breaks as the
+ *   text around it does, at its own hyphens and never by syllable, so a column
+ *   with code in it is as wide as its longest piece, and a long URL makes the
+ *   table scroll as a URL outside code does. Headings are hyphenated regardless
+ *   of this attribute, but only a word of at least 12 letters, as in
+ *   `nldd-title`, so a short word moves to the next line whole. A soft hyphen
+ *   (`&shy;`) adds a place to break of your own.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  * @accepts p, h1, h2, h3, h4, h5, h6, a, strong, b, em, i, u, s, del, ins, code, kbd, samp, var, small, mark, q, cite, abbr, sub, sup, br, span, ul, ol, li, dl, dt, dd, blockquote, pre, figure, figcaption, img, picture, source, table, thead, tbody, tfoot, tr, th, td, caption, hr, div, section, details, summary, video, iframe
  */

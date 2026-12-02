@@ -15,6 +15,19 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Fixed
+
+- **`nldd-identity` takes its text colors from the surface it stands on**, as `nldd-text` and `nldd-title` do. On the accent panel of `nldd-hero` the name was dark gray on blue in the light scheme, and the supporting text was gray on blue in both. An `nldd-text` with a `color` inside the slots to work around that can go. On `base` and `tinted` nothing changes. The docs now advise `color="content"` for the avatar on a colored surface: the neutral fill hardly stands out there in the dark scheme.
+- **A column of a table in `nldd-rich-text` is at least 120px wide**, about 15 characters, so its text stays readable: three or four columns of text on a phone came down to less than 100px each. Two columns still fit on a screen of 320px. A table of more columns scrolls sooner, also when its values are short, and a column with only a number is 120px wide too.
+- **`color` on `nldd-icon-cell` colors the icon again**, one from `icon` and one in the slot. Since 0.23.0 only the cell took the color, and the icon kept the text color. An `nldd-icon` with its own `color` in the slot keeps that color.
+- **`undefined` or `null` on a property no longer writes the attribute `"undefined"` or `"null"`.** React passes `undefined` for a prop that is left out, so `icon={icon}` without an icon became `icon="undefined"`. The attribute is now removed, for every reflected property with a default.
+- **A long `details` no longer squeezes the text of an `nldd-menu-item` to nothing.** The text took what was left over, down to one letter per line. It now keeps its longest word, up to half the item, and `details` wraps.
+- **`collapse-anchor` on `nldd-top-title-bar` no longer gives a Lit warning in development** (`change-in-update`), in the console of every app with such a bar.
+- **The overflow button of an `nldd-tab-bar` with `size="lg"` shows the word "Meer" when the tabs have a word under their icon.** It did so only with `variant="icon-and-text"` on the bar, and not when each tab derived that from its own `icon` and `text`. The word is "Meer" instead of "Meer tabs", to leave room for the tabs; the accessible name and the tooltip stay "Meer tabs". The translation key of the word is `components.tab-bar.overflow-short-action`.
+- **`nldd-status-bar` says where it goes in an application**: first in `nldd-bar-split-view`, with `slot="status-bar"`, above the toolbar. The patterns for an application and for the page structure say so too, and `status-bar-goes-above-top-bar` now also reports a status bar below a toolbar of that split view, in development.
+- **The tooltip of an `nldd-slider` in an `nldd-form-field` lies over the label**, no longer under it: where it reaches the label, as above a histogram, the two texts ran through each other.
+- **The link of an `nldd-toolbar-title` with `href` is as tall as the controls of the bar**, so it can be clicked or tapped over its whole height. It was as tall as its text, 23px, below the 24px of WCAG 2.5.8. The focus ring follows it.
+
 ## [0.30.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.29.3...v0.30.0) (2026-11-30)
 
 ### Highlights
