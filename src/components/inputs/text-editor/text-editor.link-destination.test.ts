@@ -47,14 +47,14 @@ describe('withScheme', () => {
 		expect(withScheme('пример.xn--p1ai')).toBe('https://пример.xn--p1ai');
 	});
 
-	it('gives https:// to everything else without a scheme, as a file and a site cannot be told apart', () => {
-		for (const href of ['handleiding.md', 'www.example.md', 'www.foo.zip', 'index.ts', 'build.sh', 'README.md', 'v1.2', 'contact', 'docs/handleiding']) {
+	it('gives https:// to whatever has a dot in its first part, as a file and a site cannot be told apart', () => {
+		for (const href of ['handleiding.md', 'www.example.md', 'www.foo.zip', 'index.ts', 'build.sh', 'README.md', 'v1.2', 'v1.2/notes']) {
 			expect(withScheme(href)).toBe(`https://${href}`);
 		}
 	});
 
 	it('leaves a scheme, a relative path and a merge field alone', () => {
-		for (const href of ['https://google.com', 'http://localhost:3000', 'file:///C:/x.pdf', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './README.md', '//host/x', '{{url}}', '{{ url }}/pad', '']) {
+		for (const href of ['https://google.com', 'http://localhost:3000', 'file:///C:/x.pdf', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './README.md', '//host/x', '{{url}}', '{{ url }}/pad', 'contact', 'contact#adres', 'docs/handleiding', 'docs/v1.2/', '']) {
 			expect(withScheme(href)).toBe(href);
 		}
 	});
