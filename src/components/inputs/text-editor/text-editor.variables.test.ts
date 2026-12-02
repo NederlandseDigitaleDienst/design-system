@@ -37,8 +37,9 @@ async function focus(el: Api): Promise<void> {
 	await new Promise((resolve) => setTimeout(resolve, 30));
 }
 
+/** The key as text in the editor, where a field should show its value. */
 function key(el: Api): string | null {
-	return el.shadowRoot.querySelector('.cm-md-variable-key')?.textContent ?? null;
+	return el.shadowRoot.querySelector('.cm-content')!.textContent!.match(/\{\{[^}]*\}\}/)?.[0] ?? null;
 }
 
 function tokens(el: Api): { text: string; empty: boolean; tooltip: string | null }[] {
@@ -83,81 +84,80 @@ describe('nldd-text-editor variables', () => {
 		cleanup(el);
 	});
 
-	it('shows the key where the caret is, to edit, and the value again when it leaves', async () => {
+	it('selects a value at the first Backspace or Delete next to it, and removes it at the second', async () => {
 		const el = await withValue('Op {{startdatum}} beginnen.');
 		await focus(el);
-		el.view.dispatch({ selection: { anchor: 1 } });
-		expect(tokens(el)).toHaveLength(1);
-		el.view.dispatch({ selection: { anchor: 3 } });
-		expect(tokens(el)).toEqual([]);
-		expect(key(el)).toBe('{{startdatum}}');
-		const { cursorCharRight, deleteCharBackward } = await import('@codemirror/commands');
-		// One character at a time: the key is text.
-		cursorCharRight(el.view as never);
-		expect(el.view.state.selection.main.head).toBe(4);
+		const press = (key: string) => el.view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 		el.view.dispatch({ selection: { anchor: 17 } });
-		deleteCharBackward(el.view as never);
-		expect(el.value).toBe('Op {{startdatum} beginnen.');
-		el.view.dispatch({ changes: { from: 16, insert: '}' }, selection: { anchor: 20 } });
-		expect(tokens(el)).toHaveLength(1);
-		cleanup(el);
-	});
-
-	it('puts the caret at the end of the name on a click, wherever it lands', async () => {
-		// Without focus: the click gives it, and the key must show at once.
-		const el = await withValue('In {{standplaats}} of {{ startdatum }} beginnen.');
-		// The first value, and then the second: the first is its key by then.
-		for (const [index, share] of [[0, 0.1], [1, 0.5]] as const) {
-			const text = el.shadowRoot.querySelector<HTMLElement>('.cm-md-variable-token-text')!;
-			const rect = text.getBoundingClientRect();
-			const at = { bubbles: true, composed: true, clientX: rect.left + rect.width * share, clientY: rect.top + rect.height / 2, button: 0, detail: 1 };
-			text.dispatchEvent(new MouseEvent('mousedown', at));
-			await waitForUpdate(el);
-			const end = index === 0 ? 'In {{standplaats'.length : 'In {{standplaats}} of {{ startdatum'.length;
-			expect(el.view.state.selection.main.head).toBe(end);
-			expect(el.view.state.selection.main.empty).toBe(true);
-		}
-		cleanup(el);
-	});
-
-	it('leaves a click on a value to the editor when it is read-only', async () => {
-		const el = await withValue('In {{standplaats}} beginnen.');
-		el.setAttribute('readonly', '');
+		press('Backspace');
+		expect(el.value).toBe('Op {{startdatum}} beginnen.');
+		expect(el.shadowRoot.querySelector('.cm-md-variable-token')!.hasAttribute('data-selected')).toBe(true);
+		press('Backspace');
+		expect(el.value).toBe('Op  beginnen.');
+		el.value = 'Op {{startdatum}} beginnen.';
 		await waitForUpdate(el);
+		el.view.dispatch({ selection: { anchor: 3 } });
+		press('Delete');
+		expect(el.value).toBe('Op {{startdatum}} beginnen.');
+		press('Delete');
+		expect(el.value).toBe('Op  beginnen.');
+		cleanup(el);
+	});
+
+	it('is one piece for the caret and for a delete: the arrows step over it, a delete takes it whole', async () => {
+		const el = await withValue('Op {{startdatum}} beginnen.');
+		await focus(el);
+		const { cursorCharLeft, cursorCharRight, deleteCharBackward, deleteCharForward } = await import('@codemirror/commands');
+		el.view.dispatch({ selection: { anchor: 17 } });
+		cursorCharLeft(el.view as never);
+		expect(el.view.state.selection.main.head).toBe(3);
+		cursorCharRight(el.view as never);
+		expect(el.view.state.selection.main.head).toBe(17);
+		expect(key(el)).toBeNull();
+		deleteCharBackward(el.view as never);
+		expect(el.value).toBe('Op  beginnen.');
+		el.value = 'Op {{startdatum}} beginnen.';
+		await waitForUpdate(el);
+		el.view.dispatch({ selection: { anchor: 3 } });
+		deleteCharForward(el.view as never);
+		expect(el.value).toBe('Op  beginnen.');
+		cleanup(el);
+	});
+
+	it('puts the caret beside a value on a click, and never shows its key', async () => {
+		const el = await withValue('In {{standplaats}} beginnen.');
 		const text = el.shadowRoot.querySelector<HTMLElement>('.cm-md-variable-token-text')!;
 		const rect = text.getBoundingClientRect();
-		const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true, clientX: rect.left + 2, clientY: rect.top + rect.height / 2, button: 0, detail: 1 });
-		text.dispatchEvent(event);
+		const at = { bubbles: true, composed: true, clientX: rect.right - 2, clientY: rect.top + rect.height / 2, button: 0, detail: 1 };
+		text.dispatchEvent(new MouseEvent('mousedown', at));
+		text.dispatchEvent(new MouseEvent('mouseup', at));
 		await waitForUpdate(el);
-		expect(el.view.state.selection.main.head).not.toBe('In {{standplaats'.length);
+		expect([3, 'In {{standplaats}}'.length]).toContain(el.view.state.selection.main.head);
+		expect(key(el)).toBeNull();
+		expect(tokens(el)).toHaveLength(1);
 		cleanup(el);
 	});
 
-	it('keeps the value under a selection, selected when it is taken in whole, and the key for a selection inside it', async () => {
+	it('makes a field of a key typed whole, at its closing braces', async () => {
+		const el = await withValue('Op ');
+		await focus(el);
+		el.view.dispatch({ changes: { from: 3, insert: '{{startdatum}' }, selection: { anchor: 16 }, userEvent: 'input.type' });
+		expect(tokens(el)).toEqual([]);
+		el.view.dispatch({ changes: { from: 16, insert: '}' }, selection: { anchor: 17 }, userEvent: 'input.type' });
+		expect(el.view.state.selection.main.head).toBe(17);
+		expect(tokens(el)).toHaveLength(1);
+		expect(el.value).toBe('Op {{startdatum}}');
+		cleanup(el);
+	});
+
+	it('shows a value selected when a selection takes it in whole', async () => {
 		const el = await withValue('Op {{startdatum}} beginnen.');
 		await focus(el);
 		el.view.dispatch({ selection: { anchor: 1, head: 20 } });
-		expect(key(el)).toBeNull();
 		expect(el.shadowRoot.querySelector('.cm-md-variable-token')!.hasAttribute('data-selected')).toBe(true);
-		// Dragging across: the selection reaches it before it takes it in.
 		el.view.dispatch({ selection: { anchor: 1, head: 3 } });
+		expect(el.shadowRoot.querySelector('.cm-md-variable-token')!.hasAttribute('data-selected')).toBe(false);
 		expect(key(el)).toBeNull();
-		// Inside the key, as with Shift and the arrows there.
-		el.view.dispatch({ selection: { anchor: 3 } });
-		el.view.dispatch({ selection: { anchor: 5, head: 8 } });
-		expect(key(el)).toBe('{{startdatum}}');
-		cleanup(el);
-	});
-
-	it('keeps the value where the editor has no focus', async () => {
-		const el = await withValue('Op {{startdatum}} beginnen.');
-		await focus(el);
-		el.view.dispatch({ selection: { anchor: 3 } });
-		expect(key(el)).toBe('{{startdatum}}');
-		el.view.contentDOM.blur();
-		await new Promise((resolve) => setTimeout(resolve, 30));
-		expect(key(el)).toBeNull();
-		expect(tokens(el)).toHaveLength(1);
 		cleanup(el);
 	});
 });

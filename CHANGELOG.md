@@ -11,7 +11,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Highlights
 
-- **`nldd-text-editor` gets merge fields and highlighting.** `{{key}}` shows a value the app has, and the key again where the caret is; `==text==` marks text. See Added.
+- **`nldd-text-editor` gets merge fields and highlighting.** `{{key}}` shows a value the app has, as one fixed piece; `==text==` marks text. See Added.
 - **1 accessibility fix:** a screen reader hears the name of a mention in `nldd-text-editor`. See Fixed.
 
 ### Breaking
@@ -20,7 +20,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
-- **Merge fields in `nldd-text-editor`.** A text built on a template can name data the app already has: `Je begint op {{startdatum}}.` Give the editor `variables`, each `{ key, label, value? }`, and it shows the value in the place of the key, with the label on hover; a screen reader hears both. Where the caret is, the key shows as text to edit, and a click on a value puts the caret at the end of the name, inside the braces. Without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key, so it stays right when the value changes; fill in the values when you render it, with Mustache for example, and not with a template engine that runs code. A key you do not list stays text. A field goes in like any text: from a typeahead whose `insert` writes `{{key}}`, or with `insertAtCursor()`. Such a typeahead can leave its trigger off the rows with `showTrigger: false`, since the `{` is not what the text will show; other lists keep showing `#kanaal`.
+- **Merge fields in `nldd-text-editor`.** A text built on a template can name data the app already has: `Je begint op {{startdatum}}.` Give the editor `variables`, each `{ key, label, value? }`, and it shows the value in the place of the key, with the label on hover; a screen reader hears both. A field is one fixed piece, as a mention is: the caret steps over it, the first Backspace or Delete next to it selects it and the second removes it, and to change it you put another in its place. Without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key, so it stays right when the value changes; fill in the values when you render it, with Mustache for example, and not with a template engine that runs code. A key you do not list stays text. A field goes in like any text: from a typeahead whose `insert` writes `{{key}}`, with `insertAtCursor()`, or typed whole, when its closing braces make it one. Such a typeahead can leave its trigger off the rows with `showTrigger: false`, since the `{` is not what the text will show; other lists keep showing `#kanaal`.
 - **Highlighting in `nldd-text-editor`.** `==text==` marks text, in the color `<mark>` has in `nldd-rich-text`: for a place someone still has to fill in or look at. The command is `highlight` (`toggleHighlight()`, `text-editor-command="highlight"`), and `getState()` reports it. It is no CommonMark or GFM, so your renderer needs it too: markdown-it-mark in markdown-it, the `mark` extension of pymdown-extensions in Python-Markdown.
 - **Caret tokens for every text field.** `--semantics-input-fields-caret-color` and `--semantics-input-fields-caret-width` (2px). The width is for a caret the design system draws itself; a native field keeps the width of its browser.
 

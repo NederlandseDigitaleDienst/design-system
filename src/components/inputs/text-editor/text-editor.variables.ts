@@ -1,16 +1,17 @@
-import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
+import { Decoration, EditorView, WidgetType, keymap, type DecorationSet } from '@codemirror/view';
 import { Prec, StateEffect, StateField, type EditorState, type Extension, type Range } from '@codemirror/state';
 import { CODE_NODES, enclosingNamed, treeAdvanced } from './text-editor.syntax.js';
-import { focusChanged, hasFocus, setFocused } from './text-editor.focus.js';
 import { relabel } from './text-editor.labels.js';
 import '../../content/tooltip/tooltip.js';
 
 /* A variable is data the app already has, written into the text as its key:
  * `Je begint op {{startdatum}}.` (#529). The stored text keeps the key, so the
- * text stays right when the date changes; the editor shows the value. Where
- * the caret or the selection touches it, in a focused editor, the key shows
- * instead, as text to edit, the way hidden marks come back. A key the app does
- * not list stays text. */
+ * text stays right when the date changes; the editor shows the value. A field
+ * is one fixed piece, as a mention is: the caret steps over it, the first
+ * Backspace or Delete next to it selects it and the second removes it, and to
+ * change it you put another one in its place. Its key
+ * is never text to edit, so a typo cannot turn it into a key nobody lists. A
+ * key the app does not list stays text. */
 
 export interface TextEditorVariable {
 	/** The name between the braces: `startdatum` in `{{startdatum}}`. */
@@ -83,13 +84,11 @@ class VariableWidget extends WidgetType {
 		return token;
 	}
 
-	// A click on the value is the editor's: see `clickIntoKey`.
+	// A click on the value is the editor's: it puts the caret beside it.
 	ignoreEvent(): boolean {
 		return false;
 	}
 }
-
-const keyMark = Decoration.mark({ class: 'cm-md-variable-key' });
 
 /** Every `{{key}}` the app lists, outside code. A scan of the whole text on
  *  each change, on purpose: a text with merge fields is a letter, not a book,
@@ -108,79 +107,51 @@ function findVariables(state: EditorState): Match[] {
 	return matches;
 }
 
-/** Whether a selection takes in the whole variable: then it stays its value,
- *  selected, as a code span does. */
+/** Whether a selection takes in the whole variable: then it shows selected,
+ *  as a code span does. */
 function covered(state: EditorState, match: Match): boolean {
 	return state.selection.ranges.some((range) => !range.empty && range.from <= match.from && range.to >= match.to);
 }
 
-/** Whether the key of a variable shows: the caret touches it, or a selection
- *  lies inside it, in a focused editor that can be edited. A selection that
- *  only reaches it, as while dragging across, keeps the value: the key would
- *  widen the line under the pointer. */
-function revealed(state: EditorState, match: Match): boolean {
-	if (state.readOnly || !hasFocus(state)) return false;
-	return state.selection.ranges.some((range) => range.empty
-		? range.from >= match.from && range.from <= match.to
-		: range.from >= match.from && range.to <= match.to);
-}
-
 interface VariableTokens {
 	matches: Match[];
-	/** Which keys show and which values are selected: a rebuild only when it changes. */
+	/** Which values are selected: a rebuild only when it changes. */
 	look: string;
 	tokens: DecorationSet;
-	keys: DecorationSet;
 }
 
 function decorate(state: EditorState, matches: Match[], emptyText: (label: string) => string): VariableTokens {
 	const variables = state.field(variablesField);
 	const tokens: Range<Decoration>[] = [];
-	const keys: Range<Decoration>[] = [];
-	const shown: string[] = [];
+	const shown: number[] = [];
 	for (const match of matches) {
-		if (revealed(state, match)) {
-			shown.push(`${match.from}`);
-			keys.push(keyMark.range(match.from, match.to));
-			continue;
-		}
 		const selected = covered(state, match);
-		if (selected) shown.push(`s${match.from}`);
+		if (selected) shown.push(match.from);
 		const variable = variables.get(match.key)!;
 		const empty = variable.value === undefined || variable.value === '';
 		const text = empty ? emptyText(variable.label) : variable.value!;
 		tokens.push(Decoration.replace({ widget: new VariableWidget(variable.label, text, empty, selected) }).range(match.from, match.to));
 	}
-	return { matches, look: shown.join(' '), tokens: Decoration.set(tokens), keys: Decoration.set(keys) };
+	return { matches, look: shown.join(' '), tokens: Decoration.set(tokens) };
 }
 
-/** A click on a value puts the caret at the end of the name, inside the
- *  braces, so typing changes the name. Left to the editor, the caret lands
- *  beside the value, and the key that appears there is selected. */
-function clickIntoKey(field: StateField<VariableTokens>) {
-	return EditorView.domEventHandlers({
-		mousedown(event, view) {
-			// Read-only shows no key to type in: the editor selects as usual.
-			if (view.state.readOnly || event.button !== 0 || event.shiftKey || event.detail > 1) return false;
-			const token = (event.target as Element).closest?.('.cm-md-variable-token');
-			if (!token || !view.contentDOM.contains(token)) return false;
-			const from = view.posAtDOM(token);
-			const match = view.state.field(field).matches.find((m) => m.from === from);
-			if (!match) return false;
-			const end = match.from + view.state.sliceDoc(match.from, match.to).indexOf(match.key) + match.key.length;
-			event.preventDefault();
-			view.focus();
-			// With the focus along: the editor hears of it a few milliseconds
-			// later, and the key would show only then.
-			view.dispatch({ selection: { anchor: end }, effects: setFocused.of(true), userEvent: 'select.pointer' });
-			return true;
-		},
-	});
+/** Deletes a variable in two steps, as a mention: the first Backspace (`dir`
+ *  -1) or Delete (1) next to it selects it, so you see what goes, the second
+ *  removes it. False without a variable at the caret, or with a selection. */
+function selectBeforeDelete(field: StateField<VariableTokens>, dir: -1 | 1) {
+	return (view: EditorView): boolean => {
+		const { main } = view.state.selection;
+		if (!main.empty || view.state.readOnly) return false;
+		const match = view.state.field(field).matches.find((m) => (dir < 0 ? m.to : m.from) === main.head);
+		if (!match) return false;
+		view.dispatch({ selection: { anchor: match.from, head: match.to } });
+		return true;
+	};
 }
 
 /** The variables as tokens: each `{{key}}` the app lists is drawn as its value
- *  and is one unit for the caret, until the caret reaches it. `emptyText` says
- *  a variable without a value has not been filled in. */
+ *  and is one unit for the caret. `emptyText` says a variable without a value
+ *  has not been filled in. */
 export function variableTokens(emptyText: (label: string) => string): Extension {
 	const field = StateField.define<VariableTokens>({
 		create: (state) => decorate(state, findVariables(state), emptyText),
@@ -189,17 +160,20 @@ export function variableTokens(emptyText: (label: string) => string): Extension 
 				|| tr.effects.some((effect) => effect.is(setVariables) || effect.is(relabel))) {
 				return decorate(tr.state, findVariables(tr.state), emptyText);
 			}
-			if (!tr.selection && !focusChanged(tr)) return value;
-			// The caret moved: only which keys show, and which values are selected, can change.
+			if (!tr.selection) return value;
+			// The caret moved: only which values are selected can change.
 			const next = decorate(tr.state, value.matches, emptyText);
 			return next.look === value.look ? value : next;
 		},
-		provide: (f) => [EditorView.decorations.from(f, (value) => value.tokens), EditorView.decorations.from(f, (value) => value.keys)],
+		provide: (f) => EditorView.decorations.from(f, (value) => value.tokens),
 	});
 	return [
 		variablesField,
 		Prec.highest(field),
-		Prec.highest(clickIntoKey(field)),
+		Prec.high(keymap.of([
+			{ key: 'Backspace', run: selectBeforeDelete(field, -1) },
+			{ key: 'Delete', run: selectBeforeDelete(field, 1) },
+		])),
 		EditorView.atomicRanges.of((view) => view.state.field(field, false)?.tokens ?? Decoration.none),
 	];
 }

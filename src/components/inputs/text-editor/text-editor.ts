@@ -90,13 +90,13 @@
  * A variable is data the app already has, named in the text as `{{key}}`, as
  * in a mail merge: `Je begint op {{startdatum}}.` The editor shows the value
  * from `variables` in its place, and the stored text keeps the key, so it stays
- * right when the value changes. Where the caret is, the key shows as text to
- * edit, as hidden marks come back; a click on the value puts the caret at the
- * end of the name, inside the braces. The app fills in the values when it renders the
+ * right when the value changes. A variable is one fixed piece, as a mention
+ * is: the caret steps over it, the first Backspace or Delete next to it selects
+ * it and the second removes it, and to change it you put another in its place. The app fills in the values when it renders the
  * text, with Mustache for example. Not with a template engine that runs code,
  * such as Jinja: the text is the user's. A variable goes in like any other
- * text, from a typeahead whose `insert` writes `{{key}}` or with
- * insertAtCursor().
+ * text: from a typeahead whose `insert` writes `{{key}}`, with
+ * insertAtCursor(), or typed whole, when its closing braces make it one.
  *
  * A link destination typed without a scheme gets one when the caret leaves it:
  * `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address
@@ -153,7 +153,7 @@
  * @prop {Function} mentionEmptyText - What to say when the @-list has no candidates, called with the typed query (property only). Without it the list says "Typ om te zoeken" or "Niets gevonden", both translatable. Return null to close the list without a word.
  * @prop {Typeahead[]} typeaheads - Your own typeahead lists next to the @-mention (property only): each a trigger character (`#`, `:`, `/`) that opens its list at a line start, after whitespace or after an opening bracket or quote, also with `**`, `_`, `~~` or `==` in between (`(@sam`, `**@sam`), not inside a word, a `source` that returns candidates for the text typed after it, an optional `query` (a regular expression for what may follow the trigger, such as a space in a full name), an optional `emptyText` (what to say when there are no candidates, instead of the translated default) an optional `insert` that decides what a choice writes (by default the trigger, the text and a space) and an optional `showTrigger` (false leaves the trigger off the rows). Lists on one trigger are merged in order. A screen reader hears how many candidates there are when the list opens or changes length, and the empty text when there are none. A candidate is `{ id, text, supportingText? }` and can carry an `avatar` (its row then takes two lines, the supporting text under the text; `avatar.name` or `avatar.initials` set the initials when `text` is not the name), an `icon` or a `symbol` for its row.
  * @prop {Annotation[]} annotations - Consumer-supplied annotation overlay (property only). Anchored by offset and mapped through edits; the text stays clean. Requires `annotatable`. Assign a NEW array to apply changes (Lit dirty-checks by identity, so in-place mutation like `.push()` won't re-render): `editor.annotations = [...editor.annotations, next]`.
- * @prop {TextEditorVariable[]} variables - Data the text can name as `{{key}}` (property only): each `{ key, label, value? }`. The editor shows the value in the place of the key, with the label on hover, and the key itself where the caret is, to edit; without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key. A key that is not listed stays text. Assign a new array to apply a change.
+ * @prop {TextEditorVariable[]} variables - Data the text can name as `{{key}}` (property only): each `{ key, label, value? }`. The editor shows the value in the place of the key, with the label on hover, as one piece the caret steps over and a second Backspace removes; without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key. A key that is not listed stays text. Assign a new array to apply a change.
  *
  * @slot toolbar - An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks.
  *

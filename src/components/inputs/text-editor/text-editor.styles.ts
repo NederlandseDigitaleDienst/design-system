@@ -652,15 +652,6 @@ export const textEditorStyles = css`
 		background-color: var(--_text-editor-variable-token-is-selected-background-color);
 	}
 
-	.cm-md-variable-key {
-		padding-block: var(--_text-editor-token-block-padding-fit);
-		box-shadow: inset 0 0 0 var(--_text-editor-token-highlight-border-width) var(--_text-editor-variable-token-highlight-border-color);
-		background-color: var(--_text-editor-variable-token-background-color);
-		border-radius: var(--_text-editor-token-corner-radius);
-		-webkit-box-decoration-break: clone;
-		box-decoration-break: clone;
-	}
-
 	/* A native selection over a mention keeps its text light on the filled accent.
 	   :host bumps specificity so it wins over .cm-content ::selection wherever it sits. */
 	:host .cm-md-mention-token ::selection {

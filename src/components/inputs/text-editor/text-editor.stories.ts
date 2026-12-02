@@ -544,7 +544,7 @@ export const Samenvoegvelden = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Een samenvoegveld noemt gegevens die de applicatie al heeft: `{{onderwerp}}` in de tekst, met de waarde uit de `variables`-property in beeld. De opgeslagen tekst houdt de sleutel, dus de tekst klopt nog als de waarde verandert. Klik je op een waarde of komt de cursor ertegen, dan staat er weer `{{onderwerp}}`, om te bewerken. Een veld zonder waarde zegt dat het nog niet is ingevuld. Typ `{` om een veld in te voegen: dat is een gewone typeahead met een `insert` die `{{sleutel}}` schrijft. De tweede alinea is met `==` gemarkeerd: een plek die de schrijver nog moet invullen.',
+				story: 'Een samenvoegveld noemt gegevens die de applicatie al heeft: `{{onderwerp}}` in de tekst, met de waarde uit de `variables`-property in beeld. De opgeslagen tekst houdt de sleutel, dus de tekst klopt nog als de waarde verandert. Een veld is één vast stuk: de cursor stapt eroverheen, de eerste Backspace selecteert het en de tweede wist het. Een veld zonder waarde zegt dat het nog niet is ingevuld. Typ `{` om een veld in te voegen: dat is een gewone typeahead met een `insert` die `{{sleutel}}` schrijft. De tweede alinea is met `==` gemarkeerd: een plek die de schrijver nog moet invullen.',
 			},
 		},
 	},
