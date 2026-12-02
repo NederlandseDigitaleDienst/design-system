@@ -21,6 +21,7 @@ here; consult the commit history if you need that level of detail.
 - **A column of a table in `nldd-rich-text` is at least 120px wide**, about 15 characters, so its text stays readable: three or four columns of text on a phone came down to less than 100px each. Two columns still fit on a screen of 320px. A table of more columns scrolls sooner, also when its values are short, and a column with only a number is 120px wide too.
 - **`color` on `nldd-icon-cell` colors the icon again**, one from `icon` and one in the slot. Since 0.23.0 only the cell took the color, and the icon kept the text color. An `nldd-icon` with its own `color` in the slot keeps that color.
 - **`undefined` or `null` on a property no longer writes the attribute `"undefined"` or `"null"`.** React passes `undefined` for a prop that is left out, so `icon={icon}` without an icon became `icon="undefined"`. The attribute is now removed, for every reflected property with a default.
+- **A long `details` no longer squeezes the text of an `nldd-menu-item` to nothing.** The text took what was left over, down to one letter per line. It now keeps its longest word, up to half the item, and `details` wraps.
 
 ## [0.30.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.29.3...v0.30.0) (2026-11-30)
 
