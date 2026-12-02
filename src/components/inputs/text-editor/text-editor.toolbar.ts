@@ -245,6 +245,13 @@ export class ToolbarBinding {
 				el.toggleAttribute('selected', isActive(name, arg, state));
 			}
 		}
+		// A checkbox group keeps its own list of what is on, and rebuilds its items
+		// from it on the next press: a list left behind turned the other buttons off.
+		for (const group of new Set(this.controls().map((el) => el.closest('nldd-segmented-control[type="checkbox"]')))) {
+			if (!group) continue;
+			(group as unknown as { values: string[] }).values = [...group.querySelectorAll('nldd-segmented-control-item[selected]')]
+				.map((item) => (item as unknown as { value: string }).value);
+		}
 	}
 }
 

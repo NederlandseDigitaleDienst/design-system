@@ -93,6 +93,29 @@ describe('nldd-text-editor toolbar in a slot', () => {
 		expect(control.value).toBe('none');
 	});
 
+	it('keeps the other formats of a checkbox group on when one is pressed', async () => {
+		const el = await make(`
+			<nldd-segmented-control slot="toolbar" type="checkbox" accessible-label="Nadruk">
+				<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet"></nldd-segmented-control-item>
+				<nldd-segmented-control-item text-editor-command="highlight" value="highlight" text="Markeren"></nldd-segmented-control-item>
+			</nldd-segmented-control>`, 'een **==woord==**');
+		const [bold, highlight] = el.querySelectorAll('nldd-segmented-control-item');
+		// Both on from the text, not from a press: the group never saw them.
+		el.view.dispatch({ selection: { anchor: 8, head: 13 } });
+		await settle(el);
+		expect([bold.hasAttribute('selected'), highlight.hasAttribute('selected')]).toEqual([true, true]);
+		// The native checkbox inside, where a real press lands.
+		const press = (): void => bold.shadowRoot!.querySelector<HTMLInputElement>('input')!.click();
+		press();
+		await settle(el);
+		expect(el.value).toBe('een ==woord==');
+		expect([bold.hasAttribute('selected'), highlight.hasAttribute('selected')]).toEqual([false, true]);
+		press();
+		await settle(el);
+		expect(el.value).toBe('een ==**woord**==');
+		expect([bold.hasAttribute('selected'), highlight.hasAttribute('selected')]).toEqual([true, true]);
+	});
+
 	it('turns the list off with a second press on the keyboard too', async () => {
 		const el = await make(`
 			<nldd-segmented-control slot="toolbar" text-editor-command="setList" accessible-label="Lijst">

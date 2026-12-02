@@ -80,6 +80,21 @@ describe('nldd-text-editor syntax="hidden"', () => {
 		expect(marks()).toBe('****');
 	});
 
+	it('shows the marks again after a toolbar button had focus during its command', async () => {
+		el = await make();
+		const marks = () => [...el.view.contentDOM.querySelectorAll('.cm-md-strong .cm-md-mark')].map((n) => n.textContent).join('');
+		const button = document.createElement('button');
+		el.after(button);
+		// As a press does it: the button takes focus, the command runs, the text
+		// gets focus back.
+		button.focus();
+		caret(el, 'Het **bur'.length + '# Titel\n\n'.length);
+		el.view.focus();
+		await new Promise((resolve) => setTimeout(resolve, 30));
+		expect(marks()).toBe('****');
+		button.remove();
+	});
+
 	it('hides the marks of inline constructs and headings where the caret is not', async () => {
 		el = await make();
 		caret(el, DOC.indexOf('Slot'));
