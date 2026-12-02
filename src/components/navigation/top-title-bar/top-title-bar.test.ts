@@ -246,6 +246,26 @@ describe('nldd-top-title-bar – is-compact', () => {
 		cleanup(container);
 	});
 
+	// #522: updateComplete is false when an update asks for another one, which
+	// is what Lit warns about (change-in-update).
+	it('connects its anchor in one update, also when the id changes', async () => {
+		const container = await fixture<HTMLElement>(`
+			<div>
+				<h1 id="heading">Titel</h1>
+				<h1 id="other">Titel</h1>
+			</div>
+		`);
+		el = document.createElement('nldd-top-title-bar');
+		el.setAttribute('collapse-anchor', 'heading');
+		container.prepend(el);
+		expect(await (el as NLDDTopTitleBar).updateComplete).toBe(true);
+		expect((el as any)._anchorElement).toBe(container.querySelector('#heading'));
+		el.setAttribute('collapse-anchor', 'other');
+		expect(await (el as NLDDTopTitleBar).updateComplete).toBe(true);
+		expect((el as any)._anchorElement).toBe(container.querySelector('#other'));
+		cleanup(container);
+	});
+
 	it('hides its title from assistive technology when anchored', async () => {
 		const container = await fixture<HTMLElement>(`
 			<div>

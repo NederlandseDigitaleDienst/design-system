@@ -16,6 +16,7 @@ here; consult the commit history if you need that level of detail.
 - **`color` on `nldd-icon-cell` colors the icon again**, one from `icon` and one in the slot. Since 0.23.0 only the cell took the color, and the icon kept the text color. An `nldd-icon` with its own `color` in the slot keeps that color.
 - **`undefined` or `null` on a property no longer writes the attribute `"undefined"` or `"null"`.** React passes `undefined` for a prop that is left out, so `icon={icon}` without an icon became `icon="undefined"`. The attribute is now removed, for every reflected property with a default.
 - **A long `details` no longer squeezes the text of an `nldd-menu-item` to nothing.** The text took what was left over, down to one letter per line. It now keeps its longest word, up to half the item, and `details` wraps.
+- **`collapse-anchor` on `nldd-top-title-bar` no longer gives a Lit warning in development** (`change-in-update`), in the console of every app with such a bar.
 
 ## [0.30.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.29.3...v0.30.0) (2026-11-30)
 
