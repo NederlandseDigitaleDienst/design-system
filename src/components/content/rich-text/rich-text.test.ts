@@ -772,6 +772,24 @@ describe('nldd-rich-text breaking long words', () => {
 		expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
 	});
 
+	const LONG_CELL = '<td>Een toelichting van een paar zinnen, zodat de cel over meer regels loopt. Daarna volgt nog een zin.</td>';
+
+	it('houdt een kolom van een tabel op minstens 120px en scrolt dan', () => {
+		render(`<nldd-rich-text><table><tbody><tr>${LONG_CELL.repeat(4)}</tr></tbody></table></nldd-rich-text>`, 343);
+		const table = wrap.querySelector('table')!;
+		for (const cell of wrap.querySelectorAll('td')) {
+			expect(cell.getBoundingClientRect().width).toBeCloseTo(120, 0);
+		}
+		expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+	});
+
+	it('houdt ook een kolom met korte waarden op 120px', () => {
+		render(`<nldd-rich-text><table><thead><tr><th>Nr</th><th>Wat</th></tr></thead><tbody><tr><td>1</td>${LONG_CELL}</tr></tbody></table></nldd-rich-text>`, 343);
+		const table = wrap.querySelector('table')!;
+		expect(wrap.querySelector('th')!.getBoundingClientRect().width).toBeCloseTo(120, 0);
+		expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
+	});
+
 	// #487: every cell kept 160px, so two short columns scrolled on a phone.
 	it('past een tabel met twee korte kolommen op 288px', () => {
 		render('<nldd-rich-text><table><thead><tr><th>Component</th><th>Doel</th></tr></thead><tbody><tr><td><code>nldd-notification</code></td><td>Meldt iets kort aan de gebruiker</td></tr><tr><td><code>nldd-banner</code></td><td>Een bericht over de hele pagina</td></tr></tbody></table></nldd-rich-text>', 288);

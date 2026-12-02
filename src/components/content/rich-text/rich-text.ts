@@ -76,8 +76,8 @@
  *   for instance): without language information the browser does not
  *   hyphenate. Without this attribute, a word wider than the column still
  *   breaks between two letters, in p, li, dt and dd, so no text runs out of
- *   it. In a table a column is never narrower than its longest word: the
- *   table scrolls instead. Inline `code` breaks as the text around it does,
+ *   it. In a table a column is never narrower than 120px, about 15
+ *   characters, or its longest word: the table scrolls instead. Inline `code` breaks as the text around it does,
  *   at its own hyphens and never by syllable, so a column with code in it is
  *   as wide as its longest piece, and a long URL makes the table scroll as a
  *   URL outside code does. Headings are hyphenated regardless of this
