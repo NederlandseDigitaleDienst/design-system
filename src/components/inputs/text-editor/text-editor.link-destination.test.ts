@@ -43,10 +43,12 @@ describe('withScheme', () => {
 		expect(withScheme('wies.nl:8080')).toBe('https://wies.nl:8080');
 		expect(withScheme('localhost:3000/x')).toBe('https://localhost:3000/x');
 		expect(withScheme('piet@wies.nl')).toBe('mailto:piet@wies.nl');
+		expect(withScheme('www.gov.uk?x=1')).toBe('https://www.gov.uk?x=1');
+		expect(withScheme('пример.xn--p1ai')).toBe('https://пример.xn--p1ai');
 	});
 
 	it('leaves a scheme and a real relative path alone', () => {
-		for (const href of ['https://google.com', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './x', '//host/x', 'docs/handleiding', 'contact', 'contact#adres', 'handleiding.pdf', 'index.html', 'Rapport.DOCX', '']) {
+		for (const href of ['https://google.com', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './x', '//host/x', 'docs/handleiding', 'contact', 'contact#adres', 'handleiding.pdf', 'index.html', 'Rapport.DOCX', 'README.md', 'archive.zip', 'app.js', 'style.css', 'v1.2', 'docs/v1.2/', '']) {
 			expect(withScheme(href)).toBe(href);
 		}
 	});

@@ -29079,7 +29079,7 @@
               }
             }
           ],
-          "description": "The destination as a browser should follow it. The value is rendered on a page\nof the app's choosing, where a relative `google.com` would resolve to a path\nunder that page, which nobody who typed it meant. So whatever has no scheme\ngets one: `mailto:` for an email address, `https://` for a host, whose first\npart has a dot (`google.com`, `www.rijksoverheid.nl/onderwerpen`). A relative\npath stays: one that starts with `/`, `#`, `?` or `.`, one whose first part\nhas no dot (`docs/handleiding`, `contact`), and a file (`handleiding.pdf`,\n`index.html`)."
+          "description": "The destination as a browser should follow it. The value is rendered on a page\nof the app's choosing, where a relative `google.com` would resolve to a path\nunder that page, which nobody who typed it meant. So whatever has no scheme\ngets one: `mailto:` for an email address, `https://` for a host, whose first\npart ends in a dot and a top-level domain (`google.com`,\n`www.rijksoverheid.nl/onderwerpen`). A relative path stays: one that starts\nwith `/`, `#`, `?` or `.`, one whose first part has no such ending\n(`docs/handleiding`, `contact`, `v1.2`), and a file (`handleiding.pdf`,\n`README.md`, `app.js`)."
         },
         {
           "kind": "function",
