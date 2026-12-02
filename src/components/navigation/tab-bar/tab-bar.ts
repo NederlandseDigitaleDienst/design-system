@@ -324,6 +324,12 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 	@state()
 	_menuItems: NLDDTabBarItem[] = [];
 
+	/** @internal Whether a tab stacks its word under its icon, so the overflow
+	 *  button does too. Read from the tabs: without a `variant` on the bar each
+	 *  tab derives its own from its content. */
+	@state()
+	_stacked = false;
+
 	private _menuOpen = false;
 
 	private _itemObserver: MutationObserver | null = null;
@@ -369,6 +375,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 	private _onItemsMutated = (records: MutationRecord[]): void => {
 		// A current set after the first render moves the keyboard entry point.
 		if (records.some(record => record.attributeName === 'current')) this._syncItems();
+		if (records.some(record => record.attributeName === 'variant')) this._syncStacked();
 		this._scheduleOverflow(records.some(record => record.attributeName !== 'current'));
 	};
 
@@ -571,6 +578,12 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		});
 	}
 
+	/** Never in updated(): a tab writes its resolved `variant` after its own
+	 *  update, and the observer brings that here. */
+	private _syncStacked(): void {
+		this._stacked = this._getItems().some(item => item._effectiveVariant === 'icon-and-text');
+	}
+
 	_onSlotChange(): void {
 		// While the parser adds tabs, a slotchange comes per tab; one sync after
 		// the parse does for all of them. The overflow is measured after the
@@ -579,10 +592,12 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		this._syncPending = afterParse(() => {
 			this._syncPending = false;
 			this._syncItems();
+			this._syncStacked();
 			this._scheduleOverflow();
 		}, this.ownerDocument);
 		if (this._syncPending) return;
 		this._syncItems();
+		this._syncStacked();
 		this._scheduleOverflow();
 	}
 

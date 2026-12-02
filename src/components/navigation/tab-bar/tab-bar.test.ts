@@ -1009,6 +1009,40 @@ describe('nldd-tab-bar – overloop', () => {
 		expect((bar.shadowRoot!.querySelector('.tab-bar__overflow-button') as HTMLElement).hidden).toBe(true);
 	});
 
+	// #526: the button looked at the variant of the bar, not at the tabs.
+	const overflowWord = async (attrs: string, itemAttrs: string) => {
+		host = document.createElement('div');
+		host.style.width = '320px';
+		document.body.appendChild(host);
+		host.innerHTML = `
+			<nldd-tab-bar size="lg" ${attrs} accessible-label="Mijn Dienst">
+				${['Aanvragen', 'Documenten', 'Planning', 'Dossiers', 'Archief'].map(text => `<nldd-tab-bar-item text="${text}" ${itemAttrs}></nldd-tab-bar-item>`).join('')}
+			</nldd-tab-bar>`;
+		const bar = host.querySelector('nldd-tab-bar') as NLDDTabBar;
+		await bar.updateComplete;
+		await Promise.all([...host.querySelectorAll('nldd-tab-bar-item')].map(item => (item as NLDDTabBarItem).updateComplete));
+		const button = bar.shadowRoot!.querySelector('.tab-bar__overflow-button nldd-icon-button')!;
+		return { bar, hasWord: () => !button.hasAttribute('hide-lg-text') };
+	};
+
+	it('geeft de knop op lg een woord als de tabs er een onder hun icoon hebben, ook zonder variant', async () => {
+		const { bar, hasWord } = await overflowWord('', 'icon="home"');
+		await expect.poll(hasWord).toBe(true);
+		const button = bar.shadowRoot!.querySelector('.tab-bar__overflow-button nldd-icon-button')!;
+		expect(button.shadowRoot!.querySelector('.icon-button__text')!.textContent).toBe('Meer');
+		expect(button.shadowRoot!.querySelector('button')!.getAttribute('aria-label')).toBe('Meer tabs');
+		bar.variant = 'text';
+		await expect.poll(hasWord).toBe(false);
+		bar.variant = 'icon-and-text';
+		await expect.poll(hasWord).toBe(true);
+	});
+
+	it.each([['', ''], ['variant="icon"', 'icon="home"']])('geeft de knop op lg geen woord bij tabs zonder woord onder een icoon (%s %s)', async (attrs, itemAttrs) => {
+		const { hasWord } = await overflowWord(attrs, itemAttrs);
+		await new Promise(requestAnimationFrame);
+		expect(hasWord()).toBe(false);
+	});
+
 	it('houdt de huidige tab in de balk, ook als hij achteraan staat', async () => {
 		const { bar, items } = await make(320, 3);
 		expect(items[3].hasAttribute('data-overflow')).toBe(false);

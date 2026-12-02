@@ -287,6 +287,7 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.link.link-hint-download-lowercase-label': 'ta deskarga e archivo',
 	'components.menu-bar.overflow-action': 'Mas opshon',
 	'components.tab-bar.overflow-action': 'Mas tab',
+	'components.tab-bar.overflow-short-action': 'Mas',
 	'components.pagination.accessible-label': 'Paginashon',
 	'components.pagination.go-to-previous-page-action': 'Bai na página anterior',
 	'components.pagination.go-to-next-page-action': 'Bai na página siguiente',
