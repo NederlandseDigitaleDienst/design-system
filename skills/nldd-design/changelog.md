@@ -33,7 +33,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
-- **A link to `google.com` in `nldd-text-editor` goes to the site.** `[tekst](google.com)` is a path under the page that renders it, and its badge opened a page on your own site. A destination typed without a scheme now gets `https://` when the caret leaves it if it names a host, with a dot before the first `/`, or `mailto:` for an email address, so the stored text holds a link that works. One that starts with `/`, `#`, `?` or `.` stays relative, as does `docs/handleiding`, and so do pasted text and a value the app sets. The badge reads every destination that way, older values included; let your renderer do the same.
+- **A link to `google.com` in `nldd-text-editor` goes to the site.** `[tekst](google.com)` is a path under the page that renders it, and its badge opened a page on your own site. A destination typed without a scheme now gets `https://` when the caret leaves it if it names a host, with a dot before the first `/`, or `mailto:` for an email address, so the stored text holds a link that works. One that starts with `/`, `#`, `?` or `.` stays relative, as do `docs/handleiding` and a file such as `handleiding.pdf`, and so do pasted text and a value the app sets. The badge reads every destination that way, older values included; let your renderer do the same.
 
 ## [0.30.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.0...v0.30.1) (2026-12-02)
 

@@ -106,6 +106,13 @@ describe('annotation sentinels — pure core', () => {
 			expect(canPlaceSentinel(t, 13, 'end')).toBe(true);
 		});
 
+		it('blocks a sentinel inside a highlight run, but not after a === that opens none', () => {
+			const t = 'a ==gemarkeerd== b';
+			expect(canPlaceSentinel(t, 6, 'end')).toBe(false);
+			expect(canPlaceSentinel(t, 17, 'end')).toBe(true);
+			expect(canPlaceSentinel('als a === b dan c', 14, 'end')).toBe(true);
+		});
+
 		it('allows ordinary inline positions', () => {
 			expect(canPlaceSentinel('een **vette** zin', 8, 'end')).toBe(true);
 			expect(canPlaceSentinel('gewone tekst', 6, 'start')).toBe(true);

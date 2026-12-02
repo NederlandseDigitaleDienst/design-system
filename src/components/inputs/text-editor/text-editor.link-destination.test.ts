@@ -46,7 +46,7 @@ describe('withScheme', () => {
 	});
 
 	it('leaves a scheme and a real relative path alone', () => {
-		for (const href of ['https://google.com', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './x', '//host/x', 'docs/handleiding', 'contact', 'contact#adres', '']) {
+		for (const href of ['https://google.com', 'mailto:piet@wies.nl', 'tel:0612345678', 'user:42', '/pad', '#anker', '?q=1', '../x', './x', '//host/x', 'docs/handleiding', 'contact', 'contact#adres', 'handleiding.pdf', 'index.html', 'Rapport.DOCX', '']) {
 			expect(withScheme(href)).toBe(href);
 		}
 	});

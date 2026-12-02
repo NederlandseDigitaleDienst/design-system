@@ -152,7 +152,8 @@ export function canPlaceSentinel(cleanText: string, pos: number, _kind: 'start' 
 		if (pos < markerEnd) return false;
 	}
 	// Inside a strikethrough or highlight run on this line: an odd number of
-	// `~~` or `==` before pos.
+	// `~~` or `==` before pos. A highlight takes exactly two `=`, so `a === b`
+	// opens none (see text-editor.highlight.ts).
 	const before = lineText.slice(0, pos - lineStart);
-	return (before.match(/~~/g) ?? []).length % 2 === 0 && (before.match(/==/g) ?? []).length % 2 === 0;
+	return (before.match(/~~/g) ?? []).length % 2 === 0 && (before.match(/(?<!=)==(?!=)/g) ?? []).length % 2 === 0;
 }
