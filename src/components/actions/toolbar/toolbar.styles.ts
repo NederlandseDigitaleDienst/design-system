@@ -319,6 +319,7 @@ export const toolbarTitleStyles = css`
 		color: inherit;
 		min-width: 0;
 		gap: var(--_toolbar-title-content-gap);
+		align-self: stretch;
 		align-items: center;
 		text-decoration: none;
 	}
