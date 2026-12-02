@@ -1,4 +1,5 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDToolbar } from './toolbar.js';
 import type { NLDDToolbarTranslations } from './toolbar.i18n.js';
 import '../icon-button/icon-button.js';
@@ -49,7 +50,7 @@ export function template(
 				`}
 				<slot name="end"></slot>
 			</div>
-			<div class="toolbar__overflow-button ${hasOverflow ? '' : 'is-hidden'}">
+			<div class="toolbar__overflow-button ${classMap({ 'is-hidden': !hasOverflow })}">
 				<nldd-icon-button
 					size=${component.size}
 					icon="ellipsis"

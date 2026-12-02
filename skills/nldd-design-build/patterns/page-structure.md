@@ -502,7 +502,7 @@ In het menu staat bovenaan de link naar het persoonlijke deel, want daar logt ie
 
 **De skip link.** Iemand met een toetsenbord moet de header kunnen overslaan en direct naar de inhoud kunnen gaan. Plaats daarvoor een [`nldd-skip-link`](../../nldd-design/reference.md#nldd-skip-link) om de header heen, in het `header`-slot.
 
-**Statusmeldingen.** Is er iets dat elke bezoeker moet weten, zoals een storing of gepland onderhoud, dan staat dat boven de balk en nooit eronder: het gaat over de hele dienst en niet over deze pagina. Zet een [`nldd-status-bar`](../../nldd-design/reference.md#nldd-status-bar) in het `header`-slot, als eerste, boven de skip link en de balk.
+**Statusmeldingen.** Is er iets dat elke bezoeker moet weten, zoals een storing of gepland onderhoud, dan staat dat boven de balk en nooit eronder: het gaat over de hele dienst en niet over deze pagina. Zet een [`nldd-status-bar`](../../nldd-design/reference.md#nldd-status-bar) in het `header`-slot, als eerste, boven de skip link en de balk. In een [applicatie](application.md) staat hij als eerste in de `nldd-bar-split-view`.
 
 ```html
 <nldd-shell>

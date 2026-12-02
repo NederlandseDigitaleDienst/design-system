@@ -50,6 +50,7 @@ const PROSE = [
 	{ path: '/handleidingen/linter/', file: 'www/content/linter.md', description: 'Controleer je code met nldd lint, en wat hij vindt.' },
 	{ path: '/handleidingen/upgraden/', file: 'www/content/upgraden.md', description: 'Breng je project naar een nieuwe versie, met een pull request bij elke release.' },
 	{ path: '/handleidingen/breakpoints/', file: 'src/docs/breakpoints.md', description: 'Bij welke breedtes de layout verandert.' },
+	{ path: '/handleidingen/browserondersteuning/', file: 'src/docs/browser-support.md', description: 'In welke browsers de componenten werken, en wat je in een oudere mist.' },
 	{ path: '/handleidingen/vertalingen/', file: 'src/docs/translations.md', description: 'Een interface in een andere taal dan Nederlands.' },
 	{ path: '/handleidingen/toegankelijkheid/', file: 'docs/ACCESSIBILITY.md', rules: 'wcag', description: 'Wat het systeem voor toegankelijkheid regelt, en wat jij nog doet.' },
 ];
@@ -141,6 +142,7 @@ const NAVIGATION = [
 			['Linter', '/handleidingen/linter/'],
 			['Upgraden', '/handleidingen/upgraden/'],
 			['Breakpoints', '/handleidingen/breakpoints/'],
+			['Browserondersteuning', '/handleidingen/browserondersteuning/'],
 			['Vertalingen', '/handleidingen/vertalingen/'],
 		],
 	],
@@ -403,6 +405,7 @@ function toolbar({ compact = false } = {}) {
 				<nldd-toolbar-title
 					slot="start"
 					text="${SITE_NAME}"
+					href="/"
 					min-width="0"
 				></nldd-toolbar-title>
 				<nldd-toolbar-item
@@ -757,7 +760,18 @@ function siblingNav(groups, current, hrefOf, { label, search, idle } = {}) {
 							}
 						>
 							<nldd-text-cell text="${escapeHtml(item.name)}"></nldd-text-cell>
-							<nldd-spacer-cell size="12"></nldd-spacer-cell>
+							<nldd-spacer-cell size="12"></nldd-spacer-cell>${
+								item.detail
+									? `
+							<nldd-text-cell
+								width="fit-content"
+								horizontal-alignment="right"
+								color="secondary"
+								text="${escapeHtml(item.detail)}"
+							></nldd-text-cell>
+							<nldd-spacer-cell size="12"></nldd-spacer-cell>`
+									: ''
+							}
 							<nldd-icon-cell
 								size="20"
 								color="secondary"
@@ -1072,8 +1086,18 @@ function changelogEntries(markdown) {
 			body: body.join('\n').trim(),
 		};
 	});
-	if (coming) entries.unshift({ name: 'Komende versie', slug: '', date: '', body: coming });
+	// The list says when each version came out: the day and month, and the year
+	// where it is not that of the newest version.
+	const newest = entries.find((entry) => entry.date)?.date.slice(0, 4);
+	for (const entry of entries) entry.detail = entry.date ? releaseDate(entry.date, entry.date.slice(0, 4) !== newest) : '';
+	if (coming) entries.unshift({ name: 'Komende versie', slug: '', date: '', detail: '', body: coming });
 	return entries;
+}
+
+/** "30 nov", or "30 nov 2025" with the year. */
+function releaseDate(iso, withYear) {
+	const format = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+	return format.format(new Date(`${iso}T00:00:00Z`)).replace('.', '');
 }
 
 const changelogPath = (entry) => `/changelog/${entry.slug || 'komende-versie'}/`;

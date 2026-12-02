@@ -27,7 +27,8 @@
  * The cell gives the element in a slot its font and color, and styles nothing
  * inside it. For a link, code or bold text in the description, put an
  * `nldd-text` in the slot, with a `<p>` in it: that brings the inline styles
- * of nldd-text, and its own rules for breaking.
+ * of nldd-text, in the text style of the cell. A `size`, `color` or `weight`
+ * on the nldd-text does nothing there.
  *
  * @element nldd-description-cell
  * @attr {string} width - 'full' | 'fit-content' | CSS length (e.g. '200px', '20rem'). Default: 'full'
@@ -35,7 +36,7 @@
  * @attr {string} max-width - Maximum width as CSS length (e.g. '300px', '20rem')
  * @attr {string} min-height - Minimum height as CSS length (e.g. '44px', '3rem')
  * @attr {'top' | 'center' | 'bottom'} vertical-alignment - Vertical alignment (default: 'center')
- * @attr {boolean} hyphens - Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-text does. Needs a `lang` on the page (`lang="nl"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters. Reaches text in the two slots, not an `nldd-text` in them: that has a `hyphens` of its own.
+ * @attr {boolean} hyphens - Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-text does. Needs a `lang` on the page (`lang="nl"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters. Reaches the text in the two slots, an `nldd-text` in them too, which takes the text style of the cell.
  *
  * @slot title - The label displayed above the description
  * @slot description - The description content

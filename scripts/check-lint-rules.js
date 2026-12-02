@@ -134,6 +134,14 @@ async function checkFixEndsFinding(rule, example) {
 	}
 }
 
+/** The components with a page: every `<slug>/<slug>.stories.ts` under src/components. */
+const componentPages = new Set(
+	readdirSync(join(repoRoot, 'src/components'), { recursive: true })
+		.map((path) => String(path).split(/[\\/]/))
+		.filter((parts) => parts.length >= 2 && parts.at(-1) === `${parts.at(-2)}.stories.ts`)
+		.map((parts) => parts.at(-2)),
+);
+
 function checkSee(rule) {
 	if (!rule.see) return;
 	const [kind, slug] = rule.see.split('/');
@@ -143,8 +151,9 @@ function checkSee(rule) {
 	if (kind === 'ontwerprichtlijnen' && !guidelineHeadings.has(slug)) {
 		problems.push(`${rule.id}: see points at section "${slug}" of the guidelines, which does not exist.`);
 	}
-	// A component has a page because it has stories.
-	if (kind === 'componenten' && !readdirSync(join(repoRoot, 'src/components')).some((group) => existsSync(join(repoRoot, 'src/components', group, slug, `${slug}.stories.ts`)))) {
+	// A component has a page because it has stories, at any depth: the cells
+	// live in lists-and-tables/cells/, as the website finds them.
+	if (kind === 'componenten' && !componentPages.has(slug)) {
 		problems.push(`${rule.id}: see points at component "${slug}", which has no page.`);
 	}
 	if (!['patronen', 'ontwerprichtlijnen', 'componenten'].includes(kind)) {
@@ -268,7 +277,7 @@ function plainTagsAfterHost(selector) {
 		let below = false;
 		const visit = (list) => {
 			list.forEach((token, index) => {
-				// `fieldset.form-section` is an element the component renders itself, not one it is given.
+				// A tag with a class, such as `div.toolbar`, is an element the component renders itself, not one it is given.
 				const own = list[index + 1]?.type === 'attribute' && list[index + 1].name === 'class';
 				if (['descendant', 'child', 'sibling', 'adjacent'].includes(token.type)) below = true;
 				else if (below && token.type === 'tag' && !token.name.includes('-') && !own) found.push([host, token.name]);

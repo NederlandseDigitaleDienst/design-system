@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './toolbar.js';
 import '../menu/menu.js';
 
@@ -41,6 +42,16 @@ describe('nldd-toolbar-title', () => {
 		expect(link.querySelector('slot[name="media"]')).not.toBeNull();
 		expect(link.querySelector('slot[name="action"]')).toBeNull();
 		expect(el.shadowRoot!.querySelector('slot[name="action"]')).not.toBeNull();
+	});
+
+	it('gives the link the height of the title, at least 24px (WCAG 2.5.8)', async () => {
+		const unloadTokens = loadTokens();
+		el = await fixture('<nldd-toolbar-title text="Titel" href="/"></nldd-toolbar-title>');
+		const link = el.shadowRoot!.querySelector('.toolbar__title-link')!;
+		const height = link.getBoundingClientRect().height;
+		expect(height).toBe(el.getBoundingClientRect().height);
+		expect(height).toBeGreaterThanOrEqual(24);
+		unloadTokens();
 	});
 
 	it('is zonder href geen link', async () => {

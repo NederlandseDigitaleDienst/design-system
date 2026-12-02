@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { slottedReset, inheritedTextReset, slottedBlockReset } from '../../../assets/styles/shadow-resets.js';
+import { slottedReset, inheritedTextReset, slottedBlockReset, slottedText } from '../../../assets/styles/shadow-resets.js';
 import { wrapBodyText, wrapUiText } from '../../../assets/styles/text-wrap.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
@@ -17,9 +17,9 @@ export const identityStyles = css`
 		--_identity-gap: var(--primitives-space-8);
 		--_identity-avatar-size: var(--primitives-space-40);
 		--_identity-avatar-corner-radius: var(--primitives-corner-radius-full);
-		--_identity-text-color: var(--semantics-content-color);
+		--_identity-text-color: var(--context-content-color);
 		--_identity-text-font: var(--primitives-font-body-md-medium-tight);
-		--_identity-supporting-text-color: var(--semantics-content-secondary-color);
+		--_identity-supporting-text-color: var(--context-content-secondary-color);
 		--_identity-supporting-text-font: var(--primitives-font-body-sm-regular-tight);
 
 		${inheritedTextReset}
@@ -124,4 +124,7 @@ export const identityStyles = css`
 	::slotted(p) {
 		${slottedBlockReset}
 	}
+
+	/* An nldd-text in a slot takes the text style of the region. */
+	${slottedText('nldd-text')}
 `;

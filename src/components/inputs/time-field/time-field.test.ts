@@ -358,7 +358,7 @@ describe('nldd-time-field – toegankelijkheid', () => {
 		await waitForUpdate(el);
 		const uitleg = document.createElement('p');
 		document.body.appendChild(uitleg);
-		(el as unknown as { describedByElements: readonly Element[] }).describedByElements = [uitleg];
+		(el as unknown as { describedByParts: readonly Element[] }).describedByParts = [uitleg];
 		await waitForUpdate(el);
 		const intern = el.shadowRoot!.querySelector('input')! as Element & { ariaDescribedByElements?: readonly Element[] | null };
 		expect(intern.ariaDescribedByElements).toEqual([uitleg]);

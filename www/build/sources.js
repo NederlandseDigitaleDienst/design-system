@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { PATTERNS, storybookId } from '../../scripts/lib/skill-patterns.js';
 import { extractComponentBlocks } from '../../scripts/lib/component-jsdoc.js';
+import { COMPONENT_ORDER } from './component-order.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = resolve(__dirname, '../..');
@@ -151,10 +152,12 @@ const CATEGORY_LABELS = {
 /**
  * Every component that has a stories file, with its route and category. A
  * title is `Components/<category>/…/<name>`; a stories file under another root
- * (the icon gallery under `Docs/`) belongs to a page of its own.
+ * (the icon gallery under `Docs/`) belongs to a page of its own. The order is
+ * that of COMPONENT_ORDER.
  */
 export function collectComponents() {
 	const manifest = readManifest();
+	const order = Object.values(COMPONENT_ORDER).flat(2);
 	return walk(resolve(srcDir, 'components'), (name) => name.endsWith('.stories.ts'))
 		.map((file) => {
 			const story = parseStoryFile(file);
@@ -178,7 +181,7 @@ export function collectComponents() {
 			return { ...story, sourceFile, name, slug, category: CATEGORY_LABELS[category] ?? category, dir, elements, keywords };
 		})
 		.filter(Boolean)
-		.sort((a, b) => a.name.localeCompare(b.name));
+		.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
 }
 
 /** A drawn line between two elements in a shared file, and the title line of a file. */

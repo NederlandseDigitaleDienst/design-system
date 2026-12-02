@@ -273,7 +273,7 @@ export const InlineElementen = {
 	`,
 };
 
-export const Vermeldingen = {
+export const Mentions = {
 	render: (args: Record<string, any>) => html`
 		<nldd-rich-text
 			spacing=${args.spacing}

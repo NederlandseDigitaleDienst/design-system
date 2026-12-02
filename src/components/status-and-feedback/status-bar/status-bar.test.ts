@@ -223,6 +223,29 @@ describe('nldd-status-bar', () => {
 			`)).toBe(false);
 		});
 
+		// #530: in an application the bar around the panes is a toolbar.
+		const view = (...panes: string[]) => `<nldd-bar-split-view>${panes.join('')}</nldd-bar-split-view>`;
+		const STATUS = '<nldd-status-bar slot="status-bar" text="Storing"></nldd-status-bar>';
+		const TOOLBAR = '<nldd-container slot="toolbar"><nldd-toolbar></nldd-toolbar></nldd-container>';
+		const MAIN = '<div slot="main"><nldd-toolbar></nldd-toolbar></div>';
+
+		it.each([
+			['in a bar of its own', view(TOOLBAR, STATUS, MAIN)],
+			['below a toolbar that is the bar', view('<nldd-toolbar slot="toolbar"></nldd-toolbar>', STATUS, MAIN)],
+			['in the page in main', view(TOOLBAR, '<div slot="main"><nldd-status-bar text="Storing"></nldd-status-bar></div>')],
+		])('knows when it sits below the toolbar of a bar split view: %s', async (_, html) => {
+			expect(await isBelowTopBar(html)).toBe(true);
+		});
+
+		it.each([
+			['first, above the toolbar', view(STATUS, TOOLBAR, MAIN)],
+			['with the toolbar at the bottom', view(STATUS, MAIN, TOOLBAR)],
+			['beside a toolbar of the page in main', view(MAIN, STATUS)],
+			['with an order of its own', view(TOOLBAR, STATUS.replace('slot=', 'sm-order="0" md-order="0" lg-order="0" slot='), MAIN)],
+		])('is not below a toolbar in a bar split view: %s', async (_, html) => {
+			expect(await isBelowTopBar(html)).toBe(false);
+		});
+
 		it('leaves out the top bar of an overlay', async () => {
 			expect(await isBelowTopBar(`
 				<div>

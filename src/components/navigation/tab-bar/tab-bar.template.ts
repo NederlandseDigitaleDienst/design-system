@@ -25,9 +25,10 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 					appearance="neutral-tinted"
 					.noHighlightBorder=${true}
 					icon="chevron-down-small"
-					text=${component._t('components.tab-bar.overflow-action')}
+					text=${component._t('components.tab-bar.overflow-short-action')}
+					accessible-label=${component._t('components.tab-bar.overflow-action')}
 					size=${component.size}
-					?hide-lg-text=${component.variant !== 'icon-and-text'}
+					?hide-lg-text=${!component._stacked}
 					?disabled=${component.disabled}
 				>
 					<nldd-menu

@@ -345,7 +345,7 @@ export const MetPlaceholder = {
 	parameters: { controls: { disable: true } },
 };
 
-export const Vermeldingen = {
+export const Mentions = {
 	render: () => {
 		const users = [
 			{ id: '1', text: 'Anouk de Vries', supportingText: 'Beleid' },
@@ -377,7 +377,7 @@ export const Vermeldingen = {
 	},
 };
 
-export const VermeldingenInEenOverlay = {
+export const MentionsInEenOverlay = {
 	render: () => {
 		const users = [
 			{ id: '1', text: 'Anouk de Vries', supportingText: 'Beleid' },

@@ -132,6 +132,21 @@ body:not(:has(nldd-navigation-split-view[data-site-wide])) nldd-toolbar-title {
 			flex: 1 1 0;
 			width: auto;
 		}
+
+		/* Segments are shown whole, so in a row of their own they keep their
+		   width, and the name breaks over two lines if it has to. Cut short, a
+		   segment of two letters read as "s…". */
+		&:has(> nldd-cell > nldd-segmented-control) {
+			& > nldd-text-cell {
+				flex: 1 1 0;
+				min-width: 0;
+				max-width: none;
+			}
+
+			& > nldd-cell {
+				flex: 0 0 auto;
+			}
+		}
 	}
 
 	/* ## Around the stage */

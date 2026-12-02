@@ -4,6 +4,9 @@
  * extension always stays. CSS can only cut at the start or the end, so this
  * measures the text against the width it has. */
 
+import { wrapFileName } from '../../../assets/styles/text-wrap.js';
+import { setFileNameBreaks } from '../../../utilities/file-name-breaks.js';
+
 const ELLIPSIS = '…';
 
 /** Splits a name at its last dot. A leading dot (".env") is no extension. */
@@ -64,17 +67,18 @@ export function truncateMiddleToFit(
 	return { text: compose(base, extension, low), truncated: true };
 }
 
-/** Tells whether text fits in `lines` lines of `width`, wrapped the way
- *  `container` wraps it: anywhere, as a file name has few spaces. Call `done`
- *  after. */
+/** Tells whether text fits in `lines` lines of `width`, wrapped the way the
+ *  field shows a name on more lines: with `wrapFileName` and the places to
+ *  break of `fileNameBreaks`, so the measure and the name break alike. Call
+ *  `done` after. */
 export function lineFitter(container: Element, width: number, lines: number): { fits: (text: string) => boolean; done: () => void } {
 	const probe = document.createElement('span');
-	probe.style.cssText = `position: absolute; visibility: hidden; display: block; width: ${width}px; white-space: normal; overflow-wrap: anywhere;`;
+	probe.style.cssText = `position: absolute; visibility: hidden; display: block; width: ${width}px; white-space: normal; ${wrapFileName.cssText}`;
 	container.append(probe);
 	const lineHeight = parseFloat(getComputedStyle(probe).lineHeight);
 	return {
 		fits: (text) => {
-			probe.textContent = text;
+			setFileNameBreaks(probe, text);
 			return probe.getBoundingClientRect().height <= lines * lineHeight + 0.5;
 		},
 		done: () => probe.remove(),

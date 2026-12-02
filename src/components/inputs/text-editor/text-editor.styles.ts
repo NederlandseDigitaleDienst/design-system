@@ -166,6 +166,16 @@ export const textEditorStyles = css`
 	}
 
 
+	/* ## Read-only */
+
+	/* As a read-only text field: the tint and border of a field you cannot
+	   change. Embedded, the editor has no surface of its own to tint. */
+	:host([readonly]:not([embedded])) {
+		--_text-editor-background-color: var(--semantics-input-fields-is-read-only-background-color);
+		--_text-editor-input-field-border-color: var(--semantics-input-fields-is-read-only-border-color);
+	}
+
+
 	/* ## Embedded */
 
 	:host([embedded]) {

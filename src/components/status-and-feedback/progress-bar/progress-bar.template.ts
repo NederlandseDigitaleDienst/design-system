@@ -87,11 +87,10 @@ export function progressBarTemplate(component: NLDDProgressBar, onSlotChange: ()
 			` : nothing}
 			<slot @slotchange=${onSlotChange}></slot>
 			${showIndeterminateIndicator ? html`
-				<div class=${classMap({
-					'progress-bar__indeterminate-indicator': true,
+				<div class="progress-bar__indeterminate-indicator ${classMap({
 					'is-fading-out': isExiting && !component.indeterminate,
 					'is-fading-in': isEntering && component.indeterminate,
-				})}></div>
+				})}"></div>
 			` : nothing}
 		</div>
 	`;

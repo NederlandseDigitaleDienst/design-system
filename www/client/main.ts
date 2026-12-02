@@ -128,8 +128,9 @@ function wireFilter(): void {
 }
 
 /**
- * "/" or Cmd/Ctrl+K puts the cursor in the search field of the list, as in
- * GitHub and most documentation sites. "/" only when you are not typing.
+ * "/" or Cmd/Ctrl+K puts the cursor in the search field of the list, or of a
+ * page that searches itself (the icons), as in GitHub and most documentation
+ * sites. "/" only when you are not typing.
  */
 function wireSearchShortcut(): void {
 	document.addEventListener('keydown', (event) => {
@@ -140,7 +141,7 @@ function wireSearchShortcut(): void {
 			const target = event.composedPath()[0];
 			if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
 		}
-		const field = [...document.querySelectorAll<HTMLElement>('[data-site-filter]')].find((candidate) => candidate.checkVisibility());
+		const field = [...document.querySelectorAll<HTMLElement>('[data-site-filter], [data-site-shortcut]')].find((candidate) => candidate.checkVisibility());
 		if (!field) return;
 		event.preventDefault();
 		field.focus();

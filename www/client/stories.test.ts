@@ -33,6 +33,11 @@ describe('stories', () => {
 				const context: StoryContext = { args: story.args, updateArgs: () => {} };
 				mount(withContext(context, () => story.render(mapArgs(story.args, story.argTypes))), container);
 				expect(container.childNodes.length, `${name} renders nothing`).toBeGreaterThan(0);
+				// The controls show a description as text, with only its backticks as
+				// code: an entity or a tag in it shows as written (`&lt;p&gt;`).
+				for (const [arg, argType] of Object.entries(story.argTypes ?? {})) {
+					expect((argType.description ?? '').replace(/`[^`]*`/g, ''), `the description of ${arg} in ${name}: write code in backticks, not as HTML`).not.toMatch(/&[a-z]+;|<\/?[a-z][^>]*>/i);
+				}
 				// Let the components finish their first update while they are still
 				// on the page; an overlay that opens itself cannot do so once removed.
 				await new Promise((done) => setTimeout(done, 0));

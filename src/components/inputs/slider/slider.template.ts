@@ -49,7 +49,7 @@ function histogram(component: NLDDSlider, start: number, end: number): TemplateR
 			${counts.map((count, index) => {
 				const place = (index + 0.5) / counts.length;
 				return html`
-					<span class=${classMap({ 'slider__histogram-bar': true, 'is-selected': place >= from - 1e-9 && place <= to + 1e-9 })}
+					<span class="slider__histogram-bar ${classMap({ 'is-selected': place >= from - 1e-9 && place <= to + 1e-9 })}"
 						style=${styleMap({ '--_slider-histogram-bar-height': String(count / highest) })}
 					></span>
 				`;
@@ -78,7 +78,7 @@ export function sliderTemplate(component: NLDDSlider): TemplateResult {
 					<nldd-icon icon=${component.startIcon}></nldd-icon>
 				</span>
 			` : nothing}
-			<div class=${classMap({ 'slider__control': true, 'has-histogram': component.histogram.length > 0, 'is-active': component._active, 'is-holding': !!component._held, 'is-holding-value': component._held === 'value', 'is-holding-start': component._held === 'start', 'is-holding-end': component._held === 'end', 'is-start-on-top': startOnTop, 'is-stacked': range && start === end })}
+			<div class="slider__control ${classMap({ 'has-histogram': component.histogram.length > 0, 'is-active': component._active, 'is-holding': !!component._held, 'is-holding-value': component._held === 'value', 'is-holding-start': component._held === 'start', 'is-holding-end': component._held === 'end', 'is-start-on-top': startOnTop, 'is-stacked': range && start === end })}"
 				style=${styleMap({
 					'--_slider-start': String(component._fraction(start)),
 					'--_slider-end': String(component._fraction(end)),

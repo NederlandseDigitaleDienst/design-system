@@ -47,13 +47,12 @@ export const template = (
 		: html`<slot name="children" hidden></slot>`;
 	// `is-highlighted` paints the listbox active-option highlight (separate from
 	// selected). Only the list sets `_highlighted`, and only in listbox mode.
-	const blockClass = classMap({
-		'list-item': true,
+	const states = {
 		'is-highlighted': isHighlighted,
 		'is-action-checked': hasCheckedSegment,
-	});
+	};
 	if (href) {
-		return html`<div class=${blockClass}>
+		return html`<div class="list-item ${classMap(states)}">
 			<a class="list-item__action"
 				href=${sanitizeUrl(href, { allowData: typeof download === 'string' }) || nothing}
 				target=${target ?? nothing}
@@ -75,7 +74,7 @@ export const template = (
 		// and AT would announce the button, not the checked state), and a <label>
 		// here could not reach a slotted input — label association walks the DOM
 		// tree, which a slot's assigned nodes are not part of.
-		return html`<div class=${blockClass}>
+		return html`<div class="list-item ${classMap(states)}">
 			<button class="list-item__action"
 				type="button"
 				role="checkbox"
@@ -94,7 +93,7 @@ export const template = (
 		// belongs to a group, which the parent nldd-list carries as
 		// role="radiogroup"; without one the row is a radio with no set to be
 		// part of, and AT says so.
-		return html`<div class=${blockClass}>
+		return html`<div class="list-item ${classMap(states)}">
 			<button class="list-item__action"
 				type="button"
 				role="radio"
@@ -107,7 +106,7 @@ export const template = (
 		</div>${children}`;
 	}
 	if (button) {
-		return html`<div class=${blockClass}>
+		return html`<div class="list-item ${classMap(states)}">
 			<button class="list-item__action"
 				type="button"
 				aria-label=${ariaLabel}
@@ -118,7 +117,7 @@ export const template = (
 			${divider}
 		</div>${children}`;
 	}
-	return html`<div class=${blockClass}>
+	return html`<div class="list-item ${classMap(states)}">
 		${content}
 		${divider}
 	</div>${children}`;

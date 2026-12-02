@@ -13,16 +13,16 @@
  * ### Slots vs attributes
  * Each text region (overline, main text, supporting text) takes plain text in
  * its attribute, which the cell draws as a `<p>`, or a `<p>` of your own in its
- * slot. Use the slot when you need components mixed with text, such as
- * `<nldd-link>`, `<nldd-tag>` or `<nldd-icon>`, and put them in that `<p>`: the
- * paragraph is then in the HTML before any script runs. The slot wins over the
- * attribute. Each region chooses for itself, so an attribute and a slot stand
- * side by side: plain text in `overline`, a `<p>` with a tag in the default
- * slot. The cell does not style plain HTML: for bold, write `**bold**` in the
- * attribute, and for code put an `<nldd-text>` in the `<p>`, with the `<code>`
- * in a `<span>` of its own.
- * The element in a slot takes the text style of the cell: a font, margin or
- * other style the page sets on it does not apply.
+ * slot: the paragraph is then in the HTML before any script runs. Text with a
+ * link, bold or code in it goes in the slot as an `nldd-text` with the `<p>` in
+ * it, which brings the inline styles of nldd-text. Components such as
+ * `<nldd-tag>` or `<nldd-icon>` style themselves and can go in either. The slot
+ * wins over the attribute. Each region chooses for itself, so an attribute and
+ * a slot stand side by side: plain text in `overline`, an nldd-text with a link
+ * in the default slot.
+ * The element in a slot takes the text style of the cell, an nldd-text too:
+ * a font, margin or other style the page sets on it does not apply, and nor
+ * does a `size`, `color` or `weight` on the nldd-text. Set those on the cell.
  * Note that `query` highlighting and `**bold**` parsing only apply to the
  * attribute path; slotted content is rendered as-is.
  *
@@ -70,9 +70,9 @@
  * @attr {string} overline - Optional overline text displayed above the main content. Supports **bold**. Falls back to `overline` slot.
  * @attr {boolean} hyphens - Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-text does. Needs a `lang` on the page (`lang="nl"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters.
  *
- * @slot overline - A `<p>` of your own for an overline that is more than text. Wins over `overline`.
- * @slot - (default) A `<p>` of your own for main text that is more than text. Wins over `text`.
- * @slot supporting-text - A `<p>` of your own for supporting text that is more than text. Wins over `supporting-text`.
+ * @slot overline - A `<p>` of your own for an overline that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `overline`.
+ * @slot - (default) A `<p>` of your own for main text that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `text`.
+ * @slot supporting-text - A `<p>` of your own for supporting text that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `supporting-text`.
  * @accepts p
  *
  * ### Query mark

@@ -174,6 +174,7 @@ export const admonitionStyles = css`
 		min-width: 0;
 		flex: 1 1 0;
 		${wrapUiText}
+		text-wrap: pretty;
 		font: inherit;
 	}
 

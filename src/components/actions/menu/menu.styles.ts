@@ -338,7 +338,10 @@ export const menuItemStyles = css`
 	}
 
 	.menu__item-text {
-		min-width: 0;
+		/* The longest word is the floor, up to half of the item: an automatic
+		   minimum is capped by the width. The size itself comes from flex. */
+		width: 50%;
+		min-width: auto;
 		/* No context: the text reads the color the item sets. */
 		color: var(--context-content-color);
 		font: var(--primitives-font-body-md-regular-tight);

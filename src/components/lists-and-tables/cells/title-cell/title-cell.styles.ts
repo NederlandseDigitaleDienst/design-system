@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { hyphenateBodyText, wrapBodyText } from '../../../../assets/styles/text-wrap.js';
-import { inheritedTextReset, slottedBlockReset } from '../../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, slottedBlockReset, slottedText } from '../../../../assets/styles/shadow-resets.js';
 
 export const titleCellStyles = css`
 	:host {
@@ -217,4 +217,7 @@ export const titleCellStyles = css`
 	::slotted(:is(p, h1, h2, h3, h4, h5, h6)) {
 		${slottedBlockReset}
 	}
+
+	/* An nldd-text in a slot takes the text style of the region. */
+	${slottedText('nldd-text')}
 `;

@@ -267,9 +267,33 @@ export const devRules: DevRule[] = [
 		]
 	},
 	{
+		"id": "form-field-group-needs-label",
+		"message": "A group field needs a `label`: it is the name of the group, and without one the field takes no role and its controls stand loose.",
+		"context": "nldd-form-field[group]",
+		"assert": "[label]:not([label=\"\"])",
+		"properties": [
+			"label"
+		]
+	},
+	{
+		"id": "form-field-help-text-needs-text",
+		"message": "The `help-text` slot of nldd-form-field takes an nldd-text: the field gives it the look of help text, and it styles a link in it.",
+		"context": "nldd-form-field > [slot=\"help-text\"]:not(nldd-text)"
+	},
+	{
+		"id": "form-field-help-text-renamed",
+		"message": "`nldd-form-field-help-text` is gone. Put plain help text in `help-text` on the field, and help text with a link in an `nldd-text` with `slot=\"help-text\"`.",
+		"context": "nldd-form-field-help-text"
+	},
+	{
+		"id": "form-field-max-one-input",
+		"message": "nldd-form-field holds more than one control, and names and describes only the first. Make it a `group` when the controls answer one question, or give each question a field of its own.",
+		"context": "nldd-form-field:not([group]):state(multiple-inputs)"
+	},
+	{
 		"id": "form-field-needs-input",
 		"message": "nldd-form-field holds no form input, so the label cannot name anything or move focus into it.",
-		"context": "nldd-form-field[label]:not([label=\"\"]):has(> :not(nldd-form-field-help-text))",
+		"context": "nldd-form-field[label]:not([label=\"\"]):has(> :not([slot=\"help-text\"]))",
 		"assert": ":has(:is(input:not([type=\"hidden\"]), nldd-checkbox, nldd-checkbox-field, nldd-checkbox-group, nldd-code-editor, nldd-combo-box, nldd-date-field, nldd-date-picker, nldd-dropdown, nldd-file-field, nldd-multi-line-text-field, nldd-number-field, nldd-one-time-code-field, nldd-password-field, nldd-radio-button, nldd-radio-button-field, nldd-radio-button-group, nldd-search-field, nldd-segmented-control, nldd-slider, nldd-stepper, nldd-swatch-picker, nldd-switch, nldd-switch-field, nldd-text-editor, nldd-text-field, nldd-time-field, nldd-time-picker, nldd-toggle-button, nldd-toggle-button-group, nldd-token-field, select, textarea)), :state(has-input)",
 		"properties": []
 	},
@@ -285,18 +309,13 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "form-field-validation-no-multiple-controls",
-		"message": "More than one control, and the validation list has rules that read a value: it reads the first one. Set `for` on the list if it should read another.",
-		"context": "nldd-form-field:state(list-reads-first-control)"
+		"message": "A validation list without `for` in a group field has rules that read a value: it reads the first control. Set `for` on the list to the control it is about.",
+		"context": "nldd-form-field[group]:state(list-reads-first-control)"
 	},
 	{
-		"id": "form-section-needs-name",
-		"message": "nldd-form-section needs `text` or `supporting-text`: without either its fieldset has no accessible name, and a screen reader announces just \"group\" or nothing.",
-		"context": "nldd-form-section",
-		"assert": "[text]:not([text=\"\"]), [supporting-text]:not([supporting-text=\"\"])",
-		"properties": [
-			"text",
-			"supportingText"
-		]
+		"id": "form-section-text-no-effect",
+		"message": "`text` and `supporting-text` on nldd-form-section are gone. Put an nldd-title in its header slot, with the `heading-level` that fits the page.",
+		"context": "nldd-form-section:is([text], [supporting-text])"
 	},
 	{
 		"id": "hero-corner-invalid",
@@ -917,8 +936,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "slot-needs-element",
-		"message": "A slot for text takes the element that carries it: a `<p>`, or a heading in the default slot of nldd-title and nldd-title-cell. Put inline markup inside that element, and plain text in the attribute. A cell that holds a control or another component and no text is an nldd-cell.",
-		"context": ":is(nldd-title, nldd-title-cell):has(> :not([slot]):not(h1, h2, h3, h4, h5, h6, p)), nldd-text-cell:has(> :not([slot]):not(p)), :is(nldd-title, nldd-title-cell, nldd-text-cell):has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p)), nldd-identity:has(> :is([slot=\"text\"], [slot=\"supporting-text\"]):not(p))"
+		"message": "A slot for text takes the element that carries it: a `<p>`, or a heading in the default slot of nldd-title and nldd-title-cell. In a cell or nldd-identity, text with a link, bold or code goes in an nldd-text with the `<p>` in it. Put inline markup inside that element, and plain text in the attribute. A cell that holds a control or another component and no text is an nldd-cell.",
+		"context": ":is(nldd-title, nldd-title-cell):has(> :not([slot]):not(h1, h2, h3, h4, h5, h6, p)), nldd-text-cell:has(> :not([slot]):not(p, nldd-text)), nldd-title:has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p)), :is(nldd-title-cell, nldd-text-cell):has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p, nldd-text)), nldd-identity:has(> :is([slot=\"text\"], [slot=\"supporting-text\"]):not(p, nldd-text))"
 	},
 	{
 		"id": "slot-text-needs-element",
@@ -966,7 +985,7 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "status-bar-goes-above-top-bar",
-		"message": "The status bar sits below a top bar. It belongs above it, as the first thing on the screen.",
+		"message": "The status bar sits below a top bar or toolbar. It belongs above it, as the first thing on the screen.",
 		"context": "nldd-status-bar:state(below-top-bar)"
 	},
 	{

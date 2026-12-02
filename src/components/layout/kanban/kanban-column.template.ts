@@ -4,11 +4,10 @@ import type { NLDDKanbanColumn } from './kanban-column.js';
 
 export function kanbanColumnTemplate(component: NLDDKanbanColumn) {
 	return html`
-		<section class=${classMap({
-			'kanban-column': true,
+		<section class="kanban-column ${classMap({
 			'is-drop-available': component._dropState === 'available',
 			'is-drop-over': component._dropState === 'over',
-		})}
+		})}"
 			aria-label=${component.label || nothing}
 		>
 			<div class="kanban-column__header">
@@ -21,14 +20,13 @@ export function kanbanColumnTemplate(component: NLDDKanbanColumn) {
 					</span>
 				</slot>
 			</div>
-			<div class=${classMap({
-				'kanban-column__main': true,
+			<div class="kanban-column__main ${classMap({
 				'can-scroll-up': component._canScrollUp,
 				'can-scroll-down': component._canScrollDown,
-			})}
+			})}"
 				@scroll=${component._updateScroll}
 			>
-				<div class="kanban-column__placeholder${component._returning ? ' is-returning' : ''}"
+				<div class="kanban-column__placeholder ${classMap({ 'is-returning': component._returning })}"
 					?hidden=${!component._placeholder}
 				></div>
 				<slot @slotchange=${component._handleSlotChange}></slot>

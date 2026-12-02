@@ -4,12 +4,11 @@ import type { NLDDKanban } from './kanban.js';
 
 export function kanbanTemplate(component: NLDDKanban) {
 	return html`
-		<div class=${classMap({
-			'kanban': true,
+		<div class="kanban ${classMap({
 			'can-scroll-left': component._canScrollLeft,
 			'can-scroll-right': component._canScrollRight,
 			'is-dragging': component._dragging,
-		})}
+		})}"
 			role="region"
 			aria-label=${component.accessibleLabel || component._t('components.kanban.accessible-label')}
 			tabindex=${component._canScrollLeft || component._canScrollRight ? '0' : nothing}

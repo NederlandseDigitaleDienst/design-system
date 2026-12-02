@@ -1,4 +1,5 @@
 import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDButton } from './button.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
@@ -54,9 +55,10 @@ function renderContent(component: NLDDButton) {
 export function template(this: NLDDButton, helpers: TemplateHelpers) {
 	const content = renderContent(this);
 
-	const buttonClass = ['button',
-		this.supportingText ? 'has-supporting-text' : '',
-	].filter(Boolean).join(' ');
+	const states = {
+		'has-supporting-text': Boolean(this.supportingText),
+		'has-interest': Boolean(this._interest.overlay),
+	};
 
 	// `expandable` (disclosure widget signal) or `popup-type` (popup container
 	// signal) both require aria-expanded to always be present so screen
@@ -121,7 +123,7 @@ export function template(this: NLDDButton, helpers: TemplateHelpers) {
 	if (this.href) {
 		const resolvedRel = linkRel(this.rel, this.target);
 		return html`
-			<a class=${buttonClass}
+			<a class="button ${classMap(states)}"
 				href=${sanitizeUrl(this.href, { allowData: typeof this.download === 'string' }) || nothing}
 				target=${this.target || nothing}
 				rel=${resolvedRel || nothing}
@@ -148,7 +150,7 @@ export function template(this: NLDDButton, helpers: TemplateHelpers) {
 	// browsers don't support the Popover API at all, so the menu this button
 	// drives is non-functional regardless. No per-binding capability check.
 	return html`
-		<button class=${buttonClass}
+		<button class="button ${classMap(states)}"
 			type=${this.type}
 			?disabled=${this.disabled}
 			aria-disabled=${this.disabled ? 'true' : nothing}

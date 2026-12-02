@@ -15,6 +15,7 @@
  * Give each bar a unique slot name (e.g. slot="toolbar", slot="status-bar").
  * Use slot="bar-1", slot="bar-2" if no meaningful name applies.
  * The main panel always uses slot="main".
+ * An nldd-status-bar is a bar of its own and comes first, above the toolbar.
  *
  * ## Background color
  * Sets --context-background-color, which cascades to all descendants.

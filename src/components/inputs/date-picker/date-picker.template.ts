@@ -187,8 +187,7 @@ function renderDay(component: NLDDDatePicker, iso: string): TemplateResult {
 		<td class="date-picker__day-cell"
 			aria-selected=${selected ? 'true' : nothing}
 		>
-			<button class=${classMap({
-				'date-picker__day': true,
+			<button class="date-picker__day ${classMap({
 				'is-selected': selected,
 				'is-in-range': component._isInRange(iso),
 				'is-range-start': band === 'start',
@@ -196,7 +195,7 @@ function renderDay(component: NLDDDatePicker, iso: string): TemplateResult {
 				'is-today': component._isToday(iso),
 				'is-outside-month': component._isOutsideMonth(iso),
 				'is-unavailable': unavailable,
-			})}
+			})}"
 				type="button"
 				data-date=${iso}
 				tabindex=${iso === component._focused ? '0' : '-1'}
@@ -207,11 +206,10 @@ function renderDay(component: NLDDDatePicker, iso: string): TemplateResult {
 				@pointerdown=${(e: PointerEvent) => component._handleDayPointerDown(iso, e)}
 				@mouseenter=${() => component._handleDayHover(iso)}
 			>
-				${band === 'none' ? nothing : html`<span class=${classMap({
-					'date-picker__day-range-indicator': true,
+				${band === 'none' ? nothing : html`<span class="date-picker__day-range-indicator ${classMap({
 					'is-start': band === 'start',
 					'is-end': band === 'end',
-				})}></span>`}
+				})}"></span>`}
 				<span class="date-picker__day-indicator"></span>
 				<span class="date-picker__day-number">
 					${Number(iso.slice(8, 10))}

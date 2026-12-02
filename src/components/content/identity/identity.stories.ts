@@ -4,6 +4,9 @@ import '../avatar-group/avatar-group.js';
 import '../avatar/avatar.js';
 import '../../navigation/link/link.js';
 import '../../layout/container/container.js';
+import '../../layout/page-sections/hero/hero.js';
+import '../../layout/spacer/spacer.js';
+import '../title/title.js';
 import { VERMEER } from '../../../docs/story-portraits.js';
 
 /**
@@ -142,6 +145,32 @@ export const MetTimeEnLink = {
 			<p slot="text">Door <nldd-link href="#auteur" text="Jan Jansen"></nldd-link></p>
 			<p slot="supporting-text"><time datetime="2026-07-13">13 juli 2026</time></p>
 		</nldd-identity>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Naam, ondersteunende tekst en links nemen de kleuren over van het vlak waar de
+ * identity op staat, zoals het accentvlak van een hero. Geef de avatar daar
+ * `color="content"`, want de neutrale vulling valt in het donkere schema bijna
+ * weg tegen het vlak.
+ */
+export const OpEenAccentvlak = {
+	render: () => html`
+		<nldd-hero>
+			<nldd-title size="display-1"><h1>Dakisolatie aanvragen</h1></nldd-title>
+			<nldd-spacer size="16"></nldd-spacer>
+			<nldd-identity>
+				<nldd-avatar
+					slot="avatars"
+					name="Jan Jansen"
+					color="content"
+					decorative
+				></nldd-avatar>
+				<p slot="text">Door <nldd-link href="#auteur" text="Jan Jansen"></nldd-link></p>
+				<p slot="supporting-text"><time datetime="2026-07-13">13 juli 2026</time></p>
+			</nldd-identity>
+		</nldd-hero>
 	`,
 	parameters: { controls: { disable: true } },
 };
