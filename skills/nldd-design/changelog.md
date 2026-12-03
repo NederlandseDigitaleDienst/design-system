@@ -31,6 +31,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **An `nldd-toolbar` with `size="sm"` has 8px between its items, as at md and lg.** At 6px two segmented controls side by side read as one.
 - **On a narrow screen `nldd-top-navigation-bar` shows the ribbon without the wordmark.** Beside the ribbon a phone has room for only a few words per line, so an official name with its ministry under it took up to seven lines, more than the hero below it. The wordmark returns from md up, and a screen reader still hears it as the name of the logo.
 - **The website title of `nldd-top-navigation-bar` is centered under the ribbon again on a narrow screen.** With the ribbon alone in the middle, a title at the left stood beside the axis of the bar. Without a logo it is centered too, so it is in the same place on every site.
 
