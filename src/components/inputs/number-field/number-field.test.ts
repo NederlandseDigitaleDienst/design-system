@@ -157,6 +157,17 @@ describe('nldd-number-field – increment & decrement', () => {
 		expect(el.value).toBe(6);
 	});
 
+	it('reads a value set as a string as a number, so + adds instead of appending', async () => {
+		el = await fixture<NLDDNumberField>('<nldd-number-field step="1"></nldd-number-field>');
+		(el as unknown as { value: string }).value = '6';
+		await waitForUpdate(el);
+		expect(el.value).toBe(6);
+		el._handleIncrease();
+		expect(el.value).toBe(7);
+		(el as unknown as { value: string }).value = '';
+		expect(el.value).toBeNull();
+	});
+
 	it('decrements value by step', async () => {
 		el = await fixture<NLDDNumberField>('<nldd-number-field value="5" step="1"></nldd-number-field>');
 		await waitForUpdate(el);

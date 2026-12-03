@@ -103,9 +103,21 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 	@property({ reflect: true, converter: reflectNonDefault('') })
 	name = '';
 
+	private _value: number | null = null;
+
 	/** The value, or null for an empty field. An empty or unreadable attribute is empty too. */
 	@property({ converter: emptyOrNumber })
-	value: number | null = null;
+	get value(): number | null {
+		return this._value;
+	}
+
+	set value(next: number | string | null) {
+		// React 19 sets an attribute as the property, so `.value = "6"` is read as the
+		// attribute is; otherwise + would append and give "61".
+		const old = this._value;
+		this._value = typeof next === 'string' ? emptyOrNumber(next) : next;
+		this.requestUpdate('value', old);
+	}
 
 	@property({ type: Number })
 	min = -Infinity;
