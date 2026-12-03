@@ -19474,7 +19474,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')",
+              "description": "Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px'). Without it the value gets room for the longest number from `min` to `max`, with the decimals of `step`, and at least 56px (80px with `spin-buttons=\"none\"`), the same in every browser",
               "fieldName": "width"
             },
             {

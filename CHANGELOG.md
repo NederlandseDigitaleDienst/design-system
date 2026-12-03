@@ -25,6 +25,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **`nldd-number-field` sizes its value itself: room for the longest number from `min` to `max`, and at least 56px.** It used to take the width a browser gives a native number input, which on an iPhone left about 36px for the digits beside two buttons of 34px. A field with `width` keeps the width you set.
 - **An expandable `nldd-button` with a width keeps its label on the center line of the button.** The chevron stands at the edge, and the room it takes on the right is now on the left too, so a button with a chevron and one without stack with their labels aligned. With `horizontal-alignment` left or right, or without a width, nothing changes.
 - **An `nldd-banner` with `size="sm"` reads `--primitives-corner-radius-lg` for its corners, one step below the surface radius of a medium banner.** With the square corners of the default theme you see no difference; a theme with rounded corners gives the small banner a smaller corner, in proportion to its padding.
 - **An `nldd-toolbar` with `size="sm"` has 8px between its items, as at md and lg.** At 6px two segmented controls side by side read as one.

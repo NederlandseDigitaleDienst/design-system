@@ -1795,7 +1795,7 @@ A numeric input field with decrement and increment buttons.
 | --- | --- | --- |
 | `spin-buttons` | `'end'\|'split'\|'none'` | Where the decrement and increment buttons go: 'end' (the default) puts them side by side at the end, so the value lines up at the start with the other fields in a form; 'split' puts decrement at the start and increment at the end, with the value centered between them, for a short counter such as a quantity; 'none' leaves them out. |
 | `size` | `'sm'\|'md'` | Size: 'sm' \| 'md' (default: 'md') |
-| `width` | `string` | Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px') |
+| `width` | `string` | Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px'). Without it the value gets room for the longest number from `min` to `max`, with the decimals of `step`, and at least 56px (80px with `spin-buttons="none"`), the same in every browser |
 | `accessible-label` | `string` | Accessible label (aria-label) forwarded to the native input |
 | `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
 | `name` | `string` | Name for form submission |

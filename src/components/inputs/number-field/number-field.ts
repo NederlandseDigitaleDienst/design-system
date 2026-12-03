@@ -8,7 +8,7 @@
  * @related nldd-slider, nldd-stepper
  * @attr {'end'|'split'|'none'} spin-buttons - Where the decrement and increment buttons go: 'end' (the default) puts them side by side at the end, so the value lines up at the start with the other fields in a form; 'split' puts decrement at the start and increment at the end, with the value centered between them, for a short counter such as a quantity; 'none' leaves them out.
  * @attr {'sm'|'md'} size - Size: 'sm' | 'md' (default: 'md')
- * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')
+ * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px'). Without it the value gets room for the longest number from `min` to `max`, with the decimals of `step`, and at least 56px (80px with `spin-buttons="none"`), the same in every browser
  * @attr {string} accessible-label - Accessible label (aria-label) forwarded to the native input
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Name for form submission
@@ -147,6 +147,21 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 	 *  that arrives in the meantime comes from outside and counts as committed. */
 	private _typed: number | null | undefined = undefined;
 
+	/**
+	 * Characters in the longest number the range allows, with the decimals of
+	 * the step, so the input is wide enough for it. 0 for an open range: the
+	 * input then has its minimum width.
+	 */
+	private _longestNumber(): number {
+		if (!Number.isFinite(this.min) || !Number.isFinite(this.max)) return 0;
+		const decimals = (String(this.step).split('.')[1] ?? '').length;
+		const length = (n: number) => {
+			const [whole, fraction = ''] = String(n).split('.');
+			return whole.length + (Math.max(decimals, fraction.length) ? Math.max(decimals, fraction.length) + 1 : 0);
+		};
+		return Math.max(length(this.min), length(this.max));
+	}
+
 	override updated(changedProperties: Map<string, unknown>): void {
 		if (changedProperties.has('width')) {
 			const w = this.width;
@@ -157,6 +172,9 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 			} else {
 				this.style.removeProperty('--_number-field-width');
 			}
+		}
+		if (changedProperties.has('min') || changedProperties.has('max') || changedProperties.has('step')) {
+			this.style.setProperty('--_number-field-digits', String(this._longestNumber()));
 		}
 		if (changedProperties.has('value')) {
 			if (this.value !== this._typed) {

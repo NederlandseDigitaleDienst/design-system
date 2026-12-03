@@ -69,6 +69,40 @@ describe('nldd-number-field – size', () => {
 		expect(buttons[0].getAttribute('size')).toBe('xs');
 		expect(buttons[1].getAttribute('size')).toBe('xs');
 	});
+
+	it('gives the input its own width, at least 56px and wider for the longest number in the range', async () => {
+		const removeTokens = loadTokens();
+		const inputWidth = async (html: string) => {
+			el = await fixture<NLDDNumberField>(html);
+			await waitForUpdate(el);
+			const width = el.shadowRoot!.querySelector('input')!.getBoundingClientRect().width;
+			cleanup(el);
+			return width;
+		};
+		try {
+			expect(await inputWidth('<nldd-number-field min="0" max="10"></nldd-number-field>')).toBe(56);
+			expect(await inputWidth('<nldd-number-field></nldd-number-field>')).toBe(56);
+			expect(await inputWidth('<nldd-number-field spin-buttons="split" min="0" max="10"></nldd-number-field>')).toBe(56);
+			expect(await inputWidth('<nldd-number-field min="0" max="10000000"></nldd-number-field>')).toBeGreaterThan(56);
+			const coarse = await inputWidth('<nldd-number-field min="0" max="100"></nldd-number-field>');
+			const fine = await inputWidth('<nldd-number-field min="0" max="100" step="0.25"></nldd-number-field>');
+			expect(fine).toBeGreaterThanOrEqual(coarse);
+			expect(await inputWidth('<nldd-number-field spin-buttons="none"></nldd-number-field>')).toBe(80);
+			expect(await inputWidth('<nldd-number-field width="320px"></nldd-number-field>')).toBeGreaterThan(200);
+		} finally {
+			removeTokens();
+			el = await fixture<NLDDNumberField>('<nldd-number-field></nldd-number-field>');
+		}
+	});
+
+	it('counts the characters of the longest number, with the decimals of the step', async () => {
+		el = await fixture<NLDDNumberField>('<nldd-number-field min="-5" max="100" step="0.25"></nldd-number-field>');
+		await waitForUpdate(el);
+		expect(el.style.getPropertyValue('--_number-field-digits')).toBe('6');
+		el.max = Infinity;
+		await waitForUpdate(el);
+		expect(el.style.getPropertyValue('--_number-field-digits')).toBe('0');
+	});
 });
 
 
@@ -571,7 +605,7 @@ describe('nldd-number-field – spin-buttons', () => {
 		await waitForUpdate(el);
 		expect(el.shadowRoot!.querySelector('nldd-icon-button')).toBeNull();
 		const input = el.shadowRoot!.querySelector('input')!;
-		expect(getComputedStyle(input).minWidth).toBe('80px');
+		expect(input.getBoundingClientRect().width).toBe(80);
 		expect(getComputedStyle(input).textAlign).toBe('start');
 	});
 
