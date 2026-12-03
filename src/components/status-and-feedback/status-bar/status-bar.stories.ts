@@ -6,8 +6,8 @@ import '../../layout/container/container.js';
  * `nldd-status-bar` is een smalle balk boven de hele app die de toestand van de
  * dienst meldt: een storing, gepland onderhoud, een conceptweergave of een
  * lopende opname. De balk toont alleen tekst, dus die tekst benoemt zelf de
- * status ("Storing: …"). Heb je meer te zeggen, of meer dan één actie, gebruik
- * dan een `nldd-banner`.
+ * status ("Storing: …"). Heb je meer te zeggen, open dan vanuit de balk een
+ * sheet of een eigen pagina die uitlegt wat er aan de hand is.
  */
 export default {
 	title: 'Components/Status & Feedback/Status Bar',
