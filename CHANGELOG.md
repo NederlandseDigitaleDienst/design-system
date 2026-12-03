@@ -9,10 +9,19 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Added
+
+- **`validity`, `validationMessage`, `willValidate`, `checkValidity()` and `reportValidity()` on every form field**, as on a native input. The reference of `nldd-date-field` and `nldd-time-field` already pointed to `validity`, but the element did not have it. Now a filter without a submit can tell an empty date field from one with text that is no date: `field.validity.badInput` on `change`.
+
 ### Changed
 
 - **On a narrow screen `nldd-top-navigation-bar` shows the ribbon without the wordmark.** Beside the ribbon a phone has room for only a few words per line, so an official name with its ministry under it took up to seven lines, more than the hero below it. The wordmark returns from md up, and a screen reader still hears it as the name of the logo.
 - **The website title of `nldd-top-navigation-bar` is centered under the ribbon again on a narrow screen.** With the ribbon alone in the middle, a title at the left stood beside the axis of the bar. Without a logo it is centered too, so it is in the same place on every site.
+
+### Fixed
+
+- **`nldd-menu-bar` keeps the `current` item in the bar**, as `nldd-tab-bar` does: when it would fall behind the overflow button, the items before it go to the menu instead. Under the title of a page the bar is often the only sign of where you are.
+- **`nldd-bar-split-view` follows a bar that changes height** while the view keeps its size, in root scroll mode. A bar that was tall while it loaded left the divider and the bars below it at that height, and a sticky header of `nldd-page` stuck there too.
 
 ## [0.31.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.1...v0.31.0) (2026-12-02)
 

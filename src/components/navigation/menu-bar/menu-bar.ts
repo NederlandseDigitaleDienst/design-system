@@ -3,7 +3,8 @@
  *
  * Horizontal row of nldd-menu-bar-item elements with automatic overflow
  * detection. Items that do not fit are hidden behind an overflow button with a
- * popover menu.
+ * popover menu. The `current` item always stays in the bar: if it would fall
+ * in the part that does not fit, the items before it go to the menu instead.
  *
  * @element nldd-menu-bar
  * @keywords menubalk
@@ -298,13 +299,27 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 			usedWidth += itemWidth;
 		}
 
-		if (overflowStartIndex >= 0) {
-			for (let i = overflowStartIndex; i < items.length; i++) {
-				items[i].style.display = 'none';
-				items[i].setAttribute('data-overflow', 'true');
-			}
-		} else {
+		if (overflowStartIndex < 0) {
 			overflowButton.style.display = 'none';
+			return;
+		}
+
+		// The current item stays in the bar, as in nldd-tab-bar: when it falls
+		// past the cutoff, the items before it go to the menu until it fits.
+		const current = items.findIndex(item => (item as NLDDMenuBarItem).current);
+		const keep = current >= overflowStartIndex ? current : -1;
+		if (keep >= 0) {
+			usedWidth += itemWidths[keep];
+			while (overflowStartIndex > 0 && usedWidth > availableWidth) {
+				overflowStartIndex--;
+				usedWidth -= itemWidths[overflowStartIndex];
+			}
+		}
+
+		for (let i = overflowStartIndex; i < items.length; i++) {
+			if (i === keep) continue;
+			items[i].style.display = 'none';
+			items[i].setAttribute('data-overflow', 'true');
 		}
 	}
 

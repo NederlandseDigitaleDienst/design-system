@@ -79,6 +79,11 @@ export class NLDDBarSplitView extends LitElement {
 
 	private _observer: MutationObserver | null = null;
 
+	// The bar wrappers the size observer watches: a bar that changes height
+	// without the view changing size (content that loads, an element that
+	// upgrades) moves every bar and the divider below it.
+	private _observedBars = new Set<Element>();
+
 	override connectedCallback() {
 		super.connectedCallback();
 
@@ -90,6 +95,8 @@ export class NLDDBarSplitView extends LitElement {
 		// after that render, and measures the bars it drew for the insets.
 		firstMeasurement.schedule(this, this.ownerDocument);
 		sizeObserver.observe(this, this);
+		this._observedBars.clear();
+		if (this.hasUpdated) this._observeBars();
 	}
 
 	override disconnectedCallback() {
@@ -155,6 +162,18 @@ export class NLDDBarSplitView extends LitElement {
 		// Re-apply after every render — the bar wrappers are re-created, so their
 		// inline sticky insets would otherwise be lost.
 		this._updateInsets();
+		this._observeBars();
+	}
+
+	private _observeBars(): void {
+		const bars = new Set<Element>(this.shadowRoot?.querySelectorAll('.bar-split-view__bar') ?? []);
+		for (const bar of this._observedBars) {
+			if (!bars.has(bar)) sizeObserver.unobserve(bar, this);
+		}
+		for (const bar of bars) {
+			if (!this._observedBars.has(bar)) sizeObserver.observe(bar, this);
+		}
+		this._observedBars = bars;
 	}
 
 	// In root-scroll mode the bars stack: each top bar sticks

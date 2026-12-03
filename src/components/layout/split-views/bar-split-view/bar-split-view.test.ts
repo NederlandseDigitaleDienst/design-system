@@ -361,6 +361,27 @@ describe('nldd-bar-split-view – root-scroll sticky insets', () => {
 		expect(bottomBar.style.bottom).toBe('50px');
 	});
 
+	// A bar that shrinks after the first measurement, while the view keeps its
+	// size, left the divider and the bars below it at the old height.
+	it('follows a bar that changes height while the view keeps its size', async () => {
+		el = await fixtureBars();
+		el.style.height = '600px';
+		await setRootScroll(el, true);
+		const toolbar = el.querySelector<HTMLElement>('[slot="toolbar"]')!;
+		const main = el.shadowRoot!.querySelector<HTMLElement>('.bar-split-view__main')!;
+		const before = parseFloat(main.style.getPropertyValue('--context-inset-top'));
+
+		toolbar.style.height = '300px';
+		await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(parseFloat(main.style.getPropertyValue('--context-inset-top'))).toBe(before + 260);
+
+		toolbar.style.height = '40px';
+		await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(parseFloat(main.style.getPropertyValue('--context-inset-top'))).toBe(before);
+		const tabs = el.shadowRoot!.querySelectorAll<HTMLElement>('.bar-split-view__bar--top')[1];
+		expect(tabs.style.top).toBe('40px');
+	});
+
 	it('clears the insets and layer vars again when leaving root mode', async () => {
 		el = await fixtureBars();
 		await setRootScroll(el, true);

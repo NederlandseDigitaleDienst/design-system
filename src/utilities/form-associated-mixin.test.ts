@@ -29,6 +29,24 @@ describe('FormAssociated', () => {
 
 	afterEach(() => cleanup(el));
 
+	// Every field answers as a native input does, so its own verdict can be read
+	// without a form around it.
+	it('answers validity, validationMessage and checkValidity on the element', async () => {
+		el = await fixture('<test-form-field name="a"></test-form-field>');
+		const field = el as TestField;
+		expect(field.validity.valid).toBe(true);
+		expect(field.checkValidity()).toBe(true);
+
+		let invalid = 0;
+		field.addEventListener('invalid', () => invalid++);
+		field.setCustomValidity('Bestaat al');
+		expect(field.validity.customError).toBe(true);
+		expect(field.validationMessage).toBe('Bestaat al');
+		expect(field.checkValidity()).toBe(false);
+		expect(invalid).toBe(1);
+		expect(field.willValidate).toBe(true);
+	});
+
 	it('submits its value under name', async () => {
 		el = await fixture<HTMLFormElement>('<form><test-form-field name="field" value="a"></test-form-field></form>');
 		const field = el.querySelector('test-form-field') as TestField;
