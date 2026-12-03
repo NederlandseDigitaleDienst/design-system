@@ -526,7 +526,7 @@ export class SiteStage extends HTMLElement {
 				);
 			}
 		}
-		const bar = nldd('container', { 'padding-block': '12', 'padding-inline': '16' }, [toolbar]);
+		const bar = nldd('container', { padding: '12' }, [toolbar]);
 
 		const mat = this.mat;
 		this.canvas.dataset.surface = 'base';
@@ -902,7 +902,7 @@ export class SiteStage extends HTMLElement {
 		);
 		this.quickStrip = nldd(
 			'container',
-			{ padding: '16', gap: '8', layout: 'wrap', 'vertical-alignment': 'center', role: 'group', 'accessible-label': `Attributen van ${tag}` },
+			{ padding: '12', gap: '8', layout: 'wrap', 'vertical-alignment': 'center', role: 'group', 'accessible-label': `Attributen van ${tag}` },
 			[this.quickAdd],
 		);
 		this.quickStrip.classList.add('site-stage__quick');
