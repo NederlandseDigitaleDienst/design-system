@@ -290,8 +290,8 @@ describe('nldd-keyboard-shortcut size', () => {
 		expect(getComputedStyle(key).fontSize).toBe('22px');
 	});
 
-	it('rounds a keycap by a fifth of its height, as a tile, also on a wide key', async () => {
-		el = await fixture('<div style="font-size: 20px;"><nldd-keyboard-shortcut debug-os="windows" size="inherit" keys="Shift" always-visible></nldd-keyboard-shortcut></div>');
+	it('rounds a keycap by the tiles ratio of its height, also on a wide key', async () => {
+		el = await fixture('<div style="font-size: 20px; --semantics-tiles-corner-ratio: 0.2;"><nldd-keyboard-shortcut debug-os="windows" size="inherit" keys="Shift" always-visible></nldd-keyboard-shortcut></div>');
 		const ks = el.querySelector('nldd-keyboard-shortcut')!;
 		await waitForUpdate(ks);
 		const key = ks.shadowRoot!.querySelector('.keyboard-shortcut__key')!;

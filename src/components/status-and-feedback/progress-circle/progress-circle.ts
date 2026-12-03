@@ -369,6 +369,13 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 		// render on every slot mutation.
 	}
 
+	/** Whether the cap of an arc reaches past its end: `round` or `square`, from
+	 *  the theme's `--semantics-tracks-line-cap`. */
+	private _capExtendsPastEnd(): boolean {
+		if (!this.isConnected) return true;
+		return getComputedStyle(this).getPropertyValue('--_progress-circle-line-cap').trim() !== 'butt';
+	}
+
 	/** Build the SVG arc list for the current segments (or a single synthetic
 	 *  segment when the user provides only `value`). Each arc gets a length
 	 *  and offset on the shared circle so they line up.
@@ -392,17 +399,17 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 		// Gap between adjacent segments, computed in user units so it stays a
 		// consistent number of CSS pixels regardless of the rendered size.
 		// viewBox is 100, so user_units = pixels × (100 / sizeInPixels).
-		// Progress variant uses rounded caps which extend half-stroke-width past
-		// the path end on each side; we add the full stroke width (= two
-		// half-strokes) so the visible gap is 1px. Distribution variant uses butt
-		// caps so a 2px gap is enough. Single-segment progress (just `value`,
-		// no children) has no neighbors so no gap.
+		// A round cap extends half-stroke-width past the path end on each side;
+		// we add the full stroke width (= two half-strokes) so the visible gap
+		// is 1px. A butt cap, in the distribution variant or where a theme sets
+		// `--semantics-tracks-line-cap: butt`, needs a 2px gap. Single-segment
+		// progress (just `value`, no children) has no neighbors so no gap.
 		const sizeInPixels = Number(this.size) || 28;
 		const strokeWidthPx = getStrokeWidthPx(sizeInPixels);
 		const isMultiSegmentIndicator = sourceSegmentIndicators.length > 1 || this.variant === 'distribution';
-		const isProgressVariant = this.variant !== 'distribution';
-		const visibleGapPx = isMultiSegmentIndicator ? (isProgressVariant ? 1 : 2) : 0;
-		const capCompensationPx = isProgressVariant && isMultiSegmentIndicator ? strokeWidthPx : 0;
+		const extendsPastEnd = this.variant !== 'distribution' && this._capExtendsPastEnd();
+		const visibleGapPx = isMultiSegmentIndicator ? (extendsPastEnd ? 1 : 2) : 0;
+		const capCompensationPx = extendsPastEnd && isMultiSegmentIndicator ? strokeWidthPx : 0;
 		const gapLength = (visibleGapPx + capCompensationPx) * (100 / sizeInPixels);
 
 		// Circumference depends on radius, which depends on size (so the stroke

@@ -474,7 +474,8 @@ describe('nldd-rich-text details', () => {
 		if (el) cleanup(el);
 	});
 
-	const render = (html: string) => fixture<HTMLElement>(`<nldd-rich-text style="width: 600px">${html}</nldd-rich-text>`);
+	// The default theme has square corners; a radius shows which corners round.
+	const render = (html: string) => fixture<HTMLElement>(`<nldd-rich-text style="width: 600px; --primitives-corner-radius-lg: 12px">${html}</nldd-rich-text>`);
 	const block = (body = '<p>Inhoud</p>') => `<details><summary>Vraag</summary>${body}</details>`;
 
 	const middle = (rect: DOMRect) => (rect.top + rect.bottom) / 2;

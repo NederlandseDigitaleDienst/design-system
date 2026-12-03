@@ -34,6 +34,26 @@ Zonder instelling volgt de pagina de voorkeur van het besturingssysteem of de br
 
 Een schakelaar in je app zet het attribuut of haalt het weg, en de pagina wisselt zonder te herladen. Het werkt met elk thema. Gebruik het attribuut en geen eigen `color-scheme` in je CSS: het designsysteem zet `color-scheme` zelf op basis van het attribuut, en alleen een wissel van het attribuut laat de componenten opnieuw tekenen die dat nodig hebben. Zet het op `<html>`, om dezelfde reden als het thema: een sheet, popover of dialoog hangt aan `<body>`.
 
+## Hoeken zijn recht, en een thema kan ze rond maken
+
+Vlakken, controls, velden, menu's, sporen en tiles hebben rechte hoeken. Wat door zijn vorm rond is, blijft rond: de switch, de radio button, een avatar, een badge, de duim van een slider en de bolletjes van een step-bar. Elke ronding wordt nog wel uit de radius-tokens berekend, ook een hoek in een hoek, zoals een knop in een tekstveld. Een thema dat de tokens op `:root` zet, krijgt dus overal ronde hoeken:
+
+```css
+:root {
+	--primitives-corner-radius-xxs: 4px;
+	--primitives-corner-radius-xs: 6px;
+	--primitives-corner-radius-sm: 8px;
+	--primitives-corner-radius-md: 10px;
+	--primitives-corner-radius-lg: 12px;
+	--primitives-corner-radius-xl: 16px;
+	--primitives-corner-radius-xxl: 20px;
+	--primitives-corner-radius-xxxl: 24px;
+	--semantics-tracks-corner-radius: var(--primitives-corner-radius-full);
+	--semantics-tracks-line-cap: round;
+	--semantics-tiles-corner-ratio: 0.2;
+}
+```
+
 ## Elke rol volgt zijn eigen contrastregel
 
 Een thema kleurt niet alles op dezelfde manier. Voor elke rol kiest het designsysteem de kleurstap die het dichtst bij de themakleur ligt en aan de contrastregel voldoet. Dit zijn de 9 rollen:

@@ -217,7 +217,7 @@ describe('nldd-button – corner radius', () => {
 
 	it('takes the corner a field passes on, and its own corner outside one', async () => {
 		wrapper = await fixture<HTMLElement>(
-			'<div><nldd-button size="sm" text="Zoek"></nldd-button><div style="--context-control-corner-radius: 5px"><nldd-button size="sm" text="Zoek"></nldd-button></div></div>'
+			'<div style="--semantics-controls-sm-corner-radius: 8px"><nldd-button size="sm" text="Zoek"></nldd-button><div style="--context-control-corner-radius: 5px"><nldd-button size="sm" text="Zoek"></nldd-button></div></div>'
 		);
 		const [own, nested] = wrapper.querySelectorAll('nldd-button');
 		await waitForUpdate(nested as HTMLElement);

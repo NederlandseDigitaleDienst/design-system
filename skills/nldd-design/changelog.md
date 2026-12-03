@@ -15,12 +15,18 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **Corners are square.** Surfaces, controls, fields, menus, tooltips, tracks and tiles have square corners now. What is round by its shape stays round: the switch, the radio button, an avatar, a badge, the thumb of a slider and the markers of a step bar. Every `--primitives-corner-radius-*` from `xxs` to `xxxl` is `0px`, so a theme that wants rounded corners back sets those on `:root`, with `--semantics-tracks-corner-radius: var(--primitives-corner-radius-full)`, `--semantics-tracks-line-cap: round` and `--semantics-tiles-corner-ratio: 0.2`.
+
 ### Breaking
 
 - **A panel of `nldd-bar-split-view` now takes `hide-below` and `hide-above`, the same attributes as a cell, instead of `above`, `below` and `only`.** React drops an attribute that starts with "on" from a plain element, so `<div only="sm">` showed at every width. The values mean what they meant: `above="md"` is `hide-below="md"`, `below="md"` is `hide-above="md"`, and `only="md"` is `hide-below="md" hide-above="md"`. A panel also takes a length now, as a cell does: `hide-below="480px"` compares it with the width of the view. `nldd lint --fix` changes all three and reports them as `bar-split-view-visibility-renamed`.
+- **`--semantics-tiles-corner-radius` is now `--semantics-tiles-corner-ratio`, a number instead of a percentage.** It is `0` now that corners are square; `0.2` gives the corner of a fifth it had. `nldd-keyboard-shortcut` takes its corner from it too, as that part of its height, so one number sets the tile of `nldd-icon`, the organization `nldd-avatar` and the keycap. A theme that set the old token sets the new one, without the `%`. `nldd lint` reports the old name as `token-not-found`.
 
 ### Added
 
+- **`--semantics-tracks-corner-radius`, `--semantics-tracks-line-cap` and `--semantics-data-bars-corner-radius`**, so a theme sets the rounding of tracks and data bars in one place. A track is the bar of `nldd-progress-bar` and `nldd-slider`, the compact bar of `nldd-step-bar`, and the arc of `nldd-progress-circle` and `nldd-activity-indicator`; a data bar is a segment of a `distribution` progress bar and a bar in the histogram of `nldd-slider`. Like every corner they are square by default: `0`, `butt` and `0`. The histogram bars take the radius of the distribution segments.
 - **`validity`, `validationMessage`, `willValidate`, `checkValidity()` and `reportValidity()` on every form field**, as on a native input. The reference of `nldd-date-field` and `nldd-time-field` already pointed to `validity`, but the element did not have it. Now a filter without a submit can tell an empty date field from one with text that is no date: `field.validity.badInput` on `change`.
 
 ### Changed

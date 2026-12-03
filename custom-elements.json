@@ -6435,7 +6435,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Draw the icon on a tile, a filled square. `color` and `custom-color` then paint the tile and the glyph takes the contrasting color, and `size` measures the tile: the glyph is four fifths of it. The corner is `--semantics-tiles-corner-radius`, a fifth of the tile, as on an organization `nldd-avatar`.",
+              "description": "Draw the icon on a tile, a filled square. `color` and `custom-color` then paint the tile and the glyph takes the contrasting color, and `size` measures the tile: the glyph is four fifths of it. The corner is the tile times `--semantics-tiles-corner-ratio`, as on an organization `nldd-avatar` and `nldd-keyboard-shortcut`: square by default.",
               "name": "tile",
               "default": "false",
               "fieldName": "tile"

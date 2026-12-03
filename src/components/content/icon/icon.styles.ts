@@ -111,7 +111,7 @@ export const iconStyles = css`
 
 	:host([tile]) {
 		--_icon-glyph-scale: calc(4 / 5);
-		--_icon-corner-radius: var(--semantics-tiles-corner-radius);
+		--_icon-corner-radius: calc(100% * var(--semantics-tiles-corner-ratio));
 
 		border-radius: var(--_icon-corner-radius);
 		background-color: currentColor;

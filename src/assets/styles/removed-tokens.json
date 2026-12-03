@@ -1244,5 +1244,6 @@
 	"--semantics-surfaces-base-border-color": {"last":"0.9.0","use":"--semantics-surfaces-base-highlight-border-color"},
 	"--semantics-surfaces-border-color": {"last":"0.8.53","use":"--semantics-surfaces-base-highlight-border-color"},
 	"--semantics-surfaces-border-width": {"last":"0.9.0","use":"--semantics-surfaces-highlight-border-width"},
-	"--semantics-surfaces-tinted-border-color": {"last":"0.9.0","use":"--semantics-surfaces-tinted-highlight-border-color"}
+	"--semantics-surfaces-tinted-border-color": {"last":"0.9.0","use":"--semantics-surfaces-tinted-highlight-border-color"},
+	"--semantics-tiles-corner-radius": {"last":"0.31.0"}
 }
