@@ -34,6 +34,7 @@ here; consult the commit history if you need that level of detail.
 - **`nldd-menu-bar` keeps the `current` item in the bar**, as `nldd-tab-bar` does: when it would fall behind the overflow button, the items before it go to the menu instead. Under the title of a page the bar is often the only sign of where you are.
 - **`nldd-bar-split-view` follows a bar that changes height** while the view keeps its size, in root scroll mode. A bar that was tall while it loaded left the divider and the bars below it at that height, and a sticky header of `nldd-page` stuck there too.
 - **`nldd-number-field` reads a value set as a string as a number.** React 19 sets an attribute as the property, so `value="6"` arrived as text and + made it 61 instead of 7.
+- **`nldd-one-time-code-field` keeps typing in order between filled boxes.** After a character the focus ring moved on to the next box even when it was filled, and the next character then skipped that box: typing 4 twice after the first 3 of 33333 gave 34343. The ring now stays on the box you just filled until the next one is empty, and the same keys give 34433.
 
 ## [0.31.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.1...v0.31.0) (2026-12-02)
 
