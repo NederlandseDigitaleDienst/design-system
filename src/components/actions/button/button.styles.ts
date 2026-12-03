@@ -643,6 +643,10 @@ export const buttonStyles = css`
 		--_button-padding-inline-end: max(var(--_button-inline-padding), calc(var(--_button-inline-padding) + var(--_button-gap) - var(--_button-text-inline-padding) + var(--_button-disclosure-icon-size)));
 	}
 
+	:host([expandable][width]:not([horizontal-alignment="left"], [horizontal-alignment="right"])) .button {
+		padding-inline: var(--_button-padding-inline-end);
+	}
+
 	.button__disclosure-icon {
 		display: block;
 		position: absolute;
