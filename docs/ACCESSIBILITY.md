@@ -2,9 +2,9 @@
 
 Een component alleen maakt een pagina niet toegankelijk, het hangt er vaak van af hoe je het gebruikt. Maar een goed component kan veel werk uit handen nemen. Deze pagina legt uit wat je van componenten kunt verwachten, en wat je zelf nog zou moeten doen.
 
-## Waar we op bouwen
+## We bouwen voor WCAG 2.2 niveau AA
 
-We bouwen voor WCAG 2.2 niveau AA. Dat is een stap verder dan wat DigiToegankelijk (EN 301 549) nu vraagt, WCAG 2.1 niveau AA. Voor rollen en toetsenbordgedrag volgen de componenten de WAI-ARIA Authoring Practices.
+Dat is een stap verder dan wat DigiToegankelijk (EN 301 549) nu vraagt, WCAG 2.1 niveau AA. Voor rollen en toetsenbordgedrag volgen de componenten de WAI-ARIA Authoring Practices.
 
 Of een pagina voldoet, bepaal je per pagina. De componenten zijn daarvoor een voorwaarde en geen garantie: met de juiste onderdelen kun je nog steeds een pagina bouwen die niet te volgen is.
 
