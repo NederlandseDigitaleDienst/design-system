@@ -1,6 +1,10 @@
 severity: warn
-context: ':cell[hide-above="lg"]'
+context: ':cell[hide-above="lg"], nldd-bar-split-view > [hide-above="lg"]'
 message: 'hide-above="lg" never hides anything: there is no breakpoint above lg. The smallest value that hides is "sm". Leave the attribute off if you meant "always visible".'
 examples:
-  passed: ['<nldd-text-cell hide-above="md" text="Aanvraag A-1042"></nldd-text-cell>']
-  failed: ['<nldd-text-cell hide-above="lg" text="Aanvraag A-1042"></nldd-text-cell>']
+  passed:
+    - '<nldd-text-cell hide-above="md" text="Aanvraag A-1042"></nldd-text-cell>'
+    - '<nldd-bar-split-view><nldd-container slot="toolbar" hide-above="md"></nldd-container></nldd-bar-split-view>'
+  failed:
+    - '<nldd-text-cell hide-above="lg" text="Aanvraag A-1042"></nldd-text-cell>'
+    - '<nldd-bar-split-view><nldd-container slot="toolbar" hide-above="lg"></nldd-container></nldd-bar-split-view>'

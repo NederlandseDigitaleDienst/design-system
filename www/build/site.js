@@ -377,7 +377,7 @@ function themePicker({ compact = false } = {}) {
 function toolbar({ compact = false } = {}) {
 	return `<nldd-container
 			slot="${compact ? 'toolbar-compact' : 'toolbar'}"
-			${compact ? 'below="md"' : 'above="lg"'}
+			${compact ? 'hide-above="md"' : 'hide-below="lg"'}
 			padding="8"
 		>
 			<nldd-toolbar accessible-label="${SITE_NAME}">

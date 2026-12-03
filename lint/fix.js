@@ -120,12 +120,20 @@ function removeEdits(source, finding, name) {
 /** One attribute that became another: a value written out that became a
  *  boolean, or a boolean that became a value (`spin-buttons="none"`). The whole
  *  attribute turns into `to`, written as it lands in the tag: a bare name or
- *  `name="value"`, so the name is what stands before `=`. A templated attribute
- *  is left alone. The rule's context says which one it was. */
+ *  `name="value"`, so the name is what stands before `=`. Where the new
+ *  attributes depend on the value, `to` maps each written value to what it
+ *  becomes, one attribute or more (`only="md"` to `hide-below="md" hide-above="md"`),
+ *  and a value it does not name stays a finding. An element that already has one
+ *  of the new attributes, or a templated attribute, is left alone. */
 function flagEdits(source, startTag, from, to) {
 	const found = findAttribute(startTag, from);
-	if (!found || found.prefix || found.templated || findAttribute(startTag, to.split('=')[0])) return [];
-	return [{ from: found.start, to: found.end, text: to }];
+	if (!found || found.prefix || found.templated) return [];
+	const written = typeof to === 'string' ? undefined : writtenText(source, found);
+	const text = typeof to === 'string' ? to : written !== undefined && Object.hasOwn(to, written) ? to[written] : undefined;
+	if (text === undefined) return [];
+	const names = [...text.matchAll(/([a-z0-9-]+)(?:="[^"]*")?/g)].map(([, name]) => name);
+	if (names.some((name) => findAttribute(startTag, name))) return [];
+	return [{ from: found.start, to: found.end, text }];
 }
 
 /**

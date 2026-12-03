@@ -46167,26 +46167,18 @@
               "description": "Background color variant (default: inherit)"
             },
             {
-              "name": "above",
-              "description": "Show this panel from this breakpoint and larger",
+              "name": "hide-below",
+              "description": "Hides this panel below this breakpoint: `sm` | `md` | `lg`, or a length in px, rem or em that the view's width is compared with. The same attribute as on a cell: `hide-below=\"md\"` is hidden in sm and shown from md up. `sm` is the open edge and never hides.",
               "type": {
-                "text": "'sm'|'md'|'lg'"
+                "text": "string"
               },
               "forChildren": true
             },
             {
-              "name": "below",
-              "description": "Show this panel up to and including this breakpoint",
+              "name": "hide-above",
+              "description": "Hides this panel above this breakpoint: `sm` | `md` | `lg`, or a length. `hide-above=\"sm\"` is shown in sm only. `lg` is the open edge and never hides. Together with `hide-below` it keeps a panel to one breakpoint: `hide-below=\"md\" hide-above=\"md\"` shows it in md only.",
               "type": {
-                "text": "'sm'|'md'|'lg'"
-              },
-              "forChildren": true
-            },
-            {
-              "name": "only",
-              "description": "Show this panel only at this breakpoint",
-              "type": {
-                "text": "'sm'|'md'|'lg'"
+                "text": "string"
               },
               "forChildren": true
             },

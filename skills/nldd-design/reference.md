@@ -2702,9 +2702,12 @@ A vertical split view with a main area and an unlimited number of bar panels. Ea
 **Rules** (`nldd lint`)
 
 - `bar-split-view-child-needs-slot`: Every child of nldd-bar-split-view needs a `slot`, or it does not render.
+- `bar-split-view-visibility-renamed`: A panel of nldd-bar-split-view now takes `hide-below` and `hide-above`, as a cell does, and `above`, `below` and `only` do nothing: `above="md"` is `hide-below="md"`, `below="md"` is `hide-above="md"`, and `only="md"` is both. Change it here and on every other panel.
+- `hide-above-lg-no-effect`: hide-above="lg" never hides anything: there is no breakpoint above lg. The smallest value that hides is "sm". Leave the attribute off if you meant "always visible".
+- `hide-below-sm-no-effect`: hide-below="sm" never hides anything: there is no breakpoint below sm. The value names the breakpoint you hide below, so the smallest one that hides is "md". Leave the attribute off if you meant "always visible".
 - `page-needs-shell` (hint): Put nldd-shell around it: the shell sets the background and decides who scrolls.
 - `split-view-no-sheet`: Render nldd-sheet at the document root: as a slotted child it takes the height of the pane, and a sticky footer comes loose.
-- `toolbar-bottom-goes-after-main` (hint): Put the bar with only="sm" after slot="main" in the HTML: on a phone it belongs at the bottom, within reach of a thumb.
+- `toolbar-bottom-goes-after-main` (hint): Put the bar with hide-above="sm" after slot="main" in the HTML: on a phone it belongs at the bottom, within reach of a thumb.
 - `toolbar-bottom-needs-large` (hint): Set size="lg" on the bottom bar, which puts the labels under the icons and makes the actions fit next to the sections.
 - `toolbar-in-pane-needs-container` (hint): Put the toolbar in an nldd-container with padding: the bar split view sets none itself.
 
@@ -2713,9 +2716,8 @@ A vertical split view with a main area and an unlimited number of bar panels. Ea
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `background` | `'inherit'\|'base'\|'tinted'` | Background color variant (default: inherit) |
-| `above` | `'sm'\|'md'\|'lg'` | Show this panel from this breakpoint and larger |
-| `below` | `'sm'\|'md'\|'lg'` | Show this panel up to and including this breakpoint |
-| `only` | `'sm'\|'md'\|'lg'` | Show this panel only at this breakpoint |
+| `hide-below` | `string` | Hides this panel below this breakpoint: `sm` \| `md` \| `lg`, or a length in px, rem or em that the view's width is compared with. The same attribute as on a cell: `hide-below="md"` is hidden in sm and shown from md up. `sm` is the open edge and never hides. |
+| `hide-above` | `string` | Hides this panel above this breakpoint: `sm` \| `md` \| `lg`, or a length. `hide-above="sm"` is shown in sm only. `lg` is the open edge and never hides. Together with `hide-below` it keeps a panel to one breakpoint: `hide-below="md" hide-above="md"` shows it in md only. |
 | `sm-order` | `number` | Position of this panel at sm (lower comes first) |
 | `md-order` | `number` | Position of this panel at md (lower comes first) |
 | `lg-order` | `number` | Position of this panel at lg (lower comes first) |

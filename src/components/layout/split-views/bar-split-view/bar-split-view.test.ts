@@ -99,83 +99,69 @@ describe('nldd-bar-split-view', () => {
 		expect(slotNames).toEqual(['toolbar', 'main', 'status']);
 	});
 
-	it('hides a bar with only="md" on sm viewports', async () => {
-		el = await fixture(`
-			<nldd-bar-split-view>
-				<div slot="toolbar" only="md">Toolbar</div>
-				<div slot="main">Main</div>
-			</nldd-bar-split-view>
-		`);
-		// jsdom width is 0 → sm breakpoint
-		await waitForUpdate(el);
-		const slots = Array.from(el.shadowRoot!.querySelectorAll('slot'));
-		const slotNames = slots.map(s => s.getAttribute('name'));
-		expect(slotNames).not.toContain('toolbar');
-	});
+	describe('hide-below and hide-above', () => {
+		const slotNames = () => Array.from(el.shadowRoot!.querySelectorAll('slot')).map((slot) => slot.getAttribute('name'));
 
-	it('shows a bar with only="sm" on sm viewports', async () => {
-		el = await fixture(`
-			<nldd-bar-split-view>
-				<div slot="toolbar" only="sm">Toolbar</div>
-				<div slot="main">Main</div>
-			</nldd-bar-split-view>
-		`);
-		await waitForUpdate(el);
-		const slots = Array.from(el.shadowRoot!.querySelectorAll('slot'));
-		const slotNames = slots.map(s => s.getAttribute('name'));
-		expect(slotNames).toContain('toolbar');
-	});
+		const mount = async (attributes: string) => {
+			el = await fixture(`
+				<nldd-bar-split-view>
+					<div slot="toolbar" ${attributes}>Toolbar</div>
+					<div slot="main">Main</div>
+				</nldd-bar-split-view>
+			`);
+			await waitForUpdate(el);
+		};
 
-	it('hides a bar with above="md" on sm viewports', async () => {
-		el = await fixture(`
-			<nldd-bar-split-view>
-				<div slot="toolbar" above="md">Toolbar</div>
-				<div slot="main">Main</div>
-			</nldd-bar-split-view>
-		`);
-		await waitForUpdate(el);
-		const slots = Array.from(el.shadowRoot!.querySelectorAll('slot'));
-		const slotNames = slots.map(s => s.getAttribute('name'));
-		expect(slotNames).not.toContain('toolbar');
-	});
+		/** Measures the view at this width once, and keeps it there. */
+		const setWidth = async (width: number) => {
+			const view = el as unknown as { _applyWidth: (width: number) => void };
+			const apply = Object.getPrototypeOf(view)._applyWidth as (width: number) => void;
+			view._applyWidth = () => {};
+			apply.call(view, width);
+			await waitForUpdate(el);
+		};
 
-	it('shows a bar with above="md" on md viewports', async () => {
-		el = await fixture(`
-			<nldd-bar-split-view>
-				<div slot="toolbar" above="md">Toolbar</div>
-				<div slot="main">Main</div>
-			</nldd-bar-split-view>
-		`);
-		await setBreakpoint(el, 'md');
-		const slots = Array.from(el.shadowRoot!.querySelectorAll('slot'));
-		const slotNames = slots.map(s => s.getAttribute('name'));
-		expect(slotNames).toContain('toolbar');
-	});
+		const cases: [string, Record<'sm' | 'md' | 'lg', boolean>][] = [
+			['hide-below="md"', { sm: false, md: true, lg: true }],
+			['hide-below="lg"', { sm: false, md: false, lg: true }],
+			['hide-above="sm"', { sm: true, md: false, lg: false }],
+			['hide-above="md"', { sm: true, md: true, lg: false }],
+			['hide-below="md" hide-above="md"', { sm: false, md: true, lg: false }],
+			['hide-below="sm"', { sm: true, md: true, lg: true }],
+			['hide-above="lg"', { sm: true, md: true, lg: true }],
+		];
 
-	it('hides a bar with below="sm" on md viewports', async () => {
-		el = await fixture(`
-			<nldd-bar-split-view>
-				<div slot="mobile-bar" below="sm">Mobile</div>
-				<div slot="main">Main</div>
-			</nldd-bar-split-view>
-		`);
-		await setBreakpoint(el, 'md');
-		const slots = Array.from(el.shadowRoot!.querySelectorAll('slot'));
-		const slotNames = slots.map(s => s.getAttribute('name'));
-		expect(slotNames).not.toContain('mobile-bar');
-	});
+		for (const [attributes, shown] of cases) {
+			for (const bp of ['sm', 'md', 'lg'] as const) {
+				it(`${shown[bp] ? 'shows' : 'hides'} a bar with ${attributes} at ${bp}`, async () => {
+					await mount(attributes);
+					await setBreakpoint(el, bp);
+					expect(slotNames().includes('toolbar')).toBe(shown[bp]);
+				});
+			}
+		}
 
-	it('shows a bar with below="sm" on sm viewports', async () => {
-		el = await fixture(`
-			<nldd-bar-split-view>
-				<div slot="mobile-bar" below="sm">Mobile</div>
-				<div slot="main">Main</div>
-			</nldd-bar-split-view>
-		`);
-		await waitForUpdate(el);
-		const slots = Array.from(el.shadowRoot!.querySelectorAll('slot'));
-		const slotNames = slots.map(s => s.getAttribute('name'));
-		expect(slotNames).toContain('mobile-bar');
+		it('compares a length with the width of the view, as a cell does', async () => {
+			await mount('hide-below="480px"');
+			await setWidth(480);
+			expect(slotNames()).not.toContain('toolbar');
+			await setWidth(481);
+			expect(slotNames()).toContain('toolbar');
+		});
+
+		it('renders again when the width crosses a length within one breakpoint', async () => {
+			await mount('hide-above="20rem"');
+			await setWidth(300);
+			expect(slotNames()).toContain('toolbar');
+			const fontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+			await setWidth(20 * fontSize);
+			expect(slotNames()).not.toContain('toolbar');
+		});
+
+		it('no longer reads above, below or only', async () => {
+			await mount('only="md"');
+			expect(slotNames()).toContain('toolbar');
+		});
 	});
 
 	describe('dividers — only where main meets an adjacent bar', () => {

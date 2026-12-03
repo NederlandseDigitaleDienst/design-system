@@ -47,9 +47,9 @@ describe('patroon: applicatie', () => {
 		const panesInBar = [...bar.children];
 		expect(panesInBar.map((pane) => pane.getAttribute('slot'))).toEqual(['toolbar-md', 'toolbar-lg', 'main', 'toolbar-sm']);
 		const [mdBar, lgBar, , phoneBar] = panesInBar;
-		expect(mdBar.getAttribute('only')).toBe('md');
-		expect(lgBar.getAttribute('above')).toBe('lg');
-		expect(phoneBar.getAttribute('only')).toBe('sm');
+		expect([mdBar.getAttribute('hide-below'), mdBar.getAttribute('hide-above')]).toEqual(['md', 'md']);
+		expect(lgBar.getAttribute('hide-below')).toBe('lg');
+		expect(phoneBar.getAttribute('hide-above')).toBe('sm');
 		for (const strip of [mdBar, lgBar]) {
 			expect(strip.matches('nldd-container[padding]')).toBe(true);
 			expect(strip.querySelector('nldd-toolbar')).not.toBeNull();

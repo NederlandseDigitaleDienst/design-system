@@ -9,6 +9,10 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Breaking
+
+- **A panel of `nldd-bar-split-view` now takes `hide-below` and `hide-above`, the same attributes as a cell, instead of `above`, `below` and `only`.** React drops an attribute that starts with "on" from a plain element, so `<div only="sm">` showed at every width. The values mean what they meant: `above="md"` is `hide-below="md"`, `below="md"` is `hide-above="md"`, and `only="md"` is `hide-below="md" hide-above="md"`. A panel also takes a length now, as a cell does: `hide-below="480px"` compares it with the width of the view. `nldd lint --fix` changes all three and reports them as `bar-split-view-visibility-renamed`.
+
 ### Added
 
 - **`validity`, `validationMessage`, `willValidate`, `checkValidity()` and `reportValidity()` on every form field**, as on a native input. The reference of `nldd-date-field` and `nldd-time-field` already pointed to `validity`, but the element did not have it. Now a filter without a submit can tell an empty date field from one with text that is no date: `field.validity.badInput` on `change`.

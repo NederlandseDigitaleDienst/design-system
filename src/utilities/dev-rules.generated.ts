@@ -80,6 +80,11 @@ export const devRules: DevRule[] = [
 		"report": ":has(> :not([slot]))"
 	},
 	{
+		"id": "bar-split-view-visibility-renamed",
+		"message": "A panel of nldd-bar-split-view now takes `hide-below` and `hide-above`, as a cell does, and `above`, `below` and `only` do nothing: `above=\"md\"` is `hide-below=\"md\"`, `below=\"md\"` is `hide-above=\"md\"`, and `only=\"md\"` is both. Change it here and on every other panel.",
+		"context": "nldd-bar-split-view > :is([above], [below], [only]), [slot]:is([above], [below], [only])"
+	},
+	{
 		"id": "blockquote-custom-size-invalid",
 		"message": "This is not a size the quote can use, so it keeps its own size at this breakpoint. Use a length such as \"32px\" or \"2rem\", not a keyword.",
 		"context": "nldd-blockquote:state(invalid-custom-size)"
@@ -355,12 +360,12 @@ export const devRules: DevRule[] = [
 	{
 		"id": "hide-above-lg-no-effect",
 		"message": "hide-above=\"lg\" never hides anything: there is no breakpoint above lg. The smallest value that hides is \"sm\". Leave the attribute off if you meant \"always visible\".",
-		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-above=\"lg\"]"
+		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-above=\"lg\"], nldd-bar-split-view > [hide-above=\"lg\"]"
 	},
 	{
 		"id": "hide-below-sm-no-effect",
 		"message": "hide-below=\"sm\" never hides anything: there is no breakpoint below sm. The value names the breakpoint you hide below, so the smallest one that hides is \"md\". Leave the attribute off if you meant \"always visible\".",
-		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-below=\"sm\"]"
+		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-below=\"sm\"], nldd-bar-split-view > [hide-below=\"sm\"]"
 	},
 	{
 		"id": "icon-box-renamed",
