@@ -9,6 +9,11 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Changed
+
+- **On a narrow screen `nldd-top-navigation-bar` shows the ribbon without the wordmark.** Beside the ribbon a phone has room for only a few words per line, so an official name with its ministry under it took up to seven lines, more than the hero below it. The wordmark returns from md up, and a screen reader still hears it as the name of the logo.
+- **The website title of `nldd-top-navigation-bar` is centered under the ribbon again on a narrow screen.** With the ribbon alone in the middle, a title at the left stood beside the axis of the bar. Without a logo it is centered too, so it is in the same place on every site.
+
 ## [0.31.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.1...v0.31.0) (2026-12-02)
 
 ### Highlights

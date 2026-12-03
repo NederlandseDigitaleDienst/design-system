@@ -51528,7 +51528,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The top bar of a page: a logo bar with the Rijkslogo and an optional wordmark, and below it the main bar with the website title, a back button, the global navigation and the utility navigation. On a narrow screen the global navigation moves into a menu sheet behind the menu button. The bar spans the window, so it follows the window's width (sm, md, lg) and not that of its parent: put it in a narrower box and it still lays out for the window. The top bar of a website, and of nothing else: put it in the `header` slot of an `nldd-page`. Do not combine it with a split view. A split view is the layout of an application, whose panes carry a bar of their own, usually an `nldd-toolbar`, and a site header above it gives a second layer of navigation and a second thing that scrolls. Does a page need a sidebar under this bar, use an `nldd-sidebar-section` inside that `nldd-page`.",
+          "description": "The top bar of a page: a logo bar with the Rijkslogo and an optional wordmark, and below it the main bar with the website title, a back button, the global navigation and the utility navigation. On a narrow screen the global navigation moves into a menu sheet behind the menu button, and the ribbon stands alone: the wordmark is hidden, but still names the logo for a screen reader. The bar spans the window, so it follows the window's width (sm, md, lg) and not that of its parent: put it in a narrower box and it still lays out for the window. The top bar of a website, and of nothing else: put it in the `header` slot of an `nldd-page`. Do not combine it with a split view. A split view is the layout of an application, whose panes carry a bar of their own, usually an `nldd-toolbar`, and a site header above it gives a second layer of navigation and a second thing that scrolls. Does a page need a sidebar under this bar, use an `nldd-sidebar-section` inside that `nldd-page`.",
           "name": "NLDDTopNavigationBar",
           "members": [
             {
@@ -51679,7 +51679,7 @@
               },
               "default": "''",
               "fieldName": "logoTitle",
-              "description": "Title of the wordmark next to the logo. Without it the logo stands alone."
+              "description": "Title of the wordmark next to the logo, from md up. Without it the logo stands alone."
             },
             {
               "name": "logo-subtitle",
@@ -51724,7 +51724,7 @@
               },
               "default": "''",
               "fieldName": "websiteTitle",
-              "description": "Name of the website or application, above the menu bar. Empty leaves the title line out. On a narrow screen, where it has a line of its own, a long name wraps; on md and lg it sits beside the menu on one line, so keep it short enough to fit there."
+              "description": "Name of the website or application, above the menu bar. Empty leaves the title line out. On a narrow screen it has a line of its own, centered (under the ribbon, or alone without a logo), and a long name wraps; on md and lg it sits beside the menu on one line, so keep it short enough to fit there."
             },
             {
               "name": "website-href",

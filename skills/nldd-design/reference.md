@@ -4646,7 +4646,7 @@ A horizontal navigation bar with mutually exclusive tabs. Exports both NLDDTabBa
 
 ### `<nldd-top-navigation-bar>`
 
-The top bar of a page: a logo bar with the Rijkslogo and an optional wordmark, and below it the main bar with the website title, a back button, the global navigation and the utility navigation. On a narrow screen the global navigation moves into a menu sheet behind the menu button. The bar spans the window, so it follows the window's width (sm, md, lg) and not that of its parent: put it in a narrower box and it still lays out for the window. The top bar of a website, and of nothing else: put it in the `header` slot of an `nldd-page`. Do not combine it with a split view. A split view is the layout of an application, whose panes carry a bar of their own, usually an `nldd-toolbar`, and a site header above it gives a second layer of navigation and a second thing that scrolls. Does a page need a sidebar under this bar, use an `nldd-sidebar-section` inside that `nldd-page`.
+The top bar of a page: a logo bar with the Rijkslogo and an optional wordmark, and below it the main bar with the website title, a back button, the global navigation and the utility navigation. On a narrow screen the global navigation moves into a menu sheet behind the menu button, and the ribbon stands alone: the wordmark is hidden, but still names the logo for a screen reader. The bar spans the window, so it follows the window's width (sm, md, lg) and not that of its parent: put it in a narrower box and it still lays out for the window. The top bar of a website, and of nothing else: put it in the `header` slot of an `nldd-page`. Do not combine it with a split view. A split view is the layout of an application, whose panes carry a bar of their own, usually an `nldd-toolbar`, and a site header above it gives a second layer of navigation and a second thing that scrolls. Does a page need a sidebar under this bar, use an `nldd-sidebar-section` inside that `nldd-page`.
 
 **Keywords:** header, navbar, navigatiebalk.
 
@@ -4672,12 +4672,12 @@ The top bar of a page: a logo bar with the Rijkslogo and an optional wordmark, a
 | --- | --- | --- |
 | `no-logo` | `boolean` | Hides the whole logo bar, wordmark included. |
 | `width` | `string` | Limits the bar content to a max-width so it lines up with the page sections. 'full' fills the entire width, or pass your own CSS length. |
-| `logo-title` | `string` | Title of the wordmark next to the logo. Without it the logo stands alone. |
+| `logo-title` | `string` | Title of the wordmark next to the logo, from md up. Without it the logo stands alone. |
 | `logo-subtitle` | `string` | Subtitle under the wordmark title. Only visible when there is a wordmark. |
 | `logo-supporting-text-1` | `string` | First supporting line under the wordmark title. Only visible when there is a wordmark. |
 | `logo-supporting-text-2` | `string` | Second supporting line under the wordmark title. Only visible when there is a wordmark. |
 | `logo-href` | `string` | URL for the logo and wordmark. Without it they are not a link but an image with an accessible label. Leave it out when `website-href` already goes to the same page: two links to the start page side by side are two tab stops and the same link twice in a screen reader's list of links. |
-| `website-title` | `string` | Name of the website or application, above the menu bar. Empty leaves the title line out. On a narrow screen, where it has a line of its own, a long name wraps; on md and lg it sits beside the menu on one line, so keep it short enough to fit there. |
+| `website-title` | `string` | Name of the website or application, above the menu bar. Empty leaves the title line out. On a narrow screen it has a line of its own, centered (under the ribbon, or alone without a logo), and a long name wraps; on md and lg it sits beside the menu on one line, so keep it short enough to fit there. |
 | `website-href` | `string` | URL for the website title. Without it the title stays plain text. |
 | `back-text` | `string` | Text of the back button. The button appears as soon as back-text or back-href is set; without text it falls back to the translation ("Terug"). |
 | `back-href` | `string` | URL of the back button. Without it a click fires the `back-click` event, so the consumer navigates itself. |
