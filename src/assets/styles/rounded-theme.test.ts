@@ -6,6 +6,7 @@ import '../../components/inputs/text-field/text-field.js';
 import '../../components/content/icon/icon.js';
 import '../../components/status-and-feedback/progress-bar/progress-bar.js';
 import '../../components/status-and-feedback/progress-circle/progress-circle.js';
+import '../../components/status-and-feedback/banner/banner.js';
 
 /**
  * The default theme has square corners, but every rounding is still computed
@@ -59,6 +60,16 @@ describe('a theme with rounded corners', () => {
 		const nested = radiusOf(button, 'button');
 		expect(nested).toBeGreaterThan(0);
 		expect(nested).toBeLessThan(radiusOf(el, '.text-field__input-container, .text-field'));
+	});
+
+	it('gives a small banner a smaller corner than a medium one', async () => {
+		el = await fixture('<nldd-banner text="Aanvraag A-1042 is in behandeling"></nldd-banner>');
+		const md = radiusOf(el, '.banner');
+		el.setAttribute('size', 'sm');
+		await waitForUpdate(el);
+		const sm = radiusOf(el, '.banner');
+		expect(sm).toBeGreaterThan(0);
+		expect(sm).toBeLessThan(md);
 	});
 
 	it('rounds a tile by a fifth', async () => {
