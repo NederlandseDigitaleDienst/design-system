@@ -57,6 +57,22 @@ describe('nldd-image', () => {
 		expect(cap.textContent).toContain('Een caption');
 	});
 
+	it('starts a credit without a caption at the edge of the figcaption', async () => {
+		el = await fixture('<nldd-image src="/foo.jpg" alt="Foo" credit="Foto: Rijksoverheid"></nldd-image>');
+		await waitForUpdate(el);
+		const caption = el.shadowRoot!.querySelector('.image__caption')!.getBoundingClientRect();
+		const credit = el.shadowRoot!.querySelector('.image__credit')!.getBoundingClientRect();
+		expect(credit.left).toBe(caption.left);
+	});
+
+	it('shows a slotted caption beside a credit', async () => {
+		el = await fixture('<nldd-image src="/foo.jpg" alt="Foo" credit="Foto: Rijksoverheid"><span slot="caption">Folder</span></nldd-image>');
+		await waitForUpdate(el);
+		const slot = el.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="caption"]')!;
+		expect(slot.hidden).toBe(false);
+		expect(slot.getBoundingClientRect().width).toBeGreaterThan(0);
+	});
+
 	it('renders credit inside the figcaption', async () => {
 		el = await fixture('<nldd-image src="/foo.jpg" alt="Foo" credit="Foto: Rijksoverheid"></nldd-image>');
 		await waitForUpdate(el);

@@ -41,6 +41,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **The credit of an `nldd-image` without a caption starts at the left edge.** The empty place of the caption still took the 8px gap before the credit, so a credit alone stood indented from the image.
 - **`nldd-menu-bar` keeps the `current` item in the bar**, as `nldd-tab-bar` does: when it would fall behind the overflow button, the items before it go to the menu instead. Under the title of a page the bar is often the only sign of where you are.
 - **`nldd-bar-split-view` follows a bar that changes height** while the view keeps its size, in root scroll mode. A bar that was tall while it loaded left the divider and the bars below it at that height, and a sticky header of `nldd-page` stuck there too.
 - **`nldd-number-field` reads a value set as a string as a number.** React 19 sets an attribute as the property, so `value="6"` arrived as text and + made it 61 instead of 7.

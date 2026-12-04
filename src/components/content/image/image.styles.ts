@@ -439,6 +439,10 @@ export const imageStyles = css`
 		min-width: 0;
 	}
 
+	.image__caption > slot[hidden] {
+		display: none;
+	}
+
 	.image__credit {
 		min-width: 0;
 		--context-content-color: var(--_image-credit-color);
