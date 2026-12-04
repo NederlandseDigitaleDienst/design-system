@@ -62602,6 +62602,70 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/press-feedback.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "TOUCH_PRESS_DELAY",
+          "type": {
+            "text": "number"
+          },
+          "default": "150",
+          "description": "How long a touch lasts before it shows as a press. iOS waits about as long."
+        },
+        {
+          "kind": "class",
+          "description": "Toggles `is-pressed` on a row's control. A touch shows the press only once\nit has lasted TOUCH_PRESS_DELAY: a tap opens the row without a grey flash\nbefore its current state, and a touch that turns into a scroll is cancelled\nbefore anything shows. Mouse and pen show it at once.",
+          "name": "PressFeedback",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_timer",
+              "type": {
+                "text": "ReturnType<typeof setTimeout> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "start",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clear"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TOUCH_PRESS_DELAY",
+          "declaration": {
+            "name": "TOUCH_PRESS_DELAY",
+            "module": "src/utilities/press-feedback.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PressFeedback",
+          "declaration": {
+            "name": "PressFeedback",
+            "module": "src/utilities/press-feedback.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/radio-grouping.ts",
       "declarations": [
         {

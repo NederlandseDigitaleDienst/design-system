@@ -14,6 +14,7 @@ import type { ListContext, ListType, NLDDList } from '../list/list.js';
 import type { RovingState } from '../list/list.roving.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
+import { PressFeedback } from '../../../utilities/press-feedback.js';
 
 export type ListItemSize = 'sm' | 'md';
 
@@ -419,7 +420,8 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		this.addEventListener('focusin', this._handleFocusIn);
 		this.addEventListener('focusout', this._handleFocusOut);
 		this.addEventListener('click', this._handleClick);
-		// Press feedback: shown on press, cleared on release or when a touch
+		// Press feedback: shown on press (a touch after a short delay, see
+		// PressFeedback), cleared on release or when a touch
 		// turns into a scroll (the browser fires pointercancel for that pointer),
 		// so `active` never sticks while the user scrolls the list. The release
 		// is watched on the window rather than here, because a button let go
@@ -1068,7 +1070,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		// bubble through this row. Without this check, pressing a nested row
 		// flashes the press state of every ancestor row above it.
 		if (this._isFromNestedRow(e)) return;
-		this._action?.classList.add('is-pressed');
+		this._pressFeedback.start(e);
 		window.addEventListener('pointerup', this._clearPressed);
 		window.addEventListener('pointercancel', this._clearPressed);
 		// Safari does not focus a <button> on click, so a row whose paint follows
@@ -1089,10 +1091,12 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 			.some(el => el instanceof Element && el.localName === 'nldd-list-item');
 	}
 
+	private _pressFeedback = new PressFeedback(() => this._action);
+
 	private _clearPressed = () => {
 		window.removeEventListener('pointerup', this._clearPressed);
 		window.removeEventListener('pointercancel', this._clearPressed);
-		this._action?.classList.remove('is-pressed');
+		this._pressFeedback.clear();
 	};
 
 	/**

@@ -33,6 +33,27 @@ describe('nldd-list-item-segment', () => {
 	const CHEVRON = '<nldd-list-item-segment button expanded accessible-label="Uitklappen"><nldd-text-cell text="›"></nldd-text-cell></nldd-list-item-segment>';
 	const LABEL = '<nldd-list-item-segment checkbox width="full"><nldd-text-cell text="Ministeries"></nldd-text-cell></nldd-list-item-segment>';
 
+	it('delays the press of a touch and drops it on a quick tap', async () => {
+		const [a] = await mount('<nldd-list-item-segment button><nldd-text-cell text="X"></nldd-text-cell></nldd-list-item-segment>');
+		const touch = (type: string) =>
+			new PointerEvent(type, { bubbles: true, composed: true, button: 0, pointerType: 'touch' });
+		vi.useFakeTimers();
+		try {
+			a.dispatchEvent(touch('pointerdown'));
+			expect(control(a).classList.contains('is-pressed')).toBe(false);
+			vi.advanceTimersByTime(150);
+			expect(control(a).classList.contains('is-pressed')).toBe(true);
+			a.dispatchEvent(touch('pointerup'));
+			expect(control(a).classList.contains('is-pressed')).toBe(false);
+			a.dispatchEvent(touch('pointerdown'));
+			a.dispatchEvent(touch('pointerup'));
+			vi.advanceTimersByTime(500);
+			expect(control(a).classList.contains('is-pressed')).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('renders a button action', async () => {
 		const [a] = await mount('<nldd-list-item-segment button><nldd-text-cell text="X"></nldd-text-cell></nldd-list-item-segment>');
 		expect(control(a).tagName).toBe('BUTTON');
