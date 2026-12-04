@@ -27,15 +27,14 @@ describe('nldd-blockquote', () => {
 			const quote = getComputedStyle(el.shadowRoot!.querySelector('.blockquote__quote')!);
 			return { left: parseFloat(block.paddingLeft), right: block.paddingRight, line: parseFloat(quote.lineHeight) };
 		};
-		let { left, right, line } = inset();
-		expect(left).toBeCloseTo(line * 0.75, 1);
-		expect(right).toBe('0px');
-		const md = left;
+		const md = inset();
+		expect(md.left).toBeCloseTo(md.line * 0.75, 1);
+		expect(md.right).toBe('0px');
 		el.setAttribute('size', 'lg');
 		await waitForUpdate(el);
-		({ left, line } = inset());
-		expect(left).toBeCloseTo(line * 0.75, 1);
-		expect(left).toBeGreaterThan(md);
+		const lg = inset();
+		expect(lg.left).toBeCloseTo(lg.line * 0.75, 1);
+		expect(lg.left).toBeGreaterThan(md.left);
 		removeTokens();
 	});
 
