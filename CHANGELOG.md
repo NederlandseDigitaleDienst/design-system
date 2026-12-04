@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.32.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.31.0...v0.32.0) (2026-12-04)
+
 ### Highlights
 
 - **Corners are square.** Surfaces, controls, fields, menus, tooltips, tracks and tiles have square corners now. What is round by its shape stays round: the switch, the radio button, an avatar, a badge, the thumb of a slider and the markers of a step bar. Every `--primitives-corner-radius-*` from `xxs` to `xxxl` is `0px`.
