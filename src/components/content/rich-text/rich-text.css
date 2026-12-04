@@ -511,7 +511,7 @@ nldd-rich-text blockquote {
 		calc(var(--semantics-blockquotes-md-spacing) - var(--_rich-text-spacing))
 	);
 	margin-inline: 0;
-	padding-inline: var(--semantics-blockquotes-md-spacing);
+	padding: 0 0 0 0.75lh;
 	border-left: var(--semantics-blockquotes-border);
 	font: var(--semantics-blockquotes-md-quote-font);
 	text-wrap: pretty;
@@ -522,7 +522,6 @@ nldd-rich-text blockquote {
 			0px,
 			calc(var(--semantics-blockquotes-sm-spacing) - var(--_rich-text-spacing))
 		);
-		padding-inline: var(--semantics-blockquotes-sm-spacing);
 		font: var(--semantics-blockquotes-sm-quote-font);
 	}
 }

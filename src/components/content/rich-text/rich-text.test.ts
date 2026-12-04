@@ -693,6 +693,16 @@ describe('nldd-rich-text breaking long words', () => {
 		expect(wrapOf(wrap.querySelector('summary')!)).toEqual(wrapOfSets(wrapUiText));
 	});
 
+	it('houdt een citaat driekwart regel van de streep, zoals nldd-blockquote, en rechts niets', () => {
+		for (const width of [400, 800]) {
+			render('<nldd-rich-text><blockquote><p>Citaat</p></blockquote></nldd-rich-text>', width);
+			const style = getComputedStyle(wrap.querySelector('blockquote')!);
+			expect(parseFloat(style.paddingLeft)).toBeCloseTo(parseFloat(style.lineHeight) * 0.75, 1);
+			expect(style.paddingRight).toBe('0px');
+			wrap.remove();
+		}
+	});
+
 	it('geeft een citaat wrapDisplayText, zoals nldd-blockquote', () => {
 		render('<nldd-rich-text><blockquote><p>Citaat</p></blockquote></nldd-rich-text>');
 		expect(wrapOf(wrap.querySelector('blockquote > p')!)).toEqual(wrapOfSets(wrapDisplayText));

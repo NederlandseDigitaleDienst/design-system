@@ -18,6 +18,27 @@ describe('nldd-blockquote', () => {
 		expect(el.shadowRoot).not.toBeNull();
 	});
 
+	it('keeps three quarters of a line of the quote between the border and the quote, and none on the right', async () => {
+		const removeTokens = loadTokens();
+		el = await fixture('<nldd-blockquote>Quote<span slot="attribution">Naam</span></nldd-blockquote>');
+		await waitForUpdate(el);
+		const inset = () => {
+			const block = getComputedStyle(el.shadowRoot!.querySelector('blockquote')!);
+			const quote = getComputedStyle(el.shadowRoot!.querySelector('.blockquote__quote')!);
+			return { left: parseFloat(block.paddingLeft), right: block.paddingRight, line: parseFloat(quote.lineHeight) };
+		};
+		let { left, right, line } = inset();
+		expect(left).toBeCloseTo(line * 0.75, 1);
+		expect(right).toBe('0px');
+		const md = left;
+		el.setAttribute('size', 'lg');
+		await waitForUpdate(el);
+		({ left, line } = inset());
+		expect(left).toBeCloseTo(line * 0.75, 1);
+		expect(left).toBeGreaterThan(md);
+		removeTokens();
+	});
+
 	it('forwards cite to the <blockquote> element', async () => {
 		el = await fixture('<nldd-blockquote cite="https://example.com">Quote</nldd-blockquote>');
 		await waitForUpdate(el);
