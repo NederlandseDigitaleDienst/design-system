@@ -103,6 +103,12 @@ describe('nldd-number-field – size', () => {
 		await waitForUpdate(el);
 		expect(el.style.getPropertyValue('--_number-field-digits')).toBe('0');
 	});
+
+	it('counts the decimals of a step that reads as an exponent', async () => {
+		el = await fixture<NLDDNumberField>('<nldd-number-field min="0" max="1" step="0.0000001"></nldd-number-field>');
+		await waitForUpdate(el);
+		expect(el.style.getPropertyValue('--_number-field-digits')).toBe('9');
+	});
 });
 
 

@@ -154,11 +154,13 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 	 */
 	private _longestNumber(): number {
 		if (!Number.isFinite(this.min) || !Number.isFinite(this.max)) return 0;
-		const decimals = (String(this.step).split('.')[1] ?? '').length;
-		const length = (n: number) => {
-			const [whole, fraction = ''] = String(n).split('.');
-			return whole.length + (Math.max(decimals, fraction.length) ? Math.max(decimals, fraction.length) + 1 : 0);
+		// String(0.0000001) is "1e-7", so the decimals come from the mantissa and the exponent.
+		const decimalsOf = (n: number) => {
+			const [mantissa, exponent = '0'] = String(n).split('e');
+			return Math.max(0, (mantissa.split('.')[1] ?? '').length - Number(exponent));
 		};
+		const decimals = decimalsOf(this.step);
+		const length = (n: number) => n.toFixed(Math.min(100, Math.max(decimals, decimalsOf(n)))).length;
 		return Math.max(length(this.min), length(this.max));
 	}
 
