@@ -114,9 +114,7 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 	set value(next: number | string | null) {
 		// React 19 sets an attribute as the property, so `.value = "6"` is read as the
 		// attribute is; otherwise + would append and give "61".
-		const old = this._value;
 		this._value = typeof next === 'string' ? emptyOrNumber(next) : next;
-		this.requestUpdate('value', old);
 	}
 
 	@property({ type: Number })
