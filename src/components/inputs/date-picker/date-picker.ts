@@ -2,7 +2,7 @@
  * Nederlandse Digitale Dienst Date Picker Component (Lit + TypeScript)
  *
  * A calendar for picking a date or a period. The component works on its own
- * (inline on a page, in a filter panel) and also sits in the popover of
+ * (inline on a page, in a filter area) and also sits in the popover of
  * nldd-date-field.
  *
  * Values are always ISO (yyyy-mm-dd). With `range` the user picks a start and

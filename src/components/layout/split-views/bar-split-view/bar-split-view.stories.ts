@@ -54,13 +54,13 @@ export default {
 	},
 };
 
-type Placement = { order: [number, number, number]; above?: string };
+type Placement = { order: [number, number, number]; hideBelow?: string };
 
 // Reusable toolbar matching the WithPriority story from nldd-toolbar
-const toolbar = ({ order, above }: Placement) => html`
+const toolbar = ({ order, hideBelow }: Placement) => html`
 	<nldd-container
 		slot="toolbar"
-		above=${ifDefined(above)}
+		hide-below=${ifDefined(hideBelow)}
 		sm-order=${order[0]}
 		md-order=${order[1]}
 		lg-order=${order[2]}
@@ -302,11 +302,11 @@ export const WisselVolgorde = {
 export const ResponsieveBalken = {
 	render: () => html`
 	<nldd-bar-split-view style="height: 600px;">
-		${toolbar({ order: [1, 1, 1], above: 'md' })}
+		${toolbar({ order: [1, 1, 1], hideBelow: 'md' })}
 		${mainContent({ order: [2, 2, 2] })}
 		<nldd-container
 			slot="mobile-bar"
-			only="sm"
+			hide-above="sm"
 			sm-order="3"
 			padding-inline="16"
 			padding-block="12"

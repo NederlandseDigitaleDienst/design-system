@@ -10,6 +10,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 import { nlddListItemSegmentTranslations } from './list-item-segment.i18n.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
+import { PressFeedback } from '../../../utilities/press-feedback.js';
 import { anchorPopoverTarget, popoverTargetOf } from '../../../utilities/overlay-invoker.js';
 
 export type ListItemSegmentWidth = 'fit-content' | 'full';
@@ -276,7 +277,7 @@ export class NLDDListItemSegment extends withTranslations(LitElement, nlddListIt
 
 	private _onPointerDown = (e: PointerEvent) => {
 		if (e.button > 0 || this.disabled) return;
-		this._control?.classList.add('is-pressed');
+		this._pressFeedback.start(e);
 		window.addEventListener('pointerup', this._clearPressed);
 		window.addEventListener('pointercancel', this._clearPressed);
 		// Safari does not focus a <button> on click, so a row whose paint follows
@@ -287,10 +288,12 @@ export class NLDDListItemSegment extends withTranslations(LitElement, nlddListIt
 		this._control?.focus({ preventScroll: true });
 	};
 
+	private _pressFeedback = new PressFeedback(() => this._control);
+
 	private _clearPressed = () => {
 		window.removeEventListener('pointerup', this._clearPressed);
 		window.removeEventListener('pointercancel', this._clearPressed);
-		this._control?.classList.remove('is-pressed');
+		this._pressFeedback.clear();
 	};
 
 	/** Delegates focus to the inner control so consumers needn't reach into shadow DOM. */

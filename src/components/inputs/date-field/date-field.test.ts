@@ -984,6 +984,19 @@ describe('nldd-date-field meldt wat value niet kan zeggen', () => {
 		expect(el.internals.validationMessage).toBe('Een datum als dd-mm-jjjj');
 	});
 
+	// The documented pattern for a filter without a submit, read on the element.
+	it('answers on the element itself, already in the change listener', async () => {
+		el = await fixture<NLDDDateField>('<nldd-date-field></nldd-date-field>');
+		let heard: { value: string; badInput: boolean; valid: boolean } | null = null;
+		el.addEventListener('change', () => {
+			heard = { value: el.value, badInput: el.validity.badInput, valid: el.checkValidity() };
+		});
+		await type(el, '31-02-2026');
+		expect(heard).toEqual({ value: '', badInput: true, valid: false });
+		expect(el.validationMessage).toBe('Een datum als dd-mm-jjjj');
+		expect(el.willValidate).toBe(true);
+	});
+
 	it('is valid again once the text is a date or gone', async () => {
 		el = await fixture<NLDDDateField>('<nldd-date-field></nldd-date-field>');
 		await type(el, 'Test');

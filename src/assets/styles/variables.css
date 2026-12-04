@@ -267,14 +267,14 @@
 	/* ## Corner radius */
 
 	--primitives-corner-radius-none: 0px;
-	--primitives-corner-radius-xxs: 4px;
-	--primitives-corner-radius-xs: 6px;
-	--primitives-corner-radius-sm: 8px;
-	--primitives-corner-radius-md: 10px;
-	--primitives-corner-radius-lg: 12px;
-	--primitives-corner-radius-xl: 16px;
-	--primitives-corner-radius-xxl: 20px;
-	--primitives-corner-radius-xxxl: 24px;
+	--primitives-corner-radius-xxs: 0px;
+	--primitives-corner-radius-xs: 0px;
+	--primitives-corner-radius-sm: 0px;
+	--primitives-corner-radius-md: 0px;
+	--primitives-corner-radius-lg: 0px;
+	--primitives-corner-radius-xl: 0px;
+	--primitives-corner-radius-xxl: 0px;
+	--primitives-corner-radius-xxxl: 0px;
 	--primitives-corner-radius-full: 9999px;
 
 	/* ## Typography */
@@ -1666,9 +1666,22 @@
 	--semantics-tooltips-padding-inline: var(--primitives-space-8);
 	--semantics-tooltips-font: var(--primitives-font-body-xs-regular-tight);
 
+	/* ## Images */
+
+	--semantics-images-corner-radius: var(--primitives-corner-radius-md);
+
 	/* ## Tiles */
 
-	--semantics-tiles-corner-radius: 20%;
+	--semantics-tiles-corner-ratio: 0;
+
+	/* ## Tracks */
+
+	--semantics-tracks-corner-radius: var(--primitives-corner-radius-none);
+	--semantics-tracks-line-cap: butt;
+
+	/* ## Data bars */
+
+	--semantics-data-bars-corner-radius: var(--primitives-corner-radius-xxs);
 
 	/* ## Overlays */
 

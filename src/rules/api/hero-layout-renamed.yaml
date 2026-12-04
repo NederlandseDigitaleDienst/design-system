@@ -1,0 +1,12 @@
+severity: error
+aliases: ['hero-corner-layout-no-effect']
+context: 'nldd-hero[layout]'
+removed: ['layout']
+message: '`layout` is gone from nldd-hero: `main-position` now says both where the content area stands and whether it overlaps. layout="contained" keeps its position (no `main-position` is "bottom-left"); layout="overlap" becomes "overlap-left", "overlap-center" or "overlap-right", after the horizontal side of `main-position`.'
+examples:
+  passed:
+    - '<nldd-hero main-position="top-left"></nldd-hero>'
+    - '<nldd-hero main-position="overlap-right"></nldd-hero>'
+  failed:
+    - '<nldd-hero layout="contained" main-position="top-left"></nldd-hero>'
+    - '<nldd-hero layout="overlap"></nldd-hero>'

@@ -14,6 +14,7 @@ export const activityIndicatorStyles = css`
 		--_activity-indicator-color: var(--context-content-color);
 		--_activity-indicator-track-opacity: 0.25;
 		--_activity-indicator-stroke-width: 2;
+		--_activity-indicator-line-cap: var(--semantics-tracks-line-cap);
 		--_activity-indicator-rotation-duration: 0.8s;
 		--_activity-indicator-fade-duration: var(--primitives-transition-duration-slow);
 		--_activity-indicator-fade-easing: ease-out;
@@ -198,7 +199,7 @@ export const activityIndicatorStyles = css`
 	.activity-indicator__indicator {
 		stroke: var(--_activity-indicator-color);
 		stroke-width: var(--_activity-indicator-stroke-width);
-		stroke-linecap: round;
+		stroke-linecap: var(--_activity-indicator-line-cap);
 		stroke-dasharray: 25 100;
 		transform-origin: 50% 50%;
 		animation: activity-indicator-rotate var(--_activity-indicator-rotation-duration) linear infinite;

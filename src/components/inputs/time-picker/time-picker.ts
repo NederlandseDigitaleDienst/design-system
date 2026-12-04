@@ -3,7 +3,7 @@
  *
  * Two columns, hours and minutes, that slide like a wheel past the selection in
  * the middle. The component works on its own (inline on a page, in a filter
- * panel) and also sits in the popover of nldd-time-field. There the field sets
+ * area) and also sits in the popover of nldd-time-field. There the field sets
  * `value`, `min`, `max` and `step`; set them on the field. Values are always
  * 24-hour `HH:mm`.
  *

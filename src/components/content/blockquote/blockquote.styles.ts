@@ -127,8 +127,8 @@ export const blockquoteStyles = css`
 		display: flex;
 		margin: 0;
 		border-left: var(--semantics-blockquotes-border);
-		padding-inline: var(--_blockquote-spacing);
-		padding-bottom: 0;
+		padding: 0 0 0 0.75lh;
+		font: var(--_blockquote-quote-font);
 		flex-direction: column;
 		gap: calc(var(--_blockquote-spacing) / 2);
 		--context-content-color: var(--semantics-content-color);

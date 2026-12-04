@@ -37,7 +37,8 @@ export const sliderStyles = css`
 		--_slider-histogram-selected-color: var(--_slider-fill-color);
 		--_slider-histogram-border-color: light-dark(var(--primitives-color-neutral-200), var(--primitives-color-neutral-350));
 		--_slider-histogram-selected-border-color: var(--_slider-fill-highlight-border-color);
-		--_slider-histogram-bar-corner-radius: var(--primitives-space-2);
+		--_slider-histogram-bar-corner-radius: var(--semantics-data-bars-corner-radius);
+		--_slider-track-corner-radius: var(--semantics-tracks-corner-radius);
 		--_slider-histogram-bar-height: 0;
 		--_slider-tooltip-offset: var(--primitives-space-8);
 		--_slider-histogram-tooltip-offset: var(--primitives-space-4);
@@ -121,7 +122,7 @@ export const sliderStyles = css`
 	.slider__fill {
 		position: absolute;
 		top: 50%;
-		border-radius: var(--_slider-track-height);
+		border-radius: var(--_slider-track-corner-radius);
 		pointer-events: none;
 		height: var(--_slider-track-height);
 		transform: translateY(-50%);

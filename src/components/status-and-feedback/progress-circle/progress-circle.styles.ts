@@ -18,6 +18,7 @@ export const progressCircleStyles = css`
 		   grows with circle size — must match getStrokeWidthPx() in the
 		   template file. */
 		--_progress-circle-stroke-width: calc(4px * 100 / 28);
+		--_progress-circle-line-cap: var(--semantics-tracks-line-cap);
 		--_progress-circle-track-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-150));
 		--_progress-circle-track-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-200));
 		--_progress-circle-caption-gap: var(--primitives-space-8);
@@ -94,13 +95,12 @@ export const progressCircleStyles = css`
 		opacity: 0;
 	}
 
-	/* Progress variant: rounded caps for friendly segment ends. The JS gap
-	   calculation compensates for the half-stroke-width extension so the
-	   visible gap between segments stays consistent.
-	   Distribution variant: butt caps keep the segment boundaries crisp. */
+	/* The JS gap calculation reads the cap, since a round one extends past
+	   the path end. Distribution keeps butt caps for crisp boundaries. */
 
-	.progress-circle__segment-indicator {
-		stroke-linecap: round;
+	.progress-circle__segment-indicator,
+	.progress-circle__indeterminate-indicator {
+		stroke-linecap: var(--_progress-circle-line-cap);
 	}
 
 	:host([variant="distribution"]) .progress-circle__segment-indicator {

@@ -220,7 +220,7 @@ export const Standaard = ({ inspectorAsSheet, primarySidebarAsSheet }: Record<st
 /**
  * Split views can be nested. Here a bar split view is placed inside
  * the main pane of a navigation split view, creating an editor-like layout
- * with a sidebar, an editor area, and an output panel below it.
+ * with a sidebar, an editor area, and an output pane below it.
  */
 export const GenestdeSplitView = {
 	render: () => html`

@@ -80,6 +80,11 @@ export const devRules: DevRule[] = [
 		"report": ":has(> :not([slot]))"
 	},
 	{
+		"id": "bar-split-view-visibility-renamed",
+		"message": "A pane of nldd-bar-split-view now takes `hide-below` and `hide-above`, as a cell does, and `above`, `below` and `only` do nothing: `above=\"md\"` is `hide-below=\"md\"`, `below=\"md\"` is `hide-above=\"md\"`, and `only=\"md\"` is both. Change it here and on every other pane.",
+		"context": "nldd-bar-split-view > :is([above], [below], [only]), [slot]:is([above], [below], [only])"
+	},
+	{
 		"id": "blockquote-custom-size-invalid",
 		"message": "This is not a size the quote can use, so it keeps its own size at this breakpoint. Use a length such as \"32px\" or \"2rem\", not a keyword.",
 		"context": "nldd-blockquote:state(invalid-custom-size)"
@@ -323,18 +328,13 @@ export const devRules: DevRule[] = [
 		"context": "nldd-hero:state(corner-unknown)"
 	},
 	{
-		"id": "hero-corner-layout-no-effect",
-		"message": "`corner` only applies with layout=\"contained\" and the panel in a corner or along a side, so this hero stays rectangular. Set layout=\"contained\" and put the panel in a corner or along a side, or drop the corner.",
-		"context": "nldd-hero:state(corner-unsupported)"
-	},
-	{
 		"id": "hero-corner-no-full-width",
 		"message": "`corner` with width=\"full\" runs the hero to the edge of the screen. A shape with a rounded corner always keeps a margin around it; leave width=\"full\" off or drop the corner.",
 		"context": "nldd-hero:is([corner]:not([corner=\"\"]), [corner=\"\"])[width=\"full\"]"
 	},
 	{
 		"id": "hero-corner-under-panel-no-effect",
-		"message": "This corner sits under the panel, so the rounded corner does not show. Choose a corner the panel leaves free, or leave the value empty to let the hero choose.",
+		"message": "This corner sits under the content area, so the rounded corner does not show. Choose a corner the content area leaves free, or leave the value empty to let the hero choose.",
 		"context": "nldd-hero:state(corner-covered)"
 	},
 	{
@@ -343,24 +343,29 @@ export const devRules: DevRule[] = [
 		"context": "nldd-hero[height]:not([height=\"\"])"
 	},
 	{
+		"id": "hero-layout-renamed",
+		"message": "`layout` is gone from nldd-hero: `main-position` now says both where the content area stands and whether it overlaps. layout=\"contained\" keeps its position (no `main-position` is \"bottom-left\"); layout=\"overlap\" becomes \"overlap-left\", \"overlap-center\" or \"overlap-right\", after the horizontal side of `main-position`.",
+		"context": "nldd-hero[layout]"
+	},
+	{
 		"id": "hero-main-width-invalid",
 		"message": "`main-width` is not \"auto\", \"full\" or a CSS width, and falls back to \"auto\", which follows the content between 480px and 640px.",
 		"context": "nldd-hero:state(invalid-main-width)"
 	},
 	{
 		"id": "hero-overlap-needs-taller-panel",
-		"message": "With layout=\"overlap\" the panel is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or set layout=\"contained\" to keep the panel on the image.",
+		"message": "With an overlap position the content area is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).",
 		"context": "nldd-hero:state(short-overlap-panel)"
 	},
 	{
 		"id": "hide-above-lg-no-effect",
 		"message": "hide-above=\"lg\" never hides anything: there is no breakpoint above lg. The smallest value that hides is \"sm\". Leave the attribute off if you meant \"always visible\".",
-		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-above=\"lg\"]"
+		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-above=\"lg\"], nldd-bar-split-view > [hide-above=\"lg\"], [slot][hide-above=\"lg\"]"
 	},
 	{
 		"id": "hide-below-sm-no-effect",
 		"message": "hide-below=\"sm\" never hides anything: there is no breakpoint below sm. The value names the breakpoint you hide below, so the smallest one that hides is \"md\". Leave the attribute off if you meant \"always visible\".",
-		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-below=\"sm\"]"
+		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-below=\"sm\"], nldd-bar-split-view > [hide-below=\"sm\"], [slot][hide-below=\"sm\"]"
 	},
 	{
 		"id": "icon-box-renamed",
@@ -396,6 +401,11 @@ export const devRules: DevRule[] = [
 		"id": "image-needs-alt",
 		"message": "A non-decorative image needs a non-empty `alt`. Set `decorative` if the image conveys no information.",
 		"context": "nldd-image:state(no-alt)"
+	},
+	{
+		"id": "image-shape-renamed",
+		"message": "`shape=\"square\"` and `shape=\"rounded\"` are now `shape=\"rectangle\"`, the default, which takes `--semantics-images-corner-radius`. Rename it here and on every other nldd-image, or leave `shape` out.",
+		"context": "nldd-image:is([shape=\"square\"], [shape=\"rounded\"])"
 	},
 	{
 		"id": "image-slotted-needs-alternative",
@@ -1845,14 +1855,9 @@ export const devRules: DevRule[] = [
 		"context": "nldd-hero[main-background]:not([main-background=\"accent\"], [main-background=\"base\"])"
 	},
 	{
-		"id": "invalid-value-hero-layout",
-		"message": "`layout` on nldd-hero takes: contained, overlap.",
-		"context": "nldd-hero[layout]:not([layout=\"contained\"], [layout=\"overlap\"])"
-	},
-	{
 		"id": "invalid-value-hero-main-position",
-		"message": "`main-position` on nldd-hero takes: bottom-center, bottom-left, bottom-right, left, right, top-center, top-left, top-right.",
-		"context": "nldd-hero[main-position]:not([main-position=\"bottom-center\"], [main-position=\"bottom-left\"], [main-position=\"bottom-right\"], [main-position=\"left\"], [main-position=\"right\"], [main-position=\"top-center\"], [main-position=\"top-left\"], [main-position=\"top-right\"])"
+		"message": "`main-position` on nldd-hero takes: bottom-center, bottom-left, bottom-right, left, overlap-center, overlap-left, overlap-right, right, top-center, top-left, top-right.",
+		"context": "nldd-hero[main-position]:not([main-position=\"bottom-center\"], [main-position=\"bottom-left\"], [main-position=\"bottom-right\"], [main-position=\"left\"], [main-position=\"overlap-center\"], [main-position=\"overlap-left\"], [main-position=\"overlap-right\"], [main-position=\"right\"], [main-position=\"top-center\"], [main-position=\"top-left\"], [main-position=\"top-right\"])"
 	},
 	{
 		"id": "invalid-value-hero-background",
@@ -1971,8 +1976,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "invalid-value-image-shape",
-		"message": "`shape` on nldd-image takes: circle, rounded, square.",
-		"context": "nldd-image[shape]:not([shape=\"circle\"], [shape=\"rounded\"], [shape=\"square\"])"
+		"message": "`shape` on nldd-image takes: circle, rectangle.",
+		"context": "nldd-image[shape]:not([shape=\"circle\"], [shape=\"rectangle\"])"
 	},
 	{
 		"id": "invalid-value-image-object-fit",

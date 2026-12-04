@@ -5850,7 +5850,7 @@
               "expandedType": {
                 "text": "'lg' | 'md'"
               },
-              "description": "Size of the quote: 'md' (default) or 'lg', for a quote that stands out on its own, such as on a landing page. Only the quote grows; the attribution and the border stay as they are"
+              "description": "Size of the quote: 'md' (default) or 'lg', for a quote that stands out on its own, such as on a landing page. Only the quote grows, and its distance from the border with it, three quarters of its line height; the attribution and the border stay as they are"
             },
             {
               "name": "sm-custom-size",
@@ -5859,7 +5859,7 @@
               },
               "default": "''",
               "fieldName": "smCustomSize",
-              "description": "A size of your own for the quote at sm, any CSS length (e.g. '32px', '2rem', 'clamp(1.5rem, 4vw, 3rem)'), for a quote that stands out on its own, such as on a landing page. For a larger quote, try `size=\"lg\"` first. Set per breakpoint on purpose: a breakpoint without one keeps the size from `size`, so a quote made large for a wide screen never breaks a narrow one. Never smaller than the size from `size` at the same breakpoint: a smaller value shows at that size, and a fixed length that is smaller says so in development (a relative value, such as vw, em or a percentage, is not checked there; the floor still holds). Only the quote grows, with its line height and the space between paragraphs; the attribution and the border stay as they are. An invalid value falls back to `size`"
+              "description": "A size of your own for the quote at sm, any CSS length (e.g. '32px', '2rem', 'clamp(1.5rem, 4vw, 3rem)'), for a quote that stands out on its own, such as on a landing page. For a larger quote, try `size=\"lg\"` first. Set per breakpoint on purpose: a breakpoint without one keeps the size from `size`, so a quote made large for a wide screen never breaks a narrow one. Never smaller than the size from `size` at the same breakpoint: a smaller value shows at that size, and a fixed length that is smaller says so in development (a relative value, such as vw, em or a percentage, is not checked there; the floor still holds). Only the quote grows, with its line height, the space between paragraphs and its distance from the border; the attribution and the border stay as they are. An invalid value falls back to `size`"
             },
             {
               "name": "md-custom-size",
@@ -6435,7 +6435,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Draw the icon on a tile, a filled square. `color` and `custom-color` then paint the tile and the glyph takes the contrasting color, and `size` measures the tile: the glyph is four fifths of it. The corner is `--semantics-tiles-corner-radius`, a fifth of the tile, as on an organization `nldd-avatar`.",
+              "description": "Draw the icon on a tile, a filled square. `color` and `custom-color` then paint the tile and the glyph takes the contrasting color, and `size` measures the tile: the glyph is four fifths of it. The corner is the tile times `--semantics-tiles-corner-ratio`, as on an organization `nldd-avatar` and `nldd-keyboard-shortcut`: square by default.",
               "name": "tile",
               "default": "false",
               "fieldName": "tile"
@@ -6503,7 +6503,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "An editorial line that shows authors or editors: optional avatar or avatars, a name line and supporting text (a role or a date, for instance). Every part is optional. The name line and the supporting text come in as an attribute, which the component draws as a `<p>`, or as a `<p>` of your own in the slot. Use the slot for richer content and put it in that `<p>`: a `<time datetime=\"…\">` for a machine-readable date, or an `nldd-link` to the author's profile. Text with a plain link, bold or code in it goes in the slot as an `nldd-text` with the `<p>` in it, which brings the inline styles of nldd-text. Slotted content replaces the matching attribute. Each of the two chooses for itself, so a `<p>` with a link in `text` can go with plain `supporting-text`. The element in a slot takes the text style of the identity, an nldd-text too: a font, margin or other style the page sets on it does not apply, and nor does a `size`, `color` or `weight` on the nldd-text. The name line, the supporting text and the links in them take their colors from the surface the identity stands on, such as the accent panel of `nldd-hero`. On such a colored surface, slot the avatar and give it `color=\"content\"`: the neutral fill hardly stands out there in the dark scheme. An avatar from `avatar-src` is always neutral. One avatar you slot as it is, and identity gives it its size. For more than one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the surface color. Identity does not build that group itself, because the avatars are the consumer's light DOM and a group can only style what arrives as its own child. On a colored surface, pass that color on through `--context-background-color` so the ring follows it. Set the avatars to decorative (or an `img` to `alt=\"\"`) when the names already stand in the text. On narrow widths (an sm container, 640px and under) with more than one avatar the row of avatars moves above the names, so the text keeps the full width. With one avatar the identity stays on a single line. For a single avatar you can also hand over `avatar-src` (with an optional `avatar-srcset`) as an attribute instead of slotting; its size is fixed at 40px. Slotted avatars take precedence over `avatar-src`.",
+          "description": "An editorial line that shows authors or editors: optional avatar or avatars, a name line and supporting text (a role or a date, for instance). Every part is optional. The name line and the supporting text come in as an attribute, which the component draws as a `<p>`, or as a `<p>` of your own in the slot. Use the slot for richer content and put it in that `<p>`: a `<time datetime=\"…\">` for a machine-readable date, or an `nldd-link` to the author's profile. Text with a plain link, bold or code in it goes in the slot as an `nldd-text` with the `<p>` in it, which brings the inline styles of nldd-text. Slotted content replaces the matching attribute. Each of the two chooses for itself, so a `<p>` with a link in `text` can go with plain `supporting-text`. The element in a slot takes the text style of the identity, an nldd-text too: a font, margin or other style the page sets on it does not apply, and nor does a `size`, `color` or `weight` on the nldd-text. The name line, the supporting text and the links in them take their colors from the surface the identity stands on, such as the accent content area of `nldd-hero`. On such a colored surface, slot the avatar and give it `color=\"content\"`: the neutral fill hardly stands out there in the dark scheme. An avatar from `avatar-src` is always neutral. One avatar you slot as it is, and identity gives it its size. For more than one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the surface color. Identity does not build that group itself, because the avatars are the consumer's light DOM and a group can only style what arrives as its own child. On a colored surface, pass that color on through `--context-background-color` so the ring follows it. Set the avatars to decorative (or an `img` to `alt=\"\"`) when the names already stand in the text. On narrow widths (an sm container, 640px and under) with more than one avatar the row of avatars moves above the names, so the text keeps the full width. With one avatar the identity stays on a single line. For a single avatar you can also hand over `avatar-src` (with an optional `avatar-srcset`) as an attribute instead of slotting; its size is fixed at 40px. Slotted avatars take precedence over `avatar-src`.",
           "name": "NLDDIdentity",
           "members": [
             {
@@ -6670,7 +6670,7 @@
               "type": {
                 "text": "ImageShape"
               },
-              "default": "'square'",
+              "default": "'rectangle'",
               "attribute": "shape",
               "reflects": true
             },
@@ -6846,12 +6846,12 @@
               "type": {
                 "text": "ImageShape"
               },
-              "default": "'square'",
+              "default": "'rectangle'",
               "fieldName": "shape",
               "expandedType": {
-                "text": "'circle' | 'rounded' | 'square'"
+                "text": "'circle' | 'rectangle'"
               },
-              "description": "Corner shape (default: 'square')"
+              "description": "Shape of the image (default: 'rectangle'). 'rectangle' takes `--semantics-images-corner-radius`, as an image in nldd-rich-text does. 'circle' makes a circle of a square image and an ellipse of any other"
             },
             {
               "name": "width",
@@ -7225,7 +7225,7 @@
                 "text": "Color"
               },
               "default": "'neutral'",
-              "description": "'neutral' (default) uses the component's own palette. 'content' makes the\nkeys and separators adopt the content color of the context, with a\ntranslucent contrast fill and highlight border, useful on filled panels or\nhighlighted rows.",
+              "description": "'neutral' (default) uses the component's own palette. 'content' makes the\nkeys and separators adopt the content color of the context, with a\ntranslucent contrast fill and highlight border, useful on filled surfaces or\nhighlighted rows.",
               "attribute": "color",
               "reflects": true
             },
@@ -7989,7 +7989,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "One run of body text at a size from the type scale. It is what you reach for where an app would otherwise write a bare `<p>` and inherit whatever the page happens to set: a line under a title, a sentence in a panel, a caption. Every combination it offers exists as a token, so it cannot invent typography: it only names what the scale already has. The three axes are the same three the tokens carry: size, weight and line height. Plain text goes in `text`, and the component draws a `<p>` for it. Text with a link, a `<strong>` or a tag goes in the slot, in a `<p>` of your own, or a `<span>` where the text is no paragraph, such as a label or a number. What is in the slot is in the HTML before any script runs; `text` is drawn in the browser. On a page of a website that has to read without script, use the slot. The element in the slot takes the text style of the component: a font, margin or other style the page sets on it does not apply. Not for headings, which is `nldd-title`, and not for a block of prose with its own rhythm, spacing and media widths, which is `nldd-rich-text`. This is one run of text and nothing around it. For large letters that are not a heading, such as a number or a statement on a landing page, take a display size: `display-6` to `display-1` are the sizes of `nldd-title`, with its weight, typeface and line height, and they follow the breakpoint as a title does. `weight` and `line-height` belong to the body sizes and do nothing at a display size. For a statement larger than `display-1`, give each breakpoint a size of its own with `sm-custom-size`, `md-custom-size` and `lg-custom-size`. Color follows the context channel a list item, menu or table sets on its content, so text inside a row travels with that row as it is hovered or selected. Standalone that channel is unset and the semantic color answers. A line stops at `--semantics-text-max-width`, 40em, so it holds the same number of characters at every size and a wide column does not turn one sentence into a ruler. Override that variable, or `max-width` on the element, where a line is meant to run the full width: a label in a table cell, a value beside its own heading. Text breaks at spaces and hyphens. A word wider than the line, such as a long compound, a URL or a code, breaks between two letters, so no text runs out of a narrow box. Set `hyphens` to break long words by syllable instead, with a hyphen. A display size always does that for a word of at least 12 letters. A soft hyphen (`&shy;`) in the text marks a break of your own at any size. Inline `<code>` breaks as the text does, at its own hyphens, and is never hyphenated by syllable: a hyphen the browser adds would read as code.",
+          "description": "One run of body text at a size from the type scale. It is what you reach for where an app would otherwise write a bare `<p>` and inherit whatever the page happens to set: a line under a title, a sentence on a surface, a caption. Every combination it offers exists as a token, so it cannot invent typography: it only names what the scale already has. The three axes are the same three the tokens carry: size, weight and line height. Plain text goes in `text`, and the component draws a `<p>` for it. Text with a link, a `<strong>` or a tag goes in the slot, in a `<p>` of your own, or a `<span>` where the text is no paragraph, such as a label or a number. What is in the slot is in the HTML before any script runs; `text` is drawn in the browser. On a page of a website that has to read without script, use the slot. The element in the slot takes the text style of the component: a font, margin or other style the page sets on it does not apply. Not for headings, which is `nldd-title`, and not for a block of prose with its own rhythm, spacing and media widths, which is `nldd-rich-text`. This is one run of text and nothing around it. For large letters that are not a heading, such as a number or a statement on a landing page, take a display size: `display-6` to `display-1` are the sizes of `nldd-title`, with its weight, typeface and line height, and they follow the breakpoint as a title does. `weight` and `line-height` belong to the body sizes and do nothing at a display size. For a statement larger than `display-1`, give each breakpoint a size of its own with `sm-custom-size`, `md-custom-size` and `lg-custom-size`. Color follows the context channel a list item, menu or table sets on its content, so text inside a row travels with that row as it is hovered or selected. Standalone that channel is unset and the semantic color answers. A line stops at `--semantics-text-max-width`, 40em, so it holds the same number of characters at every size and a wide column does not turn one sentence into a ruler. Override that variable, or `max-width` on the element, where a line is meant to run the full width: a label in a table cell, a value beside its own heading. Text breaks at spaces and hyphens. A word wider than the line, such as a long compound, a URL or a code, breaks between two letters, so no text runs out of a narrow box. Set `hyphens` to break long words by syllable instead, with a hyphen. A display size always does that for a word of at least 12 letters. A soft hyphen (`&shy;`) in the text marks a break of your own at any size. Inline `<code>` breaks as the text does, at its own hyphens, and is never hyphenated by syllable: a hyphen the browser adds would read as code.",
           "name": "NLDDText",
           "members": [
             {
@@ -11245,6 +11245,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -11279,7 +11346,7 @@
                 "text": "'' | 'content'"
               },
               "default": "''",
-              "description": "'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the panel of nldd-hero. Passed to the control inside.",
+              "description": "'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.",
               "fieldName": "color",
               "expandedType": {
                 "text": "'' | 'content'"
@@ -12123,6 +12190,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -12151,7 +12285,7 @@
                 "text": "'' | 'content'"
               },
               "default": "''",
-              "description": "'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the panel of nldd-hero, where the accent would not stand out. Without it the control uses the accent.",
+              "description": "'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent.",
               "fieldName": "color",
               "expandedType": {
                 "text": "'' | 'content'"
@@ -12705,6 +12839,73 @@
                 }
               },
               "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -13736,6 +13937,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -14389,7 +14657,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "attribute": "size",
@@ -14863,6 +15131,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -14901,7 +15236,7 @@
             {
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "fieldName": "size",
@@ -15166,7 +15501,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A calendar for picking a date or a period. The component works on its own (inline on a page, in a filter panel) and also sits in the popover of nldd-date-field. Values are always ISO (yyyy-mm-dd). With `range` the user picks a start and an end date in two steps. Arrow keys move by day and by week, Home and End to the edges of the week, PageUp and PageDown by month, and with Shift by year; Enter and Space pick. The month title is a live region, so a screen reader hears which month has focus while paging. Dates that `isDateUnavailable` rules out stay reachable by keyboard, so an arrow key never silently skips a run of them.",
+          "description": "A calendar for picking a date or a period. The component works on its own (inline on a page, in a filter area) and also sits in the popover of nldd-date-field. Values are always ISO (yyyy-mm-dd). With `range` the user picks a start and an end date in two steps. Arrow keys move by day and by week, Home and End to the edges of the week, PageUp and PageDown by month, and with Shift by year; Enter and Space pick. The month title is a live region, so a screen reader hears which month has focus while paging. Dates that `isDateUnavailable` rules out stay reachable by keyboard, so an arrow key never silently skips a run of them.",
           "name": "NLDDDatePicker",
           "members": [
             {
@@ -15642,6 +15977,73 @@
                 }
               },
               "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -16697,7 +17099,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "attribute": "size",
@@ -17166,6 +17568,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -17216,7 +17685,7 @@
             {
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "fieldName": "size",
@@ -17465,7 +17934,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "attribute": "size",
@@ -17970,6 +18439,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -17995,7 +18531,7 @@
             {
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "fieldName": "size",
@@ -18405,7 +18941,6 @@
               "type": {
                 "text": "number | null"
               },
-              "default": "null",
               "description": "The value, or null for an empty field. An empty or unreadable attribute is empty too.",
               "attribute": "value"
             },
@@ -18797,6 +19332,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -18872,7 +19474,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')",
+              "description": "Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px'). Without it the value gets room for the longest number from `min` to `max`, with the decimals of `step`, and at least 56px (80px with `spin-buttons=\"none\"`), the same in every browser",
               "fieldName": "width"
             },
             {
@@ -18907,7 +19509,6 @@
               "type": {
                 "text": "number | null"
               },
-              "default": "null",
               "description": "Current value. Leave it out for an empty field, which submits an empty string and takes `min` and `max` as no reason to be invalid: only `required` asks for a value, as with a native number input. As a property, `null` is empty. In an empty field + and - are both enabled, and start at 0, or at the nearer end of the range when 0 lies outside it (`min=\"1\"` starts at 1).",
               "fieldName": "value"
             },
@@ -19653,6 +20254,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -19970,7 +20638,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "attribute": "size",
@@ -20467,6 +21135,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -20505,7 +21240,7 @@
             {
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "fieldName": "size",
@@ -21191,6 +21926,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -21225,7 +22027,7 @@
                 "text": "'' | 'content'"
               },
               "default": "''",
-              "description": "'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the panel of nldd-hero. Passed to the control inside.",
+              "description": "'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.",
               "fieldName": "color",
               "expandedType": {
                 "text": "'' | 'content'"
@@ -22024,6 +22826,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -22058,7 +22927,7 @@
                 "text": "'' | 'content'"
               },
               "default": "''",
-              "description": "'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the panel of nldd-hero, where the accent would not stand out. Without it the control uses the accent.",
+              "description": "'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent.",
               "fieldName": "color",
               "expandedType": {
                 "text": "'' | 'content'"
@@ -22774,6 +23643,73 @@
                 }
               },
               "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -23740,6 +24676,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -24464,6 +25467,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -25181,6 +26251,73 @@
                 }
               },
               "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -25994,6 +27131,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -26607,6 +27811,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -26635,7 +27906,7 @@
                 "text": "'' | 'content'"
               },
               "default": "''",
-              "description": "'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the panel of nldd-hero. Passed to the control inside.",
+              "description": "'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.",
               "fieldName": "color",
               "expandedType": {
                 "text": "'' | 'content'"
@@ -27257,6 +28528,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -27285,7 +28623,7 @@
                 "text": "'' | 'content'"
               },
               "default": "''",
-              "description": "'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the panel of nldd-hero, where the accent would not stand out. Without it the control uses the accent.",
+              "description": "'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent.",
               "fieldName": "color",
               "expandedType": {
                 "text": "'' | 'content'"
@@ -31527,6 +32865,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -32311,7 +33716,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "attribute": "size",
@@ -32846,6 +34251,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -32871,7 +34343,7 @@
             {
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "fieldName": "size",
@@ -33526,7 +34998,7 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "attribute": "size",
@@ -33999,6 +35471,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -34037,7 +35576,7 @@
             {
               "name": "size",
               "type": {
-                "text": "'md' | 'sm'"
+                "text": "'sm' | 'md'"
               },
               "default": "'md'",
               "fieldName": "size",
@@ -34318,7 +35857,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Two columns, hours and minutes, that slide like a wheel past the selection in the middle. The component works on its own (inline on a page, in a filter panel) and also sits in the popover of nldd-time-field. There the field sets `value`, `min`, `max` and `step`; set them on the field. Values are always 24-hour `HH:mm`. Scrolling is choosing: whatever comes to rest in the middle is the value. The keyboard drives that same selection, because that is what a wheel is: hour and minute are each a spinbutton. The columns underneath are aria-hidden, so the same values are not read out twice.",
+          "description": "Two columns, hours and minutes, that slide like a wheel past the selection in the middle. The component works on its own (inline on a page, in a filter area) and also sits in the popover of nldd-time-field. There the field sets `value`, `min`, `max` and `step`; set them on the field. Values are always 24-hour `HH:mm`. Scrolling is choosing: whatever comes to rest in the middle is the value. The keyboard drives that same selection, because that is what a wheel is: hour and minute are each a spinbutton. The columns underneath are aria-hidden, so the same values are not read out twice.",
           "name": "NLDDTimePicker",
           "members": [
             {
@@ -34774,6 +36313,73 @@
                 }
               },
               "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -35853,6 +37459,73 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -36681,6 +38354,73 @@
                 }
               },
               "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -39778,7 +41518,7 @@
               }
             }
           ],
-          "description": "Caps the radius at a third of the shortest side of the area it rounds, so a\nlow hero (a single title without media, a small `media-height`) keeps a\ncorner rather than turning into a drop. Fed by a ResizeObserver on the media\nand the panel; the panel's own limit only counts without media, where it is\nthe whole hero. An area that is not shown measures zero and keeps its limit."
+          "description": "Caps the radius at a third of the shortest side of the area it rounds, so a\nlow hero (a single title without media, a small `media-height`) keeps a\ncorner rather than turning into a drop. Fed by a ResizeObserver on the media\nand the content area; the content area's own limit only counts without media, where it is\nthe whole hero. An area that is not shown measures zero and keeps its limit."
         },
         {
           "kind": "function",
@@ -39831,7 +41571,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The section that says what a page is for: it names the main goal of what you can find there, draws the eye and is the visual welcome. It has a media area and a text panel (the main) that can stand in eight positions. The areas are rectangular; `corner` rounds one corner of each. Use it on pages where a visitor first has to know where they are, such as a home or a topic page; where the title already does that, a section with a title is enough. Like every section it goes in an nldd-page, never in another section, and lays out by the width of that page. The image in a hero sets the mood and is never the main content, so the panel always stands on it. Over an image the panel keeps a section gap from its edges, so it reads as a panel on the image rather than a frame cut out of it; with `main-width=\"full\"` it is a strip across the whole image, the same gap from the sides. On mobile the image comes first and the panel below it, indented by the section gap and overlapping the image by 48px. For an image beside text without that relation, use a section with an image beside text instead. Without media the main fills the whole area; with `main-background=\"base\"` that area gets a border so it stays visible on the base surface. The hero is the head of a page and sits right under the top bar, so on md and lg its top padding is half that of the other page sections: the full distance is meant to separate two sections, and under the top bar it reads as a gap. On sm the top keeps the full distance, as the other sections do. The bottom keeps the full distance to the section below. Set `padding-top` to place a hero elsewhere. By default the panel falls over the bottom of the image and runs on below it (`layout=\"overlap\"`), so the image keeps its height whatever the content. `layout=\"contained\"` keeps the panel on the image, for a short panel or one that stands at the top or along a side. The height of a hero comes from its image: `media-aspect-ratio`, or a fixed `media-height`. The `height` of the other page sections is not used here: as a minimum height for the whole hero it stretched the panel once that sat below the image. A hero given `height` says so in development. The panel takes the accent color of the theme, closest to its reference color in both modes, with a pure white or black content color that it passes on, so the text, links and icons on it keep their contrast. `main-background=\"base\"` gives it the base surface instead. A Rijkshuisstijl color per hero is gone: the theme picks the color for the whole site, and a hero given one says so in development.",
+          "description": "The section that says what a page is for: it names the main goal of what you can find there, draws the eye and is the visual welcome. It has a media area and a content area (the main) that can stand in eleven positions. The areas are rectangular; `corner` rounds one corner of each. Use it on pages where a visitor first has to know where they are, such as a home or a topic page; where the title already does that, a section with a title is enough. Like every section it goes in an nldd-page, never in another section, and lays out by the width of that page. The image in a hero sets the mood and is never the main content, so the content area always stands on it. Over an image the content area keeps a section gap from its edges, so it reads as a content area on the image rather than a frame cut out of it; with `main-width=\"full\"` it is a strip across the whole image, the same gap from the sides. On mobile the image comes first and the content area below it, indented by the section gap and overlapping the image by 48px. For an image beside text without that relation, use a section with an image beside text instead. Without media the main fills the whole area. With `main-background=\"base\"` the content area gets the highlight border of a card, with or without media, so its edge shows where it stands on the base surface. The hero is the head of a page and sits right under the top bar, so on md and lg its top padding is half that of the other page sections: the full distance is meant to separate two sections, and under the top bar it reads as a gap. On sm the top keeps the full distance, as the other sections do. The bottom keeps the full distance to the section below. Set `padding-top` to place a hero elsewhere. By default the content area falls over the bottom of the image and runs on below it (`main-position=\"overlap-left\"`, `overlap-center` or `overlap-right`), so the image keeps its height whatever the content. The other positions keep the content area on the image, for a short content area or one that stands at the top or along a side. The height of a hero comes from its image: `media-aspect-ratio`, or a fixed `media-height`. The `height` of the other page sections is not used here: as a minimum height for the whole hero it stretched the content area once that sat below the image. A hero given `height` says so in development. The content area takes the accent color of the theme, closest to its reference color in both modes, with a pure white or black content color that it passes on, so the text, links and icons on it keep their contrast. `main-background=\"base\"` gives it the base surface instead. A Rijkshuisstijl color per hero is gone: the theme picks the color for the whole site, and a hero given one says so in development.",
           "name": "NLDDHero",
           "members": [
             {
@@ -39851,18 +41591,18 @@
                 "text": "string | null"
               },
               "default": "null",
-              "description": "Rounds one corner of the media area and one of the panel, or without\nmedia one corner of the hero. An empty value lets the hero choose the\ncorner from `main-position`.",
+              "description": "Rounds one corner of the media area and one of the content area, or without\nmedia one corner of the hero. An empty value lets the hero choose the\ncorner from `main-position`.",
               "attribute": "corner",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "layout",
+              "name": "mainPosition",
               "type": {
-                "text": "HeroLayout"
+                "text": "HeroMainPosition"
               },
-              "default": "'overlap'",
-              "attribute": "layout",
+              "default": "'overlap-left'",
+              "attribute": "main-position",
               "reflects": true
             },
             {
@@ -39915,16 +41655,6 @@
               },
               "default": "''",
               "attribute": "overlap-size",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "mainPosition",
-              "type": {
-                "text": "HeroMainPosition"
-              },
-              "default": "'bottom-left'",
-              "attribute": "main-position",
               "reflects": true
             },
             {
@@ -40173,7 +41903,7 @@
               "expandedType": {
                 "text": "'accent' | 'base'"
               },
-              "description": "Surface color of the panel: 'accent' (default), the accent color of the theme, or 'base', the base surface"
+              "description": "Surface color of the content area: 'accent' (default), the accent color of the theme, or 'base', the base surface"
             },
             {
               "name": "corner",
@@ -40181,20 +41911,20 @@
                 "text": "string | null"
               },
               "default": "null",
-              "description": "Rounds one corner of the media area, in the shape language of the Rijkshuisstijl: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right', or empty (or 'auto') to let the hero choose a corner the panel leaves free. With media it applies with `layout=\"contained\"` and the panel in a corner or along a side; with overlap or a centered panel the hero stays rectangular and says so in development. The panel stands against the edge of the image, so a `main-width` in percent (33.33%, 50%) is a share of the image, and gets a corner at half the radius, the one pointing into the image, with more padding along its two sides so the content keeps its distance to the curve. A panel along the same edge as the rounded corner of the image stops before the curve, at the panel's padding from it; a panel along a full side, a `main-width=\"full\"` strip and the panel on mobile stay square. On mobile a bottom corner moves to the top, and the panel stands under the image, as wide as it, instead of overlapping it. Without media the panel is the whole hero: the corner applies in every layout and position, at half the radius, and the hero chooses top-right, or top-left for a panel on the right. The radius comes from the ribbon width: 1.5X on sm, 2X on md and lg, and is never more than a third of the shortest side of the area it rounds, so a low hero keeps a corner rather than a drop. Says so in development when the chosen corner sits under the panel, or with `width=\"full\"`",
+              "description": "Rounds one corner of the media area, in the shape language of the Rijkshuisstijl: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right', or empty (or 'auto') to let the hero choose a corner the content area leaves free. With media it applies in every position: with a content area that overlaps the image takes the corner of `bottom-left`, `bottom-center` or `bottom-right`, and the content area keeps its distance from the edge and stays square; a centered content area gets its corner on the side of the corner of the image. A content area on the image stands against its edge, so a `main-width` in percent (33.33%, 50%) is a share of the image, and gets a corner at half the radius, the one pointing into the image, with more padding along its two sides so the content keeps its distance to the curve. A content area along the same edge as the rounded corner of the image stops before the curve, at the content area's padding from it; a content area along a full side, a `main-width=\"full\"` strip and the content area on mobile stay square. On mobile a bottom corner moves to the top, and the content area stands under the image, as wide as it, instead of overlapping it. Without media the content area is the whole hero: the corner applies in every position, at half the radius, and the hero chooses top-right, or top-left for a content area on the right. The radius comes from the ribbon width: 1.5X on sm, 2X on md and lg, and is never more than a third of the shortest side of the area it rounds, so a low hero keeps a corner rather than a drop. Says so in development when the chosen corner sits under the content area, or with `width=\"full\"`",
               "fieldName": "corner"
             },
             {
-              "name": "layout",
+              "name": "main-position",
               "type": {
-                "text": "HeroLayout"
+                "text": "HeroMainPosition"
               },
-              "default": "'overlap'",
-              "fieldName": "layout",
+              "default": "'overlap-left'",
+              "fieldName": "mainPosition",
               "expandedType": {
-                "text": "'contained' | 'overlap'"
+                "text": "'bottom-center' | 'bottom-left' | 'bottom-right' | 'left' | 'overlap-center' | 'overlap-left' | 'overlap-right' | 'right' | 'top-center' | 'top-left' | 'top-right'"
               },
-              "description": "How the panel relates to the image (default: 'overlap'). 'contained' keeps it on the image, in any of the eight positions; 'overlap' lets it fall `overlap-size` over the bottom of the image and run on below as far as its content needs, so the image keeps its height whatever the content. In 'overlap' the image has a fixed height (320px on md, 400px on lg) unless `media-height` or `media-aspect-ratio` is set, and only the horizontal side of `main-position` counts. A panel shorter than `overlap-size` ends inside the image and says so in development"
+              "description": "Where the content area stands, and how it relates to the image (default: 'overlap-left'). The 'overlap-' positions let it fall `overlap-size` over the bottom of the image and run on below as far as its content needs, so the image keeps its height whatever the content; the image then has a fixed height (320px on md, 400px on lg) unless `media-height` or `media-aspect-ratio` is set, and a content area shorter than `overlap-size` ends inside the image and says so in development. The other positions keep the content area on the image; 'left'/'right' span its full height"
             },
             {
               "name": "width",
@@ -40230,7 +41960,7 @@
               },
               "default": "'auto'",
               "fieldName": "mainWidth",
-              "description": "Width of the panel (default: 'auto'). 'auto' follows the content, between 480px and 640px and never wider than the image allows: a short title gets a narrow panel, a paragraph runs on to a readable line length. 'full' makes a strip across the whole image, at the top or the bottom, and is ignored with 'left'/'right'. Any CSS width (e.g. '560px', '60%') sets it exactly on md and lg, still never wider than the image allows; an invalid value falls back to 'auto'"
+              "description": "Width of the content area (default: 'auto'). 'auto' follows the content, between 480px and 640px and never wider than the image allows: a short title gets a narrow content area, a paragraph runs on to a readable line length. 'full' makes a strip across the whole image, at the top or the bottom, and is ignored with 'left'/'right'. Any CSS width (e.g. '560px', '60%') sets it exactly on md and lg, still never wider than the image allows; an invalid value falls back to 'auto'"
             },
             {
               "name": "overlap-size",
@@ -40239,19 +41969,7 @@
               },
               "default": "''",
               "fieldName": "overlapSize",
-              "description": "With layout=\"overlap\": how far the panel falls over the bottom of the image, any CSS length (default: 160px). The overlap stays the same whatever the height of the image; a panel shorter than this ends inside the image"
-            },
-            {
-              "name": "main-position",
-              "type": {
-                "text": "HeroMainPosition"
-              },
-              "default": "'bottom-left'",
-              "fieldName": "mainPosition",
-              "expandedType": {
-                "text": "'bottom-center' | 'bottom-left' | 'bottom-right' | 'left' | 'right' | 'top-center' | 'top-left' | 'top-right'"
-              },
-              "description": "Position of the text panel (default: 'bottom-left'); 'left'/'right' span the full height"
+              "description": "With an overlap position: how far the content area falls over the bottom of the image, any CSS length (default: 160px). The overlap stays the same whatever the height of the image; a content area shorter than this ends inside the image"
             },
             {
               "name": "media-src",
@@ -40524,7 +42242,7 @@
             },
             {
               "name": "",
-              "description": "Content of the text panel (nldd-title and nldd-rich-text, for instance)"
+              "description": "What goes in the content area (nldd-title and nldd-rich-text, for instance)"
             }
           ]
         }
@@ -44397,7 +46115,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A vertical split view with a main area and an unlimited number of bar panels. Each child determines its order per breakpoint via sm-order, md-order, and lg-order. Children without order attributes are sorted by DOM order. All bars are in normal flow at every breakpoint and stack vertically. A divider is drawn only where the main pane meets an adjacent bar (directly above and/or below main), at every breakpoint including sm. Two stacked bars on the same side never get a divider between them, so a toolbar and a tab-bar read as one visual unit. Consumers never manage dividers themselves. Give each bar a unique slot name (e.g. slot=\"toolbar\", slot=\"status-bar\"). Use slot=\"bar-1\", slot=\"bar-2\" if no meaningful name applies. The main panel always uses slot=\"main\". An nldd-status-bar is a bar of its own and comes first, above the toolbar. Sets --context-background-color, which cascades to all descendants.",
+          "description": "A vertical split view with a main area and an unlimited number of bar panes. Each child determines its order per breakpoint via sm-order, md-order, and lg-order. Children without order attributes are sorted by DOM order. All bars are in normal flow at every breakpoint and stack vertically. A divider is drawn only where the main pane meets an adjacent bar (directly above and/or below main), at every breakpoint including sm. Two stacked bars on the same side never get a divider between them, so a toolbar and a tab-bar read as one visual unit. Consumers never manage dividers themselves. Give each bar a unique slot name (e.g. slot=\"toolbar\", slot=\"status-bar\"). Use slot=\"bar-1\", slot=\"bar-2\" if no meaningful name applies. The main pane always uses slot=\"main\". An nldd-status-bar is a bar of its own and comes first, above the toolbar. Sets --context-background-color, which cascades to all descendants.",
           "name": "NLDDBarSplitView",
           "members": [
             {
@@ -44425,32 +46143,24 @@
               "description": "Background color variant (default: inherit)"
             },
             {
-              "name": "above",
-              "description": "Show this panel from this breakpoint and larger",
+              "name": "hide-below",
+              "description": "Hides this pane below this breakpoint: `sm` | `md` | `lg`, or a length in px, rem or em that the view's width is compared with. The same attribute as on a cell: `hide-below=\"md\"` is hidden in sm and shown from md up. `sm` is the open edge and never hides.",
               "type": {
-                "text": "'sm'|'md'|'lg'"
+                "text": "string"
               },
               "forChildren": true
             },
             {
-              "name": "below",
-              "description": "Show this panel up to and including this breakpoint",
+              "name": "hide-above",
+              "description": "Hides this pane above this breakpoint: `sm` | `md` | `lg`, or a length. `hide-above=\"sm\"` is shown in sm only. `lg` is the open edge and never hides. Together with `hide-below` it keeps a pane to one breakpoint: `hide-below=\"md\" hide-above=\"md\"` shows it in md only.",
               "type": {
-                "text": "'sm'|'md'|'lg'"
-              },
-              "forChildren": true
-            },
-            {
-              "name": "only",
-              "description": "Show this panel only at this breakpoint",
-              "type": {
-                "text": "'sm'|'md'|'lg'"
+                "text": "string"
               },
               "forChildren": true
             },
             {
               "name": "sm-order",
-              "description": "Position of this panel at sm (lower comes first)",
+              "description": "Position of this pane at sm (lower comes first)",
               "type": {
                 "text": "number"
               },
@@ -44458,7 +46168,7 @@
             },
             {
               "name": "md-order",
-              "description": "Position of this panel at md (lower comes first)",
+              "description": "Position of this pane at md (lower comes first)",
               "type": {
                 "text": "number"
               },
@@ -44466,7 +46176,7 @@
             },
             {
               "name": "lg-order",
-              "description": "Position of this panel at lg (lower comes first)",
+              "description": "Position of this pane at lg (lower comes first)",
               "type": {
                 "text": "number"
               },
@@ -44487,11 +46197,11 @@
           "slots": [
             {
               "name": "main",
-              "description": "Central panel for primary content"
+              "description": "Central pane for primary content"
             },
             {
               "name": "*",
-              "description": "Any other unique slot name creates a bar panel"
+              "description": "Any other unique slot name creates a bar pane"
             }
           ]
         }
@@ -44836,7 +46546,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A divider line between panels in a split view. The divider runs from edge to edge in the direction perpendicular to the orientation. An optional drag handle indicates that the divider is draggable (future functionality).",
+          "description": "A divider line between panes in a split view. The divider runs from edge to edge in the direction perpendicular to the orientation. An optional drag handle indicates that the divider is draggable (future functionality).",
           "name": "NLDDSplitViewDivider",
           "members": [
             {
@@ -48160,7 +49870,7 @@
               "type": {
                 "text": "boolean | undefined"
               },
-              "description": "Disclosure state of a row that opens something (a tree row's children, a\ndetails panel). Reflected as `aria-expanded` on the row's own control:\n`listitem` does not support the property, a `<button>` / `<a>` does. Leave\nthe attribute off entirely when the row discloses nothing.",
+              "description": "Disclosure state of a row that opens something (a tree row's children, a\ndetails area). Reflected as `aria-expanded` on the row's own control:\n`listitem` does not support the property, a `<button>` / `<a>` does. Leave\nthe attribute off entirely when the row discloses nothing.",
               "attribute": "expanded",
               "reflects": true
             },
@@ -50539,7 +52249,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu.",
+          "description": "Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu. The `current` item always stays in the bar: if it would fall in the part that does not fit, the items before it go to the menu instead, all of them if the current item alone is wider than the bar.",
           "name": "NLDDMenuBar",
           "members": [
             {
@@ -51528,7 +53238,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The top bar of a page: a logo bar with the Rijkslogo and an optional wordmark, and below it the main bar with the website title, a back button, the global navigation and the utility navigation. On a narrow screen the global navigation moves into a menu sheet behind the menu button. The bar spans the window, so it follows the window's width (sm, md, lg) and not that of its parent: put it in a narrower box and it still lays out for the window. The top bar of a website, and of nothing else: put it in the `header` slot of an `nldd-page`. Do not combine it with a split view. A split view is the layout of an application, whose panes carry a bar of their own, usually an `nldd-toolbar`, and a site header above it gives a second layer of navigation and a second thing that scrolls. Does a page need a sidebar under this bar, use an `nldd-sidebar-section` inside that `nldd-page`.",
+          "description": "The top bar of a page: a logo bar with the Rijkslogo and an optional wordmark, and below it the main bar with the website title, a back button, the global navigation and the utility navigation. On a narrow screen the global navigation moves into a menu sheet behind the menu button, and the ribbon stands alone: the wordmark is hidden, but still names the logo for a screen reader. The bar spans the window, so it follows the window's width (sm, md, lg) and not that of its parent: put it in a narrower box and it still lays out for the window. The top bar of a website, and of nothing else: put it in the `header` slot of an `nldd-page`. Do not combine it with a split view. A split view is the layout of an application, whose panes carry a bar of their own, usually an `nldd-toolbar`, and a site header above it gives a second layer of navigation and a second thing that scrolls. Does a page need a sidebar under this bar, use an `nldd-sidebar-section` inside that `nldd-page`.",
           "name": "NLDDTopNavigationBar",
           "members": [
             {
@@ -51679,7 +53389,7 @@
               },
               "default": "''",
               "fieldName": "logoTitle",
-              "description": "Title of the wordmark next to the logo. Without it the logo stands alone."
+              "description": "Title of the wordmark next to the logo, from md up. Without it the logo stands alone."
             },
             {
               "name": "logo-subtitle",
@@ -51724,7 +53434,7 @@
               },
               "default": "''",
               "fieldName": "websiteTitle",
-              "description": "Name of the website or application, above the menu bar. Empty leaves the title line out. On a narrow screen, where it has a line of its own, a long name wraps; on md and lg it sits beside the menu on one line, so keep it short enough to fit there."
+              "description": "Name of the website or application, above the menu bar. Empty leaves the title line out. On a narrow screen it has a line of its own, centered (under the ribbon, or alone without a logo), and a long name wraps; on md and lg it sits beside the menu on one line, so keep it short enough to fit there."
             },
             {
               "name": "website-href",
@@ -54607,7 +56317,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A narrow, page-wide status bar (24px) with a deep background color per variant. Use it for persistent system state: an outage, planned maintenance, a draft view or a recording in progress. The bar deliberately shows no icon and supports text only. The text itself has to name the status (\"Storing: …\", \"Gepland onderhoud …\"), so the meaning does not follow from color alone (WCAG 1.4.1). Keep the text short: the bar shows one line and truncates with an ellipsis, certainly on narrower screens. For a long message with a lot of information only the essence belongs in the bar. Point to a separate page or sheet for the rest (through `href` or `button`, for instance), where the user can read on. The whole bar can be clickable: set `href` (renders an `<a>`) or `button` (renders a `<button>`; listen for the native `click` event). Without either the bar is static. On interaction a chevron appears as an affordance. One action per bar at most; several actions, or links in running text, belong in nldd-banner. The bar is the first thing on the screen: above nldd-top-navigation-bar or nldd-top-title-bar, across the whole app, also when a split view shows several panes. It reports the state of the service, not of one page, so it never sits inside the content or below a top bar. In a website it goes first in the `header` slot of nldd-page. In an application with nldd-bar-split-view it goes first in the split view, as a bar of its own (`slot=\"status-bar\"`), above the toolbar. Below a top bar, or below a toolbar in a bar of the split view it stands in, it says so in development. At the top of the page, in Safari, its color carries on above the page when the page is pulled down, and the ribbon of an nldd-top-navigation-bar below it then starts under the bar, as it does at rest. role and aria-live are set automatically from the variant: - critical → role=\"alert\" (implies aria-live=\"assertive\"; interrupts the screen reader) - others → role=\"status\" aria-live=\"polite\" Not overridable. If you need a quieter component, pick a different one. Use `critical` only for a real emergency: role=\"alert\" interrupts the screen reader on every change of the content, so do not put text in it that changes regularly (a counting-down timer, for example).",
+          "description": "A narrow, page-wide status bar (24px) with a deep background color per variant. Use it for persistent system state: an outage, planned maintenance, a draft view or a recording in progress. The bar deliberately shows no icon and supports text only. The text itself has to name the status (\"Storing: …\", \"Gepland onderhoud …\"), so the meaning does not follow from color alone (WCAG 1.4.1). Keep the text short: the bar shows one line and truncates with an ellipsis, certainly on narrower screens. For a long message with a lot of information only the essence belongs in the bar. Point to a separate page or sheet for the rest (through `href` or `button`, for instance), where the user can read on. The whole bar can be clickable: set `href` (renders an `<a>`) or `button` (renders a `<button>`; listen for the native `click` event). Without either the bar is static. On interaction a chevron appears as an affordance. One action per bar at most: more text, or more actions, go on the page or sheet it opens. nldd-banner is no alternative, since it belongs in the content of a page and not above the app. The bar is the first thing on the screen: above nldd-top-navigation-bar or nldd-top-title-bar, across the whole app, also when a split view shows several panes. It reports the state of the service, not of one page, so it never sits inside the content or below a top bar. In a website it goes first in the `header` slot of nldd-page. In an application with nldd-bar-split-view it goes first in the split view, as a bar of its own (`slot=\"status-bar\"`), above the toolbar. Below a top bar, or below a toolbar in a bar of the split view it stands in, it says so in development. At the top of the page, in Safari, its color carries on above the page when the page is pulled down, and the ribbon of an nldd-top-navigation-bar below it then starts under the bar, as it does at rest. role and aria-live are set automatically from the variant: - critical → role=\"alert\" (implies aria-live=\"assertive\"; interrupts the screen reader) - others → role=\"status\" aria-live=\"polite\" Not overridable. If you need a quieter component, pick a different one. Use `critical` only for a real emergency: role=\"alert\" interrupts the screen reader on every change of the content, so do not put text in it that changes regularly (a counting-down timer, for example).",
           "name": "NLDDStatusBar",
           "members": [
             {
@@ -56412,6 +58122,101 @@
               }
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "_updating",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_renderPending",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The verdict follows the render, which hands the constraints to the native\ncontrol. A property set from script renders a microtask later, so a\nverdict read in the same task renders first, and answers at once as a\nnative input does. Not from inside an update, which would start it again.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "formDisabledCallback",
               "return": {
@@ -58091,6 +59896,73 @@
               },
               "privacy": "private",
               "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message."
+            },
+            {
+              "kind": "field",
+              "name": "_updating",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "_renderPending",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The verdict follows the render, which hands the constraints to the native\ncontrol. A property set from script renders a microtask later, so a\nverdict read in the same task renders first, and answers at once as a\nnative input does. Not from inside an update, which would start it again."
             },
             {
               "kind": "method",
@@ -60773,6 +62645,70 @@
           "declaration": {
             "name": "PickerPopoverController",
             "module": "src/utilities/picker-popover-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/press-feedback.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "TOUCH_PRESS_DELAY",
+          "type": {
+            "text": "number"
+          },
+          "default": "150",
+          "description": "How long a touch lasts before it shows as a press. iOS waits about as long."
+        },
+        {
+          "kind": "class",
+          "description": "Toggles `is-pressed` on a row's control. A touch shows the press only once\nit has lasted TOUCH_PRESS_DELAY: a tap opens the row without a grey flash\nbefore its current state, and a touch that turns into a scroll is cancelled\nbefore anything shows. Mouse and pen show it at once.",
+          "name": "PressFeedback",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_timer",
+              "type": {
+                "text": "ReturnType<typeof setTimeout> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "start",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clear"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TOUCH_PRESS_DELAY",
+          "declaration": {
+            "name": "TOUCH_PRESS_DELAY",
+            "module": "src/utilities/press-feedback.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PressFeedback",
+          "declaration": {
+            "name": "PressFeedback",
+            "module": "src/utilities/press-feedback.ts"
           }
         }
       ]

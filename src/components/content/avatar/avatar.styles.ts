@@ -35,7 +35,7 @@ export const avatarStyles = css`
 	}
 
 	:host([variant="organization"]) {
-		--_avatar-corner-radius: var(--semantics-tiles-corner-radius);
+		--_avatar-corner-radius: calc(100% * var(--semantics-tiles-corner-ratio));
 	}
 
 	/* The fill (not the text) color must resolve here, so .avatar keeps its

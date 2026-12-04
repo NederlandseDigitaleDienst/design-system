@@ -249,6 +249,25 @@ describe('nldd-progress-circle-segment-indicator', () => {
 		cleanup(parent);
 	});
 
+	it('leaves a smaller gap when the theme gives the tracks butt caps', async () => {
+		const markup = (style: string) => `
+			<nldd-progress-circle max="100" ${style}>
+				<nldd-progress-circle-segment-indicator value="40" color="accent"></nldd-progress-circle-segment-indicator>
+				<nldd-progress-circle-segment-indicator value="40" color="success"></nldd-progress-circle-segment-indicator>
+			</nldd-progress-circle>
+		`;
+		const arcsOf = async (style: string) => {
+			const parent = await fixture(markup(style));
+			await waitForUpdate(parent);
+			const arcs = (parent as unknown as { _buildArcs(): Array<{ length: number }> })._buildArcs();
+			cleanup(parent);
+			return arcs;
+		};
+		const round = await arcsOf('style="--semantics-tracks-line-cap: round"');
+		const butt = await arcsOf('style="--semantics-tracks-line-cap: butt"');
+		expect(butt[0].length).toBeGreaterThan(round[0].length);
+	});
+
 	/* ============================================================
 	   Stroke-width JS ↔ CSS cross-check
 	   ============================================================ */

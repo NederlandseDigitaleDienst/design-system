@@ -206,6 +206,24 @@ describe('nldd-button', () => {
 		expect(disclosure.parentElement!.classList.contains('button')).toBe(true);
 		expect(el.shadowRoot!.querySelector('.button__content .button__disclosure-icon')).toBeNull();
 	});
+
+	it('keeps the text of a wide expandable button on its center line, with the room of the chevron on both sides', async () => {
+		const padding = async (html: string) => {
+			el = await fixture(html);
+			await waitForUpdate(el);
+			const style = getComputedStyle(el.shadowRoot!.querySelector('.button')!);
+			const sides = [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)];
+			cleanup(el);
+			return sides;
+		};
+		const [fullStart, fullEnd] = await padding('<nldd-button text="Blijf op de hoogte" expandable width="full"></nldd-button>');
+		expect(fullStart).toBe(fullEnd);
+		const [ownStart, ownEnd] = await padding('<nldd-button text="Kies" expandable></nldd-button>');
+		expect(ownStart).toBeLessThan(ownEnd);
+		const [leftStart, leftEnd] = await padding('<nldd-button text="Kies" expandable width="full" horizontal-alignment="left"></nldd-button>');
+		expect(leftStart).toBeLessThan(leftEnd);
+		el = await fixture('<nldd-button text="Kies"></nldd-button>');
+	});
 });
 
 describe('nldd-button – corner radius', () => {
@@ -217,7 +235,7 @@ describe('nldd-button – corner radius', () => {
 
 	it('takes the corner a field passes on, and its own corner outside one', async () => {
 		wrapper = await fixture<HTMLElement>(
-			'<div><nldd-button size="sm" text="Zoek"></nldd-button><div style="--context-control-corner-radius: 5px"><nldd-button size="sm" text="Zoek"></nldd-button></div></div>'
+			'<div style="--semantics-controls-sm-corner-radius: 8px"><nldd-button size="sm" text="Zoek"></nldd-button><div style="--context-control-corner-radius: 5px"><nldd-button size="sm" text="Zoek"></nldd-button></div></div>'
 		);
 		const [own, nested] = wrapper.querySelectorAll('nldd-button');
 		await waitForUpdate(nested as HTMLElement);

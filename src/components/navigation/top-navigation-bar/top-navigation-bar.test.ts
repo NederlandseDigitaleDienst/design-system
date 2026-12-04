@@ -591,9 +591,6 @@ describe('nldd-top-navigation-bar – i18n', () => {
 	});
 });
 
-// Beside the ribbon on a narrow screen the wordmark is centred against it, and
-// only what does not fit grows downward: centring a taller wordmark would push
-// its first line off the top of the viewport, where the ribbon starts.
 describe('nldd-top-navigation-bar – wordmark beside the ribbon', () => {
 	let el: HTMLElement;
 	let own: { width: number; height: number };
@@ -615,40 +612,55 @@ describe('nldd-top-navigation-bar – wordmark beside the ribbon', () => {
 		);
 		const bar = el.querySelector('nldd-top-navigation-bar') as NLDDTopNavigationBar;
 		await waitForUpdate(bar);
-		const q = (selector: string) => bar.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+		const q = (selector: string) => bar.shadowRoot!.querySelector(selector)?.getBoundingClientRect() as DOMRect;
 		return { bar, logo: q('.top-navigation-bar__logo'), content: q('.top-navigation-bar__wordmark-content') };
 	};
 
-	it('puts a wordmark that fits on the bottom of the ribbon', async () => {
-		const { logo, content } = await mount('375px', '');
-		expect(content.height).toBeLessThan(logo.height);
-		expect(Math.abs(content.bottom - logo.bottom)).toBeLessThan(1);
+	// Beside the ribbon a phone has room for a few words a line, and an official
+	// name with its ministry under it took seven lines, more than the hero below.
+	it('shows no wordmark on a narrow screen, but keeps it as the name', async () => {
+		const { bar, logo } = await mount(
+			'375px',
+			'logo-href="/" logo-subtitle="Ministerie van Economische Zaken en Klimaat" logo-supporting-text1="Directie Digitale Overheid"',
+		);
+		const shadow = bar.shadowRoot!;
+		const logoBar = shadow.querySelector('.top-navigation-bar__logo-bar')!.getBoundingClientRect();
+		const wordmark = shadow.querySelector('.top-navigation-bar__wordmark')!;
+		const link = shadow.querySelector('a.top-navigation-bar__logo-and-wordmark')!;
+
+		expect(Math.round(logoBar.height)).toBe(Math.round(logo.height));
+		expect(wordmark.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+		expect(getComputedStyle(wordmark).display).not.toBe('none');
+		expect(link.textContent).toContain('Ministerie van Economische Zaken en Klimaat');
 	});
 
-	it('grows downward when it does not fit', async () => {
-		const { logo, content } = await mount(
-			'375px',
-			'logo-subtitle="Ministerie van Economische Zaken en Klimaat" logo-supporting-text1="Directie Digitale Overheid"',
-		);
-		expect(content.height).toBeGreaterThan(logo.height);
-		expect(content.top).toBeGreaterThan(logo.top);
+	// The ribbon stands alone in the middle, so the name of the site goes under it.
+	it('centers the website title under the ribbon on a narrow screen', async () => {
+		const { bar, logo } = await mount('375px', 'website-title="Mijn Dienst"');
+		const title = bar.shadowRoot!.querySelector('.top-navigation-bar__website-title')!.getBoundingClientRect();
+		const midden = (r: DOMRect) => r.left + r.width / 2;
+		expect(Math.abs(midden(title) - midden(logo))).toBeLessThan(1);
+		expect(getComputedStyle(bar.shadowRoot!.querySelector('.top-navigation-bar__website-title-text')!).textAlign).toBe('center');
 	});
 
-	// Room under the text would raise the whole bar for nothing.
-	it('leaves no room under the text it grew for', async () => {
-		const { bar, content } = await mount(
-			'375px',
-			'logo-subtitle="Ministerie van Economische Zaken en Klimaat" logo-supporting-text1="Directie Digitale Overheid"',
-		);
-		const wordmark = bar.shadowRoot!.querySelector('.top-navigation-bar__wordmark')!.getBoundingClientRect();
-		expect(Math.round(wordmark.bottom)).toBe(Math.round(content.bottom));
+	it('centers the website title without a logo too', async () => {
+		const { bar } = await mount('375px', 'website-title="Mijn Dienst" no-logo');
+		const title = bar.shadowRoot!.querySelector('.top-navigation-bar__website-title')!.getBoundingClientRect();
+		const wrapper = el.getBoundingClientRect();
+		expect(Math.abs(title.left + title.width / 2 - (wrapper.left + wrapper.width / 2))).toBeLessThan(1);
+	});
+
+	it('shows the wordmark from md up', async () => {
+		const { content } = await mount('800px', '');
+		expect(content.width).toBeGreaterThan(1);
+		expect(content.height).toBeGreaterThan(1);
 	});
 
 	// A grid item is at least as wide as its longest word, and the wordmark sits
 	// in one of the two tracks that keep the ribbon centred. One long name used
 	// to shove the ribbon 137px off centre and the page 43px past the screen.
 	it('breaks a long word rather than pushing the ribbon off centre', async () => {
-		const { bar, logo } = await mount('375px', 'logo-title="Rijksinstituutvoorvolksgezondheidenmilieuhygiene"');
+		const { bar, logo } = await mount('800px', 'logo-title="Rijksinstituutvoorvolksgezondheidenmilieuhygiene"');
 		const wrapper = el.getBoundingClientRect();
 		const midden = (r: DOMRect) => r.left + r.width / 2;
 
@@ -659,7 +671,7 @@ describe('nldd-top-navigation-bar – wordmark beside the ribbon', () => {
 		// because the test browser has no RijksSans and lines it differently.
 		const lang = bar.shadowRoot!.querySelector('.top-navigation-bar__wordmark-title')!.getBoundingClientRect();
 		cleanup(el);
-		const kort = await mount('375px', 'logo-title="Dienst"');
+		const kort = await mount('800px', 'logo-title="Dienst"');
 		const kortTitle = kort.bar.shadowRoot!.querySelector('.top-navigation-bar__wordmark-title')!.getBoundingClientRect();
 		expect(lang.height).toBeGreaterThan(kortTitle.height * 1.5);
 	});
@@ -717,12 +729,17 @@ describe('nldd-top-navigation-bar ribbon above the page', () => {
 // only the ribbon and the text take a click: the space beside them is not a link.
 describe('nldd-top-navigation-bar – clickable area of the logo link', () => {
 	let el: HTMLElement;
+	let own: { width: number; height: number };
 
-	afterEach(() => {
+	beforeEach(() => { own = { width: window.innerWidth, height: window.innerHeight }; });
+	afterEach(async () => {
 		if (el) cleanup(el);
+		await page.viewport(own.width, own.height);
 	});
 
+	// From md up: on a narrow screen the text is hidden and only the ribbon shows.
 	it('takes a click on the ribbon and the text, not on the space beside them', async () => {
+		await page.viewport(1200, 800);
 		el = await fixture(
 			'<div style="width: 100%; --semantics-brand-ribbon-sm-width: 40px; --semantics-brand-ribbon-md-width: 44px; --semantics-brand-ribbon-lg-width: 48px; --primitives-space-16: 16px;">'
 			+ '<nldd-top-navigation-bar logo-title="Mijn Dienst" logo-href="/"></nldd-top-navigation-bar></div>',

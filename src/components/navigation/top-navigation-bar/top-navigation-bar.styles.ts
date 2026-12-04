@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 import { wrapUiText } from '../../../assets/styles/text-wrap.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
@@ -265,12 +265,10 @@ export const topNavigationBarStyles = css`
 		--context-content-color: var(--_top-navigation-bar-wordmark-content-color);
 		color: var(--_top-navigation-bar-wordmark-content-color);
 
-		/* The distance the text keeps from the top edge once it outgrows the
-		   ribbon. Only at the top: space under it would raise the bar for
-		   nothing. */
+		/* Hidden, not removed: it names the link around the ribbon. */
 		@media (max-width: ${smMax}) {
-			align-self: start;
-			padding-block-start: var(--primitives-space-16);
+			${visuallyHidden}
+			min-height: 0;
 		}
 	}
 
@@ -278,10 +276,6 @@ export const topNavigationBarStyles = css`
 		height: var(--_top-navigation-bar-logo-width);
 		flex-grow: 0;
 		flex-shrink: 0;
-
-		@media (max-width: ${smMax}) {
-			display: none;
-		}
 	}
 
 	.top-navigation-bar__wordmark-content {
@@ -296,16 +290,6 @@ export const topNavigationBarStyles = css`
 		   cannot break wraps mid-word here, because a name cut off by an
 		   ellipsis cannot be read at all. */
 		overflow-wrap: anywhere;
-
-		/* On the bottom of the ribbon, and what does not fit grows downward: an
-		   auto margin takes positive free space and never negative, so the text
-		   cannot ride up past the top. Growing is the flex item's job here, and
-		   an item that grows leaves nothing for the margin to push with. */
-		@media (max-width: ${smMax}) {
-			flex-grow: 0;
-			flex-basis: auto;
-			margin-block-start: auto;
-		}
 	}
 
 	.top-navigation-bar__wordmark-title {
@@ -356,9 +340,14 @@ export const topNavigationBarStyles = css`
 	.top-navigation-bar__website-title-bar {
 		display: flex;
 		align-items: center;
-		justify-content: flex-start;
+
+		@media (max-width: ${smMax}) {
+			justify-content: center;
+			text-align: center;
+		}
 
 		@media (min-width: ${mdMin}) {
+			justify-content: flex-start;
 			padding-inline-end: var(--semantics-menu-bar-items-inline-padding);
 		}
 	}

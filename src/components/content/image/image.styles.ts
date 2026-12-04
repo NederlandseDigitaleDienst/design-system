@@ -11,7 +11,7 @@ export const imageStyles = css`
 	/* # Host */
 
 	:host {
-		--_image-corner-radius: var(--primitives-corner-radius-none);
+		--_image-corner-radius: var(--semantics-images-corner-radius);
 		--_image-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-50));
 		--_image-caption-gap: var(--primitives-space-4);
 		--_image-caption-color: var(--semantics-content-color);
@@ -68,7 +68,6 @@ export const imageStyles = css`
 
 	/* ## Shape variants */
 
-	:host([shape="rounded"]) { --_image-corner-radius: var(--semantics-controls-md-corner-radius); }
 	:host([shape="circle"]) { --_image-corner-radius: 50%; }
 
 
@@ -437,6 +436,10 @@ export const imageStyles = css`
 	.image__caption > slot {
 		display: block;
 		min-width: 0;
+	}
+
+	.image__caption > slot[hidden] {
+		display: none;
 	}
 
 	.image__credit {

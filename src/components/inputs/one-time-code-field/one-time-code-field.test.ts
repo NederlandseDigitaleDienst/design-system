@@ -491,6 +491,24 @@ describe('nldd-one-time-code-field', () => {
 		expect(el.value).toBe('120456');
 	});
 
+	it('keeps the caret after a character written before a filled box, so typing on fills the next one', async () => {
+		el = await fixture('<nldd-one-time-code-field value="33333"></nldd-one-time-code-field>');
+		await press(0);
+		await beforeInput('insertText', '4');
+		expect(active()).toBe(1);
+		await beforeInput('insertText', '4');
+		expect(el.value).toBe('34433');
+		expect(active()).toBe(2);
+	});
+
+	it('moves on to the next box when it is empty', async () => {
+		el = await fixture('<nldd-one-time-code-field value="12"></nldd-one-time-code-field>');
+		el.focus();
+		await el.updateComplete;
+		await beforeInput('insertText', '3');
+		expect(active()).toBe(3);
+	});
+
 	it('refuses a character that is not part of a code', async () => {
 		el = await fixture('<nldd-one-time-code-field value="123"></nldd-one-time-code-field>');
 		el.focus();

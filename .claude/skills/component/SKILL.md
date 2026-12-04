@@ -131,7 +131,7 @@ declare global {
 **JSDoc-opmaak:**
 
 - Proza (de beschrijving bovenaan) wrapt op ~80 tekens.
-- Leest een component een attribuut van zijn kinderen (`only` op een pane), documenteer het dan met `@childattr` bij dat component. Het is dan alleen op een kind ervan geldig. Leest het een attribuut op elke diepte (`sidebar-section-only`), dan is het `@descendantattr`, met de naam van het component als voorvoegsel.
+- Leest een component een attribuut van zijn kinderen (`sm-order` op een pane), documenteer het dan met `@childattr` bij dat component. Het is dan alleen op een kind ervan geldig. Leest het een attribuut op elke diepte (`sidebar-section-only`), dan is het `@descendantattr`, met de naam van het component als voorvoegsel.
 - Maakt een component kale HTML op die je erin zet (een `<select>`, inline tekst), noem die elementen dan met `@accepts` (`@accepts select, option`, of `*`). Anders meldt `nldd lint --pure` ze als eigen opmaak van de app.
 - Een tagregel (`@attr`, `@childattr`, `@descendantattr`, `@prop`, `@fires`, `@slot`, `@method`) blijft op één regel, hoe lang die ook wordt. Dat leest slechter in de bron, maar wel goed in de gegenereerde tabel — en geen enkele generator hoeft vervolgregels te begrijpen.
 - Moet er toch gebroken worden, spring dan één niveau in. Niet uitlijnen op de kolom van de beschrijving: dan houd je nog maar een handvol tekens per regel over en lijkt de tekst afgekapt.
@@ -415,7 +415,7 @@ variant, appearance, destructive, color, customColor, iconColor,
 background, mainBackground, scheme, level, status, spinButtons, size, smSize, mdSize,
 lgSize, smCustomSize, mdCustomSize, lgCustomSize, weight, lineHeight,
 shape, corner, tile, compact, minor, pulse, line, dividers, dividerStart,
-dividerEnd, noRibbon, layout, labelAlignment, formLabelAlignment,
+dividerEnd, noRibbon, layout, mainPosition, labelAlignment, formLabelAlignment,
 columns, smColumns, mdColumns, lgColumns, columnCount, smColumnCount, mdColumnCount, lgColumnCount,
 panes, iconOnly, responsive, showItemLabels, inspectorAsSheet,
 sidebarAsSheet, primarySidebarAsSheet, inspectorAutoHidden, stickyHeader, stickyFooter,
@@ -433,7 +433,7 @@ paddingTop, paddingRight, paddingBottom, paddingLeft
 
 [4. Alignment and position]
 horizontalAlignment, verticalAlignment, align, centered, iconAligned,
-direction, orientation, placement, mainPosition,
+direction, orientation, placement,
 markerOffset, top, right, bottom, left, position, stickyTop, stickyBottom,
 order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn

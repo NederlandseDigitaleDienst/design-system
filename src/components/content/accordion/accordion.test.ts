@@ -117,7 +117,8 @@ describe('nldd-accordion', () => {
 	});
 
 	it('joins the items into one block, with a line between them', async () => {
-		el = await fixture(`<nldd-accordion>${items(2)}</nldd-accordion>`);
+		// The default theme has square corners; a radius shows which corners round.
+		el = await fixture(`<nldd-accordion style="--primitives-corner-radius-lg: 12px">${items(2)}</nldd-accordion>`);
 		const [first, second] = all();
 		expect(getComputedStyle(details(first)).borderTopStyle).toBe('none');
 		expect(getComputedStyle(details(second)).borderTopStyle).toBe('solid');
