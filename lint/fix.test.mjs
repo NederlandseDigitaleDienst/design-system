@@ -101,6 +101,14 @@ describe('--fix', () => {
 		assert.equal((await fixed(source)).text, source);
 	});
 
+	it('leaves a bar split view panel that already has one of the new attributes, or a value the fix does not name', async () => {
+		for (const panel of ['<div slot="toolbar" only="md" hide-below="sm"></div>', '<div slot="toolbar" only="xl"></div>']) {
+			const source = `<nldd-bar-split-view>${panel}<div slot="main"></div></nldd-bar-split-view>`;
+			const { text } = await fixed(source);
+			assert.equal(text, source);
+		}
+	});
+
 	it('moves the title of a form section into a title in its header slot, on a line of its own', async () => {
 		const { text } = await fixed('<nldd-form>\n\t<nldd-form-section\n\t\ttext="Adres"\n\t\tsupporting-text="Waar woon je?"\n\t>\n\t\t<nldd-form-field label="Straat"></nldd-form-field>\n\t</nldd-form-section>\n</nldd-form>\n');
 		assert.equal(text, '<nldd-form>\n\t<nldd-form-section>\n\t\t<nldd-title slot="header" text="Adres" supporting-text="Waar woon je?"></nldd-title>\n\t\t<nldd-form-field label="Straat"></nldd-form-field>\n\t</nldd-form-section>\n</nldd-form>\n');
