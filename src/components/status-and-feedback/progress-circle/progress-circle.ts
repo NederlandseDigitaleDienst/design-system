@@ -408,7 +408,7 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 		const sizeInPixels = Number(this.size) || 28;
 		const strokeWidthPx = getStrokeWidthPx(sizeInPixels);
 		const isMultiSegmentIndicator = sourceSegmentIndicators.length > 1 || this.variant === 'distribution';
-		const extendsPastEnd = this.variant !== 'distribution' && this._capExtendsPastEnd();
+		const extendsPastEnd = isMultiSegmentIndicator && this.variant !== 'distribution' && this._capExtendsPastEnd();
 		const visibleGapPx = isMultiSegmentIndicator ? (extendsPastEnd ? 1 : 2) : 0;
 		const capCompensationPx = extendsPastEnd && isMultiSegmentIndicator ? strokeWidthPx : 0;
 		const gapLength = (visibleGapPx + capCompensationPx) * (100 / sizeInPixels);
