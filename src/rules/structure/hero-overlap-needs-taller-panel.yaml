@@ -1,4 +1,4 @@
 severity: warn
 runtime: true
 context: 'nldd-hero:state(short-overlap-panel)'
-message: 'With an overlap position the panel is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).'
+message: 'With an overlap position the content area is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).'

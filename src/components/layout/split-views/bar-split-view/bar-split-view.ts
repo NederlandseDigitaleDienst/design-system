@@ -1,7 +1,7 @@
 /**
  * Nederlandse Digitale Dienst Bar Split View Component (Lit + TypeScript)
  *
- * A vertical split view with a main area and an unlimited number of bar panels.
+ * A vertical split view with a main area and an unlimited number of bar panes.
  * Each child determines its order per breakpoint via sm-order, md-order, and lg-order.
  * Children without order attributes are sorted by DOM order.
  *
@@ -14,7 +14,7 @@
  * ## Slot names
  * Give each bar a unique slot name (e.g. slot="toolbar", slot="status-bar").
  * Use slot="bar-1", slot="bar-2" if no meaningful name applies.
- * The main panel always uses slot="main".
+ * The main pane always uses slot="main".
  * An nldd-status-bar is a bar of its own and comes first, above the toolbar.
  *
  * ## Background color
@@ -26,14 +26,14 @@
  * @attr {'inherit'|'base'|'tinted'} background - Background color variant (default: inherit)
  *
  * Responsive visibility and order per child (direct children of nldd-bar-split-view):
- * @childattr {string} hide-below - Hides this panel below this breakpoint: `sm` | `md` | `lg`, or a length in px, rem or em that the view's width is compared with. The same attribute as on a cell: `hide-below="md"` is hidden in sm and shown from md up. `sm` is the open edge and never hides.
- * @childattr {string} hide-above - Hides this panel above this breakpoint: `sm` | `md` | `lg`, or a length. `hide-above="sm"` is shown in sm only. `lg` is the open edge and never hides. Together with `hide-below` it keeps a panel to one breakpoint: `hide-below="md" hide-above="md"` shows it in md only.
- * @childattr {number} sm-order - Position of this panel at sm (lower comes first)
- * @childattr {number} md-order - Position of this panel at md (lower comes first)
- * @childattr {number} lg-order - Position of this panel at lg (lower comes first)
+ * @childattr {string} hide-below - Hides this pane below this breakpoint: `sm` | `md` | `lg`, or a length in px, rem or em that the view's width is compared with. The same attribute as on a cell: `hide-below="md"` is hidden in sm and shown from md up. `sm` is the open edge and never hides.
+ * @childattr {string} hide-above - Hides this pane above this breakpoint: `sm` | `md` | `lg`, or a length. `hide-above="sm"` is shown in sm only. `lg` is the open edge and never hides. Together with `hide-below` it keeps a pane to one breakpoint: `hide-below="md" hide-above="md"` shows it in md only.
+ * @childattr {number} sm-order - Position of this pane at sm (lower comes first)
+ * @childattr {number} md-order - Position of this pane at md (lower comes first)
+ * @childattr {number} lg-order - Position of this pane at lg (lower comes first)
  *
- * @slot main - Central panel for primary content
- * @slot * - Any other unique slot name creates a bar panel
+ * @slot main - Central pane for primary content
+ * @slot * - Any other unique slot name creates a bar pane
  */
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -83,7 +83,7 @@ export class NLDDBarSplitView extends LitElement {
 	// that is a length rather than a breakpoint.
 	private _width: number | null = null;
 	private _fontSize = 16;
-	// Which panels a length hides at the measured width, so a resize that
+	// Which panes a length hides at the measured width, so a resize that
 	// crosses one renders again while the breakpoint stays the same.
 	private _hiddenByLength = '';
 
@@ -138,7 +138,7 @@ export class NLDDBarSplitView extends LitElement {
 		return 'lg';
 	}
 
-	/** The slots of the panels a length hides at the measured width. */
+	/** The slots of the panes a length hides at the measured width. */
 	private _panelsHiddenByLength(): string {
 		return Array.from(this.children)
 			.filter((el) => [el.getAttribute('hide-below'), el.getAttribute('hide-above')].some((value) => value && LENGTH.test(value)) && !this._isChildVisible(el))

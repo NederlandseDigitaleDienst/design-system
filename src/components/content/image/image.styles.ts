@@ -11,7 +11,7 @@ export const imageStyles = css`
 	/* # Host */
 
 	:host {
-		--_image-corner-radius: var(--semantics-controls-md-corner-radius);
+		--_image-corner-radius: var(--semantics-images-corner-radius);
 		--_image-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-50));
 		--_image-caption-gap: var(--primitives-space-4);
 		--_image-caption-color: var(--semantics-content-color);

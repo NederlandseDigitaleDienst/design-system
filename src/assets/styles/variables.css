@@ -1666,6 +1666,10 @@
 	--semantics-tooltips-padding-inline: var(--primitives-space-8);
 	--semantics-tooltips-font: var(--primitives-font-body-xs-regular-tight);
 
+	/* ## Images */
+
+	--semantics-images-corner-radius: var(--primitives-corner-radius-md);
+
 	/* ## Tiles */
 
 	--semantics-tiles-corner-ratio: 0;

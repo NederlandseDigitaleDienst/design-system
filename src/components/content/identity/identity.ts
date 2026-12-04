@@ -18,7 +18,7 @@
  * nor does a `size`, `color` or `weight` on the nldd-text.
  *
  * The name line, the supporting text and the links in them take their colors
- * from the surface the identity stands on, such as the accent panel of
+ * from the surface the identity stands on, such as the accent content area of
  * `nldd-hero`. On such a colored surface, slot the avatar and give it
  * `color="content"`: the neutral fill hardly stands out there in the dark
  * scheme. An avatar from `avatar-src` is always neutral.

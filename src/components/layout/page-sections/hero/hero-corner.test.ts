@@ -46,13 +46,13 @@ describe('nldd-hero – corner', () => {
 		expect(rounded('.hero__main')).toEqual([]);
 	});
 
-	it('rounds one media corner and the panel corner facing the image', async () => {
+	it('rounds one media corner and the corner of the content area facing the image', async () => {
 		await hero('corner main-position="bottom-left"');
 		expect(rounded('.hero__media')).toEqual(['top-right']);
 		expect(rounded('.hero__main')).toEqual(['top-right']);
 	});
 
-	it('takes 2X the ribbon width on lg, and half that on the panel', async () => {
+	it('takes 2X the ribbon width on lg, and half that on the content area', async () => {
 		await hero('corner main-position="bottom-left"');
 		const ribbon = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--semantics-brand-ribbon-lg-width'));
 		expect(radii('.hero__media')['top-right']).toBe(ribbon * 2);
@@ -96,7 +96,7 @@ describe('nldd-hero – corner', () => {
 		expect(el.getAttribute('data-media-corner')).toBe('top-right');
 	});
 
-	it('writes no panel corner when the panel has none', async () => {
+	it('writes no corner for a content area that has none', async () => {
 		await hero('corner main-position="left"');
 		expect(el.hasAttribute('data-main-corner')).toBe(false);
 	});
@@ -107,7 +107,7 @@ describe('nldd-hero – corner', () => {
 		expect(el.matches(':state(corner-unknown)')).toBe(true);
 	});
 
-	it('puts the panel against the edge of the image in contained', async () => {
+	it('puts the content area against the edge of the image in contained', async () => {
 		await hero('corner main-position="bottom-left" main-width="50%"');
 		const media = el.shadowRoot!.querySelector('.hero__media')!.getBoundingClientRect();
 		const main = el.shadowRoot!.querySelector('.hero__main')!.getBoundingClientRect();
@@ -116,14 +116,14 @@ describe('nldd-hero – corner', () => {
 		expect(main.width).toBeCloseTo(media.width / 2, 0);
 	});
 
-	it('keeps the section gap around the panel without corner', async () => {
+	it('keeps the section gap around the content area without corner', async () => {
 		await hero('main-position="bottom-left"');
 		const media = el.shadowRoot!.querySelector('.hero__media')!.getBoundingClientRect();
 		const main = el.shadowRoot!.querySelector('.hero__main')!.getBoundingClientRect();
 		expect(main.left).toBeGreaterThan(media.left);
 	});
 
-	it('leaves a panel along a full side or across the image square', async () => {
+	it('leaves a content area along a full side or across the image square', async () => {
 		await hero('corner main-position="left"');
 		expect(rounded('.hero__main')).toEqual([]);
 		cleanup(el);
@@ -133,7 +133,7 @@ describe('nldd-hero – corner', () => {
 		expect(rounded('.hero__media')).toEqual(['top-right']);
 	});
 
-	it('rounds the image as the bottom position on its side, and keeps an overlapping panel square', async () => {
+	it('rounds the image as the bottom position on its side, and keeps an overlapping content area square', async () => {
 		await hero('corner');
 		expect(rounded('.hero__media')).toEqual(['top-right']);
 		expect(rounded('.hero__main')).toEqual([]);
@@ -145,7 +145,7 @@ describe('nldd-hero – corner', () => {
 		expect(rounded('.hero__main')).toEqual([]);
 	});
 
-	it('keeps an overlapping panel off the edge, falling over the image', async () => {
+	it('keeps an overlapping content area off the edge, falling over the image', async () => {
 		await hero('corner');
 		const media = el.shadowRoot!.querySelector('.hero__media')!.getBoundingClientRect();
 		const main = el.shadowRoot!.querySelector('.hero__main')!.getBoundingClientRect();
@@ -153,7 +153,7 @@ describe('nldd-hero – corner', () => {
 		expect(main.top).toBeLessThan(media.bottom);
 	});
 
-	it('rounds a centered panel on the side of the media corner', async () => {
+	it('rounds a centered content area on the side of the media corner', async () => {
 		await hero('corner main-position="top-center"');
 		expect(rounded('.hero__media')).toEqual(['bottom-right']);
 		expect(rounded('.hero__main')).toEqual(['bottom-right']);
@@ -162,7 +162,7 @@ describe('nldd-hero – corner', () => {
 		expect(rounded('.hero__main')).toEqual(['top-left']);
 	});
 
-	it('moves a bottom corner to the top on mobile and keeps the panel square', async () => {
+	it('moves a bottom corner to the top on mobile and keeps the content area square', async () => {
 		await hero('corner main-position="bottom-right"', 375);
 		expect(rounded('.hero__media')).toEqual(['top-left']);
 		expect(rounded('.hero__main')).toEqual([]);
@@ -233,7 +233,7 @@ describe('nldd-hero – corner', () => {
 		expect(rounded('.hero__media')).toEqual([]);
 	});
 
-	it('states that the chosen corner sits under the panel', async () => {
+	it('states that the chosen corner sits under the content area', async () => {
 		await hero('corner="bottom-left" main-position="bottom-left"');
 		expect(el.matches(':state(corner-covered)')).toBe(true);
 	});
@@ -242,7 +242,7 @@ describe('nldd-hero – corner', () => {
 		await hero('corner main-position="bottom-left" main-width="full"');
 		expect(el.matches(':state(corner-covered)')).toBe(false);
 	});
-	it('zet het paneel op mobiel onder de afbeelding, even breed', async () => {
+	it('zet het tekstvlak op mobiel onder de afbeelding, even breed', async () => {
 		await hero('corner="top-left" main-position="bottom-left"', 375);
 		const media = el.shadowRoot!.querySelector('.hero__media')!.getBoundingClientRect();
 		const main = el.shadowRoot!.querySelector('.hero__main')!.getBoundingClientRect();
@@ -251,14 +251,14 @@ describe('nldd-hero – corner', () => {
 		expect(main.right).toBeCloseTo(media.right, 0);
 	});
 
-	it('laat het paneel op mobiel zonder corner over de afbeelding vallen', async () => {
+	it('laat het tekstvlak op mobiel zonder corner over de afbeelding vallen', async () => {
 		await hero('main-position="bottom-left"', 375);
 		const media = el.shadowRoot!.querySelector('.hero__media')!.getBoundingClientRect();
 		const main = el.shadowRoot!.querySelector('.hero__main')!.getBoundingClientRect();
 		expect(main.top).toBeLessThan(media.bottom);
 		expect(main.left).toBeGreaterThan(media.left);
 	});
-	it('geeft het paneel meer padding langs de twee kanten van zijn afgeronde hoek', async () => {
+	it('geeft het tekstvlak meer padding langs de twee kanten van zijn afgeronde hoek', async () => {
 		await hero('corner="top-left" main-position="bottom-right"');
 		expect(el.getAttribute('data-main-corner')).toBe('top-left');
 		const style = getComputedStyle(el.shadowRoot!.querySelector('.hero__main')!);
@@ -266,7 +266,7 @@ describe('nldd-hero – corner', () => {
 		expect(top).toBeGreaterThan(bottom);
 		expect(left).toBeGreaterThan(right);
 	});
-	it('laat een paneel langs de rand van de hoek niet over de boog lopen', async () => {
+	it('laat een tekstvlak langs de rand van de hoek niet over de boog lopen', async () => {
 		await hero('corner main-position="top-right" main-width="90%"');
 		expect(el.getAttribute('data-media-corner')).toBe('top-left');
 		const media = el.shadowRoot!.querySelector('.hero__media')!;
@@ -275,7 +275,7 @@ describe('nldd-hero – corner', () => {
 		expect(main.left).toBeGreaterThan(media.getBoundingClientRect().left + radius);
 	});
 
-	it('laat het paneel doorlopen als de hoek aan de overkant zit', async () => {
+	it('laat het tekstvlak doorlopen als de hoek aan de overkant zit', async () => {
 		await hero('corner="bottom-left" main-position="top-right" main-width="90%"');
 		const media = el.shadowRoot!.querySelector('.hero__media')!.getBoundingClientRect();
 		const main = el.shadowRoot!.querySelector('.hero__main')!.getBoundingClientRect();

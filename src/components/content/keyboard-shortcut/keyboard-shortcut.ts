@@ -73,7 +73,7 @@ export class NLDDKeyboardShortcut extends LitElement {
 	/**
 	 * 'neutral' (default) uses the component's own palette. 'content' makes the
 	 * keys and separators adopt the content color of the context, with a
-	 * translucent contrast fill and highlight border, useful on filled panels or
+	 * translucent contrast fill and highlight border, useful on filled surfaces or
 	 * highlighted rows.
 	 */
 	@property({ reflect: true, converter: reflectNonDefault<Color>('neutral') })

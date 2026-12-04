@@ -772,7 +772,7 @@ nldd-rich-text q {
 
 nldd-rich-text img {
 	display: block;
-	border-radius: var(--semantics-controls-md-corner-radius);
+	border-radius: var(--semantics-images-corner-radius);
 	max-width: 100%;
 	height: auto;
 }

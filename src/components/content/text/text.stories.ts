@@ -4,7 +4,7 @@ import './text.js';
 /**
  * `nldd-text` is één stuk lopende tekst op een maat uit de typografieschaal. Je
  * pakt hem waar een app anders een kale `<p>` neerzet: een regel onder een
- * titel, een zin in een paneel, een onderschrift. Voor koppen is er
+ * titel, een zin op een vlak, een onderschrift. Voor koppen is er
  * `nldd-title`, voor een blok proza `nldd-rich-text`.
  *
  * ## Gebruik

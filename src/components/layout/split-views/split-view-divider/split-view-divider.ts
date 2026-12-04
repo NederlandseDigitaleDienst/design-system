@@ -1,7 +1,7 @@
 /**
  * Nederlandse Digitale Dienst Split View Divider Component (Lit + TypeScript)
  *
- * A divider line between panels in a split view.
+ * A divider line between panes in a split view.
  * The divider runs from edge to edge in the direction perpendicular to
  * the orientation. An optional drag handle indicates that the divider
  * is draggable (future functionality).

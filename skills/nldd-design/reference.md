@@ -773,7 +773,7 @@ A customizable icon component that renders SVG icons from a predefined library. 
 
 ### `<nldd-identity>`
 
-An editorial line that shows authors or editors: optional avatar or avatars, a name line and supporting text (a role or a date, for instance). Every part is optional. The name line and the supporting text come in as an attribute, which the component draws as a `<p>`, or as a `<p>` of your own in the slot. Use the slot for richer content and put it in that `<p>`: a `<time datetime="…">` for a machine-readable date, or an `nldd-link` to the author's profile. Text with a plain link, bold or code in it goes in the slot as an `nldd-text` with the `<p>` in it, which brings the inline styles of nldd-text. Slotted content replaces the matching attribute. Each of the two chooses for itself, so a `<p>` with a link in `text` can go with plain `supporting-text`. The element in a slot takes the text style of the identity, an nldd-text too: a font, margin or other style the page sets on it does not apply, and nor does a `size`, `color` or `weight` on the nldd-text. The name line, the supporting text and the links in them take their colors from the surface the identity stands on, such as the accent panel of `nldd-hero`. On such a colored surface, slot the avatar and give it `color="content"`: the neutral fill hardly stands out there in the dark scheme. An avatar from `avatar-src` is always neutral. One avatar you slot as it is, and identity gives it its size. For more than one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the surface color. Identity does not build that group itself, because the avatars are the consumer's light DOM and a group can only style what arrives as its own child. On a colored surface, pass that color on through `--context-background-color` so the ring follows it. Set the avatars to decorative (or an `img` to `alt=""`) when the names already stand in the text. On narrow widths (an sm container, 640px and under) with more than one avatar the row of avatars moves above the names, so the text keeps the full width. With one avatar the identity stays on a single line. For a single avatar you can also hand over `avatar-src` (with an optional `avatar-srcset`) as an attribute instead of slotting; its size is fixed at 40px. Slotted avatars take precedence over `avatar-src`.
+An editorial line that shows authors or editors: optional avatar or avatars, a name line and supporting text (a role or a date, for instance). Every part is optional. The name line and the supporting text come in as an attribute, which the component draws as a `<p>`, or as a `<p>` of your own in the slot. Use the slot for richer content and put it in that `<p>`: a `<time datetime="…">` for a machine-readable date, or an `nldd-link` to the author's profile. Text with a plain link, bold or code in it goes in the slot as an `nldd-text` with the `<p>` in it, which brings the inline styles of nldd-text. Slotted content replaces the matching attribute. Each of the two chooses for itself, so a `<p>` with a link in `text` can go with plain `supporting-text`. The element in a slot takes the text style of the identity, an nldd-text too: a font, margin or other style the page sets on it does not apply, and nor does a `size`, `color` or `weight` on the nldd-text. The name line, the supporting text and the links in them take their colors from the surface the identity stands on, such as the accent content area of `nldd-hero`. On such a colored surface, slot the avatar and give it `color="content"`: the neutral fill hardly stands out there in the dark scheme. An avatar from `avatar-src` is always neutral. One avatar you slot as it is, and identity gives it its size. For more than one, slot an `nldd-avatar-group`: that overlaps them and draws the ring in the surface color. Identity does not build that group itself, because the avatars are the consumer's light DOM and a group can only style what arrives as its own child. On a colored surface, pass that color on through `--context-background-color` so the ring follows it. Set the avatars to decorative (or an `img` to `alt=""`) when the names already stand in the text. On narrow widths (an sm container, 640px and under) with more than one avatar the row of avatars moves above the names, so the text keeps the full width. With one avatar the identity stays on a single line. For a single avatar you can also hand over `avatar-src` (with an optional `avatar-srcset`) as an attribute instead of slotting; its size is fixed at 40px. Slotted avatars take precedence over `avatar-src`.
 
 **Keywords:** avatar, auteur, afzender.
 
@@ -815,7 +815,7 @@ Wraps a native `<img>` with design-system styling: corner radius variants, aspec
 **Rules** (`nldd lint`)
 
 - `image-needs-alt`: A non-decorative image needs a non-empty `alt`. Set `decorative` if the image conveys no information.
-- `image-shape-renamed`: `shape="square"` and `shape="rounded"` are now `shape="rectangle"`, the default, which takes the corner radius of the theme. Rename it here and on every other nldd-image, or leave `shape` out.
+- `image-shape-renamed`: `shape="square"` and `shape="rounded"` are now `shape="rectangle"`, the default, which takes `--semantics-images-corner-radius`. Rename it here and on every other nldd-image, or leave `shape` out.
 - `image-slotted-needs-alternative`: The slotted image has no text alternative. Give the `<img>` an `alt` (empty when the image conveys no information), or give the `<svg>` `role="img"` and an `aria-label`, `aria-labelledby` or `<title>`.
 - `image-width-invalid`: `width` is not a positive number or a CSS length. Falling back to "full".
 
@@ -823,7 +823,7 @@ Wraps a native `<img>` with design-system styling: corner radius variants, aspec
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `shape` | `'rectangle'\|'circle'` | Shape of the image (default: 'rectangle'). 'rectangle' takes the corner radius of the theme, as a field or a card does: square in the default theme, rounded in a theme that rounds its corners. 'circle' makes a circle of a square image and an ellipse of any other |
+| `shape` | `'rectangle'\|'circle'` | Shape of the image (default: 'rectangle'). 'rectangle' takes `--semantics-images-corner-radius`, as an image in nldd-rich-text does. 'circle' makes a circle of a square image and an ellipse of any other |
 | `width` | `number\|string\|'full'` | Display width, never wider than the parent. `full` (default) fills the parent. A number is pixels and also sets the `<img>` layout-hint width; any other CSS length (`20rem`, `50%`) only sets the width, so reserve space with `height` or `aspect-ratio`. Written as an inline `max-width` on the host, so it holds against a rule from a parent such as `nldd-rich-text`, and against one of your own. |
 | `height` | `number` | Height in pixels as a layout hint for the `<img>`, not a display height. With a `width` in pixels the browser takes the ratio of the two and reserves the space before the image loads; the shown height follows from the width. With any other `width` it does nothing: reserve space with `aspect-ratio` instead. |
 | `aspect-ratio` | `string` | Aspect ratio in CSS form (e.g. "16/9", "1/1", "4/3"). "16:9" colon notation is also accepted for convenience. |
@@ -980,7 +980,7 @@ A term in running text with an explanation behind it, such as a legal term from 
 
 ### `<nldd-text>`
 
-One run of body text at a size from the type scale. It is what you reach for where an app would otherwise write a bare `<p>` and inherit whatever the page happens to set: a line under a title, a sentence in a panel, a caption. Every combination it offers exists as a token, so it cannot invent typography: it only names what the scale already has. The three axes are the same three the tokens carry: size, weight and line height. Plain text goes in `text`, and the component draws a `<p>` for it. Text with a link, a `<strong>` or a tag goes in the slot, in a `<p>` of your own, or a `<span>` where the text is no paragraph, such as a label or a number. What is in the slot is in the HTML before any script runs; `text` is drawn in the browser. On a page of a website that has to read without script, use the slot. The element in the slot takes the text style of the component: a font, margin or other style the page sets on it does not apply. Not for headings, which is `nldd-title`, and not for a block of prose with its own rhythm, spacing and media widths, which is `nldd-rich-text`. This is one run of text and nothing around it. For large letters that are not a heading, such as a number or a statement on a landing page, take a display size: `display-6` to `display-1` are the sizes of `nldd-title`, with its weight, typeface and line height, and they follow the breakpoint as a title does. `weight` and `line-height` belong to the body sizes and do nothing at a display size. For a statement larger than `display-1`, give each breakpoint a size of its own with `sm-custom-size`, `md-custom-size` and `lg-custom-size`. Color follows the context channel a list item, menu or table sets on its content, so text inside a row travels with that row as it is hovered or selected. Standalone that channel is unset and the semantic color answers. A line stops at `--semantics-text-max-width`, 40em, so it holds the same number of characters at every size and a wide column does not turn one sentence into a ruler. Override that variable, or `max-width` on the element, where a line is meant to run the full width: a label in a table cell, a value beside its own heading. Text breaks at spaces and hyphens. A word wider than the line, such as a long compound, a URL or a code, breaks between two letters, so no text runs out of a narrow box. Set `hyphens` to break long words by syllable instead, with a hyphen. A display size always does that for a word of at least 12 letters. A soft hyphen (`&shy;`) in the text marks a break of your own at any size. Inline `<code>` breaks as the text does, at its own hyphens, and is never hyphenated by syllable: a hyphen the browser adds would read as code.
+One run of body text at a size from the type scale. It is what you reach for where an app would otherwise write a bare `<p>` and inherit whatever the page happens to set: a line under a title, a sentence on a surface, a caption. Every combination it offers exists as a token, so it cannot invent typography: it only names what the scale already has. The three axes are the same three the tokens carry: size, weight and line height. Plain text goes in `text`, and the component draws a `<p>` for it. Text with a link, a `<strong>` or a tag goes in the slot, in a `<p>` of your own, or a `<span>` where the text is no paragraph, such as a label or a number. What is in the slot is in the HTML before any script runs; `text` is drawn in the browser. On a page of a website that has to read without script, use the slot. The element in the slot takes the text style of the component: a font, margin or other style the page sets on it does not apply. Not for headings, which is `nldd-title`, and not for a block of prose with its own rhythm, spacing and media widths, which is `nldd-rich-text`. This is one run of text and nothing around it. For large letters that are not a heading, such as a number or a statement on a landing page, take a display size: `display-6` to `display-1` are the sizes of `nldd-title`, with its weight, typeface and line height, and they follow the breakpoint as a title does. `weight` and `line-height` belong to the body sizes and do nothing at a display size. For a statement larger than `display-1`, give each breakpoint a size of its own with `sm-custom-size`, `md-custom-size` and `lg-custom-size`. Color follows the context channel a list item, menu or table sets on its content, so text inside a row travels with that row as it is hovered or selected. Standalone that channel is unset and the semantic color answers. A line stops at `--semantics-text-max-width`, 40em, so it holds the same number of characters at every size and a wide column does not turn one sentence into a ruler. Override that variable, or `max-width` on the element, where a line is meant to run the full width: a label in a table cell, a value beside its own heading. Text breaks at spaces and hyphens. A word wider than the line, such as a long compound, a URL or a code, breaks between two letters, so no text runs out of a narrow box. Set `hyphens` to break long words by syllable instead, with a hyphen. A display size always does that for a word of at least 12 letters. A soft hyphen (`&shy;`) in the text marks a break of your own at any size. Inline `<code>` breaks as the text does, at its own hyphens, and is never hyphenated by syllable: a hyphen the browser adds would read as code.
 
 **Keywords:** tekst.
 
@@ -1357,7 +1357,7 @@ Nederlandse Digitale Dienst Validation List (Lit + TypeScript) Everything a valu
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the panel of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
+| `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
 | `accessible-label` | `string` | Accessible label forwarded as aria-label to the native input. |
 | `decorative` | `boolean` | Renders the box without the input: no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; putting a real input in there would nest a control inside a control. |
 | `no-tab` | `boolean` | Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable. |
@@ -1397,7 +1397,7 @@ A checkbox with an inline label for use in forms. Options that belong under this
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the panel of nldd-hero. Passed to the control inside. |
+| `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside. |
 | `label` | `string` | Label text for the checkbox |
 | `checked` | `boolean` | Checked state |
 | `indeterminate` | `boolean` | Indeterminate state |
@@ -1600,7 +1600,7 @@ A text field for a date, with an optional calendar in a popover. The value is al
 
 ### `<nldd-date-picker>`
 
-A calendar for picking a date or a period. The component works on its own (inline on a page, in a filter panel) and also sits in the popover of nldd-date-field. Values are always ISO (yyyy-mm-dd). With `range` the user picks a start and an end date in two steps. Arrow keys move by day and by week, Home and End to the edges of the week, PageUp and PageDown by month, and with Shift by year; Enter and Space pick. The month title is a live region, so a screen reader hears which month has focus while paging. Dates that `isDateUnavailable` rules out stay reachable by keyboard, so an arrow key never silently skips a run of them.
+A calendar for picking a date or a period. The component works on its own (inline on a page, in a filter area) and also sits in the popover of nldd-date-field. Values are always ISO (yyyy-mm-dd). With `range` the user picks a start and an end date in two steps. Arrow keys move by day and by week, Home and End to the edges of the week, PageUp and PageDown by month, and with Shift by year; Enter and Space pick. The month title is a live region, so a screen reader hears which month has focus while paging. Dates that `isDateUnavailable` rules out stay reachable by keyboard, so an arrow key never silently skips a run of them.
 
 **Keywords:** calendar, kalender, datum, time, tijd, datetime.
 
@@ -1922,7 +1922,7 @@ WAI-ARIA: put the buttons of one group in a container with role="radiogroup" and
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the panel of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
+| `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
 | `accessible-label` | `string` | Accessible label, set as aria-label on this element: it is the radio. |
 | `decorative` | `boolean` | Renders the shape only: no role, no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row or an nldd-radio-button-field that is itself the radio; putting a second radio in there would nest a control inside a control. |
 | `no-tab` | `boolean` | Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable. |
@@ -1956,7 +1956,7 @@ A radio button with an inline label. Use inside nldd-radio-button-group, which s
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the panel of nldd-hero. Passed to the control inside. |
+| `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside. |
 | `label` | `string` | Label text for the radio button |
 | `checked` | `boolean` | Checked state |
 | `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
@@ -2287,7 +2287,7 @@ A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the panel of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
+| `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
 | `size` | `'xs'\|'sm'` | Switch size: 'xs' \| 'sm' (default: 'sm') |
 | `accessible-label` | `string` | Accessible label forwarded as aria-label to the native input. Required when using nldd-switch without nldd-switch-field. |
 | `no-tab` | `boolean` | Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable. |
@@ -2323,7 +2323,7 @@ A switch toggle with an inline label for use in forms.
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the panel of nldd-hero. Passed to the control inside. |
+| `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside. |
 | `label` | `string` | Label text for the switch |
 | `checked` | `boolean` | Checked state |
 | `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
@@ -2517,7 +2517,7 @@ A text field for a time. The value is always 24-hour `HH:mm`, which is how Dutch
 
 ### `<nldd-time-picker>`
 
-Two columns, hours and minutes, that slide like a wheel past the selection in the middle. The component works on its own (inline on a page, in a filter panel) and also sits in the popover of nldd-time-field. There the field sets `value`, `min`, `max` and `step`; set them on the field. Values are always 24-hour `HH:mm`. Scrolling is choosing: whatever comes to rest in the middle is the value. The keyboard drives that same selection, because that is what a wheel is: hour and minute are each a spinbutton. The columns underneath are aria-hidden, so the same values are not read out twice.
+Two columns, hours and minutes, that slide like a wheel past the selection in the middle. The component works on its own (inline on a page, in a filter area) and also sits in the popover of nldd-time-field. There the field sets `value`, `min`, `max` and `step`; set them on the field. Values are always 24-hour `HH:mm`. Scrolling is choosing: whatever comes to rest in the middle is the value. The keyboard drives that same selection, because that is what a wheel is: hour and minute are each a spinbutton. The columns underneath are aria-hidden, so the same values are not read out twice.
 
 **Keywords:** tijd, date, datum, datetime.
 
@@ -2696,14 +2696,14 @@ A multi-select input that looks like a normal input field: chosen values show as
 
 ### `<nldd-bar-split-view>`
 
-A vertical split view with a main area and an unlimited number of bar panels. Each child determines its order per breakpoint via sm-order, md-order, and lg-order. Children without order attributes are sorted by DOM order. All bars are in normal flow at every breakpoint and stack vertically. A divider is drawn only where the main pane meets an adjacent bar (directly above and/or below main), at every breakpoint including sm. Two stacked bars on the same side never get a divider between them, so a toolbar and a tab-bar read as one visual unit. Consumers never manage dividers themselves. Give each bar a unique slot name (e.g. slot="toolbar", slot="status-bar"). Use slot="bar-1", slot="bar-2" if no meaningful name applies. The main panel always uses slot="main". An nldd-status-bar is a bar of its own and comes first, above the toolbar. Sets --context-background-color, which cascades to all descendants.
+A vertical split view with a main area and an unlimited number of bar panes. Each child determines its order per breakpoint via sm-order, md-order, and lg-order. Children without order attributes are sorted by DOM order. All bars are in normal flow at every breakpoint and stack vertically. A divider is drawn only where the main pane meets an adjacent bar (directly above and/or below main), at every breakpoint including sm. Two stacked bars on the same side never get a divider between them, so a toolbar and a tab-bar read as one visual unit. Consumers never manage dividers themselves. Give each bar a unique slot name (e.g. slot="toolbar", slot="status-bar"). Use slot="bar-1", slot="bar-2" if no meaningful name applies. The main pane always uses slot="main". An nldd-status-bar is a bar of its own and comes first, above the toolbar. Sets --context-background-color, which cascades to all descendants.
 
 **Related:** `<nldd-navigation-split-view>`, `<nldd-side-by-side-split-view>`, `<nldd-stacked-split-view>`.
 
 **Rules** (`nldd lint`)
 
 - `bar-split-view-child-needs-slot`: Every child of nldd-bar-split-view needs a `slot`, or it does not render.
-- `bar-split-view-visibility-renamed`: A panel of nldd-bar-split-view now takes `hide-below` and `hide-above`, as a cell does, and `above`, `below` and `only` do nothing: `above="md"` is `hide-below="md"`, `below="md"` is `hide-above="md"`, and `only="md"` is both. Change it here and on every other panel.
+- `bar-split-view-visibility-renamed`: A pane of nldd-bar-split-view now takes `hide-below` and `hide-above`, as a cell does, and `above`, `below` and `only` do nothing: `above="md"` is `hide-below="md"`, `below="md"` is `hide-above="md"`, and `only="md"` is both. Change it here and on every other pane.
 - `hide-above-lg-no-effect`: hide-above="lg" never hides anything: there is no breakpoint above lg. The smallest value that hides is "sm". Leave the attribute off if you meant "always visible".
 - `hide-below-sm-no-effect`: hide-below="sm" never hides anything: there is no breakpoint below sm. The value names the breakpoint you hide below, so the smallest one that hides is "md". Leave the attribute off if you meant "always visible".
 - `page-needs-shell` (hint): Put nldd-shell around it: the shell sets the background and decides who scrolls.
@@ -2717,18 +2717,18 @@ A vertical split view with a main area and an unlimited number of bar panels. Ea
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `background` | `'inherit'\|'base'\|'tinted'` | Background color variant (default: inherit) |
-| `hide-below` | `string` | Hides this panel below this breakpoint: `sm` \| `md` \| `lg`, or a length in px, rem or em that the view's width is compared with. The same attribute as on a cell: `hide-below="md"` is hidden in sm and shown from md up. `sm` is the open edge and never hides. |
-| `hide-above` | `string` | Hides this panel above this breakpoint: `sm` \| `md` \| `lg`, or a length. `hide-above="sm"` is shown in sm only. `lg` is the open edge and never hides. Together with `hide-below` it keeps a panel to one breakpoint: `hide-below="md" hide-above="md"` shows it in md only. |
-| `sm-order` | `number` | Position of this panel at sm (lower comes first) |
-| `md-order` | `number` | Position of this panel at md (lower comes first) |
-| `lg-order` | `number` | Position of this panel at lg (lower comes first) |
+| `hide-below` | `string` | Hides this pane below this breakpoint: `sm` \| `md` \| `lg`, or a length in px, rem or em that the view's width is compared with. The same attribute as on a cell: `hide-below="md"` is hidden in sm and shown from md up. `sm` is the open edge and never hides. |
+| `hide-above` | `string` | Hides this pane above this breakpoint: `sm` \| `md` \| `lg`, or a length. `hide-above="sm"` is shown in sm only. `lg` is the open edge and never hides. Together with `hide-below` it keeps a pane to one breakpoint: `hide-below="md" hide-above="md"` shows it in md only. |
+| `sm-order` | `number` | Position of this pane at sm (lower comes first) |
+| `md-order` | `number` | Position of this pane at md (lower comes first) |
+| `lg-order` | `number` | Position of this pane at lg (lower comes first) |
 
 **Slots**
 
 | Slot | Description |
 | --- | --- |
-| `main` | Central panel for primary content |
-| `*` | Any other unique slot name creates a bar panel |
+| `main` | Central pane for primary content |
+| `*` | Any other unique slot name creates a bar pane |
 
 ### `<nldd-box>`
 
@@ -2964,7 +2964,7 @@ A section that spans the full width without horizontal padding. Useful for backg
 
 ### `<nldd-hero>`
 
-The section that says what a page is for: it names the main goal of what you can find there, draws the eye and is the visual welcome. It has a media area and a text panel (the main) that can stand in eight positions. The areas are rectangular; `corner` rounds one corner of each. Use it on pages where a visitor first has to know where they are, such as a home or a topic page; where the title already does that, a section with a title is enough. Like every section it goes in an nldd-page, never in another section, and lays out by the width of that page. The image in a hero sets the mood and is never the main content, so the panel always stands on it. Over an image the panel keeps a section gap from its edges, so it reads as a panel on the image rather than a frame cut out of it; with `main-width="full"` it is a strip across the whole image, the same gap from the sides. On mobile the image comes first and the panel below it, indented by the section gap and overlapping the image by 48px. For an image beside text without that relation, use a section with an image beside text instead. Without media the main fills the whole area. With `main-background="base"` the panel gets the highlight border of a card, with or without media, so its edge shows where it stands on the base surface. The hero is the head of a page and sits right under the top bar, so on md and lg its top padding is half that of the other page sections: the full distance is meant to separate two sections, and under the top bar it reads as a gap. On sm the top keeps the full distance, as the other sections do. The bottom keeps the full distance to the section below. Set `padding-top` to place a hero elsewhere. By default the panel falls over the bottom of the image and runs on below it (`main-position="overlap-left"`, `overlap-center` or `overlap-right`), so the image keeps its height whatever the content. The other positions keep the panel on the image, for a short panel or one that stands at the top or along a side. The height of a hero comes from its image: `media-aspect-ratio`, or a fixed `media-height`. The `height` of the other page sections is not used here: as a minimum height for the whole hero it stretched the panel once that sat below the image. A hero given `height` says so in development. The panel takes the accent color of the theme, closest to its reference color in both modes, with a pure white or black content color that it passes on, so the text, links and icons on it keep their contrast. `main-background="base"` gives it the base surface instead. A Rijkshuisstijl color per hero is gone: the theme picks the color for the whole site, and a hero given one says so in development.
+The section that says what a page is for: it names the main goal of what you can find there, draws the eye and is the visual welcome. It has a media area and a content area (the main) that can stand in eleven positions. The areas are rectangular; `corner` rounds one corner of each. Use it on pages where a visitor first has to know where they are, such as a home or a topic page; where the title already does that, a section with a title is enough. Like every section it goes in an nldd-page, never in another section, and lays out by the width of that page. The image in a hero sets the mood and is never the main content, so the content area always stands on it. Over an image the content area keeps a section gap from its edges, so it reads as a content area on the image rather than a frame cut out of it; with `main-width="full"` it is a strip across the whole image, the same gap from the sides. On mobile the image comes first and the content area below it, indented by the section gap and overlapping the image by 48px. For an image beside text without that relation, use a section with an image beside text instead. Without media the main fills the whole area. With `main-background="base"` the content area gets the highlight border of a card, with or without media, so its edge shows where it stands on the base surface. The hero is the head of a page and sits right under the top bar, so on md and lg its top padding is half that of the other page sections: the full distance is meant to separate two sections, and under the top bar it reads as a gap. On sm the top keeps the full distance, as the other sections do. The bottom keeps the full distance to the section below. Set `padding-top` to place a hero elsewhere. By default the content area falls over the bottom of the image and runs on below it (`main-position="overlap-left"`, `overlap-center` or `overlap-right`), so the image keeps its height whatever the content. The other positions keep the content area on the image, for a short content area or one that stands at the top or along a side. The height of a hero comes from its image: `media-aspect-ratio`, or a fixed `media-height`. The `height` of the other page sections is not used here: as a minimum height for the whole hero it stretched the content area once that sat below the image. A hero given `height` says so in development. The content area takes the accent color of the theme, closest to its reference color in both modes, with a pure white or black content color that it passes on, so the text, links and icons on it keep their contrast. `main-background="base"` gives it the base surface instead. A Rijkshuisstijl color per hero is gone: the theme picks the color for the whole site, and a hero given one says so in development.
 
 **Related:** `<nldd-full-bleed-section>`.
 
@@ -2973,12 +2973,12 @@ The section that says what a page is for: it names the main goal of what you can
 - `breadcrumbs-goes-in-footer` (hint): Put nldd-breadcrumbs in the `breadcrumbs` slot of nldd-page-footer, and leave the top of the page to the content.
 - `hero-corner-invalid`: This is not a corner, so the hero chooses one. Use "top-left", "top-right", "bottom-left" or "bottom-right", or leave the value empty.
 - `hero-corner-no-full-width`: `corner` with width="full" runs the hero to the edge of the screen. A shape with a rounded corner always keeps a margin around it; leave width="full" off or drop the corner.
-- `hero-corner-under-panel-no-effect`: This corner sits under the panel, so the rounded corner does not show. Choose a corner the panel leaves free, or leave the value empty to let the hero choose.
+- `hero-corner-under-panel-no-effect`: This corner sits under the content area, so the rounded corner does not show. Choose a corner the content area leaves free, or leave the value empty to let the hero choose.
 - `hero-goes-first` (hint): Make nldd-hero the first section, which says what the site is for.
 - `hero-height-no-effect`: `height` is not used on a hero, whose height comes from its image. Use `media-height` for a fixed height, or `media-aspect-ratio`.
-- `hero-layout-renamed`: `layout` is gone from nldd-hero: `main-position` now says both where the panel stands and whether it overlaps. layout="contained" keeps its position (no `main-position` is "bottom-left"); layout="overlap" becomes "overlap-left", "overlap-center" or "overlap-right", after the horizontal side of `main-position`.
+- `hero-layout-renamed`: `layout` is gone from nldd-hero: `main-position` now says both where the content area stands and whether it overlaps. layout="contained" keeps its position (no `main-position` is "bottom-left"); layout="overlap" becomes "overlap-left", "overlap-center" or "overlap-right", after the horizontal side of `main-position`.
 - `hero-main-width-invalid`: `main-width` is not "auto", "full" or a CSS width, and falls back to "auto", which follows the content between 480px and 640px.
-- `hero-overlap-needs-taller-panel`: With an overlap position the panel is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).
+- `hero-overlap-needs-taller-panel`: With an overlap position the content area is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).
 - `page-footer-goes-in-page`: Put nldd-page-footer in the `footer` slot of nldd-page, which makes it the contentinfo landmark and sets its width and spacing.
 - `page-no-second-h1`: Keep one h1 on a page and make this title an h2.
 - `section-no-own-background` (hint): Use `background` on the section: it cascades the surface to what is inside it.
@@ -2988,15 +2988,15 @@ The section that says what a page is for: it names the main goal of what you can
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `background` | `'inherit'\|'base'\|'tinted'` | Surface behind the hero (section API) |
-| `main-background` | `'accent'\|'base'` | Surface color of the panel: 'accent' (default), the accent color of the theme, or 'base', the base surface |
-| `corner` | `string` | Rounds one corner of the media area, in the shape language of the Rijkshuisstijl: 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right', or empty (or 'auto') to let the hero choose a corner the panel leaves free. With media it applies in every position: with a panel that overlaps the image takes the corner of `bottom-left`, `bottom-center` or `bottom-right`, and the panel keeps its distance from the edge and stays square; a centered panel gets its corner on the side of the corner of the image. A panel on the image stands against its edge, so a `main-width` in percent (33.33%, 50%) is a share of the image, and gets a corner at half the radius, the one pointing into the image, with more padding along its two sides so the content keeps its distance to the curve. A panel along the same edge as the rounded corner of the image stops before the curve, at the panel's padding from it; a panel along a full side, a `main-width="full"` strip and the panel on mobile stay square. On mobile a bottom corner moves to the top, and the panel stands under the image, as wide as it, instead of overlapping it. Without media the panel is the whole hero: the corner applies in every position, at half the radius, and the hero chooses top-right, or top-left for a panel on the right. The radius comes from the ribbon width: 1.5X on sm, 2X on md and lg, and is never more than a third of the shortest side of the area it rounds, so a low hero keeps a corner rather than a drop. Says so in development when the chosen corner sits under the panel, or with `width="full"` |
-| `main-position` | `'overlap-left'\|'overlap-center'\|'overlap-right'\|'top-left'\|'top-center'\|'top-right'\|'left'\|'right'\|'bottom-left'\|'bottom-center'\|'bottom-right'` | Where the panel stands, and how it relates to the image (default: 'overlap-left'). The 'overlap-' positions let it fall `overlap-size` over the bottom of the image and run on below as far as its content needs, so the image keeps its height whatever the content; the image then has a fixed height (320px on md, 400px on lg) unless `media-height` or `media-aspect-ratio` is set, and a panel shorter than `overlap-size` ends inside the image and says so in development. The other positions keep the panel on the image; 'left'/'right' span its full height |
+| `main-background` | `'accent'\|'base'` | Surface color of the content area: 'accent' (default), the accent color of the theme, or 'base', the base surface |
+| `corner` | `string` | Rounds one corner of the media area, in the shape language of the Rijkshuisstijl: 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right', or empty (or 'auto') to let the hero choose a corner the content area leaves free. With media it applies in every position: with a content area that overlaps the image takes the corner of `bottom-left`, `bottom-center` or `bottom-right`, and the content area keeps its distance from the edge and stays square; a centered content area gets its corner on the side of the corner of the image. A content area on the image stands against its edge, so a `main-width` in percent (33.33%, 50%) is a share of the image, and gets a corner at half the radius, the one pointing into the image, with more padding along its two sides so the content keeps its distance to the curve. A content area along the same edge as the rounded corner of the image stops before the curve, at the content area's padding from it; a content area along a full side, a `main-width="full"` strip and the content area on mobile stay square. On mobile a bottom corner moves to the top, and the content area stands under the image, as wide as it, instead of overlapping it. Without media the content area is the whole hero: the corner applies in every position, at half the radius, and the hero chooses top-right, or top-left for a content area on the right. The radius comes from the ribbon width: 1.5X on sm, 2X on md and lg, and is never more than a third of the shortest side of the area it rounds, so a low hero keeps a corner rather than a drop. Says so in development when the chosen corner sits under the content area, or with `width="full"` |
+| `main-position` | `'overlap-left'\|'overlap-center'\|'overlap-right'\|'top-left'\|'top-center'\|'top-right'\|'left'\|'right'\|'bottom-left'\|'bottom-center'\|'bottom-right'` | Where the content area stands, and how it relates to the image (default: 'overlap-left'). The 'overlap-' positions let it fall `overlap-size` over the bottom of the image and run on below as far as its content needs, so the image keeps its height whatever the content; the image then has a fixed height (320px on md, 400px on lg) unless `media-height` or `media-aspect-ratio` is set, and a content area shorter than `overlap-size` ends inside the image and says so in development. The other positions keep the content area on the image; 'left'/'right' span its full height |
 | `width` | `string` | Body max-width; 'full' removes the bound (section API) |
 | `media-height` | `string` | Fixed height of the media area, any CSS length (e.g. '320px', '40vh'); wins over media-aspect-ratio. An invalid value falls back to the ratio |
 | `media-aspect-ratio` | `string` | Aspect ratio of the media area (CSS form, '16/9' or '16:9'); default '21/9'. On md/lg it sets the height of the hero, on sm the height of the media area |
 | `grow` | `boolean` | Takes the height the page has left, so the footer sits at the bottom of a short page. Without it, nldd-page lets its last section grow. |
-| `main-width` | `string` | Width of the panel (default: 'auto'). 'auto' follows the content, between 480px and 640px and never wider than the image allows: a short title gets a narrow panel, a paragraph runs on to a readable line length. 'full' makes a strip across the whole image, at the top or the bottom, and is ignored with 'left'/'right'. Any CSS width (e.g. '560px', '60%') sets it exactly on md and lg, still never wider than the image allows; an invalid value falls back to 'auto' |
-| `overlap-size` | `string` | With an overlap position: how far the panel falls over the bottom of the image, any CSS length (default: 160px). The overlap stays the same whatever the height of the image; a panel shorter than this ends inside the image |
+| `main-width` | `string` | Width of the content area (default: 'auto'). 'auto' follows the content, between 480px and 640px and never wider than the image allows: a short title gets a narrow content area, a paragraph runs on to a readable line length. 'full' makes a strip across the whole image, at the top or the bottom, and is ignored with 'left'/'right'. Any CSS width (e.g. '560px', '60%') sets it exactly on md and lg, still never wider than the image allows; an invalid value falls back to 'auto' |
+| `overlap-size` | `string` | With an overlap position: how far the content area falls over the bottom of the image, any CSS length (default: 160px). The overlap stays the same whatever the height of the image; a content area shorter than this ends inside the image |
 | `padding-block` | `string` | Block padding override, also per edge and responsive (section API) |
 | `media-src` | `string` | Source of the media area (an alternative to the media slot); ignored as soon as the media slot is filled |
 | `media-srcset` | `string` | Responsive source set for media-src |
@@ -3020,7 +3020,7 @@ The section that says what a page is for: it names the main goal of what you can
 | Slot | Description |
 | --- | --- |
 | `media` | Image or illustration (img or nldd-image); fills the area and is clipped. |
-| _(default)_ | Content of the text panel (nldd-title and nldd-rich-text, for instance) |
+| _(default)_ | What goes in the content area (nldd-title and nldd-rich-text, for instance) |
 
 **Plain HTML it styles:** `<img>`. `nldd lint --pure` reports plain HTML only where no component styles it.
 
@@ -3639,7 +3639,7 @@ Add explicit space between elements. Components here have no margins of their ow
 
 ### `<nldd-split-view-divider>`
 
-A divider line between panels in a split view. The divider runs from edge to edge in the direction perpendicular to the orientation. An optional drag handle indicates that the divider is draggable (future functionality).
+A divider line between panes in a split view. The divider runs from edge to edge in the direction perpendicular to the orientation. An optional drag handle indicates that the divider is draggable (future functionality).
 
 **Attributes**
 
@@ -4799,7 +4799,7 @@ An inline notification with a tinted background per variant. Use for persistent,
 
 **Keywords:** alert, message bar, melding, mededeling.
 
-**Related:** `<nldd-notification>`, `<nldd-inline-dialog>`, `<nldd-admonition>`.
+**Related:** `<nldd-notification>`, `<nldd-status-bar>`, `<nldd-inline-dialog>`, `<nldd-admonition>`.
 
 **Attributes**
 
@@ -5065,7 +5065,7 @@ A narrow, page-wide status bar (24px) with a deep background color per variant. 
 
 **Keywords:** statusbalk, storing.
 
-**Related:** `<nldd-sheet>`, `<nldd-notification>`.
+**Related:** `<nldd-banner>`, `<nldd-notification>`.
 
 **Rules** (`nldd lint`)
 

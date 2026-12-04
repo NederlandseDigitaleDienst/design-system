@@ -127,9 +127,9 @@ export const heroStyles = css`
 
 	/* # Body
 	   No overflow clipping here: it would zero the grid's automatic content
-	   minimum and stop the hero from growing with the panel. The background
-	   is painted in the panel color so subpixel seams between the media and
-	   the panel (fractional aspect-ratio heights) never show as a light
+	   minimum and stop the hero from growing with the content area. The background
+	   is painted in the color of the content area so subpixel seams between the media and
+	   the content area (fractional aspect-ratio heights) never show as a light
 	   hairline. */
 
 	.hero__body {
@@ -151,8 +151,8 @@ export const heroStyles = css`
 	}
 
 	/* A ghost cell sets the body's minimum height from the aspect ratio
-	   without forcing it: the panel shares the same grid cell, so a taller
-	   panel grows the row past this floor. Putting the ratio on a ghost
+	   without forcing it: the content area shares the same grid cell, so a taller
+	   content area grows the row past this floor. Putting the ratio on a ghost
 	   (instead of aspect-ratio on the body) keeps growth content-driven
 	   rather than rigidly tied to the width. align-self: start stops the
 	   stretch fit from cancelling the ratio. */
@@ -293,7 +293,7 @@ export const heroStyles = css`
 		justify-self: end;
 	}
 
-	/* On md a panel on the image stands in its corner, and takes the page margin
+	/* On md a content area on the image stands in its corner, and takes the page margin
 	   as padding on the side of the edge, so its text lines up with the page. */
 	:host([data-has-media]:not([data-overlap])) .hero {
 		@container page-container (min-width: ${mdMin}) and (max-width: ${mdMax}) {
@@ -327,7 +327,7 @@ export const heroStyles = css`
 	}
 
 
-	/* # Overlap (md+) — the media keeps a fixed height; the panel sits in the
+	/* # Overlap (md+) — the media keeps a fixed height; the content area sits in the
 	   row below it, pulled up over it by the overlap size. Overlap is the
 	   default position. */
 
@@ -358,7 +358,7 @@ export const heroStyles = css`
 	}
 
 
-	/* # Mobile — the media on top, the panel below it, indented and overlapping
+	/* # Mobile — the media on top, the content area below it, indented and overlapping
 	   it a little. */
 
 	@container page-container (max-width: ${smMax}) {

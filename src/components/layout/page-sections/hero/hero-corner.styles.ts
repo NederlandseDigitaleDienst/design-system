@@ -56,7 +56,7 @@ export const heroCornerStyles = css`
 		}
 	}
 
-	/* On mobile the panel stands under the image instead of over its edge, as
+	/* On mobile the content area stands under the image instead of over its edge, as
 	   wide as the image, so the rounded corner reads as the corner of one shape. */
 	:host([data-media-corner][data-has-media]) .hero__main {
 		@container page-container (max-width: ${smMax}) {
@@ -64,8 +64,8 @@ export const heroCornerStyles = css`
 		}
 	}
 
-	/* A panel along the same edge as the rounded corner of the image stops
-	   before the curve, with the panel's own padding as the gap. */
+	/* A content area along the same edge as the rounded corner of the image stops
+	   before the curve, with the content area's own padding as the gap. */
 	:host([data-has-media][main-position^="top"][data-media-corner^="top"]) .hero__main,
 	:host([data-has-media]:is([main-position^="bottom"], [data-overlap])[data-media-corner^="bottom"]) .hero__main {
 		@container page-container (min-width: ${mdMin}) {
@@ -136,7 +136,7 @@ export const heroCornerStyles = css`
 		}
 	}
 
-	/* Along the two sides of its rounded corner the panel takes more padding, so
+	/* Along the two sides of its rounded corner the content area takes more padding, so
 	   the content keeps the usual padding to the curve as well:
 	   r - (r - p) / sqrt(2), rounded up to a step of the scale. */
 	:host([data-main-corner]) .hero {

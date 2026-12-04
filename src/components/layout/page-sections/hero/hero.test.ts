@@ -32,7 +32,7 @@ describe('nldd-hero', () => {
 		expect(el.hasAttribute('main-background')).toBe(false);
 	});
 
-	it('gives a base panel the highlight border of a card, with or without media', async () => {
+	it('gives a base content area the highlight border of a card, with or without media', async () => {
 		const unload = loadTokens();
 		const outline = (part: string) => getComputedStyle(el.shadowRoot!.querySelector(part)!).outlineStyle;
 		el = await sectionFixture(`<nldd-hero main-background="base">${MEDIA}</nldd-hero>`);
@@ -104,7 +104,7 @@ describe('nldd-hero', () => {
 	const IMG = '<img slot="media" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">';
 
 	const geometry = async (attrs: string, width: number) => {
-		// The geometry of a panel on the image; the overlap has its own tests
+		// The geometry of a content area on the image; the overlap has its own tests
 		// below and names its position.
 		const position = attrs.includes('main-position=') ? '' : 'main-position="bottom-left"';
 		el = await sectionFixture(`<nldd-hero ${position} ${attrs}>${IMG}<p>Tekst</p></nldd-hero>`, width);
@@ -115,7 +115,7 @@ describe('nldd-hero', () => {
 		return { media, main };
 	};
 
-	it('keeps the panel a section gap from the edges of the image on wide screens', async () => {
+	it('keeps the content area a section gap from the edges of the image on wide screens', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			const { media, main } = await geometry('', 1200);
@@ -126,7 +126,7 @@ describe('nldd-hero', () => {
 		}
 	});
 
-	it('sizes the panel to its content, between 480px and 640px', async () => {
+	it('sizes the content area to its content, between 480px and 640px', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			let { main } = await geometry('', 1200);
@@ -141,7 +141,7 @@ describe('nldd-hero', () => {
 		}
 	});
 
-	it('never makes the panel wider than the image allows', async () => {
+	it('never makes the content area wider than the image allows', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			el = await sectionFixture(`<nldd-hero>${IMG}<p>${'Een lange zin die doorloopt. '.repeat(20)}</p></nldd-hero>`, 700);
@@ -175,7 +175,7 @@ describe('nldd-hero', () => {
 		expect(el.matches(':state(invalid-main-width)')).toBe(true);
 	});
 
-	it('lays a full-width panel across the image, a gap from its sides', async () => {
+	it('lays a full-width content area across the image, a gap from its sides', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			const { media, main } = await geometry('main-width="full"', 1200);
@@ -187,7 +187,7 @@ describe('nldd-hero', () => {
 		}
 	});
 
-	it('puts a panel on the image in its corner on md, with the page margin as padding on the side of the edge', async () => {
+	it('puts a content area on the image in its corner on md, with the page margin as padding on the side of the edge', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			const margin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--semantics-page-sections-md-margin-inline'));
@@ -207,7 +207,7 @@ describe('nldd-hero', () => {
 		}
 	});
 
-	it('centers the panel with bottom-center', async () => {
+	it('centers the content area with bottom-center', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			const { media, main } = await geometry('main-position="bottom-center"', 1200);
@@ -217,7 +217,7 @@ describe('nldd-hero', () => {
 		}
 	});
 
-	it('puts the image first on sm, with the panel indented and overlapping it, also for a top position', async () => {
+	it('puts the image first on sm, with the content area indented and overlapping it, also for a top position', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			const { media, main } = await geometry('main-position="top-left"', 400);
@@ -268,7 +268,7 @@ describe('nldd-hero', () => {
 		expect(el.style.minHeight).toBe('');
 	});
 
-	it('gives a Rijkshuisstijl color for the panel the accent instead', async () => {
+	it('gives a Rijkshuisstijl color for the content area the accent instead', async () => {
 		const unloadTokens = loadTokens();
 		try {
 			const panelColor = async (attributes: string) => {
@@ -286,7 +286,7 @@ describe('nldd-hero', () => {
 		}
 	});
 
-	it('marks a panel on the image as not overlapping, and an unknown position as the default', async () => {
+	it('marks a content area on the image as not overlapping, and an unknown position as the default', async () => {
 		el = await sectionFixture('<nldd-hero main-position="top-left"></nldd-hero>');
 		await waitForUpdate(el);
 		expect(el.hasAttribute('data-overlap')).toBe(false);
@@ -311,7 +311,7 @@ describe('nldd-hero', () => {
 			}
 		});
 
-		it('gives the image a fixed height and lets the panel fall overlap-size over it, running on below', async () => {
+		it('gives the image a fixed height and lets the content area fall overlap-size over it, running on below', async () => {
 			const unloadTokens = loadTokens();
 			try {
 				const tall = '<p style="height: 300px">Tekst</p>';
@@ -353,7 +353,7 @@ describe('nldd-hero', () => {
 			}
 		});
 
-		it('puts the panel on the side overlap-right and overlap-center name', async () => {
+		it('puts the content area on the side overlap-right and overlap-center name', async () => {
 			const unloadTokens = loadTokens();
 			try {
 				let { media, main } = await geometry('main-position="overlap-right"', 1200);
@@ -366,7 +366,7 @@ describe('nldd-hero', () => {
 			}
 		});
 
-		it('keeps the panel at the page margin on md', async () => {
+		it('keeps the content area at the page margin on md', async () => {
 			const unloadTokens = loadTokens();
 			try {
 				const { media, main } = await geometry('main-position="overlap-left"', 900);
@@ -377,7 +377,7 @@ describe('nldd-hero', () => {
 			}
 		});
 
-		it('states in development that the panel ends inside the image', async () => {
+		it('states in development that the content area ends inside the image', async () => {
 			const unloadTokens = loadTokens();
 			try {
 				await geometry('main-position="overlap-left"', 1200);

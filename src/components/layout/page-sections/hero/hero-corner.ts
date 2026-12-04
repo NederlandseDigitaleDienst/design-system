@@ -15,7 +15,7 @@ interface CornerHost extends HTMLElement {
 	readonly _overlaps: boolean;
 }
 
-/* A panel that overlaps crosses the bottom edge of the image, so for the
+/* A content area that overlaps crosses the bottom edge of the image, so for the
  * corners it stands where the bottom position on the same side stands. */
 type CornerPosition = Exclude<HeroMainPosition, 'overlap-left' | 'overlap-center' | 'overlap-right'>;
 
@@ -25,8 +25,8 @@ const OVERLAP_AS = new Map<string, CornerPosition>([
 	['overlap-right', 'bottom-right'],
 ]);
 
-/* The media corner per panel position, curated from the Rijkshuisstijl
- * examples rather than derived: always a corner the panel leaves free. */
+/* The media corner per position of the content area, curated from the Rijkshuisstijl
+ * examples rather than derived: always a corner the content area leaves free. */
 const AUTO_MEDIA_CORNER: Record<CornerPosition, HeroCorner> = {
 	'bottom-left': 'top-right',
 	'bottom-center': 'top-right',
@@ -38,15 +38,15 @@ const AUTO_MEDIA_CORNER: Record<CornerPosition, HeroCorner> = {
 	'right': 'top-left',
 };
 
-/* Without media the panel is the whole hero: the free corner is at the top,
+/* Without media the content area is the whole hero: the free corner is at the top,
  * on the side the text does not start from. */
 function autoCornerWithoutMedia(position: HeroMainPosition): HeroCorner {
 	return position.endsWith('right') ? 'top-left' : 'top-right';
 }
 
-/* The panel's own corner: the one pointing diagonally into the media. A panel
+/* The content area's own corner: the one pointing diagonally into the media. A content area
  * that spans a full side has none; a centered one takes the side of the media corner. */
-function mainCorner(position: CornerPosition, mediaCorner: HeroCorner): HeroCorner | null {
+function mainCornerFor(position: CornerPosition, mediaCorner: HeroCorner): HeroCorner | null {
 	if (position === 'top-center') return `bottom-${mediaCorner.endsWith('left') ? 'left' : 'right'}`;
 	if (position === 'bottom-center') return `top-${mediaCorner.endsWith('left') ? 'left' : 'right'}`;
 	return MAIN_CORNER[position];
@@ -61,7 +61,7 @@ const MAIN_CORNER: Record<Exclude<CornerPosition, 'top-center' | 'bottom-center'
 	'right': null,
 };
 
-/** The media corners the panel stands on, where a rounded corner would vanish. */
+/** The media corners the content area stands on, where a rounded corner would vanish. */
 function coveredCorners(host: CornerHost, position: CornerPosition): HeroCorner[] {
 	if (position === 'left') return ['top-left', 'bottom-left'];
 	if (position === 'right') return ['top-right', 'bottom-right'];
@@ -107,12 +107,12 @@ export function applyCorner(host: CornerHost): void {
 		mediaCorner = `${mediaCorner.startsWith('top') ? 'bottom' : 'top'}-${horizontal}`;
 	}
 
-	// A panel that overlaps keeps its distance from the edge, so it does not
+	// A content area that overlaps keeps its distance from the edge, so it does not
 	// form one shape with the image and stays square.
-	const panelCorner = host._hasMedia && host.mainWidth !== 'full' && !host._overlaps ? mainCorner(position, mediaCorner) : null;
+	const mainCorner = host._hasMedia && host.mainWidth !== 'full' && !host._overlaps ? mainCornerFor(position, mediaCorner) : null;
 
 	host.setAttribute('data-media-corner', mediaCorner);
-	if (panelCorner) host.setAttribute('data-main-corner', panelCorner);
+	if (mainCorner) host.setAttribute('data-main-corner', mainCorner);
 	else host.removeAttribute('data-main-corner');
 
 	setState(host, 'corner-covered', chosen !== null && covered.includes(chosen));
@@ -125,7 +125,7 @@ const LIMITS = ['--_hero-media-corner-limit', '--_hero-main-corner-limit'] as co
  * Caps the radius at a third of the shortest side of the area it rounds, so a
  * low hero (a single title without media, a small `media-height`) keeps a
  * corner rather than turning into a drop. Fed by a ResizeObserver on the media
- * and the panel; the panel's own limit only counts without media, where it is
+ * and the content area; the content area's own limit only counts without media, where it is
  * the whole hero. An area that is not shown measures zero and keeps its limit.
  */
 export function limitCorner(host: HTMLElement, entries: readonly ResizeObserverEntry[]): void {
@@ -140,7 +140,7 @@ export function limitCorner(host: HTMLElement, entries: readonly ResizeObserverE
 	}
 	if (!limits.size || pendingLimits.has(host)) return;
 	pendingLimits.set(host, limits);
-	// The radius narrows the panel it rounds, which the observer watches. Written
+	// The radius narrows the content area it rounds, which the observer watches. Written
 	// in its own callback, that is a resize the observer cannot deliver, and the
 	// browser reports a ResizeObserver loop. A frame later it is a new one.
 	pendingFrames.set(host, requestAnimationFrame(() => {

@@ -45,7 +45,7 @@
  *
  * @element nldd-status-bar
  * @keywords statusbalk, storing
- * @related nldd-sheet, nldd-notification
+ * @related nldd-banner, nldd-notification
  *
  * @attr {'neutral'|'accent'|'success'|'warning'|'critical'} variant - Color of the bar (default: 'neutral')
  * @attr {string} text - The status text (one line; truncated with an ellipsis)

@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 import { wrapUiText } from '../../../assets/styles/text-wrap.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
@@ -267,14 +267,8 @@ export const topNavigationBarStyles = css`
 
 		/* Hidden, not removed: it names the link around the ribbon. */
 		@media (max-width: ${smMax}) {
-			position: absolute;
-			margin: -1px;
-			width: 1px;
-			height: 1px;
+			${visuallyHidden}
 			min-height: 0;
-			overflow: hidden;
-			white-space: nowrap;
-			clip-path: inset(50%);
 		}
 	}
 

@@ -309,27 +309,53 @@ export function FormAssociated<T extends Constructor<LitElement>>(Base: T) {
 		 * reads '' for both), `validity.badInput` can.
 		 */
 		get validity(): ValidityState {
+			this._renderPending();
 			return this.internals.validity;
 		}
 
 		/** The message that goes with `validity`; empty when the value is valid. */
 		get validationMessage(): string {
+			this._renderPending();
 			return this.internals.validationMessage;
 		}
 
 		/** False when the field is barred from validation, such as when it is disabled. */
 		get willValidate(): boolean {
+			this._renderPending();
 			return this.internals.willValidate;
 		}
 
 		/** True when the value is valid; otherwise fires `invalid` on the element and returns false. */
 		checkValidity(): boolean {
+			this._renderPending();
 			return this.internals.checkValidity();
 		}
 
 		/** As `checkValidity()`, and the browser also shows the message. */
 		reportValidity(): boolean {
+			this._renderPending();
 			return this.internals.reportValidity();
+		}
+
+		private _updating = false;
+
+		protected override performUpdate(): void {
+			this._updating = true;
+			try {
+				super.performUpdate();
+			} finally {
+				this._updating = false;
+			}
+		}
+
+		/**
+		 * The verdict follows the render, which hands the constraints to the native
+		 * control. A property set from script renders a microtask later, so a
+		 * verdict read in the same task renders first, and answers at once as a
+		 * native input does. Not from inside an update, which would start it again.
+		 */
+		private _renderPending(): void {
+			if (this.hasUpdated && this.isUpdatePending && !this._updating) this.performUpdate();
 		}
 
 		formDisabledCallback(disabled: boolean): void {

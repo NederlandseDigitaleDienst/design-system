@@ -81,7 +81,7 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "bar-split-view-visibility-renamed",
-		"message": "A panel of nldd-bar-split-view now takes `hide-below` and `hide-above`, as a cell does, and `above`, `below` and `only` do nothing: `above=\"md\"` is `hide-below=\"md\"`, `below=\"md\"` is `hide-above=\"md\"`, and `only=\"md\"` is both. Change it here and on every other panel.",
+		"message": "A pane of nldd-bar-split-view now takes `hide-below` and `hide-above`, as a cell does, and `above`, `below` and `only` do nothing: `above=\"md\"` is `hide-below=\"md\"`, `below=\"md\"` is `hide-above=\"md\"`, and `only=\"md\"` is both. Change it here and on every other pane.",
 		"context": "nldd-bar-split-view > :is([above], [below], [only]), [slot]:is([above], [below], [only])"
 	},
 	{
@@ -334,7 +334,7 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "hero-corner-under-panel-no-effect",
-		"message": "This corner sits under the panel, so the rounded corner does not show. Choose a corner the panel leaves free, or leave the value empty to let the hero choose.",
+		"message": "This corner sits under the content area, so the rounded corner does not show. Choose a corner the content area leaves free, or leave the value empty to let the hero choose.",
 		"context": "nldd-hero:state(corner-covered)"
 	},
 	{
@@ -344,7 +344,7 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "hero-layout-renamed",
-		"message": "`layout` is gone from nldd-hero: `main-position` now says both where the panel stands and whether it overlaps. layout=\"contained\" keeps its position (no `main-position` is \"bottom-left\"); layout=\"overlap\" becomes \"overlap-left\", \"overlap-center\" or \"overlap-right\", after the horizontal side of `main-position`.",
+		"message": "`layout` is gone from nldd-hero: `main-position` now says both where the content area stands and whether it overlaps. layout=\"contained\" keeps its position (no `main-position` is \"bottom-left\"); layout=\"overlap\" becomes \"overlap-left\", \"overlap-center\" or \"overlap-right\", after the horizontal side of `main-position`.",
 		"context": "nldd-hero[layout]"
 	},
 	{
@@ -354,18 +354,18 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "hero-overlap-needs-taller-panel",
-		"message": "With an overlap position the panel is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).",
+		"message": "With an overlap position the content area is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).",
 		"context": "nldd-hero:state(short-overlap-panel)"
 	},
 	{
 		"id": "hide-above-lg-no-effect",
 		"message": "hide-above=\"lg\" never hides anything: there is no breakpoint above lg. The smallest value that hides is \"sm\". Leave the attribute off if you meant \"always visible\".",
-		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-above=\"lg\"], nldd-bar-split-view > [hide-above=\"lg\"]"
+		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-above=\"lg\"], nldd-bar-split-view > [hide-above=\"lg\"], [slot][hide-above=\"lg\"]"
 	},
 	{
 		"id": "hide-below-sm-no-effect",
 		"message": "hide-below=\"sm\" never hides anything: there is no breakpoint below sm. The value names the breakpoint you hide below, so the smallest one that hides is \"md\". Leave the attribute off if you meant \"always visible\".",
-		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-below=\"sm\"], nldd-bar-split-view > [hide-below=\"sm\"]"
+		"context": ":is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell)[hide-below=\"sm\"], nldd-bar-split-view > [hide-below=\"sm\"], [slot][hide-below=\"sm\"]"
 	},
 	{
 		"id": "icon-box-renamed",
@@ -404,7 +404,7 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "image-shape-renamed",
-		"message": "`shape=\"square\"` and `shape=\"rounded\"` are now `shape=\"rectangle\"`, the default, which takes the corner radius of the theme. Rename it here and on every other nldd-image, or leave `shape` out.",
+		"message": "`shape=\"square\"` and `shape=\"rounded\"` are now `shape=\"rectangle\"`, the default, which takes `--semantics-images-corner-radius`. Rename it here and on every other nldd-image, or leave `shape` out.",
 		"context": "nldd-image:is([shape=\"square\"], [shape=\"rounded\"])"
 	},
 	{

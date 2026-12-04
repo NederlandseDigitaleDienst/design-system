@@ -333,7 +333,7 @@ describe('nldd-identity – colors of the surface', () => {
 	const colorOf = (identity: HTMLElement, selector: string) => getComputedStyle(identity.shadowRoot!.querySelector(selector)!).color;
 
 	describe.each(['light', 'dark'])('in the %s scheme', (scheme) => {
-		it('takes the colors of the accent panel of a hero', async () => {
+		it('takes the colors of the accent content area of a hero', async () => {
 			const identity = await render(`<nldd-hero>${IDENTITY}</nldd-hero>`, scheme);
 			expect(colorOf(identity, '.identity__text')).toBe(token('--semantics-content-on-accent-filled-color', scheme));
 			expect(colorOf(identity, '.identity__supporting-text')).toBe(token('--semantics-content-on-accent-filled-secondary-color', scheme));
@@ -343,14 +343,14 @@ describe('nldd-identity – colors of the surface', () => {
 			['without a surface', IDENTITY],
 			['on base', `<nldd-simple-section background="base">${IDENTITY}</nldd-simple-section>`],
 			['on tinted', `<nldd-simple-section background="tinted">${IDENTITY}</nldd-simple-section>`],
-			['on the base panel of a hero', `<nldd-hero main-background="base">${IDENTITY}</nldd-hero>`],
+			['on the base content area of a hero', `<nldd-hero main-background="base">${IDENTITY}</nldd-hero>`],
 		])('keeps the default colors %s', async (_name, markup) => {
 			const identity = await render(markup, scheme);
 			expect(colorOf(identity, '.identity__text')).toBe(token('--semantics-content-color', scheme));
 			expect(colorOf(identity, '.identity__supporting-text')).toBe(token('--semantics-content-secondary-color', scheme));
 		});
 
-		it('lets slotted text and links follow the accent panel', async () => {
+		it('lets slotted text and links follow the accent content area', async () => {
 			const identity = await render(`<nldd-hero>${SLOTTED}</nldd-hero>`, scheme);
 			const content = token('--semantics-content-on-accent-filled-color', scheme);
 			const link = identity.querySelector('nldd-link')!.shadowRoot!.querySelector('a')!;

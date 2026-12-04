@@ -1,7 +1,7 @@
 severity: error
 context: 'nldd-image:is([shape="square"], [shape="rounded"])'
 fix: { value: { shape: { square: rectangle, rounded: rectangle } } }
-message: '`shape="square"` and `shape="rounded"` are now `shape="rectangle"`, the default, which takes the corner radius of the theme. Rename it here and on every other nldd-image, or leave `shape` out.'
+message: '`shape="square"` and `shape="rounded"` are now `shape="rectangle"`, the default, which takes `--semantics-images-corner-radius`. Rename it here and on every other nldd-image, or leave `shape` out.'
 examples:
   passed:
     - '<nldd-image src="/foto.jpg" alt="Foto" shape="rectangle"></nldd-image>'

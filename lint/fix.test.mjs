@@ -101,7 +101,7 @@ describe('--fix', () => {
 		assert.equal((await fixed(source)).text, source);
 	});
 
-	it('drops what lost on a bar split view panel: only won over above, and above over below', async () => {
+	it('drops what lost on a bar split view pane: only won over above, and above over below', async () => {
 		const cases = [
 			['above="md" below="sm"', 'hide-below="md"'],
 			['below="sm" above="md"', 'hide-below="md"'],
@@ -115,17 +115,17 @@ describe('--fix', () => {
 		}
 	});
 
-	it('leaves a bar split view panel where it is unknown what won, or what won cannot change', async () => {
-		for (const panel of ['<div slot="toolbar" :above="bp" below="sm"></div>', '<div slot="toolbar" only="xl" above="md"></div>', '<div slot="toolbar" only="" above="md"></div>']) {
-			const source = `<nldd-bar-split-view>${panel}<div slot="main"></div></nldd-bar-split-view>`;
+	it('leaves a bar split view pane where it is unknown what won, or what won cannot change', async () => {
+		for (const pane of ['<div slot="toolbar" :above="bp" below="sm"></div>', '<div slot="toolbar" only="xl" above="md"></div>', '<div slot="toolbar" only="" above="md"></div>']) {
+			const source = `<nldd-bar-split-view>${pane}<div slot="main"></div></nldd-bar-split-view>`;
 			const { text } = await fixed(source);
-			assert.equal(text, source, panel);
+			assert.equal(text, source, pane);
 		}
 	});
 
-	it('leaves a bar split view panel that already has one of the new attributes, or a value the fix does not name', async () => {
-		for (const panel of ['<div slot="toolbar" only="md" hide-below="sm"></div>', '<div slot="toolbar" only="xl"></div>']) {
-			const source = `<nldd-bar-split-view>${panel}<div slot="main"></div></nldd-bar-split-view>`;
+	it('leaves a bar split view pane that already has one of the new attributes, or a value the fix does not name', async () => {
+		for (const pane of ['<div slot="toolbar" only="md" hide-below="sm"></div>', '<div slot="toolbar" only="xl"></div>']) {
+			const source = `<nldd-bar-split-view>${pane}<div slot="main"></div></nldd-bar-split-view>`;
 			const { text } = await fixed(source);
 			assert.equal(text, source);
 		}

@@ -132,7 +132,7 @@ export const MinimaleHoogte = {
 /**
  * `horizontal-alignment` en `vertical-alignment` plaatsen de inhoud in de body.
  * Ze lijnen de kinderen van de sectie uit, niet de sectie zelf, dus zo zet je
- * iets dat smaller is dan de body in het midden: een paneel dat zijn eigen
+ * iets dat smaller is dan de body in het midden: een vlak dat zijn eigen
  * breedte draagt (hier een container met `max-width`) en een sectie die zegt
  * waar het staat.
  */
@@ -149,7 +149,7 @@ export const Uitlijning = {
 					<nldd-box>
 						<nldd-container padding="16">
 							<nldd-rich-text spacing="flat">
-								<p>Een paneel midden in de sectie.</p>
+								<p>Een vlak midden in de sectie.</p>
 							</nldd-rich-text>
 						</nldd-container>
 					</nldd-box>

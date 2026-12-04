@@ -3,7 +3,7 @@
  *
  * One run of body text at a size from the type scale. It is what you reach for
  * where an app would otherwise write a bare `<p>` and inherit whatever the page
- * happens to set: a line under a title, a sentence in a panel, a caption.
+ * happens to set: a line under a title, a sentence on a surface, a caption.
  *
  * Every combination it offers exists as a token, so it cannot invent typography:
  * it only names what the scale already has. The three axes are the same three

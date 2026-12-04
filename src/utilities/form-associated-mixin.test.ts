@@ -3,6 +3,7 @@ import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { fixture, cleanup, waitForUpdate } from '../test-utils.js';
 import { FormAssociated, type FormValue } from './form-associated-mixin.js';
+import '../components/inputs/text-field/text-field.js';
 
 class TestField extends FormAssociated(LitElement) {
 	@property({ type: String, reflect: true })
@@ -45,6 +46,18 @@ describe('FormAssociated', () => {
 		expect(field.checkValidity()).toBe(false);
 		expect(invalid).toBe(1);
 		expect(field.willValidate).toBe(true);
+	});
+
+	it('answers for a constraint set in the same task, before the render', async () => {
+		el = await fixture<HTMLElement>('<nldd-text-field value="Dakisolatie"></nldd-text-field>');
+		const field = el as unknown as { required: boolean; value: string; checkValidity(): boolean; validity: ValidityState };
+		await waitForUpdate(el);
+		expect(field.checkValidity()).toBe(true);
+
+		field.required = true;
+		field.value = '';
+		expect(field.validity.valueMissing).toBe(true);
+		expect(field.checkValidity()).toBe(false);
 	});
 
 	it('submits its value under name', async () => {

@@ -291,7 +291,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 
 	/**
 	 * Disclosure state of a row that opens something (a tree row's children, a
-	 * details panel). Reflected as `aria-expanded` on the row's own control:
+	 * details area). Reflected as `aria-expanded` on the row's own control:
 	 * `listitem` does not support the property, a `<button>` / `<a>` does. Leave
 	 * the attribute off entirely when the row discloses nothing.
 	 */

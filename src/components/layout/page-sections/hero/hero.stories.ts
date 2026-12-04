@@ -12,18 +12,18 @@ import { sampleImage } from '../../../../sample-images.js';
 const MEDIA = sampleImage('butterfly-1200.jpg');
 
 /**
- * `nldd-hero` is een paginakop met een afbeelding en een tekstpaneel erop, op elf mogelijke
- * posities. De afbeelding is sfeer en nooit de hoofdzaak, dus het paneel staat
+ * `nldd-hero` is een paginakop met een afbeelding en een tekstvlak erop, op elf mogelijke
+ * posities. De afbeelding is sfeer en nooit de hoofdzaak, dus het tekstvlak staat
  * er altijd op: op een sectie-gap van de randen, of met `main-width="full"` als
- * strook over de hele afbeelding. Het paneel is zo breed als de inhoud nodig
+ * strook over de hele afbeelding. Het tekstvlak is zo breed als de inhoud nodig
  * heeft, tussen 480 en 640px. Standaard (`main-position="overlap-left"`) begint
  * het op een vaste plek in de afbeelding en loopt het eronder door, net als bij
  * `overlap-center` en `overlap-right`; op de andere acht posities blijft het op
- * de afbeelding. Op md staat zo'n paneel in de hoek, met de paginamarge als
+ * de afbeelding. Op md staat zo'n tekstvlak in de hoek, met de paginamarge als
  * padding aan de kant van de rand, zodat de tekst uitlijnt met de pagina. Op mobiel staat de
- * afbeelding bovenaan en het paneel eronder, ingesprongen en een stukje over
+ * afbeelding bovenaan en het tekstvlak eronder, ingesprongen en een stukje over
  * de afbeelding. Zonder media vult de main het volledige vlak.
- * `main-background` is standaard `accent`; met `base` krijgt het paneel de
+ * `main-background` is standaard `accent`; met `base` krijgt het tekstvlak de
  * highlight-rand van een card, zodat de vorm zichtbaar blijft op de base-surface. Title,
  * rich-text en links erin nemen de kleuren van het accentvlak over.
  */
@@ -56,27 +56,27 @@ export default {
 			name: 'main-background',
 			control: 'select',
 			options: ['accent', 'base'],
-			description: 'Vlakkleur van het paneel: accent, de kleur van het thema, of base',
+			description: 'Vlakkleur van het tekstvlak: accent, de kleur van het thema, of base',
 			table: { defaultValue: { summary: 'accent' } },
 		},
 		corner: {
 			control: 'select',
 			options: ['(geen)', 'auto', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
 			mapping: { '(geen)': null, 'auto': '' },
-			description: 'Rondt één hoek van het mediavlak af en een halve van het paneel. Auto kiest een hoek die het paneel vrijlaat',
+			description: 'Rondt één hoek van het mediavlak af en een halve van het tekstvlak. Auto kiest een hoek die het tekstvlak vrijlaat',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		mainPosition: {
 			name: 'main-position',
 			control: 'select',
 			options: ['overlap-left', 'overlap-center', 'overlap-right', 'top-left', 'top-center', 'top-right', 'left', 'right', 'bottom-left', 'bottom-center', 'bottom-right'],
-			description: 'Waar het paneel staat: de overlap-posities laten het overlap-size over de onderrand van de afbeelding vallen en eronder doorlopen, de andere houden het op de afbeelding',
+			description: 'Waar het tekstvlak staat: de overlap-posities laten het overlap-size over de onderrand van de afbeelding vallen en eronder doorlopen, de andere houden het op de afbeelding',
 			table: { defaultValue: { summary: 'overlap-left' } },
 		},
 		mainWidth: {
 			name: 'main-width',
 			control: 'text',
-			description: 'Breedte van het paneel: auto volgt de inhoud tussen 480 en 640px, full maakt een strook over de hele afbeelding (genegeerd bij left/right), een CSS-breedte (bv. 560px) zet hem precies',
+			description: 'Breedte van het tekstvlak: auto volgt de inhoud tussen 480 en 640px, full maakt een strook over de hele afbeelding (genegeerd bij left/right), een CSS-breedte (bv. 560px) zet hem precies',
 			table: { defaultValue: { summary: 'auto' } },
 		},
 		overlapSize: {
@@ -327,7 +327,7 @@ export const ZonderMedia = {
 
 /**
  * Rijkere invulling: rich-text en een knop in het
- * paneel, op een middenton-vlakkleur met pure zwarte contentkleur.
+ * tekstvlak, op een middenton-vlakkleur met pure zwarte contentkleur.
  */
 export const MetRichText = {
 	render: () => html`
@@ -367,14 +367,14 @@ const cornerContent = (text: string) => html`
 `;
 
 /**
- * Met `corner` krijgt het mediavlak één afgeronde hoek en het paneel een halve,
+ * Met `corner` krijgt het mediavlak één afgeronde hoek en het tekstvlak een halve,
  * op de hoek die het beeld in wijst. Leeg gelaten kiest de hero een hoek die het
- * paneel vrijlaat. Dat werkt op elke positie: bij een paneel dat overlapt krijgt
+ * tekstvlak vrijlaat. Dat werkt op elke positie: bij een tekstvlak dat overlapt krijgt
  * de afbeelding de hoek van de onderpositie aan dezelfde kant, en blijft het
- * paneel recht en van de rand af. Een
- * paneel op het beeld staat tegen de rand, dus een `main-width` in procenten is
+ * tekstvlak recht en van de rand af. Een
+ * tekstvlak op het beeld staat tegen de rand, dus een `main-width` in procenten is
  * een deel van het beeld.
- * Een paneel langs een hele zijde of als volle strook blijft recht.
+ * Een tekstvlak langs een hele zijde of als volle strook blijft recht.
  */
 export const MetAfgerondeHoek = {
 	name: 'Met afgeronde hoek',
@@ -419,7 +419,7 @@ export const MetAfgerondeHoek = {
 };
 
 /**
- * Zonder media is het paneel de hele hero. `corner` werkt dan op elke positie,
+ * Zonder media is het tekstvlak de hele hero. `corner` werkt dan op elke positie,
  * met de halve straal, en nooit groter dan een derde van de hoogte: een hero
  * met één titel houdt zo een hoek en wordt geen druppel. Hier op de breedte van
  * sm, md en lg.
@@ -461,7 +461,7 @@ export const AfgerondeHoekZonderMedia = {
 
 /**
  * Elke hoek van het mediavlak is ook zelf te kiezen. Kies je een hoek die onder
- * het paneel valt, dan zegt de hero dat in development.
+ * het tekstvlak valt, dan zegt de hero dat in development.
  */
 const OPPOSITE_CORNER: Record<string, string> = {
 	'top-left': 'bottom-right',

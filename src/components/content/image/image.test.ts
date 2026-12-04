@@ -87,14 +87,14 @@ describe('nldd-image', () => {
 		expect(el.getAttribute('shape')).toBe('circle');
 	});
 
-	it('gives a rectangle the corner radius of the theme', async () => {
-		document.documentElement.style.setProperty('--semantics-controls-md-corner-radius', '12px');
+	it('gives a rectangle the corner radius of images', async () => {
+		document.documentElement.style.setProperty('--semantics-images-corner-radius', '12px');
 		try {
 			el = await fixture<NLDDImage>('<nldd-image src="/foo.jpg" alt="Foo"></nldd-image>');
 			await waitForUpdate(el);
 			expect(getComputedStyle(el.shadowRoot!.querySelector('.image__media')!).borderTopLeftRadius).toBe('12px');
 		} finally {
-			document.documentElement.style.removeProperty('--semantics-controls-md-corner-radius');
+			document.documentElement.style.removeProperty('--semantics-images-corner-radius');
 		}
 	});
 

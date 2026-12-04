@@ -270,7 +270,7 @@ function childEdits(source, finding, { tag, slot, attributes }) {
 
 /**
  * Old attributes that lost to another on the same element, and so did nothing:
- * `yields: { below: [above, only] }` says a panel with `above` ignored `below`.
+ * `yields: { below: [above, only] }` says a pane with `above` ignored `below`.
  * What lost goes, so it does not turn into a new attribute that works. A winner
  * that is bound, or written empty, leaves it unknown whether it won: `null`.
  */

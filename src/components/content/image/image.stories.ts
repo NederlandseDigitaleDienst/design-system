@@ -50,7 +50,7 @@ export default {
 		shape: {
 			control: 'select',
 			options: ['rectangle', 'circle'],
-			description: 'Vorm: rectangle volgt de hoek van het thema, circle maakt een cirkel',
+			description: 'Vorm: rectangle heeft de hoek van een afbeelding, circle maakt een cirkel',
 			table: { defaultValue: { summary: 'rectangle' } },
 		},
 		width: {
