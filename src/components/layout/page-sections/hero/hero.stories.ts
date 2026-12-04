@@ -12,17 +12,19 @@ import { sampleImage } from '../../../../sample-images.js';
 const MEDIA = sampleImage('butterfly-1200.jpg');
 
 /**
- * `nldd-hero` is een paginakop met een afbeelding en een tekstpaneel erop, op acht mogelijke
+ * `nldd-hero` is een paginakop met een afbeelding en een tekstpaneel erop, op elf mogelijke
  * posities. De afbeelding is sfeer en nooit de hoofdzaak, dus het paneel staat
  * er altijd op: op een sectie-gap van de randen, of met `main-width="full"` als
  * strook over de hele afbeelding. Het paneel is zo breed als de inhoud nodig
- * heeft, tussen 480 en 640px. Standaard (`layout="overlap"`) begint het op een
- * vaste plek in de afbeelding en loopt het eronder door; met
- * `layout="contained"` blijft het op de afbeelding, op een van de acht posities. Op mobiel staat de
+ * heeft, tussen 480 en 640px. Standaard (`main-position="overlap-left"`) begint
+ * het op een vaste plek in de afbeelding en loopt het eronder door, net als bij
+ * `overlap-center` en `overlap-right`; op de andere acht posities blijft het op
+ * de afbeelding. Op md staat zo'n paneel in de hoek, met de paginamarge als
+ * padding aan de kant van de rand, zodat de tekst uitlijnt met de pagina. Op mobiel staat de
  * afbeelding bovenaan en het paneel eronder, ingesprongen en een stukje over
  * de afbeelding. Zonder media vult de main het volledige vlak.
- * `main-background` is standaard `accent`; met `base` krijgt het vlak zonder
- * media een rand zodat de vorm zichtbaar blijft op de base-surface. Title,
+ * `main-background` is standaard `accent`; met `base` krijgt het paneel de
+ * highlight-rand van een card, zodat de vorm zichtbaar blijft op de base-surface. Title,
  * rich-text en links erin nemen de kleuren van het accentvlak over.
  */
 export default {
@@ -39,10 +41,9 @@ export default {
 	args: {
 		mainBackground: 'accent',
 		corner: null,
-		layout: 'overlap',
+		mainPosition: 'overlap-left',
 		mainWidth: 'auto',
 		overlapSize: '',
-		mainPosition: 'bottom-left',
 		mediaSrc: MEDIA,
 		mediaSrcset: '',
 		mediaSizes: '',
@@ -65,11 +66,12 @@ export default {
 			description: 'Rondt één hoek van het mediavlak af en een halve van het paneel. Auto kiest een hoek die het paneel vrijlaat',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
-		layout: {
+		mainPosition: {
+			name: 'main-position',
 			control: 'select',
-			options: ['contained', 'overlap'],
-			description: 'Hoe het vlak zich tot de afbeelding verhoudt: overlap laat het overlap-size over de onderrand vallen en eronder doorlopen, contained houdt het op de afbeelding',
-			table: { defaultValue: { summary: 'overlap' } },
+			options: ['overlap-left', 'overlap-center', 'overlap-right', 'top-left', 'top-center', 'top-right', 'left', 'right', 'bottom-left', 'bottom-center', 'bottom-right'],
+			description: 'Waar het paneel staat: de overlap-posities laten het overlap-size over de onderrand van de afbeelding vallen en eronder doorlopen, de andere houden het op de afbeelding',
+			table: { defaultValue: { summary: 'overlap-left' } },
 		},
 		mainWidth: {
 			name: 'main-width',
@@ -80,15 +82,8 @@ export default {
 		overlapSize: {
 			name: 'overlap-size',
 			control: 'text',
-			description: 'Alleen bij layout="overlap": hoe ver het vlak over de onderrand van de afbeelding valt, elke CSS-lengte',
+			description: 'Alleen bij een overlap-positie: hoe ver het vlak over de onderrand van de afbeelding valt, elke CSS-lengte',
 			table: { defaultValue: { summary: '160px' } },
-		},
-		mainPosition: {
-			name: 'main-position',
-			control: 'select',
-			options: ['bottom-left', 'bottom-center', 'bottom-right', 'top-left', 'top-center', 'top-right', 'left', 'right'],
-			description: 'Positie van het tekstpaneel',
-			table: { defaultValue: { summary: 'bottom-left' } },
 		},
 		mediaSrc: {
 			name: 'media-src',
@@ -131,10 +126,9 @@ const Template = (args: Record<string, any>) => html`
 		<nldd-hero
 			main-background=${args.mainBackground}
 			corner=${args.corner ?? nothing}
-			layout=${args.layout === 'overlap' ? nothing : args.layout}
 			main-width=${args.mainWidth === 'auto' ? nothing : args.mainWidth}
 			overlap-size=${args.overlapSize || nothing}
-			main-position=${args.mainPosition}
+			main-position=${args.mainPosition === 'overlap-left' ? nothing : args.mainPosition}
 			media-src=${args.mediaSrc || nothing}
 			media-srcset=${args.mediaSrcset || nothing}
 			media-sizes=${args.mediaSizes || nothing}
@@ -170,6 +164,200 @@ export const Standaard = {
 	render: Template,
 };
 
+export const AllePosities = {
+	render: () => html`
+		<nldd-page>
+			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
+			<nldd-container gap="24">
+				${['overlap-left', 'overlap-center', 'overlap-right', 'top-left', 'top-center', 'top-right', 'left', 'right', 'bottom-left', 'bottom-center', 'bottom-right'].map((position) => html`
+					<nldd-hero main-position=${position}>
+						<img
+							slot="media"
+							src=${MEDIA}
+							alt=""
+						>
+						<nldd-title
+							size="display-4"
+							text='main-position="${position}"'
+							heading-level="2"
+						></nldd-title>
+					</nldd-hero>
+				`)}
+			</nldd-container>
+		</nldd-page>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Standaard (`main-position="overlap-left"`) valt het vlak `overlap-size` over de onderrand
+ * van de afbeelding en loopt het eronder door, zo ver als de tekst nodig heeft. De
+ * afbeelding houdt haar hoogte, hoeveel tekst er ook staat, en de overlap is
+ * altijd even groot, ook bij een andere hoogte of verhouding. Een vlak dat
+ * korter is dan `overlap-size` valt in de afbeelding; dat is aan de consument.
+ * Hieronder veel, gemiddeld en weinig tekst onder elkaar; verschuif
+ * `overlap-size` om te zien waar het omslaat.
+ */
+export const Overlap = {
+	args: { mainWidth: 'auto', overlapSize: '', mainPosition: 'overlap-left' },
+	render: (args: Record<string, any>) => html`
+		<nldd-page>
+			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
+			<nldd-container gap="48">
+				${[
+					['Veel tekst', html`<nldd-rich-text><p>De Nederlandse Digitale Dienst maakt regels begrijpelijk en uitvoerbaar, voor wie ze maakt en voor wie ermee werkt.</p><p>Elke regel krijgt een vorm die mensen en systemen allebei kunnen lezen, zodat de uitvoering volgt wat er bedoeld is. Wie wil weten waarom een besluit zo uitvalt, kan het nalezen.</p></nldd-rich-text><nldd-spacer size="16"></nldd-spacer><nldd-button appearance="content-filled" text="Bekijk de regels"></nldd-button>`],
+					['Gemiddeld', html`<nldd-rich-text><p>De Nederlandse Digitale Dienst maakt regels begrijpelijk en uitvoerbaar, voor wie ze maakt en voor wie ermee werkt.</p></nldd-rich-text>`],
+					['Weinig tekst', null],
+				].map(([title, body]) => html`
+					<nldd-hero
+						main-width=${args.mainWidth === 'auto' ? nothing : args.mainWidth}
+						overlap-size=${args.overlapSize || nothing}
+						main-position=${args.mainPosition === 'overlap-left' ? nothing : args.mainPosition}
+					>
+						<img
+							slot="media"
+							src=${MEDIA}
+							alt=""
+						>
+						<nldd-title
+							text=${title}
+							heading-level="2"
+						></nldd-title>
+						${body ? html`<nldd-spacer size="16"></nldd-spacer>${body}` : nothing}
+					</nldd-hero>
+				`)}
+			</nldd-container>
+		</nldd-page>
+	`,
+	argTypes: {
+		mainPosition: {
+			name: 'main-position',
+			control: 'select',
+			options: ['overlap-left', 'overlap-center', 'overlap-right'],
+			description: 'Aan welke kant het vlak over de afbeelding valt',
+			table: { defaultValue: { summary: 'overlap-left' } },
+		},
+		overlapSize: {
+			name: 'overlap-size',
+			control: 'text',
+			description: 'Hoe ver het vlak over de onderrand van de afbeelding valt, elke CSS-lengte',
+			table: { defaultValue: { summary: '160px' } },
+		},
+	},
+};
+
+/**
+ * `main-width="full"` maakt een strook over de hele breedte van de afbeelding,
+ * onder- of bovenaan, op een sectie-gap van de randen. De afbeelding blijft
+ * erachter: in een hero is die sfeer en nooit de hoofdzaak.
+ */
+export const VolleStrook = {
+	render: () => html`
+		<nldd-page>
+			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
+			<nldd-container gap="24">
+				<nldd-hero
+					main-position="bottom-left"
+					main-width="full"
+				>
+					<img
+						slot="media"
+						src=${MEDIA}
+						alt=""
+					>
+					<nldd-title
+						size="display-3"
+						text="Volle onderstrook"
+						supporting-text='main-position="bottom-left"'
+						heading-level="1"
+					></nldd-title>
+				</nldd-hero>
+				<nldd-hero
+					main-position="top-left"
+					main-width="full"
+				>
+					<img
+						slot="media"
+						src=${MEDIA}
+						alt=""
+					>
+					<nldd-title
+						size="display-3"
+						text="Volle bovenstrook"
+						supporting-text='main-position="top-left"'
+						heading-level="2"
+					></nldd-title>
+				</nldd-hero>
+			</nldd-container>
+		</nldd-page>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Zonder media vult de main het volledige vlak. Met `main-background="base"`
+ * krijgt dat vlak de highlight-rand van een card, anders zou de rechthoek
+ * onzichtbaar zijn op de base-surface.
+ */
+export const ZonderMedia = {
+	render: () => html`
+		<nldd-page>
+			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
+			<nldd-container gap="24">
+				<nldd-hero>
+					<nldd-title
+						size="display-2"
+						text="Kleurvlak zonder fotografie"
+						supporting-text="De main beslaat de volledige hero"
+						heading-level="1"
+					></nldd-title>
+				</nldd-hero>
+				<nldd-hero main-background="base">
+					<nldd-title
+						text="Base zonder media"
+						supporting-text="Rand zodat de vorm zichtbaar blijft"
+						heading-level="2"
+					></nldd-title>
+				</nldd-hero>
+			</nldd-container>
+		</nldd-page>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Rijkere invulling: rich-text en een knop in het
+ * paneel, op een middenton-vlakkleur met pure zwarte contentkleur.
+ */
+export const MetRichText = {
+	render: () => html`
+		<nldd-page>
+			<nldd-hero>
+				<img
+					slot="media"
+					src=${MEDIA}
+					alt=""
+				>
+				<nldd-title
+					size="display-2"
+					text="Regels die voor je werken"
+					heading-level="1"
+				></nldd-title>
+				<nldd-spacer size="16"></nldd-spacer>
+				<nldd-rich-text>
+					<p>De tekst volgt de contentkleur van de vulling, en <a href="#">links</a> erven die ook.</p>
+				</nldd-rich-text>
+				<nldd-spacer size="24"></nldd-spacer>
+				<nldd-button
+					appearance="content-filled"
+					text="Bekijk de regels"
+				></nldd-button>
+			</nldd-hero>
+		</nldd-page>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
 const cornerContent = (text: string) => html`
 	<nldd-title
 		size="display-4"
@@ -181,10 +369,12 @@ const cornerContent = (text: string) => html`
 /**
  * Met `corner` krijgt het mediavlak één afgeronde hoek en het paneel een halve,
  * op de hoek die het beeld in wijst. Leeg gelaten kiest de hero een hoek die het
- * paneel vrijlaat. Dat werkt met `layout="contained"` en het paneel in een hoek
- * of langs een zijde. Het paneel staat dan tegen de rand van het beeld, dus een
- * `main-width` in procenten is een deel van het beeld. Een paneel langs een hele
- * zijde of als volle strook blijft recht.
+ * paneel vrijlaat. Dat werkt op elke positie: bij een paneel dat overlapt krijgt
+ * de afbeelding de hoek van de onderpositie aan dezelfde kant, en blijft het
+ * paneel recht en van de rand af. Een
+ * paneel op het beeld staat tegen de rand, dus een `main-width` in procenten is
+ * een deel van het beeld.
+ * Een paneel langs een hele zijde of als volle strook blijft recht.
  */
 export const MetAfgerondeHoek = {
 	name: 'Met afgeronde hoek',
@@ -192,10 +382,9 @@ export const MetAfgerondeHoek = {
 		<nldd-page>
 			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="24">
-				${['bottom-left', 'bottom-right', 'top-left', 'top-right', 'left', 'right'].map((position) => html`
+				${['overlap-left', 'overlap-right', 'bottom-left', 'bottom-right', 'top-left', 'top-right', 'left', 'right'].map((position) => html`
 					<nldd-hero
 						corner
-						layout="contained"
 						main-position=${position}
 					>
 						<img
@@ -209,7 +398,7 @@ export const MetAfgerondeHoek = {
 				${['33.33%', '50%', '66.67%'].map((width) => html`
 					<nldd-hero
 						corner
-						layout="contained"
+						main-position="bottom-left"
 						main-width=${width}
 					>
 						<img
@@ -230,7 +419,7 @@ export const MetAfgerondeHoek = {
 };
 
 /**
- * Zonder media is het paneel de hele hero. `corner` werkt dan in elke layout,
+ * Zonder media is het paneel de hele hero. `corner` werkt dan op elke positie,
  * met de halve straal, en nooit groter dan een derde van de hoogte: een hero
  * met één titel houdt zo een hoek en wordt geen druppel. Hier op de breedte van
  * sm, md en lg.
@@ -290,7 +479,6 @@ export const AfgerondeHoekGekozen = {
 				${['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((corner) => html`
 					<nldd-hero
 						corner=${corner}
-						layout="contained"
 						main-position=${OPPOSITE_CORNER[corner]}
 					>
 						<img
@@ -302,198 +490,6 @@ export const AfgerondeHoekGekozen = {
 					</nldd-hero>
 				`)}
 			</nldd-container>
-		</nldd-page>
-	`,
-	parameters: { controls: { disable: true } },
-};
-
-export const AllePosities = {
-	render: () => html`
-		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
-			<nldd-container gap="24">
-				${['bottom-left', 'bottom-center', 'bottom-right', 'top-left', 'top-center', 'top-right', 'left', 'right'].map((position) => html`
-					<nldd-hero
-						layout="contained"
-						main-position=${position}
-					>
-						<img
-							slot="media"
-							src=${MEDIA}
-							alt=""
-						>
-						<nldd-title
-							size="display-4"
-							text='main-position="${position}"'
-							heading-level="2"
-						></nldd-title>
-					</nldd-hero>
-				`)}
-			</nldd-container>
-		</nldd-page>
-	`,
-	parameters: { controls: { disable: true } },
-};
-
-/**
- * Standaard (`layout="overlap"`) valt het vlak `overlap-size` over de onderrand
- * van de afbeelding en loopt het eronder door, zo ver als de tekst nodig heeft. De
- * afbeelding houdt haar hoogte, hoeveel tekst er ook staat, en de overlap is
- * altijd even groot, ook bij een andere hoogte of verhouding. Een vlak dat
- * korter is dan `overlap-size` valt in de afbeelding; dat is aan de consument.
- * Hieronder veel, gemiddeld en weinig tekst onder elkaar; verschuif
- * `overlap-size` om te zien waar het omslaat.
- */
-export const Overlap = {
-	args: { mainWidth: 'auto', overlapSize: '', mainPosition: 'bottom-left' },
-	render: (args: Record<string, any>) => html`
-		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
-			<nldd-container gap="48">
-				${[
-					['Veel tekst', html`<nldd-rich-text><p>De Nederlandse Digitale Dienst maakt regels begrijpelijk en uitvoerbaar, voor wie ze maakt en voor wie ermee werkt.</p><p>Elke regel krijgt een vorm die mensen en systemen allebei kunnen lezen, zodat de uitvoering volgt wat er bedoeld is. Wie wil weten waarom een besluit zo uitvalt, kan het nalezen.</p></nldd-rich-text><nldd-spacer size="16"></nldd-spacer><nldd-button appearance="content-filled" text="Bekijk de regels"></nldd-button>`],
-					['Gemiddeld', html`<nldd-rich-text><p>De Nederlandse Digitale Dienst maakt regels begrijpelijk en uitvoerbaar, voor wie ze maakt en voor wie ermee werkt.</p></nldd-rich-text>`],
-					['Weinig tekst', null],
-				].map(([title, body]) => html`
-					<nldd-hero
-						main-width=${args.mainWidth === 'auto' ? nothing : args.mainWidth}
-						overlap-size=${args.overlapSize || nothing}
-						main-position=${args.mainPosition}
-					>
-						<img
-							slot="media"
-							src=${MEDIA}
-							alt=""
-						>
-						<nldd-title
-							text=${title}
-							heading-level="2"
-						></nldd-title>
-						${body ? html`<nldd-spacer size="16"></nldd-spacer>${body}` : nothing}
-					</nldd-hero>
-				`)}
-			</nldd-container>
-		</nldd-page>
-	`,
-	argTypes: {
-		overlapSize: {
-			name: 'overlap-size',
-			control: 'text',
-			description: 'Hoe ver het vlak over de onderrand van de afbeelding valt, elke CSS-lengte',
-			table: { defaultValue: { summary: '160px' } },
-		},
-	},
-};
-
-/**
- * `main-width="full"` maakt een strook over de hele breedte van de afbeelding,
- * onder- of bovenaan, op een sectie-gap van de randen. De afbeelding blijft
- * erachter: in een hero is die sfeer en nooit de hoofdzaak.
- */
-export const VolleStrook = {
-	render: () => html`
-		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
-			<nldd-container gap="24">
-				<nldd-hero
-					layout="contained"
-					main-position="bottom-left"
-					main-width="full"
-				>
-					<img
-						slot="media"
-						src=${MEDIA}
-						alt=""
-					>
-					<nldd-title
-						size="display-3"
-						text="Volle onderstrook"
-						supporting-text='main-position="bottom-left"'
-						heading-level="1"
-					></nldd-title>
-				</nldd-hero>
-				<nldd-hero
-					layout="contained"
-					main-position="top-left"
-					main-width="full"
-				>
-					<img
-						slot="media"
-						src=${MEDIA}
-						alt=""
-					>
-					<nldd-title
-						size="display-3"
-						text="Volle bovenstrook"
-						supporting-text='main-position="top-left"'
-						heading-level="2"
-					></nldd-title>
-				</nldd-hero>
-			</nldd-container>
-		</nldd-page>
-	`,
-	parameters: { controls: { disable: true } },
-};
-
-/**
- * Zonder media vult de main het volledige vlak. Met `main-background="base"`
- * krijgt dat vlak een rand, anders zou de rechthoek onzichtbaar zijn op de
- * base-surface.
- */
-export const ZonderMedia = {
-	render: () => html`
-		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
-			<nldd-container gap="24">
-				<nldd-hero>
-					<nldd-title
-						size="display-2"
-						text="Kleurvlak zonder fotografie"
-						supporting-text="De main beslaat de volledige hero"
-						heading-level="1"
-					></nldd-title>
-				</nldd-hero>
-				<nldd-hero main-background="base">
-					<nldd-title
-						text="Base zonder media"
-						supporting-text="Rand zodat de vorm zichtbaar blijft"
-						heading-level="2"
-					></nldd-title>
-				</nldd-hero>
-			</nldd-container>
-		</nldd-page>
-	`,
-	parameters: { controls: { disable: true } },
-};
-
-/**
- * Rijkere invulling: rich-text en een knop in het
- * paneel, op een middenton-vlakkleur met pure zwarte contentkleur.
- */
-export const MetRichText = {
-	render: () => html`
-		<nldd-page>
-			<nldd-hero main-position="bottom-left">
-				<img
-					slot="media"
-					src=${MEDIA}
-					alt=""
-				>
-				<nldd-title
-					size="display-2"
-					text="Regels die voor je werken"
-					heading-level="1"
-				></nldd-title>
-				<nldd-spacer size="16"></nldd-spacer>
-				<nldd-rich-text>
-					<p>De tekst volgt de contentkleur van de vulling, en <a href="#">links</a> erven die ook.</p>
-				</nldd-rich-text>
-				<nldd-spacer size="24"></nldd-spacer>
-				<nldd-button
-					appearance="content-filled"
-					text="Bekijk de regels"
-				></nldd-button>
-			</nldd-hero>
 		</nldd-page>
 	`,
 	parameters: { controls: { disable: true } },

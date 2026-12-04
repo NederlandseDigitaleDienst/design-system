@@ -37,8 +37,10 @@ export const heroStyles = css`
 		--_hero-main-content-color: var(--semantics-content-on-accent-filled-color);
 		--_hero-main-secondary-color: var(--semantics-content-on-accent-filled-secondary-color);
 		--_hero-main-padding: var(--primitives-space-16);
+		--_hero-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
+		--_hero-highlight-border-color: var(--semantics-surfaces-base-highlight-border-color);
 		--_hero-main-inset: var(--primitives-space-0);
-		--_hero-sm-main-inset: var(--semantics-page-sections-sm-gap);
+		--_hero-sm-main-inset: var(--semantics-page-sections-sm-margin-inline);
 		--_hero-sm-main-overlap: var(--primitives-space-48);
 		--_hero-overlap-size: initial;
 		--_hero-default-overlap-size: var(--primitives-space-0);
@@ -83,6 +85,7 @@ export const heroStyles = css`
 		flex-direction: column;
 		flex-grow: 1;
 		align-items: center;
+		--_hero-main-inline-inset: var(--_hero-main-inset);
 
 		/* The responsive overrides query the page the hero is in. */
 
@@ -95,6 +98,7 @@ export const heroStyles = css`
 		@container page-container (min-width: ${mdMin}) and (max-width: ${mdMax}) {
 			--_hero-main-padding: var(--primitives-space-24);
 			--_hero-main-inset: var(--semantics-page-sections-md-gap);
+			--_hero-main-inline-inset: var(--semantics-page-sections-md-margin-inline);
 			--_hero-default-overlap-size: var(--primitives-area-160);
 			--_hero-default-media-height: var(--primitives-area-320);
 			padding-inline: var(--semantics-page-sections-md-margin-inline);
@@ -110,6 +114,13 @@ export const heroStyles = css`
 			padding-inline: var(--semantics-page-sections-lg-margin-inline);
 			padding-top: var(--_hero-lg-padding-top, var(--_hero-padding-top, calc(var(--semantics-page-sections-lg-margin-block) / 2)));
 			padding-bottom: var(--_hero-lg-padding-bottom, var(--_hero-padding-bottom, var(--semantics-page-sections-lg-margin-block)));
+		}
+	}
+
+
+	:host([data-has-media]) .hero {
+		@container page-container (max-width: ${mdMax}) {
+			padding-inline: 0;
 		}
 	}
 
@@ -134,10 +145,9 @@ export const heroStyles = css`
 		background-color: var(--_hero-main-background-color);
 	}
 
-	/* Without media a base-colored panel would be invisible on the base surface;
-	   give it a full border so the rectangle reads. */
-	:host(:not([data-has-media])[main-background="base"]) .hero__body {
-		border: var(--primitives-border-width-regular) solid var(--semantics-content-color);
+	:host([main-background="base"]) .hero__main {
+		outline: var(--_hero-highlight-border-width) solid var(--_hero-highlight-border-color);
+		outline-offset: calc(-1 * var(--_hero-highlight-border-width));
 	}
 
 	/* A ghost cell sets the body's minimum height from the aspect ratio
@@ -221,8 +231,8 @@ export const heroStyles = css`
 		justify-self: start;
 		background-color: var(--_hero-main-background-color);
 		width: fit-content;
-		min-width: min(var(--_hero-main-min-width), 100% - 2 * var(--_hero-main-inset));
-		max-width: min(var(--_hero-main-max-width), 100% - 2 * var(--_hero-main-inset));
+		min-width: min(var(--_hero-main-min-width), 100% - 2 * var(--_hero-main-inline-inset));
+		max-width: min(var(--_hero-main-max-width), 100% - 2 * var(--_hero-main-inline-inset));
 		padding: var(--_hero-main-padding);
 		flex-direction: column;
 		color: var(--_hero-main-content-color);
@@ -235,14 +245,14 @@ export const heroStyles = css`
 	}
 
 	:host([data-has-media]) .hero__main {
-		margin: var(--_hero-main-inset);
+		margin: var(--_hero-main-inset) var(--_hero-main-inline-inset);
 	}
 
 	:host([data-has-media][data-main-width-length]) .hero__main {
 		@container page-container (min-width: ${mdMin}) {
 			width: var(--_hero-main-width);
 			min-width: 0;
-			max-width: calc(100% - 2 * var(--_hero-main-inset));
+			max-width: calc(100% - 2 * var(--_hero-main-inline-inset));
 		}
 	}
 
@@ -261,11 +271,11 @@ export const heroStyles = css`
 		justify-self: end;
 	}
 
-	:host([main-position="bottom-right"]) .hero__main {
+	:host(:is([main-position="bottom-right"], [main-position="overlap-right"])) .hero__main {
 		justify-self: end;
 	}
 
-	:host([main-position="bottom-center"]) .hero__main {
+	:host(:is([main-position="bottom-center"], [main-position="overlap-center"])) .hero__main {
 		justify-self: center;
 	}
 
@@ -283,6 +293,33 @@ export const heroStyles = css`
 		justify-self: end;
 	}
 
+	/* On md a panel on the image stands in its corner, and takes the page margin
+	   as padding on the side of the edge, so its text lines up with the page. */
+	:host([data-has-media]:not([data-overlap])) .hero {
+		@container page-container (min-width: ${mdMin}) and (max-width: ${mdMax}) {
+			--_hero-main-inset: var(--primitives-space-0);
+			--_hero-main-inline-inset: var(--primitives-space-0);
+		}
+	}
+
+	:host([data-has-media]:not([data-overlap]):is([main-position$="left"], [main-position$="center"][main-width="full"])) .hero__main {
+		@container page-container (min-width: ${mdMin}) and (max-width: ${mdMax}) {
+			padding-left: var(--semantics-page-sections-md-margin-inline);
+		}
+	}
+
+	:host([data-has-media]:not([data-overlap]):is([main-position$="right"], [main-position$="center"][main-width="full"])) .hero__main {
+		@container page-container (min-width: ${mdMin}) and (max-width: ${mdMax}) {
+			padding-right: var(--semantics-page-sections-md-margin-inline);
+		}
+	}
+
+	:host([data-has-media]:not([data-overlap])[main-width="full"]:is([main-position$="-left"], [main-position$="-right"])) .hero__main {
+		@container page-container (min-width: ${mdMin}) and (max-width: ${mdMax}) {
+			padding-inline: var(--semantics-page-sections-md-margin-inline);
+		}
+	}
+
 	@media (forced-colors: active) {
 		.hero__main {
 			border: var(--primitives-border-width-thin) solid CanvasText;
@@ -291,14 +328,15 @@ export const heroStyles = css`
 
 
 	/* # Overlap (md+) — the media keeps a fixed height; the panel sits in the
-	   row below it, pulled up over it by the overlap size. */
+	   row below it, pulled up over it by the overlap size. Overlap is the
+	   default position. */
 
 	@container page-container (min-width: ${mdMin}) {
-		:host([data-has-media]:not([layout="contained"])) .hero__body::before {
+		:host([data-has-media][data-overlap]) .hero__body::before {
 			content: none;
 		}
 
-		:host([data-has-media]:not([layout="contained"])) .hero__media {
+		:host([data-has-media][data-overlap]) .hero__media {
 			position: relative;
 			width: 100%;
 			height: var(--_hero-media-height);
@@ -307,11 +345,11 @@ export const heroStyles = css`
 			align-self: start;
 		}
 
-		:host([data-has-media]:not([layout="contained"]):not([media-height], [media-aspect-ratio])) .hero__media {
+		:host([data-has-media][data-overlap]:not([media-height], [media-aspect-ratio])) .hero__media {
 			height: var(--_hero-default-media-height);
 		}
 
-		:host([data-has-media]:not([layout="contained"])) .hero__main {
+		:host([data-has-media][data-overlap]) .hero__main {
 			margin-top: calc(-1 * var(--_hero-overlap-size, var(--_hero-default-overlap-size)));
 			margin-bottom: 0;
 			grid-area: 2 / 1;

@@ -415,7 +415,7 @@ variant, appearance, destructive, color, customColor, iconColor,
 background, mainBackground, scheme, level, status, spinButtons, size, smSize, mdSize,
 lgSize, smCustomSize, mdCustomSize, lgCustomSize, weight, lineHeight,
 shape, corner, tile, compact, minor, pulse, line, dividers, dividerStart,
-dividerEnd, noRibbon, layout, labelAlignment, formLabelAlignment,
+dividerEnd, noRibbon, layout, mainPosition, labelAlignment, formLabelAlignment,
 columns, smColumns, mdColumns, lgColumns, columnCount, smColumnCount, mdColumnCount, lgColumnCount,
 panes, iconOnly, responsive, showItemLabels, inspectorAsSheet,
 sidebarAsSheet, primarySidebarAsSheet, inspectorAutoHidden, stickyHeader, stickyFooter,
@@ -433,7 +433,7 @@ paddingTop, paddingRight, paddingBottom, paddingLeft
 
 [4. Alignment and position]
 horizontalAlignment, verticalAlignment, align, centered, iconAligned,
-direction, orientation, placement, mainPosition,
+direction, orientation, placement,
 markerOffset, top, right, bottom, left, position, stickyTop, stickyBottom,
 order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn

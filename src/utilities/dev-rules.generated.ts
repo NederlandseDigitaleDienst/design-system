@@ -328,11 +328,6 @@ export const devRules: DevRule[] = [
 		"context": "nldd-hero:state(corner-unknown)"
 	},
 	{
-		"id": "hero-corner-layout-no-effect",
-		"message": "`corner` only applies with layout=\"contained\" and the panel in a corner or along a side, so this hero stays rectangular. Set layout=\"contained\" and put the panel in a corner or along a side, or drop the corner.",
-		"context": "nldd-hero:state(corner-unsupported)"
-	},
-	{
 		"id": "hero-corner-no-full-width",
 		"message": "`corner` with width=\"full\" runs the hero to the edge of the screen. A shape with a rounded corner always keeps a margin around it; leave width=\"full\" off or drop the corner.",
 		"context": "nldd-hero:is([corner]:not([corner=\"\"]), [corner=\"\"])[width=\"full\"]"
@@ -348,13 +343,18 @@ export const devRules: DevRule[] = [
 		"context": "nldd-hero[height]:not([height=\"\"])"
 	},
 	{
+		"id": "hero-layout-renamed",
+		"message": "`layout` is gone from nldd-hero: `main-position` now says both where the panel stands and whether it overlaps. layout=\"contained\" keeps its position (no `main-position` is \"bottom-left\"); layout=\"overlap\" becomes \"overlap-left\", \"overlap-center\" or \"overlap-right\", after the horizontal side of `main-position`.",
+		"context": "nldd-hero[layout]"
+	},
+	{
 		"id": "hero-main-width-invalid",
 		"message": "`main-width` is not \"auto\", \"full\" or a CSS width, and falls back to \"auto\", which follows the content between 480px and 640px.",
 		"context": "nldd-hero:state(invalid-main-width)"
 	},
 	{
 		"id": "hero-overlap-needs-taller-panel",
-		"message": "With layout=\"overlap\" the panel is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or set layout=\"contained\" to keep the panel on the image.",
+		"message": "With an overlap position the panel is shorter than `overlap-size` and ends inside the image. Give it more content or a smaller `overlap-size`, or put it in a position on the image (`bottom-left` and so on).",
 		"context": "nldd-hero:state(short-overlap-panel)"
 	},
 	{
@@ -1850,14 +1850,9 @@ export const devRules: DevRule[] = [
 		"context": "nldd-hero[main-background]:not([main-background=\"accent\"], [main-background=\"base\"])"
 	},
 	{
-		"id": "invalid-value-hero-layout",
-		"message": "`layout` on nldd-hero takes: contained, overlap.",
-		"context": "nldd-hero[layout]:not([layout=\"contained\"], [layout=\"overlap\"])"
-	},
-	{
 		"id": "invalid-value-hero-main-position",
-		"message": "`main-position` on nldd-hero takes: bottom-center, bottom-left, bottom-right, left, right, top-center, top-left, top-right.",
-		"context": "nldd-hero[main-position]:not([main-position=\"bottom-center\"], [main-position=\"bottom-left\"], [main-position=\"bottom-right\"], [main-position=\"left\"], [main-position=\"right\"], [main-position=\"top-center\"], [main-position=\"top-left\"], [main-position=\"top-right\"])"
+		"message": "`main-position` on nldd-hero takes: bottom-center, bottom-left, bottom-right, left, overlap-center, overlap-left, overlap-right, right, top-center, top-left, top-right.",
+		"context": "nldd-hero[main-position]:not([main-position=\"bottom-center\"], [main-position=\"bottom-left\"], [main-position=\"bottom-right\"], [main-position=\"left\"], [main-position=\"overlap-center\"], [main-position=\"overlap-left\"], [main-position=\"overlap-right\"], [main-position=\"right\"], [main-position=\"top-center\"], [main-position=\"top-left\"], [main-position=\"top-right\"])"
 	},
 	{
 		"id": "invalid-value-hero-background",

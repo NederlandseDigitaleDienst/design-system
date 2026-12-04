@@ -36,15 +36,15 @@ export const heroCornerStyles = css`
 		--_hero-main-corner-radius: min(var(--_hero-corner-radius) / 2, var(--_hero-main-corner-limit, var(--_hero-corner-radius)));
 	}
 
-	/* ## Contained */
+	/* ## Against the edge */
 
-	:host([data-media-corner][data-has-media]) .hero {
+	:host([data-media-corner][data-has-media]:not([data-overlap])) .hero {
 		@container page-container (min-width: ${mdMin}) {
 			--_hero-main-inset: var(--primitives-space-0);
 		}
 	}
 
-	:host([data-has-media]:is([data-main-corner="top-left"], [data-main-corner="top-right"])) .hero__main {
+	:host([data-has-media]:not([data-overlap]):is([data-main-corner="top-left"], [data-main-corner="top-right"])) .hero__main {
 		@container page-container (min-width: ${mdMin}) {
 			margin-top: var(--_hero-corner-radius);
 		}
@@ -67,14 +67,14 @@ export const heroCornerStyles = css`
 	/* A panel along the same edge as the rounded corner of the image stops
 	   before the curve, with the panel's own padding as the gap. */
 	:host([data-has-media][main-position^="top"][data-media-corner^="top"]) .hero__main,
-	:host([data-has-media]:is([main-position^="bottom"], :not([main-position]))[data-media-corner^="bottom"]) .hero__main {
+	:host([data-has-media]:is([main-position^="bottom"], [data-overlap])[data-media-corner^="bottom"]) .hero__main {
 		@container page-container (min-width: ${mdMin}) {
 			max-width: min(var(--_hero-main-max-width), 100% - var(--_hero-media-corner-radius) - var(--_hero-main-padding));
 		}
 	}
 
 	:host([data-has-media][data-main-width-length][main-position^="top"][data-media-corner^="top"]) .hero__main,
-	:host([data-has-media][data-main-width-length]:is([main-position^="bottom"], :not([main-position]))[data-media-corner^="bottom"]) .hero__main {
+	:host([data-has-media][data-main-width-length]:is([main-position^="bottom"], [data-overlap])[data-media-corner^="bottom"]) .hero__main {
 		@container page-container (min-width: ${mdMin}) {
 			max-width: calc(100% - var(--_hero-media-corner-radius) - var(--_hero-main-padding));
 		}
