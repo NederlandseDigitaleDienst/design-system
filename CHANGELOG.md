@@ -15,6 +15,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Breaking
 
+- **Corners are square by default.** No rule: the corner tokens keep their names and get `0px`, so nothing in an app is wrong, it only looks different. A theme that wants rounded corners back sets the tokens named under Highlights on `:root`.
 - **A panel of `nldd-bar-split-view` now takes `hide-below` and `hide-above`, the same attributes as a cell, instead of `above`, `below` and `only`.** React drops an attribute that starts with "on" from a plain element, so `<div only="sm">` showed at every width. The values mean what they meant: `above="md"` is `hide-below="md"`, `below="md"` is `hide-above="md"`, and `only="md"` is `hide-below="md" hide-above="md"`. A panel also takes a length now, as a cell does: `hide-below="480px"` compares it with the width of the view. `nldd lint --fix` changes all three and reports them as `bar-split-view-visibility-renamed`.
 - **`--semantics-tiles-corner-radius` is now `--semantics-tiles-corner-ratio`, a number instead of a percentage.** It is `0` now that corners are square; `0.2` gives the corner of a fifth it had. `nldd-keyboard-shortcut` takes its corner from it too, as that part of its height, so one number sets the tile of `nldd-icon`, the organization `nldd-avatar` and the keycap. A theme that set the old token sets the new one, without the `%`. `nldd lint` reports the old name as `token-not-found`.
 
