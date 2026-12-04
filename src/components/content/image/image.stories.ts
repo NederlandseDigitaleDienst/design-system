@@ -30,7 +30,7 @@ export default {
 		},
 	},
 	args: {
-		shape: 'square',
+		shape: 'rectangle',
 		width: 'full',
 		src: SAMPLE_SRC,
 		srcset: '',
@@ -49,9 +49,9 @@ export default {
 	argTypes: {
 		shape: {
 			control: 'select',
-			options: ['square', 'rounded', 'circle'],
-			description: 'Hoekvorm',
-			table: { defaultValue: { summary: 'square' } },
+			options: ['rectangle', 'circle'],
+			description: 'Vorm: rectangle volgt de hoek van het thema, circle maakt een cirkel',
+			table: { defaultValue: { summary: 'rectangle' } },
 		},
 		width: {
 			control: 'select',
@@ -152,7 +152,7 @@ const Template = ({
 	loading,
 }: Record<string, unknown>) => html`
 	<nldd-image
-		shape=${shape as string}
+		shape=${shape === 'rectangle' ? nothing : shape as string}
 		width=${width as string}
 		src=${src as string}
 		srcset=${srcset as string}
@@ -199,17 +199,7 @@ export const Vormen = {
 					src=${SAMPLE_SRC}
 					alt=${SAMPLE_ALT}
 					aspect-ratio="4/3"
-					shape="square"
-					caption="square"
-				></nldd-image>
-			</nldd-container>
-			<nldd-container width="200px">
-				<nldd-image
-					src=${SAMPLE_SRC}
-					alt=${SAMPLE_ALT}
-					aspect-ratio="4/3"
-					shape="rounded"
-					caption="rounded"
+					caption="rectangle"
 				></nldd-image>
 			</nldd-container>
 			<nldd-container width="120px">
@@ -303,10 +293,7 @@ export const ZonderBeeld = {
 				<nldd-image></nldd-image>
 			</nldd-container>
 			<nldd-container width="200px">
-				<nldd-image
-					aspect-ratio="1/1"
-					shape="rounded"
-				></nldd-image>
+				<nldd-image aspect-ratio="1/1"></nldd-image>
 			</nldd-container>
 			<nldd-container width="120px">
 				<nldd-image
@@ -329,10 +316,7 @@ export const EigenImgInDeSlot = {
 	name: 'Eigen img in de slot',
 	render: () => html`
 		<nldd-container max-width="480px">
-			<nldd-image
-				aspect-ratio="16/9"
-				shape="rounded"
-			>
+			<nldd-image aspect-ratio="16/9">
 				<img
 					src=${SAMPLE_SRC}
 					alt=${SAMPLE_ALT}

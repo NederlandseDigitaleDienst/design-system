@@ -87,10 +87,21 @@ describe('nldd-image', () => {
 		expect(el.getAttribute('shape')).toBe('circle');
 	});
 
-	it('defaults shape to square', async () => {
+	it('gives a rectangle the corner radius of the theme', async () => {
+		document.documentElement.style.setProperty('--semantics-controls-md-corner-radius', '12px');
+		try {
+			el = await fixture<NLDDImage>('<nldd-image src="/foo.jpg" alt="Foo"></nldd-image>');
+			await waitForUpdate(el);
+			expect(getComputedStyle(el.shadowRoot!.querySelector('.image__media')!).borderTopLeftRadius).toBe('12px');
+		} finally {
+			document.documentElement.style.removeProperty('--semantics-controls-md-corner-radius');
+		}
+	});
+
+	it('defaults shape to rectangle', async () => {
 		el = await fixture<NLDDImage>('<nldd-image src="/foo.jpg" alt="Foo"></nldd-image>');
 		await waitForUpdate(el);
-		expect((el as unknown as NLDDImage).shape).toBe('square');
+		expect((el as unknown as NLDDImage).shape).toBe('rectangle');
 		// The default shape is not reflected — kept out of the DOM.
 		expect(el.hasAttribute('shape')).toBe(false);
 	});
@@ -421,7 +432,7 @@ describe('nldd-image missing text alternative', () => {
 	it('states an image from src that has no alt', async () => {
 		el = await fixture<NLDDImage>('<nldd-image src="/foo.jpg"></nldd-image>');
 		await waitForUpdate(el);
-		(el as unknown as NLDDImage).shape = 'rounded';
+		(el as unknown as NLDDImage).shape = 'circle';
 		await waitForUpdate(el);
 		expect(noAlt()).toBe(true);
 	});

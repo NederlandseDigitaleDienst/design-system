@@ -403,6 +403,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-image:state(no-alt)"
 	},
 	{
+		"id": "image-shape-renamed",
+		"message": "`shape=\"square\"` and `shape=\"rounded\"` are now `shape=\"rectangle\"`, the default, which takes the corner radius of the theme. Rename it here and on every other nldd-image, or leave `shape` out.",
+		"context": "nldd-image:is([shape=\"square\"], [shape=\"rounded\"])"
+	},
+	{
 		"id": "image-slotted-needs-alternative",
 		"message": "The slotted image has no text alternative. Give the `<img>` an `alt` (empty when the image conveys no information), or give the `<svg>` `role=\"img\"` and an `aria-label`, `aria-labelledby` or `<title>`.",
 		"context": "nldd-image:state(slotted-without-alternative)"
@@ -1971,8 +1976,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "invalid-value-image-shape",
-		"message": "`shape` on nldd-image takes: circle, rounded, square.",
-		"context": "nldd-image[shape]:not([shape=\"circle\"], [shape=\"rounded\"], [shape=\"square\"])"
+		"message": "`shape` on nldd-image takes: circle, rectangle.",
+		"context": "nldd-image[shape]:not([shape=\"circle\"], [shape=\"rectangle\"])"
 	},
 	{
 		"id": "invalid-value-image-object-fit",

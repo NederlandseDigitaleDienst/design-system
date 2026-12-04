@@ -6670,7 +6670,7 @@
               "type": {
                 "text": "ImageShape"
               },
-              "default": "'square'",
+              "default": "'rectangle'",
               "attribute": "shape",
               "reflects": true
             },
@@ -6846,12 +6846,12 @@
               "type": {
                 "text": "ImageShape"
               },
-              "default": "'square'",
+              "default": "'rectangle'",
               "fieldName": "shape",
               "expandedType": {
-                "text": "'circle' | 'rounded' | 'square'"
+                "text": "'circle' | 'rectangle'"
               },
-              "description": "Corner shape (default: 'square')"
+              "description": "Shape of the image (default: 'rectangle'). 'rectangle' takes the corner radius of the theme, as a field or a card does: square in the default theme, rounded in a theme that rounds its corners. 'circle' makes a circle of a square image and an ellipse of any other"
             },
             {
               "name": "width",

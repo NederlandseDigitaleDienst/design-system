@@ -815,6 +815,7 @@ Wraps a native `<img>` with design-system styling: corner radius variants, aspec
 **Rules** (`nldd lint`)
 
 - `image-needs-alt`: A non-decorative image needs a non-empty `alt`. Set `decorative` if the image conveys no information.
+- `image-shape-renamed`: `shape="square"` and `shape="rounded"` are now `shape="rectangle"`, the default, which takes the corner radius of the theme. Rename it here and on every other nldd-image, or leave `shape` out.
 - `image-slotted-needs-alternative`: The slotted image has no text alternative. Give the `<img>` an `alt` (empty when the image conveys no information), or give the `<svg>` `role="img"` and an `aria-label`, `aria-labelledby` or `<title>`.
 - `image-width-invalid`: `width` is not a positive number or a CSS length. Falling back to "full".
 
@@ -822,7 +823,7 @@ Wraps a native `<img>` with design-system styling: corner radius variants, aspec
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `shape` | `'square'\|'rounded'\|'circle'` | Corner shape (default: 'square') |
+| `shape` | `'rectangle'\|'circle'` | Shape of the image (default: 'rectangle'). 'rectangle' takes the corner radius of the theme, as a field or a card does: square in the default theme, rounded in a theme that rounds its corners. 'circle' makes a circle of a square image and an ellipse of any other |
 | `width` | `number\|string\|'full'` | Display width, never wider than the parent. `full` (default) fills the parent. A number is pixels and also sets the `<img>` layout-hint width; any other CSS length (`20rem`, `50%`) only sets the width, so reserve space with `height` or `aspect-ratio`. Written as an inline `max-width` on the host, so it holds against a rule from a parent such as `nldd-rich-text`, and against one of your own. |
 | `height` | `number` | Height in pixels as a layout hint for the `<img>`, not a display height. With a `width` in pixels the browser takes the ratio of the two and reserves the space before the image loads; the shown height follows from the width. With any other `width` it does nothing: reserve space with `aspect-ratio` instead. |
 | `aspect-ratio` | `string` | Aspect ratio in CSS form (e.g. "16/9", "1/1", "4/3"). "16:9" colon notation is also accepted for convenience. |
