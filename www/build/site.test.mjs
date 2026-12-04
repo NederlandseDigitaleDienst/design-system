@@ -302,6 +302,13 @@ test('controlFor reads the values of a named type from the source', () => {
 	assert.equal(controlFor(file, { name: 'translations', type: { text: 'Partial<T>' } }), null);
 });
 
+test('controlFor reads the items of a constant array in the order written, not as the linter sorts them', () => {
+	const file = resolve(repoRoot, 'src/components/layout/collection/collection.ts');
+	const sorted = ['0', '10', '12', '16', '2', '20', '24', '28', '32', '4', '40', '44', '48', '56', '6', '64', '8', '80', '96'];
+	const gap = controlFor(file, { name: 'gap', type: { text: 'SpacingSize | undefined' } }, sorted);
+	assert.deepEqual(gap.values, ['0', '2', '4', '6', '8', '10', '12', '16', '20', '24', '28', '32', '40', '44', '48', '56', '64', '80', '96']);
+});
+
 test('controlFor offers values named in prose as suggestions, not as the only choices', () => {
 	const control = controlFor('nowhere.ts', {
 		name: 'layout',

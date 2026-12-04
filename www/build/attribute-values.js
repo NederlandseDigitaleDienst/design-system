@@ -40,16 +40,23 @@ function resolveImport(from, specifier) {
 	return [base.replace(/\.js$/, '.ts'), `${base}.ts`, base].find((candidate) => existsSync(candidate)) ?? null;
 }
 
-function findAlias(file, name, seen = new Set()) {
-	const key = `${file}#${name}`;
+/** The type of an alias, or with `value` the initializer of a constant (`SPACING_SCALE`). */
+function declared(statement, name, value) {
+	if (!value) return ts.isTypeAliasDeclaration(statement) && statement.name.text === name ? statement.type : null;
+	if (!ts.isVariableStatement(statement)) return null;
+	const declaration = statement.declarationList.declarations.find((each) => ts.isIdentifier(each.name) && each.name.text === name);
+	return declaration?.initializer ?? null;
+}
+
+function findAlias(file, name, seen = new Set(), value = false) {
+	const key = `${file}#${name}#${value}`;
 	if (seen.has(key)) return null;
 	seen.add(key);
 	const source = parse(file);
 	if (!source) return null;
 	for (const statement of source.statements) {
-		if (ts.isTypeAliasDeclaration(statement) && statement.name.text === name) {
-			return { file, node: statement.type };
-		}
+		const node = declared(statement, name, value);
+		if (node) return { file, node };
 	}
 	for (const statement of source.statements) {
 		const named =
@@ -59,7 +66,7 @@ function findAlias(file, name, seen = new Set()) {
 		const match = named.elements.find((element) => element.name.text === name);
 		if (!match || !statement.moduleSpecifier) continue;
 		const target = resolveImport(file, statement.moduleSpecifier.text);
-		if (target) return findAlias(target, (match.propertyName ?? match.name).text, seen);
+		if (target) return findAlias(target, (match.propertyName ?? match.name).text, seen, value);
 	}
 	return null;
 }
@@ -82,6 +89,18 @@ function literalsOf(file, node, seen = new Set()) {
 		if (ts.isStringLiteral(node.literal)) return [node.literal.text];
 		if (ts.isNumericLiteral(node.literal)) return [node.literal.text];
 		return null;
+	}
+	// `(typeof SPACING_SCALE)[number]`: the items of a constant array, in the order written.
+	if (ts.isIndexedAccessTypeNode(node) && node.indexType.kind === ts.SyntaxKind.NumberKeyword) {
+		let query = node.objectType;
+		while (ts.isParenthesizedTypeNode(query)) query = query.type;
+		if (!ts.isTypeQueryNode(query) || !ts.isIdentifier(query.exprName)) return null;
+		const constant = findAlias(file, query.exprName.text, seen, true);
+		let array = constant?.node;
+		while (array && (ts.isAsExpression(array) || ts.isParenthesizedExpression(array))) array = array.expression;
+		if (!array || !ts.isArrayLiteralExpression(array)) return null;
+		const items = array.elements.map((element) => (ts.isStringLiteral(element) || ts.isNumericLiteral(element) ? element.text : null));
+		return items.includes(null) ? null : items;
 	}
 	if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
 		const alias = findAlias(file, node.typeName.text, seen);

@@ -170,8 +170,8 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 	@property({ reflect: true, converter: reflectNonDefault<'control' | 'area'>('control') })
 	variant: 'control' | 'area' = 'control';
 
-	@property({ reflect: true, converter: reflectNonDefault<'md' | 'sm'>('md') })
-	size: 'md' | 'sm' = 'md';
+	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })
+	size: 'sm' | 'md' = 'md';
 
 	/** Accessible label forwarded to the inner <input>. Set automatically by nldd-form-field. */
 	@property({ type: String, attribute: 'accessible-label' })

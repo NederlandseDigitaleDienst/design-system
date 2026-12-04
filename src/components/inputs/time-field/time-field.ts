@@ -109,8 +109,8 @@ export class NLDDTimeField extends DescribedBy(FormAssociated(withTranslations(L
 	 *  would submit the form. See utilities/implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
-	@property({ reflect: true, converter: reflectNonDefault<'md' | 'sm'>('md') })
-	size: 'md' | 'sm' = 'md';
+	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })
+	size: 'sm' | 'md' = 'md';
 
 	/** Optional fixed width. Without a value the field is exactly wide enough. */
 	@property({ reflect: true, converter: reflectNonDefault('') })

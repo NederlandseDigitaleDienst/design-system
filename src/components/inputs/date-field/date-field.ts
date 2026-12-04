@@ -107,8 +107,8 @@ export class NLDDDateField extends DescribedBy(FormAssociated(withTranslations(L
 
 
 
-	@property({ reflect: true, converter: reflectNonDefault<'md' | 'sm'>('md') })
-	size: 'md' | 'sm' = 'md';
+	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })
+	size: 'sm' | 'md' = 'md';
 
 	/** Optional fixed width. Without a value the field fills its container. */
 	@property({ reflect: true, converter: reflectNonDefault('') })

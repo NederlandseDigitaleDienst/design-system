@@ -70,8 +70,8 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(LitElemen
 	_button = new FieldButtonController(this);
 
 
-	@property({ reflect: true, converter: reflectNonDefault<'md' | 'sm'>('md') })
-	size: 'md' | 'sm' = 'md';
+	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })
+	size: 'sm' | 'md' = 'md';
 
 	@property({ reflect: true, converter: reflectNonDefault<ResizeMode>('auto') })
 	resize: ResizeMode = 'auto';

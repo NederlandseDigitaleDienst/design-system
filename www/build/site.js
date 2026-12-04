@@ -526,7 +526,8 @@ function controlsOf(component) {
 	return {
 		tag: element.tagName,
 		attributes: sortByCanon(element.attributes ?? [], (a) => a.name, element.tagName.replace(/^nldd-/, ''))
-			.map((a) => controlFor(file, a, known[a.name]?.values))
+			// An inherited attribute names a type from the module of its mixin.
+			.map((a) => controlFor(a.inheritedFrom?.module ? resolve(repoRoot, a.inheritedFrom.module) : file, a, known[a.name]?.values))
 			.filter(Boolean),
 		// The content of a slot comes from the story, so the client places it
 		// among the attributes by the same canon.
