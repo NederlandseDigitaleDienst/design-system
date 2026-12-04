@@ -268,14 +268,43 @@ function childEdits(source, finding, { tag, slot, attributes }) {
 	return [...removals, { from: at, to: at, text: `${next[1]}${childIndent}${child}` }];
 }
 
+/**
+ * Old attributes that lost to another on the same element, and so did nothing:
+ * `yields: { below: [above, only] }` says a panel with `above` ignored `below`.
+ * What lost goes, so it does not turn into a new attribute that works. A winner
+ * that is bound, or written empty, leaves it unknown whether it won: `null`.
+ */
+function yielded(source, startTag, yields = {}) {
+	const lost = new Set();
+	for (const [name, winners] of Object.entries(yields)) {
+		if (!findAttribute(startTag, name)) continue;
+		const present = winners.map((winner) => findAttribute(startTag, winner)).filter(Boolean);
+		if (present.length === 0) continue;
+		if (!present.some((found) => writtenText(source, found))) return null;
+		lost.add(name);
+	}
+	return lost;
+}
+
 /** An edit is `{ from, to, text }` in the source. What is not certain makes none. */
 function editsOf(source, finding) {
 	const { fix, offset, tag, mention, startTag } = finding;
+	const lost = yielded(source, startTag, fix.yields);
+	if (!lost) return [];
+	const kept = (entries) => entries.filter(([name]) => !lost.has(name));
+	const changed = [
+		...kept(Object.entries(fix.rename ?? {})).flatMap(([from, to]) => renameEdits(source, startTag, from, to)),
+		...kept(Object.entries(fix.flag ?? {})).flatMap(([from, to]) => flagEdits(source, startTag, from, to)),
+	];
+	// What lost goes only with the change of what won, and all of it: left behind, the next
+	// pass would read it as the only one and turn it into an attribute that works.
+	const removals = [...lost].map((name) => removeEdits(source, finding, name));
+	if (lost.size > 0 && (changed.length === 0 || removals.some((edits) => edits.length === 0))) return [];
 	return [
-		...Object.entries(fix.rename ?? {}).flatMap(([from, to]) => renameEdits(source, startTag, from, to)),
+		...changed,
+		...removals.flat(),
 		...Object.entries(fix.value ?? {}).flatMap(([name, values]) => valueEdits(source, startTag, name, values)),
 		...(fix.remove ?? []).flatMap((name) => removeEdits(source, finding, name)),
-		...Object.entries(fix.flag ?? {}).flatMap(([from, to]) => flagEdits(source, startTag, from, to)),
 		// A mention, such as `<nldd-x>` in a sentence, takes the new name only: with
 		// attributes it would no longer be a tag that stands for the element.
 		...(fix.tag && mention && !fix.attributes ? [{ from: offset + 1, to: offset + 1 + tag.length, text: fix.tag }] : []),

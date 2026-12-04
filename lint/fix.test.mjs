@@ -101,6 +101,28 @@ describe('--fix', () => {
 		assert.equal((await fixed(source)).text, source);
 	});
 
+	it('drops what lost on a bar split view panel: only won over above, and above over below', async () => {
+		const cases = [
+			['above="md" below="sm"', 'hide-below="md"'],
+			['below="sm" above="md"', 'hide-below="md"'],
+			['above="md" only="lg"', 'hide-below="lg"'],
+			['below="sm" only="lg" above="md"', 'hide-below="lg"'],
+			['only="md" below="lg"', 'hide-below="md" hide-above="md"'],
+		];
+		for (const [before, after] of cases) {
+			const { text } = await fixed(`<nldd-bar-split-view><div slot="toolbar" ${before}></div><div slot="main"></div></nldd-bar-split-view>`);
+			assert.equal(text, `<nldd-bar-split-view><div slot="toolbar" ${after}></div><div slot="main"></div></nldd-bar-split-view>`, before);
+		}
+	});
+
+	it('leaves a bar split view panel where it is unknown what won, or what won cannot change', async () => {
+		for (const panel of ['<div slot="toolbar" :above="bp" below="sm"></div>', '<div slot="toolbar" only="xl" above="md"></div>', '<div slot="toolbar" only="" above="md"></div>']) {
+			const source = `<nldd-bar-split-view>${panel}<div slot="main"></div></nldd-bar-split-view>`;
+			const { text } = await fixed(source);
+			assert.equal(text, source, panel);
+		}
+	});
+
 	it('leaves a bar split view panel that already has one of the new attributes, or a value the fix does not name', async () => {
 		for (const panel of ['<div slot="toolbar" only="md" hide-below="sm"></div>', '<div slot="toolbar" only="xl"></div>']) {
 			const source = `<nldd-bar-split-view>${panel}<div slot="main"></div></nldd-bar-split-view>`;

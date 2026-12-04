@@ -105,6 +105,12 @@ function checkFix({ id, context, fix, removed = [] }) {
 			}
 		}
 	}
+	for (const [name, winners] of Object.entries(fix?.yields ?? {})) {
+		if (!removed.includes(name)) problems.push(`${id}: the fix lets ${name} yield, and ${name} is not in removed.`);
+		for (const winner of winners) {
+			if (!removed.includes(winner)) problems.push(`${id}: ${name} yields to ${winner}, which is not in removed.`);
+		}
+	}
 	for (const [from, key] of Object.entries(fix?.translation ?? {})) {
 		if (!removed.includes(from)) problems.push(`${id}: the fix moves ${from} into translations, and ${from} is not in removed.`);
 		// The key belongs to the component the rule is about, whose `translations` the fix writes to.
