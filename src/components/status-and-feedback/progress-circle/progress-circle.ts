@@ -370,7 +370,8 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 	}
 
 	/** Whether the cap of an arc reaches past its end: `round` or `square`, from
-	 *  the theme's `--semantics-tracks-line-cap`. */
+	 *  the theme's `--semantics-tracks-line-cap`. Read when the arcs are built, so a
+	 *  theme that changes the cap afterwards shows at the next update. */
 	private _capExtendsPastEnd(): boolean {
 		if (!this.isConnected) return true;
 		return getComputedStyle(this).getPropertyValue('--_progress-circle-line-cap').trim() !== 'butt';
