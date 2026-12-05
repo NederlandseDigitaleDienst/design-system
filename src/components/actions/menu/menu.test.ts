@@ -2143,7 +2143,7 @@ describe('nldd-menu drill-in status announcements (WCAG 4.1.3)', () => {
 	}
 
 	function liveText(menu: HTMLElement): string {
-		const region = menu.shadowRoot?.querySelector<HTMLElement>('.menu__live-region');
+		const region = menu.shadowRoot?.querySelector<HTMLElement>('.menu__announcer');
 		return region?.textContent ?? '';
 	}
 

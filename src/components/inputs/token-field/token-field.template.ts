@@ -143,7 +143,7 @@ export function tokenFieldTemplate(component: NLDDTokenField): TemplateResult {
 				: nothing}
 			${renderValidationIcon(component)}
 		</div>
-		<div class="token-field__live-region"
+		<div class="token-field__announcer"
 			role="status"
 			aria-live="polite"
 			aria-atomic="true"

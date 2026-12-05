@@ -91,7 +91,7 @@ export function imageTemplate(component: NLDDImage) {
 	const errorStatusMessage = component._imageErrored && !component.decorative
 		? (component.alt ? `${errorBase}: ${component.alt}` : errorBase)
 		: '';
-	const liveRegion = html`<span class="image__status"
+	const liveRegion = html`<span class="image__announcer"
 		aria-live="polite"
 	>${errorStatusMessage}</span>`;
 

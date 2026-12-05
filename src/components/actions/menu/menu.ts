@@ -317,7 +317,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	_announce(message: string): void {
 		if (!message) return;
 		if (this._announceRaf && message === this._pendingAnnouncement) return;
-		const region = this.shadowRoot?.querySelector<HTMLElement>('.menu__live-region');
+		const region = this.shadowRoot?.querySelector<HTMLElement>('.menu__announcer');
 		if (!region) return;
 		if (this._announceRaf) cancelAnimationFrame(this._announceRaf);
 		this._pendingAnnouncement = message;

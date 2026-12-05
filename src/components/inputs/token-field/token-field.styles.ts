@@ -207,7 +207,7 @@ export const tokenFieldStyles = css`
 
 	/* # Live region */
 
-	.token-field__live-region {
+	.token-field__announcer {
 		${visuallyHidden}
 	}
 `;

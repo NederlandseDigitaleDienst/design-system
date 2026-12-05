@@ -392,7 +392,7 @@ describe('nldd-multi-line-text-field – counter', () => {
 	it('reads the count only after a pause, and only near the limit', async () => {
 		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
 		await waitForUpdate(el);
-		const region = el.shadowRoot!.querySelector('.multi-line-text-field__live-region')!;
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__announcer')!;
 		expect(region.getAttribute('role')).toBe('status');
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
@@ -413,7 +413,7 @@ describe('nldd-multi-line-text-field – counter', () => {
 	it('clears what it read when the app sets the value', async () => {
 		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
 		await waitForUpdate(el);
-		const region = el.shadowRoot!.querySelector('.multi-line-text-field__live-region')!;
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__announcer')!;
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		await type('Dakisola');
 		vi.advanceTimersByTime(1000);

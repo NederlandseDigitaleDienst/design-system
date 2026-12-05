@@ -213,7 +213,7 @@ export const multiLineTextFieldStyles = css`
 	}
 
 	.multi-line-text-field__maximum,
-	.multi-line-text-field__live-region {
+	.multi-line-text-field__announcer {
 		${visuallyHidden}
 	}
 `;

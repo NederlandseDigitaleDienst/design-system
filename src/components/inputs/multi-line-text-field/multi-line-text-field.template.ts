@@ -73,7 +73,7 @@ export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): T
 				<div class="multi-line-text-field__maximum">
 					${component._t('components.multi-line-text-field.maximum-text', { max: component.maxlength! })}
 				</div>
-				<div class="multi-line-text-field__live-region"
+				<div class="multi-line-text-field__announcer"
 					role="status"
 					aria-live="polite"
 					aria-atomic="true"

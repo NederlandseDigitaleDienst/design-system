@@ -183,7 +183,7 @@ describe('nldd-image', () => {
 		// "pre-error state is empty" assertion below.
 		el = await fixture<NLDDImage>('<nldd-image src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Beschrijving"></nldd-image>');
 		await waitForUpdate(el);
-		const status = el.shadowRoot!.querySelector('.image__status');
+		const status = el.shadowRoot!.querySelector('.image__announcer');
 		expect(status).not.toBeNull();
 		expect(status!.getAttribute('aria-live')).toBe('polite');
 		expect(status!.textContent).toBe('');
@@ -206,7 +206,7 @@ describe('nldd-image', () => {
 		const img = el.shadowRoot!.querySelector('img')!;
 		img.dispatchEvent(new Event('error'));
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.image__status')!.textContent).toBe('');
+		expect(el.shadowRoot!.querySelector('.image__announcer')!.textContent).toBe('');
 	});
 
 	it('renders the error overlay with icon + alt text when the image errors', async () => {

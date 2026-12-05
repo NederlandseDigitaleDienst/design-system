@@ -455,7 +455,7 @@ export const fileFieldStyles = css`
 	}
 
 	.file-field__full-name,
-	.file-field__status {
+	.file-field__announcer {
 		${visuallyHidden}
 	}
 

@@ -207,7 +207,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 			// A value the app sets is not read, so the count read last no longer holds.
 			if (!this._valueFromInput) {
 				clearTimeout(this._announceTimer);
-				const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__live-region');
+				const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
 				if (region) region.textContent = '';
 			}
 			this._valueFromInput = false;
@@ -258,7 +258,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 		const max = this.maxlength;
 		if (!this._counting || typeof max !== 'number' || this.value.length < max * ANNOUNCE_FROM) return;
 		this._announceTimer = window.setTimeout(() => {
-			const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__live-region');
+			const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
 			if (!region) return;
 			const message = this._counterText;
 			region.textContent = '';

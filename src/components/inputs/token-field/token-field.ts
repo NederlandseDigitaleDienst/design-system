@@ -480,7 +480,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 * region first and writes on a double rAF, so the same text is read again.
 	 */
 	private _announce(key: 'components.token-field.added-text' | 'components.token-field.removed-text', values: string[]): void {
-		const region = this.shadowRoot?.querySelector<HTMLElement>('.token-field__live-region');
+		const region = this.shadowRoot?.querySelector<HTMLElement>('.token-field__announcer');
 		if (!region || !values.length) return;
 		const message = values.map((value) => this._t(key, { label: this._labelFor(value) })).join(', ');
 		cancelAnimationFrame(this._announceRaf);

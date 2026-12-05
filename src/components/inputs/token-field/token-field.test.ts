@@ -107,7 +107,7 @@ describe('nldd-token-field', () => {
 				</nldd-menu>
 			</nldd-token-field>
 		`);
-		const region = el.shadowRoot!.querySelector('.token-field__live-region')!;
+		const region = el.shadowRoot!.querySelector('.token-field__announcer')!;
 		const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 		expect(region.getAttribute('role')).toBe('status');
 
