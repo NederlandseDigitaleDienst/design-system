@@ -78,9 +78,10 @@ function isTextEntry(el: HTMLElement): boolean {
 type MenuLike = Element & { _rootMenu?: MenuLike; _getAnchorEl?: () => Element | null };
 
 /**
- * The button that opened the menu `el` sits in, if it sits in one. An overlay
- * that opens from a choice opens while the item still blinks, and by the time
- * it closes, the menu is closed and the item out of view (#503).
+ * The button that opened the menu `el` sits in, if it sits in one: an item or
+ * anything else in the menu. An overlay that opens from a choice opens while
+ * the item still blinks, and by the time it closes, the menu is closed and the
+ * item out of view (#503). A menu without a button leaves `el` as it is.
  */
 function openerOfMenu(el: Element): HTMLElement | null {
 	for (let n: Node | null = el; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) {

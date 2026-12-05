@@ -409,4 +409,19 @@ describe('nldd-multi-line-text-field – counter', () => {
 		await frames();
 		expect(region.textContent).toBe('Nog 2 tekens');
 	});
+
+	it('clears what it read when the app sets the value', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__live-region')!;
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		await type('Dakisola');
+		vi.advanceTimersByTime(1000);
+		await frames();
+		expect(region.textContent).toBe('Nog 2 tekens');
+
+		(el as Field).value = '';
+		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+		expect(region.textContent).toBe('');
+	});
 });

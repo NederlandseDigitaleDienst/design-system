@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { FocusReturn, focusAsLastInput, returnFocus } from './return-focus.js';
+import '../components/actions/menu/menu.js';
+import '../components/actions/menu/menu-item.js';
 
 function setUp() {
 	const root = document.createElement('div');
@@ -141,5 +143,37 @@ describe('focusAsLastInput', () => {
 		focusAsLastInput(field);
 		expect(focus).toHaveBeenCalledWith();
 		expect(field.shadowRoot!.querySelector('input')!.matches(':focus-visible')).toBe(true);
+	});
+});
+
+// #503: by the time an overlay that opened from a menu closes, the menu is
+// closed too, so focus goes to the button that opened it.
+describe('FocusReturn from a menu', () => {
+	it('remembers the button of the menu for anything focused in it, not only an item', async () => {
+		const root = document.createElement('div');
+		root.innerHTML = `
+			<button id="opener">Acties</button>
+			<nldd-menu><nldd-menu-item text="Wijzigen"></nldd-menu-item><button id="in-menu" slot="footer">Meer</button></nldd-menu>
+			<div id="overlay"></div>
+		`;
+		document.body.append(root);
+		try {
+			const opener = root.querySelector<HTMLElement>('#opener')!;
+			const menu = root.querySelector('nldd-menu') as HTMLElement & { anchorElement: Element | null; updateComplete: Promise<boolean> };
+			menu.anchorElement = opener;
+			await menu.updateComplete;
+			menu.showPopover();
+			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			root.querySelector<HTMLElement>('#in-menu')!.focus();
+			expect(document.activeElement?.id).toBe('in-menu');
+			const focusReturn = new FocusReturn();
+			focusReturn.remember();
+			menu.hidePopover();
+			(document.activeElement as HTMLElement).blur();
+			focusReturn.restore(root.querySelector('#overlay')!);
+			expect(document.activeElement).toBe(opener);
+		} finally {
+			root.remove();
+		}
 	});
 });

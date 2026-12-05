@@ -153,6 +153,8 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	/** Waits for a pause in typing before the count is read. */
 	private _announceTimer = 0;
+	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
+	private _valueFromInput = false;
 
 	/** @internal Whether the count shows: `counter` with a `maxlength`. */
 	get _counting(): boolean {
@@ -201,6 +203,15 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 
 	override updated(changed: PropertyValues): void {
+		if (changed.has('value')) {
+			// A value the app sets is not read, so the count read last no longer holds.
+			if (!this._valueFromInput) {
+				clearTimeout(this._announceTimer);
+				const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__live-region');
+				if (region) region.textContent = '';
+			}
+			this._valueFromInput = false;
+		}
 		if (changed.has('width')) {
 			const w = this.width;
 			if (w && w !== 'full' && CSS.supports('width', w)) {
@@ -230,6 +241,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	public _handleInput(e: Event): void {
 		e.stopPropagation();
 		const textarea = e.target as HTMLTextAreaElement;
+		this._valueFromInput = true;
 		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
 		this._scheduleAnnouncement();
