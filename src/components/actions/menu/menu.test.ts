@@ -5,6 +5,9 @@ import './menu.js';
 import { wrapUiText } from '../../../assets/styles/text-wrap.js';
 import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
 import '../button/button.js';
+import '../../layout/sheet/sheet.js';
+import { userEvent } from 'vitest/browser';
+import { deepActiveElement } from '../../../utilities/deep-active-element.js';
 import '../../inputs/combo-box/combo-box.js';
 import '../../inputs/token-field/token-field.js';
 import { pointInPolygon, wedge, apexAt, STALL_DISMISS_MS, SafeTriangleController } from './menu.safe-triangle.js';
@@ -4194,5 +4197,50 @@ describe('nldd-menu-item – breaking long words', () => {
 		expect(details.getClientRects().length).toBe(1);
 		expect(details.getBoundingClientRect().width).toBeGreaterThanOrEqual(Math.floor(wordWidth('Team Beleid', details)));
 		expect(text.getBoundingClientRect().width).toBeGreaterThan(100);
+	});
+});
+
+// #503: a sheet that opens while the chosen item still blinks remembered the
+// item, which is out of view once the menu has closed, so focus fell to the body.
+describe('nldd-menu – focus after a sheet opened from a choice', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	it('goes back to the button of the menu when the sheet closes', async () => {
+		el = await fixture(`
+			<div>
+				<nldd-button id="more" text="Acties">
+					<nldd-menu slot="popup">
+						<nldd-menu-item id="direct" text="Wijzigen"></nldd-menu-item>
+					</nldd-menu>
+				</nldd-button>
+				<nldd-sheet accessible-label="Wijzigen"><nldd-button text="Sluit"></nldd-button></nldd-sheet>
+			</div>
+		`);
+		const button = el.querySelector<HTMLElement>('#more')!;
+		const menu = el.querySelector<HTMLElement>('nldd-menu')!;
+		const sheet = el.querySelector('nldd-sheet') as HTMLElement & { show(): void; hide(): void };
+		el.querySelector('#direct')!.addEventListener('select', () => sheet.show());
+		await waitForUpdate(button);
+
+		button.focus();
+		await userEvent.keyboard('{Enter}');
+		await until(() => menu.matches(':popover-open'));
+		await until(() => {
+			const active = deepActiveElement();
+			return !!active && (active.id === 'direct' || el.querySelector('#direct')!.shadowRoot?.contains(active) === true);
+		});
+		await userEvent.keyboard('{Enter}');
+		await until(() => sheet.matches(':popover-open, [open]') && !menu.matches(':popover-open'));
+
+		const closed = new Promise((resolve) => sheet.addEventListener('close', resolve, { once: true }));
+		sheet.hide();
+		await closed;
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		const active = deepActiveElement();
+		expect(active === button || button.shadowRoot!.contains(active)).toBe(true);
 	});
 });

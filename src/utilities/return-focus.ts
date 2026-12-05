@@ -75,6 +75,23 @@ function isTextEntry(el: HTMLElement): boolean {
 		&& !['button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit'].includes(el.type);
 }
 
+type MenuLike = Element & { _rootMenu?: MenuLike; _getAnchorEl?: () => Element | null };
+
+/**
+ * The button that opened the menu `el` sits in, if it sits in one. An overlay
+ * that opens from a choice opens while the item still blinks, and by the time
+ * it closes, the menu is closed and the item out of view (#503).
+ */
+function openerOfMenu(el: Element): HTMLElement | null {
+	for (let n: Node | null = el; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) {
+		if (!(n instanceof Element) || n.localName !== 'nldd-menu') continue;
+		const root = (n as MenuLike)._rootMenu ?? (n as MenuLike);
+		const anchor = root._getAnchorEl?.();
+		return anchor instanceof HTMLElement ? anchor : null;
+	}
+	return null;
+}
+
 /**
  * Remembers where focus was when an overlay opened, and hands it back when it
  * closes, through `returnFocus`. One per overlay:
@@ -100,7 +117,7 @@ export class FocusReturn {
 	remember(fallback?: Element | null): void {
 		const active = deepActiveElement();
 		this._fallback = (fallback as HTMLElement | null | undefined) ?? null;
-		this._target = active && active !== document.body ? active : this._fallback;
+		this._target = active && active !== document.body ? openerOfMenu(active) ?? active : this._fallback;
 	}
 
 	/** Hands focus back once `overlay` has closed. */
