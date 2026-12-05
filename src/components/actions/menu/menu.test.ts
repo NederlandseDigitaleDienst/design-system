@@ -4244,3 +4244,24 @@ describe('nldd-menu – focus after a sheet opened from a choice', () => {
 		expect(active === button || button.shadowRoot!.contains(active)).toBe(true);
 	});
 });
+
+describe('nldd-menu – gesture marker and the document listener', () => {
+	it('spends a marker set while disconnected once the menu is connected', async () => {
+		const menu = document.createElement('nldd-menu') as HTMLElement & { _collapsedByPointerGesture: boolean };
+		menu._collapsedByPointerGesture = true;
+		document.body.append(menu);
+		try {
+			document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			expect(menu._collapsedByPointerGesture).toBe(false);
+		} finally {
+			menu.remove();
+		}
+	});
+
+	it('leaves the marker alone while the menu is not on the page', async () => {
+		const menu = document.createElement('nldd-menu') as HTMLElement & { _collapsedByPointerGesture: boolean };
+		menu._collapsedByPointerGesture = true;
+		document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		expect(menu._collapsedByPointerGesture).toBe(true);
+	});
+});

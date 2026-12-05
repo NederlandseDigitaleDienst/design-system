@@ -88,8 +88,9 @@ export class NLDDRadioButtonGroup extends LitElement {
 		const value = this._requestedValue;
 		const fields = this._getFields();
 		if (value === null || !fields.length) return;
-		// A field that is not upgraded yet has no value to match.
-		if (!customElements.get('nldd-radio-button-field')) {
+		// A field that is not upgraded yet has no value to match. The group is
+		// upgraded before the fields in it, so this happens on every page load.
+		if (fields.some((field) => !field.matches(':defined'))) {
 			customElements.whenDefined('nldd-radio-button-field').then(() => this._applyRequestedValue());
 			return;
 		}
@@ -117,6 +118,13 @@ export class NLDDRadioButtonGroup extends LitElement {
 
 	override connectedCallback(): void {
 		super.connectedCallback();
+		// A value set before the element was defined is an own property that
+		// hides the accessor; take it over.
+		if (Object.prototype.hasOwnProperty.call(this, 'value')) {
+			const value = (this as { value?: string }).value;
+			delete (this as { value?: string }).value;
+			if (typeof value === 'string') this.value = value;
+		}
 		this.setAttribute('role', 'radiogroup');
 		this.addEventListener('keydown', this._handleKeyDown);
 		this.addEventListener('change', this._choices.handleChange);

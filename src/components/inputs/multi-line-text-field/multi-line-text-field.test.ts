@@ -367,6 +367,20 @@ describe('nldd-multi-line-text-field – counter', () => {
 		expect(field.validity.tooLong).toBe(true);
 	});
 
+	it('hands the limit back to the textarea when counter is turned off', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(textarea().hasAttribute('maxlength')).toBe(false);
+		await type('Dakisolatie met meer');
+		expect((el as Field).validity.tooLong).toBe(true);
+
+		el.removeAttribute('counter');
+		await waitForUpdate(el);
+		expect(textarea().maxLength).toBe(10);
+		expect(counter()).toBeNull();
+		expect(el.shadowRoot!.querySelector('.multi-line-text-field__maximum')).toBeNull();
+	});
+
 	it('hides the count from a screen reader and describes the field with the limit', async () => {
 		el = await fixture('<nldd-multi-line-text-field counter maxlength="200"></nldd-multi-line-text-field>');
 		await waitForUpdate(el);
