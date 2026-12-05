@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { scrollFade } from '../../../assets/styles/scroll-fade.js';
 
 export const multiLineTextFieldStyles = css`
 	:host {
@@ -126,6 +127,8 @@ export const multiLineTextFieldStyles = css`
 		resize: none;
 		field-sizing: fixed;
 	}
+
+	${scrollFade('.multi-line-text-field__input', { grip: ':host([resize="vertical"]) .multi-line-text-field__input' })}
 
 	:host([valid]) .multi-line-text-field__input,
 	:host([invalid]) .multi-line-text-field__input {

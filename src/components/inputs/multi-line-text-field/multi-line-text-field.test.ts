@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './multi-line-text-field.js';
 
 describe('nldd-multi-line-text-field', () => {
@@ -286,6 +287,38 @@ describe('nldd-multi-line-text-field – button slot', () => {
 		expect(button.hasAttribute('disabled')).toBe(false);
 	});
 
+});
+
+describe('nldd-multi-line-text-field – scroll fade', () => {
+	let el: HTMLElement;
+	let removeTokens: () => void;
+
+	beforeAll(() => { removeTokens = loadTokens(); });
+	afterAll(() => removeTokens());
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const mask = () => getComputedStyle(el.shadowRoot!.querySelector('textarea')!);
+
+	it('fades the text, and keeps the resize grip out of the fade', async () => {
+		el = await fixture('<nldd-multi-line-text-field resize="vertical"></nldd-multi-line-text-field>');
+		expect(mask().maskImage).toContain('linear-gradient');
+		expect(mask().maskSize).toBe('100% 100%, 16px 16px');
+		expect(mask().maskPosition).toBe('0px 0px, 100% 100%');
+	});
+
+	it('keeps the grip corner at the start in a right-to-left page', async () => {
+		el = await fixture('<nldd-multi-line-text-field resize="vertical" dir="rtl"></nldd-multi-line-text-field>');
+		expect(mask().maskPosition).toBe('0px 0px, 0px 100%');
+	});
+
+	it('has one fade layer when there is no grip', async () => {
+		el = await fixture('<nldd-multi-line-text-field resize="none"></nldd-multi-line-text-field>');
+		expect(mask().maskImage).toContain('linear-gradient');
+		expect(mask().maskImage).not.toContain('), linear-gradient');
+	});
 });
 
 describe('nldd-multi-line-text-field – counter', () => {

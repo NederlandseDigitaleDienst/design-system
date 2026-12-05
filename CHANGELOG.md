@@ -18,6 +18,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **`nldd-multi-line-text-field` fades its text at an edge where more is to scroll.** A field that scrolls cut its last line in half against the count or the button. The text now fades out at the bottom while there is more below, and at the top once you have scrolled, as in a menu. The resize grip stays visible.
 - **`nldd-menu` listens on the document only while it needs to.** A closed menu no longer keeps a click listener on the document, which matters on a page with many menus.
 
 ### Fixed
