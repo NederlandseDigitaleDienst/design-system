@@ -490,3 +490,48 @@ describe('nldd-slider', () => {
 		expect(above()).toBe(true);
 	});
 });
+
+describe('nldd-slider – square ends under the thumb', () => {
+	// Whether the very corner of a bar still paints, read from hit-testing,
+	// which a clip-path cuts as it cuts the painting.
+	const corners = async (html: string, part: '.slider__track' | '.slider__fill') => {
+		const removeTokens = loadTokens();
+		const el = await fixture(`<div style="width: 300px">${html}</div>`);
+		const slider = el.querySelector('nldd-slider')!;
+		await waitForUpdate(slider);
+		const root = slider.shadowRoot!;
+		const bar = root.querySelector<HTMLElement>(part)!;
+		bar.style.pointerEvents = 'auto';
+		root.querySelectorAll<HTMLElement>('.slider__input').forEach(input => { input.style.pointerEvents = 'none'; });
+		const box = bar.getBoundingClientRect();
+		const paints = (x: number) => root.elementsFromPoint(x, box.top + 0.5).includes(bar);
+		const result = { start: paints(box.left + 0.5), end: paints(box.right - 0.5) };
+		cleanup(el);
+		removeTokens();
+		return result;
+	};
+
+	it('cuts the start of the track and the fill at the minimum', async () => {
+		expect(await corners('<nldd-slider value="0" accessible-label="Volume"></nldd-slider>', '.slider__track')).toEqual({ start: false, end: true });
+		expect((await corners('<nldd-slider value="0" accessible-label="Volume"></nldd-slider>', '.slider__fill')).start).toBe(false);
+	});
+
+	it('cuts the end of the track at the maximum', async () => {
+		expect(await corners('<nldd-slider value="100" accessible-label="Volume"></nldd-slider>', '.slider__track')).toEqual({ start: true, end: false });
+	});
+
+	it('keeps both ends whole with the thumb in between', async () => {
+		expect(await corners('<nldd-slider value="50" accessible-label="Volume"></nldd-slider>', '.slider__track')).toEqual({ start: true, end: true });
+		expect((await corners('<nldd-slider value="50" accessible-label="Volume"></nldd-slider>', '.slider__fill')).start).toBe(true);
+	});
+
+	it('cuts the end a thumb of a range is on', async () => {
+		expect(await corners('<nldd-slider range start-value="0" end-value="60" accessible-label="Prijs"></nldd-slider>', '.slider__track')).toEqual({ start: false, end: true });
+		expect(await corners('<nldd-slider range start-value="40" end-value="100" accessible-label="Prijs"></nldd-slider>', '.slider__track')).toEqual({ start: true, end: false });
+	});
+
+	it('cuts the right-hand end at the minimum when the text runs right to left', async () => {
+		expect(await corners('<nldd-slider dir="rtl" value="0" accessible-label="Volume"></nldd-slider>', '.slider__track')).toEqual({ start: true, end: false });
+		expect((await corners('<nldd-slider dir="rtl" value="0" accessible-label="Volume"></nldd-slider>', '.slider__fill')).end).toBe(false);
+	});
+});

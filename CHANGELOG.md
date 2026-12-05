@@ -23,6 +23,8 @@ here; consult the commit history if you need that level of detail.
 ### Fixed
 
 - **A page link of `nldd-pagination` opens in a new tab with Cmd or Ctrl.** With `href-pattern` every click on a page went through the component, so Cmd-click, Ctrl-click and Shift-click opened the page in the same tab. A click with a modifier is now left to the browser, without `page-change`.
+- **The text of an `expandable` `nldd-button` is centered in a stacked `nldd-button-group`.** The room for the chevron was only kept on both sides with `width="full"`, so in a group that stretches its buttons the text and icon stood off to the left. The button now centers its content however it is stretched.
+- **The square ends of the `nldd-slider` track no longer show beside the thumb at the minimum or maximum.** Since the track got square corners, its corners stuck out past the round thumb at either end. An end is now cut by a pixel while a thumb is on it, so the track keeps its full length everywhere else.
 - **`nldd-combo-box` picks the right option after the page replaces them while it is open.** With `no-filter` and options from a server search, none of the new options was highlighted, so Enter chose nothing, closed the menu and cleared what you typed. The first new option is now highlighted, as it is when the list opens.
 - **`nldd-toolbar` measures again when a text inside an item gets longer.** A count that arrives later on a tab in a `nldd-tab-bar` made the tabs cut off their text, and none went to the tab bar's menu. The toolbar now gives the item the room it needs, or moves tabs to the menu when there is none.
 
