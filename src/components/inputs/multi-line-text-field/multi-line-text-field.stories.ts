@@ -263,6 +263,7 @@ export const MetKnop = {
 		<nldd-multi-line-text-field name="toelichting">
 			<nldd-toggle-button
 				slot="button"
+				variant="icon"
 				icon="microphone-on"
 				selected-icon="microphone-off"
 				text="Dicteer"
@@ -298,11 +299,13 @@ export const MetCounter = {
 					maxlength="40"
 					.value=${'Graag ontvang ik een reactie binnen twee weken.'}
 				>
-					<nldd-button
+					<nldd-toggle-button
 						slot="button"
-						type="submit"
-						text="Verstuur"
-					></nldd-button>
+						variant="icon"
+						icon="microphone-on"
+						selected-icon="microphone-off"
+						text="Dicteer"
+					></nldd-toggle-button>
 				</nldd-multi-line-text-field>
 			</nldd-form-field>
 		</nldd-container>
