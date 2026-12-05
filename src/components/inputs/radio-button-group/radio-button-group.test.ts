@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import type { NLDDRadioButtonGroup } from './radio-button-group.js';
@@ -342,6 +342,34 @@ describe('nldd-radio-button-group, checked from outside', () => {
 		await settle(fields);
 		expect(fields.map((field) => field.checked)).toEqual([false, true]);
 		expect(group.value).toBe('2');
+	});
+
+	// Fields that are not upgraded yet have no value property to match.
+	it('waits for the fields to be defined before it applies the value', async () => {
+		el = await fixture<HTMLElement>('<nldd-radio-button-group name="optie"></nldd-radio-button-group>');
+		const group = el as NLDDRadioButtonGroup;
+		let define!: () => void;
+		const defined = new Promise<void>((resolve) => { define = resolve; });
+		const realGet = customElements.get.bind(customElements);
+		const realWhenDefined = customElements.whenDefined.bind(customElements);
+		const get = vi.spyOn(customElements, 'get').mockImplementation((name) => name === 'nldd-radio-button-field' ? undefined : realGet(name));
+		const whenDefined = vi.spyOn(customElements, 'whenDefined').mockImplementation((name) =>
+			name === 'nldd-radio-button-field' ? defined.then(() => realGet(name)!) : realWhenDefined(name));
+		group.innerHTML = `
+			<nldd-radio-button-field value="1" label="Optie 1"></nldd-radio-button-field>
+			<nldd-radio-button-field value="2" label="Optie 2"></nldd-radio-button-field>
+		`;
+		const fields = [...el.querySelectorAll<NLDDRadioButtonField>('nldd-radio-button-field')];
+		for (const field of fields) Object.defineProperty(field, 'value', { configurable: true, get: () => undefined });
+		group.value = '2';
+
+		for (const field of fields) delete (field as { value?: string }).value;
+		get.mockRestore();
+		define();
+		await defined;
+		await settle(fields);
+		whenDefined.mockRestore();
+		expect(fields.map((field) => field.checked)).toEqual([false, true]);
 	});
 
 	it('does so in a group without a name too', async () => {

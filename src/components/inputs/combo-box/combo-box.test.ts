@@ -1111,6 +1111,17 @@ describe('nldd-combo-box options replaced while open', () => {
 		await settle();
 		expect(menu.querySelector('[highlighted]')?.getAttribute('value')).toBe('x');
 	});
+
+	it('keeps the highlight where it was when options are only added', async () => {
+		const { input, menu } = await openWithText();
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		await waitForUpdate(el);
+		expect(menu.querySelector('[highlighted]')?.getAttribute('value')).toBe('b');
+
+		menu.append(option('c', 'Charlie'));
+		await settle();
+		expect(menu.querySelector('[highlighted]')?.getAttribute('value')).toBe('b');
+	});
 });
 
 // A server that searched on the e-mail address returns "Tim de Vries" for

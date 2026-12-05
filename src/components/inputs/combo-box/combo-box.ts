@@ -422,9 +422,10 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	/**
 	 * Keeps a highlight on a visible option while the menu is open, so Enter
-	 * picks something, as it does right after opening. New options start on
-	 * the first one, also when the page reused an element that was highlighted
-	 * in the old list.
+	 * picks something, as it does right after opening. Options that replaced
+	 * others start on the first one, also when the page reused an element that
+	 * was highlighted in the old list. Options that were only added keep the
+	 * highlight where the arrow keys put it.
 	 */
 	private _seatHighlight(replaced: boolean): void {
 		if (!this._menu) return;
@@ -475,7 +476,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 				return;
 			}
 			// Options that came in after the keystroke, as a server sends them.
-			this._seatHighlight(records.some((record) => record.type === 'childList'));
+			this._seatHighlight(records.some((record) => Array.from(record.removedNodes).some((node) => node.nodeType === Node.ELEMENT_NODE)));
 			this._menu._announceResults();
 			return;
 		}

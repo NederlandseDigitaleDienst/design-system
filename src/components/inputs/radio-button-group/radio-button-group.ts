@@ -88,6 +88,11 @@ export class NLDDRadioButtonGroup extends LitElement {
 		const value = this._requestedValue;
 		const fields = this._getFields();
 		if (value === null || !fields.length) return;
+		// A field that is not upgraded yet has no value to match.
+		if (!customElements.get('nldd-radio-button-field')) {
+			customElements.whenDefined('nldd-radio-button-field').then(() => this._applyRequestedValue());
+			return;
+		}
 		this._requestedValue = null;
 		const match = fields.find((field) => field.value === value);
 		for (const field of fields) {

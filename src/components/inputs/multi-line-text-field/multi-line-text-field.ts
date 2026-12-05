@@ -243,7 +243,8 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	 */
 	private _scheduleAnnouncement(): void {
 		clearTimeout(this._announceTimer);
-		if (!this._counting || this.value.length < this.maxlength! * ANNOUNCE_FROM) return;
+		const max = this.maxlength;
+		if (!this._counting || typeof max !== 'number' || this.value.length < max * ANNOUNCE_FROM) return;
 		this._announceTimer = window.setTimeout(() => {
 			const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__live-region');
 			if (!region) return;
