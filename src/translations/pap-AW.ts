@@ -237,6 +237,8 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.token-field.open-menu-action': 'Mustra opcion',
 	'components.token-field.open-token-menu-action': 'Mustra opcion pa',
 	'components.token-field.required-error-text': 'Agrega por lo menos un valor',
+	'components.token-field.added-text': '{label} a wordo agrega',
+	'components.token-field.removed-text': '{label} a wordo kita',
 	'components.card.link-hint-new-tab-lowercase-label': 'ta habri den un tab nobo',
 	'components.card.link-hint-external-lowercase-label': 'otro sitio web',
 	'components.card.link-hint-external-new-tab-lowercase-label': 'otro sitio web, ta habri den un tab nobo',

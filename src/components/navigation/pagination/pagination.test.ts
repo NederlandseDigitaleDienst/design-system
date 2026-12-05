@@ -238,6 +238,30 @@ describe('nldd-pagination – href-pattern', () => {
 
 		expect(el.current).toBe(3);
 	});
+
+	it('leaves a click with a modifier to the browser', async () => {
+		el = await fixture<NLDDPagination>('<nldd-pagination current="1" total="5" href-pattern="/page/{page}"></nldd-pagination>');
+		await waitForUpdate(el);
+
+		let pageChanges = 0;
+		el.addEventListener('page-change', () => pageChanges++);
+		const prevented: boolean[] = [];
+		// Runs after the anchor's own handler; stops the test page from navigating.
+		el.addEventListener('click', (e) => {
+			prevented.push(e.defaultPrevented);
+			e.preventDefault();
+		});
+
+		const anchors = el.shadowRoot!.querySelectorAll('a.pagination__page-button');
+		for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey']) {
+			anchors[2].dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, [modifier]: true }));
+		}
+		await waitForUpdate(el);
+
+		expect(prevented).toEqual([false, false, false]);
+		expect(pageChanges).toBe(0);
+		expect(el.current).toBe(1);
+	});
 });
 
 describe('nldd-pagination – translations', () => {

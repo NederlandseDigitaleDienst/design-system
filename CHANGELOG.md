@@ -9,6 +9,20 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Added
+
+- **`form` and `labels` on every form field**, as on a native input: the form the field belongs to, by nesting or by its `form` attribute, and the `<label>` elements that point at it. They complete the constraint API that came in 0.32.0.
+- **`value` on `nldd-radio-button-group`.** It reads the value of the checked field, or `''`, and setting it checks the field with that value, as `value` does on the radios of a native form. It fires no `change`. A value set before the fields are there waits for them.
+- **`nldd-token-field` tells a screen reader what was added or removed.** The input is empty again after either, so nothing said what happened. It now reads "Nederland toegevoegd" or "België verwijderd", by the token's label. A `values` set by the app is not announced. Two translation keys: `components.token-field.added-text` and `components.token-field.removed-text`.
+
+### Changed
+
+- **`nldd-menu` listens on the document only while it needs to.** A closed menu no longer keeps a click listener on the document, which matters on a page with many menus.
+
+### Fixed
+
+- **A page link of `nldd-pagination` opens in a new tab with Cmd or Ctrl.** With `href-pattern` every click on a page went through the component, so Cmd-click, Ctrl-click and Shift-click opened the page in the same tab. A click with a modifier is now left to the browser, without `page-change`.
+
 ## [0.32.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.31.0...v0.32.0) (2026-12-04)
 
 ### Highlights

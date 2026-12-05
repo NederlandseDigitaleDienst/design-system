@@ -239,6 +239,8 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.token-field.open-menu-action': 'Show options',
 	'components.token-field.open-token-menu-action': 'Show options for',
 	'components.token-field.required-error-text': 'Add at least one value',
+	'components.token-field.added-text': '{label} added',
+	'components.token-field.removed-text': '{label} removed',
 	'components.card.link-hint-new-tab-lowercase-label': 'opens in a new tab',
 	'components.card.link-hint-external-lowercase-label': 'another website',
 	'components.card.link-hint-external-new-tab-lowercase-label': 'another website, opens in a new tab',

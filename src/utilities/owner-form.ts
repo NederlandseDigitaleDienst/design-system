@@ -23,7 +23,9 @@ export function ownerForm(host: HTMLElement, internals?: ElementInternals): HTML
 	const id = host.getAttribute('form');
 	const root = host.getRootNode() as Document | ShadowRoot;
 	const target = id && 'getElementById' in root ? root.getElementById(id) : null;
-	const rendered = (target as { form?: unknown } | null)?.form;
+	// Only nldd-form hands over a rendered form: a field also has a `form`
+	// getter, and pointing a button at a field is a mistake, not a form.
+	const rendered = target?.localName === 'nldd-form' ? (target as { form?: unknown }).form : null;
 	let form: HTMLFormElement | null = null;
 	if (target instanceof HTMLFormElement) form = target;
 	else if (rendered instanceof HTMLFormElement) form = rendered;

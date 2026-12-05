@@ -235,6 +235,8 @@ export const fy: Record<TranslationKey, string> = {
 	'components.token-field.open-menu-action': 'Opsjes sjen litte',
 	'components.token-field.open-token-menu-action': 'Opsjes sjen litte foar',
 	'components.token-field.required-error-text': 'Foegje op syn minst ien wearde ta',
+	'components.token-field.added-text': '{label} tafoege',
+	'components.token-field.removed-text': '{label} fuortsmiten',
 	'components.card.link-hint-new-tab-lowercase-label': 'iepenet yn in nij ljepblêd',
 	'components.card.link-hint-external-lowercase-label': 'oare webside',
 	'components.card.link-hint-external-new-tab-lowercase-label': 'oare webside, iepenet yn in nij ljepblêd',

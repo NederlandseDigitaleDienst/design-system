@@ -237,6 +237,8 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.token-field.open-menu-action': 'Mustra opshon',
 	'components.token-field.open-token-menu-action': 'Mustra opshon pa',
 	'components.token-field.required-error-text': 'Agregá por lo ménos un balor',
+	'components.token-field.added-text': '{label} a ser agregá',
+	'components.token-field.removed-text': '{label} a ser kitá',
 	'components.card.link-hint-new-tab-lowercase-label': 'ta habri den un tab nobo',
 	'components.card.link-hint-external-lowercase-label': 'otro wèpsait',
 	'components.card.link-hint-external-new-tab-lowercase-label': 'otro wèpsait, ta habri den un tab nobo',

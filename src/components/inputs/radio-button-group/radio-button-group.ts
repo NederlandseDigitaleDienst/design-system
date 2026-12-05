@@ -65,6 +65,38 @@ export class NLDDRadioButtonGroup extends LitElement {
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
+	/**
+	 * The value of the checked field, or '' when none is checked, as `value` on
+	 * the radios of a native form. Setting it checks the field with that value
+	 * and unchecks the others; a value no field has unchecks them all. Like a
+	 * native radio, it fires no `change`. Set before the fields are there, it
+	 * waits for them.
+	 */
+	get value(): string {
+		return this._getFields().find((field) => field.checked)?.value ?? '';
+	}
+
+	set value(value: string) {
+		this._requestedValue = value;
+		this._applyRequestedValue();
+	}
+
+	/** A value set before any field was slotted, applied once they are. */
+	private _requestedValue: string | null = null;
+
+	private _applyRequestedValue(): void {
+		const value = this._requestedValue;
+		const fields = this._getFields();
+		if (value === null || !fields.length) return;
+		this._requestedValue = null;
+		const match = fields.find((field) => field.value === value);
+		for (const field of fields) {
+			field.checked = field === match;
+			field.commitFormValue?.();
+		}
+		this._choices.settle();
+	}
+
 	/** The name this group wrote onto its host, so it only takes back its own. */
 	private _appliedLabel: string | null = null;
 
@@ -157,6 +189,7 @@ export class NLDDRadioButtonGroup extends LitElement {
 	};
 
 	_onSlotChange = (): void => {
+		this._applyRequestedValue();
 		this._choices.sync();
 	};
 
