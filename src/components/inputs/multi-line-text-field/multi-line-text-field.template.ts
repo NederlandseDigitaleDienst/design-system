@@ -1,4 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMultiLineTextField } from './multi-line-text-field.js';
 import './../../content/icon/icon.js';
 
@@ -26,12 +27,25 @@ function renderValidationIcon(component: NLDDMultiLineTextField): TemplateResult
 	return nothing;
 }
 
+/** The count you see. Hidden from a screen reader, which hears the limit
+ *  with the field and the count when typing pauses near it. */
+function renderCounter(component: NLDDMultiLineTextField): TemplateResult {
+	const states = { 'is-over': component._remaining < 0 };
+	return html`
+		<span class="multi-line-text-field__counter ${classMap(states)}"
+			aria-hidden="true"
+		>
+			${component._counterText}
+		</span>
+	`;
+}
+
 export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): TemplateResult {
 	return html`
 		<div class="multi-line-text-field">
 			<textarea class="multi-line-text-field__input"
 				minlength=${component.minlength ?? nothing}
-				maxlength=${component.maxlength ?? nothing}
+				maxlength=${component._counting ? nothing : component.maxlength ?? nothing}
 				id=${component.inputId || nothing}
 				rows=${component.rows}
 				inputmode=${component.keyboard || nothing}
@@ -49,9 +63,22 @@ export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): T
 				@change=${component._handleChange}
 			></textarea>
 			${renderValidationIcon(component)}
-			<div class="multi-line-text-field__end" ?hidden=${!component._button.hasButton}>
+			<div class="multi-line-text-field__end" ?hidden=${!component._button.hasButton && !component._counting}>
+				${component._counting ? renderCounter(component) : nothing}
 				<slot name="button" @slotchange=${component._button.handleSlotChange}></slot>
 			</div>
 		</div>
+		${component._counting
+			? html`
+				<div class="multi-line-text-field__maximum">
+					${component._t('components.multi-line-text-field.maximum-text', { max: component.maxlength! })}
+				</div>
+				<div class="multi-line-text-field__live-region"
+					role="status"
+					aria-live="polite"
+					aria-atomic="true"
+				></div>
+			`
+			: nothing}
 	`;
 }

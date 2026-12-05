@@ -466,7 +466,7 @@ rowHeader, currentType
 showSearchButton, searchButton, noPicker, noFilter,
 noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
 noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable,
-tokenControl, hideLgText, maxItems
+tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
 showText, hideText, overflowText, menuText, tooltipText, emptyText,

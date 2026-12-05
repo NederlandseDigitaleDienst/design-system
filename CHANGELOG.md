@@ -12,6 +12,7 @@ here; consult the commit history if you need that level of detail.
 ### Added
 
 - **`form` and `labels` on every form field**, as on a native input: the form the field belongs to, by nesting or by its `form` attribute, and the `<label>` elements that point at it. They complete the constraint API that came in 0.32.0.
+- **`counter` on `nldd-multi-line-text-field`.** With `maxlength`, the field shows how many characters are left, at the bottom right or to the left of the button. You may type past the limit: the count then says how many are too many, and the field is invalid with `tooLong` until the text is short enough. A screen reader hears the limit with the field, and the count when typing pauses, from 80% of the limit. Without `counter`, `maxlength` still stops typing at the limit, as on a native textarea. Six translation keys under `components.multi-line-text-field`.
 - **`value` on `nldd-radio-button-group`.** It reads the value of the checked field, or `''`, and setting it checks the field with that value, as `value` does on the radios of a native form. It fires no `change`. A value set before the fields are there waits for them.
 - **`nldd-token-field` tells a screen reader what was added or removed.** The input is empty again after either, so nothing said what happened. It now reads "Nederland toegevoegd" or "België verwijderd", by the token's label. A `values` set by the app is not announced. Two translation keys: `components.token-field.added-text` and `components.token-field.removed-text`.
 

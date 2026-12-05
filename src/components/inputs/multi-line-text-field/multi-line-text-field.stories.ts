@@ -34,6 +34,7 @@ export default {
 		accessibleLabel: '',
 		accessibleDescription: '',
 		accessibleDescribedBy: '',
+		counter: false,
 		valid: false,
 		invalid: false,
 		name: '',
@@ -160,7 +161,7 @@ export default {
 	},
 };
 
-const Template = ({ size, resize, rows, width, placeholder, accessibleLabel, accessibleDescription, valid, invalid, name, value, keyboard, enterKey, minlength, maxlength, required, autocomplete, noSpellcheck, readonly, disabled }: Record<string, any>) => html`
+const Template = ({ size, resize, rows, width, placeholder, accessibleLabel, accessibleDescription, counter, valid, invalid, name, value, keyboard, enterKey, minlength, maxlength, required, autocomplete, noSpellcheck, readonly, disabled }: Record<string, any>) => html`
 	<nldd-multi-line-text-field
 		size=${size}
 		resize=${resize}
@@ -169,6 +170,7 @@ const Template = ({ size, resize, rows, width, placeholder, accessibleLabel, acc
 		.placeholder=${placeholder}
 		accessible-label=${accessibleLabel || nothing}
 		accessible-description=${accessibleDescription || nothing}
+		?counter=${counter}
 		?valid=${valid}
 		?invalid=${invalid}
 		name=${name}
@@ -273,6 +275,43 @@ export const MetKnop = {
 		docs: {
 			description: {
 				story: 'Het `button`-slot zet een knop in een rij onder de tekst, binnen de rand: hier een `nldd-toggle-button` die dicteren aan- en uitzet. Ook de enige actie van een formulier dat alleen uit dit veld bestaat kan er staan. Het veld geeft de knop zelf zijn maat en zijn hoek.',
+			},
+		},
+	},
+};
+
+export const MetCounter = {
+	name: 'Met counter',
+	render: () => html`
+		<nldd-container gap="16">
+			<nldd-form-field label="Toelichting bij aanvraag A-1042">
+				<nldd-multi-line-text-field
+					name="toelichting"
+					counter
+					maxlength="200"
+				></nldd-multi-line-text-field>
+			</nldd-form-field>
+			<nldd-form-field label="Reactie op dossier D-318">
+				<nldd-multi-line-text-field
+					name="reactie"
+					counter
+					maxlength="40"
+					.value=${'Graag ontvang ik een reactie binnen twee weken.'}
+				>
+					<nldd-button
+						slot="button"
+						type="submit"
+						text="Verstuur"
+					></nldd-button>
+				</nldd-multi-line-text-field>
+			</nldd-form-field>
+		</nldd-container>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `counter` en `maxlength` staat onder de tekst hoeveel tekens er nog over zijn, rechtsonder of links van de knop. Over de grens mag je doortypen: de teller zegt dan hoeveel tekens te veel, en het veld is ongeldig tot de tekst kort genoeg is. Een schermlezer hoort de grens bij het veld en de stand als het typen even stilvalt, vanaf 80% van de grens. Zonder `counter` stopt `maxlength` het typen bij de grens, zoals een native textarea.',
 			},
 		},
 	},

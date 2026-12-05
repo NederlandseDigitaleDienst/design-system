@@ -11,6 +11,7 @@
  * @attr {string} width - Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container.
  * @attr {string} placeholder - Placeholder text
  * @attr {string} accessible-label - Accessible label forwarded to the inner textarea. Set automatically by nldd-form-field.
+ * @attr {boolean} counter - Shows how many characters are left under the text, with `maxlength`. The field then lets you type past the limit: the count turns into how many are too many, and the field is invalid with `tooLong` until the text is short enough. Without `counter`, `maxlength` stops typing at the limit, as on a native textarea.
  * @attr {boolean} valid - Marks the field as valid
  * @attr {boolean} invalid - Marks the field as invalid
  * @attr {string} name - Textarea name for form submission
@@ -19,7 +20,7 @@
  * @attr {'none'|'text'|'decimal'|'numeric'|'tel'|'search'|'email'|'url'} keyboard - Which virtual keyboard a phone or tablet raises, forwarded as `inputmode`: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url'. It changes nothing about what the field accepts, and nothing at all on a desktop.
  * @attr {'enter'|'done'|'go'|'next'|'previous'|'search'|'send'} enter-key - What the Enter key of the virtual keyboard says, forwarded as `enterkeyhint`: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send'. In a field where Enter starts a new line, leave it alone.
  * @attr {number} minlength - Fewest characters the value may have.
- * @attr {number} maxlength - Most characters the value may have.
+ * @attr {number} maxlength - Most characters the value may have. Typing stops there, unless `counter` is set.
  * @attr {boolean} required - Required state
  * @attr {string} autocomplete - Autocomplete hint
  * @attr {boolean} no-spellcheck - Disables browser spellchecking on the inner textarea
@@ -34,7 +35,9 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
+import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
+import { withTranslations } from '../../../utilities/with-translations.js';
+import { nlddMultiLineTextFieldTranslations } from './multi-line-text-field.i18n.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { multiLineTextFieldStyles } from './multi-line-text-field.styles.js';
 import { multiLineTextFieldTemplate } from './multi-line-text-field.template.js';
@@ -44,10 +47,15 @@ import { FieldButtonController } from '../../../utilities/field-button-controlle
 
 export type ResizeMode = 'none' | 'vertical' | 'auto';
 
+/** From this share of `maxlength` on, a pause in typing reads the count. */
+const ANNOUNCE_FROM = 0.8;
+/** How long typing has to pause before the count is read. */
+const ANNOUNCE_DELAY_MS = 1000;
+
 export type { Keyboard, EnterKey } from '../text-field/text-field.js';
 
 @customElement('nldd-multi-line-text-field')
-export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(LitElement)) {
+export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddMultiLineTextFieldTranslations))) {
 
 	static override shadowRootOptions = {
 		...LitElement.shadowRootOptions,
@@ -89,6 +97,10 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(LitElemen
 	/** Accessible label forwarded to the inner <textarea>. Set automatically by nldd-form-field. */
 	@property({ type: String, attribute: 'accessible-label' })
 	accessibleLabel = '';
+
+	/** Shows the characters left under the text, with `maxlength`, and lets the text run past the limit. */
+	@property({ type: Boolean, reflect: true })
+	counter = false;
 
 	@property({ type: Boolean, reflect: true })
 	valid = false;
@@ -139,6 +151,54 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(LitElemen
 	@query('.multi-line-text-field__input')
 	private _textarea!: HTMLTextAreaElement;
 
+	/** Waits for a pause in typing before the count is read. */
+	private _announceTimer = 0;
+
+	/** @internal Whether the count shows: `counter` with a `maxlength`. */
+	get _counting(): boolean {
+		return this.counter && typeof this.maxlength === 'number' && this.maxlength >= 0;
+	}
+
+	/** @internal Characters left; below zero, how many are too many. Counted as
+	 *  `maxlength` counts them, in UTF-16 code units. */
+	get _remaining(): number {
+		return (this.maxlength ?? 0) - this.value.length;
+	}
+
+	/** @internal The count in words: what is left, or what is too many. */
+	get _counterText(): string {
+		const remaining = this._remaining;
+		if (remaining >= 0) {
+			return remaining === 1
+				? this._t('components.multi-line-text-field.remaining-one-text')
+				: this._t('components.multi-line-text-field.remaining-text', { count: remaining });
+		}
+		return remaining === -1
+			? this._t('components.multi-line-text-field.over-one-text')
+			: this._t('components.multi-line-text-field.over-text', { count: -remaining });
+	}
+
+	/** Past the limit with `counter`: the textarea has no `maxlength` then, so
+	 *  the field says it is too long itself. */
+	override ownValidity(): OwnValidity | null {
+		if (!this._counting || this._remaining >= 0) return null;
+		return {
+			flags: { tooLong: true },
+			message: this._t('components.multi-line-text-field.too-long-error-text', { max: this.maxlength! }),
+		};
+	}
+
+	/** The limit, read with the field, so it is known before typing. */
+	override ownDescriptions(): readonly Element[] {
+		const maximum = this._counting ? this.shadowRoot?.querySelector('.multi-line-text-field__maximum') : null;
+		return maximum ? [maximum] : [];
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		clearTimeout(this._announceTimer);
+	}
+
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('width')) {
@@ -172,6 +232,27 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(LitElemen
 		const textarea = e.target as HTMLTextAreaElement;
 		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
+		this._scheduleAnnouncement();
+	}
+
+	/**
+	 * Reads the count once typing pauses, from near the limit on. Not on every
+	 * key, which would be a stream of numbers, and not for a value the app sets.
+	 * Clears the region first and writes on a double rAF, so the same text is
+	 * read again.
+	 */
+	private _scheduleAnnouncement(): void {
+		clearTimeout(this._announceTimer);
+		if (!this._counting || this.value.length < this.maxlength! * ANNOUNCE_FROM) return;
+		this._announceTimer = window.setTimeout(() => {
+			const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__live-region');
+			if (!region) return;
+			const message = this._counterText;
+			region.textContent = '';
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				region.textContent = message;
+			}));
+		}, ANNOUNCE_DELAY_MS);
 	}
 
 	public _handleChange(e: Event): void {
