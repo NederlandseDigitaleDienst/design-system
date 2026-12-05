@@ -389,6 +389,39 @@ describe('nldd-multi-line-text-field – counter', () => {
 		expect(described.map((node) => node.textContent!.trim())).toContain('Maximaal 200 tekens');
 	});
 
+	it('describes the field with the limit when counter is turned on later', async () => {
+		el = await fixture('<nldd-multi-line-text-field maxlength="200"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const described = () => ((textarea() as HTMLTextAreaElement & { ariaDescribedByElements: Element[] | null }).ariaDescribedByElements ?? [])
+			.map((node) => node.textContent!.trim());
+		expect(described()).not.toContain('Maximaal 200 tekens');
+
+		el.setAttribute('counter', '');
+		await waitForUpdate(el);
+		expect(described()).toContain('Maximaal 200 tekens');
+
+		el.removeAttribute('counter');
+		await waitForUpdate(el);
+		expect(described()).not.toContain('Maximaal 200 tekens');
+	});
+
+	it('clears what it read when the app sets the value after an input that changed nothing', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__announcer')!;
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		await type('Dakisola');
+		vi.advanceTimersByTime(1000);
+		await frames();
+		expect(region.textContent).toBe('Nog 2 tekens');
+
+		// An input event on the same text, as the end of an IME composition can send.
+		await type('Dakisola');
+		(el as Field).value = '';
+		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+		expect(region.textContent).toBe('');
+	});
+
 	it('reads the count only after a pause, and only near the limit', async () => {
 		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
 		await waitForUpdate(el);

@@ -241,7 +241,8 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	public _handleInput(e: Event): void {
 		e.stopPropagation();
 		const textarea = e.target as HTMLTextAreaElement;
-		this._valueFromInput = true;
+		// Only a change reaches updated(), which clears the flag again.
+		this._valueFromInput = textarea.value !== this.value;
 		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
 		this._scheduleAnnouncement();
