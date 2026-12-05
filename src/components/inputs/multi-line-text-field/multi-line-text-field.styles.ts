@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 
 export const multiLineTextFieldStyles = css`
 	:host {
@@ -21,6 +21,9 @@ export const multiLineTextFieldStyles = css`
 		--_multi-line-text-field-validation-icon-size: var(--semantics-input-fields-md-validation-icon-size);
 		--_multi-line-text-field-rows: 3;
 		--_multi-line-text-field-end-padding: calc((var(--_multi-line-text-field-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
+		--_multi-line-text-field-counter-min-height: var(--semantics-controls-sm-min-size);
+		--_multi-line-text-field-counter-inline-padding: calc(var(--_multi-line-text-field-inline-padding) - var(--_multi-line-text-field-end-padding));
+		--_multi-line-text-field-counter-font: var(--semantics-input-fields-sm-text-font);
 		--_multi-line-text-field-nested-control-corner-radius: calc(var(--_multi-line-text-field-corner-radius) - var(--_multi-line-text-field-end-padding) - var(--semantics-input-fields-border-width));
 		--_multi-line-text-field-button-focus-z-index: 1;
 
@@ -43,6 +46,8 @@ export const multiLineTextFieldStyles = css`
 		--_multi-line-text-field-text-font: var(--semantics-input-fields-sm-text-font);
 		--_multi-line-text-field-validation-icon-size: var(--semantics-input-fields-sm-validation-icon-size);
 		--_multi-line-text-field-end-padding: calc((var(--_multi-line-text-field-min-height) - var(--semantics-controls-xs-min-size)) / 2 - var(--semantics-input-fields-border-width));
+		--_multi-line-text-field-counter-min-height: var(--semantics-controls-xs-min-size);
+		--_multi-line-text-field-counter-font: var(--semantics-input-fields-xs-text-font);
 	}
 
 
@@ -174,6 +179,7 @@ export const multiLineTextFieldStyles = css`
 	.multi-line-text-field__end {
 		display: flex;
 		padding: 0 var(--_multi-line-text-field-end-padding) var(--_multi-line-text-field-end-padding);
+		align-items: center;
 		justify-content: flex-end;
 	}
 
@@ -188,5 +194,26 @@ export const multiLineTextFieldStyles = css`
 	.multi-line-text-field__end:focus-within {
 		position: relative;
 		z-index: var(--_multi-line-text-field-button-focus-z-index);
+	}
+
+	.multi-line-text-field__counter {
+		display: flex;
+		min-height: var(--_multi-line-text-field-counter-min-height);
+		padding-inline: var(--_multi-line-text-field-counter-inline-padding);
+		align-items: center;
+		--context-content-color: var(--semantics-content-secondary-color);
+		color: var(--semantics-content-secondary-color);
+		font: var(--_multi-line-text-field-counter-font);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.multi-line-text-field__counter.is-over {
+		--context-content-color: var(--semantics-content-critical-color);
+		color: var(--semantics-content-critical-color);
+	}
+
+	.multi-line-text-field__maximum,
+	.multi-line-text-field__live-region {
+		${visuallyHidden}
 	}
 `;

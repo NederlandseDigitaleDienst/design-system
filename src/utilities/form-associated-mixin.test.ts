@@ -100,6 +100,17 @@ describe('FormAssociated', () => {
 		expect(field.disabled).toBe(true);
 	});
 
+	it('answers form and labels as a native input does', async () => {
+		el = await fixture<HTMLFormElement>(`
+			<form><label for="x">Naam</label><test-form-field id="x" name="field"></test-form-field></form>
+		`);
+		const field = el.querySelector('test-form-field') as TestField;
+		await waitForUpdate(field);
+
+		expect(field.form).toBe(el);
+		expect([...field.labels].map((label) => label.textContent)).toEqual(['Naam']);
+	});
+
 	it('leaves updated() to the component', async () => {
 		// The mixin commits through a controller, so a component that defines its
 		// own updated() does not have to remember to call super.

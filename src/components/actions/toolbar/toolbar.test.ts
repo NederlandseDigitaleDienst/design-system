@@ -1103,6 +1103,18 @@ describe('nldd-toolbar – met een tab-bar', () => {
 		expect(tabs.hidden).toBe(true);
 	});
 
+	// A count that arrives later makes a tab longer. The item shrinks along in
+	// its row, so its own size does not change and only the text can tell.
+	it('meet opnieuw als de tekst van een tab langer wordt', async () => {
+		await mount(900);
+		const before = state().tabs.getBoundingClientRect().width;
+		el.querySelector('nldd-tab-bar-item')!.setAttribute('text', 'Alle aanvragen (10) en nog wat meer');
+		await frames(14);
+		const { tabs, overflowed } = state();
+		expect(tabs.getBoundingClientRect().width).toBeGreaterThan(before + 40);
+		expect(overflowed).toBe(0);
+	});
+
 	it('haalt alles terug als er weer ruimte is', async () => {
 		const toolbar = await mount(120);
 		toolbar.style.width = '900px';

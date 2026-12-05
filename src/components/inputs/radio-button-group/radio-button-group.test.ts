@@ -308,6 +308,42 @@ describe('nldd-radio-button-group, checked from outside', () => {
 		expect(stops(fields)).toEqual(['-1', '-1', '0']);
 	});
 
+	it('reads and sets the value of the checked field, without change', async () => {
+		el = await fixture<HTMLElement>(`<form>${groupFixture('optie')}</form>`);
+		const group = el.querySelector('nldd-radio-button-group') as NLDDRadioButtonGroup;
+		const fields = [...el.querySelectorAll<NLDDRadioButtonField>('nldd-radio-button-field')];
+		await settle(fields);
+		let changes = 0;
+		group.addEventListener('change', () => changes++);
+		expect(group.value).toBe('1');
+
+		group.value = '3';
+		await settle(fields);
+		expect(fields.map((field) => field.checked)).toEqual([false, false, true]);
+		expect(new FormData(el as HTMLFormElement).get('optie')).toBe('3');
+		expect(stops(fields)).toEqual(['-1', '-1', '0']);
+
+		group.value = 'onbekend';
+		await settle(fields);
+		expect(group.value).toBe('');
+		expect(new FormData(el as HTMLFormElement).has('optie')).toBe(false);
+		expect(changes).toBe(0);
+	});
+
+	it('applies a value set before the fields are there', async () => {
+		el = await fixture<HTMLElement>('<nldd-radio-button-group name="optie"></nldd-radio-button-group>');
+		const group = el as NLDDRadioButtonGroup;
+		group.value = '2';
+		group.innerHTML = `
+			<nldd-radio-button-field value="1" label="Optie 1"></nldd-radio-button-field>
+			<nldd-radio-button-field value="2" label="Optie 2"></nldd-radio-button-field>
+		`;
+		const fields = [...el.querySelectorAll<NLDDRadioButtonField>('nldd-radio-button-field')];
+		await settle(fields);
+		expect(fields.map((field) => field.checked)).toEqual([false, true]);
+		expect(group.value).toBe('2');
+	});
+
 	it('does so in a group without a name too', async () => {
 		el = await fixture<HTMLElement>(`
 			<nldd-radio-button-group>

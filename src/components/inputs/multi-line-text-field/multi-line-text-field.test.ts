@@ -285,4 +285,114 @@ describe('nldd-multi-line-text-field – button slot', () => {
 		await waitForUpdate(el);
 		expect(button.hasAttribute('disabled')).toBe(false);
 	});
+
+});
+
+describe('nldd-multi-line-text-field – counter', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	type Field = HTMLElement & {
+		value: string;
+		validity: ValidityState;
+		validationMessage: string;
+		checkValidity(): boolean;
+	};
+	const textarea = () => el.shadowRoot!.querySelector('textarea')!;
+	const counter = () => el.shadowRoot!.querySelector('.multi-line-text-field__counter');
+	const type = async (text: string) => {
+		textarea().value = text;
+		textarea().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+	};
+	const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+	afterEach(() => vi.useRealTimers());
+
+	it('stops typing at maxlength without counter, as a native textarea', async () => {
+		el = await fixture('<nldd-multi-line-text-field maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(textarea().maxLength).toBe(10);
+		expect(counter()).toBeNull();
+	});
+
+	it('shows nothing with counter but no maxlength', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(counter()).toBeNull();
+		expect(el.shadowRoot!.querySelector('.multi-line-text-field__end')!.hasAttribute('hidden')).toBe(true);
+	});
+
+	it('counts down, lets the text run past the limit and is tooLong there', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		const field = el as Field;
+		await waitForUpdate(el);
+		expect(textarea().hasAttribute('maxlength')).toBe(false);
+		expect(counter()!.textContent!.trim()).toBe('Nog 10 tekens');
+
+		await type('Dakisolati');
+		expect(counter()!.textContent!.trim()).toBe('Nog 0 tekens');
+		expect(field.validity.valid).toBe(true);
+
+		await type('Dakisolatie');
+		expect(counter()!.textContent!.trim()).toBe('1 teken te veel');
+		await type('Dakisolatie!!');
+		expect(counter()!.textContent!.trim()).toBe('3 tekens te veel');
+		expect(counter()!.classList.contains('is-over')).toBe(true);
+		expect(field.validity.tooLong).toBe(true);
+		expect(field.validationMessage).toBe('Gebruik maximaal 10 tekens');
+		expect(field.checkValidity()).toBe(false);
+
+		await type('Dak');
+		expect(counter()!.textContent!.trim()).toBe('Nog 7 tekens');
+		expect(counter()!.classList.contains('is-over')).toBe(false);
+		expect(field.validity.valid).toBe(true);
+	});
+
+	it('says one character in the singular', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="4"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		await type('Dak');
+		expect(counter()!.textContent!.trim()).toBe('Nog 1 teken');
+	});
+
+	it('is tooLong for a value the app sets past the limit', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="3"></nldd-multi-line-text-field>');
+		const field = el as Field;
+		field.value = 'Dakisolatie';
+		await waitForUpdate(el);
+		expect(field.validity.tooLong).toBe(true);
+	});
+
+	it('hides the count from a screen reader and describes the field with the limit', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="200"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(counter()!.getAttribute('aria-hidden')).toBe('true');
+		const described = (textarea() as HTMLTextAreaElement & { ariaDescribedByElements: Element[] | null }).ariaDescribedByElements ?? [];
+		expect(described.map((node) => node.textContent!.trim())).toContain('Maximaal 200 tekens');
+	});
+
+	it('reads the count only after a pause, and only near the limit', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__live-region')!;
+		expect(region.getAttribute('role')).toBe('status');
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+		await type('Dak');
+		vi.advanceTimersByTime(1000);
+		await frames();
+		expect(region.textContent).toBe('');
+
+		await type('Dakisola');
+		vi.advanceTimersByTime(500);
+		await frames();
+		expect(region.textContent).toBe('');
+		vi.advanceTimersByTime(500);
+		await frames();
+		expect(region.textContent).toBe('Nog 2 tekens');
+	});
 });

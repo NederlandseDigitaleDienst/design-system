@@ -234,6 +234,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		this._menuObserver = null;
 		this._templateObserver?.disconnect();
 		this._templateObserver = null;
+		cancelAnimationFrame(this._announceRaf);
 		window.removeEventListener('scroll', this._handleScrollOrResize, true);
 		window.removeEventListener('resize', this._handleScrollOrResize);
 		this.removeEventListener('focusout', this._handleFocusOut);
@@ -459,12 +460,37 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		if (!value || this.values.includes(value)) return; // dedupe
 		this.values = [...this.values, value];
 		this._emitChange();
+		this._announce('components.token-field.added-text', [value]);
 	}
 
 	public _removeValue(value: string): void {
 		if (!this.values.includes(value)) return;
 		this.values = this.values.filter((v) => v !== value);
 		this._emitChange();
+		this._announce('components.token-field.removed-text', [value]);
+	}
+
+	/** Pending write to the live region; a newer announcement replaces it. */
+	private _announceRaf = 0;
+
+	/**
+	 * Tells a screen reader which tokens a user action added or removed: the
+	 * input is empty again either way, so nothing else says what happened. Only
+	 * the user's own edits come here, not a `values` set by the app. Clears the
+	 * region first and writes on a double rAF, so the same text is read again.
+	 */
+	private _announce(key: 'components.token-field.added-text' | 'components.token-field.removed-text', values: string[]): void {
+		const region = this.shadowRoot?.querySelector<HTMLElement>('.token-field__live-region');
+		if (!region || !values.length) return;
+		const message = values.map((value) => this._t(key, { label: this._labelFor(value) })).join(', ');
+		cancelAnimationFrame(this._announceRaf);
+		region.textContent = '';
+		this._announceRaf = requestAnimationFrame(() => {
+			this._announceRaf = requestAnimationFrame(() => {
+				this._announceRaf = 0;
+				region.textContent = message;
+			});
+		});
 	}
 
 	private _emitChange(): void {
@@ -513,8 +539,10 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 			if (value && !next.includes(value)) next.push(value);
 		}
 		if (next.length !== this.values.length) {
+			const added = next.slice(this.values.length);
 			this.values = next;
 			this._emitChange();
+			this._announce('components.token-field.added-text', added);
 		}
 		this._text = remainder;
 		if (this._input) this._input.value = remainder;

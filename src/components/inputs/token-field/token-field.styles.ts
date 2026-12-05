@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 
 export const tokenFieldStyles = css`
 	:host {
@@ -202,5 +202,12 @@ export const tokenFieldStyles = css`
 	:host([invalid]) .token-field__validation-icon {
 		--context-content-color: var(--semantics-input-fields-is-invalid-icon-color);
 		color: var(--semantics-input-fields-is-invalid-icon-color);
+	}
+
+
+	/* # Live region */
+
+	.token-field__live-region {
+		${visuallyHidden}
 	}
 `;

@@ -128,10 +128,23 @@ export const sliderStyles = css`
 		transform: translateY(-50%);
 	}
 
+	/* A square end sticks out past the round thumb by its corners, so an end is
+	   cut by a pixel while a thumb is within a pixel of it, and only then. */
 	.slider__track {
+		--_slider-track-clip-start: max(0px, 1px - (100% - var(--_slider-thumb-size)) * var(--_slider-end));
+		--_slider-track-clip-end: max(0px, 1px - (100% - var(--_slider-thumb-size)) * (1 - var(--_slider-end)));
 		inset-inline: 0;
 		box-shadow: inset 0 0 0 var(--_slider-track-border-width) var(--_slider-track-border-color);
 		background-color: var(--_slider-track-color);
+		clip-path: inset(0 var(--_slider-track-clip-end) 0 var(--_slider-track-clip-start));
+	}
+
+	:host([range]) .slider__track {
+		--_slider-track-clip-start: max(0px, 1px - (100% - var(--_slider-thumb-size)) * var(--_slider-start));
+	}
+
+	:host(:dir(rtl)) .slider__track {
+		clip-path: inset(0 var(--_slider-track-clip-start) 0 var(--_slider-track-clip-end));
 	}
 
 	.slider__fill {
@@ -139,9 +152,16 @@ export const sliderStyles = css`
 		box-shadow: inset 0 0 0 var(--_slider-track-border-width) var(--_slider-fill-highlight-border-color);
 		background-color: var(--_slider-fill-color);
 		width: calc(var(--_slider-thumb-size) / 2 + (100% - var(--_slider-thumb-size)) * var(--_slider-end));
+		--_slider-fill-clip-start: max(0px, 1px + var(--_slider-thumb-size) / 2 - 100%);
+		clip-path: inset(0 0 0 var(--_slider-fill-clip-start));
+	}
+
+	:host(:dir(rtl)) .slider__fill {
+		clip-path: inset(0 var(--_slider-fill-clip-start) 0 0);
 	}
 
 	:host([range]) .slider__fill {
+		clip-path: none;
 		inset-inline-start: calc(var(--_slider-thumb-size) / 2 + (100% - var(--_slider-thumb-size)) * var(--_slider-start));
 		width: calc((100% - var(--_slider-thumb-size)) * (var(--_slider-end) - var(--_slider-start)));
 	}

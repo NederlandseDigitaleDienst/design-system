@@ -1039,6 +1039,80 @@ describe('nldd-combo-box options that arrive after the keystroke', () => {
 	});
 });
 
+// A server answer replaces the options while the menu is open: Enter has to
+// pick the first new option, as it does right after opening (issue 516).
+describe('nldd-combo-box options replaced while open', () => {
+	let el: NLDDComboBox;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const option = (value: string, text: string) => {
+		const item = document.createElement('nldd-menu-item');
+		item.setAttribute('value', value);
+		item.setAttribute('text', text);
+		return item;
+	};
+
+	const openWithText = async () => {
+		el = await fixture<NLDDComboBox>(`
+			<nldd-combo-box no-filter accessible-label="Organisatie">
+				<nldd-menu>
+					<nldd-menu-item value="a" text="Alfa"></nldd-menu-item>
+					<nldd-menu-item value="b" text="Beta"></nldd-menu-item>
+				</nldd-menu>
+			</nldd-combo-box>
+		`);
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
+		const menu = el.querySelector('nldd-menu')!;
+		input.focus();
+		input.value = 'x';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		await waitForUpdate(el);
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(menu.matches(':popover-open')).toBe(true);
+		return { input, menu };
+	};
+
+	const settle = async () => {
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		await waitForUpdate(el);
+	};
+
+	const enter = async (input: HTMLInputElement) => {
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await waitForUpdate(el);
+	};
+
+	it('picks the first new option on Enter', async () => {
+		const { input, menu } = await openWithText();
+		let changes = 0;
+		el.addEventListener('change', () => changes++);
+		menu.replaceChildren(option('x', 'Xenon'), option('y', 'Yttrium'));
+		await settle();
+		expect(menu.querySelector('[highlighted]')?.getAttribute('value')).toBe('x');
+
+		await enter(input);
+		expect(el.value).toBe('x');
+		expect(el.text).toBe('Xenon');
+		expect(changes).toBe(1);
+	});
+
+	it('starts on the first option when the page reuses a highlighted element', async () => {
+		const { input, menu } = await openWithText();
+		const beta = menu.querySelector('[value="b"]')!;
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		await waitForUpdate(el);
+		expect(beta.hasAttribute('highlighted')).toBe(true);
+
+		menu.replaceChildren(option('x', 'Xenon'), beta);
+		await settle();
+		expect(menu.querySelector('[highlighted]')?.getAttribute('value')).toBe('x');
+	});
+});
+
 // A server that searched on the e-mail address returns "Tim de Vries" for
 // "vries@". The field must not hide that match because the name does not
 // contain what was typed.

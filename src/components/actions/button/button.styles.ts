@@ -408,9 +408,8 @@ export const buttonStyles = css`
 		/* A side with an icon is as far from the edge as the icon is from the top
 		   and bottom. A side that ends in text gets a little more from the padding
 		   of the text itself (see .button__text-area), or the label looks cramped. */
-		--_button-padding-inline-end: var(--_button-inline-padding);
 		padding-block: var(--_button-block-padding);
-		padding-inline: var(--_button-inline-padding) var(--_button-padding-inline-end);
+		padding-inline: var(--_button-inline-padding);
 		gap: var(--_button-gap);
 		align-items: center;
 		justify-content: center;
@@ -637,14 +636,26 @@ export const buttonStyles = css`
 		height: var(--_button-icon-size);
 	}
 
-	/* Room for the chevron, which is positioned, not laid out: the text ends a
-	   gap before it, of which the padding of the text is already part. */
+	/* Room for the positioned chevron, as two spacers that grow alike: the content
+	   stays centered in a stretched button, however it is stretched, and the end
+	   spacer never gets narrower than the chevron and its gap. */
 	:host([expandable]) .button {
-		--_button-padding-inline-end: max(var(--_button-inline-padding), calc(var(--_button-inline-padding) + var(--_button-gap) - var(--_button-text-inline-padding) + var(--_button-disclosure-icon-size)));
+		gap: 0;
 	}
 
-	:host([expandable][width]:not([horizontal-alignment="left"], [horizontal-alignment="right"])) .button {
-		padding-inline: var(--_button-padding-inline-end);
+	:host([expandable]) .button::before,
+	:host([expandable]) .button::after {
+		content: '';
+		flex: 1 0 0;
+	}
+
+	:host([expandable]) .button::after {
+		min-width: max(0px, calc(var(--_button-gap) - var(--_button-text-inline-padding) + var(--_button-disclosure-icon-size)));
+	}
+
+	:host([expandable][horizontal-alignment="left"]) .button::before,
+	:host([expandable][horizontal-alignment="right"]) .button::after {
+		flex-grow: 0;
 	}
 
 	.button__disclosure-icon {
