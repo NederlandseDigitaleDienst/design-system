@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.32.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.0...v0.32.1) (2026-12-06)
+
 ### Added
 
 - **`form` and `labels` on every form field**, as on a native input: the form the field belongs to, by nesting or by its `form` attribute, and the `<label>` elements that point at it. They complete the constraint API that came in 0.32.0.
