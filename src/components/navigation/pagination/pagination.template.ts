@@ -4,6 +4,10 @@ import type { NLDDPagination } from './pagination.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
 
+/** A plain left click; with a modifier the browser opens the link in a new tab or window. */
+const isPlainClick = (e: MouseEvent): boolean =>
+	e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
 export function paginationTemplate(component: NLDDPagination): TemplateResult {
 	const pages = component._getVisiblePages();
 	const atFirst = component.current <= 1;
@@ -24,7 +28,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 					aria-current=${isCurrent ? 'page' : nothing}
 					tabindex=${isDisabled ? -1 : nothing}
 					aria-disabled=${isDisabled ? 'true' : nothing}
-					@click=${(e: Event) => { e.preventDefault(); component._goToPage(page); }}
+					@click=${(e: MouseEvent) => { if (!isPlainClick(e)) return; e.preventDefault(); component._goToPage(page); }}
 				>
 					<span class="pagination__page-button-text">${page}</span>
 				</a>
@@ -56,7 +60,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 					.noHighlightBorder=${true}
 					?disabled=${isDisabled || atFirst}
 					href=${hasHref && !isDisabled && !atFirst ? component._hrefForPage(component.current - 1) : nothing}
-					@click=${(e: Event) => { if (hasHref) e.preventDefault(); component._goToPage(component.current - 1); }}
+					@click=${(e: MouseEvent) => { if (hasHref) { if (!isPlainClick(e)) return; e.preventDefault(); } component._goToPage(component.current - 1); }}
 				></nldd-icon-button>
 			</div>
 			<div class="pagination__divider"
@@ -106,7 +110,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 					.noHighlightBorder=${true}
 					?disabled=${isDisabled || atLast}
 					href=${hasHref && !isDisabled && !atLast ? component._hrefForPage(component.current + 1) : nothing}
-					@click=${(e: Event) => { if (hasHref) e.preventDefault(); component._goToPage(component.current + 1); }}
+					@click=${(e: MouseEvent) => { if (hasHref) { if (!isPlainClick(e)) return; e.preventDefault(); } component._goToPage(component.current + 1); }}
 				></nldd-icon-button>
 			</div>
 		</nav>

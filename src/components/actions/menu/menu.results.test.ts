@@ -8,7 +8,7 @@ import '../../inputs/token-field/token-field.js';
 async function announced(field: HTMLElement): Promise<string> {
 	const menu = field.querySelector('nldd-menu')!;
 	await new Promise((resolve) => setTimeout(resolve, 700));
-	return menu.shadowRoot!.querySelector('.menu__live-region')!.textContent ?? '';
+	return menu.shadowRoot!.querySelector('.menu__announcer')!.textContent ?? '';
 }
 
 async function typeInto(field: HTMLElement, value: string): Promise<void> {
@@ -68,7 +68,7 @@ describe('nldd-menu – the number of options, for a screen reader', () => {
 		el = await fixture(`<nldd-combo-box accessible-label="Land">${options}</nldd-combo-box>`);
 		await waitForUpdate(el);
 		const menu = el.querySelector('nldd-menu')!;
-		const region = menu.shadowRoot!.querySelector('.menu__live-region')!;
+		const region = menu.shadowRoot!.querySelector('.menu__announcer')!;
 		const heard: string[] = [];
 		new MutationObserver(() => { if (region.textContent) heard.push(region.textContent); })
 			.observe(region, { childList: true, characterData: true, subtree: true });

@@ -1747,6 +1747,7 @@ A file picker that reads as one control. Empty, the whole tinted surface is one 
 | `width` | `string` | Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container. |
 | `placeholder` | `string` | Placeholder text |
 | `accessible-label` | `string` | Accessible label forwarded to the inner textarea. Set automatically by nldd-form-field. |
+| `counter` | `boolean` | Shows how many characters are left under the text, with `maxlength`. The field then lets you type past the limit: the count turns into how many are too many, and the field is invalid with `tooLong` until the text is short enough. Without `counter`, `maxlength` stops typing at the limit, as on a native textarea. |
 | `valid` | `boolean` | Marks the field as valid |
 | `invalid` | `boolean` | Marks the field as invalid |
 | `name` | `string` | Textarea name for form submission |
@@ -1755,7 +1756,7 @@ A file picker that reads as one control. Empty, the whole tinted surface is one 
 | `keyboard` | `'none'\|'text'\|'decimal'\|'numeric'\|'tel'\|'search'\|'email'\|'url'` | Which virtual keyboard a phone or tablet raises, forwarded as `inputmode`: 'none' \| 'text' \| 'decimal' \| 'numeric' \| 'tel' \| 'search' \| 'email' \| 'url'. It changes nothing about what the field accepts, and nothing at all on a desktop. |
 | `enter-key` | `'enter'\|'done'\|'go'\|'next'\|'previous'\|'search'\|'send'` | What the Enter key of the virtual keyboard says, forwarded as `enterkeyhint`: 'enter' \| 'done' \| 'go' \| 'next' \| 'previous' \| 'search' \| 'send'. In a field where Enter starts a new line, leave it alone. |
 | `minlength` | `number` | Fewest characters the value may have. |
-| `maxlength` | `number` | Most characters the value may have. |
+| `maxlength` | `number` | Most characters the value may have. Typing stops there, unless `counter` is set. |
 | `required` | `boolean` | Required state |
 | `autocomplete` | `string` | Autocomplete hint |
 | `no-spellcheck` | `boolean` | Disables browser spellchecking on the inner textarea |
@@ -1763,6 +1764,7 @@ A file picker that reads as one control. Empty, the whole tinted surface is one 
 | `disabled` | `boolean` | Disabled state |
 | `accessible-description` | `string` | A description in words, read after the name, role and state, as `aria-description` would. Extra information, never the name: a button with only an icon still needs its `accessible-label`. Not shown; prefer `accessible-described-by` to text that is on the page. That one wins when it finds an element, as `aria-describedby` wins from `aria-description`. |
 | `accessible-described-by` | `string` | IDs of elements whose text describes this control, separated by spaces, as `aria-describedby` takes them. Looked up in the tree of this element and handed to the control inside, where an `aria-describedby` on the host would not reach. Read after the name, role and state, after the help and error text of an nldd-form-field. Looked up again on each render and when focus comes in, so an element added later counts from then on. |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
 
 **Slots**
 

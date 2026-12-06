@@ -20,6 +20,7 @@ import { nlddComboBoxTranslations } from '../components/inputs/combo-box/combo-b
 import { nlddDateFieldTranslations } from '../components/inputs/date-field/date-field.i18n.js';
 import { nlddDatePickerTranslations } from '../components/inputs/date-picker/date-picker.i18n.js';
 import { nlddFileFieldTranslations } from '../components/inputs/file-field/file-field.i18n.js';
+import { nlddMultiLineTextFieldTranslations } from '../components/inputs/multi-line-text-field/multi-line-text-field.i18n.js';
 import { nlddNumberFieldTranslations } from '../components/inputs/number-field/number-field.i18n.js';
 import { nlddPasswordFieldTranslations } from '../components/inputs/password-field/password-field.i18n.js';
 import { nlddSearchFieldTranslations } from '../components/inputs/search-field/search-field.i18n.js';
@@ -80,6 +81,7 @@ export const nl = {
 	...nlddDateFieldTranslations,
 	...nlddDatePickerTranslations,
 	...nlddFileFieldTranslations,
+	...nlddMultiLineTextFieldTranslations,
 	...nlddNumberFieldTranslations,
 	...nlddPasswordFieldTranslations,
 	...nlddSearchFieldTranslations,

@@ -208,20 +208,30 @@ describe('nldd-button', () => {
 	});
 
 	it('keeps the text of a wide expandable button on its center line, with the room of the chevron on both sides', async () => {
-		const padding = async (html: string) => {
-			el = await fixture(html);
-			await waitForUpdate(el);
-			const style = getComputedStyle(el.shadowRoot!.querySelector('.button')!);
-			const sides = [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)];
-			cleanup(el);
-			return sides;
+		// Space from the content to the start and the end of the button.
+		const sides = async (html: string) => {
+			const wrapper = await fixture<HTMLElement>(`<div style="width: 400px">${html}</div>`);
+			const button = wrapper.querySelector('nldd-button')!;
+			await waitForUpdate(button);
+			const box = button.shadowRoot!.querySelector('.button')!.getBoundingClientRect();
+			const content = button.shadowRoot!.querySelector('.button__content')!.getBoundingClientRect();
+			cleanup(wrapper);
+			return [Math.round(content.left - box.left), Math.round(box.right - content.right)];
 		};
-		const [fullStart, fullEnd] = await padding('<nldd-button text="Blijf op de hoogte" expandable width="full"></nldd-button>');
+		const [fullStart, fullEnd] = await sides('<nldd-button text="Blijf op de hoogte" expandable width="full"></nldd-button>');
 		expect(fullStart).toBe(fullEnd);
-		const [ownStart, ownEnd] = await padding('<nldd-button text="Kies" expandable></nldd-button>');
+		// A button group stretches its buttons without the width attribute.
+		const [groupStart, groupEnd] = await sides('<nldd-button-group><nldd-button text="Blijf op de hoogte" expandable></nldd-button></nldd-button-group>');
+		expect(groupStart).toBe(groupEnd);
+		expect(groupStart).toBeGreaterThan(40);
+		const [ownStart, ownEnd] = await sides('<nldd-button text="Kies" expandable></nldd-button>');
 		expect(ownStart).toBeLessThan(ownEnd);
-		const [leftStart, leftEnd] = await padding('<nldd-button text="Kies" expandable width="full" horizontal-alignment="left"></nldd-button>');
-		expect(leftStart).toBeLessThan(leftEnd);
+		const [leftStart, leftEnd] = await sides('<nldd-button text="Kies" expandable width="full" horizontal-alignment="left"></nldd-button>');
+		expect(leftStart).toBe(ownStart);
+		expect(leftEnd).toBeGreaterThan(ownEnd);
+		const [rightStart, rightEnd] = await sides('<nldd-button text="Kies" expandable width="full" horizontal-alignment="right"></nldd-button>');
+		expect(rightEnd).toBe(ownEnd);
+		expect(rightStart).toBeGreaterThan(ownStart);
 		el = await fixture('<nldd-button text="Kies"></nldd-button>');
 	});
 });

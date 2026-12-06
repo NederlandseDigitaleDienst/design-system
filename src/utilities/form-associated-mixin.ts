@@ -65,6 +65,10 @@ export interface FormAssociatedElement {
 	/** A reason of your own, on top of the native ones. Empty clears it. */
 	setCustomValidity(message: string): void;
 	commitValidity(): void;
+	/** The form the element belongs to, by nesting or by its `form` attribute, as on a native input. */
+	readonly form: HTMLFormElement | null;
+	/** The `<label>` elements that point at the element, as on a native input. */
+	readonly labels: NodeList;
 	/** The verdict on the value, as on a native input: `badInput`, `valueMissing`, `rangeUnderflow` and the rest. */
 	readonly validity: ValidityState;
 	/** The message that goes with `validity`; empty when the value is valid. */
@@ -302,6 +306,16 @@ export function FormAssociated<T extends Constructor<LitElement>>(Base: T) {
 		}
 
 		private _customValidity = '';
+
+		/** The form the element belongs to, by nesting or by its `form` attribute, as on a native input. */
+		get form(): HTMLFormElement | null {
+			return this.internals.form;
+		}
+
+		/** The `<label>` elements that point at the element, as on a native input. */
+		get labels(): NodeList {
+			return this.internals.labels;
+		}
 
 		/**
 		 * The verdict on the value, as on a native input. Where `value` cannot

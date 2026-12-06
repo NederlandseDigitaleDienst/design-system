@@ -353,7 +353,7 @@ export const imageStyles = css`
 	   content only flows in on the error transition, which is what fires
 	   the announcement. Standard visually-hidden recipe. */
 
-	.image__status {
+	.image__announcer {
 		${visuallyHidden}
 	}
 

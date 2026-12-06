@@ -98,6 +98,33 @@ describe('nldd-token-field', () => {
 		expect(detail).toEqual({ values: ['b'] });
 	});
 
+	it('announces an added and a removed token by its label, not a values set by the app', async () => {
+		el = await fixture(`
+			<nldd-token-field accessible-label="Landen">
+				<nldd-menu>
+					<nldd-menu-item value="nl" text="Nederland"></nldd-menu-item>
+					<nldd-menu-item value="be" text="België"></nldd-menu-item>
+				</nldd-menu>
+			</nldd-token-field>
+		`);
+		const region = el.shadowRoot!.querySelector('.token-field__announcer')!;
+		const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(region.getAttribute('role')).toBe('status');
+
+		el.values = ['be'];
+		await waitForUpdate(el);
+		await frames();
+		expect(region.textContent).toBe('');
+
+		el._addValue('nl');
+		await frames();
+		expect(region.textContent).toBe('Nederland toegevoegd');
+
+		el._removeValue('be');
+		await frames();
+		expect(region.textContent).toBe('België verwijderd');
+	});
+
 	it('dedupes on add', async () => {
 		el = await fixture('<nldd-token-field accessible-label="Tags"></nldd-token-field>');
 		el.values = ['a'];

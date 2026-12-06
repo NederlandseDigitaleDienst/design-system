@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './multi-line-text-field.js';
 
 describe('nldd-multi-line-text-field', () => {
@@ -284,5 +285,209 @@ describe('nldd-multi-line-text-field – button slot', () => {
 		el.removeAttribute('disabled');
 		await waitForUpdate(el);
 		expect(button.hasAttribute('disabled')).toBe(false);
+	});
+
+});
+
+describe('nldd-multi-line-text-field – scroll fade', () => {
+	let el: HTMLElement;
+	let removeTokens: () => void;
+
+	beforeAll(() => { removeTokens = loadTokens(); });
+	afterAll(() => removeTokens());
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const mask = () => getComputedStyle(el.shadowRoot!.querySelector('textarea')!);
+
+	it('fades the text, and keeps the resize grip out of the fade', async () => {
+		el = await fixture('<nldd-multi-line-text-field resize="vertical"></nldd-multi-line-text-field>');
+		expect(mask().maskImage).toContain('linear-gradient');
+		expect(mask().maskSize).toBe('100% 100%, 16px 16px');
+		expect(mask().maskPosition).toBe('0px 0px, 100% 100%');
+	});
+
+	it('keeps the grip corner at the start in a right-to-left page', async () => {
+		el = await fixture('<nldd-multi-line-text-field resize="vertical" dir="rtl"></nldd-multi-line-text-field>');
+		expect(mask().maskPosition).toBe('0px 0px, 0px 100%');
+	});
+
+	it('has one fade layer when there is no grip', async () => {
+		el = await fixture('<nldd-multi-line-text-field resize="none"></nldd-multi-line-text-field>');
+		expect(mask().maskImage).toContain('linear-gradient');
+		expect(mask().maskImage).not.toContain('), linear-gradient');
+	});
+});
+
+describe('nldd-multi-line-text-field – counter', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	type Field = HTMLElement & {
+		value: string;
+		validity: ValidityState;
+		validationMessage: string;
+		checkValidity(): boolean;
+	};
+	const textarea = () => el.shadowRoot!.querySelector('textarea')!;
+	const counter = () => el.shadowRoot!.querySelector('.multi-line-text-field__counter');
+	const type = async (text: string) => {
+		textarea().value = text;
+		textarea().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+	};
+	const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+	afterEach(() => vi.useRealTimers());
+
+	it('stops typing at maxlength without counter, as a native textarea', async () => {
+		el = await fixture('<nldd-multi-line-text-field maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(textarea().maxLength).toBe(10);
+		expect(counter()).toBeNull();
+	});
+
+	it('shows nothing with counter but no maxlength', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(counter()).toBeNull();
+		expect(el.shadowRoot!.querySelector('.multi-line-text-field__end')!.hasAttribute('hidden')).toBe(true);
+	});
+
+	it('counts down, lets the text run past the limit and is tooLong there', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		const field = el as Field;
+		await waitForUpdate(el);
+		expect(textarea().hasAttribute('maxlength')).toBe(false);
+		expect(counter()!.textContent!.trim()).toBe('Nog 10 tekens');
+
+		await type('Dakisolati');
+		expect(counter()!.textContent!.trim()).toBe('Nog 0 tekens');
+		expect(field.validity.valid).toBe(true);
+
+		await type('Dakisolatie');
+		expect(counter()!.textContent!.trim()).toBe('1 teken te veel');
+		await type('Dakisolatie!!');
+		expect(counter()!.textContent!.trim()).toBe('3 tekens te veel');
+		expect(counter()!.classList.contains('is-over')).toBe(true);
+		expect(field.validity.tooLong).toBe(true);
+		expect(field.validationMessage).toBe('Gebruik maximaal 10 tekens');
+		expect(field.checkValidity()).toBe(false);
+
+		await type('Dak');
+		expect(counter()!.textContent!.trim()).toBe('Nog 7 tekens');
+		expect(counter()!.classList.contains('is-over')).toBe(false);
+		expect(field.validity.valid).toBe(true);
+	});
+
+	it('says one character in the singular', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="4"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		await type('Dak');
+		expect(counter()!.textContent!.trim()).toBe('Nog 1 teken');
+	});
+
+	it('is tooLong for a value the app sets past the limit', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="3"></nldd-multi-line-text-field>');
+		const field = el as Field;
+		field.value = 'Dakisolatie';
+		await waitForUpdate(el);
+		expect(field.validity.tooLong).toBe(true);
+	});
+
+	it('hands the limit back to the textarea when counter is turned off', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(textarea().hasAttribute('maxlength')).toBe(false);
+		await type('Dakisolatie met meer');
+		expect((el as Field).validity.tooLong).toBe(true);
+
+		el.removeAttribute('counter');
+		await waitForUpdate(el);
+		expect(textarea().maxLength).toBe(10);
+		expect(counter()).toBeNull();
+		expect(el.shadowRoot!.querySelector('.multi-line-text-field__maximum')).toBeNull();
+	});
+
+	it('hides the count from a screen reader and describes the field with the limit', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="200"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(counter()!.getAttribute('aria-hidden')).toBe('true');
+		const described = (textarea() as HTMLTextAreaElement & { ariaDescribedByElements: Element[] | null }).ariaDescribedByElements ?? [];
+		expect(described.map((node) => node.textContent!.trim())).toContain('Maximaal 200 tekens');
+	});
+
+	it('describes the field with the limit when counter is turned on later', async () => {
+		el = await fixture('<nldd-multi-line-text-field maxlength="200"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const described = () => ((textarea() as HTMLTextAreaElement & { ariaDescribedByElements: Element[] | null }).ariaDescribedByElements ?? [])
+			.map((node) => node.textContent!.trim());
+		expect(described()).not.toContain('Maximaal 200 tekens');
+
+		el.setAttribute('counter', '');
+		await waitForUpdate(el);
+		expect(described()).toContain('Maximaal 200 tekens');
+
+		el.removeAttribute('counter');
+		await waitForUpdate(el);
+		expect(described()).not.toContain('Maximaal 200 tekens');
+	});
+
+	it('clears what it read when the app sets the value after an input that changed nothing', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__announcer')!;
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		await type('Dakisola');
+		vi.advanceTimersByTime(1000);
+		await frames();
+		expect(region.textContent).toBe('Nog 2 tekens');
+
+		// An input event on the same text, as the end of an IME composition can send.
+		await type('Dakisola');
+		(el as Field).value = '';
+		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+		expect(region.textContent).toBe('');
+	});
+
+	it('reads the count only after a pause, and only near the limit', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__announcer')!;
+		expect(region.getAttribute('role')).toBe('status');
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+		await type('Dak');
+		vi.advanceTimersByTime(1000);
+		await frames();
+		expect(region.textContent).toBe('');
+
+		await type('Dakisola');
+		vi.advanceTimersByTime(500);
+		await frames();
+		expect(region.textContent).toBe('');
+		vi.advanceTimersByTime(500);
+		await frames();
+		expect(region.textContent).toBe('Nog 2 tekens');
+	});
+
+	it('clears what it read when the app sets the value', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		const region = el.shadowRoot!.querySelector('.multi-line-text-field__announcer')!;
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		await type('Dakisola');
+		vi.advanceTimersByTime(1000);
+		await frames();
+		expect(region.textContent).toBe('Nog 2 tekens');
+
+		(el as Field).value = '';
+		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+		expect(region.textContent).toBe('');
 	});
 });

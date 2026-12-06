@@ -11,6 +11,16 @@ for (const name of ['--_scroll-fade-start', '--_scroll-fade-end']) {
 	}
 }
 
+/** The mask itself: opaque, with a transparent band at each edge as wide as the
+ *  animation makes it. */
+const fade = css`linear-gradient(
+	to bottom,
+	transparent 0,
+	black var(--_scroll-fade-start),
+	black calc(100% - var(--_scroll-fade-end)),
+	transparent 100%
+)`;
+
 /**
  * A fade at the edge of a scroll container where more content waits: at the
  * bottom while you can scroll down, at the top once you have scrolled. It is
@@ -20,24 +30,34 @@ for (const name of ['--_scroll-fade-start', '--_scroll-fade-end']) {
  * scroll timeline, so no script; a browser without one shows no fade.
  *
  * `scroller` is the selector of the element that scrolls, such as
- * `.menu__scroller`.
+ * `.menu__scroller`. `grip` is the selector of that element while it shows a
+ * resize grip, as a textarea does: the mask covers the whole element, so the
+ * bottom-end corner is kept out of it, or the grip would fade with the text.
  */
-export function scrollFade(scroller: string) {
+export function scrollFade(scroller: string, { grip }: { grip?: string } = {}) {
 	const s = unsafeCSS(scroller);
+	const g = grip ? unsafeCSS(grip) : null;
 	return css`
 		@supports (animation-timeline: scroll()) {
 			${s} {
-				mask-image: linear-gradient(
-					to bottom,
-					transparent 0,
-					black var(--_scroll-fade-start),
-					black calc(100% - var(--_scroll-fade-end)),
-					transparent 100%
-				);
+				mask-image: ${fade};
 				animation: scroll-fade-start linear both, scroll-fade-end linear both;
 				animation-timeline: scroll(self block), scroll(self block);
 				animation-range: 0 var(--primitives-space-24), calc(100% - var(--primitives-space-24)) 100%;
 			}
+
+			${g ? css`
+				${g} {
+					mask-image: ${fade}, linear-gradient(black, black);
+					mask-size: 100% 100%, var(--primitives-space-16) var(--primitives-space-16);
+					mask-position: 0 0, 100% 100%;
+					mask-repeat: no-repeat;
+				}
+
+				${g}:dir(rtl) {
+					mask-position: 0 0, 0 100%;
+				}
+			` : css``}
 		}
 
 		@keyframes scroll-fade-start {

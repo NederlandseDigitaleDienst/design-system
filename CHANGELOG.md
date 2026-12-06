@@ -9,6 +9,27 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Added
+
+- **`form` and `labels` on every form field**, as on a native input: the form the field belongs to, by nesting or by its `form` attribute, and the `<label>` elements that point at it. They complete the constraint API that came in 0.32.0.
+- **`counter` on `nldd-multi-line-text-field`.** With `maxlength`, the field shows how many characters are left, at the bottom right or to the left of the button. You may type past the limit: the count then says how many are too many, and the field is invalid with `tooLong` until the text is short enough. A screen reader hears the limit with the field, and the count when typing pauses, from 80% of the limit. Without `counter`, `maxlength` still stops typing at the limit, as on a native textarea. Six translation keys under `components.multi-line-text-field`.
+- **`value` on `nldd-radio-button-group`.** It reads the value of the checked field, or `''`, and setting it checks the field with that value, as `value` does on the radios of a native form. It fires no `change`. A value set before the fields are there waits for them.
+- **`nldd-token-field` tells a screen reader what was added or removed.** The input is empty again after either, so nothing said what happened. It now reads "Nederland toegevoegd" or "België verwijderd", by the token's label. A `values` set by the app is not announced. Two translation keys: `components.token-field.added-text` and `components.token-field.removed-text`.
+
+### Changed
+
+- **`nldd-multi-line-text-field` fades its text at an edge where more is to scroll.** A field that scrolls cut its last line in half against the count or the button. The text now fades out at the bottom while there is more below, and at the top once you have scrolled, as in a menu. The resize grip stays visible.
+- **`nldd-menu` listens on the document only while it needs to.** A closed menu no longer keeps a click listener on the document, which matters on a page with many menus.
+
+### Fixed
+
+- **A page link of `nldd-pagination` opens in a new tab with Cmd or Ctrl.** With `href-pattern` every click on a page went through the component, so Cmd-click, Ctrl-click and Shift-click opened the page in the same tab. A click with a modifier is now left to the browser, without `page-change`.
+- **The text of an `expandable` `nldd-button` is centered in a stacked `nldd-button-group`.** The room for the chevron was only kept on both sides with `width="full"`, so in a group that stretches its buttons the text and icon stood off to the left. The button now centers its content however it is stretched.
+- **The square ends of the `nldd-slider` track no longer show beside the thumb at the minimum or maximum.** Since the track got square corners, its corners stuck out past the round thumb at either end. An end is now cut by a pixel while a thumb is on it, so the track keeps its full length everywhere else.
+- **Focus goes back to the menu's button when an overlay opened from a menu item closes.** A sheet or dialog that opened while the chosen item still blinked, from a `select` handler or a fast server, remembered the item. By the time it closed, the menu was closed too, and focus fell to the page, so the next Tab started at the top. It now remembers the button that opened the menu.
+- **`nldd-combo-box` picks the right option after the page replaces them while it is open.** With `no-filter` and options from a server search, none of the new options was highlighted, so Enter chose nothing, closed the menu and cleared what you typed. The first new option is now highlighted, as it is when the list opens.
+- **`nldd-toolbar` measures again when a text inside an item gets longer.** A count that arrives later on a tab in a `nldd-tab-bar` made the tabs cut off their text, and none went to the tab bar's menu. The toolbar now gives the item the room it needs, or moves tabs to the menu when there is none.
+
 ## [0.32.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.31.0...v0.32.0) (2026-12-04)
 
 ### Highlights
