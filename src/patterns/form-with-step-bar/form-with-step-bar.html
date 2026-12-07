@@ -1,0 +1,97 @@
+<nldd-shell>
+  <nldd-page sticky-header>
+    <nldd-top-title-bar
+      slot="header"
+      text="Het dak · Aanvraag dakisolatie"
+      back-text="Je woning"
+      back-href="#je-woning"
+      collapse-anchor="stap-titel"
+    ></nldd-top-title-bar>
+    <nldd-simple-section>
+      <nldd-step-bar
+        slot="header"
+        accessible-label="Stappen van de aanvraag"
+      >
+        <nldd-step-bar-item
+          text="Je woning"
+          href="#je-woning"
+        ></nldd-step-bar-item>
+        <nldd-step-bar-item
+          text="Het dak"
+          status="current"
+        ></nldd-step-bar-item>
+        <nldd-step-bar-item text="Persoonsgegevens"></nldd-step-bar-item>
+        <nldd-step-bar-item text="Samenvatting"></nldd-step-bar-item>
+      </nldd-step-bar>
+      <nldd-spacer
+        slot="header"
+        size="32"
+      ></nldd-spacer>
+      <nldd-title
+        id="stap-titel"
+        slot="header"
+        text="Het dak"
+        heading-level="2"
+        size="display-3"
+      ></nldd-title>
+
+      <nldd-form
+        name="dak"
+        method="post"
+      >
+        <nldd-form-field label="Wat voor dak heeft de woning?">
+          <nldd-radio-button-group
+            name="soort-dak"
+            required
+          >
+            <nldd-radio-button-field
+              value="plat"
+              label="Een plat dak"
+            ></nldd-radio-button-field>
+            <nldd-radio-button-field
+              value="schuin"
+              label="Een schuin dak"
+            ></nldd-radio-button-field>
+          </nldd-radio-button-group>
+          <nldd-validation-list>
+            <nldd-validation-item required>Een soort dak is nodig om de isolatie te beoordelen.</nldd-validation-item>
+          </nldd-validation-list>
+        </nldd-form-field>
+
+        <nldd-form-field label="Is het dak al eerder geïsoleerd?">
+          <nldd-radio-button-group
+            name="eerder-geisoleerd"
+            required
+          >
+            <nldd-radio-button-field
+              value="ja"
+              label="Ja, het dak is eerder geïsoleerd"
+            ></nldd-radio-button-field>
+            <nldd-radio-button-field
+              value="nee"
+              label="Nee, het dak is niet eerder geïsoleerd"
+            ></nldd-radio-button-field>
+            <nldd-radio-button-field
+              value="onbekend"
+              label="Dat weet ik niet"
+            ></nldd-radio-button-field>
+          </nldd-radio-button-group>
+          <nldd-validation-list>
+            <nldd-validation-item required>Een antwoord is nodig, ook als je het niet weet.</nldd-validation-item>
+          </nldd-validation-list>
+        </nldd-form-field>
+
+        <nldd-form-actions>
+          <nldd-button-group>
+            <nldd-button
+              appearance="primary"
+              type="submit"
+              text="Verder naar persoonsgegevens"
+              end-icon="chevron-right"
+            ></nldd-button>
+          </nldd-button-group>
+        </nldd-form-actions>
+      </nldd-form>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>

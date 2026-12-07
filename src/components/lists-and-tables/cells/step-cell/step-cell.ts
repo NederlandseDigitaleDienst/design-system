@@ -14,6 +14,14 @@
  * for a number or an icon. The size belongs to the lane rather than to the
  * content: every dot in a list is the same size, or the track would jump.
  *
+ * The dot says how far along a step is in color and shape only, so the cell
+ * also says it in words, as hidden text in front of the row: "Afgerond",
+ * "Huidige stap" or "Nog te doen", the same words as `nldd-step-bar`. A screen
+ * reader then hears "Afgerond, Je woning" for a link row, and the row needs no
+ * visible status of its own. What stands in the dot, `text` or `icon`, is
+ * hidden from assistive tech: the list already says where a row is. A
+ * `level="none"` row is not a step and says nothing.
+ *
  * @element nldd-step-cell
  * @related nldd-step-bar
  * @attr {'major' | 'minor' | 'none'} level - What stands in the lane: a whole dot (`major`, the default), a smaller one for a row that belongs under the one above it (`minor`), or nothing at all (`none`) for a row that carries what a step holds rather than being a step. A `none` row keeps its `size` and its `status`, so it stays in the same lane and the track runs on in the right color
@@ -26,6 +34,7 @@
  * @attr {'first' | 'between' | 'last' | 'only'} position - Place of the row in the list as it stands on screen (default 'between'): decides whether the line continues above the dot, below it, or on both sides. `first` is the top row and only has a line below, `last` the bottom row and only has a line above, also with `direction="up"`: position is about where the row stands, `direction` about which way time runs. `only` is the single row in the series and gets a line on neither side: a track of one dot leads nowhere. On a `level="none"` row, which is nothing but line, `only` leaves it out altogether: the track ends above it
  * @attr {string} text - Number or short text in the dot
  * @attr {string} icon - Icon name in the dot; wins over `text`
+ * @attr {object} translations - Override translation keys; unset keys fall back to Dutch. Sets the status that assistive tech hears
  *
  * @slot - Custom content in the dot (an alternative to `text` and `icon`)
  */
@@ -39,6 +48,8 @@ import { stepCellStyles } from './step-cell.styles.js';
 import { stepCellTemplate } from './step-cell.template.js';
 import '../../../content/icon/icon.js';
 import { setState } from '../../../../utilities/element-state.js';
+import { withTranslations } from '../../../../utilities/with-translations.js';
+import { nlddStepCellTranslations } from './step-cell.i18n.js';
 
 type Status = 'past' | 'current' | 'future';
 type Size = 'sm' | 'md';
@@ -51,7 +62,7 @@ type VerticalAlignment = 'top' | 'center' | 'bottom';
 const CSS_WIDE_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
 
 @customElement('nldd-step-cell')
-export class NLDDStepCell extends ReorderHandleMixin(VisibilityMixin(LitElement, 'cells-container')) {
+export class NLDDStepCell extends ReorderHandleMixin(VisibilityMixin(withTranslations(LitElement, nlddStepCellTranslations), 'cells-container')) {
 	static override styles = stepCellStyles;
 
 	/**
@@ -121,6 +132,11 @@ export class NLDDStepCell extends ReorderHandleMixin(VisibilityMixin(LitElement,
 	 *  smaller still, and would claim to be a step of its own. */
 	get showsContent(): boolean {
 		return this.level === 'major' && this.size === 'md';
+	}
+
+	/** The status in words, for anyone who does not see the dot. */
+	get statusText(): string {
+		return this._t(`components.step-cell.status-${this.status}-label`);
 	}
 
 	override updated(changed: PropertyValues): void {

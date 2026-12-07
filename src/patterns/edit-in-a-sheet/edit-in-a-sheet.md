@@ -5,7 +5,8 @@ Met een sheet kan iemand iets aanpassen zonder de pagina waarop diegene werkt te
 ## Compositie
 
 ```
-de pagina eronder             de lijst of het detail waar de sheet vandaan komt
+nldd-shell
+  └─ nldd-page               de lijst of het detail waar de sheet vandaan komt
 
 nldd-sheet                     open, placement, width; in de document-root
   └─ nldd-page               sticky-header, zodat de balk in beeld blijft

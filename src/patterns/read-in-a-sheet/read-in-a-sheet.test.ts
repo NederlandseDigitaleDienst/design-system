@@ -74,5 +74,6 @@ describe('patroon: lezen in een sheet', () => {
 	it('houdt de pagina met de lijst achter de sheet', async () => {
 		const sheet = await mount();
 		expect(root.querySelector('nldd-page')!.contains(sheet)).toBe(false);
+		expect(root.querySelector('nldd-shell')!.contains(sheet)).toBe(false);
 	});
 });

@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { visuallyHidden } from '../../../../assets/styles/shadow-resets.js';
 
 export const stepCellStyles = css`
 	:host {
@@ -119,20 +120,20 @@ export const stepCellStyles = css`
 		bottom: calc(-1 * var(--context-cell-padding-block, 0px) - var(--semantics-dividers-thickness));
 	}
 
-	:host([status="future"]:not([line])) .step-cell__top-line,
-	:host([status="future"]:not([line])) .step-cell__bottom-line {
+	:host([status="future"]:is(:not([line]), [line="auto"])) .step-cell__top-line,
+	:host([status="future"]:is(:not([line]), [line="auto"])) .step-cell__bottom-line {
 		background-color: var(--_step-cell-future-fill-color);
 	}
 
-	:host([status="current"]:not([line])) .step-cell__bottom-line {
+	:host([status="current"]:is(:not([line]), [line="auto"])) .step-cell__bottom-line {
 		background-color: var(--_step-cell-future-fill-color);
 	}
 
-	:host([status="current"][direction="up"]:not([line])) .step-cell__bottom-line {
+	:host([status="current"][direction="up"]:is(:not([line]), [line="auto"])) .step-cell__bottom-line {
 		background-color: var(--_step-cell-track-color);
 	}
 
-	:host([status="current"][direction="up"]:not([line])) .step-cell__top-line {
+	:host([status="current"][direction="up"]:is(:not([line]), [line="auto"])) .step-cell__top-line {
 		background-color: var(--_step-cell-future-fill-color);
 	}
 
@@ -194,6 +195,10 @@ export const stepCellStyles = css`
 		background-color: var(--_step-cell-future-fill-color);
 		--context-content-color: var(--_step-cell-future-content-color);
 		color: var(--_step-cell-future-content-color);
+	}
+
+	.step-cell__status {
+		${visuallyHidden}
 	}
 
 	.step-cell__icon {

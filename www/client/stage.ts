@@ -237,6 +237,8 @@ export class SiteStage extends HTMLElement {
 	private resets: { atStart(): boolean; reset(): void }[] = [];
 	private resetButton?: HTMLElement;
 	private resetItem?: HTMLElement;
+	/** The button and menu item that open the example in a tab of its own. */
+	private newTabLinks: HTMLElement[] = [];
 	/** The args the controls show that are not an attribute, such as the text in a slot. */
 	/** The fields for content, and how to build each again as it started. */
 	private contentInputs = new Map<string, { input: HTMLElement; build: () => HTMLElement }>();
@@ -475,6 +477,7 @@ export class SiteStage extends HTMLElement {
 					(scheme) => {
 						this.scheme = scheme;
 						this.applyScheme();
+						this.updateNewTab();
 					},
 					2,
 				),
@@ -492,6 +495,7 @@ export class SiteStage extends HTMLElement {
 						(surface) => {
 							this.tinted = surface === 'tinted';
 							this.canvas.dataset.surface = surface;
+							this.updateNewTab();
 						},
 						1,
 					),
@@ -513,17 +517,13 @@ export class SiteStage extends HTMLElement {
 			this.resetButton.addEventListener('click', () => this.reset());
 			this.resetItem.addEventListener('select', () => this.reset());
 			toolbar.append(this.toolItem(this.resetButton, this.resetItem, 0, 'end'));
-			const file = this.getAttribute('file');
-			if (file) {
-				const href = `${import.meta.env.BASE_URL}voorbeeld/?file=${encodeURIComponent(file)}&story=${encodeURIComponent(this.getAttribute('story') ?? '')}`;
-				toolbar.append(
-					this.toolItem(
-						nldd('icon-button', { icon: 'open-new-page', text: 'Open in nieuw tabblad', href, target: '_blank' }),
-						nldd('menu-item', { icon: 'open-new-page', text: 'Open in nieuw tabblad', href, target: '_blank' }),
-						0,
-						'end',
-					),
-				);
+			if (this.getAttribute('file')) {
+				this.newTabLinks = [
+					nldd('icon-button', { icon: 'open-new-page', text: 'Open in nieuw tabblad', target: '_blank' }),
+					nldd('menu-item', { icon: 'open-new-page', text: 'Open in nieuw tabblad', target: '_blank' }),
+				];
+				this.updateNewTab();
+				toolbar.append(this.toolItem(this.newTabLinks[0], this.newTabLinks[1], 0, 'end'));
 			}
 		}
 		const bar = nldd('container', { padding: '12' }, [toolbar]);
@@ -1014,6 +1014,15 @@ export class SiteStage extends HTMLElement {
 		const hidden = this.resets.every((target) => target.atStart());
 		if (this.resetButton) this.resetButton.hidden = hidden;
 		if (this.resetItem) this.resetItem.hidden = hidden;
+	}
+
+	/** Opens the example in a tab of its own as it stands here: in the same color scheme, on the same surface. */
+	private updateNewTab(): void {
+		const query = new URLSearchParams({ file: this.getAttribute('file') ?? '', story: this.getAttribute('story') ?? '' });
+		if (this.scheme !== 'auto') query.set('scheme', this.scheme);
+		if (this.tinted) query.set('surface', 'tinted');
+		const href = `${import.meta.env.BASE_URL}voorbeeld/?${query}`;
+		for (const link of this.newTabLinks) link.setAttribute('href', href);
 	}
 
 	/** Puts the example back as it started: its color scheme, surface or width, and its controls. */

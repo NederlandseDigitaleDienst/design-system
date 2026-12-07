@@ -39,6 +39,7 @@ import { nlddSidebarSectionTranslations } from '../components/layout/page-sectio
 import { nlddPopoverTranslations } from '../components/layout/popover/popover.i18n.js';
 import { nlddWindowTranslations } from '../components/layout/window/window.i18n.js';
 import { nlddReorderHandleCellTranslations } from '../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.i18n.js';
+import { nlddStepCellTranslations } from '../components/lists-and-tables/cells/step-cell/step-cell.i18n.js';
 import { nlddListItemSegmentTranslations } from '../components/lists-and-tables/list-item-segment/list-item-segment.i18n.js';
 import { nlddListItemTranslations } from '../components/lists-and-tables/list-item/list-item.i18n.js';
 import { nlddListTranslations } from '../components/lists-and-tables/list/list.i18n.js';
@@ -100,6 +101,7 @@ export const nl = {
 	...nlddPopoverTranslations,
 	...nlddWindowTranslations,
 	...nlddReorderHandleCellTranslations,
+	...nlddStepCellTranslations,
 	...nlddListItemSegmentTranslations,
 	...nlddListItemTranslations,
 	...nlddListTranslations,

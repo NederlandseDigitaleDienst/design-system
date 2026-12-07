@@ -46,7 +46,7 @@ export type ListItemSegmentWidth = 'fit-content' | 'full';
  * @attr {boolean} button - Renders the segment as a `<button>`. Last of the three: `href` and `checkbox` both win over it.
  * @attr {boolean} checkbox - Makes the segment a `role="checkbox"` control. Wins over `button`, loses to `href`.
  * @attr {boolean} expandable - The segment opens something, also while it is closed: without `expanded` it says "collapsed" instead of nothing. This is how markup writes a closed disclosure, since an attribute can only be there or not.
- * @attr {boolean} disclosure - Marks the segment as the row's disclosure control: `aria-expanded` comes from the parent item's `expanded`, so the state lives in one place. A slotted `nldd-icon-cell` rotates a quarter turn while the row is open
+ * @attr {boolean} disclosure - Marks the segment as the row's disclosure control: `aria-expanded` comes from the parent item's `expanded`, so the state lives in one place. A slotted `nldd-icon-cell` rotates a quarter turn while the row is open, as a `chevron-right` before the row's content does in a tree; a `chevron-down` flips to point up, as on every other disclosure, which suits a chevron at the end of the row
  * @attr {'menu'|'listbox'|'dialog'|'tree'|'grid'} popup-type - Type of popup this segment opens: 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid'. Becomes aria-haspopup on the control and makes aria-expanded permanent, so a row of identical "more" segments says what it opens before anything is open. An nldd-menu or nldd-popover anchored here sets it itself from the first render.
  * @attr {string} popovertarget - ID of a popover this segment toggles, looked up in the tree of the segment; the inner button gets the element. The IDL counterparts `popoverTargetElement` and `popoverTargetAction` work across shadow boundaries, as on nldd-icon-button. An nldd-menu or nldd-popover it points at is also positioned against this control, so it needs no `anchor`.
  * @attr {string} accessible-label - Accessible name for the control. Set it when the segment holds only an icon, or when the cell text does not describe the action.
@@ -95,8 +95,9 @@ export class NLDDListItemSegment extends withTranslations(LitElement, nlddListIt
 	 * chevron, so the open/closed state is written once (on the row, where it also
 	 * drives the children group) rather than kept in step in two places.
 	 *
-	 * A slotted `nldd-icon-cell` turns a quarter with that state, so a chevron
-	 * points down while the row is open without any consumer CSS.
+	 * A slotted `nldd-icon-cell` turns with that state, without any consumer
+	 * CSS: a `chevron-right` a quarter, so it points down while the row is open,
+	 * and a `chevron-down` half, so it points up.
 	 */
 	@property({ type: Boolean, reflect: true })
 	disclosure = false;
@@ -218,6 +219,15 @@ export class NLDDListItemSegment extends withTranslations(LitElement, nlddListIt
 		return Boolean(this.href) || this.button || this.checkbox;
 	}
 
+	/**
+	 * Whether a press lights the segment. In a listbox the row is the option and
+	 * every segment presses with it; elsewhere a segment without a link, button
+	 * or checkbox does nothing when pressed, so it shows nothing either.
+	 */
+	private get _pressable(): boolean {
+		return this._parentType === 'listbox' || this._wantsControl;
+	}
+
 	get _controlType(): ListItemSegmentControl {
 		if (this._parentType === 'listbox' || !this._wantsControl) return 'plain';
 		if (this.href) return 'link';
@@ -271,12 +281,12 @@ export class NLDDListItemSegment extends withTranslations(LitElement, nlddListIt
 	 * ourselves in the pointerdown above, and the click still fires.
 	 */
 	private _onMouseDown = (e: MouseEvent) => {
-		if (e.button > 0 || this.disabled) return;
+		if (e.button > 0 || this.disabled || !this._pressable) return;
 		e.preventDefault();
 	};
 
 	private _onPointerDown = (e: PointerEvent) => {
-		if (e.button > 0 || this.disabled) return;
+		if (e.button > 0 || this.disabled || !this._pressable) return;
 		this._pressFeedback.start(e);
 		window.addEventListener('pointerup', this._clearPressed);
 		window.addEventListener('pointercancel', this._clearPressed);

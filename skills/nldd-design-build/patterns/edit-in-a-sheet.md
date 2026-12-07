@@ -11,7 +11,8 @@ Met een sheet kan iemand iets aanpassen zonder de pagina waarop diegene werkt te
 ## Compositie
 
 ```
-de pagina eronder             de lijst of het detail waar de sheet vandaan komt
+nldd-shell
+  └─ nldd-page               de lijst of het detail waar de sheet vandaan komt
 
 nldd-sheet                     open, placement, width; in de document-root
   └─ nldd-page               sticky-header, zodat de balk in beeld blijft
@@ -25,45 +26,47 @@ nldd-sheet                     open, placement, width; in de document-root
 ```
 
 ```html
-<nldd-page>
-  <nldd-simple-section>
-    <nldd-title
-      slot="header"
-      size="display-2"
-      text="Aanvragen"
-      heading-level="1"
-    ></nldd-title>
-    <nldd-list
-      appearance="box-base"
-      accessible-label="Aanvragen"
-    >
-      <nldd-list-item button>
-        <nldd-text-cell
-          text="Aanvraag A-1042"
-          supporting-text="Dakisolatie, in behandeling"
-        ></nldd-text-cell>
-        <nldd-spacer-cell size="12"></nldd-spacer-cell>
-        <nldd-icon-cell
-          size="20"
-          color="secondary"
-          icon="chevron-right"
-        ></nldd-icon-cell>
-      </nldd-list-item>
-      <nldd-list-item button>
-        <nldd-text-cell
-          text="Aanvraag A-1043"
-          supporting-text="Warmtepomp, afgerond"
-        ></nldd-text-cell>
-        <nldd-spacer-cell size="12"></nldd-spacer-cell>
-        <nldd-icon-cell
-          size="20"
-          color="secondary"
-          icon="chevron-right"
-        ></nldd-icon-cell>
-      </nldd-list-item>
-    </nldd-list>
-  </nldd-simple-section>
-</nldd-page>
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-title
+        slot="header"
+        size="display-2"
+        text="Aanvragen"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-list
+        appearance="box-base"
+        accessible-label="Aanvragen"
+      >
+        <nldd-list-item button>
+          <nldd-text-cell
+            text="Aanvraag A-1042"
+            supporting-text="Dakisolatie, in behandeling"
+          ></nldd-text-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-icon-cell
+            size="20"
+            color="secondary"
+            icon="chevron-right"
+          ></nldd-icon-cell>
+        </nldd-list-item>
+        <nldd-list-item button>
+          <nldd-text-cell
+            text="Aanvraag A-1043"
+            supporting-text="Warmtepomp, afgerond"
+          ></nldd-text-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-icon-cell
+            size="20"
+            color="secondary"
+            icon="chevron-right"
+          ></nldd-icon-cell>
+        </nldd-list-item>
+      </nldd-list>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>
 
 <nldd-sheet
   placement="right"
@@ -131,33 +134,35 @@ nldd-sheet                     open, placement, width; in de document-root
 Soms vraagt een veld om een eigen scherm, zoals een team kiezen uit een lijst. Open daarvoor geen tweede sheet over de eerste. Ga in dezelfde sheet een stap verder: een tweede [`nldd-page`](../../nldd-design/reference.md#nldd-page) naast de eerste, met `parent` naar de pagina waar hij vandaan komt en `hidden` tot hij aan de beurt is.
 
 ```html
-<nldd-page>
-  <nldd-simple-section>
-    <nldd-title
-      slot="header"
-      size="display-2"
-      text="Aanvragen"
-      heading-level="1"
-    ></nldd-title>
-    <nldd-list
-      appearance="box-base"
-      accessible-label="Aanvragen"
-    >
-      <nldd-list-item button>
-        <nldd-text-cell
-          text="Aanvraag A-1042"
-          supporting-text="Dakisolatie, in behandeling"
-        ></nldd-text-cell>
-        <nldd-spacer-cell size="12"></nldd-spacer-cell>
-        <nldd-icon-cell
-          size="20"
-          color="secondary"
-          icon="chevron-right"
-        ></nldd-icon-cell>
-      </nldd-list-item>
-    </nldd-list>
-  </nldd-simple-section>
-</nldd-page>
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-title
+        slot="header"
+        size="display-2"
+        text="Aanvragen"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-list
+        appearance="box-base"
+        accessible-label="Aanvragen"
+      >
+        <nldd-list-item button>
+          <nldd-text-cell
+            text="Aanvraag A-1042"
+            supporting-text="Dakisolatie, in behandeling"
+          ></nldd-text-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-icon-cell
+            size="20"
+            color="secondary"
+            icon="chevron-right"
+          ></nldd-icon-cell>
+        </nldd-list-item>
+      </nldd-list>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>
 
 <nldd-sheet
   placement="right"

@@ -168,6 +168,18 @@ describe('nldd-step-cell line', () => {
 		expect(lines(el)).toEqual({ top: false, bottom: true });
 	});
 
+	// Written after the first render, the converter leaves a default in the DOM,
+	// so the styles must read `line="auto"` as the bare attribute.
+	it('treats a written `auto` as no line at all', async () => {
+		el = await fixture(`<nldd-step-cell status="current" line="both" ${COLORS}></nldd-step-cell>`);
+		await waitForUpdate(el);
+		el.setAttribute('line', 'auto');
+		await waitForUpdate(el);
+		expect(el.getAttribute('line')).toBe('auto');
+		expect(half(el, 'top')).toBe('covered');
+		expect(half(el, 'bottom')).toBe('open');
+	});
+
 	it('keeps the half it does not name, as track still ahead', async () => {
 		el = await fixture(`<nldd-step-cell position="between" line="top" ${COLORS}></nldd-step-cell>`);
 		await waitForUpdate(el);
@@ -434,5 +446,59 @@ describe('nldd-step-cell theme color', () => {
 		probe.style.color = 'var(--_step-cell-track-color)';
 		cell.shadowRoot!.append(probe);
 		expect(getComputedStyle(probe).color).toBe('rgb(200, 0, 0)');
+	});
+});
+
+describe('nldd-step-cell status text', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const status = (cell: HTMLElement) => cell.shadowRoot!.querySelector('.step-cell__status')?.textContent!.trim() ?? null;
+
+	it('says how far along the step is, in words', async () => {
+		for (const [value, text] of [['past', 'Afgerond,'], ['current', 'Huidige stap,'], ['future', 'Nog te doen,']]) {
+			el = await fixture(`<nldd-step-cell status="${value}"></nldd-step-cell>`);
+			await waitForUpdate(el);
+			expect(status(el)).toBe(text);
+			cleanup(el);
+		}
+	});
+
+	it('says it for a minor step too', async () => {
+		el = await fixture('<nldd-step-cell level="minor" status="future"></nldd-step-cell>');
+		await waitForUpdate(el);
+		expect(status(el)).toBe('Nog te doen,');
+	});
+
+	it('follows a change of status', async () => {
+		el = await fixture('<nldd-step-cell status="current"></nldd-step-cell>');
+		await waitForUpdate(el);
+		el.setAttribute('status', 'past');
+		await waitForUpdate(el);
+		expect(status(el)).toBe('Afgerond,');
+	});
+
+	it('takes its words from translations', async () => {
+		el = await fixture(`<nldd-step-cell status="past" translations='{"components.step-cell.status-past-label":"Done"}'></nldd-step-cell>`);
+		await waitForUpdate(el);
+		expect(status(el)).toBe('Done,');
+	});
+
+	it('says nothing on a row that is not a step', async () => {
+		el = await fixture('<nldd-step-cell level="none" status="past"></nldd-step-cell>');
+		await waitForUpdate(el);
+		expect(status(el)).toBeNull();
+	});
+
+	it('hides what stands in the dot, which the list already says', async () => {
+		el = await fixture('<nldd-step-cell size="md" text="3"></nldd-step-cell>');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.step-cell__text')!.getAttribute('aria-hidden')).toBe('true');
+		el.setAttribute('icon', 'check-mark');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.step-cell__icon')!.getAttribute('aria-hidden')).toBe('true');
 	});
 });

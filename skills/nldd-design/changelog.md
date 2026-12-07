@@ -15,6 +15,19 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **Forms are a pattern group of their own.** The form pattern became an overview that helps you pick a shape by how the form is built, with five patterns under it: on one page, with sections, with a step bar (2 to 7 steps), with a step list (more than 7) and with subpages in a sidebar. Two more cover the summary before sending and the confirmation after it. Each comes with markup, the reasons behind it and a page in the `nldd-design-build` skill.
+
+### Added
+
+- **`nldd-step-cell` says its status to assistive tech.** The dot showed how far along a step is in color and shape only. The cell now reads "Afgerond", "Huidige stap" or "Nog te doen" in front of the row, the same words as `nldd-step-bar`, and hides the number or icon in the dot, which the list already conveys. A `level="none"` row says nothing. Remove a visible "Afgerond" you put beside a step for this reason, or a screen reader hears it twice. Three translation keys under `components.step-cell`.
+
+### Fixed
+
+- **A current `nldd-step-cell` with `line="auto"` set after it rendered draws the track below it as still ahead.** The styles only knew `auto` as a missing attribute, so writing it back, as you do when a group collapses, left the track below the dot colored as covered.
+- **An `nldd-list-item-segment` without `href`, `button` or `checkbox` no longer lights up when pressed.** It showed the pressed fill while nothing happened, for example on the part of a row beside its disclosure button. In a listbox every segment still presses with the option.
+
 ## [0.32.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.0...v0.32.1) (2026-12-06)
 
 ### Added

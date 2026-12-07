@@ -1,0 +1,91 @@
+<nldd-form
+  name="aanvraag"
+  method="post"
+>
+  <nldd-form-section>
+    <nldd-title
+      slot="header"
+      text="Je woning"
+      heading-level="2"
+      size="display-4"
+    ></nldd-title>
+
+    <nldd-form-field
+      label="Adres"
+      group
+    >
+      <nldd-container
+        layout="row"
+        gap="8"
+      >
+        <nldd-text-field
+          name="postcode"
+          accessible-label="Postcode"
+          width="120px"
+          autocomplete="postal-code"
+          required
+        ></nldd-text-field>
+        <nldd-text-field
+          name="huisnummer"
+          accessible-label="Huisnummer"
+          width="120px"
+          required
+        ></nldd-text-field>
+      </nldd-container>
+      <nldd-text slot="help-text">
+        <p>Het adres van de woning waar de isolatie komt.</p>
+      </nldd-text>
+    </nldd-form-field>
+
+    <nldd-form-field
+      label="Opmerking"
+      optional
+    >
+      <nldd-multi-line-text-field name="opmerking"></nldd-multi-line-text-field>
+    </nldd-form-field>
+  </nldd-form-section>
+
+  <nldd-form-section>
+    <nldd-title
+      slot="header"
+      text="Persoonsgegevens"
+      supporting-text="We gebruiken je gegevens alleen voor deze aanvraag."
+      heading-level="2"
+      size="display-4"
+    ></nldd-title>
+
+    <nldd-form-field label="Naam">
+      <nldd-text-field
+        name="naam"
+        autocomplete="name"
+        required
+      ></nldd-text-field>
+      <nldd-validation-list>
+        <nldd-validation-item required>Je naam is nodig voor de aanvraag.</nldd-validation-item>
+      </nldd-validation-list>
+    </nldd-form-field>
+
+    <nldd-form-field label="E-mailadres">
+      <nldd-text-field
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+      ></nldd-text-field>
+      <nldd-validation-list>
+        <nldd-validation-item required>Een e-mailadres is nodig om je op de hoogte te houden.</nldd-validation-item>
+        <nldd-validation-item match="@">Een e-mailadres bevat een apenstaartje.</nldd-validation-item>
+      </nldd-validation-list>
+    </nldd-form-field>
+  </nldd-form-section>
+
+  <nldd-form-actions>
+    <nldd-button-group>
+      <nldd-button
+        appearance="primary"
+        type="submit"
+        text="Verstuur aanvraag"
+      ></nldd-button>
+    </nldd-button-group>
+  </nldd-form-actions>
+</nldd-form>

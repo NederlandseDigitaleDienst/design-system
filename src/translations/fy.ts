@@ -329,6 +329,9 @@ export const fy: Record<TranslationKey, string> = {
 	'components.step-bar.status-future-label': 'Noch te dwaan',
 	'components.step-bar.compact-text': 'Stap {current} fan {total}',
 	'components.step-bar.compact-overview-text': '{total} stappen',
+	'components.step-cell.status-past-label': 'Ofrûn',
+	'components.step-cell.status-current-label': 'Hjoeddeistige stap',
+	'components.step-cell.status-future-label': 'Noch te dwaan',
 	'components.term.source-capitalize': 'Boarne',
 	'components.term.sheet-dismiss-action': 'Slút',
 };

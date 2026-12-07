@@ -24,11 +24,23 @@ De set groeit met wat zich in productie bewijst. Staat jouw geval er nog niet bi
 | [Filteren](filtering.md) | Zoeken en filteren, met de filters in beeld en een weg terug |
 | [Lezen in een sheet](read-in-a-sheet.md) | Lange uitleg bij een rij tonen zonder dat de pagina verschuift |
 
+**Formulieren**
+
+| Patroon | Voor welke taak |
+|---|---|
+| [Formulier](form.md) | Welke vorm een formulier krijgt, en wat elke vorm gemeen heeft: labels, groepen en validatie |
+| [Formulier op één pagina](form-one-page.md) | Een paar vragen over één ding, zonder kopjes |
+| [Formulier met secties](form-with-sections.md) | Vragen op één pagina, in groepen onder een kop |
+| [Formulier met step-bar](form-with-step-bar.md) | Een formulier van 2 tot en met 7 stappen, met een balk die laat zien waar je bent |
+| [Formulier met step list](form-with-step-list.md) | Een formulier van meer dan 7 stappen, met de stappen in een zijbalk |
+| [Formulier met subpagina's](form-with-subpages.md) | Een formulier waarin een stap zelf pagina's heeft, met stappen die openklappen in een zijbalk |
+| [Samenvatting](form-summary.md) | De laatste stap, Samenvatting: alles wat is ingevuld, met een weg terug naar elk antwoord |
+| [Bevestiging](form-confirmation.md) | De pagina na het versturen: wat er gelukt is, het nummer en wat er nu gebeurt |
+
 **Iets van de gebruiker vragen**
 
 | Patroon | Voor welke taak |
 |---|---|
-| [Formulier](form.md) | Gegevens vragen, met labels, groepen en validatie |
 | [Menu bij een knop](menu-from-a-button.md) | Meer acties of keuzes aanbieden dan er knoppen passen |
 | [Bewerken in een sheet](edit-in-a-sheet.md) | Iets laten bewerken zonder de context weg te halen |
 | [Onomkeerbare actie](irreversible-action.md) | Een keuze over iets dat niet terug te draaien is |

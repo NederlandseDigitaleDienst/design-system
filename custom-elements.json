@@ -48790,7 +48790,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A cell that draws steps under each other in an `nldd-list`: a vertical track with a dot per row, colored by how far along each step is. It is the vertical counterpart of `nldd-step-bar`, with the same `status` values. Other systems call this a stepper, a progress list or a timeline. The row's block padding belongs to the cell itself (via `--context-cell-padding-block`), so the line spans the cell's own box edge to edge and consecutive steps connect without gaps. By default the dot is small and empty, for steps without a number, such as the moments in the history of a case. With `size=\"md\"` it grows big enough for a number or an icon. The size belongs to the lane rather than to the content: every dot in a list is the same size, or the track would jump.",
+          "description": "A cell that draws steps under each other in an `nldd-list`: a vertical track with a dot per row, colored by how far along each step is. It is the vertical counterpart of `nldd-step-bar`, with the same `status` values. Other systems call this a stepper, a progress list or a timeline. The row's block padding belongs to the cell itself (via `--context-cell-padding-block`), so the line spans the cell's own box edge to edge and consecutive steps connect without gaps. By default the dot is small and empty, for steps without a number, such as the moments in the history of a case. With `size=\"md\"` it grows big enough for a number or an icon. The size belongs to the lane rather than to the content: every dot in a list is the same size, or the track would jump. The dot says how far along a step is in color and shape only, so the cell also says it in words, as hidden text in front of the row: \"Afgerond\", \"Huidige stap\" or \"Nog te doen\", the same words as `nldd-step-bar`. A screen reader then hears \"Afgerond, Je woning\" for a link row, and the row needs no visible status of its own. What stands in the dot, `text` or `icon`, is hidden from assistive tech: the list already says where a row is. A `level=\"none\"` row is not a step and says nothing.",
           "name": "NLDDStepCell",
           "members": [
             {
@@ -48906,6 +48906,15 @@
             },
             {
               "kind": "field",
+              "name": "statusText",
+              "type": {
+                "text": "string"
+              },
+              "description": "The status in words, for anyone who does not see the dot.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "reorderHandle",
               "default": "handle",
               "attribute": "reorder-handle",
@@ -48939,6 +48948,19 @@
               "inheritedFrom": {
                 "name": "VisibilityMixin",
                 "module": "src/utilities/visibility-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
               }
             }
           ],
@@ -49084,6 +49106,19 @@
                 "name": "VisibilityMixin",
                 "module": "src/utilities/visibility-mixin.ts"
               }
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              },
+              "description": "Override translation keys; unset keys fall back to Dutch. Sets the status that assistive tech hears"
             }
           ],
           "mixins": [
@@ -49094,6 +49129,10 @@
             {
               "name": "VisibilityMixin",
               "module": "/src/utilities/visibility-mixin.js"
+            },
+            {
+              "name": "withTranslations",
+              "module": "/src/utilities/with-translations.js"
             }
           ],
           "superclass": {
@@ -50095,7 +50134,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks this segment as the row's disclosure control: it takes `aria-expanded`\nfrom the parent item's `expanded` instead of its own. Use it on a tree row's\nchevron, so the open/closed state is written once (on the row, where it also\ndrives the children group) rather than kept in step in two places.\n\nA slotted `nldd-icon-cell` turns a quarter with that state, so a chevron\npoints down while the row is open without any consumer CSS.",
+              "description": "Marks this segment as the row's disclosure control: it takes `aria-expanded`\nfrom the parent item's `expanded` instead of its own. Use it on a tree row's\nchevron, so the open/closed state is written once (on the row, where it also\ndrives the children group) rather than kept in step in two places.\n\nA slotted `nldd-icon-cell` turns with that state, without any consumer\nCSS: a `chevron-right` a quarter, so it points down while the row is open,\nand a `chevron-down` half, so it points up.",
               "attribute": "disclosure",
               "reflects": true
             },
@@ -50317,7 +50356,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Marks the segment as the row's disclosure control: `aria-expanded` comes from the parent item's `expanded`, so the state lives in one place. A slotted `nldd-icon-cell` rotates a quarter turn while the row is open",
+              "description": "Marks the segment as the row's disclosure control: `aria-expanded` comes from the parent item's `expanded`, so the state lives in one place. A slotted `nldd-icon-cell` rotates a quarter turn while the row is open, as a `chevron-right` before the row's content does in a tree; a `chevron-down` flips to point up, as on every other disclosure, which suits a chevron at the end of the row",
               "name": "disclosure",
               "default": "false",
               "fieldName": "disclosure"

@@ -6,81 +6,35 @@
 
 # Patroon: formulier
 
-Een formulier verzamelt de gegevens die nodig zijn om een taak uit te voeren of een aanvraag te versturen. Gebruik het als iemand informatie moet invullen of keuzes moet doorgeven. Vraag alleen wat nodig is, leg onduidelijke vragen uit en vertel wat er na het verzenden gebeurt.
+Een formulier verzamelt de gegevens die nodig zijn om een taak uit te voeren of een aanvraag te versturen. Vraag alleen wat nodig is, leg onduidelijke vragen uit en vertel wat er na het verzenden gebeurt. Er zijn vijf vormen, en welke je gebruikt volgt uit hoe het formulier in elkaar zit.
+
+## Welke vorm
+
+Of je de vragen over meer pagina's verdeelt, kies je zelf. De vorm volgt daaruit:
+
+| Het formulier heeft | Patroon |
+|---|---|
+| Eén pagina, zonder secties | [Formulier op één pagina](form-one-page.md) |
+| Eén pagina, met secties | [Formulier met secties](form-with-sections.md) |
+| 2 tot en met 7 stappen | [Formulier met step-bar](form-with-step-bar.md) |
+| Meer dan 7 stappen | [Formulier met step list](form-with-step-list.md) |
+| Subpagina's, hoeveel stappen ook | [Formulier met subpagina's](form-with-subpages.md) |
+
+Een stap is een pagina van het formulier. De [samenvatting](form-summary.md) telt mee als stap, de [bevestiging](form-confirmation.md) na het versturen niet. Zes pagina's met vragen en een samenvatting passen dus nog in een step-bar, zeven niet. Heeft één pagina subpagina's, dan krijgt het hele formulier de zijbalk, ook als het minder dan zeven stappen heeft: een step-bar heeft geen plek voor een tweede niveau.
+
+**In een sheet past alleen een formulier zonder zijbalk.** Op één pagina, met secties of met een step-bar kan het in een sheet, zie [bewerken in een sheet](edit-in-a-sheet.md). Een formulier met een zijbalk hoort op een eigen pagina, ook niet in een bottom sheet: een zijbalk in een sheet is een applicatie in een applicatie.
 
 ## Compositie
 
+Elke vorm is opgebouwd uit dezelfde delen:
+
 ```
 nldd-form                              name, method, label-alignment
-  ├─ nldd-form-section                 een deel van het formulier
-  │    ├─ nldd-title                   slot="header", heading-level
-  │    └─ nldd-form-field              label, optional
-  │         ├─ het invoerveld          nldd-text-field, nldd-dropdown, …
-  │         ├─ nldd-validation-list    de eisen aan de waarde
-  │         └─ help-text               uitleg die niets tegenhoudt
+  ├─ nldd-form-field                   label, optional, supporting-label, help-text
+  │    ├─ het invoerveld               nldd-text-field, nldd-dropdown, …
+  │    └─ nldd-validation-list         de eisen aan de waarde
   └─ nldd-form-actions
        └─ nldd-button-group            de primaire actie, type="submit"
-```
-
-```html
-<nldd-form
-  name="aanvraag"
-  method="post"
->
-  <nldd-form-field label="Je vraag">
-    <nldd-multi-line-text-field
-      name="vraag"
-      required
-    ></nldd-multi-line-text-field>
-    <nldd-validation-list>
-      <nldd-validation-item required>Je vraag is nodig om te kunnen versturen.</nldd-validation-item>
-    </nldd-validation-list>
-  </nldd-form-field>
-
-  <nldd-form-section>
-    <nldd-title
-      slot="header"
-      text="Je contactgegevens"
-      supporting-text="We gebruiken je gegevens alleen om je vraag te beantwoorden."
-      heading-level="2"
-      size="display-4"
-    ></nldd-title>
-
-    <nldd-form-field
-      label="Naam"
-      optional
-    >
-      <nldd-text-field
-        name="naam"
-        autocomplete="name"
-      ></nldd-text-field>
-    </nldd-form-field>
-
-    <nldd-form-field label="E-mailadres">
-      <nldd-text-field
-        name="email"
-        type="email"
-        autocomplete="email"
-        required
-      ></nldd-text-field>
-      <nldd-validation-list>
-        <nldd-validation-item required>Een e-mailadres is nodig om te kunnen antwoorden.</nldd-validation-item>
-        <nldd-validation-item match="@">Een e-mailadres bevat een apenstaartje.</nldd-validation-item>
-      </nldd-validation-list>
-    </nldd-form-field>
-
-  </nldd-form-section>
-
-  <nldd-form-actions>
-    <nldd-button-group>
-      <nldd-button
-        appearance="primary"
-        type="submit"
-        text="Verstuur aanvraag"
-      ></nldd-button>
-    </nldd-button-group>
-  </nldd-form-actions>
-</nldd-form>
 ```
 
 De volgorde volgt het gedachteproces en niet de database, zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren).
@@ -89,11 +43,15 @@ De volgorde volgt het gedachteproces en niet de database, zie de [ontwerprichtli
 
 **Het veld regelt de koppelingen, jij zet alleen de onderdelen erin.** Een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) vindt het invoerveld tussen zijn kinderen en koppelt het label, de eisen en de hulptekst eraan. Geen `for` en geen `id`: zet je die zelf, dan ga je ertegen in.
 
-**Een form section is een deel van het formulier, onder een kop.** Een [`nldd-form-section`](../../nldd-design/reference.md#nldd-form-section) zet de velden in het ritme van een formulier en houdt afstand tot wat ervoor en erna komt. De kop is een [`nldd-title`](../../nldd-design/reference.md#nldd-title) in het slot `header`, met het `heading-level` dat bij de pagina past: zo staat hij in de kopstructuur en springt een schermlezer ernaartoe. Eén vraag met meer dan één invoerveld, zoals een postcode en een huisnummer, is geen sectie maar een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) met `group`; zet de hulptekst van zo'n veld in de slot `help-text`, want het attribuut leest niet elke schermlezer voor.
+**Eén vraag met meer invoervelden is één veld.** Een postcode en een huisnummer zijn samen de vraag naar een adres: een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) met `group`, waarin elk invoerveld zichzelf noemt met `accessible-label`. Zet de hulptekst van zo'n veld in de slot `help-text`, want het attribuut leest niet elke schermlezer voor.
 
 **Zet `label-alignment` op het formulier, niet per veld.** Het [`nldd-form`](../../nldd-design/reference.md#nldd-form) geeft die door aan elk veld en aan de acties, zodat de knoppen onder de velden uitkomen en niet onder de labels. Daarom staan de acties in een [`nldd-form-actions`](../../nldd-design/reference.md#nldd-form-actions) en niet los onder het formulier.
 
 **Eén primaire actie, zonder "Annuleer" ernaast.** Een uitweg pal naast de knop die verstuurt kost bij een misklik alles wat er is ingevuld. Heeft het formulier een uitweg nodig, zet die dan op afstand, bijvoorbeeld in de titelbalk. Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren).
+
+**De knop naar de volgende stap noemt die stap.** "Verder naar het dak", met `end-icon="chevron-right"`, en niet "Volgende" of "Volgende stap": zo weet iemand voor het klikken waar die heen gaat, en de chevron zegt dat het formulier doorloopt. De knop op de laatste stap zegt wat hij doet, zoals "Verstuur aanvraag", zonder chevron.
+
+**Een antwoord staat op zichzelf.** Schrijf een keuze als een antwoord dat je zonder de vraag begrijpt: "Ja, het dak is eerder geïsoleerd" en niet een kaal "Ja". Het label van een keuze komt terug in de [samenvatting](form-summary.md) en in een bevestigingsmail, en daar staat de vraag er niet altijd bij. Een schermlezer die door de keuzes loopt, hoort ook meteen wat elke keuze betekent.
 
 **Zet de actie in een button group, ook als het er één is.** De [`nldd-button-group`](../../nldd-design/reference.md#nldd-button-group) kijkt naar de eigen breedte: een rij, en bij 480px of smaller gestapeld over de volle breedte. Dat scheelt je een `width="full"` die je in een breder formulier weer niet wilt, en komt er later een tweede knop bij, dan hoeft er niets te veranderen.
 
@@ -107,13 +65,9 @@ De volgorde volgt het gedachteproces en niet de database, zie de [ontwerprichtli
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: de koppeling van label en veld, de groepsnaam van elke form section, de fout die aan het veld gekoppeld wordt, en de focus die bij het versturen naar het eerste veld gaat dat niet klopt.
+Wat je gratis krijgt: de koppeling van label en veld, de groepsnaam van een veld met `group` en van elke form section, de fout die aan het veld gekoppeld wordt, en de focus die bij het versturen naar het eerste veld gaat dat niet klopt.
 
 Wat jij nog moet doen: `autocomplete` per veld, want de browser kan niet raden wat een veld betekent, en een `type` die bij de invoer past, zoals `email` of `tel`.
-
-## Gezien in
-
-Een form field met een invoerveld erin is een van de meest voorkomende composities op dit designsysteem. De form section juist niet, terwijl apps de groepering wel met de hand nabouwen: daarom staat die hier in de compositie.
 
 ## Regels
 

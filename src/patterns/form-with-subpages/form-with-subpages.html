@@ -1,0 +1,215 @@
+<nldd-shell>
+  <nldd-navigation-split-view>
+    <nldd-page
+      slot="primary-sidebar"
+      accessible-label="Stappen"
+      sticky-header
+    >
+      <nldd-top-title-bar
+        slot="header"
+        text="Aanvraag dakisolatie"
+        heading-level="2"
+        collapse-anchor="formulier-titel"
+      ></nldd-top-title-bar>
+      <nldd-simple-section>
+        <nldd-title
+          id="formulier-titel"
+          slot="header"
+          size="display-4"
+          text="Aanvraag dakisolatie"
+          heading-level="2"
+        ></nldd-title>
+        <nldd-list
+          type="tree"
+          dividers="never"
+          accessible-label="Stappen van de aanvraag"
+        >
+          <nldd-list-item expanded>
+            <nldd-list-item-segment
+              width="full"
+              href="#adres"
+            >
+              <nldd-step-cell
+                status="current"
+                size="md"
+                position="first"
+                line="bottom"
+                text="1"
+              ></nldd-step-cell>
+              <nldd-spacer-cell size="12"></nldd-spacer-cell>
+              <nldd-text-cell text="Je woning"></nldd-text-cell>
+            </nldd-list-item-segment>
+            <nldd-list-item-segment
+              button
+              disclosure
+              accessible-label="Subpagina's van Je woning"
+            >
+              <nldd-icon-cell
+                size="20"
+                color="secondary"
+                icon="chevron-down"
+              ></nldd-icon-cell>
+            </nldd-list-item-segment>
+            <nldd-list-item slot="children">
+              <nldd-list-item-segment
+                width="full"
+                href="#adres"
+              >
+                <nldd-step-cell
+                  status="past"
+                  size="md"
+                  level="minor"
+                ></nldd-step-cell>
+                <nldd-spacer-cell size="28"></nldd-spacer-cell>
+                <nldd-text-cell text="Adres"></nldd-text-cell>
+              </nldd-list-item-segment>
+            </nldd-list-item>
+            <nldd-list-item slot="children">
+              <nldd-list-item-segment
+                width="full"
+                href="#het-dak"
+                current
+                current-type="step"
+              >
+                <nldd-step-cell
+                  status="current"
+                  size="md"
+                  level="minor"
+                ></nldd-step-cell>
+                <nldd-spacer-cell size="28"></nldd-spacer-cell>
+                <nldd-text-cell text="Het dak"></nldd-text-cell>
+              </nldd-list-item-segment>
+            </nldd-list-item>
+            <nldd-list-item slot="children">
+              <nldd-step-cell
+                status="future"
+                size="md"
+                level="minor"
+              ></nldd-step-cell>
+              <nldd-spacer-cell size="28"></nldd-spacer-cell>
+              <nldd-text-cell text="Eigendom"></nldd-text-cell>
+            </nldd-list-item>
+          </nldd-list-item>
+          <nldd-list-item>
+            <nldd-step-cell
+              status="future"
+              size="md"
+              text="2"
+            ></nldd-step-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell text="De isolatie"></nldd-text-cell>
+          </nldd-list-item>
+          <nldd-list-item>
+            <nldd-step-cell
+              status="future"
+              size="md"
+              text="3"
+            ></nldd-step-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell text="De kosten"></nldd-text-cell>
+          </nldd-list-item>
+          <nldd-list-item>
+            <nldd-step-cell
+              status="future"
+              size="md"
+              text="4"
+            ></nldd-step-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell text="Persoonsgegevens"></nldd-text-cell>
+          </nldd-list-item>
+          <nldd-list-item>
+            <nldd-step-cell
+              status="future"
+              size="md"
+              position="last"
+              text="5"
+            ></nldd-step-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell text="Samenvatting"></nldd-text-cell>
+          </nldd-list-item>
+        </nldd-list>
+      </nldd-simple-section>
+    </nldd-page>
+
+    <nldd-page
+      slot="main"
+      landmarks="page"
+      sticky-header
+    >
+      <nldd-top-title-bar
+        slot="header"
+        text="Het dak"
+        back-text="Aanvraag dakisolatie"
+        collapse-anchor="stap-titel"
+      ></nldd-top-title-bar>
+      <nldd-simple-section>
+        <nldd-title
+          id="stap-titel"
+          slot="header"
+          size="display-2"
+          overline="Je woning"
+          text="Het dak"
+          heading-level="1"
+        ></nldd-title>
+
+        <nldd-form
+          name="dak"
+          method="post"
+        >
+          <nldd-form-field label="Wat voor dak heeft de woning?">
+            <nldd-radio-button-group
+              name="soort-dak"
+              required
+            >
+              <nldd-radio-button-field
+                value="plat"
+                label="Een plat dak"
+              ></nldd-radio-button-field>
+              <nldd-radio-button-field
+                value="schuin"
+                label="Een schuin dak"
+              ></nldd-radio-button-field>
+            </nldd-radio-button-group>
+            <nldd-validation-list>
+              <nldd-validation-item required>Een soort dak is nodig om de isolatie te beoordelen.</nldd-validation-item>
+            </nldd-validation-list>
+          </nldd-form-field>
+
+          <nldd-form-field label="Is het dak al eerder geïsoleerd?">
+            <nldd-radio-button-group
+              name="eerder-geisoleerd"
+              required
+            >
+              <nldd-radio-button-field
+                value="ja"
+                label="Ja, het dak is eerder geïsoleerd"
+              ></nldd-radio-button-field>
+              <nldd-radio-button-field
+                value="nee"
+                label="Nee, het dak is niet eerder geïsoleerd"
+              ></nldd-radio-button-field>
+              <nldd-radio-button-field
+                value="onbekend"
+                label="Dat weet ik niet"
+              ></nldd-radio-button-field>
+            </nldd-radio-button-group>
+            <nldd-validation-list>
+              <nldd-validation-item required>Een antwoord is nodig, ook als je het niet weet.</nldd-validation-item>
+            </nldd-validation-list>
+          </nldd-form-field>
+
+          <nldd-form-actions>
+            <nldd-button-group>
+              <nldd-button
+                appearance="primary"
+                type="submit"
+                text="Verder naar eigendom"
+                end-icon="chevron-right"
+              ></nldd-button>
+            </nldd-button-group>
+          </nldd-form-actions>
+        </nldd-form>
+      </nldd-simple-section>
+    </nldd-page>
+  </nldd-navigation-split-view>
+</nldd-shell>
