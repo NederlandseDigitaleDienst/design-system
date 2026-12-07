@@ -35,13 +35,18 @@ describe('patroon: formulier met secties', () => {
 		for (const field of root.querySelectorAll('nldd-form-field')) expect(field.closest('nldd-form-section')).not.toBeNull();
 	});
 
-	it('maakt van postcode en huisnummer één vraag, geen sectie', async () => {
+	it('zet postcode en huisnummer naast elkaar, als één vraag en geen sectie', async () => {
 		await mount();
-		const adres = root.querySelector('nldd-form-field[group]')!;
-		expect(adres.getAttribute('label')).toBe('Adres');
-		const names = [...adres.querySelectorAll('nldd-text-field')].map((field) => field.getAttribute('accessible-label'));
-		expect(names).toEqual(['Postcode', 'Huisnummer']);
-		expect(adres.querySelector(':scope > nldd-text[slot="help-text"]')).not.toBeNull();
+		const row = root.querySelector('nldd-form-field-row')!;
+		expect(row.closest('nldd-form-section')).not.toBeNull();
+		// Under the heading of its section the row needs no label of its own.
+		expect(row.hasAttribute('label')).toBe(false);
+		const labels = [...row.querySelectorAll(':scope > nldd-form-field')].map((field) => field.getAttribute('label'));
+		expect(labels).toEqual(['Postcode', 'Huisnummer']);
+		for (const field of row.querySelectorAll('nldd-form-field')) {
+			expect(field.querySelector('nldd-validation-list, [slot="help-text"]')).toBeNull();
+		}
+		expect(row.querySelector(':scope > nldd-text[slot="help-text"]')).not.toBeNull();
 	});
 
 	it('heeft één primaire actie en geen uitweg ernaast', async () => {
@@ -51,7 +56,7 @@ describe('patroon: formulier met secties', () => {
 		expect(buttons[0].getAttribute('type')).toBe('submit');
 	});
 
-	it('markeert het optionele veld, niet de verplichte', async () => {
+	it('markeert de optionele velden, niet de verplichte', async () => {
 		await mount();
 		const optional = [...root.querySelectorAll('nldd-form-field[optional]')].map((field) => field.getAttribute('label'));
 		expect(optional).toEqual(['Opmerking']);

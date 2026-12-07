@@ -9,6 +9,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from './test-utils.js';
 import './components/forms/form-field/form-field.js';
+import './components/forms/form-field-row/form-field-row.js';
 import './components/inputs/text-field/text-field.js';
 import './components/status-and-feedback/banner/banner.js';
 import './components/status-and-feedback/status-bar/status-bar.js';
@@ -111,6 +112,7 @@ function deepContains(root: Element, node: Node): boolean {
 
 const CASES: Record<string, string> = {
 	'nldd-form-field': '<nldd-form-field label="Naam"><input><nldd-validation-list><nldd-validation-item hint>Verplicht</nldd-validation-item></nldd-validation-list></nldd-form-field>',
+	'nldd-form-field-row': '<nldd-form-field-row><nldd-form-field label="Postcode"><input id="reconnect-postcode"></nldd-form-field><nldd-form-field label="Huisnummer"><input></nldd-form-field><nldd-validation-list for="reconnect-postcode"><nldd-validation-item hint>Verplicht</nldd-validation-item></nldd-validation-list><nldd-text slot="help-text" for="reconnect-postcode"><p>Vier cijfers en twee letters</p></nldd-text></nldd-form-field-row>',
 	'nldd-banner': '<nldd-banner><span>Tekst</span></nldd-banner>',
 	'nldd-status-bar': '<nldd-status-bar><span>Tekst</span></nldd-status-bar>',
 	'nldd-menu (anchor)': '<div><button id="reconnect-anchor">Open</button><nldd-menu anchor="reconnect-anchor"><nldd-menu-item text="Een"></nldd-menu-item></nldd-menu></div>',

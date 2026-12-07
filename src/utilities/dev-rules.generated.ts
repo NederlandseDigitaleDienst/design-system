@@ -1785,6 +1785,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-form-field[label-alignment]:not([label-alignment=\"left\"], [label-alignment=\"right\"], [label-alignment=\"top\"])"
 	},
 	{
+		"id": "invalid-value-form-field-row-label-alignment",
+		"message": "`label-alignment` on nldd-form-field-row takes: left, right, top.",
+		"context": "nldd-form-field-row[label-alignment]:not([label-alignment=\"left\"], [label-alignment=\"right\"], [label-alignment=\"top\"])"
+	},
+	{
 		"id": "invalid-value-full-bleed-section-background",
 		"message": "`background` on nldd-full-bleed-section takes: base, inherit, tinted.",
 		"context": "nldd-full-bleed-section[background]:not([background=\"base\"], [background=\"inherit\"], [background=\"tinted\"])"

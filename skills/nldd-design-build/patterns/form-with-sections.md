@@ -14,7 +14,8 @@ Vragen op één pagina, in groepen onder een kop, zoals een aanvraag met een dee
 nldd-form                              name, method, label-alignment
   ├─ nldd-form-section                 een deel van het formulier
   │    ├─ nldd-title                   slot="header", heading-level
-  │    └─ nldd-form-field              per vraag in dat deel
+  │    ├─ nldd-form-field              per vraag in dat deel
+  │    └─ nldd-form-field-row          korte velden van één vraag naast elkaar
   └─ nldd-form-actions
        └─ nldd-button-group            de primaire actie, type="submit"
 ```
@@ -32,32 +33,26 @@ nldd-form                              name, method, label-alignment
       size="display-4"
     ></nldd-title>
 
-    <nldd-form-field
-      label="Adres"
-      group
-    >
-      <nldd-container
-        layout="row"
-        gap="8"
-      >
+    <nldd-form-field-row>
+      <nldd-form-field label="Postcode">
         <nldd-text-field
           name="postcode"
-          accessible-label="Postcode"
-          width="120px"
+          width="104px"
           autocomplete="postal-code"
           required
         ></nldd-text-field>
+      </nldd-form-field>
+      <nldd-form-field label="Huisnummer">
         <nldd-text-field
           name="huisnummer"
-          accessible-label="Huisnummer"
-          width="120px"
+          width="96px"
           required
         ></nldd-text-field>
-      </nldd-container>
+      </nldd-form-field>
       <nldd-text slot="help-text">
-        <p>Het adres van de woning waar de isolatie komt.</p>
+        <p>Vul het huisnummer in met de toevoeging, zoals 12a of 12-2.</p>
       </nldd-text>
-    </nldd-form-field>
+    </nldd-form-field-row>
 
     <nldd-form-field
       label="Opmerking"
@@ -117,7 +112,8 @@ nldd-form                              name, method, label-alignment
 
 **Een form section is een deel van het formulier, onder een kop.** Een [`nldd-form-section`](../../nldd-design/reference.md#nldd-form-section) zet de velden in het ritme van een formulier en houdt afstand tot wat ervoor en erna komt. De kop is een [`nldd-title`](../../nldd-design/reference.md#nldd-title) in het slot `header`, met het `heading-level` dat bij de pagina past: zo staat hij in de kopstructuur en springt een schermlezer ernaartoe.
 
-**Een vraag met meer invoervelden is geen sectie.** Een postcode en een huisnummer horen bij elkaar, maar ze zijn één vraag: een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) met `group`, zoals hier het adres. Een sectie groepeert vragen, een groep groepeert de invoervelden van één vraag.
+**Een vraag met meer invoervelden is geen sectie.** Postcode en huisnummer horen bij elkaar, maar ze zijn één vraag: een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row), zoals hier het adres. Een sectie groepeert vragen, een rij zet de velden van één vraag naast elkaar. De kop "Je woning" zegt al waar de rij over gaat, dus de rij heeft geen eigen label.
+
 ## Gezien in
 
 Apps bouwen de groepering vaak met de hand na, met een eigen kop en eigen afstand. Daarom staat de form section hier in de compositie.

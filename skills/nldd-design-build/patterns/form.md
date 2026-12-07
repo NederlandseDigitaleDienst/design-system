@@ -43,7 +43,7 @@ De volgorde volgt het gedachteproces en niet de database, zie de [ontwerprichtli
 
 **Het veld regelt de koppelingen, jij zet alleen de onderdelen erin.** Een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) vindt het invoerveld tussen zijn kinderen en koppelt het label, de eisen en de hulptekst eraan. Geen `for` en geen `id`: zet je die zelf, dan ga je ertegen in.
 
-**Eén vraag met meer invoervelden is één veld.** Een postcode en een huisnummer zijn samen de vraag naar een adres: een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) met `group`, waarin elk invoerveld zichzelf noemt met `accessible-label`. Zet de hulptekst van zo'n veld in de slot `help-text`, want het attribuut leest niet elke schermlezer voor.
+**Korte velden die samen één vraag zijn, staan in een rij.** Postcode en huisnummer zijn samen de vraag naar een adres: een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row) met een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) per vak, elk met zijn eigen label erboven. De toevoeging hoort in het huisnummerveld, zoals 12a of 12-2: wie een adres opschrijft, splitst die niet, en de dienst kan dat zelf. De meldingen en de hulptekst staan onder de hele rij, ook als ze over één veld gaan: geef ze dan `for` met de id van dat invoerveld, en laat de tekst het veld noemen, zoals "Vul een huisnummer in". Zo hoeft een smal vak geen lange melding te dragen. Onder een kop die zegt waar de rij over gaat, heeft de rij zelf geen label nodig.
 
 **Zet `label-alignment` op het formulier, niet per veld.** Het [`nldd-form`](../../nldd-design/reference.md#nldd-form) geeft die door aan elk veld en aan de acties, zodat de knoppen onder de velden uitkomen en niet onder de labels. Daarom staan de acties in een [`nldd-form-actions`](../../nldd-design/reference.md#nldd-form-actions) en niet los onder het formulier.
 
@@ -65,7 +65,7 @@ De volgorde volgt het gedachteproces en niet de database, zie de [ontwerprichtli
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: de koppeling van label en veld, de groepsnaam van een veld met `group` en van elke form section, de fout die aan het veld gekoppeld wordt, en de focus die bij het versturen naar het eerste veld gaat dat niet klopt.
+Wat je gratis krijgt: de koppeling van label en veld, de groepsnaam van een rij met een `label`, van een veld met `group` en van elke form section, de fout die aan het veld gekoppeld wordt, en de focus die bij het versturen naar het eerste veld gaat dat niet klopt.
 
 Wat jij nog moet doen: `autocomplete` per veld, want de browser kan niet raden wat een veld betekent, en een `type` die bij de invoer past, zoals `email` of `tel`.
 

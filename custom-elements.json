@@ -9068,12 +9068,271 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/forms/form-field/form-field.ts",
+      "path": "src/components/forms/form-field-row/form-field-row.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a date in three fields or a radio group with an \"Anders\" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. More than one question are more fields. The accessible name is the label, followed by \"optioneel\" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.",
-          "name": "NLDDFormField",
+          "description": "Short fields side by side that answer one question together, such as a postcode and a house number. Each field is an nldd-form-field with its own label above its box. What is said about them stands under the whole row, so a narrow field never has to hold a long message. The validation lists and the help text are children of the row, not of the fields in it. One with `for` is about the control with that id: it describes that control alone, and a list judges as soon as that control is `invalid`. One without `for` is about the row as a whole, such as an address that does not exist: a list judges as soon as any control in the row is `invalid`. A message under the row names the field it is about, because its place no longer says so: \"Vul een huisnummer in\", not \"Dit is verplicht\". The fields in a row have no validation list or help text of their own, and their labels stand above their boxes, whatever `label-alignment` the form has. The row is for fields that fit side by side on a phone as well; it wraps them only as a last resort. A row needs no label. Under a heading that says what it is about, such as \"Je woning\", the labels of its fields say enough, and the row adds no layer: no role and no name. Give it a `label` when its fields say little on their own, such as Dag, Maand and Jaar under \"Geboortedatum\". The row is then a group named by that label, as a fieldset with a legend is, and what is said about the row as a whole describes the group. Without a label, that goes to the first field.",
+          "name": "NLDDFormFieldRow",
+          "members": [
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, slotAssignment: 'manual' }",
+              "description": "The row places its children itself: the fields side by side, and the\nvalidation lists and help text about one control under them. The slot\nattribute cannot say that, since a list has no slot of its own to name,\nand writing one onto it would be writing into the app's markup."
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "labelAlignment",
+              "type": {
+                "text": "LabelAlignment | undefined"
+              },
+              "default": "undefined",
+              "description": "Controls how the label is positioned relative to the input.\n - 'top'   : label above the input (default)\n - 'right' : 240 px column, right-aligned text\n - 'left'  : 240 px column, left-aligned text\n\nCollapses to 'top' automatically when the container is < 640 px wide.\n\nDefault is `undefined` (and not `'top'`) so Lit doesn't reflect the\ndefault value to the attribute on first update. That keeps the\n\"no own value set\" state visible to CSS as `:not([label-alignment])`,\nwhich the alignment inherited from nldd-form relies on. Visually\n`undefined` and `'top'` render identically (no `[label-alignment]`\nrules apply for either).",
+              "attribute": "label-alignment",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Label text. When empty no label is rendered but side-alignment indent is preserved.",
+              "attribute": "label",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "supportingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Short supporting text shown below the label. Same typography as the\noptional badge. Use `help-text` for longer descriptive text.",
+              "attribute": "supporting-label",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "helpText",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain help text below the input. Help text with a link goes in the `help-text` slot.",
+              "attribute": "help-text",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "optional",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When true an \"Optional\" badge is shown next to the label.\nRequired fields are intentionally left unmarked per design spec.\n\nNote: nldd-form-field does not auto-propagate `required` or `aria-required`\nto the slotted input. If the field is required, set `required` directly\non the slotted input element so screen readers announce it correctly.",
+              "attribute": "optional",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "NLDDFormFieldBase",
+            "module": "/src/components/forms/form-field/form-field-base.js"
+          },
+          "tagName": "nldd-form-field-row",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              },
+              "description": "Override translation keys, the ones of nldd-form-field (the text of the optional badge); unset keys fall back to Dutch"
+            },
+            {
+              "name": "label-alignment",
+              "type": {
+                "text": "LabelAlignment | undefined"
+              },
+              "default": "undefined",
+              "description": "'top' (default) | 'right' | 'left'. Where the label of the row stands, as on nldd-form-field: beside the fields, it is the column the labels of the form stand in. A value of its own wins over the one of a wrapping nldd-form. The fields in the row keep their labels on top.",
+              "fieldName": "labelAlignment",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              },
+              "expandedType": {
+                "text": "'left' | 'right' | 'top'"
+              }
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name of the row as a group, above its fields. Omit when the labels of the fields say enough, such as under a heading.",
+              "fieldName": "label",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "name": "supporting-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Short supporting text below the label of the row. Supports **bold** markdown syntax. Read as part of the accessible description of the group.",
+              "fieldName": "supportingLabel",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "name": "help-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Help text below the row, about the row as a whole, as plain text. Supports **bold** markdown syntax. Help text with a link goes in the `help-text` slot, which takes its place.",
+              "fieldName": "helpText",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "name": "optional",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows an optional badge next to the label of the row, and adds it to the name of the group. Mark an optional field in the row on that field instead.",
+              "fieldName": "optional",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "name": "for",
+              "description": "On help text in the row: the id of the control it is about. It describes that control alone, and stands with the validation lists.",
+              "type": {
+                "text": "string"
+              },
+              "forChildren": true
+            }
+          ],
+          "keywords": [
+            "velden naast elkaar",
+            "postcode",
+            "huisnummer",
+            "adres"
+          ],
+          "related": [
+            "nldd-form-field"
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The nldd-form-field elements, side by side, and the nldd-validation-list elements, which stand under them."
+            },
+            {
+              "name": "help-text",
+              "description": "Help text with more than plain text in it, such as a link: an nldd-text with a `<p>` in it, under the row. Takes the place of `help-text`. With `for`, about that one control."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NLDDFormFieldRow",
+          "declaration": {
+            "name": "NLDDFormFieldRow",
+            "module": "src/components/forms/form-field-row/form-field-row.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "nldd-form-field-row",
+          "declaration": {
+            "name": "NLDDFormFieldRow",
+            "module": "src/components/forms/form-field-row/form-field-row.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/forms/form-field/form-field-base.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "isFormInput",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "el",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "Whether this element is the input a field is about.\n\nAsked, not inferred. Every input in this system carries\n`static isFormInput = true`, and a native `<input>`, `<select>` or\n`<textarea>` is one by the platform's own definition. Nothing else counts,\ndeliberately: half the components in the package accept `accessible-label`\nand taking that as the signal would let a tag or a button beside your field\nbe mistaken for the field.\n\nA consumer with an input of their own says so the same way, or names the\ncontrol themselves and leaves this field out of it."
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "NLDDFormFieldBase",
           "members": [
             {
               "kind": "field",
@@ -9128,14 +9387,296 @@
             },
             {
               "kind": "field",
-              "name": "group",
+              "name": "_isGroup",
               "type": {
                 "text": "boolean"
               },
+              "privacy": "protected",
+              "description": "Whether this is a group around its controls: named and described itself, and none of them.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "_groupTarget",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              },
+              "description": "What a group describes with its supporting label, its help text and a\nvalidation list without `for`: itself, once it has a name and with it\nthe role of a group. A group without a name has no role to carry a\ndescription, so nothing."
+            },
+            {
+              "kind": "field",
+              "name": "_childObserver",
+              "type": {
+                "text": "MutationObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_lists",
+              "type": {
+                "text": "FieldValidationList[]"
+              },
+              "privacy": "private",
+              "default": "[]",
+              "description": "The validation lists this field told what to read and describe, to take that back from one that leaves."
+            },
+            {
+              "kind": "field",
+              "name": "_appliedLabel",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The last label this field wrote onto the control, so it only takes back its own."
+            },
+            {
+              "kind": "field",
+              "name": "_input",
+              "type": {
+                "text": "Element | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The control this field is about now, to hand back what it wrote when that changes."
+            },
+            {
+              "kind": "field",
+              "name": "_describing",
+              "type": {
+                "text": "Element | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The element this field contributes its supporting label and help text to: its input, or itself as a group."
+            },
+            {
+              "kind": "field",
+              "name": "_pendingTags",
+              "privacy": "private",
+              "default": "new Set<string>()",
+              "description": "Tags of children that are not defined yet, waited for once each."
+            },
+            {
+              "kind": "field",
+              "name": "_inputs",
+              "type": {
+                "text": "readonly Element[]"
+              },
+              "privacy": "protected",
+              "default": "[]",
+              "description": "The inputs found last time, whose own content the observer leaves alone."
+            },
+            {
+              "kind": "field",
+              "name": "_grouped",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
               "default": "false",
-              "description": "Makes the field a group around more than one control, named by the label.\n\nThrough its own role and not a `<fieldset>`: a legend in a shadow root\ndoes not name the controls in its slot for NVDA in Firefox, which is why\nnldd-form-section rendered its fieldset in the light DOM. A role and a\nname on the host are the same thing to assistive software, and reach.",
-              "attribute": "group",
-              "reflects": true
+              "description": "Whether this field gave itself the role of a group, to take it back."
+            },
+            {
+              "kind": "field",
+              "name": "_settled",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "default": "false",
+              "description": "Whether the first update is behind us: Lit reports every property as changed on that one."
+            },
+            {
+              "kind": "method",
+              "name": "_needsLook",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "changed",
+                  "type": {
+                    "text": "Map<PropertyKey, unknown>"
+                  }
+                }
+              ],
+              "description": "Whether a change asks for a new look at the controls, their names and descriptions."
+            },
+            {
+              "kind": "method",
+              "name": "_awaitUndefined",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Waits for each child that is not defined yet, and looks again once it is.\n\nWhether an element is an input is asked of its class, and an element whose\nclass is not registered yet has none to ask. The autoloader defines tags in\nthe order it meets them, so the field is often defined before its input.\nUpgrading an element fires no mutation and no `slotchange`, so without this\nthe field never looks again (#512)."
+            },
+            {
+              "kind": "method",
+              "name": "_release",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "control",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ],
+              "description": "Hands back what this field wrote on a control it is no longer about."
+            },
+            {
+              "kind": "method",
+              "name": "_onSlotChange",
+              "privacy": "protected"
+            },
+            {
+              "kind": "method",
+              "name": "_applyGroup",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Gives this field the role and the name of a group, or takes them back.\n\nNo role without a label: a group without a name is announced as just\n\"group\", which tells a screen reader user less than no group at all."
+            },
+            {
+              "kind": "method",
+              "name": "_applyAccessibleLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ],
+              "description": "Hands the label to the control as its accessible name, through whichever\nchannel the control offers.\n\nIt has to be handed over rather than referenced. `for` and\n`aria-labelledby` are IDREFs and an IDREF only resolves inside its own\ntree, so a label in this shadow root cannot point at a control in the\nconsumer's light DOM.\n\nWhich channel is a question about the control, not about its element\nkind, and those two came apart. `accessible-label` is the naming channel\nof this system: a component that has it forwards the name to whatever it\nrenders inside. A native `<input>` takes `aria-label`. A component with\nneither carries a visible label of its own (`nldd-checkbox-field` and its\nsiblings), and that label already names the control. Overwriting it would\nreplace \"Nieuwsbrief\" with the caption above it, so those are left alone.\n\nThe caption fills a gap, it does not overrule. A name set on the control\nitself is the more specific one, so this field leaves it alone and never\ntakes back what it did not write."
+            },
+            {
+              "kind": "method",
+              "name": "_labelAttribute",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ],
+              "description": "The attribute through which this control takes a name, or null for one that names itself."
+            },
+            {
+              "kind": "method",
+              "name": "_accessibleName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The label as a name: without its markers, and with \"optioneel\" after it\nwhen the field is optional.\n\nThe badge is on screen beside the label, and a screen reader user needs it\nas much. In the name and not the description: a description is read later\nor not at all, depending on the reader's settings, while the name is read\nevery time the field is reached. This field composes the name as a string\nanyway, so where the badge sits in the layout makes no difference."
+            },
+            {
+              "kind": "method",
+              "name": "_adoptValidationLists",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": {
+                    "text": "Element | null"
+                  }
+                },
+                {
+                  "name": "inputs",
+                  "type": {
+                    "text": "readonly Element[]"
+                  }
+                }
+              ],
+              "description": "Tells every validation list in this field what it is about, so it does\nnot have to go looking. The list describes that control with its items\nitself.\n\nA list with a `for` of its own is left alone: that is how you say it is\nabout a different control than the first, and it describes that one.\n\nIn a `group` a list without `for` reads the value of the first control,\njudges as soon as any control of the group is `invalid`, and describes\nthe group: what it says is about the question as a whole. A list that\nreads a value then quietly reads the first one, and nothing on screen\nwould show it: the rules simply never match. Such a list needs a `for`."
+            },
+            {
+              "kind": "method",
+              "name": "_letGo",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "list",
+                  "type": {
+                    "text": "FieldValidationList"
+                  }
+                }
+              ],
+              "description": "Takes back what this field told a validation list that is no longer its\nown: a list without `for` is about no control of it any more, one with a\n`for` describes that control. One that is in another field now is that\nfield's to set."
+            },
+            {
+              "kind": "method",
+              "name": "_findInputs",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "Element[]"
+                }
+              },
+              "description": "The inputs in this field, in document order, wrapped or not. An input in\nanother one, such as a checkbox field in a checkbox group, is part of that\none and not counted.\n\nThe first is the one the field is about. A field with more than one is a\n`group`, and then names none of them.\n\nLooking inside matters because a `div` or an `nldd-container` around your\ninput is a normal thing to write. Stopping at that wrapper sent the id,\nthe name and the error wiring to the wrapper and left the field unnamed,\nwith nothing about it visible on screen.\n\nFinding nothing is a real answer: the field then wires up nothing at all\nand says so in DEV, rather than picking whatever came first and quietly\ntreating a tag or a button as your input."
+            },
+            {
+              "kind": "method",
+              "name": "_syncDescription",
+              "privacy": "protected",
+              "description": "Says the supporting label and the help text of this field to what it is\nabout: its input, or itself as a group. A group without a name has no role\nto carry a description, so nothing. The validation lists say their own\npart, and the input puts the parts in their order: the supporting label,\nwhat is wrong, the help text (see `contributeInputDescribedBy`).\n\nThe supporting label and `help-text` sit in this shadow root, where no\nreference from the control can reach them, so they go over as text. Help\ntext in the slot is in the light DOM and goes over as an element, which\nevery control can point at: a host that carries its own role, such as a\nradio group, says text only as `aria-description`, and a browser drops\nthat as soon as there is an `aria-describedby`."
+            },
+            {
+              "kind": "method",
+              "name": "_helpTexts",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "Element[]"
+                }
+              },
+              "description": "The elements in the `help-text` slot."
             },
             {
               "kind": "field",
@@ -9158,11 +9699,8 @@
                 "text": "LabelAlignment | undefined"
               },
               "default": "undefined",
-              "description": "'top' (default) | 'right' | 'left'. A value of its own wins over the one of a wrapping nldd-form.",
-              "fieldName": "labelAlignment",
-              "expandedType": {
-                "text": "'left' | 'right' | 'top'"
-              }
+              "description": "Controls how the label is positioned relative to the input.\n - 'top'   : label above the input (default)\n - 'right' : 240 px column, right-aligned text\n - 'left'  : 240 px column, left-aligned text\n\nCollapses to 'top' automatically when the container is < 640 px wide.\n\nDefault is `undefined` (and not `'top'`) so Lit doesn't reflect the\ndefault value to the attribute on first update. That keeps the\n\"no own value set\" state visible to CSS as `:not([label-alignment])`,\nwhich the alignment inherited from nldd-form relies on. Visually\n`undefined` and `'top'` render identically (no `[label-alignment]`\nrules apply for either).",
+              "fieldName": "labelAlignment"
             },
             {
               "name": "label",
@@ -9170,7 +9708,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Field label text. Omit for no-label layout. Supports **bold** markdown syntax, for the word to type in a confirmation; the accessible name of the control takes the text without the markers.",
+              "description": "Label text. When empty no label is rendered but side-alignment indent is preserved.",
               "fieldName": "label"
             },
             {
@@ -9179,7 +9717,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input, first, before the validation and the help text.",
+              "description": "Short supporting text shown below the label. Same typography as the\noptional badge. Use `help-text` for longer descriptive text.",
               "fieldName": "supportingLabel"
             },
             {
@@ -9188,7 +9726,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the supporting label and the validation. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.",
+              "description": "Plain help text below the input. Help text with a link goes in the `help-text` slot.",
               "fieldName": "helpText"
             },
             {
@@ -9197,17 +9735,8 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Shows an optional badge next to the label, and adds it to the accessible name of the input. Its text is the translation key `components.form-field.optional-label` (\"Optioneel\"); the name is `components.form-field.optional-accessible-label` (\"{label}, optioneel\").",
+              "description": "When true an \"Optional\" badge is shown next to the label.\nRequired fields are intentionally left unmarked per design spec.\n\nNote: nldd-form-field does not auto-propagate `required` or `aria-required`\nto the slotted input. If the field is required, set `required` directly\non the slotted input element so screen readers announce it correctly.",
               "fieldName": "optional"
-            },
-            {
-              "name": "group",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "One question answered with more than one control, such as a postcode and a house number. The field is then a group named by the label, as a fieldset with a legend is, and each control names itself. Without a `label` it takes no role. A radio group or a checkbox group is a group of its own already and needs no `group`.",
-              "fieldName": "group"
             },
             {
               "name": "translations",
@@ -9219,8 +9748,7 @@
               "inheritedFrom": {
                 "name": "withTranslations",
                 "module": "src/utilities/with-translations.ts"
-              },
-              "description": "Override translation keys, such as the text of the optional badge; unset keys fall back to Dutch"
+              }
             }
           ],
           "mixins": [
@@ -9232,6 +9760,229 @@
           "superclass": {
             "name": "LitElement",
             "package": "lit"
+          },
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "isFormInput",
+          "declaration": {
+            "name": "isFormInput",
+            "module": "src/components/forms/form-field/form-field-base.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NLDDFormFieldBase",
+          "declaration": {
+            "name": "NLDDFormFieldBase",
+            "module": "src/components/forms/form-field/form-field-base.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/forms/form-field/form-field.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a radio group with an \"Anders\" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. Short fields side by side, such as a postcode and a house number, each with a label of their own, are fields in an nldd-form-field-row. More than one question are more fields. The accessible name is the label, followed by \"optioneel\" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.",
+          "name": "NLDDFormField",
+          "members": [
+            {
+              "kind": "field",
+              "name": "group",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Makes the field a group around more than one control, named by the label.\n\nThrough its own role and not a `<fieldset>`: a legend in a shadow root\ndoes not name the controls in its slot for NVDA in Firefox, which is why\nnldd-form-section rendered its fieldset in the light DOM. A role and a\nname on the host are the same thing to assistive software, and reach.",
+              "attribute": "group",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "labelAlignment",
+              "type": {
+                "text": "LabelAlignment | undefined"
+              },
+              "default": "undefined",
+              "description": "Controls how the label is positioned relative to the input.\n - 'top'   : label above the input (default)\n - 'right' : 240 px column, right-aligned text\n - 'left'  : 240 px column, left-aligned text\n\nCollapses to 'top' automatically when the container is < 640 px wide.\n\nDefault is `undefined` (and not `'top'`) so Lit doesn't reflect the\ndefault value to the attribute on first update. That keeps the\n\"no own value set\" state visible to CSS as `:not([label-alignment])`,\nwhich the alignment inherited from nldd-form relies on. Visually\n`undefined` and `'top'` render identically (no `[label-alignment]`\nrules apply for either).",
+              "attribute": "label-alignment",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Label text. When empty no label is rendered but side-alignment indent is preserved.",
+              "attribute": "label",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "supportingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Short supporting text shown below the label. Same typography as the\noptional badge. Use `help-text` for longer descriptive text.",
+              "attribute": "supporting-label",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "helpText",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Plain help text below the input. Help text with a link goes in the `help-text` slot.",
+              "attribute": "help-text",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "optional",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "When true an \"Optional\" badge is shown next to the label.\nRequired fields are intentionally left unmarked per design spec.\n\nNote: nldd-form-field does not auto-propagate `required` or `aria-required`\nto the slotted input. If the field is required, set `required` directly\non the slotted input element so screen readers announce it correctly.",
+              "attribute": "optional",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "group",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "One question answered with more than one control, such as a radio group with an \"Anders\" text field. The field is then a group named by the label, as a fieldset with a legend is, and each control names itself. Without a `label` it takes no role. A radio group or a checkbox group is a group of its own already and needs no `group`. Fields side by side that each need a visible label go in an nldd-form-field-row.",
+              "fieldName": "group"
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              },
+              "description": "Override translation keys, such as the text of the optional badge; unset keys fall back to Dutch"
+            },
+            {
+              "name": "label-alignment",
+              "type": {
+                "text": "LabelAlignment | undefined"
+              },
+              "default": "undefined",
+              "description": "'top' (default) | 'right' | 'left'. A value of its own wins over the one of a wrapping nldd-form.",
+              "fieldName": "labelAlignment",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              },
+              "expandedType": {
+                "text": "'left' | 'right' | 'top'"
+              }
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Field label text. Omit for no-label layout. Supports **bold** markdown syntax, for the word to type in a confirmation; the accessible name of the control takes the text without the markers.",
+              "fieldName": "label",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "name": "supporting-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input, first, before the validation and the help text.",
+              "fieldName": "supportingLabel",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "name": "help-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the supporting label and the validation. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads.",
+              "fieldName": "helpText",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            },
+            {
+              "name": "optional",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows an optional badge next to the label, and adds it to the accessible name of the input. Its text is the translation key `components.form-field.optional-label` (\"Optioneel\"); the name is `components.form-field.optional-accessible-label` (\"{label}, optioneel\").",
+              "fieldName": "optional",
+              "inheritedFrom": {
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "NLDDFormFieldBase",
+            "module": "/src/components/forms/form-field/form-field-base.js"
           },
           "tagName": "nldd-form-field",
           "customElement": true,
@@ -9252,6 +10003,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "LabelAlignment",
+          "declaration": {
+            "name": "LabelAlignment",
+            "module": "./form-field-base.js"
+          }
+        },
         {
           "kind": "js",
           "name": "NLDDFormField",
@@ -9341,7 +10100,7 @@
           "attributes": [
             {
               "name": "label-alignment",
-              "description": "Default `label-alignment` for descendant nldd-form-field and nldd-form-actions ('top' | 'right' | 'left'). A `label-alignment` of its own on the descendant wins.",
+              "description": "Default `label-alignment` for descendant nldd-form-field, nldd-form-field-row and nldd-form-actions ('top' | 'right' | 'left'). A `label-alignment` of its own on the descendant wins. A field inside a row keeps its label on top.",
               "type": {
                 "text": "'top'|'right'|'left'"
               }
@@ -9978,6 +10737,14 @@
           "declaration": {
             "name": "NLDDFormField",
             "module": "./forms/form-field/form-field.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NLDDFormFieldRow",
+          "declaration": {
+            "name": "NLDDFormFieldRow",
+            "module": "./forms/form-field-row/form-field-row.js"
           }
         },
         {
@@ -57641,7 +58408,7 @@
           "type": {
             "text": "Record<string, () => Promise<unknown>>"
           },
-          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
+          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-field-row': () => import('../components/forms/form-field-row/form-field-row.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
           "description": "Per nldd-* tag, a dynamic import of the module that defines it."
         }
       ],

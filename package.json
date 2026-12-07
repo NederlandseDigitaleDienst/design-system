@@ -131,6 +131,10 @@
       "types": "./dist/components/forms/form-field/form-field.d.ts",
       "default": "./dist/components/forms/form-field/form-field.js"
     },
+    "./form-field-row": {
+      "types": "./dist/components/forms/form-field-row/form-field-row.d.ts",
+      "default": "./dist/components/forms/form-field-row/form-field-row.js"
+    },
     "./validation-list": {
       "types": "./dist/components/forms/validation-list/validation-list.d.ts",
       "default": "./dist/components/forms/validation-list/validation-list.js"

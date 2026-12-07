@@ -10,32 +10,26 @@
       size="display-4"
     ></nldd-title>
 
-    <nldd-form-field
-      label="Adres"
-      group
-    >
-      <nldd-container
-        layout="row"
-        gap="8"
-      >
+    <nldd-form-field-row>
+      <nldd-form-field label="Postcode">
         <nldd-text-field
           name="postcode"
-          accessible-label="Postcode"
-          width="120px"
+          width="104px"
           autocomplete="postal-code"
           required
         ></nldd-text-field>
+      </nldd-form-field>
+      <nldd-form-field label="Huisnummer">
         <nldd-text-field
           name="huisnummer"
-          accessible-label="Huisnummer"
-          width="120px"
+          width="96px"
           required
         ></nldd-text-field>
-      </nldd-container>
+      </nldd-form-field>
       <nldd-text slot="help-text">
-        <p>Het adres van de woning waar de isolatie komt.</p>
+        <p>Vul het huisnummer in met de toevoeging, zoals 12a of 12-2.</p>
       </nldd-text>
-    </nldd-form-field>
+    </nldd-form-field-row>
 
     <nldd-form-field
       label="Opmerking"

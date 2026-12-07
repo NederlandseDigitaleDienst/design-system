@@ -1185,7 +1185,7 @@ Nederlandse Digitale Dienst Form Component Plain custom element (extends HTMLEle
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `label-alignment` | `'top'\|'right'\|'left'` | Default `label-alignment` for descendant nldd-form-field and nldd-form-actions ('top' \| 'right' \| 'left'). A `label-alignment` of its own on the descendant wins. |
+| `label-alignment` | `'top'\|'right'\|'left'` | Default `label-alignment` for descendant nldd-form-field, nldd-form-field-row and nldd-form-actions ('top' \| 'right' \| 'left'). A `label-alignment` of its own on the descendant wins. A field inside a row keeps its label on top. |
 | `name` | `string` | Form name |
 | `autocomplete` | `'on'\|'off'` | 'on' \| 'off' (form-level autofill toggle) |
 | `target` | `string` | Submit target ('_self' \| '_blank' \| ...) |
@@ -1235,7 +1235,7 @@ A layout wrapper for the action buttons at the bottom of a form (typically a sub
 
 ### `<nldd-form-field>`
 
-A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a date in three fields or a radio group with an "Anders" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. More than one question are more fields. The accessible name is the label, followed by "optioneel" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.
+A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a radio group with an "Anders" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. Short fields side by side, such as a postcode and a house number, each with a label of their own, are fields in an nldd-form-field-row. More than one question are more fields. The accessible name is the label, followed by "optioneel" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.
 
 **Keywords:** veld, label.
 
@@ -1266,7 +1266,7 @@ A field around one input: its label, supporting label, optional badge, validatio
 | `supporting-label` | `string` | Short supporting text below the label. Same typography as optional badge. Supports **bold** markdown syntax. Read as part of the accessible description of the input, first, before the validation and the help text. |
 | `help-text` | `string` | Help text below the input, as plain text. Supports **bold** markdown syntax. Read as part of the accessible description of the input, after the supporting label and the validation. Help text with a link, or text that every screen reader has to read, goes in the `help-text` slot, which takes its place: on a control with a role of its own and on a `group`, `help-text` is an `aria-description`, which not every screen reader reads. |
 | `optional` | `boolean` | Shows an optional badge next to the label, and adds it to the accessible name of the input. Its text is the translation key `components.form-field.optional-label` ("Optioneel"); the name is `components.form-field.optional-accessible-label` ("{label}, optioneel"). |
-| `group` | `boolean` | One question answered with more than one control, such as a postcode and a house number. The field is then a group named by the label, as a fieldset with a legend is, and each control names itself. Without a `label` it takes no role. A radio group or a checkbox group is a group of its own already and needs no `group`. |
+| `group` | `boolean` | One question answered with more than one control, such as a radio group with an "Anders" text field. The field is then a group named by the label, as a fieldset with a legend is, and each control names itself. Without a `label` it takes no role. A radio group or a checkbox group is a group of its own already and needs no `group`. Fields side by side that each need a visible label go in an nldd-form-field-row. |
 | `translations` | `object` | Override translation keys, such as the text of the optional badge; unset keys fall back to Dutch |
 
 **Slots**
@@ -1275,6 +1275,33 @@ A field around one input: its label, supporting label, optional badge, validatio
 | --- | --- |
 | _(default)_ | The slotted input (e.g. nldd-text-field) and its nldd-validation-list. |
 | `help-text` | Help text with more than plain text in it, such as a link: an nldd-text with a `<p>` in it. It takes the look of help text, whatever `size`, `color` or `weight` it has. Takes the place of `help-text`. |
+
+### `<nldd-form-field-row>`
+
+Short fields side by side that answer one question together, such as a postcode and a house number. Each field is an nldd-form-field with its own label above its box. What is said about them stands under the whole row, so a narrow field never has to hold a long message. The validation lists and the help text are children of the row, not of the fields in it. One with `for` is about the control with that id: it describes that control alone, and a list judges as soon as that control is `invalid`. One without `for` is about the row as a whole, such as an address that does not exist: a list judges as soon as any control in the row is `invalid`. A message under the row names the field it is about, because its place no longer says so: "Vul een huisnummer in", not "Dit is verplicht". The fields in a row have no validation list or help text of their own, and their labels stand above their boxes, whatever `label-alignment` the form has. The row is for fields that fit side by side on a phone as well; it wraps them only as a last resort. A row needs no label. Under a heading that says what it is about, such as "Je woning", the labels of its fields say enough, and the row adds no layer: no role and no name. Give it a `label` when its fields say little on their own, such as Dag, Maand and Jaar under "Geboortedatum". The row is then a group named by that label, as a fieldset with a legend is, and what is said about the row as a whole describes the group. Without a label, that goes to the first field.
+
+**Keywords:** velden naast elkaar, postcode, huisnummer, adres.
+
+**Related:** `<nldd-form-field>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `label-alignment` | `'top'\|'right'\|'left'` | 'top' (default) \| 'right' \| 'left'. Where the label of the row stands, as on nldd-form-field: beside the fields, it is the column the labels of the form stand in. A value of its own wins over the one of a wrapping nldd-form. The fields in the row keep their labels on top. |
+| `label` | `string` | Name of the row as a group, above its fields. Omit when the labels of the fields say enough, such as under a heading. |
+| `supporting-label` | `string` | Short supporting text below the label of the row. Supports **bold** markdown syntax. Read as part of the accessible description of the group. |
+| `help-text` | `string` | Help text below the row, about the row as a whole, as plain text. Supports **bold** markdown syntax. Help text with a link goes in the `help-text` slot, which takes its place. |
+| `optional` | `boolean` | Shows an optional badge next to the label of the row, and adds it to the name of the group. Mark an optional field in the row on that field instead. |
+| `translations` | `object` | Override translation keys, the ones of nldd-form-field (the text of the optional badge); unset keys fall back to Dutch |
+| `for` | `string` | On help text in the row: the id of the control it is about. It describes that control alone, and stands with the validation lists. |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | The nldd-form-field elements, side by side, and the nldd-validation-list elements, which stand under them. |
+| `help-text` | Help text with more than plain text in it, such as a link: an nldd-text with a `<p>` in it, under the row. Takes the place of `help-text`. With `for`, about that one control. |
 
 ### `<nldd-form-section>`
 
