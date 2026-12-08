@@ -22,7 +22,8 @@ nldd-shell
             └─ nldd-form               alleen de vragen van deze stap
                  ├─ nldd-form-field    of nldd-form-section, als de stap delen heeft
                  └─ nldd-form-actions
-                      └─ nldd-button-group  "Verder naar …", end-icon="chevron-right", type="submit"
+                      ├─ nldd-button-group  "Verder naar …", end-icon="chevron-right", type="submit"
+                      └─ nldd-text          size="sm", color="secondary", dat het formulier bewaart wat er is ingevuld
 ```
 
 ```html
@@ -118,6 +119,12 @@ nldd-shell
               end-icon="chevron-right"
             ></nldd-button>
           </nldd-button-group>
+          <nldd-spacer size="8"></nldd-spacer>
+          <nldd-text
+            size="sm"
+            color="secondary"
+            text="We bewaren wat je invult. Log je opnieuw in, dan ga je verder waar je was."
+          ></nldd-text>
         </nldd-form-actions>
       </nldd-form>
     </nldd-simple-section>

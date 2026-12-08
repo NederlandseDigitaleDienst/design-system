@@ -80,4 +80,26 @@ describe('patroon: formulier met step-list', () => {
 		const back = root.querySelector('nldd-page[slot="main"] nldd-top-title-bar')!;
 		expect(back.getAttribute('back-text')).toBe(sidebar.getAttribute('text'));
 	});
+
+	it('zegt onder de knop dat het formulier bewaart wat er is ingevuld, en heeft geen knop om af te sluiten', async () => {
+		await mount();
+		expect(root.querySelector('nldd-top-title-bar[dismiss-text]')).toBeNull();
+		const actions = [...root.querySelector('nldd-form-actions')!.children].map((child) => child.localName);
+		expect(actions).toEqual(['nldd-button-group', 'nldd-spacer', 'nldd-text']);
+		const note = root.querySelector('nldd-form-actions > nldd-text')!;
+		expect([note.getAttribute('size'), note.getAttribute('color')]).toEqual(['sm', 'secondary']);
+		expect(note.getAttribute('text')).toContain('bewaren');
+	});
+
+	it('zet verwijderen onderaan in de zijbalk, in een box zonder rood, met de vraag boven de knop', async () => {
+		await mount();
+		const section = root.querySelector('nldd-page[slot="primary-sidebar"] nldd-simple-section')!;
+		const box = section.lastElementChild!;
+		expect(box.localName).toBe('nldd-box');
+		expect(box.hasAttribute('background')).toBe(false);
+		const parts = [...box.querySelector('nldd-container')!.children];
+		expect(parts.map((part) => part.localName)).toEqual(['nldd-text', 'nldd-spacer', 'nldd-button']);
+		expect(parts[0].getAttribute('text')).toMatch(/^Wil je stoppen.*niet terugdraaien\.$/);
+		expect(['text', 'appearance', 'size'].map((name) => parts[2].getAttribute(name))).toEqual(['Aanvraag verwijderen', 'neutral-base', 'sm']);
+	});
 });

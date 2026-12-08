@@ -71,4 +71,14 @@ describe('patroon: formulier met step-bar', () => {
 		expect(button.getAttribute('text')).toBe(`Verder naar ${steps()[current + 1].getAttribute('text')!.toLowerCase()}`);
 		expect(button.getAttribute('end-icon')).toBe('chevron-right');
 	});
+
+	it('zegt onder de knop dat het formulier bewaart wat er is ingevuld, en heeft geen knop om af te sluiten', async () => {
+		await mount();
+		expect(root.querySelector('nldd-top-title-bar[dismiss-text]')).toBeNull();
+		const actions = [...root.querySelector('nldd-form-actions')!.children].map((child) => child.localName);
+		expect(actions).toEqual(['nldd-button-group', 'nldd-spacer', 'nldd-text']);
+		const note = root.querySelector('nldd-form-actions > nldd-text')!;
+		expect([note.getAttribute('size'), note.getAttribute('color')]).toEqual(['sm', 'secondary']);
+		expect(note.getAttribute('text')).toContain('bewaren');
+	});
 });

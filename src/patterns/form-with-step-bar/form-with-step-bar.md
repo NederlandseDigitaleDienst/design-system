@@ -16,7 +16,8 @@ nldd-shell
             └─ nldd-form               alleen de vragen van deze stap
                  ├─ nldd-form-field    of nldd-form-section, als de stap delen heeft
                  └─ nldd-form-actions
-                      └─ nldd-button-group  "Verder naar …", end-icon="chevron-right", type="submit"
+                      ├─ nldd-button-group  "Verder naar …", end-icon="chevron-right", type="submit"
+                      └─ nldd-text          size="sm", color="secondary", dat het formulier bewaart wat er is ingevuld
 ```
 
 <!-- voorbeeld: Standaard -->

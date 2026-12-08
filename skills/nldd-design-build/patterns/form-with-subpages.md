@@ -16,15 +16,19 @@ nldd-shell
        ├─ nldd-page                         slot="primary-sidebar", de stappen
        │    ├─ nldd-top-title-bar           slot="header", de naam van het formulier
        │    └─ nldd-simple-section
-       │         └─ nldd-list               type="tree", dividers="never"
-       │              └─ nldd-list-item     per stap; expanded als hij open is
-       │                   ├─ nldd-list-item-segment     width="full", href als je er geweest bent
-       │                   │    ├─ nldd-step-cell        status, size="md", line op de stap waar je in zit, zolang hij open is
-       │                   │    ├─ nldd-spacer-cell
-       │                   │    └─ nldd-text-cell
-       │                   ├─ nldd-list-item-segment     button, disclosure: het pijltje
-       │                   └─ nldd-list-item             slot="children", per subpagina
-       │                        └─ nldd-step-cell        level="minor"
+       │         ├─ nldd-list               type="tree", dividers="never"
+       │         │    └─ nldd-list-item     per stap; expanded als hij open is
+       │         │         ├─ nldd-list-item-segment     width="full", href als je er geweest bent
+       │         │         │    ├─ nldd-step-cell        status, size="md", line op de stap waar je in zit, zolang hij open is
+       │         │         │    ├─ nldd-spacer-cell
+       │         │         │    └─ nldd-text-cell
+       │         │         ├─ nldd-list-item-segment     button, disclosure: het pijltje
+       │         │         └─ nldd-list-item             slot="children", per subpagina
+       │         │              └─ nldd-step-cell        level="minor"
+       │         └─ nldd-box                onderaan, stoppen met de aanvraag
+       │              └─ nldd-container     padding="16"
+       │                   ├─ nldd-text     size="sm", color="secondary", de vraag en wat er verloren gaat
+       │                   └─ nldd-button   size="sm", appearance="neutral-base", "Aanvraag verwijderen"
        └─ nldd-page                         slot="main", landmarks="page", de subpagina zelf
             ├─ nldd-top-title-bar           slot="header", terug naar de aanvraag
             └─ nldd-simple-section
@@ -163,6 +167,22 @@ nldd-shell
             <nldd-text-cell text="Samenvatting"></nldd-text-cell>
           </nldd-list-item>
         </nldd-list>
+        <nldd-spacer size="32"></nldd-spacer>
+        <nldd-box>
+          <nldd-container padding="16">
+            <nldd-text
+              size="sm"
+              color="secondary"
+              text="Wil je stoppen met deze aanvraag? Dan verwijderen we alles wat je hebt ingevuld. Dat kun je niet terugdraaien."
+            ></nldd-text>
+            <nldd-spacer size="12"></nldd-spacer>
+            <nldd-button
+              appearance="neutral-base"
+              size="sm"
+              text="Aanvraag verwijderen"
+            ></nldd-button>
+          </nldd-container>
+        </nldd-box>
       </nldd-simple-section>
     </nldd-page>
 
@@ -242,6 +262,12 @@ nldd-shell
                 end-icon="chevron-right"
               ></nldd-button>
             </nldd-button-group>
+            <nldd-spacer size="8"></nldd-spacer>
+            <nldd-text
+              size="sm"
+              color="secondary"
+              text="We bewaren wat je invult. Log je opnieuw in, dan ga je verder waar je was."
+            ></nldd-text>
           </nldd-form-actions>
         </nldd-form>
       </nldd-simple-section>
