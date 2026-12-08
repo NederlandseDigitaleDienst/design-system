@@ -72,7 +72,7 @@ nldd-shell
         color="success"
         size="48"
       ></nldd-icon>
-      <nldd-spacer size="16"></nldd-spacer>
+      <nldd-spacer size="8"></nldd-spacer>
       <nldd-title
         text="We hebben je aanvraag ontvangen"
         heading-level="1"
