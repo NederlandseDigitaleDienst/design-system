@@ -30,10 +30,10 @@ function groupOf(el: HTMLElement): { role: string | null; name: string | null } 
 
 const FIELDS = `
 	<nldd-form-field label="Postcode">
-		<nldd-text-field id="postcode" name="postcode" width="104px"></nldd-text-field>
+		<nldd-text-field id="postcode" name="postcode" width="128px"></nldd-text-field>
 	</nldd-form-field>
 	<nldd-form-field label="Huisnummer">
-		<nldd-text-field id="huisnummer" name="huisnummer" width="80px"></nldd-text-field>
+		<nldd-text-field id="huisnummer" name="huisnummer" width="112px"></nldd-text-field>
 	</nldd-form-field>
 `;
 

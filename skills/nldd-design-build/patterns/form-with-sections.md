@@ -37,7 +37,7 @@ nldd-form                              name, method, label-alignment
       <nldd-form-field label="Postcode">
         <nldd-text-field
           name="postcode"
-          width="104px"
+          width="128px"
           autocomplete="postal-code"
           required
         ></nldd-text-field>
@@ -45,7 +45,7 @@ nldd-form                              name, method, label-alignment
       <nldd-form-field label="Huisnummer">
         <nldd-text-field
           name="huisnummer"
-          width="96px"
+          width="112px"
           required
         ></nldd-text-field>
       </nldd-form-field>

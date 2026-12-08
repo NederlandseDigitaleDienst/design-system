@@ -59,7 +59,7 @@ const fields = html`
 		<nldd-text-field
 			id="postcode"
 			name="postcode"
-			width="104px"
+			width="128px"
 			autocomplete="postal-code"
 			required
 		></nldd-text-field>
@@ -68,7 +68,7 @@ const fields = html`
 		<nldd-text-field
 			id="huisnummer"
 			name="huisnummer"
-			width="96px"
+			width="112px"
 			required
 		></nldd-text-field>
 	</nldd-form-field>
@@ -101,7 +101,7 @@ export const MetEenFout = () => html`
 			<nldd-text-field
 				id="postcode-fout"
 				name="postcode"
-				width="104px"
+				width="128px"
 				value="1234 AB"
 				autocomplete="postal-code"
 				required
@@ -111,7 +111,7 @@ export const MetEenFout = () => html`
 			<nldd-text-field
 				id="huisnummer-fout"
 				name="huisnummer"
-				width="96px"
+				width="112px"
 				required
 				invalid
 			></nldd-text-field>
@@ -134,7 +134,7 @@ export const MetEenFoutOverDeHeleRij = () => html`
 		<nldd-form-field label="Postcode">
 			<nldd-text-field
 				name="postcode"
-				width="104px"
+				width="128px"
 				value="1234 AB"
 				autocomplete="postal-code"
 				invalid
@@ -143,7 +143,7 @@ export const MetEenFoutOverDeHeleRij = () => html`
 		<nldd-form-field label="Huisnummer">
 			<nldd-text-field
 				name="huisnummer"
-				width="96px"
+				width="112px"
 				value="900"
 				unmet="adres-onbekend"
 				invalid

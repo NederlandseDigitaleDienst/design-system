@@ -46,10 +46,10 @@
  * @example
  * <nldd-form-field-row>
  *   <nldd-form-field label="Postcode">
- *     <nldd-text-field id="postcode" name="postcode" width="104px" autocomplete="postal-code" required></nldd-text-field>
+ *     <nldd-text-field id="postcode" name="postcode" width="128px" autocomplete="postal-code" required></nldd-text-field>
  *   </nldd-form-field>
  *   <nldd-form-field label="Huisnummer">
- *     <nldd-text-field id="huisnummer" name="huisnummer" width="96px" required invalid></nldd-text-field>
+ *     <nldd-text-field id="huisnummer" name="huisnummer" width="112px" required invalid></nldd-text-field>
  *   </nldd-form-field>
  *   <nldd-validation-list for="huisnummer">
  *     <nldd-validation-item id="huisnummer-required" required>Vul een huisnummer in</nldd-validation-item>

@@ -393,7 +393,7 @@ export const MentionsInEenOverlay = {
 		const tags = [
 			{ trigger: '#', source: (query: string) => ['beleid', 'begroting', 'besluit', 'bezwaar']
 				.filter((tag) => tag.startsWith(query.toLowerCase()))
-				.map((tag) => ({ id: tag, text: tag, symbol: '#' })) },
+				.map((tag) => ({ id: tag, text: tag, icon: 'tag' })) },
 		];
 		const open = (e: Record<string, any>) => e.currentTarget.nextElementSibling.show();
 		return html`
