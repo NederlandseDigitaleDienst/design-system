@@ -21,10 +21,8 @@ nldd-shell
        │         │         ├─ nldd-step-cell     status, size="md", position
        │         │         ├─ nldd-spacer-cell
        │         │         └─ nldd-text-cell     de naam van de stap
-       │         └─ nldd-box           onderaan, stoppen met de aanvraag
-       │              └─ nldd-container     padding="16"
-       │                   ├─ nldd-text     size="sm", color="secondary", de vraag en wat er verloren gaat
-       │                   └─ nldd-button   size="sm", appearance="neutral-base", "Aanvraag verwijderen"
+       │         ├─ nldd-text          size="sm", color="secondary", onderaan: de vraag en wat er verloren gaat
+       │         └─ nldd-button        size="sm", appearance="neutral-base", "Aanvraag verwijderen"
        └─ nldd-page                    slot="main", landmarks="page", de stap zelf
             ├─ nldd-top-title-bar      slot="header", terug naar de aanvraag
             └─ nldd-simple-section
@@ -148,21 +146,17 @@ nldd-shell
             </nldd-list-item>
         </nldd-list>
         <nldd-spacer size="32"></nldd-spacer>
-        <nldd-box>
-          <nldd-container padding="16">
-            <nldd-text
-              size="sm"
-              color="secondary"
-              text="Wil je stoppen met deze aanvraag? Dan verwijderen we alles wat je hebt ingevuld. Dat kun je niet terugdraaien."
-            ></nldd-text>
-            <nldd-spacer size="12"></nldd-spacer>
-            <nldd-button
-              appearance="neutral-base"
-              size="sm"
-              text="Aanvraag verwijderen"
-            ></nldd-button>
-          </nldd-container>
-        </nldd-box>
+        <nldd-text
+          size="sm"
+          color="secondary"
+          text="Wil je stoppen met deze aanvraag? Dan verwijderen we alles wat je hebt ingevuld. Dat kun je niet terugdraaien."
+        ></nldd-text>
+        <nldd-spacer size="12"></nldd-spacer>
+        <nldd-button
+          appearance="neutral-base"
+          size="sm"
+          text="Aanvraag verwijderen"
+        ></nldd-button>
       </nldd-simple-section>
     </nldd-page>
 

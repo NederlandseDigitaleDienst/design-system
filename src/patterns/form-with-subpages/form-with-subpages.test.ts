@@ -108,15 +108,13 @@ describe("patroon: formulier met subpagina's", () => {
 		expect(note.getAttribute('text')).toContain('bewaren');
 	});
 
-	it('zet verwijderen onderaan in de zijbalk, in een box zonder rood, met de vraag boven de knop', async () => {
+	it('zet verwijderen onderaan in de zijbalk, zonder vlak, met de vraag boven de knop', async () => {
 		await mount();
 		const section = root.querySelector('nldd-page[slot="primary-sidebar"] nldd-simple-section')!;
-		const box = section.lastElementChild!;
-		expect(box.localName).toBe('nldd-box');
-		expect(box.hasAttribute('background')).toBe(false);
-		const parts = [...box.querySelector('nldd-container')!.children];
-		expect(parts.map((part) => part.localName)).toEqual(['nldd-text', 'nldd-spacer', 'nldd-button']);
-		expect(parts[0].getAttribute('text')).toMatch(/^Wil je stoppen.*niet terugdraaien\.$/);
-		expect(['text', 'appearance', 'size'].map((name) => parts[2].getAttribute(name))).toEqual(['Aanvraag verwijderen', 'neutral-base', 'sm']);
+		const tail = [...section.children].slice(-4);
+		expect(tail.map((part) => part.localName)).toEqual(['nldd-spacer', 'nldd-text', 'nldd-spacer', 'nldd-button']);
+		expect(tail[1].getAttribute('text')).toMatch(/^Wil je stoppen.*niet terugdraaien\.$/);
+		expect(['text', 'appearance', 'size'].map((name) => tail[3].getAttribute(name))).toEqual(['Aanvraag verwijderen', 'neutral-base', 'sm']);
+		expect(root.querySelector('nldd-box')).toBeNull();
 	});
 });

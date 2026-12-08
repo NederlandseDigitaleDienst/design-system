@@ -19,10 +19,8 @@ nldd-shell
        │         │         ├─ nldd-list-item-segment     button, disclosure: het pijltje
        │         │         └─ nldd-list-item             slot="children", per subpagina
        │         │              └─ nldd-step-cell        level="minor"
-       │         └─ nldd-box                onderaan, stoppen met de aanvraag
-       │              └─ nldd-container     padding="16"
-       │                   ├─ nldd-text     size="sm", color="secondary", de vraag en wat er verloren gaat
-       │                   └─ nldd-button   size="sm", appearance="neutral-base", "Aanvraag verwijderen"
+       │         ├─ nldd-text               size="sm", color="secondary", onderaan: de vraag en wat er verloren gaat
+       │         └─ nldd-button             size="sm", appearance="neutral-base", "Aanvraag verwijderen"
        └─ nldd-page                         slot="main", landmarks="page", de subpagina zelf
             ├─ nldd-top-title-bar           slot="header", terug naar de aanvraag
             └─ nldd-simple-section

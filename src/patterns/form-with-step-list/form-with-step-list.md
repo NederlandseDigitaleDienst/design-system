@@ -15,10 +15,8 @@ nldd-shell
        │         │         ├─ nldd-step-cell     status, size="md", position
        │         │         ├─ nldd-spacer-cell
        │         │         └─ nldd-text-cell     de naam van de stap
-       │         └─ nldd-box           onderaan, stoppen met de aanvraag
-       │              └─ nldd-container     padding="16"
-       │                   ├─ nldd-text     size="sm", color="secondary", de vraag en wat er verloren gaat
-       │                   └─ nldd-button   size="sm", appearance="neutral-base", "Aanvraag verwijderen"
+       │         ├─ nldd-text          size="sm", color="secondary", onderaan: de vraag en wat er verloren gaat
+       │         └─ nldd-button        size="sm", appearance="neutral-base", "Aanvraag verwijderen"
        └─ nldd-page                    slot="main", landmarks="page", de stap zelf
             ├─ nldd-top-title-bar      slot="header", terug naar de aanvraag
             └─ nldd-simple-section
