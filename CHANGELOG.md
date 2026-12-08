@@ -25,6 +25,10 @@ here; consult the commit history if you need that level of detail.
 - **A `chevron-down` in a `disclosure` segment of `nldd-list-item-segment` flips to point up while the row is open**, as on an accordion. Use it for a chevron at the end of a row; a `chevron-right` before the row's content still turns a quarter, as in a tree.
 - **`no-text-highlight` on `nldd-text-editor` turns `==text highlight==` off**, for a field whose markdown renderer does not read it. `==` is plain text then, and a control for `textHighlight` is disabled.
 
+### Changed
+
+- **The status icons of `nldd-inline-dialog` and `nldd-notification` take the color of the surface they are on**, as `nldd-icon` with `color="success"` does: success, warning and critical read `--context-content-success-color` and its siblings. They had a lighter color of their own, so the green of a success dialog differed from a success icon beside it. On a plain surface they are a step darker now.
+
 ### Fixed
 
 - **A current `nldd-step-cell` with `line="auto"` set after it rendered draws the track below it as still ahead.** The styles only knew `auto` as a missing attribute, so writing it back, as you do when a group collapses, left the track below the dot colored as covered.
