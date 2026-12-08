@@ -105,6 +105,22 @@ export const stepCellStyles = css`
 	   nldd-list-item reserves a divider's worth of space below itself, and
 	   without this the track breaks at every row. The top line needs nothing —
 	   the row above already covers the band. */
+	/* The ring stops where the row does: in the divider band below it, it
+	   would paint the fill of a highlighted row one pixel past its edge. */
+	.step-cell__full-line,
+	.step-cell__bottom-line {
+		clip-path: polygon(
+			calc(-1 * var(--_step-cell-ring-thickness)) 0,
+			calc(100% + var(--_step-cell-ring-thickness)) 0,
+			calc(100% + var(--_step-cell-ring-thickness)) calc(100% - var(--semantics-dividers-thickness)),
+			100% calc(100% - var(--semantics-dividers-thickness)),
+			100% 100%,
+			0 100%,
+			0 calc(100% - var(--semantics-dividers-thickness)),
+			calc(-1 * var(--_step-cell-ring-thickness)) calc(100% - var(--semantics-dividers-thickness))
+		);
+	}
+
 	.step-cell__full-line {
 		top: calc(-1 * var(--context-cell-padding-block, 0px));
 		bottom: calc(-1 * var(--context-cell-padding-block, 0px) - var(--semantics-dividers-thickness));

@@ -8,6 +8,7 @@ De pagina na het versturen: hij zegt dat het gelukt is, geeft het nummer om naar
 nldd-shell
   └─ nldd-page
        ├─ nldd-top-title-bar           slot="header", de naam van het formulier, zonder terugknop
+       │                               of een nldd-top-navigation-bar, ook zonder terugknop
        └─ nldd-simple-section
             ├─ nldd-title              slot="header", wat er gelukt is, met het nummer als supporting-text
             ├─ nldd-title              "Wat er nu gebeurt", heading-level="3"
@@ -29,7 +30,7 @@ nldd-shell
 
 **Vertel wat er nu gebeurt, en wie het doet.** De meeste vragen na het versturen gaan over wat er daarna komt. Een lijst met een [`nldd-step-cell`](/componenten/step-cell/) per moment laat zien dat het versturen de eerste stap is van iets dat doorloopt. Noem een termijn als je die kunt waarmaken; anders niet.
 
-**Geen terugknop, geen step-bar.** Terug naar het formulier betekent hier opnieuw versturen of een formulier vol antwoorden die al weg zijn. De titelbalk houdt de naam van het formulier, zodat duidelijk blijft waar deze pagina bij hoort, maar zonder `back-text`. De balk met stappen is weg: het formulier is af.
+**Geen terugknop, geen step-bar.** Terug naar het formulier betekent hier opnieuw versturen of een formulier vol antwoorden die al weg zijn. De balk bovenaan heeft geen `back-text`. Een [`nldd-top-title-bar`](/componenten/top-title-bar/) houdt wel de naam van het formulier, zodat duidelijk blijft waar deze pagina bij hoort. De balk met stappen is weg: het formulier is af.
 
 **Eén weg verder, als knop of als link.** Waar iemand na het versturen heen wil, is meestal het overzicht van wat die heeft lopen, zoals "Naar mijn aanvragen". Dat is een navigatie en geen actie, dus een [`nldd-button`](/componenten/button/) met `href` en `appearance="secondary"`: de primaire knop van het formulier is gebruikt.
 

@@ -22,6 +22,7 @@ here; consult the commit history if you need that level of detail.
 ### Fixed
 
 - **A current `nldd-step-cell` with `line="auto"` set after it rendered draws the track below it as still ahead.** The styles only knew `auto` as a missing attribute, so writing it back, as you do when a group collapses, left the track below the dot colored as covered.
+- **The line of an `nldd-step-cell` no longer carries the fill of a highlighted row one pixel past its edge.** The line runs on through the divider space below the row so the track stays whole, and the ring around it, in the color of the row, ran on with it.
 - **An `nldd-list-item-segment` without `href`, `button` or `checkbox` no longer lights up when pressed.** It showed the pressed fill while nothing happened, for example on the part of a row beside its disclosure button. In a listbox every segment still presses with the option.
 
 ## [0.32.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.0...v0.32.1) (2026-12-06)

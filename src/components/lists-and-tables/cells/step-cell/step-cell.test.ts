@@ -352,6 +352,13 @@ describe('nldd-step-cell – where the dot stands', () => {
 	// worth of space below that, so measure against the lane.
 	const lane = (cell: HTMLElement) => cell.shadowRoot!.querySelector('.step-cell')!.getBoundingClientRect();
 
+	it('runs its line on past the row, but not its ring, which has the color of the row', async () => {
+		const { cell } = await row('status="past"');
+		const line = cell.shadowRoot!.querySelector('.step-cell__bottom-line')!;
+		expect(line.getBoundingClientRect().bottom - lane(cell).bottom).toBeCloseTo(1, 1);
+		expect(getComputedStyle(line).clipPath).toMatch(/^polygon\(/);
+	});
+
 	it('stands in the middle of the row by default', async () => {
 		const { cell } = await row('');
 		const box = lane(cell);

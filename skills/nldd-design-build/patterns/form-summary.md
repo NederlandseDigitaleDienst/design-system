@@ -14,6 +14,7 @@ De laatste stap voor het versturen: alles wat iemand heeft ingevuld op één pag
 nldd-shell
   └─ nldd-page                         de laatste stap, in dezelfde vorm als de stappen ervoor
        ├─ nldd-top-title-bar           slot="header", terug naar de vorige stap, collapse-anchor naar de kop
+       │                               of een nldd-top-navigation-bar, met de terugknop daarin
        └─ nldd-simple-section
             ├─ nldd-step-bar           slot="header", alle stappen af, Samenvatting current
             ├─ nldd-title              slot="header", id, "Samenvatting", heading-level="2"
