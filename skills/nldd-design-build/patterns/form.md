@@ -17,7 +17,7 @@ Verdeel de vragen naar hoe ze samenhangen. Een paar vragen passen op één pagin
 | Eén pagina, zonder secties | [Formulier op één pagina](form-one-page.md) |
 | Eén pagina, met secties | [Formulier met secties](form-with-sections.md) |
 | 2 tot en met 7 stappen | [Formulier met step-bar](form-with-step-bar.md) |
-| Meer dan 7 stappen | [Formulier met step list](form-with-step-list.md) |
+| Meer dan 7 stappen | [Formulier met step-list](form-with-step-list.md) |
 | Subpagina's, hoeveel stappen ook | [Formulier met subpagina's](form-with-subpages.md) |
 
 De aantallen komen uit de componenten: tot en met 7 stappen passen in een step-bar, daarboven krijgt het formulier een zijbalk. Een stap is een pagina van het formulier. De [samenvatting](form-summary.md) telt mee als stap, de [bevestiging](form-confirmation.md) na het versturen niet. Zes pagina's met vragen en een samenvatting passen dus nog in een step-bar, zeven niet. Heeft één pagina subpagina's, dan krijgt het hele formulier de zijbalk, ook als het minder dan zeven stappen heeft: een step-bar heeft geen plek voor een tweede niveau.
@@ -42,6 +42,8 @@ nldd-form                              name, method, label-alignment
 **Het veld regelt de koppelingen, jij zet alleen de onderdelen erin.** Een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) vindt het invoerveld tussen zijn kinderen en koppelt het label, de eisen en de hulptekst eraan. Geen `for` en geen `id`: zet je die zelf, dan ga je ertegen in.
 
 **Korte velden die samen één vraag zijn, staan in een rij.** Zoals postcode en huisnummer: een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row) met een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) per vak, elk met zijn eigen label erboven. De meldingen en de hulptekst staan onder de hele rij, zodat een smal vak geen lange melding hoeft te dragen.
+
+**Een adres vraag je met de postcode en het huisnummer.** Zoek de straat en de plaats erbij op, en laat zien wat je vond. Hoe, en wat er gebeurt als de opzoeking niets vindt, staat bij [adres](form-address.md).
 
 **Zet `label-alignment` op het formulier, niet per veld.** Het [`nldd-form`](../../nldd-design/reference.md#nldd-form) geeft die door aan elk veld en aan de acties, zodat de knoppen onder de velden uitkomen en niet onder de labels. Daarom staan de acties in een [`nldd-form-actions`](../../nldd-design/reference.md#nldd-form-actions) en niet los onder het formulier.
 

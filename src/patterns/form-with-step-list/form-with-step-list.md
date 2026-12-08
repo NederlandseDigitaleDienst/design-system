@@ -1,4 +1,4 @@
-# Formulier met step list
+# Formulier met step-list
 
 Een formulier van meer dan 7 stappen, met de stappen onder elkaar in een zijbalk, zoals een aanvraag waarin je ook het dak, het bedrijf, de kosten en de bijlagen doorloopt. De [samenvatting](/patronen/form-summary/) is de laatste stap. Naast elkaar passen zoveel stappen niet meer, en onder elkaar kan elke stap zijn naam houden. Welke vorm bij welk formulier hoort, staat bij [formulier](/patronen/form/).
 

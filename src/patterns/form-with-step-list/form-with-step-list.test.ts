@@ -3,7 +3,7 @@ import { waitForUpdate } from '../../test-utils.js';
 import markup from './form-with-step-list.html?raw';
 import '../../components/index.js';
 
-describe('patroon: formulier met step list', () => {
+describe('patroon: formulier met step-list', () => {
 	let root: HTMLElement;
 
 	afterEach(() => {

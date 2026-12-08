@@ -1,0 +1,33 @@
+<nldd-form
+  name="aanvraag"
+  method="post"
+>
+  <nldd-form-section>
+    <nldd-title
+      slot="header"
+      text="Je adres"
+      heading-level="2"
+      size="display-4"
+    ></nldd-title>
+
+    <nldd-form-field-row
+      help-text="Vul het huisnummer in met de toevoeging, zoals 12a of 12-2."
+    >
+      <nldd-form-field label="Postcode">
+        <nldd-text-field
+          name="postcode"
+          width="128px"
+          autocomplete="postal-code"
+          required
+        ></nldd-text-field>
+      </nldd-form-field>
+      <nldd-form-field label="Huisnummer">
+        <nldd-text-field
+          name="huisnummer"
+          width="112px"
+          required
+        ></nldd-text-field>
+      </nldd-form-field>
+    </nldd-form-field-row>
+  </nldd-form-section>
+</nldd-form>

@@ -40,7 +40,7 @@ nldd-shell
 
 **Huidig staat op de subpagina, niet op de stap.** `current` met `current-type="step"` zet je op het segment van de subpagina waar je bent, want dat is de pagina die open is. In een boom zet alleen een segment `aria-current`, daarom staat ook de link van een subpagina in een segment.
 
-**Alleen waar je geweest bent, is een link.** Een stap of subpagina die af is, of waar je nu bent, heeft een `href`. Wat nog komt is een gewone rij. Of iets af is, zegt de step-cell zelf, ook tegen een schermlezer, zoals bij een [formulier met step list](/patronen/form-with-step-list/).
+**Alleen waar je geweest bent, is een link.** Een stap of subpagina die af is, of waar je nu bent, heeft een `href`. Wat nog komt is een gewone rij. Of iets af is, zegt de step-cell zelf, ook tegen een schermlezer, zoals bij een [formulier met step-list](/patronen/form-with-step-list/).
 
 **De kop noemt de subpagina en de stap.** "Het dak" is de `h1`, met de stap "Je woning" als `overline` erboven. Zo weet je waar je bent als de zijbalk op een smal scherm niet in beeld is.
 

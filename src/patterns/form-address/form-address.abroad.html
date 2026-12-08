@@ -1,0 +1,70 @@
+<nldd-form
+  name="aanvraag"
+  method="post"
+>
+  <nldd-form-section>
+    <nldd-title
+      slot="header"
+      text="Je adres"
+      heading-level="2"
+      size="display-4"
+    ></nldd-title>
+
+    <nldd-form-field label="Land">
+      <nldd-combo-box
+        name="land"
+        width="320px"
+        autocomplete="country"
+        value="be"
+        required
+      >
+        <nldd-menu>
+          <nldd-menu-item
+            text="Nederland"
+            value="nl"
+          ></nldd-menu-item>
+          <nldd-menu-item
+            text="België"
+            value="be"
+          ></nldd-menu-item>
+          <nldd-menu-item
+            text="Duitsland"
+            value="de"
+          ></nldd-menu-item>
+          <nldd-menu-item
+            text="Frankrijk"
+            value="fr"
+          ></nldd-menu-item>
+          <nldd-menu-item
+            text="Luxemburg"
+            value="lu"
+          ></nldd-menu-item>
+        </nldd-menu>
+      </nldd-combo-box>
+    </nldd-form-field>
+    <nldd-form-field label="Straat en huisnummer">
+      <nldd-text-field
+        name="adres"
+        autocomplete="address-line1"
+        required
+      ></nldd-text-field>
+    </nldd-form-field>
+    <nldd-form-field
+      label="Postcode"
+      optional
+    >
+      <nldd-text-field
+        name="postcode"
+        width="160px"
+        autocomplete="postal-code"
+      ></nldd-text-field>
+    </nldd-form-field>
+    <nldd-form-field label="Plaats">
+      <nldd-text-field
+        name="plaats"
+        autocomplete="address-level2"
+        required
+      ></nldd-text-field>
+    </nldd-form-field>
+  </nldd-form-section>
+</nldd-form>

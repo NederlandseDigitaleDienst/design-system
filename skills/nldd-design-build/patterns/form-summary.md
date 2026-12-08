@@ -91,7 +91,7 @@ nldd-shell
           <nldd-text-cell
             hide-above="sm"
             overline="Adres"
-            text="Postcode 1234 AB, huisnummer 12"
+            text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
           ></nldd-text-cell>
           <nldd-text-cell
             hide-below="md"
@@ -108,7 +108,7 @@ nldd-shell
             hide-below="md"
             vertical-alignment="top"
             horizontal-alignment="right"
-            text="Postcode 1234 AB, huisnummer 12"
+            text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
@@ -353,7 +353,7 @@ nldd-shell
 
 **Elk antwoord is een link naar zijn veld.** De rij heeft een `href` en het icoon `edit`, geen chevron: een chevron belooft dat je dieper gaat, en hier ga je terug in het formulier om iets te wijzigen. De link gaat naar het veld op zijn stap, niet alleen naar de stap, zodat niemand een lange pagina hoeft af te zoeken. Na het wijzigen brengt de knop iemand terug naar deze samenvatting, als "Verder naar samenvatting", niet naar de stap erna: wie één antwoord wijzigt, wil niet het hele formulier opnieuw door.
 
-**Eén rij per vraag.** Velden die samen één vraag beantwoorden, zoals postcode en huisnummer in een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row), staan hier als één antwoord: "Postcode 1234 AB, huisnummer 12". Zo blijft de samenvatting zo kort als het formulier, en leest elk antwoord als een zin.
+**Eén rij per vraag.** Velden die samen één vraag beantwoorden, zoals postcode en huisnummer in een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row), staan hier als één antwoord: het [adres](form-address.md) als "Voorbeeldstraat 12, 1234 AB Voorbeeldstad", en niet als een postcode en een huisnummer. Zo blijft de samenvatting zo kort als het formulier, en leest elk antwoord als een zin.
 
 **Per stap een kop en een lijst.** De koppen zijn de namen van de stappen, in dezelfde volgorde, zodat de samenvatting dezelfde indeling heeft als het formulier. Elke [`nldd-list`](../../nldd-design/reference.md#nldd-list) krijgt de naam van zijn stap als `accessible-label`, want een schermlezer noemt de lijst bij het binnengaan. Heeft een formulier subpagina's, zet dan een kop per subpagina onder de kop van de stap.
 

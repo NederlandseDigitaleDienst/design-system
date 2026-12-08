@@ -4,7 +4,7 @@
   Hergenereren: npm run generate:skill-docs
 -->
 
-# Patroon: formulier met step list
+# Patroon: formulier met step-list
 
 Een formulier van meer dan 7 stappen, met de stappen onder elkaar in een zijbalk, zoals een aanvraag waarin je ook het dak, het bedrijf, de kosten en de bijlagen doorloopt. De [samenvatting](form-summary.md) is de laatste stap. Naast elkaar passen zoveel stappen niet meer, en onder elkaar kan elke stap zijn naam houden. Welke vorm bij welk formulier hoort, staat bij [formulier](form.md).
 
