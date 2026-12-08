@@ -26,7 +26,7 @@ nldd-list                      accessible-label, appearance, type
 
 **De ruimte tussen cellen zet je met een spacer cell.** Cellen zetten zelf geen marge, dus een [`nldd-spacer-cell`](/componenten/spacer-cell/) bepaalt per naad hoeveel ruimte ernaast komt. Dat is dezelfde keuze als buiten een rij: een vaste gap past bij kinderen van één soort, en een rij draagt juist verschillende soorten naast elkaar.
 
-**Een rij die iets opent, eindigt met een chevron.** Een [`nldd-icon-cell`](/componenten/icon-cell/) met `icon="chevron-right"` zegt dat er achter de rij nog iets zit, zonder dat je het woord "openen" ergens hoeft neer te zetten.
+**Een rij die iets opent, eindigt met een chevron.** Een [`nldd-icon-cell`](/componenten/icon-cell/) met `icon="chevron-right"` zegt dat er achter de rij nog iets zit, zonder dat je het woord "openen" ergens hoeft neer te zetten. Gaat de rij terug naar iets om het te wijzigen, zoals een antwoord in een [samenvatting](/patronen/form-summary/), dan eindigt hij met `icon="edit"`: je gaat niet dieper, je gaat het aanpassen.
 
 **Een status is een dot met het woord ernaast.** Een [`nldd-badge`](/componenten/badge/) zonder tekst is een dot, en die zet je `decorative` naast een `nldd-text-cell` met het woord: de kleur helpt bij het scannen, het woord draagt de betekenis. Wordt de rij te smal voor een eigen kolom, dan verhuist de status naar de naam als badge mét tekst. Elke cel kent `hide-below` en `hide-above`, dus beide versies staan in dezelfde rij en alleen de passende is zichtbaar. Wat verborgen is, is `display: none`, dus een schermlezer hoort de rij één keer.
 

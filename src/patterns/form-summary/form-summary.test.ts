@@ -50,11 +50,28 @@ describe('patroon: samenvatting', () => {
 			const step = steps().find((item) => item.getAttribute('text') === list.getAttribute('accessible-label'))!;
 			for (const row of list.querySelectorAll('nldd-list-item')) {
 				expect(row.getAttribute('href')!.startsWith(`${step.getAttribute('href')}-`)).toBe(true);
-				const cell = row.querySelector('nldd-text-cell')!;
-				expect(cell.getAttribute('overline')).toBeTruthy();
-				expect(cell.getAttribute('text')).toBeTruthy();
+				const [narrow, question, answer] = [...row.querySelectorAll('nldd-text-cell')];
+				expect(narrow.getAttribute('hide-above')).toBe('sm');
+				expect(narrow.getAttribute('overline')).toBeTruthy();
+				expect(narrow.getAttribute('text')).toBeTruthy();
+				// From md the same question and answer stand side by side.
+				expect([question.getAttribute('hide-below'), answer.getAttribute('hide-below')]).toEqual(['md', 'md']);
+				expect(question.getAttribute('text')).toBe(narrow.getAttribute('overline'));
+				expect(answer.getAttribute('text')).toBe(narrow.getAttribute('text'));
+				// Going back to change an answer is not going deeper: an edit icon, not a chevron.
+				expect(row.querySelector('nldd-icon-cell')!.getAttribute('icon')).toBe('edit');
 			}
 		}
+	});
+
+	it('zet de verklaring als tekst boven de knop, niet als vinkje', async () => {
+		await mount();
+		const form = root.querySelector('nldd-form')!;
+		let previous = form.previousElementSibling;
+		while (previous?.tagName === 'NLDD-SPACER') previous = previous.previousElementSibling;
+		expect(previous!.tagName).toBe('NLDD-TEXT');
+		expect(previous!.getAttribute('text')).toContain('naar waarheid');
+		expect(root.querySelector('nldd-checkbox, nldd-checkbox-field')).toBeNull();
 	});
 
 	it('vraagt niets meer, en heeft één knop die verstuurt', async () => {

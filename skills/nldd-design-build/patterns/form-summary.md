@@ -22,8 +22,11 @@ nldd-shell
             │    ├─ nldd-title         de naam van de stap, heading-level="3"
             │    └─ nldd-list          appearance="box-tinted", accessible-label met de stap
             │         └─ nldd-list-item     href naar het veld, per vraag
-            │              ├─ nldd-text-cell     overline: de vraag, text: het antwoord
-            │              └─ nldd-icon-cell     chevron-right
+            │              ├─ nldd-text-cell     hide-above="sm", overline: de vraag, text: het antwoord
+            │              ├─ nldd-text-cell     hide-below="md", de vraag, color="secondary", width="240px"
+            │              ├─ nldd-text-cell     hide-below="md", het antwoord, horizontal-alignment="right"
+            │              └─ nldd-icon-cell     icon="edit"
+            ├─ nldd-text               de verklaring, als je dienst die vraagt
             └─ nldd-form
                  └─ nldd-form-actions
                       └─ nldd-button-group  "Verstuur aanvraag", type="submit"
@@ -86,30 +89,66 @@ nldd-shell
       >
         <nldd-list-item href="#je-woning-adres">
           <nldd-text-cell
+            hide-above="sm"
             overline="Adres"
-            text="1234 AB, 12"
+            text="Postcode 1234 AB, huisnummer 12"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Adres"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
+            text="Postcode 1234 AB, huisnummer 12"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
             size="20"
             color="secondary"
-            icon="chevron-right"
+            icon="edit"
           ></nldd-icon-cell>
         </nldd-list-item>
         <nldd-list-item href="#je-woning-eigenaar">
           <nldd-text-cell
+            hide-above="sm"
             overline="Ben je eigenaar van de woning?"
+            text="Ja, ik ben eigenaar"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Ben je eigenaar van de woning?"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
             text="Ja, ik ben eigenaar"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
             size="20"
             color="secondary"
-            icon="chevron-right"
+            icon="edit"
           ></nldd-icon-cell>
         </nldd-list-item>
       </nldd-list>
-      <nldd-spacer size="32"></nldd-spacer>
+      <nldd-spacer size="24"></nldd-spacer>
       <nldd-title
         text="Het dak"
         heading-level="3"
@@ -122,42 +161,96 @@ nldd-shell
       >
         <nldd-list-item href="#het-dak-soort-dak">
           <nldd-text-cell
+            hide-above="sm"
             overline="Wat voor dak heeft de woning?"
+            text="Een plat dak"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Wat voor dak heeft de woning?"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
             text="Een plat dak"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
             size="20"
             color="secondary"
-            icon="chevron-right"
+            icon="edit"
           ></nldd-icon-cell>
         </nldd-list-item>
         <nldd-list-item href="#het-dak-eerder-geisoleerd">
           <nldd-text-cell
+            hide-above="sm"
             overline="Is het dak al eerder geïsoleerd?"
+            text="Nee, het dak is niet eerder geïsoleerd"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Is het dak al eerder geïsoleerd?"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
             text="Nee, het dak is niet eerder geïsoleerd"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
             size="20"
             color="secondary"
-            icon="chevron-right"
+            icon="edit"
           ></nldd-icon-cell>
         </nldd-list-item>
         <nldd-list-item href="#het-dak-opmerking">
           <nldd-text-cell
+            hide-above="sm"
             overline="Opmerking"
+            text="Niet ingevuld"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Opmerking"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
             text="Niet ingevuld"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
             size="20"
             color="secondary"
-            icon="chevron-right"
+            icon="edit"
           ></nldd-icon-cell>
         </nldd-list-item>
       </nldd-list>
-      <nldd-spacer size="32"></nldd-spacer>
+      <nldd-spacer size="24"></nldd-spacer>
       <nldd-title
         text="Persoonsgegevens"
         heading-level="3"
@@ -170,31 +263,71 @@ nldd-shell
       >
         <nldd-list-item href="#persoonsgegevens-naam">
           <nldd-text-cell
+            hide-above="sm"
             overline="Naam"
+            text="A. de Vries"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Naam"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
             text="A. de Vries"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
             size="20"
             color="secondary"
-            icon="chevron-right"
+            icon="edit"
           ></nldd-icon-cell>
         </nldd-list-item>
         <nldd-list-item href="#persoonsgegevens-email">
           <nldd-text-cell
+            hide-above="sm"
             overline="E-mailadres"
+            text="naam@voorbeeld.nl"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="E-mailadres"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
             text="naam@voorbeeld.nl"
           ></nldd-text-cell>
           <nldd-spacer-cell size="12"></nldd-spacer-cell>
           <nldd-icon-cell
             size="20"
             color="secondary"
-            icon="chevron-right"
+            icon="edit"
           ></nldd-icon-cell>
         </nldd-list-item>
       </nldd-list>
 
       <nldd-spacer size="32"></nldd-spacer>
+      <nldd-text
+        text="Door de aanvraag te versturen, verklaar je dat je alles naar waarheid hebt ingevuld."
+      ></nldd-text>
+      <nldd-spacer size="16"></nldd-spacer>
       <nldd-form
         name="aanvraag"
         method="post"
@@ -216,9 +349,11 @@ nldd-shell
 
 ## Waarom zo
 
-**Het antwoord is wat je controleert.** In een [`nldd-text-cell`](../../nldd-design/reference.md#nldd-text-cell) staat de vraag als `overline` en het antwoord als `text`, zodat het oog langs de antwoorden loopt. Gebruik het label van het veld als vraag, letterlijk: dan herkent iemand de vraag van de pagina waar die stond.
+**Het antwoord is wat je controleert.** Vanaf md staan de vraag en het antwoord naast elkaar, elk in een eigen [`nldd-text-cell`](../../nldd-design/reference.md#nldd-text-cell), het antwoord rechts uitgelijnd: de antwoorden staan in één kolom, tegen het icoon waarmee je ze wijzigt, en een rij is één regel hoog. Op sm is daar geen ruimte voor, en staat de vraag als `overline` boven het antwoord. Een rij heeft daarom beide vormen, met `hide-above` en `hide-below`; de verborgen vorm telt niet mee in wat een schermlezer hoort. Gebruik het label van het veld als vraag, letterlijk: dan herkent iemand de vraag van de pagina waar die stond.
 
-**Elk antwoord is een link naar zijn veld.** Een rij met een `href` en een chevron opent, zoals overal in het designsysteem, de plek waar je het bewerkt. De link gaat naar het veld op zijn stap, niet alleen naar de stap, zodat niemand een lange pagina hoeft af te zoeken. Na het wijzigen brengt de knop iemand terug naar deze samenvatting, als "Verder naar samenvatting", niet naar de stap erna: wie één antwoord wijzigt, wil niet het hele formulier opnieuw door.
+**Elk antwoord is een link naar zijn veld.** De rij heeft een `href` en het icoon `edit`, geen chevron: een chevron belooft dat je dieper gaat, en hier ga je terug in het formulier om iets te wijzigen. De link gaat naar het veld op zijn stap, niet alleen naar de stap, zodat niemand een lange pagina hoeft af te zoeken. Na het wijzigen brengt de knop iemand terug naar deze samenvatting, als "Verder naar samenvatting", niet naar de stap erna: wie één antwoord wijzigt, wil niet het hele formulier opnieuw door.
+
+**Eén rij per vraag.** Velden die samen één vraag beantwoorden, zoals postcode en huisnummer in een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row), staan hier als één antwoord: "Postcode 1234 AB, huisnummer 12". Zo blijft de samenvatting zo kort als het formulier, en leest elk antwoord als een zin.
 
 **Per stap een kop en een lijst.** De koppen zijn de namen van de stappen, in dezelfde volgorde, zodat de samenvatting dezelfde indeling heeft als het formulier. Elke [`nldd-list`](../../nldd-design/reference.md#nldd-list) krijgt de naam van zijn stap als `accessible-label`, want een schermlezer noemt de lijst bij het binnengaan. Heeft een formulier subpagina's, zet dan een kop per subpagina onder de kop van de stap.
 
@@ -226,7 +361,9 @@ nldd-shell
 
 **Een vraag die je mocht overslaan, staat er ook.** "Niet ingevuld" bij een optioneel veld laat zien dat je de vraag zag en hem bewust leeg liet. Een vraag die door een eerder antwoord niet gesteld werd, staat er niet: die heeft niemand gezien.
 
-**Hier wordt niets meer gevraagd.** De samenvatting is een overzicht met één knop. Een vraag die je pas hier stelt, mist de validatie en de plek van de andere vragen. Moet iemand iets verklaren voor het versturen, zet het dan als vraag in de laatste stap ervoor.
+**Hier wordt niets meer gevraagd.** De samenvatting is een overzicht met één knop. Een vraag die je pas hier stelt, mist de validatie en de plek van de andere vragen. Moet iemand iets kiezen of invullen voor het versturen, zet het dan als vraag in de laatste stap ervoor.
+
+**Vraagt je dienst een verklaring, zet die dan boven de knop, als tekst.** "Door de aanvraag te versturen, verklaar je dat je alles naar waarheid hebt ingevuld." Zo weet iemand wat het versturen betekent voordat die op de knop drukt. Een vinkje erbij is een vraag die alleen "ja" als antwoord heeft: de knop is de handtekening. Of je dienst een verklaring nodig heeft, hangt af van de regeling, dus niet elk formulier heeft er een.
 
 **De knop zegt wat er gebeurt.** "Verstuur aanvraag" en niet "Verder" of "Volgende": dit is de enige knop in het formulier die iets definitief maakt. Wat er daarna komt, zegt de [bevestiging](form-confirmation.md).
 
