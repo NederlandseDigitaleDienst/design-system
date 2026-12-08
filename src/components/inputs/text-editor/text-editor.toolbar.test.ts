@@ -97,7 +97,7 @@ describe('nldd-text-editor toolbar in a slot', () => {
 		const el = await make(`
 			<nldd-segmented-control slot="toolbar" type="checkbox" accessible-label="Nadruk">
 				<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet"></nldd-segmented-control-item>
-				<nldd-segmented-control-item text-editor-command="highlight" value="highlight" text="Markeren"></nldd-segmented-control-item>
+				<nldd-segmented-control-item text-editor-command="textHighlight" value="textHighlight" text="Markeren"></nldd-segmented-control-item>
 			</nldd-segmented-control>`, 'een **==woord==**');
 		const [bold, highlight] = el.querySelectorAll('nldd-segmented-control-item');
 		// Both on from the text, not from a press: the group never saw them.

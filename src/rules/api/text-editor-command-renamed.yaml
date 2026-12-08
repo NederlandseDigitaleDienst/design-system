@@ -1,0 +1,7 @@
+severity: warn
+context: '[text-editor-command="highlight"]'
+fix: { value: { text-editor-command: { highlight: textHighlight } } }
+message: 'The `highlight` command is now `textHighlight`, and the old name does nothing. Rename it here and on every other control.'
+examples:
+  passed: ['<nldd-text-editor><nldd-toggle-button slot="toolbar" text-editor-command="textHighlight" text="Markeren"></nldd-toggle-button></nldd-text-editor>']
+  failed: ['<nldd-text-editor><nldd-toggle-button slot="toolbar" text-editor-command="highlight" text="Markeren"></nldd-toggle-button></nldd-text-editor>']

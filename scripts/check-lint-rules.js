@@ -79,7 +79,7 @@ function checkName({ id, group }) {
 
 /** An attribute that takes any text somewhere, such as `hide-below`, which also takes a length. */
 const isFreeText = (attribute) =>
-	Object.values(data.tags).some((tag) => [tag.attrs, tag.childAttrs].some((attrs) => attrs[attribute] && !attrs[attribute].values));
+	Object.values(data.tags).some((tag) => [tag.attrs, tag.childAttrs, tag.descendantAttrs ?? {}, tag.globalAttrs ?? {}].some((attrs) => attrs[attribute] && !attrs[attribute].values));
 
 const existsAsValue = (attribute, value) =>
 	Object.values(data.tags).some((tag) => (attribute === 'slot' ? tag.slots.includes(value) : tag.attrs[attribute]?.values?.includes(value)));
@@ -123,7 +123,7 @@ function checkFix({ id, context, fix, removed = [] }) {
 	if (fix?.tag && removed.length === 0) problems.push(`${id}: the fix renames a tag, and removed does not name it.`);
 	for (const [attribute, values] of Object.entries(fix?.value ?? {})) {
 		for (const to of Object.values(values)) {
-			if (!existsAsValue(attribute, to)) problems.push(`${id}: the fix sets ${attribute} to ${to}, which no component has.`);
+			if (!existsAsValue(attribute, to) && !isFreeText(attribute)) problems.push(`${id}: the fix sets ${attribute} to ${to}, which no component has.`);
 		}
 	}
 }

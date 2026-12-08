@@ -307,15 +307,22 @@ const indentedText: MarkdownConfig = {
 	}],
 };
 
-/** Markdown language (with GFM) plus the hybrid inline-styling decorations. */
+// A code block that names its language is highlighted in it, as in the code
+// viewer; the grammar loads when the first such block appears.
+// A line indented four spaces stays text: in a field for prose that is pasted
+// or indented text, not code. Code takes a fence, which nobody types by accident.
+// The language's own Enter and Backspace come from listKeymap, with Enter
+// ending a list on any empty item.
+const markdownWith = (extensions: MarkdownConfig[]): Extension =>
+	markdown({ extensions: [GFM, ...extensions, { remove: ['IndentedCode'] }, indentedText], codeLanguages: nestedLanguages, addKeymap: false });
+const withTextHighlight = markdownWith([Highlight]);
+const withoutTextHighlight = markdownWith([]);
+
+/** The markdown language (with GFM), with or without `==text highlight==`. */
+export const markdownLanguage = (textHighlight: boolean): Extension => (textHighlight ? withTextHighlight : withoutTextHighlight);
+
+/** The hybrid inline-styling decorations and editing on top of the language. */
 export const markdownEditing: Extension = [
-	// A code block that names its language is highlighted in it, as in the code
-	// viewer; the grammar loads when the first such block appears.
-	// A line indented four spaces stays text: in a field for prose that is pasted
-	// or indented text, not code. Code takes a fence, which nobody types by accident.
-	// The language's own Enter and Backspace come from listKeymap, with Enter
-	// ending a list on any empty item.
-	markdown({ extensions: [GFM, Highlight, { remove: ['IndentedCode'] }, indentedText], codeLanguages: nestedLanguages, addKeymap: false }),
 	focusTracking,
 	listKeymap,
 	listMarkerInput,

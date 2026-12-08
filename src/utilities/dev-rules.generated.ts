@@ -1199,6 +1199,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-text-editor:state(unknown-command)"
 	},
 	{
+		"id": "text-editor-command-renamed",
+		"message": "The `highlight` command is now `textHighlight`, and the old name does nothing. Rename it here and on every other control.",
+		"context": "[text-editor-command=\"highlight\"]"
+	},
+	{
 		"id": "text-editor-typeahead-query-invalid",
 		"message": "The query of this typeahead is not a valid regular expression; the default is used.",
 		"context": "nldd-text-editor:state(invalid-typeahead-query)"

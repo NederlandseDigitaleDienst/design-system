@@ -19,7 +19,7 @@ export interface TextEditorActiveFormats {
 	inlineCode: boolean;
 	codeBlock: boolean;
 	strikethrough: boolean;
-	highlight: boolean;
+	textHighlight: boolean;
 	link: boolean;
 	bulletList: boolean;
 	orderedList: boolean;
@@ -47,7 +47,7 @@ export const EMPTY_FORMATS: TextEditorActiveFormats = {
 	inlineCode: false,
 	codeBlock: false,
 	strikethrough: false,
-	highlight: false,
+	textHighlight: false,
 	link: false,
 	bulletList: false,
 	orderedList: false,
@@ -70,6 +70,8 @@ function enclosingInline(view: EditorView, pos: number, nodeName: string): Synta
 	return left && right && left.from === right.from && left.to === right.to ? right : null;
 }
 
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+
 /** Wrap each selection range with `marker`, or unwrap it when it is already
  *  wrapped. A caret at the very end of the wrapped text steps out of the run
  *  instead: bold, type, bold ends with the caret after the bold, ready for the
@@ -91,8 +93,15 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 		const text = state.sliceDoc(range.from, range.to);
 		const lead = /^\s*/.exec(text)![0].length;
 		if (!range.empty && lead === text.length) return { range };
-		const from = range.from + lead;
-		const to = range.to - /\s*$/.exec(text)![0].length;
+		let from = range.from + lead;
+		let to = range.to - /\s*$/.exec(text)![0].length;
+		// A highlight never opens or closes inside a word, so an edge that falls
+		// in one moves out to the start or end of the word.
+		if (nodeName === 'Highlight' && to > from) {
+			const word = (pos: number): boolean => WORD_CHAR.test(state.sliceDoc(pos, pos + 1));
+			while (word(from - 1) && word(from)) from--;
+			while (word(to - 1) && word(to)) to++;
+		}
 		// The run the range is in: parsed, or held while a typed space has broken it.
 		const wrap = enclosing(view, from, nodeName)
 			?? (held && held.name === nodeName && from >= held.from && to <= held.to ? held : null);
@@ -501,7 +510,7 @@ export function readActiveFormats(view: EditorView): TextEditorActiveFormats {
 		inlineCode: has('InlineCode'),
 		codeBlock,
 		strikethrough: has('Strikethrough'),
-		highlight: has('Highlight'),
+		textHighlight: has('Highlight'),
 		link: realLinkAt(view, pos) !== null,
 		// Lists from the line's own marker. (Resolving the tree at a line-end caret
 		// can spill into the next line and flip-flop the toolbar state.)

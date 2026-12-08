@@ -56,13 +56,13 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 					<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
 					<nldd-segmented-control-item text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
 					<nldd-segmented-control-item text-editor-command="strikethrough" value="strikethrough" text="Doorhalen" icon="strikethrough"></nldd-segmented-control-item>
-					<nldd-segmented-control-item text-editor-command="highlight" value="highlight" text="Markeren" icon="highlighter"></nldd-segmented-control-item>
+					<nldd-segmented-control-item text-editor-command="textHighlight" value="textHighlight" text="Markeren" icon="highlighter"></nldd-segmented-control-item>
 				</nldd-segmented-control>
 				<nldd-menu-group slot="overflow" text="Nadruk">
 					<nldd-menu-item type="checkbox" text-editor-command="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-menu-item>
 					<nldd-menu-item type="checkbox" text-editor-command="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-menu-item>
 					<nldd-menu-item type="checkbox" text-editor-command="strikethrough" text="Doorhalen" icon="strikethrough"></nldd-menu-item>
-					<nldd-menu-item type="checkbox" text-editor-command="highlight" text="Markeren" icon="highlighter"></nldd-menu-item>
+					<nldd-menu-item type="checkbox" text-editor-command="textHighlight" text="Markeren" icon="highlighter"></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
 			<nldd-toolbar-item slot="start" label="Code">
