@@ -1231,7 +1231,7 @@ A layout wrapper for the action buttons at the bottom of a form (typically a sub
 
 | Slot | Description |
 | --- | --- |
-| _(default)_ | Action elements (button, button-group, and so on) |
+| _(default)_ | The nldd-button-group with the actions, and under it, if the form needs one, a note about them in an nldd-text, such as how the form keeps what was filled in. Stacked from top to bottom; put an nldd-spacer between the group and the note. |
 
 ### `<nldd-form-field>`
 

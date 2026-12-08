@@ -15,7 +15,7 @@
  *
  * @attr {'top'|'right'|'left'} label-alignment - 'top' (default) | 'right' | 'left'. A value of its own wins over the one of a wrapping nldd-form.
  *
- * @slot - Action elements (button, button-group, and so on)
+ * @slot - The nldd-button-group with the actions, and under it, if the form needs one, a note about them in an nldd-text, such as how the form keeps what was filled in. Stacked from top to bottom; put an nldd-spacer between the group and the note.
  *
  * @example
  * ```html

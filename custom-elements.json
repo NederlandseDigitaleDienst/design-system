@@ -9042,7 +9042,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Action elements (button, button-group, and so on)"
+              "description": "The nldd-button-group with the actions, and under it, if the form needs one, a note about them in an nldd-text, such as how the form keeps what was filled in. Stacked from top to bottom; put an nldd-spacer between the group and the note."
             }
           ]
         }

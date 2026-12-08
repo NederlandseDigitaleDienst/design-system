@@ -57,6 +57,7 @@ export const formActionsStyles = css`
 
 	.form-actions__main {
 		display: flex;
+		flex-direction: column;
 		min-width: 0;
 		flex-grow: 1;
 		flex-shrink: 1;
