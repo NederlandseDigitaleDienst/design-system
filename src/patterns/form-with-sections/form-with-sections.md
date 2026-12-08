@@ -18,9 +18,9 @@ nldd-form                              name, method, label-alignment
 
 ## Waarom zo
 
-**Een form section is een deel van het formulier, onder een kop.** Een [`nldd-form-section`](/componenten/form-section/) zet de velden in het ritme van een formulier en houdt afstand tot wat ervoor en erna komt. De kop is een [`nldd-title`](/componenten/title/) in het slot `header`, met het `heading-level` dat bij de pagina past: zo staat hij in de kopstructuur en springt een schermlezer ernaartoe.
+**Een form section is een deel van het formulier, onder een kop.** Een [`nldd-form-section`](/componenten/form-section/) zet de velden in het ritme van een formulier en houdt afstand tot wat ervoor en erna komt. De kop van een sectie is een [`nldd-title`](/componenten/title/) in het slot `header`, een niveau onder de kop van de pagina, zoals `heading-level="2"` onder de `h1`: zo staat hij in de kopstructuur en springt een schermlezer ernaartoe.
 
-**Een vraag met meer invoervelden is geen sectie.** Postcode en huisnummer horen bij elkaar, maar ze zijn één vraag: een [`nldd-form-field-row`](/componenten/form-field-row/), zoals hier het adres. Een sectie groepeert vragen, een rij zet de velden van één vraag naast elkaar. De kop "Je woning" zegt al waar de rij over gaat, dus de rij heeft geen eigen label.
+**Een sectie groepeert vragen, een rij de velden van één vraag.** Postcode en huisnummer horen bij elkaar, maar ze zijn één vraag: een [`nldd-form-field-row`](/componenten/form-field-row/), zoals hier het adres. De kop "Je woning" zegt al waar de rij over gaat, dus de rij heeft geen eigen label. De toevoeging hoort in het huisnummerveld, zoals 12a of 12-2: wie een adres opschrijft, splitst die niet, en de dienst kan dat zelf.
 
 ## Gezien in
 

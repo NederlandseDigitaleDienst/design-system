@@ -236,8 +236,6 @@ nldd-shell
 
 **De zijbalk noemt het formulier, de kop de stap.** "Aanvraag dakisolatie" staat boven de lijst en blijft gelijk; "De isolatie" is de `h1` van de pagina en verandert per stap. Zo staat de stap bovenaan in de kopstructuur, waar een schermlezer begint.
 
-**Een formulier met een zijbalk hoort niet in een sheet.** Dat staat bij [formulier](form.md): een zijbalk in een sheet is een applicatie in een applicatie.
-
 ## Toegankelijkheid
 
 Wat je gratis krijgt: de lijst is een navigatie met een naam, de huidige stap draagt `aria-current="step"`, de step-cell zegt van elke stap of hij af is, en de titelbalk van de stap krijgt op een smal scherm vanzelf een terugknop naar de lijst.

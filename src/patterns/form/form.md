@@ -1,10 +1,10 @@
 # Formulier
 
-Een formulier verzamelt de gegevens die nodig zijn om een taak uit te voeren of een aanvraag te versturen. Vraag alleen wat nodig is, leg onduidelijke vragen uit en vertel wat er na het verzenden gebeurt. Er zijn vijf vormen, en welke je gebruikt volgt uit hoe het formulier in elkaar zit.
+Een formulier verzamelt de gegevens die nodig zijn om een taak uit te voeren of een aanvraag te versturen. Vraag alleen wat nodig is, leg onduidelijke vragen uit en vertel wat er na het verzenden gebeurt. Zet de vragen in de volgorde van het gedachteproces en niet van de database, zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren). Er zijn vijf patronen voor een formulier. Welk je kiest, hangt af van hoe je de vragen ordent: hoeveel het er zijn, hoe ze samenhangen en of ze afhangen van een eerder antwoord.
 
 ## Welke vorm
 
-Of je de vragen over meer pagina's verdeelt, kies je zelf. De vorm volgt daaruit:
+Verdeel de vragen naar hoe ze samenhangen. Een paar vragen passen op één pagina, en veel vragen over hetzelfde onderwerp ook, in secties. Veel vragen over verschillende onderwerpen verdeel je over stappen. Een vraag die afhangt van een eerder antwoord, kan op dezelfde pagina verschijnen. Hangt er een hele reeks vragen van af, dan past een volgende pagina vaak beter. De vorm volgt daaruit:
 
 | Het formulier heeft | Patroon |
 |---|---|
@@ -14,9 +14,9 @@ Of je de vragen over meer pagina's verdeelt, kies je zelf. De vorm volgt daaruit
 | Meer dan 7 stappen | [Formulier met step list](/patronen/form-with-step-list/) |
 | Subpagina's, hoeveel stappen ook | [Formulier met subpagina's](/patronen/form-with-subpages/) |
 
-Een stap is een pagina van het formulier. De [samenvatting](/patronen/form-summary/) telt mee als stap, de [bevestiging](/patronen/form-confirmation/) na het versturen niet. Zes pagina's met vragen en een samenvatting passen dus nog in een step-bar, zeven niet. Heeft één pagina subpagina's, dan krijgt het hele formulier de zijbalk, ook als het minder dan zeven stappen heeft: een step-bar heeft geen plek voor een tweede niveau.
+De aantallen komen uit de componenten: tot en met 7 stappen passen in een step-bar, daarboven krijgt het formulier een zijbalk. Een stap is een pagina van het formulier. De [samenvatting](/patronen/form-summary/) telt mee als stap, de [bevestiging](/patronen/form-confirmation/) na het versturen niet. Zes pagina's met vragen en een samenvatting passen dus nog in een step-bar, zeven niet. Heeft één pagina subpagina's, dan krijgt het hele formulier de zijbalk, ook als het minder dan zeven stappen heeft: een step-bar heeft geen plek voor een tweede niveau.
 
-**In een sheet past alleen een formulier zonder zijbalk.** Op één pagina, met secties of met een step-bar kan het in een sheet, zie [bewerken in een sheet](/patronen/edit-in-a-sheet/). Een formulier met een zijbalk hoort op een eigen pagina, ook niet in een bottom sheet: een zijbalk in een sheet is een applicatie in een applicatie.
+**Of een formulier in een sheet komt, kies je zelf.** Op één pagina, met secties of met een step-bar past het goed, zie [bewerken in een sheet](/patronen/edit-in-a-sheet/). Met een zijbalk kan het ook, maar de zijbalk vraagt ruimte die een sheet niet altijd heeft.
 
 ## Compositie
 
@@ -31,21 +31,19 @@ nldd-form                              name, method, label-alignment
        └─ nldd-button-group            de primaire actie, type="submit"
 ```
 
-De volgorde volgt het gedachteproces en niet de database, zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren).
-
 ## Waarom zo
 
 **Het veld regelt de koppelingen, jij zet alleen de onderdelen erin.** Een [`nldd-form-field`](/componenten/form-field/) vindt het invoerveld tussen zijn kinderen en koppelt het label, de eisen en de hulptekst eraan. Geen `for` en geen `id`: zet je die zelf, dan ga je ertegen in.
 
-**Korte velden die samen één vraag zijn, staan in een rij.** Postcode en huisnummer zijn samen de vraag naar een adres: een [`nldd-form-field-row`](/componenten/form-field-row/) met een [`nldd-form-field`](/componenten/form-field/) per vak, elk met zijn eigen label erboven. De toevoeging hoort in het huisnummerveld, zoals 12a of 12-2: wie een adres opschrijft, splitst die niet, en de dienst kan dat zelf. De meldingen en de hulptekst staan onder de hele rij, ook als ze over één veld gaan: geef ze dan `for` met de id van dat invoerveld, en laat de tekst het veld noemen, zoals "Vul een huisnummer in". Zo hoeft een smal vak geen lange melding te dragen. Onder een kop die zegt waar de rij over gaat, heeft de rij zelf geen label nodig.
+**Korte velden die samen één vraag zijn, staan in een rij.** Zoals postcode en huisnummer: een [`nldd-form-field-row`](/componenten/form-field-row/) met een [`nldd-form-field`](/componenten/form-field/) per vak, elk met zijn eigen label erboven. De meldingen en de hulptekst staan onder de hele rij, zodat een smal vak geen lange melding hoeft te dragen.
 
 **Zet `label-alignment` op het formulier, niet per veld.** Het [`nldd-form`](/componenten/form/) geeft die door aan elk veld en aan de acties, zodat de knoppen onder de velden uitkomen en niet onder de labels. Daarom staan de acties in een [`nldd-form-actions`](/componenten/form-actions/) en niet los onder het formulier.
 
-**Eén primaire actie, zonder "Annuleer" ernaast.** Een uitweg pal naast de knop die verstuurt kost bij een misklik alles wat er is ingevuld. Heeft het formulier een uitweg nodig, zet die dan op afstand, bijvoorbeeld in de titelbalk. Zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren).
+**Eén primaire actie, zonder "Annuleer" ernaast.** Een uitweg pal naast de knop die verstuurt kan bij een misklik alles kosten wat er is ingevuld. Heeft het formulier een uitweg nodig, zet die dan op afstand, bijvoorbeeld in de titelbalk. Zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren).
 
 **De knop naar de volgende stap noemt die stap.** "Verder naar het dak", met `end-icon="chevron-right"`, en niet "Volgende" of "Volgende stap": zo weet iemand voor het klikken waar die heen gaat, en de chevron zegt dat het formulier doorloopt. De knop op de laatste stap zegt wat hij doet, zoals "Verstuur aanvraag", zonder chevron.
 
-**Een antwoord staat op zichzelf.** Schrijf een keuze als een antwoord dat je zonder de vraag begrijpt: "Ja, het dak is eerder geïsoleerd" en niet een kaal "Ja". Het label van een keuze komt terug in de [samenvatting](/patronen/form-summary/) en in een bevestigingsmail, en daar staat de vraag er niet altijd bij. Een schermlezer die door de keuzes loopt, hoort ook meteen wat elke keuze betekent.
+**Een antwoord staat op zichzelf.** Schrijf een keuze als een antwoord dat je zonder de vraag begrijpt: bij "Is het dak eerder geïsoleerd?" zijn de keuzes "Ja, het dak is eerder geïsoleerd" en "Nee, het dak is nog niet geïsoleerd", en niet een kaal "Ja" en "Nee". Zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#copywriting).
 
 **Zet de actie in een button group, ook als het er één is.** De [`nldd-button-group`](/componenten/button-group/) kijkt naar de eigen breedte: een rij, en bij 480px of smaller gestapeld over de volle breedte. Dat scheelt je een `width="full"` die je in een breder formulier weer niet wilt, en komt er later een tweede knop bij, dan hoeft er niets te veranderen.
 
@@ -59,6 +57,6 @@ De volgorde volgt het gedachteproces en niet de database, zie de [ontwerprichtli
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: de koppeling van label en veld, de groepsnaam van een rij met een `label`, van een veld met `group` en van elke form section, de fout die aan het veld gekoppeld wordt, en de focus die bij het versturen naar het eerste veld gaat dat niet klopt.
+Wat het formulier zelf regelt: de koppeling van label en veld, de groepsnaam van een rij met een `label`, van een veld met `group` en van elke form section, de fout die aan het veld gekoppeld wordt, en de focus die bij het versturen naar het eerste veld gaat dat niet klopt.
 
 Wat jij nog moet doen: `autocomplete` per veld, want de browser kan niet raden wat een veld betekent, en een `type` die bij de invoer past, zoals `email` of `tel`.

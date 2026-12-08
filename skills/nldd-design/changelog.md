@@ -21,7 +21,9 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
+- **`nldd-form-field-row` puts short fields side by side that answer one question together**, such as postcode and house number. Each field is an `nldd-form-field` with its own label above its box. The validation lists and help text are children of the row and stand under it, so a narrow field never has to hold a long message: with `for` they are about the control with that id, without it about the row as a whole. Under a heading the row needs no label; with a `label` it is a group named by it. In a form with `label-alignment` the label of the row takes the column, and the fields keep their labels on top. Replace an `nldd-form-field group` around a postcode and a house number with a row, so each box gets a visible label.
 - **`nldd-step-cell` says its status to assistive tech.** The dot showed how far along a step is in color and shape only. The cell now reads "Afgerond", "Huidige stap" or "Nog te doen" in front of the row, the same words as `nldd-step-bar`, and hides the number or icon in the dot, which the list already conveys. A `level="none"` row says nothing. Remove a visible "Afgerond" you put beside a step for this reason, or a screen reader hears it twice. Three translation keys under `components.step-cell`.
+- **A `chevron-down` in a `disclosure` segment of `nldd-list-item-segment` flips to point up while the row is open**, as on an accordion. Use it for a chevron at the end of a row; a `chevron-right` before the row's content still turns a quarter, as in a tree.
 
 ### Fixed
 
