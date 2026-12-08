@@ -31488,7 +31488,7 @@
           "type": {
             "text": "Extension"
           },
-          "default": "[focused, EditorView.focusChangeEffect.of((_state, focusing) => setFocused.of(focusing)), focusRepair]"
+          "default": "[focused, EditorView.focusChangeEffect.of((_state, focusing) => (focusing ? setFocused.of(true) : null)), focusRepair]"
         },
         {
           "kind": "function",
