@@ -30,6 +30,7 @@ here; consult the commit history if you need that level of detail.
 ### Changed
 
 - **The status icons of `nldd-inline-dialog` and `nldd-notification` take the color of the surface they are on**, as `nldd-icon` with `color="success"` does: success, warning and critical read `--context-content-success-color` and its siblings. They had a lighter color of their own, so the green of a success dialog differed from a success icon beside it. On a plain surface they are a step darker now.
+- **Six icons are redrawn with square line ends**, as the style guide asks: `lightbulb`, `lightbulb-circle`, `lightbulb-circle-filled`, `slider-horizontal-3`, `desk-with-screen` and `calendar-event`, whose square also has rounded corners now. The names stay the same.
 - **`nldd-form-actions` stacks what you put in it, top to bottom.** So a short note can stand under the button group, such as one that says the form keeps what was filled in. Two buttons placed straight in it, without a group, now stack too; put them in an `nldd-button-group`, as `form-actions-needs-button-group` already hints.
 
 ### Fixed
