@@ -25,6 +25,7 @@ here; consult the commit history if you need that level of detail.
 - **`nldd-step-cell` says its status to assistive tech.** The dot showed how far along a step is in color and shape only. The cell now reads "Afgerond", "Huidige stap" or "Nog te doen" in front of the row, the same words as `nldd-step-bar`, and hides the number or icon in the dot, which the list already conveys. A `level="none"` row says nothing. Remove a visible "Afgerond" you put beside a step for this reason, or a screen reader hears it twice. Three translation keys under `components.step-cell`.
 - **A `chevron-down` in a `disclosure` segment of `nldd-list-item-segment` flips to point up while the row is open**, as on an accordion. Use it for a chevron at the end of a row; a `chevron-right` before the row's content still turns a quarter, as in a tree.
 - **`no-text-highlight` on `nldd-text-editor` turns `==text highlight==` off**, for a field whose markdown renderer does not read it. `==` is plain text then, and a control for `textHighlight` is disabled.
+- **Seven icon aliases, the names the Figma library already used**: `cloud-download` and `cloud-upload` for the clouds with an arrow, `image-slash`, `database-slash`, `plugin-filled`, `identity-card` and `invisible`.
 
 ### Changed
 
