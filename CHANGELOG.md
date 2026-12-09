@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.33.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.1...v0.33.0) (2026-12-09)
+
 ### Highlights
 
 - **Forms are a pattern group of their own.** The form pattern became an overview that helps you pick a shape by how the form is built, with five patterns under it: on one page, with sections, with a step bar (2 to 7 steps), with a step list (more than 7) and with subpages in a sidebar. Four more cover the parts forms share: the start (what someone needs and what you already know), an address (looked up from postcode and house number), the summary before sending and the confirmation after it. Each comes with markup, the reasons behind it and a page in the `nldd-design-build` skill.
