@@ -43,6 +43,8 @@ nldd-form                              name, method, label-alignment
 
 **Korte velden die samen één vraag zijn, staan in een rij.** Zoals postcode en huisnummer: een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row) met een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) per vak, elk met zijn eigen label erboven. De meldingen en de hulptekst staan onder de hele rij, zodat een smal vak geen lange melding hoeft te dragen.
 
+**Elk formulier begint met wat iemand nodig heeft, en met wat je al weet.** Bovenaan de eerste pagina, boven de eerste vraag, ook in een formulier met stappen. Hoe, staat bij [start](form-start.md).
+
 **Een adres vraag je met de postcode en het huisnummer.** Zoek de straat en de plaats erbij op, en laat zien wat je vond. Hoe, en wat er gebeurt als de opzoeking niets vindt, staat bij [adres](form-address.md).
 
 **Zet `label-alignment` op het formulier, niet per veld.** Het [`nldd-form`](../../nldd-design/reference.md#nldd-form) geeft die door aan elk veld en aan de acties, zodat de knoppen onder de velden uitkomen en niet onder de labels. Daarom staan de acties in een [`nldd-form-actions`](../../nldd-design/reference.md#nldd-form-actions) en niet los onder het formulier.

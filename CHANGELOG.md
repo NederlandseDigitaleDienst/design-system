@@ -11,7 +11,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Highlights
 
-- **Forms are a pattern group of their own.** The form pattern became an overview that helps you pick a shape by how the form is built, with five patterns under it: on one page, with sections, with a step bar (2 to 7 steps), with a step list (more than 7) and with subpages in a sidebar. Three more cover an address, with a lookup from postcode and house number, the summary before sending and the confirmation after it. Each comes with markup, the reasons behind it and a page in the `nldd-design-build` skill.
+- **Forms are a pattern group of their own.** The form pattern became an overview that helps you pick a shape by how the form is built, with five patterns under it: on one page, with sections, with a step bar (2 to 7 steps), with a step list (more than 7) and with subpages in a sidebar. Four more cover the parts forms share: the start (what someone needs and what you already know), an address (looked up from postcode and house number), the summary before sending and the confirmation after it. Each comes with markup, the reasons behind it and a page in the `nldd-design-build` skill.
 
 ### Breaking
 
