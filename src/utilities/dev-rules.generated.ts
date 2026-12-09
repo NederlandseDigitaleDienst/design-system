@@ -45,7 +45,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "avatar-group-no-small-target",
 		"message": "Avatars that are links or buttons overlap, so each keeps too small a target (WCAG 2.5.8). Use size 32 or larger.",
-		"context": "nldd-avatar-group:is([size=\"16\"], [size=\"20\"], [size=\"24\"], [size=\"28\"])",
+		"context": "nldd-avatar-group:is([size=\"\\31 6\"], [size=\"\\32 0\"], [size=\"\\32 4\"], [size=\"\\32 8\"])",
 		"report": ":has(> nldd-avatar:is([href]:not([href=\"\"]), [button]))"
 	},
 	{
@@ -61,7 +61,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "avatar-no-small-target",
 		"message": "A link or button under 24px is too small a target (WCAG 2.5.8) unless nothing else to click lies within 24px of its center. Use size 24 or larger.",
-		"context": "nldd-avatar:is([href]:not([href=\"\"]), [button]):is([size=\"16\"], [size=\"20\"])"
+		"context": "nldd-avatar:is([href]:not([href=\"\"]), [button]):is([size=\"\\31 6\"], [size=\"\\32 0\"])"
 	},
 	{
 		"id": "avatar-type-renamed",
@@ -760,7 +760,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "page-no-second-h1",
 		"message": "Keep one h1 on a page and make this title an h2.",
-		"context": ":is(nldd-simple-section, nldd-full-bleed-section, nldd-sidebar-section, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-two-thirds-one-third-section, nldd-hero):has(nldd-title[heading-level=\"1\"], nldd-title > h1) ~ :is(nldd-simple-section, nldd-full-bleed-section, nldd-sidebar-section, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-two-thirds-one-third-section, nldd-hero):has(nldd-title[heading-level=\"1\"], nldd-title > h1)"
+		"context": ":is(nldd-simple-section, nldd-full-bleed-section, nldd-sidebar-section, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-two-thirds-one-third-section, nldd-hero):has(nldd-title[heading-level=\"\\31 \"], nldd-title > h1) ~ :is(nldd-simple-section, nldd-full-bleed-section, nldd-sidebar-section, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-two-thirds-one-third-section, nldd-hero):has(nldd-title[heading-level=\"\\31 \"], nldd-title > h1)"
 	},
 	{
 		"id": "page-no-second-main",
@@ -1245,7 +1245,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "title-cell-size-renamed",
 		"message": "The sizes of a title cell are `display-1` to `display-6` now, and a number is ignored. Rename it here and on every other nldd-title-cell.",
-		"context": "nldd-title-cell[size=\"1\"], nldd-title-cell[size=\"2\"], nldd-title-cell[size=\"3\"], nldd-title-cell[size=\"4\"], nldd-title-cell[size=\"5\"], nldd-title-cell[size=\"6\"]"
+		"context": "nldd-title-cell[size=\"\\31 \"], nldd-title-cell[size=\"\\32 \"], nldd-title-cell[size=\"\\33 \"], nldd-title-cell[size=\"\\34 \"], nldd-title-cell[size=\"\\35 \"], nldd-title-cell[size=\"\\36 \"]"
 	},
 	{
 		"id": "title-color-no-effect",
@@ -1270,7 +1270,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "title-size-renamed",
 		"message": "The sizes of a title are `display-1` to `display-6` now, and a number is ignored. Rename it here and on every other nldd-title.",
-		"context": "nldd-title[size=\"1\"], nldd-title[size=\"2\"], nldd-title[size=\"3\"], nldd-title[size=\"4\"], nldd-title[size=\"5\"], nldd-title[size=\"6\"]"
+		"context": "nldd-title[size=\"\\31 \"], nldd-title[size=\"\\32 \"], nldd-title[size=\"\\33 \"], nldd-title[size=\"\\34 \"], nldd-title[size=\"\\35 \"], nldd-title[size=\"\\36 \"]"
 	},
 	{
 		"id": "title-subtitle-slot-renamed",
