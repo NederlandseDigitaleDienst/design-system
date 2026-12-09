@@ -18,14 +18,13 @@ nldd-simple-section
   ├─ nldd-rich-text
   │    ├─ ul                           wat iemand bij de hand moet hebben
   │    └─ p                            aan welke eisen iemand moet voldoen
-  └─ nldd-form
-       ├─ nldd-form-section            "Dit weten we van je", alleen na inloggen
-       │    ├─ nldd-list               appearance="box-tinted"
-       │    │    └─ nldd-list-item     per gegeven, zonder href: vanaf md het label links
-       │    │                          en de waarde rechts, op sm het label als overline
-       │    └─ nldd-text               size="sm", color="secondary": waar het vandaan komt,
-       │                               en wat iemand doet als het niet klopt
-       └─ nldd-form-section            de eerste vragen
+  ├─ nldd-title                        "Dit weten we van je", heading-level="2", alleen na inloggen
+  ├─ nldd-text                         waar de gegevens vandaan komen,
+  │                                    en wat iemand doet als ze niet kloppen
+  ├─ nldd-list                         appearance="box-tinted"
+  │    └─ nldd-list-item               per gegeven, zonder href: vanaf md het label links
+  │                                    en de waarde rechts, op sm het label als overline
+  └─ nldd-form                         begint met de eerste vraag
 ```
 
 ```html
@@ -54,80 +53,75 @@ nldd-simple-section
         </ul>
         <p>Je kunt de subsidie aanvragen voor een woning waar je zelf woont.</p>
       </nldd-rich-text>
-      <nldd-spacer size="48"></nldd-spacer>
+      <nldd-spacer size="24"></nldd-spacer>
+
+      <nldd-title
+        text="Dit weten we van je"
+        heading-level="2"
+        size="display-4"
+      ></nldd-title>
+      <nldd-spacer size="12"></nldd-spacer>
+      <nldd-text text="Deze gegevens hebben we van je gemeente. Klopt er iets niet, geef het dan door bij je gemeente."></nldd-text>
+      <nldd-spacer size="12"></nldd-spacer>
+      <nldd-list
+        appearance="box-tinted"
+        accessible-label="Dit weten we van je"
+      >
+        <nldd-list-item>
+          <nldd-text-cell
+            hide-above="sm"
+            overline="Naam"
+            text="A. de Vries"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Naam"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
+            text="A. de Vries"
+          ></nldd-text-cell>
+        </nldd-list-item>
+        <nldd-list-item>
+          <nldd-text-cell
+            hide-above="sm"
+            overline="Adres"
+            text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Adres"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
+            text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
+          ></nldd-text-cell>
+        </nldd-list-item>
+      </nldd-list>
+      <nldd-spacer size="24"></nldd-spacer>
 
       <nldd-form
         name="aanvraag"
         method="post"
       >
-        <nldd-form-section>
-          <nldd-title
-            slot="header"
-            text="Dit weten we van je"
-            heading-level="2"
-            size="display-4"
-          ></nldd-title>
-
-          <nldd-list
-            appearance="box-tinted"
-            accessible-label="Dit weten we van je"
-          >
-            <nldd-list-item>
-              <nldd-text-cell
-                hide-above="sm"
-                overline="Naam"
-                text="A. de Vries"
-              ></nldd-text-cell>
-              <nldd-text-cell
-                hide-below="md"
-                width="240px"
-                vertical-alignment="top"
-                color="secondary"
-                text="Naam"
-              ></nldd-text-cell>
-              <nldd-spacer-cell
-                hide-below="md"
-                size="16"
-              ></nldd-spacer-cell>
-              <nldd-text-cell
-                hide-below="md"
-                vertical-alignment="top"
-                horizontal-alignment="right"
-                text="A. de Vries"
-              ></nldd-text-cell>
-            </nldd-list-item>
-            <nldd-list-item>
-              <nldd-text-cell
-                hide-above="sm"
-                overline="Adres"
-                text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
-              ></nldd-text-cell>
-              <nldd-text-cell
-                hide-below="md"
-                width="240px"
-                vertical-alignment="top"
-                color="secondary"
-                text="Adres"
-              ></nldd-text-cell>
-              <nldd-spacer-cell
-                hide-below="md"
-                size="16"
-              ></nldd-spacer-cell>
-              <nldd-text-cell
-                hide-below="md"
-                vertical-alignment="top"
-                horizontal-alignment="right"
-                text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
-              ></nldd-text-cell>
-            </nldd-list-item>
-          </nldd-list>
-          <nldd-text
-            size="sm"
-            color="secondary"
-            text="Deze gegevens hebben we van je gemeente. Klopt er iets niet, geef het dan door bij je gemeente."
-          ></nldd-text>
-        </nldd-form-section>
-
         <nldd-form-section>
           <nldd-title
             slot="header"
@@ -182,9 +176,11 @@ nldd-simple-section
 
 **Laat zien wat je al weet, als tekst.** Een ingevuld veld ziet eruit als een vraag, en dan gaat iemand het controleren of overtypen, zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren). Zet de gegevens in een [`nldd-list`](../../nldd-design/reference.md#nldd-list) met `appearance="box-tinted"`, met dezelfde rijen als de [samenvatting](form-summary.md): vanaf md het label links in secondary en de waarde rechts, op sm het label als overline boven de waarde. Zo ziet iemand aan het eind dezelfde vorm terug. Alleen de link en het potlood vallen weg, want wat je al weet, wijzigt iemand niet in het formulier.
 
-**Zeg waar de gegevens vandaan komen, en wat iemand doet als ze niet kloppen.** Kan iemand ze niet in het formulier wijzigen, noem dan waar het wel kan. Mag iemand een ander gegeven opgeven, zoals een postadres, dan is dat een eigen vraag verderop, zie [adres](form-address.md).
+**Zeg boven de gegevens waar ze vandaan komen, en wat iemand doet als ze niet kloppen.** De bron bepaalt hoe iemand de gegevens leest, en waar die heen gaat als er iets niet klopt. Het is dus de inleiding van de lijst, in gewone tekst, en geen voetnoot eronder. Kan iemand de gegevens niet in het formulier wijzigen, noem dan waar het wel kan.
 
-**Wat je al weet, staat in het formulier. Wat iemand nodig heeft, staat erboven.** Het eerste hoort bij de aanvraag en komt terug in de samenvatting. Het tweede is voorbereiding en verstuur je niet mee.
+**Komen de gegevens uit meer bronnen, maak dan een groep per bron.** Elke groep krijgt een [`nldd-title`](../../nldd-design/reference.md#nldd-title) met `heading-level="3"` en de bron, de zin met de uitweg en een lijst met alleen wat uit die bron komt. Zo hoeft niemand per regel uit te zoeken waar die iets moet laten aanpassen. Mag iemand een ander gegeven opgeven, zoals een postadres, dan is dat een eigen vraag verderop, zie [adres](form-address.md).
+
+**De start staat boven het formulier, niet erin.** Er staat niets in dat iemand invult of verstuurt: wat je al weet, heeft je dienst al. Zo begint elk [`nldd-form`](../../nldd-design/reference.md#nldd-form) met zijn eerste vraag, in welke vorm ook, en lijnt een `label-alignment` op het formulier de gegevens niet uit met de velden.
 
 **De eerste vraag staat op dezelfde pagina.** Een eigen pagina "Voordat je begint" vraagt niets en kost een klik. In een formulier met stappen staat de start op de eerste stap, en de kop van die stap komt eronder, zoals "Je woning" hier. De start telt niet als stap in de [`nldd-step-bar`](../../nldd-design/reference.md#nldd-step-bar) of de zijbalk.
 
@@ -214,7 +210,7 @@ nldd-simple-section
         </ul>
         <p>Je kunt de subsidie aanvragen voor een woning waar je zelf woont.</p>
       </nldd-rich-text>
-      <nldd-spacer size="48"></nldd-spacer>
+      <nldd-spacer size="24"></nldd-spacer>
 
       <nldd-form
         name="aanvraag"

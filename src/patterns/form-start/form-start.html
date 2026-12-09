@@ -23,80 +23,75 @@
         </ul>
         <p>Je kunt de subsidie aanvragen voor een woning waar je zelf woont.</p>
       </nldd-rich-text>
-      <nldd-spacer size="48"></nldd-spacer>
+      <nldd-spacer size="24"></nldd-spacer>
+
+      <nldd-title
+        text="Dit weten we van je"
+        heading-level="2"
+        size="display-4"
+      ></nldd-title>
+      <nldd-spacer size="12"></nldd-spacer>
+      <nldd-text text="Deze gegevens hebben we van je gemeente. Klopt er iets niet, geef het dan door bij je gemeente."></nldd-text>
+      <nldd-spacer size="12"></nldd-spacer>
+      <nldd-list
+        appearance="box-tinted"
+        accessible-label="Dit weten we van je"
+      >
+        <nldd-list-item>
+          <nldd-text-cell
+            hide-above="sm"
+            overline="Naam"
+            text="A. de Vries"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Naam"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
+            text="A. de Vries"
+          ></nldd-text-cell>
+        </nldd-list-item>
+        <nldd-list-item>
+          <nldd-text-cell
+            hide-above="sm"
+            overline="Adres"
+            text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
+          ></nldd-text-cell>
+          <nldd-text-cell
+            hide-below="md"
+            width="240px"
+            vertical-alignment="top"
+            color="secondary"
+            text="Adres"
+          ></nldd-text-cell>
+          <nldd-spacer-cell
+            hide-below="md"
+            size="16"
+          ></nldd-spacer-cell>
+          <nldd-text-cell
+            hide-below="md"
+            vertical-alignment="top"
+            horizontal-alignment="right"
+            text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
+          ></nldd-text-cell>
+        </nldd-list-item>
+      </nldd-list>
+      <nldd-spacer size="24"></nldd-spacer>
 
       <nldd-form
         name="aanvraag"
         method="post"
       >
-        <nldd-form-section>
-          <nldd-title
-            slot="header"
-            text="Dit weten we van je"
-            heading-level="2"
-            size="display-4"
-          ></nldd-title>
-
-          <nldd-list
-            appearance="box-tinted"
-            accessible-label="Dit weten we van je"
-          >
-            <nldd-list-item>
-              <nldd-text-cell
-                hide-above="sm"
-                overline="Naam"
-                text="A. de Vries"
-              ></nldd-text-cell>
-              <nldd-text-cell
-                hide-below="md"
-                width="240px"
-                vertical-alignment="top"
-                color="secondary"
-                text="Naam"
-              ></nldd-text-cell>
-              <nldd-spacer-cell
-                hide-below="md"
-                size="16"
-              ></nldd-spacer-cell>
-              <nldd-text-cell
-                hide-below="md"
-                vertical-alignment="top"
-                horizontal-alignment="right"
-                text="A. de Vries"
-              ></nldd-text-cell>
-            </nldd-list-item>
-            <nldd-list-item>
-              <nldd-text-cell
-                hide-above="sm"
-                overline="Adres"
-                text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
-              ></nldd-text-cell>
-              <nldd-text-cell
-                hide-below="md"
-                width="240px"
-                vertical-alignment="top"
-                color="secondary"
-                text="Adres"
-              ></nldd-text-cell>
-              <nldd-spacer-cell
-                hide-below="md"
-                size="16"
-              ></nldd-spacer-cell>
-              <nldd-text-cell
-                hide-below="md"
-                vertical-alignment="top"
-                horizontal-alignment="right"
-                text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
-              ></nldd-text-cell>
-            </nldd-list-item>
-          </nldd-list>
-          <nldd-text
-            size="sm"
-            color="secondary"
-            text="Deze gegevens hebben we van je gemeente. Klopt er iets niet, geef het dan door bij je gemeente."
-          ></nldd-text>
-        </nldd-form-section>
-
         <nldd-form-section>
           <nldd-title
             slot="header"
