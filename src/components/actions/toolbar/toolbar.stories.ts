@@ -25,7 +25,6 @@ export default {
 	tags: ['autodocs'],
 	args: {
 		size: 'md',
-		showItemLabels: false,
 		accessibleLabel: '',
 	},
 	argTypes: {
@@ -34,12 +33,6 @@ export default {
 			options: ['sm', 'md', 'lg'],
 			description: 'Grootte van de toolbar. Bij "lg" stapelen de overflow-knop en lg-controls (zoals nldd-icon-button) hun label onder het icoon. Dat is bedoeld voor een actiebalk met grote icon-buttons.',
 			table: { defaultValue: { summary: 'md' } },
-		},
-		showItemLabels: {
-			name: 'show-item-labels',
-			control: 'boolean',
-			description: 'Toon labels onder toolbar-items',
-			table: { defaultValue: { summary: false } },
 		},
 		accessibleLabel: {
 			name: 'accessible-label',
@@ -61,13 +54,9 @@ export const Standaard = {
 	render: (args: Record<string, any>) => resizable(html`
 		<nldd-toolbar
 			size=${args.size}
-			?show-item-labels=${args.showItemLabels}
 			accessible-label=${args.accessibleLabel || nothing}
 		>
-			<nldd-toolbar-item
-				slot="start"
-				label="Vorige/Volgende"
-			>
+			<nldd-toolbar-item slot="start">
 				<nldd-button-bar>
 					<nldd-icon-button
 						text="Vorige"
@@ -93,7 +82,6 @@ export const Standaard = {
 			<nldd-toolbar-item
 				priority="1"
 				slot="end"
-				label="Bewaar"
 			>
 				<nldd-button
 					appearance="primary"
@@ -110,18 +98,14 @@ export const Standaard = {
 };
 
 export const MetTitelgroep = {
-	args: { size: 'md', showItemLabels: false },
+	args: { size: 'md' },
 	render: (args: Record<string, any>) => html`
 		<nldd-container gap="16">
 			<nldd-toolbar
 				size=${args.size}
-				?show-item-labels=${args.showItemLabels}
 				accessible-label="Titel links"
 			>
-				<nldd-toolbar-item
-					slot="start"
-					label="Terug"
-				>
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button
 						text="Terug"
 						icon="chevron-left"
@@ -137,10 +121,7 @@ export const MetTitelgroep = {
 					text="Aanvraag A-1042"
 					supporting-text="Laatste wijziging: vandaag"
 				></nldd-toolbar-title>
-				<nldd-toolbar-item
-					slot="end"
-					label="Delen"
-				>
+				<nldd-toolbar-item slot="end">
 					<nldd-button text="Delen"></nldd-button>
 					<nldd-menu-item
 						slot="overflow"
@@ -151,7 +132,6 @@ export const MetTitelgroep = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="end"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -166,13 +146,9 @@ export const MetTitelgroep = {
 			</nldd-toolbar>
 			<nldd-toolbar
 				size=${args.size}
-				?show-item-labels=${args.showItemLabels}
 				accessible-label="Titel in het midden"
 			>
-				<nldd-toolbar-item
-					slot="start"
-					label="Terug"
-				>
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button
 						text="Terug"
 						icon="chevron-left"
@@ -192,7 +168,6 @@ export const MetTitelgroep = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="end"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -220,7 +195,7 @@ const logoDataUri = 'data:image/svg+xml,'
 	);
 
 export const TitelMetMedia = {
-	args: { size: 'md', showItemLabels: false },
+	args: { size: 'md' },
 	render: (args: Record<string, any>) => html`
 		<nldd-container gap="16">
 			<!-- Icon before the name: says what kind of document this is before you
@@ -229,7 +204,6 @@ export const TitelMetMedia = {
 			     control. -->
 			<nldd-toolbar
 				size=${args.size}
-				?show-item-labels=${args.showItemLabels}
 				accessible-label="Titel met icoon"
 			>
 				<nldd-toolbar-title
@@ -247,7 +221,6 @@ export const TitelMetMedia = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="end"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -265,7 +238,6 @@ export const TitelMetMedia = {
 			     do here: an icon is decoration and says nothing. -->
 			<nldd-toolbar
 				size=${args.size}
-				?show-item-labels=${args.showItemLabels}
 				accessible-label="Alleen een merkteken"
 			>
 				<nldd-toolbar-title slot="start">
@@ -279,7 +251,6 @@ export const TitelMetMedia = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="end"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -297,14 +268,13 @@ export const TitelMetMedia = {
 };
 
 export const TitelMetActie = {
-	args: { size: 'md', showItemLabels: false },
+	args: { size: 'md' },
 	render: (args: Record<string, any>) => html`
 		<nldd-container gap="16">
 			<!-- Short name: the title shrink-wraps (fit-content) so the xs action
 			     button sits right against it. -->
 			<nldd-toolbar
 				size=${args.size}
-				?show-item-labels=${args.showItemLabels}
 				accessible-label="Korte naam"
 			>
 				<nldd-toolbar-title
@@ -335,7 +305,6 @@ export const TitelMetActie = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="end"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -352,7 +321,6 @@ export const TitelMetActie = {
 			     the action button stays outside the cap and remains visible. -->
 			<nldd-toolbar
 				size=${args.size}
-				?show-item-labels=${args.showItemLabels}
 				accessible-label="Lange naam"
 			>
 				<nldd-toolbar-title
@@ -383,7 +351,6 @@ export const TitelMetActie = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="end"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -408,10 +375,7 @@ export const Grootten = {
 				<nldd-spacer size="8"></nldd-spacer>
 				${html`
 					<nldd-toolbar size="md">
-						<nldd-toolbar-item
-							slot="start"
-							label="Bewerken"
-						>
+						<nldd-toolbar-item slot="start">
 							<nldd-button text="Bewerken"></nldd-button>
 							<nldd-menu-item
 								slot="overflow"
@@ -419,10 +383,7 @@ export const Grootten = {
 								icon="edit"
 							></nldd-menu-item>
 						</nldd-toolbar-item>
-						<nldd-toolbar-item
-							slot="start"
-							label="Dupliceer"
-						>
+						<nldd-toolbar-item slot="start">
 							<nldd-button text="Dupliceer"></nldd-button>
 							<nldd-menu-item
 								slot="overflow"
@@ -433,7 +394,6 @@ export const Grootten = {
 						<nldd-toolbar-item
 							priority="1"
 							slot="end"
-							label="Bewaar"
 						>
 							<nldd-button
 								appearance="primary"
@@ -453,10 +413,7 @@ export const Grootten = {
 				<nldd-spacer size="8"></nldd-spacer>
 				${html`
 					<nldd-toolbar size="sm">
-						<nldd-toolbar-item
-							slot="start"
-							label="Bewerken"
-						>
+						<nldd-toolbar-item slot="start">
 							<nldd-button text="Bewerken"></nldd-button>
 							<nldd-menu-item
 								slot="overflow"
@@ -464,10 +421,7 @@ export const Grootten = {
 								icon="edit"
 							></nldd-menu-item>
 						</nldd-toolbar-item>
-						<nldd-toolbar-item
-							slot="start"
-							label="Dupliceer"
-						>
+						<nldd-toolbar-item slot="start">
 							<nldd-button text="Dupliceer"></nldd-button>
 							<nldd-menu-item
 								slot="overflow"
@@ -478,7 +432,6 @@ export const Grootten = {
 						<nldd-toolbar-item
 							priority="1"
 							slot="end"
-							label="Bewaar"
 						>
 							<nldd-button
 								appearance="primary"
@@ -497,132 +450,10 @@ export const Grootten = {
 	`,
 };
 
-export const LabelsAanUit = {
-	name: 'Labels aan en uit',
-	render: () => html`
-		<nldd-container gap="16">
-			<nldd-container>
-				<nldd-text size="xs" text="Zonder labels"></nldd-text>
-				<nldd-spacer size="8"></nldd-spacer>
-				${html`
-					<nldd-toolbar size="md">
-						<nldd-toolbar-item
-							slot="start"
-							label="Tekststijl"
-						>
-							<nldd-segmented-control
-								type="checkbox"
-								variant="icon"
-								accessible-label="Tekststijl"
-							>
-								<nldd-segmented-control-item
-									value="bold"
-									text="Vet"
-									icon="bold"
-								></nldd-segmented-control-item>
-								<nldd-segmented-control-item
-									value="italic"
-									text="Cursief"
-									icon="italic"
-								></nldd-segmented-control-item>
-								<nldd-segmented-control-item
-									value="onderstrepen"
-									text="Onderstrepen"
-									icon="underlined"
-								></nldd-segmented-control-item>
-							</nldd-segmented-control>
-							<nldd-menu-group
-								slot="overflow"
-								text="Tekststijl"
-							>
-								<nldd-menu-item
-									text="Vet"
-									icon="bold"
-									type="checkbox"
-								></nldd-menu-item>
-								<nldd-menu-item
-									text="Cursief"
-									icon="italic"
-									type="checkbox"
-								></nldd-menu-item>
-								<nldd-menu-item
-									text="Onderstrepen"
-									icon="underlined"
-									type="checkbox"
-								></nldd-menu-item>
-							</nldd-menu-group>
-						</nldd-toolbar-item>
-					</nldd-toolbar>
-				`}
-			</nldd-container>
-			<nldd-container>
-				<nldd-text size="xs" text="Met labels"></nldd-text>
-				<nldd-spacer size="8"></nldd-spacer>
-				${html`
-					<nldd-toolbar
-						size="md"
-						show-item-labels
-					>
-						<nldd-toolbar-item
-							slot="start"
-							label="Tekststijl"
-						>
-							<nldd-segmented-control
-								type="checkbox"
-								variant="icon"
-								accessible-label="Tekststijl"
-							>
-								<nldd-segmented-control-item
-									value="bold"
-									text="Vet"
-									icon="bold"
-								></nldd-segmented-control-item>
-								<nldd-segmented-control-item
-									value="italic"
-									text="Cursief"
-									icon="italic"
-								></nldd-segmented-control-item>
-								<nldd-segmented-control-item
-									value="onderstrepen"
-									text="Onderstrepen"
-									icon="underlined"
-								></nldd-segmented-control-item>
-							</nldd-segmented-control>
-							<nldd-menu-group
-								slot="overflow"
-								text="Tekststijl"
-							>
-								<nldd-menu-item
-									text="Vet"
-									icon="bold"
-									type="checkbox"
-								></nldd-menu-item>
-								<nldd-menu-item
-									text="Cursief"
-									icon="italic"
-									type="checkbox"
-								></nldd-menu-item>
-								<nldd-menu-item
-									text="Onderstrepen"
-									icon="underlined"
-									type="checkbox"
-								></nldd-menu-item>
-							</nldd-menu-group>
-						</nldd-toolbar-item>
-					</nldd-toolbar>
-				`}
-			</nldd-container>
-		</nldd-container>
-	`,
-};
-
 export const Overloop = {
 	render: () => resizable(html`
 		<nldd-toolbar size="md">
-			<nldd-toolbar-item
-				slot="start"
-				label="Tekststijl"
-			>
+			<nldd-toolbar-item slot="start">
 				<nldd-segmented-control
 					type="checkbox"
 					variant="icon"
@@ -665,10 +496,7 @@ export const Overloop = {
 					></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="start"
-				label="Lijst"
-			>
+			<nldd-toolbar-item slot="start">
 				<nldd-segmented-control
 					type="radio"
 					variant="icon"
@@ -711,10 +539,7 @@ export const Overloop = {
 					></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Delen"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-button text="Delen"></nldd-button>
 				<nldd-menu-item
 					slot="overflow"
@@ -725,7 +550,6 @@ export const Overloop = {
 			<nldd-toolbar-item
 				priority="1"
 				slot="end"
-				label="Bewaar"
 			>
 				<nldd-button
 					appearance="primary"
@@ -746,7 +570,6 @@ export const OverloopMetPrioriteit = {
 		<nldd-toolbar size="md">
 			<nldd-toolbar-item
 				slot="start"
-				label="Tekststijl"
 				priority="1"
 			>
 				<nldd-segmented-control
@@ -793,7 +616,6 @@ export const OverloopMetPrioriteit = {
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="start"
-				label="Lijst"
 				priority="1"
 			>
 				<nldd-segmented-control
@@ -846,7 +668,6 @@ export const OverloopMetPrioriteit = {
 			></nldd-toolbar-title>
 			<nldd-toolbar-item
 				slot="end"
-				label="Delen"
 				priority="3"
 			>
 				<nldd-button text="Delen"></nldd-button>
@@ -858,7 +679,6 @@ export const OverloopMetPrioriteit = {
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="end"
-				label="Bewaar"
 				priority="10"
 			>
 				<nldd-button
@@ -880,7 +700,6 @@ export const MetMeegroeiendItem = {
 		<nldd-toolbar size="md">
 			<nldd-toolbar-item
 				slot="start"
-				label="Terug"
 				priority="1"
 			>
 				<nldd-icon-button
@@ -896,7 +715,6 @@ export const MetMeegroeiendItem = {
 			<nldd-toolbar-item
 				max-width="480px"
 				slot="center"
-				label="Zoeken"
 				min-width="240px"
 				width="40%"
 				priority="3"
@@ -908,10 +726,7 @@ export const MetMeegroeiendItem = {
 					icon="search"
 				></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Delen"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-button text="Delen"></nldd-button>
 				<nldd-menu-item
 					slot="overflow"
@@ -921,7 +736,6 @@ export const MetMeegroeiendItem = {
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="end"
-				label="Bewaar"
 				priority="2"
 			>
 				<nldd-button
@@ -942,10 +756,7 @@ export const MetVasteOverloopitems = {
 	name: 'Met vaste items in de overloop',
 	render: () => resizable(html`
 		<nldd-toolbar size="md">
-			<nldd-toolbar-item
-				slot="start"
-				label="Tekststijl"
-			>
+			<nldd-toolbar-item slot="start">
 				<nldd-segmented-control
 					type="checkbox"
 					variant="icon"
@@ -981,7 +792,6 @@ export const MetVasteOverloopitems = {
 			<nldd-toolbar-item
 				priority="1"
 				slot="end"
-				label="Bewaar"
 			>
 				<nldd-button
 					appearance="primary"
@@ -1014,7 +824,6 @@ export const VasteEnDynamischeOverloop = {
 		<nldd-toolbar size="md">
 			<nldd-toolbar-item
 				slot="start"
-				label="Tekststijl"
 				priority="1"
 			>
 				<nldd-segmented-control
@@ -1061,7 +870,6 @@ export const VasteEnDynamischeOverloop = {
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="start"
-				label="Lijst"
 				priority="2"
 			>
 				<nldd-segmented-control
@@ -1108,7 +916,6 @@ export const VasteEnDynamischeOverloop = {
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="end"
-				label="Bewaar"
 				priority="10"
 			>
 				<nldd-button
@@ -1191,10 +998,7 @@ export const MobieleActiebalk = {
 					></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Zoeken"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-icon-button
 					text="Zoeken"
 					icon="search"
@@ -1205,10 +1009,7 @@ export const MobieleActiebalk = {
 					icon="search"
 				></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Download"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-icon-button
 					text="Download"
 					icon="download"
@@ -1219,10 +1020,7 @@ export const MobieleActiebalk = {
 					icon="download"
 				></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Account"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-icon-button
 					text="Account"
 					icon="account"
@@ -1295,10 +1093,7 @@ export const MetTabBar = {
 						></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Zoeken"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-icon-button
 					text="Zoeken"
 					icon="search"
@@ -1309,10 +1104,7 @@ export const MetTabBar = {
 					icon="search"
 				></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Filteren"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-icon-button
 					text="Filteren"
 					icon="filter"
@@ -1323,10 +1115,7 @@ export const MetTabBar = {
 					icon="filter"
 				></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item
-				slot="end"
-				label="Download"
-			>
+			<nldd-toolbar-item slot="end">
 				<nldd-icon-button
 					text="Download"
 					icon="download"

@@ -51,7 +51,7 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 			text-editor-for=${editorId ?? nothing}
 			accessible-label="Opmaak"
 		>
-			<nldd-toolbar-item slot="start" label="Nadruk">
+			<nldd-toolbar-item slot="start">
 				<nldd-segmented-control type="checkbox" variant="icon" accessible-label="Nadruk">
 					<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
 					<nldd-segmented-control-item text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
@@ -65,19 +65,19 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 					<nldd-menu-item type="checkbox" text-editor-command="textHighlight" text="Markeren" icon="highlighter"></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="start" label="Code">
+			<nldd-toolbar-item slot="start">
 				<nldd-toggle-button text-editor-command="inlineCode" variant="icon" icon="code" accessible-label="Code" shortcut="Ctrl+E" shortcut-mac="Cmd+E"></nldd-toggle-button>
 				<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="inlineCode" text="Code" shortcut="Ctrl+E" shortcut-mac="Cmd+E" icon="code"></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="start" label="Link">
+			<nldd-toolbar-item slot="start">
 				<nldd-toggle-button text-editor-command="link" variant="icon" icon="link" accessible-label="Link" shortcut="Ctrl+K" shortcut-mac="Cmd+K"></nldd-toggle-button>
 				<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="link" text="Link" shortcut="Ctrl+K" shortcut-mac="Cmd+K" icon="link"></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="start" label="Citaat">
+			<nldd-toolbar-item slot="start">
 				<nldd-toggle-button text-editor-command="quote" variant="icon" icon="text-quote" accessible-label="Citaat"></nldd-toggle-button>
 				<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="quote" text="Citaat" icon="text-quote"></nldd-menu-item>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="start" label="Lijst">
+			<nldd-toolbar-item slot="start">
 				<nldd-segmented-control text-editor-command="setList" type="radio" variant="icon" value="none" accessible-label="Lijst">
 					<nldd-segmented-control-item value="none" text="Geen lijst" icon="minus"></nldd-segmented-control-item>
 					<nldd-segmented-control-item value="bullet" text="Opsomming" icon="bullet-list"></nldd-segmented-control-item>
@@ -91,7 +91,7 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 					<nldd-menu-item type="radio" text-editor-command="setList:task" text="Taken" icon="checkbox-list"></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="start" label="Inspringen">
+			<nldd-toolbar-item slot="start">
 				<nldd-button-bar>
 					<nldd-icon-button text-editor-command="indent" icon="indent-increase" text="Meer inspringen" shortcut="Ctrl+]" shortcut-mac="Cmd+]"></nldd-icon-button>
 					<nldd-button-bar-divider></nldd-button-bar-divider>
@@ -102,7 +102,7 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 					<nldd-menu-item text-editor-command="outdent" text="Minder inspringen" shortcut="Ctrl+[" shortcut-mac="Cmd+[" icon="indent-decrease"></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="start" label="Tekststijl">
+			<nldd-toolbar-item slot="start">
 				<nldd-button expandable text="Tekststijl">
 					<nldd-menu slot="popup">
 						<nldd-menu-item type="radio" text-editor-command="setHeading:0" text="Paragraaf"></nldd-menu-item>
@@ -128,7 +128,7 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 					<nldd-menu-item type="radio" text-editor-command="codeBlock" text="Codeblok"></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="end" label="Klembord">
+			<nldd-toolbar-item slot="end">
 				<nldd-button-bar>
 					<nldd-icon-button text-editor-command="copy" icon="copy" text="Kopieer" shortcut="Ctrl+C" shortcut-mac="Cmd+C"></nldd-icon-button>
 					<nldd-button-bar-divider></nldd-button-bar-divider>
@@ -142,7 +142,7 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 					<nldd-menu-item text-editor-command="paste" text="Plak" shortcut="Ctrl+V" shortcut-mac="Cmd+V" icon="paste"></nldd-menu-item>
 				</nldd-menu-group>
 			</nldd-toolbar-item>
-			<nldd-toolbar-item slot="end" label="Geschiedenis">
+			<nldd-toolbar-item slot="end">
 				<nldd-button-bar>
 					<nldd-icon-button text-editor-command="undo" icon="undo" text="Maak ongedaan" shortcut="Ctrl+Z" shortcut-mac="Cmd+Z"></nldd-icon-button>
 					<nldd-button-bar-divider></nldd-button-bar-divider>

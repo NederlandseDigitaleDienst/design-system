@@ -1335,6 +1335,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-toolbar[label]"
 	},
 	{
+		"id": "toolbar-show-item-labels-no-effect",
+		"message": "`show-item-labels` on nldd-toolbar and `label` on nldd-toolbar-item are gone and do nothing; remove them. For a label under an icon, use `size=\"lg\"` on the toolbar.",
+		"context": "nldd-toolbar[show-item-labels], nldd-toolbar-item[label]"
+	},
+	{
 		"id": "top-navigation-bar-no-same-href",
 		"message": "`logo-href` and `website-href` go to the same page; leave out `logo-href` so the start page is one link instead of two.",
 		"context": "nldd-top-navigation-bar:state(same-href)"

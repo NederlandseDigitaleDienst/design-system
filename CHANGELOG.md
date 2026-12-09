@@ -17,6 +17,7 @@ here; consult the commit history if you need that level of detail.
 
 - **The `highlight` command of `nldd-text-editor` is now `textHighlight`.** In the editor "highlight" also meant the border of a token, the chosen row of the typeahead and the colors of code; this one marks the text, as text highlight does in a word processor. The old name does nothing. `nldd lint` reports a control with `text-editor-command="highlight"` as `text-editor-command-renamed`, and `--fix` changes it.
 - **`toggleHighlight()` on `nldd-text-editor` is now `toggleTextHighlight()`, and `getState().active.highlight` is `active.textHighlight`.** No rule: the linter reads markup, not the calls and reads in your scripts. Search them for `toggleHighlight` and `.highlight`.
+- **`show-item-labels` on `nldd-toolbar` and `label` on `nldd-toolbar-item` are gone.** No app used them, and `size="lg"` already puts the label of an `nldd-icon-button` under its icon, as it does for the overflow button. Both attributes do nothing now. `nldd lint` reports them as `toolbar-show-item-labels-no-effect`, and `--fix` removes them.
 
 ### Added
 

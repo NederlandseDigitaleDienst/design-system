@@ -447,13 +447,13 @@ A row of controls that belong to a whole screen or pane, with an overflow menu f
 - `toolbar-label-renamed`: The `label` attribute is now `accessible-label`. Rename it here and on every other nldd-toolbar.
 - `toolbar-needs-two-actions` (hint): Use a plain button for a single action.
 - `toolbar-second-needs-name` (hint): Give each toolbar an `accessible-label` when a page has more than one.
+- `toolbar-show-item-labels-no-effect`: `show-item-labels` on nldd-toolbar and `label` on nldd-toolbar-item are gone and do nothing; remove them. For a label under an icon, use `size="lg"` on the toolbar.
 
 **Attributes**
 
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `size` | `'sm'\|'md'\|'lg'` | Toolbar size, propagated to all child controls: 'sm' \| 'md' \| 'lg' (default: 'md'). At 'lg' the overflow button (and lg-capable children like nldd-icon-button) stack their label below the icon. |
-| `show-item-labels` | `boolean` | When true, shows a text label below each toolbar item and the overflow button |
 | `accessible-label` | `string` | Accessible name of the toolbar. Only needed when multiple toolbars appear on the same page. |
 | `translations` | `object` | Override translation keys (e.g. the overflow button label); unset keys fall back to Dutch. |
 
@@ -479,6 +479,7 @@ One control in an nldd-toolbar, with its alternative for the overflow menu.
 - `toolbar-needs-two-actions` (hint): Use a plain button for a single action.
 - `toolbar-primary-needs-priority` (hint): Give the primary action the highest `priority`, so it is the last to move to the overflow.
 - `toolbar-search-needs-limits` (hint): Give the toolbar item a `min-width` and a `max-width`, so the field shrinks along without becoming unreadable.
+- `toolbar-show-item-labels-no-effect`: `show-item-labels` on nldd-toolbar and `label` on nldd-toolbar-item are gone and do nothing; remove them. For a label under an icon, use `size="lg"` on the toolbar.
 
 **Attributes**
 
@@ -487,7 +488,6 @@ One control in an nldd-toolbar, with its alternative for the overflow menu.
 | `width` | `string` | Fluid width: a percentage (e.g. '40%') or any CSS length (e.g. '240px'). Setting it (or min-width or max-width) makes the item fluid so it grows to fill the available space. |
 | `min-width` | `string` | Minimum (fluid) width as a CSS length (e.g. '240px'). Setting it also makes the item fluid. |
 | `max-width` | `string` | Maximum (fluid) width as a CSS length (e.g. '480px'). Setting it also makes the item fluid. |
-| `label` | `string` | Text label shown below the item when the toolbar has show-item-labels. |
 | `priority` | `number` | Overflow order: items with a lower priority move into the overflow menu first (default 0). Items sharing a priority overflow together, regardless of position. |
 | `hidden` | `boolean` | Set by nldd-toolbar, not a consumer attribute, when the item moves into the overflow menu. Toggled synchronously during measurement, so do not style against it. |
 

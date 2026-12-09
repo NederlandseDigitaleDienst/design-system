@@ -4058,15 +4058,6 @@
             },
             {
               "kind": "field",
-              "name": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "label"
-            },
-            {
-              "kind": "field",
               "name": "priority",
               "type": {
                 "text": "number"
@@ -4103,15 +4094,6 @@
               "name": "max-width",
               "default": "''",
               "fieldName": "maxWidth"
-            },
-            {
-              "type": {
-                "text": "string"
-              },
-              "description": "Text label shown below the item when the toolbar has show-item-labels.",
-              "name": "label",
-              "default": "''",
-              "fieldName": "label"
             },
             {
               "type": {
@@ -4697,16 +4679,6 @@
             },
             {
               "kind": "field",
-              "name": "showItemLabels",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "show-item-labels",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "accessibleLabel",
               "type": {
                 "text": "string"
@@ -4741,15 +4713,6 @@
                 "text": "'lg' | 'md' | 'sm'"
               },
               "description": "Toolbar size, propagated to all child controls: 'sm' | 'md' | 'lg' (default: 'md'). At 'lg' the overflow button (and lg-capable children like nldd-icon-button) stack their label below the icon."
-            },
-            {
-              "name": "show-item-labels",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "showItemLabels",
-              "description": "When true, shows a text label below each toolbar item and the overflow button"
             },
             {
               "name": "accessible-label",

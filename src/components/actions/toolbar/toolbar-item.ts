@@ -23,7 +23,6 @@ export interface SizingElement {
  * @attr {string} width - Fluid width: a percentage (e.g. '40%') or any CSS length (e.g. '240px'). Setting it (or min-width or max-width) makes the item fluid so it grows to fill the available space.
  * @attr {string} min-width - Minimum (fluid) width as a CSS length (e.g. '240px'). Setting it also makes the item fluid.
  * @attr {string} max-width - Maximum (fluid) width as a CSS length (e.g. '480px'). Setting it also makes the item fluid.
- * @attr {string} label - Text label shown below the item when the toolbar has show-item-labels.
  * @attr {number} priority - Overflow order: items with a lower priority move into the overflow menu first (default 0). Items sharing a priority overflow together, regardless of position.
  * @attr {boolean} hidden - Set by nldd-toolbar, not a consumer attribute, when the item moves into the overflow menu. Toggled synchronously during measurement, so do not style against it.
  *
@@ -43,9 +42,6 @@ export class NLDDToolbarItem extends LitElement {
 
 	@property({ reflect: true, attribute: 'max-width', converter: reflectNonDefault<string>('') })
 	maxWidth = '';
-
-	@property({ type: String })
-	label = '';
 
 	// Overflow order. The parent toolbar reads this as a PROPERTY (el.priority), so
 	// both a bound property (Vue/React `:priority`, `el.priority = 2`) and a plain
@@ -67,11 +63,6 @@ export class NLDDToolbarItem extends LitElement {
 		else this._states.delete(name);
 		styleState(this, name, on);
 	}
-
-	/** @internal The toolbar's show-item-labels: renders the label below the control. Read as `:state(show-item-labels)`. */
-	get showItemLabels(): boolean { return this._states.has('show-item-labels'); }
-	/** @internal */
-	set showItemLabels(on: boolean) { this._toggleState('show-item-labels', on); }
 
 	/** @internal The item grows or shrinks to fill space. Read as `:state(fluid)`. */
 	get fluid(): boolean { return this._states.has('fluid'); }

@@ -14,7 +14,7 @@ describe('nldd-toolbar-item', () => {
 	});
 
 	it('renders without error and exposes a shadow root', async () => {
-		el = await fixture('<nldd-toolbar-item label="Item"><button>X</button></nldd-toolbar-item>');
+		el = await fixture('<nldd-toolbar-item><button>X</button></nldd-toolbar-item>');
 		await waitForUpdate(el);
 		expect(el.shadowRoot).not.toBeNull();
 		// The slotted control is projected into the item's own box.

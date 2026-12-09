@@ -70,7 +70,6 @@ const toolbar = ({ order, hideBelow }: Placement) => html`
 		<nldd-toolbar>
 			<nldd-toolbar-item
 				slot="start"
-				label="Tekststijl"
 				priority="1"
 			>
 				<nldd-segmented-control
@@ -112,7 +111,6 @@ const toolbar = ({ order, hideBelow }: Placement) => html`
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="start"
-				label="Lijst"
 				priority="2"
 			>
 				<nldd-segmented-control
@@ -160,7 +158,6 @@ const toolbar = ({ order, hideBelow }: Placement) => html`
 			></nldd-toolbar-title>
 			<nldd-toolbar-item
 				slot="end"
-				label="Delen"
 				priority="3"
 			>
 				<nldd-button text="Delen"></nldd-button>
@@ -171,7 +168,6 @@ const toolbar = ({ order, hideBelow }: Placement) => html`
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="end"
-				label="Bewaar"
 				priority="10"
 			>
 				<nldd-button
@@ -261,7 +257,6 @@ export const MetBalkOnderaan = {
 				<nldd-toolbar-item
 					max-width="480px"
 					slot="center"
-					label="Zoeken"
 					min-width="240px"
 					width="70%"
 					priority="3"
@@ -316,7 +311,6 @@ export const ResponsieveBalken = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="start"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -327,10 +321,7 @@ export const ResponsieveBalken = {
 						text="Bewaar"
 					></nldd-menu-item>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item
-					slot="end"
-					label="Delen"
-				>
+				<nldd-toolbar-item slot="end">
 					<nldd-button text="Delen"></nldd-button>
 					<nldd-menu-item
 						slot="overflow"
