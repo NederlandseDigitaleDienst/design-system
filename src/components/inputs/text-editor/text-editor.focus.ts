@@ -39,7 +39,8 @@ function holdsFocus(view: EditorView): boolean {
 const focusRepair = ViewPlugin.fromClass(class {
 	private pending = false;
 	private destroyed = false;
-	// Focus has not moved on yet when focusout fires; a task later it has.
+	// Focus has not moved on yet when focusout fires; a task later it has. A timer
+	// that fires after destroy() does nothing, because repair() checks `destroyed`.
 	private readonly onFocusOut = (): void => {
 		setTimeout(() => this.repair(), 0);
 	};
