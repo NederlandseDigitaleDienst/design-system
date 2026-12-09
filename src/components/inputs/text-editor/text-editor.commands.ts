@@ -97,7 +97,7 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 		let to = range.to - /\s*$/.exec(text)![0].length;
 		// A highlight never opens or closes inside a word, so an edge that falls
 		// in one moves out to the start or end of the word.
-		if (nodeName === 'Highlight' && to > from) {
+		if (nodeName === 'TextHighlight' && to > from) {
 			const word = (pos: number): boolean => WORD_CHAR.test(state.sliceDoc(pos, pos + 1));
 			while (word(from - 1) && word(from)) from--;
 			while (word(to - 1) && word(to)) to++;
@@ -510,7 +510,7 @@ export function readActiveFormats(view: EditorView): TextEditorActiveFormats {
 		inlineCode: has('InlineCode'),
 		codeBlock,
 		strikethrough: has('Strikethrough'),
-		textHighlight: has('Highlight'),
+		textHighlight: has('TextHighlight'),
 		link: realLinkAt(view, pos) !== null,
 		// Lists from the line's own marker. (Resolving the tree at a line-end caret
 		// can spill into the next line and flip-flop the toolbar state.)

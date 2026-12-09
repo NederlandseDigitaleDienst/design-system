@@ -27,7 +27,7 @@ export const EMPHASIS_MARKERS: ReadonlyMap<string, string> = new Map([
 	['StrongEmphasis', '**'],
 	['Emphasis', '*'],
 	['Strikethrough', '~~'],
-	['Highlight', '=='],
+	['TextHighlight', '=='],
 ]);
 
 /** The blocks that hold inline content. A held emphasis must stay within one:

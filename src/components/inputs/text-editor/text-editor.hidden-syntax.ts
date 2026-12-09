@@ -25,7 +25,7 @@ import { taskBox } from './text-editor.tasks.js';
 const INLINE_MARKS: Record<string, readonly string[]> = {
 	EmphasisMark: ['Emphasis', 'StrongEmphasis'],
 	StrikethroughMark: ['Strikethrough'],
-	HighlightMark: ['Highlight'],
+	TextHighlightMark: ['TextHighlight'],
 	CodeMark: ['InlineCode'],
 };
 
@@ -77,7 +77,7 @@ const quoteGap = Decoration.mark({ class: 'cm-md-quote-gap' });
 // the text. Not as a widget: Safari measured the selection wrong beside one.
 const bareCode = Decoration.mark({ class: 'cm-md-code-bare' });
 // Highlighted text the same, with the room a rendered <mark> has.
-const bareHighlight = Decoration.mark({ class: 'cm-md-highlight-bare' });
+const bareTextHighlight = Decoration.mark({ class: 'cm-md-text-highlight-bare' });
 
 class RuleWidget extends WidgetType {
 	toDOM(): HTMLElement {
@@ -347,9 +347,9 @@ function buildHidden(view: EditorView): DecorationSet {
 					const close = parent.lastChild;
 					if (close && close.from > node.to) ranges.push(bareCode.range(node.to, close.from));
 				}
-				if (node.name === 'HighlightMark' && node.from === parent.from) {
+				if (node.name === 'TextHighlightMark' && node.from === parent.from) {
 					const close = parent.lastChild;
-					if (close && close.name === 'HighlightMark' && close.from > node.to) ranges.push(bareHighlight.range(node.to, close.from));
+					if (close && close.name === 'TextHighlightMark' && close.from > node.to) ranges.push(bareTextHighlight.range(node.to, close.from));
 				}
 			},
 		});

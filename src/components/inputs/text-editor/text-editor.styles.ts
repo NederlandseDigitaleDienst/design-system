@@ -398,7 +398,7 @@ export const textEditorStyles = css`
 		text-decoration: line-through;
 	}
 
-	.cm-md-highlight {
+	.cm-md-text-highlight {
 		padding-block: var(--_text-editor-token-block-padding-fit);
 		background-color: var(--_text-editor-text-highlight-background-color);
 		--context-content-color: var(--_text-editor-text-highlight-color);
@@ -408,33 +408,33 @@ export const textEditorStyles = css`
 		box-decoration-break: clone;
 	}
 
-	.cm-md-highlight-bare {
+	.cm-md-text-highlight-bare {
 		padding-inline: var(--_text-editor-text-highlight-bare-inline-padding);
 	}
 
-	.cm-md-highlight-selected {
+	.cm-md-text-highlight-selected {
 		padding-block: var(--_text-editor-token-block-padding-fit);
 		background-color: var(--_text-editor-text-highlight-is-selected-background-color);
 		--context-content-color: var(--_text-editor-text-highlight-is-selected-color);
 		color: var(--_text-editor-text-highlight-is-selected-color);
 	}
 
-	.cm-md-highlight-selected .cm-md-highlight {
+	.cm-md-text-highlight-selected .cm-md-text-highlight {
 		background-color: transparent;
 	}
 
-	.cm-md-highlight-selected-start {
+	.cm-md-text-highlight-selected-start {
 		border-start-start-radius: var(--_text-editor-token-corner-radius);
 		border-end-start-radius: var(--_text-editor-token-corner-radius);
 	}
 
-	.cm-md-highlight-selected-end {
+	.cm-md-text-highlight-selected-end {
 		border-start-end-radius: var(--_text-editor-token-corner-radius);
 		border-end-end-radius: var(--_text-editor-token-corner-radius);
 	}
 
-	:host .cm-md-highlight-selected ::selection,
-	:host .cm-md-highlight-selected::selection {
+	:host .cm-md-text-highlight-selected ::selection,
+	:host .cm-md-text-highlight-selected::selection {
 		--context-content-color: var(--_text-editor-text-highlight-is-selected-color);
 		color: var(--_text-editor-text-highlight-is-selected-color);
 	}

@@ -22,10 +22,10 @@ async function withValue(markdown: string, syntax = 'visible'): Promise<Api> {
 }
 
 function highlighted(el: Api): string {
-	return [...el.shadowRoot.querySelectorAll('.cm-md-highlight')].map((node) => node.textContent).join('');
+	return [...el.shadowRoot.querySelectorAll('.cm-md-text-highlight')].map((node) => node.textContent).join('');
 }
 
-describe('nldd-text-editor highlight', () => {
+describe('nldd-text-editor text highlight', () => {
 	it('shows ==text== as marked, and leaves a lone == alone', async () => {
 		const el = await withValue('Vul ==de functie== in, want a == b.');
 		expect(highlighted(el)).toBe('==de functie==');
@@ -78,7 +78,7 @@ describe('nldd-text-editor highlight', () => {
 
 	it('gives highlighted text room at its edges where the == is hidden', async () => {
 		const el = await withValue('Vul ==de functie== in.', 'hidden');
-		expect(el.shadowRoot.querySelector('.cm-md-highlight-bare')?.textContent).toBe('de functie');
+		expect(el.shadowRoot.querySelector('.cm-md-text-highlight-bare')?.textContent).toBe('de functie');
 		cleanup(el);
 	});
 
@@ -86,7 +86,7 @@ describe('nldd-text-editor highlight', () => {
 		const el = await withValue('Vul ==de functie== in.');
 		el.view.dispatch({ selection: { anchor: 9, head: 20 } });
 		await waitForUpdate(el);
-		const selected = [...el.shadowRoot.querySelectorAll('.cm-md-highlight-selected')].map((node) => node.textContent).join('');
+		const selected = [...el.shadowRoot.querySelectorAll('.cm-md-text-highlight-selected')].map((node) => node.textContent).join('');
 		expect(selected).toBe('functie==');
 		cleanup(el);
 	});

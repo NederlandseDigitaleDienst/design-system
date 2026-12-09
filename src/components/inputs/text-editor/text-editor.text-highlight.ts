@@ -8,12 +8,12 @@ import type { MarkdownConfig } from '@lezer/markdown';
 
 const PUNCTUATION = /[\p{S}\p{P}]/u;
 const EQUALS = 61;
-const HighlightDelim = { resolve: 'Highlight', mark: 'HighlightMark' };
+const TextHighlightDelim = { resolve: 'TextHighlight', mark: 'TextHighlightMark' };
 
-export const Highlight: MarkdownConfig = {
-	defineNodes: ['Highlight', 'HighlightMark'],
+export const TextHighlight: MarkdownConfig = {
+	defineNodes: ['TextHighlight', 'TextHighlightMark'],
 	parseInline: [{
-		name: 'Highlight',
+		name: 'TextHighlight',
 		parse(cx, next, pos) {
 			// Exactly two: not the last two of `===`, nor the first two.
 			if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS || cx.char(pos - 1) === EQUALS) return -1;
@@ -26,7 +26,7 @@ export const Highlight: MarkdownConfig = {
 			const leftFlanking = !sAfter && (!pAfter || sBefore || pBefore);
 			const rightFlanking = !sBefore && (!pBefore || sAfter || pAfter);
 			return cx.addDelimiter(
-				HighlightDelim,
+				TextHighlightDelim,
 				pos,
 				pos + 2,
 				leftFlanking && (!rightFlanking || pBefore),

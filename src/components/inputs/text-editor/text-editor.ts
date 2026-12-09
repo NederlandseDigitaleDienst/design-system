@@ -684,7 +684,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	/** Marks the selection as `==text==`, or unmarks the run the caret is in.
 	 *  Does nothing with `no-text-highlight`. */
 	toggleTextHighlight(): void {
-		if (this.view && !this.noTextHighlight) toggleInlineWrap(this.view, '==', 'Highlight');
+		if (this.view && !this.noTextHighlight) toggleInlineWrap(this.view, '==', 'TextHighlight');
 	}
 
 	toggleHeading(level: HeadingLevel): void {

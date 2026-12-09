@@ -31270,7 +31270,7 @@
           "type": {
             "text": "ReadonlyMap<string, string>"
           },
-          "default": "new Map([ ['StrongEmphasis', '**'], ['Emphasis', '*'], ['Strikethrough', '~~'], ['Highlight', '=='], ])",
+          "default": "new Map([ ['StrongEmphasis', '**'], ['Emphasis', '*'], ['Strikethrough', '~~'], ['TextHighlight', '=='], ])",
           "description": "The emphasis nodes that live by the flanking rules, with the marker the\neditor writes for them. Inline code is not among them: a code span keeps its\nwhitespace and never fails to close."
         },
         {
@@ -31580,30 +31580,6 @@
           "declaration": {
             "name": "hiddenSyntax",
             "module": "src/components/inputs/text-editor/text-editor.hidden-syntax.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/inputs/text-editor/text-editor.highlight.ts",
-      "declarations": [
-        {
-          "kind": "variable",
-          "name": "Highlight",
-          "type": {
-            "text": "MarkdownConfig"
-          },
-          "default": "{ defineNodes: ['Highlight', 'HighlightMark'], parseInline: [{ name: 'Highlight', parse(cx, next, pos) { // Exactly two: not the last two of `===`, nor the first two. if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS || cx.char(pos - 1) === EQUALS) return -1; const before = cx.slice(pos - 1, pos); const after = cx.slice(pos + 2, pos + 3); const sBefore = /\\s|^$/.test(before); const sAfter = /\\s|^$/.test(after); const pBefore = PUNCTUATION.test(before); const pAfter = PUNCTUATION.test(after); const leftFlanking = !sAfter && (!pAfter || sBefore || pBefore); const rightFlanking = !sBefore && (!pBefore || sAfter || pAfter); return cx.addDelimiter( HighlightDelim, pos, pos + 2, leftFlanking && (!rightFlanking || pBefore), rightFlanking && (!leftFlanking || pAfter), ); }, after: 'Emphasis', }], }"
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Highlight",
-          "declaration": {
-            "name": "Highlight",
-            "module": "src/components/inputs/text-editor/text-editor.highlight.ts"
           }
         }
       ]
@@ -33144,6 +33120,30 @@
           "declaration": {
             "name": "tasks",
             "module": "src/components/inputs/text-editor/text-editor.tasks.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/inputs/text-editor/text-editor.text-highlight.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "TextHighlight",
+          "type": {
+            "text": "MarkdownConfig"
+          },
+          "default": "{ defineNodes: ['TextHighlight', 'TextHighlightMark'], parseInline: [{ name: 'TextHighlight', parse(cx, next, pos) { // Exactly two: not the last two of `===`, nor the first two. if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS || cx.char(pos - 1) === EQUALS) return -1; const before = cx.slice(pos - 1, pos); const after = cx.slice(pos + 2, pos + 3); const sBefore = /\\s|^$/.test(before); const sAfter = /\\s|^$/.test(after); const pBefore = PUNCTUATION.test(before); const pAfter = PUNCTUATION.test(after); const leftFlanking = !sAfter && (!pAfter || sBefore || pBefore); const rightFlanking = !sBefore && (!pBefore || sAfter || pAfter); return cx.addDelimiter( TextHighlightDelim, pos, pos + 2, leftFlanking && (!rightFlanking || pBefore), rightFlanking && (!leftFlanking || pAfter), ); }, after: 'Emphasis', }], }"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TextHighlight",
+          "declaration": {
+            "name": "TextHighlight",
+            "module": "src/components/inputs/text-editor/text-editor.text-highlight.ts"
           }
         }
       ]
