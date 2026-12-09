@@ -14,19 +14,16 @@
 // days old, which is what the label is for. A date rather than a rolling window
 // so the sets only move when someone recomputes them.
 //
-//   git log --since=2026-10-29T00:00 --reverse --find-renames --name-status --format= \
-//     --invert-grep --grep='^feat!: one-time code field, column board' \
-//     --grep='^feat!: an AI section to close the marketing page' \
+//   git log --since=2026-11-11T00:00 --reverse --find-renames --name-status --format= \
 //     -- src/components/content/icon/icons
 //
-// The greps skip the two commits that rewrote every file without changing a
-// drawing: the move from the 24 and 32 grids to 96, and the rounding to one
-// decimal. Without them the whole gallery reads as updated. The move was
-// squashed into #352, so the grep names that merge, which changed no drawing
-// of its own. A squash merge hides a commit title the same way, so after the
-// merge of the rounding, grep for the title of its merge instead. Keep a
-// filter as long as its commit falls inside the window; while it is still
-// uncommitted, leave it out of the "uncommitted counts as new" rule above.
+// A commit that rewrites every file without changing a drawing would make the
+// whole gallery read as updated, so skip it while it falls inside the window:
+// `--invert-grep --grep='^<title of the merge>'`. Two did so far: the move from
+// the 24 and 32 grids to 96 (#352) and the rounding to one decimal (#358). A
+// squash merge hides the title of the commit inside it, so grep for the title
+// of the merge. While such a commit is still uncommitted, leave it out of the
+// "uncommitted counts as new" rule above.
 //
 // A filtered merge can still add an icon of its own: #358 brought
 // arrow-up-circle along with the rounding. Check each filtered merge with
@@ -42,9 +39,7 @@
 // caret-down), which quietly moves new icons into the updated set.
 
 export const NEW_ICONS = new Set([
-	'arrow-up-circle',
 	'business-suitcase-light',
-	'checkbox-list',
 	'component',
 	'cookie',
 	'file-csv',
@@ -54,7 +49,6 @@ export const NEW_ICONS = new Set([
 	'laptop-mobile',
 	'lightbulb-circle',
 	'lightbulb-circle-filled',
-	'projection-screen',
 	'seal',
 	'seal-filled',
 	'wi-fi',
@@ -62,11 +56,13 @@ export const NEW_ICONS = new Set([
 
 export const UPDATED_ICONS = new Set([
 	'business-suitcase',
+	'calendar-event',
 	'color-chart',
+	'desk-with-screen',
+	'lightbulb',
 	'screwdriver-wrench',
 	'seal-check-mark',
 	'seal-star',
-	'square-arrow-up',
-	'task-list',
+	'slider-horizontal-3',
 	'wrench',
 ]);

@@ -47,7 +47,7 @@ import { PlainElement } from '../../../utilities/custom-element.js';
  * @element nldd-form
  * @keywords formulier
  *
- * @attr {'top'|'right'|'left'} label-alignment - Default `label-alignment` for descendant nldd-form-field and nldd-form-actions ('top' | 'right' | 'left'). A `label-alignment` of its own on the descendant wins.
+ * @attr {'top'|'right'|'left'} label-alignment - Default `label-alignment` for descendant nldd-form-field, nldd-form-field-row and nldd-form-actions ('top' | 'right' | 'left'). A `label-alignment` of its own on the descendant wins. A field inside a row keeps its label on top.
  * @attr {string} name - Form name
  * @attr {'on'|'off'} autocomplete - 'on' | 'off' (form-level autofill toggle)
  * @attr {string} target - Submit target ('_self' | '_blank' | ...)
@@ -111,7 +111,7 @@ const FORWARDED_ATTRIBUTES = [
 	'autocomplete',
 ] as const;
 
-const DESCENDANT_SELECTOR = 'nldd-form-field, nldd-form-actions';
+const DESCENDANT_SELECTOR = 'nldd-form-field, nldd-form-field-row, nldd-form-actions';
 
 export class NLDDForm extends PlainElement {
 	static get observedAttributes() {
@@ -366,14 +366,15 @@ export class NLDDForm extends PlainElement {
 	}
 
 	/**
-	 * Hands `label-alignment` to descendant nldd-form-field and nldd-form-actions
+	 * Hands `label-alignment` to descendant nldd-form-field, nldd-form-field-row and nldd-form-actions
 	 * as their `formLabelAlignment` property, never as their own
 	 * `label-alignment`, so a value they set themselves wins.
 	 */
 	private _propagateLabelAlignment(): void {
 		const value = this.getAttribute('label-alignment') ?? undefined;
 		this.querySelectorAll<HTMLElement & { formLabelAlignment?: string }>(DESCENDANT_SELECTOR).forEach(field => {
-			field.formLabelAlignment = value;
+			// A field in a row keeps its label above its box: the row stands in the column.
+			field.formLabelAlignment = field.parentElement?.closest('nldd-form-field-row') ? undefined : value;
 		});
 	}
 

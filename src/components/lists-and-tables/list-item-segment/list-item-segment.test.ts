@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './list-item-segment.js';
 import type { NLDDListItemSegment } from './list-item-segment.js';
 import '../list-item/list-item.js';
@@ -52,6 +53,67 @@ describe('nldd-list-item-segment', () => {
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+
+	it('lights a press only on a segment that does something, or on every segment of an option', async () => {
+		const press = (segment: NLDDListItemSegment) =>
+			segment.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, pointerType: 'mouse' }));
+		const [plain, button] = await mount(`<nldd-list-item-segment width="full"><nldd-text-cell text="De isolatie"></nldd-text-cell></nldd-list-item-segment>${CHEVRON}`);
+		press(plain);
+		expect(control(plain).classList.contains('is-pressed')).toBe(false);
+		press(button);
+		expect(control(button).classList.contains('is-pressed')).toBe(true);
+		window.dispatchEvent(new PointerEvent('pointerup'));
+		cleanup(root);
+		const [option] = await mount('<nldd-list-item-segment width="full"><nldd-text-cell text="Dakisolatie"></nldd-text-cell></nldd-list-item-segment>', 'type="listbox"');
+		press(option);
+		expect(control(option).classList.contains('is-pressed')).toBe(true);
+		window.dispatchEvent(new PointerEvent('pointerup'));
+	});
+
+	it('lets a mousedown through on a segment that does nothing, so its text can be selected', async () => {
+		const mousedown = (segment: NLDDListItemSegment) => {
+			const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true, button: 0 });
+			segment.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		const [plain] = await mount('<nldd-list-item-segment width="full"><nldd-text-cell text="De isolatie"></nldd-text-cell></nldd-list-item-segment>');
+		expect(mousedown(plain)).toBe(false);
+	});
+
+	it('holds a mousedown on a segment that presses, and on every segment of an option', async () => {
+		const mousedown = (segment: NLDDListItemSegment) => {
+			const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true, button: 0 });
+			segment.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		const [button] = await mount(CHEVRON);
+		expect(mousedown(button)).toBe(true);
+		cleanup(root);
+		const [option] = await mount('<nldd-list-item-segment width="full"><nldd-text-cell text="Dakisolatie"></nldd-text-cell></nldd-list-item-segment>', 'type="listbox"');
+		expect(mousedown(option)).toBe(true);
+	});
+
+	it('turns a chevron-right a quarter and flips a chevron-down while the row is open', async () => {
+		const rotation = (segment: NLDDListItemSegment) =>
+			getComputedStyle(segment.querySelector('nldd-icon-cell')!).getPropertyValue('--context-cell-glyph-rotation').trim();
+		const unloadTokens = loadTokens();
+		const segment = (icon: string) => `<nldd-list-item-segment button disclosure accessible-label="Uitklappen"><nldd-icon-cell icon="${icon}"></nldd-icon-cell></nldd-list-item-segment>`;
+		const [right] = await mount(segment('chevron-right'));
+		const row = right.closest('nldd-list-item') as HTMLElement & { expanded: boolean };
+		expect(rotation(right)).toBe('');
+		row.expanded = true;
+		await waitForUpdate(row);
+		await waitForUpdate(right);
+		expect(rotation(right)).toBe('90deg');
+		cleanup(root);
+		const [down] = await mount(segment('chevron-down'));
+		const downRow = down.closest('nldd-list-item') as HTMLElement & { expanded: boolean };
+		downRow.expanded = true;
+		await waitForUpdate(downRow);
+		await waitForUpdate(down);
+		expect(rotation(down)).toBe('180deg');
+		unloadTokens();
 	});
 
 	it('renders a button action', async () => {

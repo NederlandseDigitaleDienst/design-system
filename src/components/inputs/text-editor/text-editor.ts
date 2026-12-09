@@ -23,7 +23,7 @@
  * There is no built-in toolbar: which controls, in what order, is the app's. A
  * consumer can also drive formatting itself via the
  * command methods (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/
- * toggleHighlight/
+ * toggleTextHighlight/
  * toggleHeading/toggleBulletList/toggleTaskList/toggleQuote/toggleLink/runCommand
  * to toggle, and
  * setHeading/setList for picker-style "set" semantics), reads the active formats
@@ -86,6 +86,8 @@
  * CommonMark or GFM, so the renderer needs it too: markdown-it-mark in
  * markdown-it, the `mark` extension in Python-Markdown's pymdown-extensions.
  * It renders to `<mark>`, which nldd-rich-text shows in the same color.
+ * The `==` opens and closes as `_` does, so never inside a word: `a==b` stays
+ * text. A field whose renderer does not read it sets `no-text-highlight`.
  *
  * A variable is data the app already has, named in the text as `{{key}}`, as
  * in a mail merge: `Je begint op {{startdatum}}.` The editor shows the value
@@ -144,6 +146,7 @@
  * @attr {string} value - Editor content (markdown). A value the app sets is kept as it is: the editor keeps the numbers of a numbered list in sequence while the user edits that list, not when the value is set. Only the part that differs changes, so the caret and the selection stay with their text, and the change stays out of the undo history.
  * @attr {boolean} required - Required state
  * @attr {boolean} no-spellcheck - Turns spellchecking off. It is on by default, like the other text fields, and leaves out what is not running text: inline code and code blocks, the address of a link and a bare URL (the link text is checked), and mentions. Autocorrect and autocapitalize follow the user's own settings, as in the other fields, also with `no-spellcheck`. Two limits come from the browser: text that was already there is checked once you edit near it, not when the editor opens (the editor lives in a shadow root; Firefox only checks around the caret), and markup that changes how a line is built, such as starting a list item, hides the underlines on that line until you type on.
+ * @attr {boolean} no-text-highlight - Turns `==text highlight==` off, for a field whose markdown renderer does not read it: `==` stays plain text and the `textHighlight` command does nothing (a control for it is disabled).
  * @attr {boolean} readonly - Readonly state (focusable and selectable, not editable)
  * @attr {boolean} disabled - Disabled state
  * @attr {object} translations - Override the editor's assistive-tech strings (the open-in-new-tab link badge, the annotation count badge, the label of a task's box, the copy button of a code block and the text of a variable without a value). Unset keys fall back to Dutch.
@@ -178,7 +181,7 @@ import { history, undo as cmUndo, redo as cmRedo, undoDepth, redoDepth } from '@
 import { NLDDCodeMirrorInput } from '../../../utilities/codemirror/codemirror-input.js';
 import { minimalChange } from '../../../utilities/codemirror/codemirror-element.js';
 import { nlddCodeMirrorTheme } from '../../../utilities/codemirror/theme.js';
-import { markdownEditing } from './text-editor.markdown.js';
+import { markdownEditing, markdownLanguage } from './text-editor.markdown.js';
 import { mentionInsert, mentionToken, mentionRangeAt } from './text-editor.mention.js';
 import {
 	hasInvalidQuery,
@@ -293,6 +296,11 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	@property({ type: Boolean, reflect: true, attribute: 'no-spellcheck' })
 	noSpellcheck = false;
 
+	/** Turns `==text highlight==` off: `==` is plain text, and the
+	 *  `textHighlight` command does nothing. */
+	@property({ type: Boolean, reflect: true, attribute: 'no-text-highlight' })
+	noTextHighlight = false;
+
 	/** Consumer-supplied @-mention source: called with the text typed after `@`
 	 *  and returns (a promise of) candidates. Property only (set via JS); without
 	 *  it, @-typeahead is inert. */
@@ -360,6 +368,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	private _spellcheckCompartment = new Compartment();
 	private _historyCompartment = new Compartment();
 	private _syntaxCompartment = new Compartment();
+	private _languageCompartment = new Compartment();
 
 	protected getEditorParent(): HTMLElement | null | undefined {
 		return this._container;
@@ -416,6 +425,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	protected buildExtensions(): Extension[] {
 		return [
 			nlddCodeMirrorTheme,
+			this._languageCompartment.of(markdownLanguage(!this.noTextHighlight)),
 			markdownEditing,
 			typeaheadExtension(
 				() => this._typeaheadLists(),
@@ -624,6 +634,9 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 		if (changed.has('syntax')) {
 			this.reconfigure(this._syntaxCompartment, this.syntax === 'hidden' ? [hiddenSyntax(), linkBadgeTooltip.of(true)] : []);
 		}
+		if (changed.has('noTextHighlight')) {
+			this.reconfigure(this._languageCompartment, markdownLanguage(!this.noTextHighlight));
+		}
 		if (changed.has('noSpellcheck')) {
 			this.reconfigure(this._spellcheckCompartment, this.noSpellcheck ? [] : spellcheck());
 			this._redrawForSpellcheck();
@@ -668,9 +681,10 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 		if (this.view) toggleInlineWrap(this.view, '~~', 'Strikethrough');
 	}
 
-	/** Marks the selection as `==text==`, or unmarks the run the caret is in. */
-	toggleHighlight(): void {
-		if (this.view) toggleInlineWrap(this.view, '==', 'Highlight');
+	/** Marks the selection as `==text==`, or unmarks the run the caret is in.
+	 *  Does nothing with `no-text-highlight`. */
+	toggleTextHighlight(): void {
+		if (this.view && !this.noTextHighlight) toggleInlineWrap(this.view, '==', 'TextHighlight');
 	}
 
 	toggleHeading(level: HeadingLevel): void {
@@ -869,7 +883,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	 *  markup instead of a method reference. Every method above is reachable.
 	 *
 	 *  Toggles (no payload): `bold`, `italic`, `inlineCode`, `strikethrough`,
-	 *  `highlight`, `bulletList`, `taskList`, `quote`, `codeBlock`, `heading` (payload: the
+	 *  `textHighlight`, `bulletList`, `taskList`, `quote`, `codeBlock`, `heading` (payload: the
 	 *  level, default 1), `link` (payload: the href).
 	 *  Setters: `setHeading` (payload: the level, 0 for a paragraph), `setList`
 	 *  (payload: 'none' | 'bullet' | 'ordered' | 'task').
@@ -884,7 +898,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 			case 'italic': this.toggleItalic(); break;
 			case 'inlineCode': this.toggleInlineCode(); break;
 			case 'strikethrough': this.toggleStrikethrough(); break;
-			case 'highlight': this.toggleHighlight(); break;
+			case 'textHighlight': this.toggleTextHighlight(); break;
 			case 'bulletList': this.toggleBulletList(); break;
 			case 'taskList': this.toggleTaskList(); break;
 			case 'quote': this.toggleQuote(); break;

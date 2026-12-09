@@ -756,6 +756,25 @@ describe('nldd-text-editor', () => {
 		cleanup(el2);
 	});
 
+	it('keeps the focus on the badge of a [text](url) link that Tab moves it to', async () => {
+		const el2 = await withValue('Zie [docs](https://voorbeeld.nl)');
+		el2.syntax = 'hidden';
+		await el2.updateComplete;
+		el2.view.focus();
+		el2.view.dispatch({ selection: { anchor: el2.value.length } });
+		await new Promise((resolve) => setTimeout(resolve, 30));
+		const badge = el2.shadowRoot!.querySelector<HTMLAnchorElement>('.cm-link-badge')!;
+		badge.focus();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(badge.isConnected).toBe(true);
+		expect(el2.shadowRoot!.activeElement).toBe(badge);
+		// Leaving the badge is leaving the editor: the marks hide and the tooltip is back.
+		badge.blur();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(el2.shadowRoot!.querySelector('.cm-link-badge nldd-tooltip')).not.toBeNull();
+		cleanup(el2);
+	});
+
 	it('geeft een kale URL geen tooltip: de URL staat er al', async () => {
 		const el2 = await withValue('Zie https://example.org nu.');
 		el2.syntax = 'hidden';

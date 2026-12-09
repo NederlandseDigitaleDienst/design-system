@@ -8,6 +8,9 @@ import { loadTokens } from '../../../test-tokens.js';
 import '../button/button.js';
 import '../../navigation/tab-bar/tab-bar.js';
 
+/** The accessible name of the control in a built toolbar child. */
+const name = (child: { element: Element }) => child.element.querySelector('[aria-label]')?.getAttribute('aria-label');
+
 describe('nldd-toolbar', () => {
 	let el: HTMLElement;
 
@@ -52,18 +55,6 @@ describe('nldd-toolbar', () => {
 		expect(el.getAttribute('size')).toBe('sm');
 	});
 
-	it('defaults show-item-labels to false', async () => {
-		el = await fixture('<nldd-toolbar></nldd-toolbar>');
-		await waitForUpdate(el);
-		expect(el.hasAttribute('show-item-labels')).toBe(false);
-	});
-
-	it('reflects show-item-labels attribute', async () => {
-		el = await fixture('<nldd-toolbar show-item-labels></nldd-toolbar>');
-		await waitForUpdate(el);
-		expect(el.hasAttribute('show-item-labels')).toBe(true);
-	});
-
 	it('registers nldd-toolbar-item and nldd-toolbar-title as custom elements', () => {
 		expect(customElements.get('nldd-toolbar-item')).toBeDefined();
 		expect(customElements.get('nldd-toolbar-title')).toBeDefined();
@@ -74,39 +65,39 @@ describe('nldd-toolbar', () => {
 	it('collapses end items before start items (end has lower priority area order)', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Start" priority="1">
+				<nldd-toolbar-item slot="start" priority="1">
 					<nldd-icon-button aria-label="Start"></nldd-icon-button>
 					<nldd-menu-item slot="overflow" text="Start"></nldd-menu-item>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item slot="end" label="End" priority="1">
+				<nldd-toolbar-item slot="end" priority="1">
 					<nldd-icon-button aria-label="End"></nldd-icon-button>
 					<nldd-menu-item slot="overflow" text="End"></nldd-menu-item>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
 		`);
 		await waitForUpdate(el);
-		const toolbar = el as unknown as { _getPrioritizedItems: () => { label: string }[] };
+		const toolbar = el as unknown as { _getPrioritizedItems: () => { element: Element }[] };
 		const prioritized = toolbar._getPrioritizedItems();
-		expect(prioritized[0].label).toBe('End');
-		expect(prioritized[1].label).toBe('Start');
+		expect(name(prioritized[0])).toBe('End');
+		expect(name(prioritized[1])).toBe('Start');
 	});
 
 	it('collapses lower priority number items first', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="High" priority="5">
+				<nldd-toolbar-item slot="start" priority="5">
 					<nldd-icon-button aria-label="High"></nldd-icon-button>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item slot="start" label="Low" priority="1">
+				<nldd-toolbar-item slot="start" priority="1">
 					<nldd-icon-button aria-label="Low"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
 		`);
 		await waitForUpdate(el);
-		const toolbar = el as unknown as { _getPrioritizedItems: () => { label: string; priority: number }[] };
+		const toolbar = el as unknown as { _getPrioritizedItems: () => { element: Element; priority: number }[] };
 		const prioritized = toolbar._getPrioritizedItems();
-		expect(prioritized[0].label).toBe('Low');
-		expect(prioritized[1].label).toBe('High');
+		expect(name(prioritized[0])).toBe('Low');
+		expect(name(prioritized[1])).toBe('High');
 	});
 
 	// ## Children building
@@ -114,18 +105,18 @@ describe('nldd-toolbar', () => {
 	it('builds start children from slot="start"', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Item A">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="A"></nldd-icon-button>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item slot="start" label="Item B">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="B"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
 		`);
 		await waitForUpdate(el);
-		const toolbar = el as unknown as { _startChildren: { label: string }[] };
+		const toolbar = el as unknown as { _startChildren: { element: Element }[] };
 		expect(toolbar._startChildren.length).toBe(2);
-		expect(toolbar._startChildren[0].label).toBe('Item A');
+		expect(name(toolbar._startChildren[0])).toBe('A');
 	});
 
 	it('builds center children from slot="center"', async () => {
@@ -143,32 +134,18 @@ describe('nldd-toolbar', () => {
 	it('builds end children from slot="end"', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="end" label="End Item">
+				<nldd-toolbar-item slot="end">
 					<nldd-icon-button aria-label="End"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
 		`);
 		await waitForUpdate(el);
-		const toolbar = el as unknown as { _endChildren: { label: string }[] };
+		const toolbar = el as unknown as { _endChildren: { element: Element }[] };
 		expect(toolbar._endChildren.length).toBe(1);
-		expect(toolbar._endChildren[0].label).toBe('End Item');
+		expect(name(toolbar._endChildren[0])).toBe('End');
 	});
 
 	// ## Title rendering
-
-	it('item renders its own label in its shadow root', async () => {
-		el = await fixture(`
-			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Bewerken">
-					<nldd-icon-button aria-label="Bewerken"></nldd-icon-button>
-				</nldd-toolbar-item>
-			</nldd-toolbar>
-		`);
-		await waitForUpdate(el);
-		const item = el.querySelector('nldd-toolbar-item')!;
-		const label = item.shadowRoot?.querySelector('.toolbar__item-label');
-		expect(label?.textContent).toBe('Bewerken');
-	});
 
 	it('title renders text and supporting text in its shadow root', async () => {
 		el = await fixture(`
@@ -222,7 +199,7 @@ describe('nldd-toolbar', () => {
 	it('separates overflow items from toolbar-item children', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Item">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Item"></nldd-icon-button>
 					<nldd-menu-item slot="overflow" text="Item overflow"></nldd-menu-item>
 				</nldd-toolbar-item>
@@ -271,7 +248,7 @@ describe('nldd-toolbar', () => {
 	it('propagates size to toolbar item children', async () => {
 		el = await fixture(`
 			<nldd-toolbar size="sm">
-				<nldd-toolbar-item slot="start" label="Item">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Item"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -281,14 +258,14 @@ describe('nldd-toolbar', () => {
 		expect(button?.getAttribute('size')).toBe('sm');
 	});
 
-	it('hands size, labels and fluid to items and titles as states, not attributes', async () => {
+	it('hands size and fluid to items and titles as states, not attributes', async () => {
 		el = await fixture(`
-			<nldd-toolbar size="sm" show-item-labels>
+			<nldd-toolbar size="sm">
 				<nldd-toolbar-title slot="start" text="Titel"></nldd-toolbar-title>
-				<nldd-toolbar-item slot="end" label="Item" min-width="80px">
+				<nldd-toolbar-item slot="end" min-width="80px">
 					<nldd-icon-button aria-label="Item"></nldd-icon-button>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item slot="end" label="Ander">
+				<nldd-toolbar-item slot="end">
 					<nldd-icon-button aria-label="Ander"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -297,20 +274,16 @@ describe('nldd-toolbar', () => {
 		const title = el.querySelector('nldd-toolbar-title')!;
 		const item = el.querySelector('nldd-toolbar-item')!;
 		expect(title.matches(':state(size-sm)')).toBe(true);
-		expect(item.matches(':state(show-item-labels)')).toBe(true);
 		expect(item.matches(':state(fluid)')).toBe(true);
-		for (const name of ['size', 'show-item-labels', 'fluid', 'solo-fluid']) {
+		for (const name of ['size', 'fluid', 'solo-fluid']) {
 			expect(title.hasAttribute(name) || item.hasAttribute(name)).toBe(false);
 		}
-		// Only :host(:state(show-item-labels)) shows the label.
-		const label = item.shadowRoot!.querySelector('.toolbar__item-label')!;
-		expect(getComputedStyle(label).display).toBe('block');
 	});
 
 	it('does not propagate size to overflow slot children', async () => {
 		el = await fixture(`
 			<nldd-toolbar size="sm">
-				<nldd-toolbar-item slot="start" label="Item">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Item"></nldd-icon-button>
 					<nldd-menu-item slot="overflow" text="Overflow"></nldd-menu-item>
 				</nldd-toolbar-item>
@@ -324,7 +297,7 @@ describe('nldd-toolbar', () => {
 	it('propagates lg size to toolbar item children', async () => {
 		el = await fixture(`
 			<nldd-toolbar size="lg">
-				<nldd-toolbar-item slot="start" label="Item">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Item"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -337,7 +310,7 @@ describe('nldd-toolbar', () => {
 	it('renders the overflow button at the toolbar size', async () => {
 		el = await fixture(`
 			<nldd-toolbar size="lg">
-				<nldd-toolbar-item slot="start" label="Item">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Item"></nldd-icon-button>
 					<nldd-menu-item slot="overflow" text="Item"></nldd-menu-item>
 				</nldd-toolbar-item>
@@ -351,7 +324,7 @@ describe('nldd-toolbar', () => {
 	it('reflects an explicit priority to the attribute but keeps the default 0 attribute-less', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="end" label="A"><nldd-icon-button aria-label="A"></nldd-icon-button></nldd-toolbar-item>
+				<nldd-toolbar-item slot="end"><nldd-icon-button aria-label="A"></nldd-icon-button></nldd-toolbar-item>
 			</nldd-toolbar>
 		`);
 		await waitForUpdate(el);
@@ -372,7 +345,7 @@ describe('nldd-toolbar', () => {
 	it('reads a priority set as a DOM property (framework binding), not only the attribute', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="end" label="A"><nldd-icon-button aria-label="A"></nldd-icon-button></nldd-toolbar-item>
+				<nldd-toolbar-item slot="end"><nldd-icon-button aria-label="A"></nldd-icon-button></nldd-toolbar-item>
 			</nldd-toolbar>
 		`);
 		await waitForUpdate(el);
@@ -396,7 +369,7 @@ describe('nldd-toolbar', () => {
 	it('forwards a select from an overflow clone to the original item', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Item A">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="A"></nldd-icon-button>
 					<nldd-menu-item slot="overflow" text="A"></nldd-menu-item>
 				</nldd-toolbar-item>
@@ -429,14 +402,14 @@ describe('nldd-toolbar', () => {
 	it('checks the chosen copy at once and keeps it in the menu while it blinks', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Tekststijl">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Tekststijl"></nldd-icon-button>
 					<nldd-menu-group slot="overflow" text="Tekststijl">
 						<nldd-menu-item text="Vet" type="checkbox"></nldd-menu-item>
 						<nldd-menu-item text="Onderstrepen" type="checkbox"></nldd-menu-item>
 					</nldd-menu-group>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item slot="start" label="Lijst">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Lijst"></nldd-icon-button>
 					<nldd-menu-group slot="overflow" text="Lijst">
 						<nldd-menu-item text="Geen" type="radio"></nldd-menu-item>
@@ -476,11 +449,11 @@ describe('nldd-toolbar', () => {
 	it('follows hidden on an overflow item into the menu copy', async () => {
 		el = await fixture(`
 			<nldd-toolbar style="width: 48px">
-				<nldd-toolbar-item slot="end" label="Herstel">
+				<nldd-toolbar-item slot="end">
 					<nldd-button text="Herstel"></nldd-button>
 					<nldd-menu-item slot="overflow" text="Herstel" hidden></nldd-menu-item>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item slot="end" label="Open">
+				<nldd-toolbar-item slot="end">
 					<nldd-button text="Open in nieuw tabblad"></nldd-button>
 					<nldd-menu-item slot="overflow" text="Open in nieuw tabblad"></nldd-menu-item>
 				</nldd-toolbar-item>
@@ -502,7 +475,7 @@ describe('nldd-toolbar', () => {
 	it('rebuilds children when a new item is added', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Item A">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="A"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -514,7 +487,6 @@ describe('nldd-toolbar', () => {
 
 		const spy = vi.spyOn(toolbar, '_buildChildren');
 		const newItem = document.createElement('nldd-toolbar-item');
-		newItem.setAttribute('label', 'Item B');
 		newItem.setAttribute('slot', 'start');
 		el.appendChild(newItem);
 
@@ -525,7 +497,7 @@ describe('nldd-toolbar', () => {
 	it('preserves children when a descendant selected attribute changes', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Item">
+				<nldd-toolbar-item slot="start">
 					<button selected>Toggle</button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -599,7 +571,7 @@ describe('nldd-toolbar', () => {
 	it('marks item as fluid when min-width attribute is set', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Fluid" min-width="120px">
+				<nldd-toolbar-item slot="start" min-width="120px">
 					<nldd-icon-button aria-label="Fluid"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -612,7 +584,7 @@ describe('nldd-toolbar', () => {
 	it('marks item as fluid when max-width attribute is set', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Capped" max-width="480px">
+				<nldd-toolbar-item slot="start" max-width="480px">
 					<nldd-icon-button aria-label="Capped"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -626,7 +598,7 @@ describe('nldd-toolbar', () => {
 	it('does not mark item as fluid without min-width, max-width or width', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Normal">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Normal"></nldd-icon-button>
 				</nldd-toolbar-item>
 			</nldd-toolbar>
@@ -639,7 +611,7 @@ describe('nldd-toolbar', () => {
 	it('treats a menu-group as an overflow item', async () => {
 		el = await fixture(`
 			<nldd-toolbar>
-				<nldd-toolbar-item slot="start" label="Opmaak">
+				<nldd-toolbar-item slot="start">
 					<nldd-icon-button aria-label="Opmaak"></nldd-icon-button>
 					<nldd-menu-group slot="overflow" text="Opmaak">
 						<nldd-menu-item text="Vet"></nldd-menu-item>

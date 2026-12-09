@@ -1,0 +1,9 @@
+severity: warn
+context: 'nldd-toolbar[show-item-labels], nldd-toolbar-item[label]'
+removed: ['show-item-labels', 'label']
+fix: { remove: ['show-item-labels', 'label'] }
+message: '`show-item-labels` on nldd-toolbar and `label` on nldd-toolbar-item are gone and do nothing; remove them. For a label under an icon, use `size="lg"` on the toolbar.'
+see: componenten/toolbar
+examples:
+  passed: ['<nldd-toolbar size="lg"><nldd-toolbar-item slot="start"><nldd-icon-button icon="edit" text="Bewerk"></nldd-icon-button><nldd-menu-item slot="overflow" text="Bewerk"></nldd-menu-item></nldd-toolbar-item></nldd-toolbar>']
+  failed: ['<nldd-toolbar show-item-labels><nldd-toolbar-item slot="start" label="Bewerk"><nldd-icon-button icon="edit" text="Bewerk"></nldd-icon-button><nldd-menu-item slot="overflow" text="Bewerk"></nldd-menu-item></nldd-toolbar-item></nldd-toolbar>']

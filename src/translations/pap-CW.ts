@@ -331,6 +331,9 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.step-bar.status-future-label': 'Ainda pa hasi',
 	'components.step-bar.compact-text': 'Paso {current} di {total}',
 	'components.step-bar.compact-overview-text': '{total} pasonan',
+	'components.step-cell.status-past-label': 'Kompletá',
+	'components.step-cell.status-current-label': 'Paso aktual',
+	'components.step-cell.status-future-label': 'Ainda pa hasi',
 	'components.term.source-capitalize': 'Fuente',
 	'components.term.sheet-dismiss-action': 'Sera',
 };

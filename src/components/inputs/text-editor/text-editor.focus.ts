@@ -19,32 +19,60 @@ const focused = StateField.define<boolean>({
 	},
 });
 
-/** CodeMirror reports a change of focus later, with the focus it saw then. A
- *  toolbar command dispatches while its button has focus and then gives focus
- *  back: the report of the blur arrives after that, and nothing reports the
- *  focus again. This sets the state to the real focus after such an update. */
+/** Whether the user is in the editor: its text has focus, or something inside
+ *  its text does, such as the open badge of a link that Tab moves to. To
+ *  CodeMirror the editor blurs then, but the caret is still where it was, and
+ *  the marks around it stay: hiding them rebuilds the badge and drops the
+ *  focus it has. */
+function holdsFocus(view: EditorView): boolean {
+	if (view.hasFocus) return true;
+	const active = (view.root as Document | ShadowRoot).activeElement;
+	return active !== null && active !== view.contentDOM && view.contentDOM.contains(active) && view.dom.ownerDocument.hasFocus();
+}
+
+/** Keeps the state in step with `holdsFocus`. CodeMirror reports a change of
+ *  focus later, with the focus it saw then: a toolbar command dispatches
+ *  while its button has focus and then gives focus back, the report of the
+ *  blur arrives after that, and nothing reports the focus again. And it knows
+ *  nothing of focus inside its text, so a blur is checked here, and so is
+ *  focus leaving a badge. */
 const focusRepair = ViewPlugin.fromClass(class {
 	private pending = false;
 	private destroyed = false;
+	// Focus has not moved on yet when focusout fires; a task later it has. A timer
+	// that fires after destroy() does nothing, because repair() checks `destroyed`.
+	private readonly onFocusOut = (): void => {
+		setTimeout(() => this.repair(), 0);
+	};
 
-	constructor(private readonly view: EditorView) {}
+	constructor(private readonly view: EditorView) {
+		view.dom.addEventListener('focusout', this.onFocusOut);
+	}
 
 	update(update: ViewUpdate): void {
-		if (this.pending || update.view.hasFocus === hasFocus(update.state)) return;
+		if (this.pending || holdsFocus(update.view) === hasFocus(update.state)) return;
 		this.pending = true;
 		queueMicrotask(() => {
 			this.pending = false;
-			const { view } = this;
-			if (!this.destroyed && view.hasFocus !== hasFocus(view.state)) view.dispatch({ effects: setFocused.of(view.hasFocus) });
+			this.repair();
 		});
+	}
+
+	private repair(): void {
+		if (this.destroyed) return;
+		const held = holdsFocus(this.view);
+		if (held !== hasFocus(this.view.state)) this.view.dispatch({ effects: setFocused.of(held) });
 	}
 
 	destroy(): void {
 		this.destroyed = true;
+		this.view.dom.removeEventListener('focusout', this.onFocusOut);
 	}
 });
 
-export const focusTracking: Extension = [focused, EditorView.focusChangeEffect.of((_state, focusing) => setFocused.of(focusing)), focusRepair];
+// Focus is reported at once; a blur goes through focusRepair, which knows
+// whether the focus only moved into the text.
+export const focusTracking: Extension = [focused, EditorView.focusChangeEffect.of((_state, focusing) => (focusing ? setFocused.of(true) : null)), focusRepair];
 
 /** Whether the editor has focus. True where focus is not tracked. */
 export function hasFocus(state: EditorState): boolean {

@@ -15,6 +15,38 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **Forms are a pattern group of their own.** The form pattern became an overview that helps you pick a shape by how the form is built, with five patterns under it: on one page, with sections, with a step bar (2 to 7 steps), with a step list (more than 7) and with subpages in a sidebar. Four more cover the parts forms share: the start (what someone needs and what you already know), an address (looked up from postcode and house number), the summary before sending and the confirmation after it. Each comes with markup, the reasons behind it and a page in the `nldd-design-build` skill.
+
+### Breaking
+
+- **The `highlight` command of `nldd-text-editor` is now `textHighlight`.** In the editor "highlight" also meant the border of a token, the chosen row of the typeahead and the colors of code; this one marks the text, as text highlight does in a word processor. The old name does nothing. `nldd lint` reports a control with `text-editor-command="highlight"` as `text-editor-command-renamed`, and `--fix` changes it.
+- **`toggleHighlight()` on `nldd-text-editor` is now `toggleTextHighlight()`, and `getState().active.highlight` is `active.textHighlight`.** No rule: the linter reads markup, not the calls and reads in your scripts. Search them for `toggleHighlight` and `.highlight`.
+- **`show-item-labels` on `nldd-toolbar` and `label` on `nldd-toolbar-item` are gone.** No app used them, and `size="lg"` already puts the label of an `nldd-icon-button` under its icon, as it does for the overflow button. Both attributes do nothing now. `nldd lint` reports them as `toolbar-show-item-labels-no-effect`, and `--fix` removes them.
+
+### Added
+
+- **`nldd-form-field-row` puts short fields side by side that answer one question together**, such as postcode and house number. Each field is an `nldd-form-field` with its own label above its box. The validation lists and help text are children of the row and stand under it, so a narrow field never has to hold a long message: with `for` they are about the control with that id, without it about the row as a whole. Under a heading the row needs no label; with a `label` it is a group named by it. In a form with `label-alignment` the label of the row takes the column, and the fields keep their labels on top. Replace an `nldd-form-field group` around a postcode and a house number with a row, so each box gets a visible label.
+- **`nldd-step-cell` says its status to assistive tech.** The dot showed how far along a step is in color and shape only. The cell now reads "Afgerond", "Huidige stap" or "Nog te doen" in front of the row, the same words as `nldd-step-bar`, and hides the number or icon in the dot, which the list already conveys. A `level="none"` row says nothing. Remove a visible "Afgerond" you put beside a step for this reason, or a screen reader hears it twice. Three translation keys under `components.step-cell`.
+- **A `chevron-down` in a `disclosure` segment of `nldd-list-item-segment` flips to point up while the row is open**, as on an accordion. Use it for a chevron at the end of a row; a `chevron-right` before the row's content still turns a quarter, as in a tree.
+- **`no-text-highlight` on `nldd-text-editor` turns `==text highlight==` off**, for a field whose markdown renderer does not read it. `==` is plain text then, and a control for `textHighlight` is disabled.
+- **Seven icon aliases, the names the Figma library already used**: `cloud-download` and `cloud-upload` for the clouds with an arrow, `image-slash`, `database-slash`, `plugin-filled`, `identity-card` and `invisible`.
+
+### Changed
+
+- **The status icons of `nldd-inline-dialog` and `nldd-notification` take the color of the surface they are on**, as `nldd-icon` with `color="success"` does: success, warning and critical read `--context-content-success-color` and its siblings. They had a lighter color of their own, so the green of a success dialog differed from a success icon beside it. On a plain surface they are a step darker now.
+- **Six icons are redrawn with square line ends**, as the style guide asks: `lightbulb`, `lightbulb-circle`, `lightbulb-circle-filled`, `slider-horizontal-3`, `desk-with-screen` and `calendar-event`, whose square also has rounded corners now. The names stay the same.
+- **`nldd-form-actions` stacks what you put in it, top to bottom.** So a short note can stand under the button group, such as one that says the form keeps what was filled in. Two buttons placed straight in it, without a group, now stack too; put them in an `nldd-button-group`, as `form-actions-needs-button-group` already hints.
+
+### Fixed
+
+- **A current `nldd-step-cell` with `line="auto"` set after it rendered draws the track below it as still ahead.** The styles only knew `auto` as a missing attribute, so writing it back, as you do when a group collapses, left the track below the dot colored as covered.
+- **The line of an `nldd-step-cell` no longer carries the fill of a highlighted row one pixel past its edge.** The line runs on through the divider space below the row so the track stays whole, and the ring around it, in the color of the row, ran on with it.
+- **An `nldd-list-item-segment` without `href`, `button` or `checkbox` no longer lights up when pressed.** It showed the pressed fill while nothing happened, for example on the part of a row beside its disclosure button. A press there now does what it does on any text, so you can select it. In a listbox every segment still presses with the option.
+- **Tab from the text of an `nldd-text-editor` to the open badge of a `[text](url)` link keeps the focus on the badge again.** Since 0.31.0 the focus fell to the page: moving it to the badge counted as leaving the editor, the link's marks hid, and the badge was drawn anew without the focus. Focus on the badge now counts as being in the editor, so the marks stay in view while you are on it.
+- **`==` inside a word no longer opens a highlight in `nldd-text-editor`.** It opens and closes as `_` does, so `a==b` stays text. Marking a selection that starts or ends inside a word marks the whole word, as `==` around part of a word would not read.
+
 ## [0.32.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.0...v0.32.1) (2026-12-06)
 
 ### Added

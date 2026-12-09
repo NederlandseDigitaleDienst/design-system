@@ -17,12 +17,13 @@ Kies de accordion voor korte, aanvullende inhoud. Kies deze sheet zodra de inhou
 ## Compositie
 
 ```
-nldd-page                      de pagina met de lijst
-  └─ nldd-simple-section
-       └─ nldd-list            appearance="box-base", accessible-label
-            └─ nldd-list-item  button, per onderwerp
-                 ├─ nldd-text-cell     het onderwerp
-                 └─ nldd-icon-cell     chevron-right: hier gaat iets open
+nldd-shell
+  └─ nldd-page                 de pagina met de lijst
+       └─ nldd-simple-section
+            └─ nldd-list       appearance="box-base", accessible-label
+                 └─ nldd-list-item  button, per onderwerp
+                      ├─ nldd-text-cell     het onderwerp
+                      └─ nldd-icon-cell     chevron-right: hier gaat iets open
 
 nldd-sheet                     open, placement, width; in de document-root
   └─ nldd-page               sticky-header, zodat de balk in beeld blijft
@@ -33,39 +34,41 @@ nldd-sheet                     open, placement, width; in de document-root
 ```
 
 ```html
-<nldd-page>
-  <nldd-simple-section>
-    <nldd-title
-      slot="header"
-      size="display-2"
-      text="Aanvraag A-1042"
-      heading-level="1"
-    ></nldd-title>
-    <nldd-list
-      appearance="box-base"
-      accessible-label="Over de aanvraag"
-    >
-      <nldd-list-item button>
-        <nldd-text-cell text="Stukken bij de aanvraag"></nldd-text-cell>
-        <nldd-spacer-cell size="12"></nldd-spacer-cell>
-        <nldd-icon-cell
-          size="20"
-          color="secondary"
-          icon="chevron-right"
-        ></nldd-icon-cell>
-      </nldd-list-item>
-      <nldd-list-item button>
-        <nldd-text-cell text="Beoordeling door team Uitvoering"></nldd-text-cell>
-        <nldd-spacer-cell size="12"></nldd-spacer-cell>
-        <nldd-icon-cell
-          size="20"
-          color="secondary"
-          icon="chevron-right"
-        ></nldd-icon-cell>
-      </nldd-list-item>
-    </nldd-list>
-  </nldd-simple-section>
-</nldd-page>
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-title
+        slot="header"
+        size="display-2"
+        text="Aanvraag A-1042"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-list
+        appearance="box-base"
+        accessible-label="Over de aanvraag"
+      >
+        <nldd-list-item button>
+          <nldd-text-cell text="Stukken bij de aanvraag"></nldd-text-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-icon-cell
+            size="20"
+            color="secondary"
+            icon="chevron-right"
+          ></nldd-icon-cell>
+        </nldd-list-item>
+        <nldd-list-item button>
+          <nldd-text-cell text="Beoordeling door team Uitvoering"></nldd-text-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-icon-cell
+            size="20"
+            color="secondary"
+            icon="chevron-right"
+          ></nldd-icon-cell>
+        </nldd-list-item>
+      </nldd-list>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>
 
 <nldd-sheet
   placement="right"

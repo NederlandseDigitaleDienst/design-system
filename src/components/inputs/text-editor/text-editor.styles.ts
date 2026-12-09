@@ -27,11 +27,11 @@ export const textEditorStyles = css`
 		--_text-editor-padding-block: var(--semantics-controls-md-inline-padding);
 		--_text-editor-padding-inline: var(--semantics-controls-md-inline-padding);
 		--_text-editor-content-color: var(--semantics-content-color);
-		--_text-editor-highlight-background-color: var(--semantics-content-mark-background-color);
-		--_text-editor-highlight-color: var(--semantics-content-mark-color);
-		--_text-editor-highlight-bare-inline-padding: var(--primitives-space-2);
-		--_text-editor-highlight-is-selected-background-color: light-dark(var(--primitives-color-mark-200), var(--primitives-color-mark-400));
-		--_text-editor-highlight-is-selected-color: var(--primitives-color-neutral-950);
+		--_text-editor-text-highlight-background-color: var(--semantics-content-mark-background-color);
+		--_text-editor-text-highlight-color: var(--semantics-content-mark-color);
+		--_text-editor-text-highlight-bare-inline-padding: var(--primitives-space-2);
+		--_text-editor-text-highlight-is-selected-background-color: light-dark(var(--primitives-color-mark-200), var(--primitives-color-mark-400));
+		--_text-editor-text-highlight-is-selected-color: var(--primitives-color-neutral-950);
 		--_text-editor-mark-color: var(--semantics-content-secondary-color);
 		--_text-editor-link-color: var(--semantics-links-color);
 		--_text-editor-strong-font-weight: var(--primitives-font-weight-body-bold);
@@ -398,45 +398,45 @@ export const textEditorStyles = css`
 		text-decoration: line-through;
 	}
 
-	.cm-md-highlight {
+	.cm-md-text-highlight {
 		padding-block: var(--_text-editor-token-block-padding-fit);
-		background-color: var(--_text-editor-highlight-background-color);
-		--context-content-color: var(--_text-editor-highlight-color);
-		color: var(--_text-editor-highlight-color);
+		background-color: var(--_text-editor-text-highlight-background-color);
+		--context-content-color: var(--_text-editor-text-highlight-color);
+		color: var(--_text-editor-text-highlight-color);
 		border-radius: var(--_text-editor-token-corner-radius);
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
 	}
 
-	.cm-md-highlight-bare {
-		padding-inline: var(--_text-editor-highlight-bare-inline-padding);
+	.cm-md-text-highlight-bare {
+		padding-inline: var(--_text-editor-text-highlight-bare-inline-padding);
 	}
 
-	.cm-md-highlight-selected {
+	.cm-md-text-highlight-selected {
 		padding-block: var(--_text-editor-token-block-padding-fit);
-		background-color: var(--_text-editor-highlight-is-selected-background-color);
-		--context-content-color: var(--_text-editor-highlight-is-selected-color);
-		color: var(--_text-editor-highlight-is-selected-color);
+		background-color: var(--_text-editor-text-highlight-is-selected-background-color);
+		--context-content-color: var(--_text-editor-text-highlight-is-selected-color);
+		color: var(--_text-editor-text-highlight-is-selected-color);
 	}
 
-	.cm-md-highlight-selected .cm-md-highlight {
+	.cm-md-text-highlight-selected .cm-md-text-highlight {
 		background-color: transparent;
 	}
 
-	.cm-md-highlight-selected-start {
+	.cm-md-text-highlight-selected-start {
 		border-start-start-radius: var(--_text-editor-token-corner-radius);
 		border-end-start-radius: var(--_text-editor-token-corner-radius);
 	}
 
-	.cm-md-highlight-selected-end {
+	.cm-md-text-highlight-selected-end {
 		border-start-end-radius: var(--_text-editor-token-corner-radius);
 		border-end-end-radius: var(--_text-editor-token-corner-radius);
 	}
 
-	:host .cm-md-highlight-selected ::selection,
-	:host .cm-md-highlight-selected::selection {
-		--context-content-color: var(--_text-editor-highlight-is-selected-color);
-		color: var(--_text-editor-highlight-is-selected-color);
+	:host .cm-md-text-highlight-selected ::selection,
+	:host .cm-md-text-highlight-selected::selection {
+		--context-content-color: var(--_text-editor-text-highlight-is-selected-color);
+		color: var(--_text-editor-text-highlight-is-selected-color);
 	}
 
 	/* The selected run is darkened with a decoration (see cm-md-code-selected

@@ -2,14 +2,14 @@ import { describe, it, expect } from 'vitest';
 import type { ToolbarChild } from './toolbar.template.js';
 import { areaWidth, fillsRowAlone, groupForOverflow, overflowOrder } from './toolbar.layout.js';
 
-const element = document.createElement('div');
 let nextId = 0;
-const item = (label: string, priority = 0, isFluid = false): ToolbarChild => ({
-	type: 'item', element, label, id: nextId++, priority, hasPriority: priority !== 0,
+const named = (name: string) => Object.assign(document.createElement('div'), { title: name });
+const item = (name: string, priority = 0, isFluid = false): ToolbarChild => ({
+	type: 'item', element: named(name), id: nextId++, priority, hasPriority: priority !== 0,
 	overflowItems: [], minWidth: '', maxWidth: '', width: '', isFluid,
 });
-const title = (): ToolbarChild => ({ type: 'title', element, id: nextId++ });
-const labels = (children: ToolbarChild[]) => children.map(c => (c.type === 'item' ? c.label : c.type));
+const title = (): ToolbarChild => ({ type: 'title', element: named('title'), id: nextId++ });
+const labels = (children: ToolbarChild[]) => children.map(c => (c.type === 'item' ? (c.element as HTMLElement).title : c.type));
 
 describe('overflowOrder', () => {
 	it('moves the lowest priority first, then end, center and start, each from the outside in', () => {

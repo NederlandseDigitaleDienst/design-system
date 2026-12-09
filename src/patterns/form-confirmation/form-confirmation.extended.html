@@ -1,0 +1,78 @@
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-icon
+        icon="success"
+        color="success"
+        size="48"
+      ></nldd-icon>
+      <nldd-spacer size="8"></nldd-spacer>
+      <nldd-title
+        text="We hebben je aanvraag ontvangen"
+        heading-level="1"
+        size="display-3"
+      ></nldd-title>
+      <nldd-spacer size="8"></nldd-spacer>
+      <nldd-text
+        text="Je aanvraagnummer is A-1042. We sturen een bevestiging naar naam@voorbeeld.nl."
+      ></nldd-text>
+
+      <nldd-spacer size="32"></nldd-spacer>
+      <nldd-title
+        text="Wat er nu gebeurt"
+        heading-level="2"
+        size="display-5"
+      ></nldd-title>
+      <nldd-spacer size="12"></nldd-spacer>
+      <nldd-list
+        dividers="never"
+        accessible-label="Wat er nu gebeurt"
+      >
+        <nldd-list-item>
+          <nldd-step-cell
+            status="past"
+            size="md"
+            position="first"
+            icon="check-mark"
+          ></nldd-step-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-text-cell text="Aanvraag ontvangen"></nldd-text-cell>
+        </nldd-list-item>
+        <nldd-list-item>
+          <nldd-step-cell
+            status="current"
+            size="md"
+            text="2"
+          ></nldd-step-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-text-cell
+            text="Beoordeling"
+            supporting-text="Team Uitvoering bekijkt of je aanvraag compleet is."
+          ></nldd-text-cell>
+        </nldd-list-item>
+        <nldd-list-item>
+          <nldd-step-cell
+            status="future"
+            size="md"
+            position="last"
+            text="3"
+          ></nldd-step-cell>
+          <nldd-spacer-cell size="12"></nldd-spacer-cell>
+          <nldd-text-cell
+            text="Besluit"
+            supporting-text="Je krijgt het besluit per e-mail."
+          ></nldd-text-cell>
+        </nldd-list-item>
+      </nldd-list>
+
+      <nldd-spacer size="32"></nldd-spacer>
+      <nldd-button-group>
+        <nldd-button
+          appearance="secondary"
+          href="#aanvragen"
+          text="Naar mijn aanvragen"
+        ></nldd-button>
+      </nldd-button-group>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>

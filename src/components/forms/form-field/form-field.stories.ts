@@ -149,7 +149,9 @@ export const MeerdereFouten = () => html`
  * Eén vraag met meer dan één invoerveld is een `group`. Het veld is dan zelf
  * de groep, met het label als naam, zoals een fieldset met een legend. Elk
  * invoerveld noemt zichzelf met `accessible-label`. Een keuzegroep met een
- * "Anders"-veld erbij is ook zo'n vraag.
+ * "Anders"-veld erbij is ook zo'n vraag. Moet elk vak een zichtbaar label
+ * hebben, zoals postcode en huisnummer, zet de velden dan in een
+ * `nldd-form-field-row`.
  */
 export const MetGroup = () => html`
 	<nldd-form-field

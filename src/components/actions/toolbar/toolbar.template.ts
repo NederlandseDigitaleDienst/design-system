@@ -7,7 +7,7 @@ import '../icon-button/icon-button.js';
 // # Types
 export type ToolbarChild =
 	| { type: 'title'; element: Element; id: number }
-	| { type: 'item'; element: Element; label: string; id: number; priority: number; hasPriority: boolean; overflowItems: Element[]; minWidth: string; maxWidth: string; width: string; isFluid: boolean }
+	| { type: 'item'; element: Element; id: number; priority: number; hasPriority: boolean; overflowItems: Element[]; minWidth: string; maxWidth: string; width: string; isFluid: boolean }
 	| { type: 'other'; element: Element; id: number };
 
 // # Template
@@ -59,7 +59,6 @@ export function template(
 					popup-type="menu"
 					?expanded=${menuOpen}
 				></nldd-icon-button>
-				<span class="toolbar__overflow-button-label">${t('components.toolbar.overflow-action')}</span>
 			</div>
 		</div>
 	`;

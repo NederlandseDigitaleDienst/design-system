@@ -493,7 +493,7 @@ current, empty, visible, hidden, copyUnavailable
 form, for, name, inputId, groupName, value, values, startValue, endValue,
 start, end, range, type, inputType, keyboard, enterKey, min, max, step,
 minlength, maxlength, length, pattern, match, format, accept, multiple,
-directory, allowCustom, required, total, autocomplete, noSpellcheck,
+directory, allowCustom, required, total, autocomplete, noSpellcheck, noTextHighlight,
 href, target, rel, download, method, action, enctype, novalidate
 
 [14. Overrides]

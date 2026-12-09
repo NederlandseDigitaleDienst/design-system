@@ -302,6 +302,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'centralized-structure',
 		'tree-structure',
 		'share-network',
+		'network-structure',
 	],
 	'Media': [
 		'media-backward',
@@ -420,7 +421,6 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'cylinder-split-slash',
 		'cylinder-2-big-small-split',
 		'display',
-		'desk-with-screen',
 		'external-hard-drive',
 		'external-hard-drives',
 		'globe-rack-server',
@@ -459,7 +459,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 	'Kantoor': [
 		'business-suitcase',
 		'business-suitcase-light',
-		'network-structure',
+		'desk-with-screen',
 	],
 	'Overig': [
 		'sparkles',

@@ -35,7 +35,7 @@ export const EenStapVerder = patternStory(step, (root) => {
 		opener?.focus();
 	};
 
-	root.querySelector(':scope > nldd-page nldd-list-item')!.addEventListener('click', () => {
+	root.querySelector(':scope > nldd-shell nldd-list-item')!.addEventListener('click', () => {
 		toon('aanvraag');
 		sheet.open = true;
 	});

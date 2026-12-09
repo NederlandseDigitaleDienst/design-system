@@ -1,14 +1,12 @@
-import { html, nothing } from 'lit';
-import type { NLDDToolbarItem } from './toolbar-item.js';
+import { html } from 'lit';
 
 // # Item template
 
-export function toolbarItemTemplate(component: NLDDToolbarItem) {
+export function toolbarItemTemplate() {
 	return html`
 		<div class="toolbar__item-content">
 			<slot></slot>
 		</div>
-		${component.label ? html`<span class="toolbar__item-label">${component.label}</span>` : nothing}
 		<slot name="overflow"></slot>
 	`;
 }

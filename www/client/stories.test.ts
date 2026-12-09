@@ -17,6 +17,9 @@ describe('stories', () => {
 	});
 
 	const files = storyFiles();
+	// A pattern page without an example of its own, such as the overview above
+	// a group, has a stories file only for its title and its place in the list.
+	const withoutStories = new Set(['src/patterns/form/form.stories.ts']);
 
 	it('finds the story files', () => {
 		expect(files.length).toBeGreaterThan(100);
@@ -25,7 +28,8 @@ describe('stories', () => {
 	for (const file of files) {
 		it(`renders every story in ${file}`, async () => {
 			const names = await storyNames(file);
-			expect(names.length).toBeGreaterThan(0);
+			if (withoutStories.has(file)) expect(names).toEqual([]);
+			else expect(names.length).toBeGreaterThan(0);
 			for (const name of names) {
 				const story = await loadStory(file, name);
 				container = document.createElement('div');

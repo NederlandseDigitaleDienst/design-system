@@ -1,0 +1,73 @@
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-title
+        slot="header"
+        text="Aanvraag dakisolatie"
+        supporting-text="Je vraagt subsidie aan voor het isoleren van het dak van je woning. Het invullen duurt ongeveer 15 minuten."
+        heading-level="1"
+        size="display-2"
+      ></nldd-title>
+
+      <nldd-title
+        text="Wat je nodig hebt"
+        heading-level="2"
+        size="display-4"
+      ></nldd-title>
+      <nldd-spacer size="12"></nldd-spacer>
+      <nldd-rich-text>
+        <ul>
+          <li>De offerte van het bedrijf dat het dak isoleert, als pdf of foto</li>
+          <li>De oppervlakte van het dak, in vierkante meters</li>
+          <li>Het IBAN van de rekening waarop we het geld storten</li>
+        </ul>
+        <p>Je kunt de subsidie aanvragen voor een woning waar je zelf woont.</p>
+      </nldd-rich-text>
+      <nldd-spacer size="24"></nldd-spacer>
+
+      <nldd-form
+        name="aanvraag"
+        method="post"
+      >
+        <nldd-form-section>
+          <nldd-title
+            slot="header"
+            text="Je woning"
+            heading-level="2"
+            size="display-4"
+          ></nldd-title>
+
+          <nldd-form-field label="Ben je eigenaar van de woning?">
+            <nldd-radio-button-group
+              name="eigenaar"
+              required
+            >
+              <nldd-radio-button-field
+                value="ja"
+                label="Ja, ik ben eigenaar"
+              ></nldd-radio-button-field>
+              <nldd-radio-button-field
+                value="nee"
+                label="Nee, ik huur de woning"
+              ></nldd-radio-button-field>
+            </nldd-radio-button-group>
+            <nldd-validation-list>
+              <nldd-validation-item required>Een antwoord is nodig om te zien of je de subsidie kunt krijgen.</nldd-validation-item>
+            </nldd-validation-list>
+          </nldd-form-field>
+        </nldd-form-section>
+
+        <nldd-form-actions>
+          <nldd-button-group>
+            <nldd-button
+              appearance="primary"
+              type="submit"
+              text="Verder naar het dak"
+              end-icon="chevron-right"
+            ></nldd-button>
+          </nldd-button-group>
+        </nldd-form-actions>
+      </nldd-form>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>

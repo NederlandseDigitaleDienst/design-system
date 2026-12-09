@@ -326,6 +326,9 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.step-bar.status-future-label': 'To do',
 	'components.step-bar.compact-text': 'Step {current} of {total}',
 	'components.step-bar.compact-overview-text': '{total} steps',
+	'components.step-cell.status-past-label': 'Completed',
+	'components.step-cell.status-current-label': 'Current step',
+	'components.step-cell.status-future-label': 'To do',
 	'components.term.source-capitalize': 'Source',
 	'components.term.sheet-dismiss-action': 'Close',
 };

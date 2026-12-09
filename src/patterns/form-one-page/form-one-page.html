@@ -1,0 +1,50 @@
+<nldd-form
+  name="vraag"
+  method="post"
+>
+  <nldd-form-field label="Je vraag">
+    <nldd-multi-line-text-field
+      name="vraag"
+      required
+    ></nldd-multi-line-text-field>
+    <nldd-validation-list>
+      <nldd-validation-item required>Je vraag is nodig om te kunnen versturen.</nldd-validation-item>
+    </nldd-validation-list>
+  </nldd-form-field>
+
+  <nldd-form-field
+    label="Naam"
+    optional
+  >
+    <nldd-text-field
+      name="naam"
+      autocomplete="name"
+    ></nldd-text-field>
+  </nldd-form-field>
+
+  <nldd-form-field
+    label="E-mailadres"
+    help-text="We sturen het antwoord naar dit adres."
+  >
+    <nldd-text-field
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+    ></nldd-text-field>
+    <nldd-validation-list>
+      <nldd-validation-item required>Een e-mailadres is nodig om te kunnen antwoorden.</nldd-validation-item>
+      <nldd-validation-item match="@">Een e-mailadres bevat een apenstaartje.</nldd-validation-item>
+    </nldd-validation-list>
+  </nldd-form-field>
+
+  <nldd-form-actions>
+    <nldd-button-group>
+      <nldd-button
+        appearance="primary"
+        type="submit"
+        text="Verstuur vraag"
+      ></nldd-button>
+    </nldd-button-group>
+  </nldd-form-actions>
+</nldd-form>

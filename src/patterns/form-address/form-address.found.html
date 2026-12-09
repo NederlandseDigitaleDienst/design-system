@@ -1,0 +1,43 @@
+<nldd-form
+  name="aanvraag"
+  method="post"
+>
+  <nldd-form-section>
+    <nldd-title
+      slot="header"
+      text="Je adres"
+      heading-level="2"
+      size="display-4"
+    ></nldd-title>
+
+    <nldd-form-field-row>
+      <nldd-form-field label="Postcode">
+        <nldd-text-field
+          name="postcode"
+          width="128px"
+          autocomplete="postal-code"
+          value="1234ab"
+          required
+        ></nldd-text-field>
+      </nldd-form-field>
+      <nldd-form-field label="Huisnummer">
+        <nldd-text-field
+          name="huisnummer"
+          width="112px"
+          value="12"
+          required
+        ></nldd-text-field>
+      </nldd-form-field>
+      <nldd-text slot="help-text">
+        <p>
+          <strong>Voorbeeldstraat 12, 1234 AB Voorbeeldstad</strong>
+          <nldd-button
+            appearance="accent-transparent"
+            size="xs"
+            text="Wijzigen"
+          ></nldd-button>
+        </p>
+      </nldd-text>
+    </nldd-form-field-row>
+  </nldd-form-section>
+</nldd-form>
