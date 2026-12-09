@@ -25,9 +25,9 @@ export function stepCellTemplate(component: NLDDStepCell): TemplateResult {
 	const marker = !component.showsContent
 		? nothing
 		: component.icon
-			? html`<nldd-icon class="step-cell__icon" aria-hidden="true" icon=${component.icon}></nldd-icon>`
+			? html`<nldd-icon class="step-cell__icon" icon=${component.icon}></nldd-icon>`
 			: component.text
-				? html`<span class="step-cell__text" aria-hidden="true">${component.text}</span>`
+				? html`<span class="step-cell__text">${component.text}</span>`
 				: nothing;
 	// The attributes are the shorthand for the common cases; the slot is there for
 	// anything else.
@@ -42,7 +42,7 @@ export function stepCellTemplate(component: NLDDStepCell): TemplateResult {
 			</span>
 			<div class="step-cell__content">
 				${showTopLine ? html`<div class="step-cell__top-line"></div>` : nothing}
-				<div class="step-cell__marker">${content}</div>
+				<div class="step-cell__marker" aria-hidden="true">${content}</div>
 				${showBottomLine ? html`<div class="step-cell__bottom-line"></div>` : nothing}
 			</div>
 		</div>

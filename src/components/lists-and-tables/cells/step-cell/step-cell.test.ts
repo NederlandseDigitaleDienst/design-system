@@ -501,11 +501,18 @@ describe('nldd-step-cell status text', () => {
 	});
 
 	it('hides what stands in the dot, which the list already says', async () => {
+		const hidden = (cell: HTMLElement, selector: string) =>
+			cell.shadowRoot!.querySelector(selector)!.closest('[aria-hidden="true"]') !== null;
 		el = await fixture('<nldd-step-cell size="md" text="3"></nldd-step-cell>');
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.step-cell__text')!.getAttribute('aria-hidden')).toBe('true');
+		expect(hidden(el, '.step-cell__text')).toBe(true);
 		el.setAttribute('icon', 'check-mark');
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.step-cell__icon')!.getAttribute('aria-hidden')).toBe('true');
+		expect(hidden(el, '.step-cell__icon')).toBe(true);
+		cleanup(el);
+		el = await fixture('<nldd-step-cell size="md"><span>3</span></nldd-step-cell>');
+		await waitForUpdate(el);
+		expect(hidden(el, 'slot')).toBe(true);
+		expect(hidden(el, '.step-cell__status')).toBe(false);
 	});
 });

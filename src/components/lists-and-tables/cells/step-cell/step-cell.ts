@@ -18,8 +18,8 @@
  * also says it in words, as hidden text in front of the row: "Afgerond",
  * "Huidige stap" or "Nog te doen", the same words as `nldd-step-bar`. A screen
  * reader then hears "Afgerond, Je woning" for a link row, and the row needs no
- * visible status of its own. What stands in the dot, `text` or `icon`, is
- * hidden from assistive tech: the list already says where a row is. A
+ * visible status of its own. What stands in the dot, `text`, `icon` or what is
+ * slotted, is hidden from assistive tech: the list already says where a row is. A
  * `level="none"` row is not a step and says nothing.
  *
  * @element nldd-step-cell
