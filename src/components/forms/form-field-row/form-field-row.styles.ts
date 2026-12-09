@@ -15,7 +15,7 @@ export const formFieldRowStyles = css`
 
 	:host {
 		--_form-field-row-gap: var(--primitives-space-4);
-		--_form-field-row-fields-column-gap: var(--primitives-space-16);
+		--_form-field-row-fields-column-gap: var(--primitives-space-12);
 		--_form-field-row-fields-row-gap: var(--semantics-forms-fields-gap);
 		--_form-field-row-description-gap: var(--primitives-space-4);
 
