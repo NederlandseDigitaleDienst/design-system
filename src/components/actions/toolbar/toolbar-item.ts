@@ -85,6 +85,6 @@ export class NLDDToolbarItem extends LitElement {
 	set shrunk(on: boolean) { this._toggleState('shrunk', on); }
 
 	override render() {
-		return toolbarItemTemplate(this);
+		return toolbarItemTemplate();
 	}
 }
