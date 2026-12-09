@@ -71,6 +71,29 @@ describe('nldd-list-item-segment', () => {
 		window.dispatchEvent(new PointerEvent('pointerup'));
 	});
 
+	it('lets a mousedown through on a segment that does nothing, so its text can be selected', async () => {
+		const mousedown = (segment: NLDDListItemSegment) => {
+			const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true, button: 0 });
+			segment.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		const [plain] = await mount('<nldd-list-item-segment width="full"><nldd-text-cell text="De isolatie"></nldd-text-cell></nldd-list-item-segment>');
+		expect(mousedown(plain)).toBe(false);
+	});
+
+	it('holds a mousedown on a segment that presses, and on every segment of an option', async () => {
+		const mousedown = (segment: NLDDListItemSegment) => {
+			const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true, button: 0 });
+			segment.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		const [button] = await mount(CHEVRON);
+		expect(mousedown(button)).toBe(true);
+		cleanup(root);
+		const [option] = await mount('<nldd-list-item-segment width="full"><nldd-text-cell text="Dakisolatie"></nldd-text-cell></nldd-list-item-segment>', 'type="listbox"');
+		expect(mousedown(option)).toBe(true);
+	});
+
 	it('turns a chevron-right a quarter and flips a chevron-down while the row is open', async () => {
 		const rotation = (segment: NLDDListItemSegment) =>
 			getComputedStyle(segment.querySelector('nldd-icon-cell')!).getPropertyValue('--context-cell-glyph-rotation').trim();
