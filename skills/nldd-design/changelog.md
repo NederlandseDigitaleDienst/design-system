@@ -31,17 +31,19 @@ here; consult the commit history if you need that level of detail.
 - **`nldd-step-cell` says its status to assistive tech.** The dot showed how far along a step is in color and shape only. The cell now reads "Afgerond", "Huidige stap" or "Nog te doen" in front of the row, the same words as `nldd-step-bar`, and hides the number or icon in the dot, which the list already conveys. A `level="none"` row says nothing. Remove a visible "Afgerond" you put beside a step for this reason, or a screen reader hears it twice. Three translation keys under `components.step-cell`.
 - **A `chevron-down` in a `disclosure` segment of `nldd-list-item-segment` flips to point up while the row is open**, as on an accordion. Use it for a chevron at the end of a row; a `chevron-right` before the row's content still turns a quarter, as in a tree.
 - **`no-text-highlight` on `nldd-text-editor` turns `==text highlight==` off**, for a field whose markdown renderer does not read it. `==` is plain text then, and a control for `textHighlight` is disabled.
+- **Seven icon aliases, the names the Figma library already used**: `cloud-download` and `cloud-upload` for the clouds with an arrow, `image-slash`, `database-slash`, `plugin-filled`, `identity-card` and `invisible`.
 
 ### Changed
 
 - **The status icons of `nldd-inline-dialog` and `nldd-notification` take the color of the surface they are on**, as `nldd-icon` with `color="success"` does: success, warning and critical read `--context-content-success-color` and its siblings. They had a lighter color of their own, so the green of a success dialog differed from a success icon beside it. On a plain surface they are a step darker now.
+- **Six icons are redrawn with square line ends**, as the style guide asks: `lightbulb`, `lightbulb-circle`, `lightbulb-circle-filled`, `slider-horizontal-3`, `desk-with-screen` and `calendar-event`, whose square also has rounded corners now. The names stay the same.
 - **`nldd-form-actions` stacks what you put in it, top to bottom.** So a short note can stand under the button group, such as one that says the form keeps what was filled in. Two buttons placed straight in it, without a group, now stack too; put them in an `nldd-button-group`, as `form-actions-needs-button-group` already hints.
 
 ### Fixed
 
 - **A current `nldd-step-cell` with `line="auto"` set after it rendered draws the track below it as still ahead.** The styles only knew `auto` as a missing attribute, so writing it back, as you do when a group collapses, left the track below the dot colored as covered.
 - **The line of an `nldd-step-cell` no longer carries the fill of a highlighted row one pixel past its edge.** The line runs on through the divider space below the row so the track stays whole, and the ring around it, in the color of the row, ran on with it.
-- **An `nldd-list-item-segment` without `href`, `button` or `checkbox` no longer lights up when pressed.** It showed the pressed fill while nothing happened, for example on the part of a row beside its disclosure button. In a listbox every segment still presses with the option.
+- **An `nldd-list-item-segment` without `href`, `button` or `checkbox` no longer lights up when pressed.** It showed the pressed fill while nothing happened, for example on the part of a row beside its disclosure button. A press there now does what it does on any text, so you can select it. In a listbox every segment still presses with the option.
 - **Tab from the text of an `nldd-text-editor` to the open badge of a `[text](url)` link keeps the focus on the badge again.** Since 0.31.0 the focus fell to the page: moving it to the badge counted as leaving the editor, the link's marks hid, and the badge was drawn anew without the focus. Focus on the badge now counts as being in the editor, so the marks stay in view while you are on it.
 - **`==` inside a word no longer opens a highlight in `nldd-text-editor`.** It opens and closes as `_` does, so `a==b` stays text. Marking a selection that starts or ends inside a word marks the whole word, as `==` around part of a word would not read.
 

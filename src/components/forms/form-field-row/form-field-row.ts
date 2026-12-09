@@ -68,7 +68,6 @@ const isHelpText = (el: Element): boolean => el.getAttribute('slot') === 'help-t
 /** Help text about one control, which stands with the validation lists. */
 const isHelpTextFor = (el: Element): boolean => isHelpText(el) && Boolean(el.getAttribute('for'));
 
-
 /* ============================================================
    nldd-form-field-row
    ============================================================ */
