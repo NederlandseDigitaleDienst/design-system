@@ -186,6 +186,8 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.multi-line-text-field.over-text': '{count} karakter di mas',
 	'components.multi-line-text-field.maximum-text': 'Máksimo {max} karakter',
 	'components.multi-line-text-field.too-long-error-text': 'Usa máksimo {max} karakter',
+	'components.message-composer.send-action': 'Manda',
+	'components.message-composer.stop-action': 'Para',
 	'components.password-field.show-action': 'Mustra',
 	'components.password-field.hide-action': 'Skonde',
 	'components.password-field.show-accessible-label': 'Mustra kontraseña',

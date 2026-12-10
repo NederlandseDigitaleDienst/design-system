@@ -125,6 +125,8 @@ export const textEditorStyles = css`
 		--_text-editor-variable-token-empty-content-color: var(--semantics-content-secondary-color);
 		--_text-editor-variable-token-is-selected-background-color: var(--_text-editor-code-token-is-selected-background-color);
 		--_text-editor-rows: 6;
+		--_text-editor-max-rows: 0;
+		--_text-editor-text-gap: 0px;
 		--_text-editor-popup-corner-radius: var(--semantics-overlays-corner-radius);
 		--_text-editor-popup-background-color: var(--semantics-surfaces-base-background-color);
 		--_text-editor-popup-box-shadow: var(--semantics-overlays-box-shadow);
@@ -195,11 +197,13 @@ export const textEditorStyles = css`
 		--_text-editor-input-field-border-shadow: none;
 		--_text-editor-toolbar-background-color: var(--context-background-color);
 		--_text-editor-toolbar-padding: 0px;
-		--_text-editor-stuck-gap: var(--_text-editor-toolbar-gap);
+		--_text-editor-toolbar-divider: var(--context-text-editor-toolbar-divider, var(--semantics-dividers-thickness) solid var(--semantics-dividers-color));
+		--_text-editor-stuck-gap: var(--context-text-editor-stuck-gap, var(--_text-editor-toolbar-gap));
 		--_text-editor-padding-block: 0px;
 		/* Room for the caret's own ink at the first and last position of a line.
-		   Without it the edge carets are clipped. */
-		--_text-editor-padding-inline: var(--_text-editor-caret-width);
+		   Without it the edge carets are clipped. nldd-message-composer insets the
+		   text further than its toolbar, without a divider between them. */
+		--_text-editor-padding-inline: max(var(--_text-editor-caret-width), var(--context-text-editor-inline-padding, 0px));
 	}
 
 
@@ -270,8 +274,8 @@ export const textEditorStyles = css`
 		box-shadow: 0 calc(-1 * var(--_text-editor-stuck-gap)) 0 0 var(--_text-editor-toolbar-background-color);
 	}
 
-	:host([embedded]) .text-editor:has(> slot[name="toolbar"]:not([hidden])) .cm-content {
-		padding-block-start: var(--_text-editor-toolbar-text-gap);
+	:host([embedded]) .text-editor:has(> slot[name="toolbar"]:not([hidden])) {
+		--_text-editor-text-gap: var(--_text-editor-toolbar-text-gap);
 	}
 
 	:host([disabled]) .text-editor {
@@ -300,7 +304,7 @@ export const textEditorStyles = css`
 	}
 
 	:host .cm-content {
-		padding-block: var(--_text-editor-padding-block);
+		padding-block: calc(var(--_text-editor-padding-block) + var(--_text-editor-text-gap)) var(--_text-editor-padding-block);
 		padding-right: var(--_text-editor-padding-inline);
 		min-height: calc(var(--_text-editor-rows) * 1lh);
 	}
@@ -349,6 +353,11 @@ export const textEditorStyles = css`
 
 	:host([resize="vertical"]) .cm-scroller {
 		resize: vertical;
+	}
+
+	:host([max-rows]) .cm-scroller {
+		overflow-y: auto;
+		max-height: calc(var(--_text-editor-max-rows) * 1lh + 2 * var(--_text-editor-padding-block) + var(--_text-editor-text-gap));
 	}
 
 	:host([resize="none"]) .cm-editor {

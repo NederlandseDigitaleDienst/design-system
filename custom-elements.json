@@ -6278,7 +6278,7 @@
           "type": {
             "text": "Record<string, string[]>"
           },
-          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Overig': [ 'sparkles', ], }"
+          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-filled', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Overig': [ 'sparkles', ], }"
         }
       ],
       "exports": [
@@ -10796,6 +10796,14 @@
           "declaration": {
             "name": "NLDDFileField",
             "module": "./inputs/file-field/file-field.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NLDDMessageComposer",
+          "declaration": {
+            "name": "NLDDMessageComposer",
+            "module": "./inputs/message-composer/message-composer.js"
           }
         },
         {
@@ -18786,6 +18794,641 @@
           "declaration": {
             "name": "NLDDFileField",
             "module": "src/components/inputs/file-field/file-field.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/inputs/message-composer/message-composer.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines. Put an nldd-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. In a form, sending submits the form, with the text under `name`, before the field is emptied. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. Clear `busy` when the answer is in. The send button shows once there is text: an empty field has nothing to send. It is never disabled. Other controls go in `start` (add a file, more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What belongs to the message you are writing, such as the files you added, the message you reply to or the one you are editing, or suggestions for what to ask, goes in `top`. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
+          "name": "NLDDMessageComposer",
+          "members": [
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "formProperties",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "static": true,
+              "default": "['value']",
+              "description": "The properties that hold the value, for reset and restore.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isTextEntry",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true",
+              "description": "Says you type in this control, so focus moved into it by script keeps\nits ring after a click too, as a text field does. See focusAsLastInput."
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "accessible-label"
+            },
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "formValue",
+              "return": {
+                "type": {
+                  "text": "FormValue"
+                }
+              },
+              "description": "The value submitted under `name`; `null` submits nothing. Override.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "internals",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formDefault",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "What a reset puts `name` back to: its attribute, or the first render.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "FormValue"
+                  }
+                },
+                {
+                  "name": "_mode",
+                  "optional": true,
+                  "type": {
+                    "text": "'restore' | 'autocomplete'"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "emitFormEvent",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "detail",
+                  "optional": true,
+                  "type": {
+                    "text": "unknown"
+                  }
+                },
+                {
+                  "name": "init",
+                  "default": "{}",
+                  "type": {
+                    "text": "EventInit"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formState",
+              "return": {
+                "type": {
+                  "text": "FormValue | undefined"
+                }
+              },
+              "description": "Extra state kept for bfcache and state restore, when the submitted\nvalue alone cannot rebuild the control (a combo box submits a code but\nshows a label). Override alongside `formValue()`.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "commitFormValue",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Commit the value now, from the handler that changed it.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "validationTarget",
+              "return": {
+                "type": {
+                  "text": "HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null"
+                }
+              },
+              "description": "The native control this host speaks for.\n\nThe constraint attributes are handed to a control inside the shadow\nroot, and that control is not a member of the form around the host: the\nform sees the host, the host sees the control, and without something\njoining them a `required` field submits empty. Override when the control\nis not the first one in the shadow root, or return null for a component\nthat has no native control to speak for.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "validationAnchor",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | undefined"
+                }
+              },
+              "description": "Where an invalid submit points its message and puts the focus.\n\nThe native control, where the user reads and fixes it. Not when that\ncontrol is hidden, as the radio that only carries `required` is: a radio\ninside an element that is itself the radio is a control inside a control,\nand a hidden element cannot hold the message. Then it goes on this\nelement. Override where neither is what the user should land on, such as\na group that has no focus of its own.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "ownValidity",
+              "return": {
+                "type": {
+                  "text": "OwnValidity | null"
+                }
+              },
+              "description": "What the component knows is wrong and its native control does not, such\nas typed text that is no date in a text input. Override; null is valid.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "A reason the host is invalid that no attribute can express: a server that\nrefused the value, or an nldd-validation-list whose rule it fails. Kept\nbeside the native flags rather than replacing them, because\n`setValidity` writes the whole set at once and the two arrive from\ndifferent places at different times.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "commitValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "description": "The form the element belongs to, by nesting or by its `form` attribute, as on a native input.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "description": "The `<label>` elements that point at the element, as on a native input.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "disabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "placeholder",
+              "description": "Placeholder text, also passed to an nldd-text-editor in it"
+            },
+            {
+              "name": "accessible-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "accessibleLabel",
+              "description": "The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label."
+            },
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "description": "An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "description": "Field name for form submission: the text, from the textarea or from an nldd-text-editor in it"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "value",
+              "description": "The text. With an nldd-text-editor in it, the editor's markdown."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disabled state, also of the editor and the controls in `start` and `end`"
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              },
+              "description": "Override the texts of the send and stop button. Unset keys fall back to Dutch."
+            }
+          ],
+          "mixins": [
+            {
+              "name": "FormAssociated",
+              "module": "/src/utilities/form-associated-mixin.js"
+            },
+            {
+              "name": "withTranslations",
+              "module": "/src/utilities/with-translations.js"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "nldd-message-composer",
+          "customElement": true,
+          "events": [
+            {
+              "name": "send",
+              "description": "When the user sends the text, by Enter or the send button (detail: { value }). Cancelable: cancel it to keep the text in the field."
+            },
+            {
+              "name": "stop",
+              "description": "When the user presses the stop button, while `busy`"
+            },
+            {
+              "name": "input",
+              "description": "When the user changes the text (detail: { value })"
+            }
+          ],
+          "keywords": [
+            "chat",
+            "message",
+            "bericht",
+            "berichtveld",
+            "composer",
+            "prompt",
+            "send"
+          ],
+          "related": [
+            "nldd-text-editor",
+            "nldd-multi-line-text-field"
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "An nldd-text-editor, in place of the plain textarea"
+            },
+            {
+              "name": "top",
+              "description": "What belongs to the message you are writing, above the text: the files you added, the message you reply to or edit, suggestions"
+            },
+            {
+              "name": "start",
+              "description": "Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`."
+            },
+            {
+              "name": "end",
+              "description": "Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NLDDMessageComposer",
+          "declaration": {
+            "name": "NLDDMessageComposer",
+            "module": "src/components/inputs/message-composer/message-composer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "nldd-message-composer",
+          "declaration": {
+            "name": "NLDDMessageComposer",
+            "module": "src/components/inputs/message-composer/message-composer.ts"
           }
         }
       ]
@@ -32624,6 +33267,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/inputs/text-editor/text-editor.send.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "sendOnEnter",
+          "return": {
+            "type": {
+              "text": "Extension"
+            }
+          },
+          "parameters": [
+            {
+              "name": "enabled",
+              "type": {
+                "text": "() => boolean"
+              }
+            },
+            {
+              "name": "send",
+              "type": {
+                "text": "() => void"
+              }
+            }
+          ],
+          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new\nline that continues a list or a quote, as Enter does without this."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "sendOnEnter",
+          "declaration": {
+            "name": "sendOnEnter",
+            "module": "src/components/inputs/text-editor/text-editor.send.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/inputs/text-editor/text-editor.spellcheck.ts",
       "declarations": [
         {
@@ -33406,6 +34089,16 @@
             },
             {
               "kind": "field",
+              "name": "maxRows",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "attribute": "max-rows",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "embedded",
               "type": {
                 "text": "boolean"
@@ -33443,6 +34136,17 @@
               "default": "false",
               "description": "Whether the annotation overlay is enabled. Off by default; set the\n`annotatable` attribute to turn it on (so the comment affordance and the\noverlay only appear when the consumer opts in).",
               "attribute": "annotatable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "enterSends",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enter sends the text, Shift+Enter starts a new line. See `sendOnEnter`.",
+              "attribute": "enter-sends",
               "reflects": true
             },
             {
@@ -34523,6 +35227,10 @@
               "description": "When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)"
             },
             {
+              "name": "send",
+              "description": "With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor leaves the text as it is: clearing it is up to whoever sends."
+            },
+            {
               "name": "annotation-click",
               "description": "When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it"
             }
@@ -34539,6 +35247,15 @@
                 "text": "'auto' | 'none' | 'vertical'"
               },
               "description": "'none' (fixed) | 'vertical' (drag) | 'auto' (grow, default)"
+            },
+            {
+              "name": "max-rows",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "fieldName": "maxRows",
+              "description": "Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls)."
             },
             {
               "name": "embedded",
@@ -34578,6 +35295,15 @@
               "default": "false",
               "description": "Enable the annotation overlay (off by default). Annotations only render when this is set.",
               "fieldName": "annotatable"
+            },
+            {
+              "name": "enter-sends",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Set automatically by nldd-message-composer.",
+              "fieldName": "enterSends"
             },
             {
               "name": "no-spellcheck",
@@ -34808,7 +35534,7 @@
           "slots": [
             {
               "name": "toolbar",
-              "description": "An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks."
+              "description": "An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks. With `max-rows` it stays above the text, which scrolls under it."
             }
           ]
         }
@@ -58417,7 +59143,7 @@
           "type": {
             "text": "Record<string, () => Promise<unknown>>"
           },
-          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-field-row': () => import('../components/forms/form-field-row/form-field-row.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
+          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-field-row': () => import('../components/forms/form-field-row/form-field-row.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-message-composer': () => import('../components/inputs/message-composer/message-composer.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
           "description": "Per nldd-* tag, a dynamic import of the module that defines it."
         }
       ],
@@ -60815,7 +61541,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The `button` slot of a text field: gives the button a size one step below\nthe field, so it sits inside the border, and disables it with the field.\nUsed by nldd-text-field and nldd-multi-line-text-field.",
+          "description": "The `button` slot of a text field: gives the button a size one step below\nthe field, so it sits inside the border, and disables it with the field.\nUsed by nldd-text-field and nldd-multi-line-text-field, and for its `start`\nand `end` slots by nldd-message-composer.",
           "name": "FieldButtonController",
           "members": [
             {

@@ -179,6 +179,10 @@
       "types": "./dist/components/inputs/file-field/file-field.d.ts",
       "default": "./dist/components/inputs/file-field/file-field.js"
     },
+    "./message-composer": {
+      "types": "./dist/components/inputs/message-composer/message-composer.d.ts",
+      "default": "./dist/components/inputs/message-composer/message-composer.js"
+    },
     "./multi-line-text-field": {
       "types": "./dist/components/inputs/multi-line-text-field/multi-line-text-field.d.ts",
       "default": "./dist/components/inputs/multi-line-text-field/multi-line-text-field.js"

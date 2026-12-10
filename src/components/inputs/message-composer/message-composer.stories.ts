@@ -1,0 +1,252 @@
+import { action } from 'storybook/actions';
+import { html, nothing } from 'lit';
+import './message-composer.js';
+import '../text-editor/text-editor.js';
+import '../toggle-button/toggle-button.js';
+import '../../actions/icon-button/icon-button.js';
+import '../../actions/button/button.js';
+import '../../actions/button-group/button-group.js';
+import '../../actions/toolbar/toolbar.js';
+import '../../actions/menu/menu.js';
+import '../segmented-control/segmented-control.js';
+
+/**
+ * `nldd-message-composer` is het veld waarin je een bericht schrijft, zoals in
+ * een chat: de tekst, een verstuurknop en ruimte voor wat bij het bericht hoort.
+ * Enter verstuurt, Shift+Enter begint een nieuwe regel. Zonder inhoud heeft het
+ * een eigen tekstvak; zet er een `nldd-text-editor` in voor opmaak, mentions en
+ * een werkbalk.
+ */
+export default {
+	title: 'Components/Inputs/Message Composer',
+	component: 'nldd-message-composer',
+	tags: ['autodocs'],
+	parameters: {
+		componentSource: {
+			file: 'src/components/inputs/message-composer/message-composer.ts',
+			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
+		},
+	},
+	args: {
+		placeholder: 'Schrijf een bericht',
+		accessibleLabel: 'Bericht',
+		busy: false,
+		name: '',
+		value: '',
+		disabled: false,
+	},
+};
+
+const log = (event: Event): void => {
+	action((event as CustomEvent).type)((event as CustomEvent).detail);
+};
+
+const Template = ({
+	placeholder,
+	accessibleLabel,
+	busy,
+	name,
+	value,
+	disabled,
+}: Record<string, unknown>) => html`
+	<nldd-message-composer
+		placeholder=${placeholder || nothing}
+		accessible-label=${accessibleLabel || nothing}
+		?busy=${busy}
+		name=${name || nothing}
+		.value=${value as string}
+		?disabled=${disabled}
+		@send=${log}
+		@stop=${log}
+	></nldd-message-composer>
+`;
+
+export const Standaard = {
+	render: Template,
+};
+
+export const MetKnoppen = {
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			@send=${log}
+		>
+			<nldd-icon-button
+				slot="start"
+				appearance="neutral-transparent"
+				icon="plus"
+				text="Toevoegen"
+			>
+				<nldd-menu
+					slot="popup"
+					placement="top-start"
+				>
+					<nldd-menu-item
+						text="Bestand toevoegen"
+						icon="paperclip"
+					></nldd-menu-item>
+					<nldd-menu-item
+						text="Foto toevoegen"
+						icon="photo"
+					></nldd-menu-item>
+					<nldd-menu-item
+						text="Foto maken"
+						icon="photo-camera"
+					></nldd-menu-item>
+				</nldd-menu>
+			</nldd-icon-button>
+			<nldd-toggle-button
+				slot="end"
+				appearance="neutral-base"
+				variant="icon"
+				icon="microphone"
+				selected-icon="microphone-filled"
+				accessible-label="Dicteer"
+			></nldd-toggle-button>
+		</nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Knoppen in `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op.',
+			},
+		},
+	},
+};
+
+const people = [
+	{ id: 'u1', text: 'Sam Jansen' },
+	{ id: 'u2', text: 'Noor de Vries' },
+	{ id: 'u3', text: 'Team Uitvoering' },
+];
+const findPeople = (query: string) => people.filter((person) => person.text.toLowerCase().includes(query.toLowerCase()));
+
+export const MetTeksteditor = {
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht aan team Uitvoering"
+			accessible-label="Bericht"
+			@send=${log}
+		>
+			<nldd-text-editor .mentionSource=${findPeople}>
+				<nldd-toolbar
+					slot="toolbar"
+					accessible-label="Opmaak"
+				>
+					<nldd-toolbar-item slot="start">
+						<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
+							<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
+							<nldd-segmented-control-item text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
+						</nldd-segmented-control>
+						<nldd-menu-group slot="overflow" text="Nadruk">
+							<nldd-menu-item type="checkbox" text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
+							<nldd-menu-item type="checkbox" text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
+						</nldd-menu-group>
+					</nldd-toolbar-item>
+					<nldd-toolbar-item slot="start">
+						<nldd-toggle-button appearance="neutral-base" text-editor-command="inlineCode" variant="icon" icon="code" accessible-label="Code" shortcut="Ctrl+E" shortcut-mac="Cmd+E"></nldd-toggle-button>
+						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="inlineCode" text="Code" icon="code"></nldd-menu-item>
+					</nldd-toolbar-item>
+					<nldd-toolbar-item slot="start">
+						<nldd-toggle-button appearance="neutral-base" text-editor-command="link" variant="icon" icon="link" accessible-label="Link" shortcut="Ctrl+K" shortcut-mac="Cmd+K"></nldd-toggle-button>
+						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="link" text="Link" icon="link"></nldd-menu-item>
+					</nldd-toolbar-item>
+					<nldd-toolbar-item slot="start">
+						<nldd-toggle-button appearance="neutral-base" text-editor-command="setList:bullet" variant="icon" icon="bullet-list" accessible-label="Opsomming"></nldd-toggle-button>
+						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="setList:bullet" text="Opsomming" icon="bullet-list"></nldd-menu-item>
+					</nldd-toolbar-item>
+				</nldd-toolbar>
+			</nldd-text-editor>
+			<nldd-icon-button
+				slot="start"
+				appearance="neutral-transparent"
+				icon="plus"
+				text="Toevoegen"
+			>
+				<nldd-menu
+					slot="popup"
+					placement="top-start"
+				>
+					<nldd-menu-item
+						text="Bestand toevoegen"
+						icon="paperclip"
+					></nldd-menu-item>
+					<nldd-menu-item
+						text="Foto toevoegen"
+						icon="photo"
+					></nldd-menu-item>
+					<nldd-menu-item
+						text="Foto maken"
+						icon="photo-camera"
+					></nldd-menu-item>
+				</nldd-menu>
+			</nldd-icon-button>
+		</nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met een `nldd-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De tekst krijgt dan de volle breedte, met de werkbalk erboven op maat sm en zonder scheidingslijn, en de knoppen staan in een rij eronder. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
+			},
+		},
+	},
+};
+
+export const ToestandBusy = {
+	name: 'Toestand busy',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Stel een vraag over je aanvraag"
+			accessible-label="Vraag"
+			busy
+			@send=${log}
+			@stop=${(event: Event) => {
+				log(event);
+				(event.currentTarget as HTMLElement).removeAttribute('busy');
+			}}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Terwijl een antwoord binnenkomt, van een assistent of een proces, wordt de verstuurknop een stopknop. Enter verstuurt dan niets, maar je kunt verder schrijven. Hier zet de stopknop `busy` uit.',
+			},
+		},
+	},
+};
+
+export const MetSuggesties = {
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Stel een vraag over je aanvraag"
+			accessible-label="Vraag"
+			@send=${log}
+		>
+			<nldd-button-group
+				slot="top"
+				size="sm"
+			>
+				<nldd-button
+					appearance="secondary"
+					text="Wat is de status van A-1042?"
+				></nldd-button>
+				<nldd-button
+					appearance="secondary"
+					text="Welke stukken mis ik nog?"
+				></nldd-button>
+			</nldd-button-group>
+		</nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Wat bij het bericht hoort dat je schrijft, staat in `top`: de bestanden die je toevoegt, het bericht waarop je reageert, of suggesties voor een vraag.',
+			},
+		},
+	},
+};

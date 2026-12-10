@@ -15,6 +15,14 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **`nldd-message-composer` is the field you write a message in, as in a chat.** Enter sends and Shift+Enter starts a new line; on a touch screen Enter is a new line and the button sends, as in the messaging apps there. It has a textarea of its own that grows with the text. Put an `nldd-text-editor` in it for formatting, mentions and a toolbar, and it takes the textarea's place: the text gets the full width, with the toolbar above it at size `sm`, and the controls go in a row under it. Controls go before the text in `start` and before the send button in `end`, and what belongs to the message (files, the message you reply to, suggestions) goes in `top`. The send button shows once there is text. Sending fires `send` and empties the field; cancel the event to keep the text. With `busy`, for an answer from an assistant that is still coming in, the send button becomes a stop button that fires `stop`. Two translation keys under `components.message-composer`.
+
+### Added
+
+- **`enter-sends` on `nldd-text-editor` makes Enter fire `send` instead of starting a new line**, for an editor that is a message field. Shift+Enter starts the line and continues a list or a quote. Enter stays a new line in a code block, chooses in an open typeahead list, and is a new line on a touch screen. `nldd-message-composer` sets it on the editor in it.
+
 ## [0.33.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.1...v0.33.0) (2026-12-09)
 
 ### Highlights

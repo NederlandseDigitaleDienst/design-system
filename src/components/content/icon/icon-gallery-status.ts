@@ -49,6 +49,7 @@ export const NEW_ICONS = new Set([
 	'laptop-mobile',
 	'lightbulb-circle',
 	'lightbulb-circle-filled',
+	'microphone-filled',
 	'seal',
 	'seal-filled',
 	'wi-fi',

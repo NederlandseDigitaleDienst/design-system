@@ -65,6 +65,7 @@ export const loaders: Record<string, () => Promise<unknown>> = {
 	'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'),
 	'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'),
 	'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'),
+	'nldd-message-composer': () => import('../components/inputs/message-composer/message-composer.js'),
 	'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'),
 	'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'),
 	'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'),

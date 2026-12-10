@@ -326,6 +326,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'media-stop',
 		'media-stop-filled',
 		'microphone',
+		'microphone-filled',
 		'microphone-slash',
 		'photo',
 		'photo-camera',

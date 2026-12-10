@@ -1,0 +1,219 @@
+import { css } from 'lit';
+import { inheritedTextReset, surfaceContent } from '../../../assets/styles/shadow-resets.js';
+import { scrollFade } from '../../../assets/styles/scroll-fade.js';
+
+export const messageComposerStyles = css`
+	:host {
+		box-sizing: border-box;
+	}
+
+
+	/* # Host */
+
+	:host {
+		--_message-composer-background-color: var(--semantics-input-fields-background-color);
+		--_message-composer-corner-radius: var(--semantics-controls-md-corner-radius);
+		--_message-composer-min-height: var(--semantics-controls-md-min-size);
+		--_message-composer-button-padding: calc((var(--_message-composer-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
+		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-button-padding) - var(--semantics-input-fields-border-width));
+		--_message-composer-button-focus-z-index: 1;
+		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
+		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
+		--_message-composer-max-lines: 10;
+		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
+
+		${inheritedTextReset}
+		display: block;
+		isolation: isolate;
+		width: 100%;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	:host([hidden]) {
+		display: none;
+	}
+
+
+	/* # Block */
+
+	.message-composer {
+		--context-background-color: var(--_message-composer-background-color);
+		${surfaceContent}
+		box-sizing: border-box;
+		display: block;
+		position: relative;
+		border: var(--semantics-input-fields-border);
+		border-radius: var(--_message-composer-corner-radius);
+		background-color: var(--_message-composer-background-color);
+	}
+
+	:host([disabled]) .message-composer {
+		opacity: var(--primitives-opacity-disabled);
+		pointer-events: none;
+	}
+
+	.message-composer:has(.message-composer__input:focus-visible),
+	.message-composer.has-editor.is-text-focused {
+		outline: var(--semantics-focus-ring-outline);
+		outline-offset: var(--semantics-focus-ring-outline-offset);
+		box-shadow: var(--semantics-focus-ring-box-shadow);
+	}
+
+
+	/* # Elements */
+
+	.message-composer__top {
+		padding: var(--_message-composer-button-padding) var(--_message-composer-button-padding) 0;
+	}
+
+	.message-composer__top[hidden] {
+		display: none;
+	}
+
+	.message-composer__row {
+		display: grid;
+		grid-template-areas: "start input end";
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: end;
+	}
+
+	.message-composer.has-editor .message-composer__row {
+		grid-template-areas:
+			"input input input"
+			"start . end";
+	}
+
+	.message-composer__start,
+	.message-composer__end {
+		display: flex;
+		padding: var(--_message-composer-button-padding);
+		gap: var(--primitives-space-4);
+		align-items: center;
+	}
+
+	.message-composer__start {
+		grid-area: start;
+		padding-inline-end: 0;
+	}
+
+	.message-composer__start[hidden] {
+		display: none;
+	}
+
+	.message-composer__end {
+		grid-area: end;
+		padding-inline-start: 0;
+	}
+
+	.message-composer.is-empty:not(.has-end, .has-editor) .message-composer__end {
+		display: none;
+	}
+
+	.message-composer.has-editor .message-composer__end {
+		box-sizing: border-box;
+		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
+	}
+
+	.message-composer__start slot::slotted(*),
+	.message-composer__end slot::slotted(*),
+	.message-composer__action-button {
+		--context-control-corner-radius: var(--_message-composer-nested-control-corner-radius);
+	}
+
+	.message-composer__start:focus-within,
+	.message-composer__end:focus-within {
+		position: relative;
+		z-index: var(--_message-composer-button-focus-z-index);
+	}
+
+	.message-composer__action-button {
+		display: flex;
+		transition: opacity var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default), display var(--primitives-transition-duration-fast);
+		transition-behavior: allow-discrete;
+	}
+
+	.message-composer.is-empty .message-composer__action-button {
+		display: none;
+	}
+
+	@starting-style {
+		.message-composer__action-button {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.message-composer__action-button {
+			transition: none;
+		}
+	}
+
+	.message-composer__input-area {
+		grid-area: input;
+		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
+		font: var(--_message-composer-text-font);
+	}
+
+	/* The editor's toolbar sticks to the top of this box, not below the page's bars. */
+	.message-composer.has-editor .message-composer__input-area {
+		--context-inset-top: 0px;
+		--context-text-editor-inline-padding: calc(var(--_message-composer-inline-padding) - var(--_message-composer-button-padding));
+		--context-text-editor-toolbar-divider: none;
+		--context-text-editor-stuck-gap: 0px;
+		padding: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2) var(--_message-composer-button-padding) 0;
+	}
+
+	/* A border, not padding: text scrolling under the stuck toolbar would show in padding. */
+	.message-composer.has-toolbar .message-composer__input-area {
+		padding-block-start: var(--_message-composer-button-padding);
+	}
+
+	.message-composer__input {
+		box-sizing: border-box;
+		display: block;
+		margin: 0;
+		outline: none;
+		border: none;
+		background: transparent;
+		width: 100%;
+		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
+		max-height: calc(var(--_message-composer-max-lines) * 1lh + var(--_message-composer-min-height));
+		padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
+		padding-inline: var(--_message-composer-inline-padding);
+		--context-content-color: var(--semantics-content-color);
+		color: var(--semantics-content-color);
+		caret-color: var(--_message-composer-caret-color);
+		font: var(--_message-composer-text-font);
+		appearance: none;
+		resize: none;
+		field-sizing: content;
+	}
+
+	${scrollFade('.message-composer__input')}
+
+	.message-composer__input::placeholder {
+		--context-content-color: var(--semantics-input-fields-placeholder-color);
+		color: var(--semantics-input-fields-placeholder-color);
+	}
+
+	.message-composer__row:has(.message-composer__start:not([hidden])) .message-composer__input {
+		padding-inline-start: var(--_message-composer-button-padding);
+	}
+
+	.message-composer__input {
+		padding-inline-end: var(--_message-composer-button-padding);
+	}
+
+	.message-composer.is-empty:not(.has-end, .has-editor) .message-composer__input {
+		padding-inline-end: var(--_message-composer-inline-padding);
+	}
+
+
+	/* # Accessibility */
+
+	@media (forced-colors: active) {
+		.message-composer {
+			border-color: CanvasText;
+		}
+	}
+`;

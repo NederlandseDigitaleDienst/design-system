@@ -508,6 +508,9 @@ export const aliases = {
 	// microphone
 	'microphone-on': 'microphone',
 
+	// microphone-filled
+	'microphone-on-filled': 'microphone-filled',
+
 	// microphone-slash
 	'microphone-off': 'microphone-slash',
 

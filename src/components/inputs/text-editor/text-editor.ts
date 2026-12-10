@@ -134,12 +134,14 @@
  *
  * @attr {'none'|'vertical'|'auto'} resize - 'none' (fixed) | 'vertical' (drag) | 'auto' (grow, default)
  * @attr {number} rows - Minimum visible rows (the floor in every resize mode). Default: 6.
+ * @attr {number} max-rows - Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls).
  * @attr {string} placeholder - Placeholder text shown while empty
  * @attr {boolean} embedded - Drops the frame, fill, padding and focus ring, for an editor inside a composition that provides them
  * @attr {string} accessible-label - Accessible label forwarded to the editor. Set automatically by nldd-form-field.
  * @attr {boolean} wrap - Wrap long lines (default true; prose wraps)
  * @attr {string} syntax - 'hidden' (default) or 'visible'. 'visible': every formatting mark stays in view, dimmed, a bullet as the character you typed (`-`, `*` or `+`), for people who write markdown. 'hidden': the marks of bold, italic, strikethrough, highlight, inline code, links and the `#` of a heading are hidden and come back where the caret or the selection touches that construct, so the text reads closer to the result while what you edit is still the markdown. A bullet reads as a dot, and shows its character on the line the caret is on. A quote reads as a line on the left per level, at the level the result gives each line, as in nldd-rich-text, with the spaces after a `>` beyond the first hidden and a missing one made room for, so every level is the same step; with the caret anywhere in it, its `>` marks and spaces show instead. A `---` line reads as a divider until the caret is on it, and a code block loses its closing ``` line until the caret is in it, since its own tint and edge already say what it is. Its opening line stays as the head of the block, with only the backticks hidden: the language as a label on the left, the copy button on the right. The numbers of a numbered list stay, in the color of the text: they are content. Read-only and disabled hide every mark, which makes a clean read view. The value is plain markdown either way.
  * @attr {boolean} annotatable - Enable the annotation overlay (off by default). Annotations only render when this is set.
+ * @attr {boolean} enter-sends - Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Set automatically by nldd-message-composer.
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Field name for form submission
  * @attr {string} input-id - Sets the id on the editable element. Set automatically by nldd-form-field.
@@ -158,7 +160,7 @@
  * @prop {Annotation[]} annotations - Consumer-supplied annotation overlay (property only). Anchored by offset and mapped through edits; the text stays clean. Requires `annotatable`. Assign a NEW array to apply changes (Lit dirty-checks by identity, so in-place mutation like `.push()` won't re-render): `editor.annotations = [...editor.annotations, next]`.
  * @prop {TextEditorVariable[]} variables - Data the text can name as `{{key}}` (property only): each `{ key, label, value? }`. The editor shows the value in the place of the key, with the label on hover, as one piece the caret steps over and a second Backspace removes; without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key. A key that is not listed stays text. Assign a new array to apply a change.
  *
- * @slot toolbar - An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks.
+ * @slot toolbar - An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks. With `max-rows` it stays above the text, which scrolls under it.
  *
  * @globalattr {string} text-editor-command - The command a control runs on its editor: a name from `runCommand()`, with an argument after a colon (`setHeading:2`, `setList:task`). On an nldd-toggle-button, nldd-button, nldd-icon-button, `<button>` or nldd-menu-item, also in a toolbar's overflow menu. On an nldd-segmented-control the command takes the value of the chosen item: `text-editor-command="setList"` with items `none`, `bullet`, `ordered` and `task`, where a second click on the list that is on turns it off. Works inside the editor (its `toolbar` slot) or inside an element with `text-editor-for`. The editor sets `selected` and `disabled` on it, so do not set those yourself. Disabled: undo and redo without history, indent and outdent where the list item cannot move, copy and cut without a selection, the inline formats in code and the block formats in a code block, and everything but copy in a read-only editor. `setHeading` steps out of a code block first, so "Paragraaf" is the way out.
  * @globalattr {string} text-editor-for - Set on any element that holds controls for an editor elsewhere on the page, such as an nldd-toolbar in a bar of the page: the editor's id. Its controls with `text-editor-command` drive that editor. The id is looked up in the document, not in a shadow root.
@@ -168,6 +170,7 @@
  * @fires state-change - When the selection or content changes (detail: TextEditorState), for toolbar toggle state
  * @fires mention - When an @-mention is inserted (detail: MentionInsertedDetail with id, text, from, to; clean offsets, like getSelection())
  * @fires typeahead - When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)
+ * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor leaves the text as it is: clearing it is up to whoever sends.
  * @fires annotation-click - When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it
  */
 import { relabel } from './text-editor.labels.js';
@@ -198,6 +201,7 @@ import { spellcheck } from './text-editor.spellcheck.js';
 import { annotations as annotationExtension, setAnnotations, currentAnnotations, type Annotation } from './text-editor.annotations.js';
 import { AnnotationClipboard } from './text-editor.clipboard.js';
 import { textEditorKeymap } from './text-editor.keymap.js';
+import { sendOnEnter } from './text-editor.send.js';
 import { orderedListRenumber } from './text-editor.ordered-list.js';
 import { dragToMove, dragMovePlugin } from './text-editor.drag.js';
 import { linkBadgeTooltip, linkOpenBadge } from './text-editor.links.js';
@@ -277,6 +281,9 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	@property({ reflect: true, converter: reflectNonDefault<ResizeMode>('auto') })
 	resize: ResizeMode = 'auto';
 
+	@property({ attribute: 'max-rows', reflect: true, converter: reflectNonDefault<number>(0) })
+	maxRows = 0;
+
 	@property({ type: Boolean, reflect: true })
 	embedded = false;
 
@@ -291,6 +298,10 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 	 *  overlay only appear when the consumer opts in). */
 	@property({ type: Boolean, reflect: true })
 	annotatable = false;
+
+	/** Enter sends the text, Shift+Enter starts a new line. See `sendOnEnter`. */
+	@property({ type: Boolean, reflect: true, attribute: 'enter-sends' })
+	enterSends = false;
 
 	/** Turns spellchecking off. On by default, without code, URLs and mentions. */
 	@property({ type: Boolean, reflect: true, attribute: 'no-spellcheck' })
@@ -483,6 +494,8 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 			focusSelectionGuard(),
 			dropCursor(),
 			dragToMove,
+			// Enter sends in a message field. See text-editor.send.ts.
+			sendOnEnter(() => this.enterSends && !this.readonly && !this.disabled, () => this._emitSend()),
 			textEditorKeymap,
 			...this.inputExtensions(),
 			this._wrapCompartment.of(this.wrap ? EditorView.lineWrapping : []),
@@ -617,6 +630,7 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
+		if (changed.has('maxRows')) this.style.setProperty('--_text-editor-max-rows', String(this.maxRows));
 		if (changed.has('disabled') || changed.has('readonly')) this._toolbar.reflect();
 		if ((changed.has('embedded') || changed.has('_hasSlottedToolbar')) && this.hasUpdated) this._stuck.update();
 		if (import.meta.env?.DEV && changed.has('typeaheads')) setState(this, 'invalid-typeahead-query', hasInvalidQuery(this.typeaheads));
@@ -1001,6 +1015,15 @@ export class NLDDTextEditor extends withTranslations(NLDDCodeMirrorInput, nlddTe
 		this._toolbar.reflect(state);
 		this.dispatchEvent(new CustomEvent('state-change', {
 			detail: state,
+			bubbles: true,
+			composed: true,
+		}));
+	}
+
+	/** Enter asked to send, with `enter-sends`. The text stays: whoever sends clears it. */
+	private _emitSend(): void {
+		this.dispatchEvent(new CustomEvent('send', {
+			detail: { value: this.value },
 			bubbles: true,
 			composed: true,
 		}));

@@ -422,7 +422,7 @@ sidebarAsSheet, primarySidebarAsSheet, inspectorAutoHidden, stickyHeader, sticky
 noLogo, noBlink
 
 [2. Sizing]
-resize, rows, width, minWidth, maxWidth, height, minHeight, maxHeight,
+resize, rows, maxRows, width, minWidth, maxWidth, height, minHeight, maxHeight,
 aspectRatio, mediaHeight, mediaAspectRatio, fullWidth, smFullHeight, grow, fluid, soloFluid, shrinkable, mainWidth,
 overlapSize, itemMinWidth, itemMaxWidth, containerSize
 
@@ -480,13 +480,13 @@ showAccessibleLabel, hideAccessibleLabel
 modeless, movable, hasContent, alwaysVisible,
 showLoadMore, lazyLoad, collapseAnchor, contentPriority, priority, anchor,
 noTab, roving, timing, tooltipTiming, duration, noLightDismiss, noCollapse,
-wrap, singleLine, uppercase, syntax, annotatable, query,
+wrap, singleLine, uppercase, syntax, annotatable, enterSends, query,
 queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
 textEditorFor, textEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
 selected, checked, indeterminate, expanded, collapsed, open, active,
-loading, complete, shrunk, valid, invalid, judging, unmet, masked,
+loading, busy, complete, shrunk, valid, invalid, judging, unmet, masked,
 current, empty, visible, hidden, copyUnavailable
 
 [13. Form]

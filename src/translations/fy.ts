@@ -184,6 +184,8 @@ export const fy: Record<TranslationKey, string> = {
 	'components.multi-line-text-field.over-text': '{count} tekens te folle',
 	'components.multi-line-text-field.maximum-text': 'Maksimaal {max} tekens',
 	'components.multi-line-text-field.too-long-error-text': 'Brûk maksimaal {max} tekens',
+	'components.message-composer.send-action': 'Stjoer',
+	'components.message-composer.stop-action': 'Stopje',
 	'components.password-field.show-action': 'Toan',
 	'components.password-field.hide-action': 'Ferbergje',
 	'components.password-field.show-accessible-label': 'Toan wachtwurd',

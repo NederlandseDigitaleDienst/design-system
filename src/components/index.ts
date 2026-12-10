@@ -63,6 +63,7 @@ export { NLDDDateField } from './inputs/date-field/date-field.js';
 export { NLDDDatePicker } from './inputs/date-picker/date-picker.js';
 export { NLDDDropdown } from './inputs/dropdown/dropdown.js';
 export { NLDDFileField } from './inputs/file-field/file-field.js';
+export { NLDDMessageComposer } from './inputs/message-composer/message-composer.js';
 export { NLDDMultiLineTextField } from './inputs/multi-line-text-field/multi-line-text-field.js';
 export { NLDDNumberField } from './inputs/number-field/number-field.js';
 export { NLDDOneTimeCodeField } from './inputs/one-time-code-field/one-time-code-field.js';
