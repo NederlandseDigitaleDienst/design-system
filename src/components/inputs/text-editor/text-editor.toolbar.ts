@@ -261,12 +261,13 @@ export class ToolbarBinding {
 }
 
 /** Marks the toolbar slot `is-stuck` while it sticks to the top of its scroll
- *  container, so it can take room from that edge without moving the text.
+ *  container: the text then fades under it, and an embedded editor takes room
+ *  from that edge without moving the text.
  *
  *  Measured, not observed: a slot that sticks has left its place at the edge of
  *  the frame, whichever element scrolls. The check runs on any scroll (a capture
  *  listener sees every scroll container) and when the editor changes size, once
- *  per frame, and only in an embedded editor with a filled slot. */
+ *  per frame, and only with a filled slot. */
 export class StuckToolbar {
 	private _frame = 0;
 	private _resize?: ResizeObserver;
@@ -280,13 +281,13 @@ export class StuckToolbar {
 	}
 
 	/** Starts or stops watching, after the slot or `embedded` changed. Only an
-	 *  embedded editor keeps a gap while stuck; elsewhere there is nothing to do. */
+	 *  embedded editor keeps a gap while stuck, so the gap is read again. */
 	update(): void {
 		const slot = this._slot();
-		const watch = Boolean(slot && !slot.hidden) && this.host.hasAttribute('embedded');
+		const watch = Boolean(slot && !slot.hidden);
+		if (watch) this._gap = parseFloat(getComputedStyle(slot!).getPropertyValue('--_text-editor-stuck-gap')) || 0;
 		if (!watch) slot?.classList.remove('is-stuck');
 		if (watch && !this._listening) {
-			this._gap = parseFloat(getComputedStyle(slot!).getPropertyValue('--_text-editor-stuck-gap')) || 0;
 			document.addEventListener('scroll', this._schedule, { capture: true, passive: true });
 			this._resize = new ResizeObserver(this._schedule);
 			this._resize.observe(this.host);

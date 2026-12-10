@@ -16,11 +16,11 @@ export const textEditorStyles = css`
 		--_text-editor-corner-radius: var(--primitives-corner-radius-lg);
 		--_text-editor-background-color: var(--semantics-input-fields-background-color);
 		--_text-editor-toolbar-background-color: var(--_text-editor-background-color);
-		--_text-editor-toolbar-divider: var(--semantics-dividers-thickness) solid var(--semantics-dividers-color);
 		--_text-editor-toolbar-padding: var(--primitives-space-8);
 		--_text-editor-toolbar-gap: var(--primitives-space-8);
 		--_text-editor-toolbar-text-gap: var(--primitives-space-12);
 		--_text-editor-stuck-gap: 0px;
+		--_text-editor-stuck-fade-size: var(--primitives-space-24);
 		--_text-editor-input-field-border-color: var(--semantics-input-fields-border-color);
 		--_text-editor-input-field-border-shadow: inset 0 0 0 var(--semantics-input-fields-border-width) var(--_text-editor-input-field-border-color);
 		--_text-editor-toolbar-z-index: 1;
@@ -200,12 +200,11 @@ export const textEditorStyles = css`
 		--_text-editor-toolbar-padding: 0px;
 		--_text-editor-toolbar-gap: var(--context-text-editor-toolbar-gap, var(--primitives-space-8));
 		--_text-editor-toolbar-text-gap: var(--context-text-editor-toolbar-text-gap, var(--primitives-space-12));
-		--_text-editor-toolbar-divider: var(--context-text-editor-toolbar-divider, var(--semantics-dividers-thickness) solid var(--semantics-dividers-color));
 		--_text-editor-stuck-gap: var(--context-text-editor-stuck-gap, var(--_text-editor-toolbar-gap));
 		--_text-editor-padding-block: var(--context-text-editor-padding-block, 0px);
 		/* Room for the caret's own ink at the first and last position of a line.
 		   Without it the edge carets are clipped. nldd-message-composer insets the
-		   text further than its toolbar, without a divider between them. */
+		   text further than its toolbar. */
 		--_text-editor-padding-inline: max(var(--_text-editor-caret-width), var(--context-text-editor-inline-padding, 0px));
 	}
 
@@ -258,7 +257,6 @@ export const textEditorStyles = css`
 		padding: var(--_text-editor-toolbar-padding);
 		border-end-start-radius: 0;
 		border-end-end-radius: 0;
-		border-block-end: var(--_text-editor-toolbar-divider);
 	}
 
 	slot[name="toolbar"][hidden] {
@@ -275,6 +273,16 @@ export const textEditorStyles = css`
 	slot[name="toolbar"].is-stuck {
 		top: calc(var(--context-inset-top, 0px) + var(--_text-editor-stuck-gap));
 		box-shadow: 0 calc(-1 * var(--_text-editor-stuck-gap)) 0 0 var(--_text-editor-toolbar-background-color);
+	}
+
+	slot[name="toolbar"].is-stuck::after {
+		content: '';
+		position: absolute;
+		top: 100%;
+		inset-inline: 0;
+		height: var(--_text-editor-stuck-fade-size);
+		background-image: linear-gradient(to bottom, var(--_text-editor-toolbar-background-color), transparent);
+		pointer-events: none;
 	}
 
 	:host([embedded]) .text-editor:has(> slot[name="toolbar"]:not([hidden])) {

@@ -154,8 +154,8 @@ export const MetTeksteditor = {
 						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="link" text="Link" icon="link"></nldd-menu-item>
 					</nldd-toolbar-item>
 					<nldd-toolbar-item slot="start">
-						<nldd-toggle-button appearance="neutral-base" text-editor-command="setList:bullet" variant="icon" icon="bullet-list" accessible-label="Opsomming"></nldd-toggle-button>
-						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="setList:bullet" text="Opsomming" icon="bullet-list"></nldd-menu-item>
+						<nldd-toggle-button appearance="neutral-base" text-editor-command="bulletList" variant="icon" icon="bullet-list" accessible-label="Opsomming"></nldd-toggle-button>
+						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="bulletList" text="Opsomming" icon="bullet-list"></nldd-menu-item>
 					</nldd-toolbar-item>
 				</nldd-toolbar>
 			</nldd-text-editor>

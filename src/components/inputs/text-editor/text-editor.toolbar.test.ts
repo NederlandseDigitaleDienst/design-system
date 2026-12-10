@@ -277,11 +277,22 @@ describe('nldd-text-editor toolbar that sticks', () => {
 		expect(slotEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top).toBe(0);
 	});
 
-	it('leaves a framed editor alone: it keeps no gap', async () => {
+	it('marks a framed editor stuck too, without a gap', async () => {
 		const { scroller, slotEl } = await make(false);
 		scroller.scrollTop = 300;
 		await frame();
-		expect(slotEl.classList.contains('is-stuck')).toBe(false);
+		expect(slotEl.classList.contains('is-stuck')).toBe(true);
 		expect(slotEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top).toBe(0);
+	});
+
+	it('fades the text under the toolbar while it sticks, with no line under it', async () => {
+		const { scroller, slotEl } = await make(false);
+		expect(getComputedStyle(slotEl).borderBlockEndStyle).toBe('none');
+		expect(getComputedStyle(slotEl, '::after').content).toBe('none');
+		scroller.scrollTop = 300;
+		await frame();
+		const fade = getComputedStyle(slotEl, '::after');
+		expect(fade.backgroundImage).toContain('linear-gradient');
+		expect(fade.height).toBe('24px');
 	});
 });

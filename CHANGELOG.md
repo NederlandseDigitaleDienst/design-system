@@ -22,6 +22,7 @@ here; consult the commit history if you need that level of detail.
 ### Changed
 
 - **An `nldd-toolbar` at size `sm` puts 4px between its controls instead of 8px**, so the smaller controls read as one row. At `md` and `lg` it stays 8px.
+- **The toolbar of `nldd-text-editor` has no line under it any more.** The room under it already sets it apart from the text. While it sticks to the top as the page scrolls, the text fades under it instead of running into a line, as it does in an editor with `max-rows`.
 
 ## [0.33.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.1...v0.33.0) (2026-12-09)
 

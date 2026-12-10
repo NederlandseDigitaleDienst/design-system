@@ -129,7 +129,7 @@
  * Cmd/Ctrl+Shift+V pastes it as it is. Nothing changes in a code block.
  *
  * @element nldd-text-editor
- * @keywords wysiwyg, rich text editor, markdown, teksteditor
+ * @keywords wysiwyg, rich text editor, markdown, teksteditor, message composer, chat, bericht
  * @related nldd-multi-line-text-field, nldd-code-editor
  *
  * @attr {'none'|'vertical'|'auto'} resize - 'none' (fixed) | 'vertical' (drag) | 'auto' (grow, default)
@@ -160,7 +160,7 @@
  * @prop {Annotation[]} annotations - Consumer-supplied annotation overlay (property only). Anchored by offset and mapped through edits; the text stays clean. Requires `annotatable`. Assign a NEW array to apply changes (Lit dirty-checks by identity, so in-place mutation like `.push()` won't re-render): `editor.annotations = [...editor.annotations, next]`.
  * @prop {TextEditorVariable[]} variables - Data the text can name as `{{key}}` (property only): each `{ key, label, value? }`. The editor shows the value in the place of the key, with the label on hover, as one piece the caret steps over and a second Backspace removes; without a value it says "Startdatum nog niet ingevuld". The stored text keeps the key. A key that is not listed stays text. Assign a new array to apply a change.
  *
- * @slot toolbar - An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks. With `max-rows` it stays above the text, which scrolls under it.
+ * @slot toolbar - An nldd-toolbar above the text, inside the frame. Its controls with `text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks. No line under it: while it sticks, the text fades under it. With `max-rows` it stays above the text, which scrolls under it and fades there.
  *
  * @globalattr {string} text-editor-command - The command a control runs on its editor: a name from `runCommand()`, with an argument after a colon (`setHeading:2`, `setList:task`). On an nldd-toggle-button, nldd-button, nldd-icon-button, `<button>` or nldd-menu-item, also in a toolbar's overflow menu. On an nldd-segmented-control the command takes the value of the chosen item: `text-editor-command="setList"` with items `none`, `bullet`, `ordered` and `task`, where a second click on the list that is on turns it off. Works inside the editor (its `toolbar` slot) or inside an element with `text-editor-for`. The editor sets `selected` and `disabled` on it, so do not set those yourself. Disabled: undo and redo without history, indent and outdent where the list item cannot move, copy and cut without a selection, the inline formats in code and the block formats in a code block, and everything but copy in a read-only editor. `setHeading` steps out of a code block first, so "Paragraaf" is the way out.
  * @globalattr {string} text-editor-for - Set on any element that holds controls for an editor elsewhere on the page, such as an nldd-toolbar in a bar of the page: the editor's id. Its controls with `text-editor-command` drive that editor. The id is looked up in the document, not in a shadow root.

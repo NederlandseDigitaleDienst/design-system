@@ -44,7 +44,7 @@
  * field usually has no visible label.
  *
  * @element nldd-message-composer
- * @keywords chat, message, bericht, berichtveld, composer, prompt, send
+ * @keywords chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea
  * @related nldd-text-editor, nldd-multi-line-text-field
  *
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-text-editor in it

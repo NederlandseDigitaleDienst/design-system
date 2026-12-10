@@ -158,7 +158,6 @@ export const messageComposerStyles = css`
 	.message-composer.has-editor .message-composer__input-area {
 		--context-inset-top: 0px;
 		--context-text-editor-inline-padding: calc(var(--_message-composer-inline-padding) - var(--_message-composer-button-padding));
-		--context-text-editor-toolbar-divider: none;
 		--context-text-editor-stuck-gap: 0px;
 		--context-text-editor-toolbar-gap: var(--_message-composer-button-padding);
 		--context-text-editor-toolbar-text-gap: 0px;
