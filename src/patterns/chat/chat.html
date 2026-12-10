@@ -1,0 +1,144 @@
+<nldd-shell>
+  <nldd-navigation-split-view>
+    <nldd-page
+      slot="primary-sidebar"
+      accessible-label="Gesprekken"
+      sticky-header
+    >
+      <nldd-top-title-bar
+        slot="header"
+        text="Gesprekken"
+        heading-level="2"
+      ></nldd-top-title-bar>
+      <nldd-simple-section>
+        <nldd-list
+          type="navigation"
+          accessible-label="Gesprekken"
+        >
+          <nldd-list-item
+            href="#anouk-de-vries"
+            current
+          >
+            <nldd-cell>
+              <nldd-avatar
+                name="Anouk de Vries"
+                size="32"
+                decorative
+              ></nldd-avatar>
+            </nldd-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell
+              text="Anouk de Vries"
+              supporting-text="En de foto ook. Kan team Uitvoering nu verder?"
+            ></nldd-text-cell>
+          </nldd-list-item>
+          <nldd-list-item href="#team-uitvoering">
+            <nldd-cell>
+              <nldd-avatar
+                name="Team Uitvoering"
+                size="32"
+                decorative
+              ></nldd-avatar>
+            </nldd-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell
+              text="Team Uitvoering"
+              supporting-text="Dossier D-318 staat klaar."
+            ></nldd-text-cell>
+          </nldd-list-item>
+        </nldd-list>
+      </nldd-simple-section>
+    </nldd-page>
+
+    <nldd-page
+      slot="main"
+      landmarks="page"
+      sticky-header
+      sticky-footer
+    >
+      <nldd-top-title-bar
+        slot="header"
+        text="Anouk de Vries"
+        back-text="Gesprekken"
+      ></nldd-top-title-bar>
+      <nldd-simple-section
+        width="full"
+        padding-block="0"
+        grow
+        vertical-alignment="bottom"
+      >
+        <nldd-message-list accessible-label="Gesprek met Anouk de Vries">
+          <nldd-message-list-divider text="Vandaag"></nldd-message-list-divider>
+          <nldd-message
+            author="Anouk de Vries"
+          >
+            <nldd-avatar
+              slot="avatar"
+              name="Anouk de Vries"
+              size="32"
+              decorative
+            ></nldd-avatar>
+            <nldd-text text="Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?"></nldd-text>
+          </nldd-message>
+          <nldd-message
+            author="Jij"
+            outgoing
+          >
+            <nldd-text text="De offerte van de dakisolatie en een foto van het dak."></nldd-text>
+          </nldd-message>
+          <nldd-message
+            author="Anouk de Vries"
+          >
+            <nldd-avatar
+              slot="avatar"
+              name="Anouk de Vries"
+              size="32"
+              decorative
+            ></nldd-avatar>
+            <nldd-text text="De offerte staat erbij."></nldd-text>
+            <nldd-container
+              slot="footer"
+              layout="row"
+              gap="8"
+            >
+              <nldd-toggle-button
+                size="sm"
+                icon="like"
+                text="1"
+                accessible-label="Duim omhoog, 1 reactie"
+              ></nldd-toggle-button>
+            </nldd-container>
+          </nldd-message>
+          <nldd-message-list-divider
+            color="accent"
+            text="Nieuw"
+          ></nldd-message-list-divider>
+          <nldd-message
+            author="Anouk de Vries"
+          >
+            <nldd-avatar
+              slot="avatar"
+              name="Anouk de Vries"
+              size="32"
+              decorative
+            ></nldd-avatar>
+            <nldd-text text="En de foto ook. Kan team Uitvoering nu verder?"></nldd-text>
+          </nldd-message>
+        </nldd-message-list>
+      </nldd-simple-section>
+      <nldd-message-composer
+        slot="footer"
+        name="bericht"
+        accessible-label="Bericht aan Anouk de Vries"
+        placeholder="Bericht"
+      >
+        <nldd-icon-button
+          slot="start"
+          appearance="neutral-transparent"
+          icon="paperclip"
+          text="Bestand toevoegen"
+        ></nldd-icon-button>
+      </nldd-message-composer>
+    </nldd-page>
+  </nldd-navigation-split-view>
+</nldd-shell>

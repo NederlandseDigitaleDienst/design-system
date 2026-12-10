@@ -21,6 +21,7 @@
  * @attr {string} shortcut-windows - Override of `shortcut` on Windows (falls back to `shortcut`).
  * @attr {string} shortcut-linux - Override of `shortcut` on Linux (falls back to `shortcut`).
  * @attr {boolean} no-tab - Takes the button out of the tab order (tabindex="-1"), for a control owned by a roving container (an nldd-token in nldd-token-field, a button in a row of an nldd-list) that manages focus itself. Still mouse- and script-focusable.
+ * @attr {'top' | 'bottom' | 'left' | 'right'} tooltip-placement - Forwarded to the inner nldd-tooltip's `placement` (default: 'bottom'), for a button with something below it that the tooltip would cover, such as the button to the latest message above a message composer.
  * @attr {string} tooltip-timing - Forwarded to the inner nldd-tooltip's `timing`: 'delay' (the default, a 700 ms show-delay), 'instant', or 'never' (suppress the visual tooltip; screen readers still get the aria-label). Use 'never' when the surrounding context already explains the button (e.g. spin buttons in nldd-number-field, the chevron in nldd-split-button).
  * @attr {boolean} expanded - Whether the popover/menu controlled by this button is currently open. Forwarded as aria-expanded on the inner button; toggles the is-expanded visual state.
  * @attr {boolean} loading - Loading state (default: false). Shows an activity indicator over the visually hidden icon, sets aria-busy on the inner control and blocks activation, without dropping the button from the tab order (unlike disabled). Meant for an action that has to wait for the server, such as sending an application. For most actions, show the result right away and confirm in the background, as the design guidelines describe.
@@ -189,6 +190,9 @@ export class NLDDIconButton extends DescribedBy(withTranslations(LitElement, nld
 
 	/** Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to
 	 * suppress the visual tooltip; aria-label still describes the button. */
+	@property({ reflect: true, attribute: 'tooltip-placement', converter: reflectNonDefault<'top' | 'bottom' | 'left' | 'right'>('bottom') })
+	tooltipPlacement: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
+
 	@property({ reflect: true, attribute: 'tooltip-timing', converter: reflectNonDefault<'delay' | 'instant' | 'never'>('delay') })
 	tooltipTiming: 'delay' | 'instant' | 'never' = 'delay';
 

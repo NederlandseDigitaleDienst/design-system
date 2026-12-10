@@ -137,6 +137,7 @@ export function template(this: NLDDIconButton) {
 		? html`
 			<nldd-tooltip
 				text=${tooltipText || nothing}
+				placement=${this.tooltipPlacement}
 				timing=${this.tooltipTiming}
 				shortcut=${this.shortcut || nothing}
 				shortcut-mac=${this.shortcutMac || nothing}

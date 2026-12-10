@@ -107,6 +107,41 @@ describe('nldd-message-list', () => {
 		expect(Math.round(first.getBoundingClientRect().top)).toBe(Math.round(before));
 	});
 
+	it('scrolls with what it stands in when it has no height of its own', async () => {
+		const pane = document.createElement('div');
+		pane.style.cssText = 'height: 300px; overflow-y: auto';
+		pane.innerHTML = `<nldd-message-list accessible-label="Gesprek">${Array.from({ length: 8 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}</nldd-message-list>`;
+		document.body.append(pane);
+		const list = pane.querySelector('nldd-message-list')!;
+		await list.updateComplete;
+		await frame();
+		const paneAtEnd = () => pane.scrollHeight - pane.scrollTop - pane.clientHeight < 4;
+		try {
+			// Opens at the latest message, in the pane around it.
+			expect(pane.scrollHeight).toBeGreaterThan(pane.clientHeight);
+			expect(paneAtEnd()).toBe(true);
+			list.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+			await frame();
+			expect(paneAtEnd()).toBe(true);
+			// Near the top it asks for more, and the way back shows.
+			const more = vi.fn();
+			list.addEventListener('load-more', more);
+			pane.scrollTop = 0;
+			pane.dispatchEvent(new Event('scroll'));
+			await list.updateComplete;
+			expect(more).toHaveBeenCalledTimes(1);
+			expect(list.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false);
+			list.scrollToLatest();
+			await frame();
+			pane.dispatchEvent(new Event('scroll'));
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			pane.dispatchEvent(new Event('scroll'));
+			expect(paneAtEnd()).toBe(true);
+		} finally {
+			pane.remove();
+		}
+	});
+
 	it('announces a new message of someone else, not your own or older ones', async () => {
 		await make(message('Anouk', 'Een'));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));

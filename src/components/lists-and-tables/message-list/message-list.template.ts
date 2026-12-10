@@ -26,16 +26,19 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 					<slot></slot>
 				</div>
 			</div>
-			<div class="message-list__latest-button"
-				?hidden=${component._atEnd}
-			>
-				<nldd-icon-button
-					appearance="neutral-tinted"
-					size="sm"
-					icon="arrow-down"
-					text=${component._t('components.message-list.latest-action')}
-					@click=${() => component.scrollToLatest()}
-				></nldd-icon-button>
+			<div class="message-list__latest">
+				<div class="message-list__latest-button"
+					?hidden=${component._atEnd}
+				>
+					<nldd-icon-button
+						appearance="neutral-tinted"
+						size="sm"
+						icon="arrow-down"
+						text=${component._t('components.message-list.latest-action')}
+						tooltip-placement="top"
+						@click=${() => component.scrollToLatest()}
+					></nldd-icon-button>
+				</div>
 			</div>
 			<div class="message-list__announcer"
 				aria-live="polite"

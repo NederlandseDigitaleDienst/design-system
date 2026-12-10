@@ -10,13 +10,14 @@ export const messageListStyles = css`
 	:host {
 		--_message-list-padding-block: var(--primitives-space-16);
 		--_message-list-padding-inline: var(--primitives-space-12);
-		--_message-list-latest-button-inset: var(--primitives-space-16);
+		--_message-list-latest-button-inset: var(--primitives-space-8);
 		--_message-list-latest-button-shadow: var(--semantics-overlays-box-shadow);
 
 		${inheritedTextReset}
 		display: flex;
 		min-height: 0;
 		flex-direction: column;
+		overflow-anchor: none;
 	}
 
 	:host([hidden]) {
@@ -67,6 +68,13 @@ export const messageListStyles = css`
 
 
 	/* # Latest button */
+
+	.message-list__latest {
+		position: sticky;
+		inset-block-end: var(--context-inset-bottom, 0px);
+		height: 0;
+		flex-shrink: 0;
+	}
 
 	.message-list__latest-button {
 		position: absolute;

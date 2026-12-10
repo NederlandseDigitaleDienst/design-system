@@ -479,7 +479,7 @@ showAccessibleLabel, hideAccessibleLabel
 [11. Behavior]
 modeless, movable, hasContent, alwaysVisible,
 showLoadMore, lazyLoad, collapseAnchor, contentPriority, priority, anchor,
-noTab, roving, timing, tooltipTiming, duration, noLightDismiss, noCollapse,
+noTab, roving, timing, tooltipPlacement, tooltipTiming, duration, noLightDismiss, noCollapse,
 wrap, singleLine, uppercase, syntax, annotatable, enterSends, query,
 queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
 textEditorFor, textEditorCommand, sidebarSectionOnly, parent

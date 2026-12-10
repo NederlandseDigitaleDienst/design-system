@@ -1,0 +1,126 @@
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-title
+        slot="header"
+        size="display-2"
+        text="Aanvraag A-1042"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-title
+        size="display-6"
+        text="Berichten"
+        heading-level="2"
+      ></nldd-title>
+      <nldd-spacer size="16"></nldd-spacer>
+      <nldd-message
+        variant="plain"
+        author="Team Uitvoering"
+      >
+        <nldd-avatar
+          slot="avatar"
+          name="Team Uitvoering"
+          size="32"
+          decorative
+        ></nldd-avatar>
+        <nldd-text text="We missen nog een foto van het dak. Kun je die toevoegen?"></nldd-text>
+      </nldd-message>
+      <nldd-spacer size="24"></nldd-spacer>
+      <nldd-message-composer
+        name="bericht"
+        accessible-label="Bericht aan team Uitvoering"
+        placeholder="Bericht aan team Uitvoering"
+      >
+        <nldd-text-editor>
+          <nldd-toolbar
+            slot="toolbar"
+            accessible-label="Opmaak"
+          >
+            <nldd-toolbar-item slot="start">
+              <nldd-segmented-control
+                appearance="neutral-base"
+                type="checkbox"
+                variant="icon"
+                accessible-label="Nadruk"
+              >
+                <nldd-segmented-control-item
+                  text-editor-command="bold"
+                  value="bold"
+                  text="Vet"
+                  shortcut="Ctrl+B"
+                  shortcut-mac="Cmd+B"
+                  icon="bold"
+                ></nldd-segmented-control-item>
+                <nldd-segmented-control-item
+                  text-editor-command="italic"
+                  value="italic"
+                  text="Cursief"
+                  shortcut="Ctrl+I"
+                  shortcut-mac="Cmd+I"
+                  icon="italic"
+                ></nldd-segmented-control-item>
+              </nldd-segmented-control>
+              <nldd-menu-group
+                slot="overflow"
+                text="Nadruk"
+              >
+                <nldd-menu-item
+                  type="checkbox"
+                  text-editor-command="bold"
+                  text="Vet"
+                  icon="bold"
+                ></nldd-menu-item>
+                <nldd-menu-item
+                  type="checkbox"
+                  text-editor-command="italic"
+                  text="Cursief"
+                  icon="italic"
+                ></nldd-menu-item>
+              </nldd-menu-group>
+            </nldd-toolbar-item>
+            <nldd-toolbar-item slot="start">
+              <nldd-toggle-button
+                appearance="neutral-base"
+                text-editor-command="link"
+                variant="icon"
+                icon="link"
+                accessible-label="Link"
+                shortcut="Ctrl+K"
+                shortcut-mac="Cmd+K"
+              ></nldd-toggle-button>
+              <nldd-menu-item
+                slot="overflow"
+                type="checkbox"
+                text-editor-command="link"
+                text="Link"
+                icon="link"
+              ></nldd-menu-item>
+            </nldd-toolbar-item>
+            <nldd-toolbar-item slot="start">
+              <nldd-toggle-button
+                appearance="neutral-base"
+                text-editor-command="bulletList"
+                variant="icon"
+                icon="bullet-list"
+                accessible-label="Opsomming"
+              ></nldd-toggle-button>
+              <nldd-menu-item
+                slot="overflow"
+                type="checkbox"
+                text-editor-command="bulletList"
+                text="Opsomming"
+                icon="bullet-list"
+              ></nldd-menu-item>
+            </nldd-toolbar-item>
+          </nldd-toolbar>
+        </nldd-text-editor>
+        <nldd-icon-button
+          slot="start"
+          appearance="neutral-transparent"
+          icon="paperclip"
+          text="Bestand toevoegen"
+        ></nldd-icon-button>
+      </nldd-message-composer>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>

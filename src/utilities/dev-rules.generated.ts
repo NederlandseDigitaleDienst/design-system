@@ -1965,6 +1965,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-icon-button[popup-type]:not([popup-type=\"dialog\"], [popup-type=\"grid\"], [popup-type=\"listbox\"], [popup-type=\"menu\"], [popup-type=\"tree\"])"
 	},
 	{
+		"id": "invalid-value-icon-button-tooltip-placement",
+		"message": "`tooltip-placement` on nldd-icon-button takes: bottom, left, right, top.",
+		"context": "nldd-icon-button[tooltip-placement]:not([tooltip-placement=\"bottom\"], [tooltip-placement=\"left\"], [tooltip-placement=\"right\"], [tooltip-placement=\"top\"])"
+	},
+	{
 		"id": "invalid-value-icon-button-tooltip-timing",
 		"message": "`tooltip-timing` on nldd-icon-button takes: delay, instant, never.",
 		"context": "nldd-icon-button[tooltip-timing]:not([tooltip-timing=\"delay\"], [tooltip-timing=\"instant\"], [tooltip-timing=\"never\"])"

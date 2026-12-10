@@ -177,6 +177,12 @@ describe('nldd-icon-button – tooltip', () => {
 		expect(tooltip).not.toBeNull();
 		expect(tooltip!.getAttribute('timing')).toBe('instant');
 	});
+
+	it('forwards tooltip-placement to the inner nldd-tooltip', async () => {
+		el = await fixture<NLDDIconButton>('<nldd-icon-button icon="arrow-down" text="Naar nieuwste" tooltip-placement="top"></nldd-icon-button>');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('nldd-tooltip')!.getAttribute('placement')).toBe('top');
+	});
 });
 
 

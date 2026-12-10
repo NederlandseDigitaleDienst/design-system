@@ -1,9 +1,12 @@
 /**
  * Nederlandse Digitale Dienst Message List Component (Lit + TypeScript)
  *
- * A conversation: nldd-message elements from old to new, in a pane of its
- * own that scrolls. Give it a height, or let a flex layout give it one, and
- * put an nldd-message-composer under it.
+ * A conversation: nldd-message elements from old to new. It scrolls with
+ * what it stands in: in an nldd-page that is the page, or the document while
+ * the document scrolls, so put it last in the page and the
+ * nldd-message-composer in the page's sticky footer. Give it a height of its
+ * own instead and it scrolls by itself. Either way it opens at the latest
+ * message, so on a page it scrolls that page to its end.
  *
  * It opens at the latest message and stays there while new ones come in or
  * an answer grows, as long as you are there. Scroll up to read back and it
@@ -78,7 +81,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@state()
 	_announcement = '';
 
-	/** @internal */
+	/** @internal The pane of its own, which scrolls once the list has a height. */
 	@query('.message-list__scroller')
 	_scroller!: HTMLElement;
 
@@ -88,7 +91,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	private _mutations: MutationObserver | null = null;
 	private _resize: ResizeObserver | null = null;
-	private _scrollHeight = 0;
+	private _itemsHeight = 0;
+	private _outer: Element | null = null;
 	private _prepended = false;
 	private _nearStart = false;
 
@@ -109,14 +113,51 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._mutations = null;
 		this._resize?.disconnect();
 		this._resize = null;
+		this._listenTo(null);
 	}
 
 	/** Scrolls to the latest message. */
 	scrollToLatest(): void {
-		const scroller = this._scroller;
+		const scroller = this._active();
 		if (!scroller) return;
 		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 		scroller.scrollTo({ top: scroller.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+	}
+
+	/** The element that scrolls the messages: the list's own pane once it
+	 *  overflows, else what the list stands in. */
+	private _active(): Element | null {
+		const own = this._scroller;
+		if (own && own.scrollHeight > own.clientHeight + 1) return own;
+		return this._outer;
+	}
+
+	/** The nearest scroll container around the list, through slots and shadow
+	 *  roots, or the document. */
+	private _findOuter(): Element {
+		let node: Element | null = this;
+		while (node) {
+			node = node.assignedSlot ?? node.parentElement ?? ((node.getRootNode() as ShadowRoot).host ?? null);
+			if (!node || node === document.documentElement || node === document.body) break;
+			const overflow = getComputedStyle(node).overflowY;
+			if (overflow === 'auto' || overflow === 'scroll') return node;
+		}
+		return document.scrollingElement ?? document.documentElement;
+	}
+
+	/** Follows the scroll of `outer`; the document scrolls on the window. */
+	private _listenTo(outer: Element | null): void {
+		if (outer === this._outer) return;
+		const target = (el: Element) => (el === document.scrollingElement ? window : el);
+		if (this._outer) {
+			target(this._outer).removeEventListener('scroll', this._handleScroll);
+			this._resize?.unobserve(this._outer);
+		}
+		this._outer = outer;
+		if (outer) {
+			target(outer).addEventListener('scroll', this._handleScroll, { passive: true });
+			this._resize?.observe(outer);
+		}
 	}
 
 	private _watch(): void {
@@ -127,30 +168,39 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._resize = new ResizeObserver(this._handleResize);
 		this._resize.observe(this._items);
 		this._resize.observe(this._scroller);
+		this._outer = null;
+		this._listenTo(this._findOuter());
 		this._group();
-		this._scroller.scrollTop = this._scroller.scrollHeight;
-		this._scrollHeight = this._scroller.scrollHeight;
+		const scroller = this._active();
+		if (scroller) scroller.scrollTop = scroller.scrollHeight;
+		this._itemsHeight = this._items.offsetHeight;
 		this._atEnd = true;
 	}
 
 	/** @internal */
 	_handleScroll = (): void => {
-		const scroller = this._scroller;
+		const scroller = this._active();
+		if (!scroller) return;
 		this._atEnd = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < AT_END;
-		const nearStart = scroller.scrollTop < NEAR_START && scroller.scrollHeight > scroller.clientHeight;
+		// How far the first message lies above the top of what is in view.
+		const viewTop = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
+		const above = viewTop - this._items.getBoundingClientRect().top;
+		const nearStart = above < NEAR_START && scroller.scrollHeight > scroller.clientHeight;
 		if (nearStart && !this._nearStart && !this.loading) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true }));
 		this._nearStart = nearStart;
 	};
 
 	/** @internal Keeps the view where the reader is: at the latest message, or on what they read. */
 	_handleResize = (): void => {
-		const scroller = this._scroller;
-		if (!scroller) return;
-		const height = scroller.scrollHeight;
-		if (this._atEnd) scroller.scrollTop = height;
-		else if (this._prepended) scroller.scrollTop += height - this._scrollHeight;
+		if (!this._items) return;
+		// A page can switch between scrolling itself and the document scrolling.
+		this._listenTo(this._findOuter());
+		const scroller = this._active();
+		const height = this._items.offsetHeight;
+		if (scroller && this._atEnd) scroller.scrollTop = scroller.scrollHeight;
+		else if (scroller && this._prepended) scroller.scrollTop += height - this._itemsHeight;
 		this._prepended = false;
-		this._scrollHeight = height;
+		this._itemsHeight = height;
 	};
 
 	private _handleMutations = (records: MutationRecord[]): void => {

@@ -1298,12 +1298,22 @@
             },
             {
               "kind": "field",
+              "name": "tooltipPlacement",
+              "type": {
+                "text": "'top' | 'bottom' | 'left' | 'right'"
+              },
+              "default": "'bottom'",
+              "description": "Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to\nsuppress the visual tooltip; aria-label still describes the button.",
+              "attribute": "tooltip-placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "tooltipTiming",
               "type": {
                 "text": "'delay' | 'instant' | 'never'"
               },
               "default": "'delay'",
-              "description": "Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to\nsuppress the visual tooltip; aria-label still describes the button.",
               "attribute": "tooltip-timing",
               "reflects": true
             },
@@ -1655,16 +1665,28 @@
               "fieldName": "noTab"
             },
             {
+              "name": "tooltip-placement",
+              "type": {
+                "text": "'top' | 'bottom' | 'left' | 'right'"
+              },
+              "default": "'bottom'",
+              "description": "Forwarded to the inner nldd-tooltip's `placement` (default: 'bottom'), for a button with something below it that the tooltip would cover, such as the button to the latest message above a message composer.",
+              "fieldName": "tooltipPlacement",
+              "expandedType": {
+                "text": "'bottom' | 'left' | 'right' | 'top'"
+              }
+            },
+            {
               "name": "tooltip-timing",
               "type": {
                 "text": "'delay' | 'instant' | 'never'"
               },
               "default": "'delay'",
-              "description": "Forwarded to the inner nldd-tooltip's `timing`: 'delay' (the default, a 700 ms show-delay), 'instant', or 'never' (suppress the visual tooltip; screen readers still get the aria-label). Use 'never' when the surrounding context already explains the button (e.g. spin buttons in nldd-number-field, the chevron in nldd-split-button).",
               "fieldName": "tooltipTiming",
               "expandedType": {
                 "text": "'delay' | 'instant' | 'never'"
-              }
+              },
+              "description": "Forwarded to the inner nldd-tooltip's `timing`: 'delay' (the default, a 700 ms show-delay), 'instant', or 'never' (suppress the visual tooltip; screen readers still get the aria-label). Use 'never' when the surrounding context already explains the button (e.g. spin buttons in nldd-number-field, the chevron in nldd-split-button)."
             },
             {
               "name": "expanded",
@@ -53196,7 +53218,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A conversation: nldd-message elements from old to new, in a pane of its own that scrolls. Give it a height, or let a flex layout give it one, and put an nldd-message-composer under it. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-message-list-divider between them, with the day or \"Nieuw\", starts a new run. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.",
+          "description": "A conversation: nldd-message elements from old to new. It scrolls with what it stands in: in an nldd-page that is the page, or the document while the document scrolls, so put it last in the page and the nldd-message-composer in the page's sticky footer. Give it a height of its own instead and it scrolls by itself. Either way it opens at the latest message, so on a page it scrolls that page to its end. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-message-list-divider between them, with the day or \"Nieuw\", starts a new run. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.",
           "name": "NLDDMessageList",
           "members": [
             {
