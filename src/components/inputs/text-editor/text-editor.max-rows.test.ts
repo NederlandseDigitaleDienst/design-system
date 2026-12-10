@@ -49,6 +49,15 @@ describe('nldd-text-editor – max-rows', () => {
 		expect(toolbar.getBoundingClientRect().bottom).toBeLessThanOrEqual(scroller.getBoundingClientRect().top + 1);
 	});
 
+	it('fades the text at the edge where more waits, only with max-rows', async () => {
+		el = await fixture<TextEditorEl>('<nldd-text-editor accessible-label="Tekst" rows="1"></nldd-text-editor>');
+		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;
+		expect(getComputedStyle(scroller).maskImage).toBe('none');
+		el.maxRows = 4;
+		await el.updateComplete;
+		expect(getComputedStyle(scroller).maskImage).toContain('linear-gradient');
+	});
+
 	it('reflects max-rows, and drops the attribute again at 0', async () => {
 		el = await fixture<TextEditorEl>('<nldd-text-editor accessible-label="Tekst"></nldd-text-editor>');
 		el.maxRows = 8;

@@ -30,6 +30,10 @@ export const toolbarStyles = css`
 		min-width: 0;
 	}
 
+	:host([size="sm"]) {
+		--_toolbar-gap: var(--primitives-space-4);
+	}
+
 	:host([hidden]) {
 		display: none;
 	}

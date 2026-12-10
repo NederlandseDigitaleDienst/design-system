@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { scrollFade } from '../../../assets/styles/scroll-fade.js';
 
 export const textEditorStyles = css`
 
@@ -197,9 +198,11 @@ export const textEditorStyles = css`
 		--_text-editor-input-field-border-shadow: none;
 		--_text-editor-toolbar-background-color: var(--context-background-color);
 		--_text-editor-toolbar-padding: 0px;
+		--_text-editor-toolbar-gap: var(--context-text-editor-toolbar-gap, var(--primitives-space-8));
+		--_text-editor-toolbar-text-gap: var(--context-text-editor-toolbar-text-gap, var(--primitives-space-12));
 		--_text-editor-toolbar-divider: var(--context-text-editor-toolbar-divider, var(--semantics-dividers-thickness) solid var(--semantics-dividers-color));
 		--_text-editor-stuck-gap: var(--context-text-editor-stuck-gap, var(--_text-editor-toolbar-gap));
-		--_text-editor-padding-block: 0px;
+		--_text-editor-padding-block: var(--context-text-editor-padding-block, 0px);
 		/* Room for the caret's own ink at the first and last position of a line.
 		   Without it the edge carets are clipped. nldd-message-composer insets the
 		   text further than its toolbar, without a divider between them. */
@@ -359,6 +362,8 @@ export const textEditorStyles = css`
 		overflow-y: auto;
 		max-height: calc(var(--_text-editor-max-rows) * 1lh + 2 * var(--_text-editor-padding-block) + var(--_text-editor-text-gap));
 	}
+
+	${scrollFade(':host([max-rows]) .cm-scroller', { grip: ':host([max-rows][resize="vertical"]) .cm-scroller' })}
 
 	:host([resize="none"]) .cm-editor {
 		height: calc(var(--_text-editor-rows) * 1lh + 2 * var(--_text-editor-padding-block));

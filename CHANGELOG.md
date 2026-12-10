@@ -16,8 +16,12 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
-- **`max-rows` on `nldd-text-editor` stops it growing at that many rows**: past them the text scrolls inside the editor, under its toolbar, which stays in view. Without it the editor grows with its text, as before.
+- **`max-rows` on `nldd-text-editor` stops it growing at that many rows**: past them the text scrolls inside the editor, under its toolbar, which stays in view, and fades at the edge where more text waits, as in a multi-line text field. Without it the editor grows with its text, as before.
 - **`enter-sends` on `nldd-text-editor` makes Enter fire `send` instead of starting a new line**, for an editor that is a message field. Shift+Enter starts the line and continues a list or a quote. Enter stays a new line in a code block, chooses in an open typeahead list, and is a new line on a touch screen. `nldd-message-composer` sets it on the editor in it.
+
+### Changed
+
+- **An `nldd-toolbar` at size `sm` puts 4px between its controls instead of 8px**, so the smaller controls read as one row. At `md` and `lg` it stays 8px.
 
 ## [0.33.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.1...v0.33.0) (2026-12-09)
 

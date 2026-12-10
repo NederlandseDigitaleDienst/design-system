@@ -18,6 +18,7 @@ export const messageComposerStyles = css`
 		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-button-padding) - var(--semantics-input-fields-border-width));
 		--_message-composer-button-focus-z-index: 1;
 		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
+		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
 		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
 		--_message-composer-max-lines: 10;
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
@@ -154,16 +155,17 @@ export const messageComposerStyles = css`
 		font: var(--_message-composer-text-font);
 	}
 
-	/* The editor's toolbar sticks to the top of this box, not below the page's bars. */
 	.message-composer.has-editor .message-composer__input-area {
 		--context-inset-top: 0px;
 		--context-text-editor-inline-padding: calc(var(--_message-composer-inline-padding) - var(--_message-composer-button-padding));
 		--context-text-editor-toolbar-divider: none;
 		--context-text-editor-stuck-gap: 0px;
-		padding: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2) var(--_message-composer-button-padding) 0;
+		--context-text-editor-toolbar-gap: var(--_message-composer-button-padding);
+		--context-text-editor-toolbar-text-gap: 0px;
+		--context-text-editor-padding-block: var(--_message-composer-text-padding-block);
+		padding: 0 var(--_message-composer-button-padding);
 	}
 
-	/* A border, not padding: text scrolling under the stuck toolbar would show in padding. */
 	.message-composer.has-toolbar .message-composer__input-area {
 		padding-block-start: var(--_message-composer-button-padding);
 	}
@@ -178,7 +180,7 @@ export const messageComposerStyles = css`
 		width: 100%;
 		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
 		max-height: calc(var(--_message-composer-max-lines) * 1lh + var(--_message-composer-min-height));
-		padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
+		padding-block: var(--_message-composer-text-padding-block);
 		padding-inline: var(--_message-composer-inline-padding);
 		--context-content-color: var(--semantics-content-color);
 		color: var(--semantics-content-color);

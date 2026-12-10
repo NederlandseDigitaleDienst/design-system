@@ -453,7 +453,7 @@ A row of controls that belong to a whole screen or pane, with an overflow menu f
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `size` | `'sm'\|'md'\|'lg'` | Toolbar size, propagated to all child controls: 'sm' \| 'md' \| 'lg' (default: 'md'). At 'lg' the overflow button (and lg-capable children like nldd-icon-button) stack their label below the icon. |
+| `size` | `'sm'\|'md'\|'lg'` | Toolbar size, propagated to all child controls: 'sm' \| 'md' \| 'lg' (default: 'md'). At 'sm' the controls stand 4px apart instead of 8px. At 'lg' the overflow button (and lg-capable children like nldd-icon-button) stack their label below the icon. |
 | `accessible-label` | `string` | Accessible name of the toolbar. Only needed when multiple toolbars appear on the same page. |
 | `translations` | `object` | Override translation keys (e.g. the overflow button label); unset keys fall back to Dutch. |
 
@@ -2431,7 +2431,7 @@ A hybrid markdown editor built on CodeMirror 6 (via NLDDCodeMirrorElement): the 
 | --- | --- | --- |
 | `resize` | `'none'\|'vertical'\|'auto'` | 'none' (fixed) \| 'vertical' (drag) \| 'auto' (grow, default) |
 | `rows` | `number` | Minimum visible rows (the floor in every resize mode). Default: 6. |
-| `max-rows` | `number` | Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls). |
+| `max-rows` | `number` | Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view, and fades at the edge where more text waits. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls). |
 | `placeholder` | `string` | Placeholder text shown while empty |
 | `embedded` | `boolean` | Drops the frame, fill, padding and focus ring, for an editor inside a composition that provides them |
 | `accessible-label` | `string` | Accessible label forwarded to the editor. Set automatically by nldd-form-field. |

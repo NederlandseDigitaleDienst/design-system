@@ -134,7 +134,7 @@
  *
  * @attr {'none'|'vertical'|'auto'} resize - 'none' (fixed) | 'vertical' (drag) | 'auto' (grow, default)
  * @attr {number} rows - Minimum visible rows (the floor in every resize mode). Default: 6.
- * @attr {number} max-rows - Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls).
+ * @attr {number} max-rows - Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view, and fades at the edge where more text waits. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls).
  * @attr {string} placeholder - Placeholder text shown while empty
  * @attr {boolean} embedded - Drops the frame, fill, padding and focus ring, for an editor inside a composition that provides them
  * @attr {string} accessible-label - Accessible label forwarded to the editor. Set automatically by nldd-form-field.

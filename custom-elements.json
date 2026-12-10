@@ -4712,7 +4712,7 @@
               "expandedType": {
                 "text": "'lg' | 'md' | 'sm'"
               },
-              "description": "Toolbar size, propagated to all child controls: 'sm' | 'md' | 'lg' (default: 'md'). At 'lg' the overflow button (and lg-capable children like nldd-icon-button) stack their label below the icon."
+              "description": "Toolbar size, propagated to all child controls: 'sm' | 'md' | 'lg' (default: 'md'). At 'sm' the controls stand 4px apart instead of 8px. At 'lg' the overflow button (and lg-capable children like nldd-icon-button) stack their label below the icon."
             },
             {
               "name": "accessible-label",
@@ -35255,7 +35255,7 @@
               },
               "default": "0",
               "fieldName": "maxRows",
-              "description": "Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls)."
+              "description": "Most visible rows: past them the text scrolls inside the editor, under its toolbar, which stays in view, and fades at the edge where more text waits. For a field that must not grow with its text, such as a message field or a comment under a list. Default: 0, no limit (the editor grows and the page scrolls)."
             },
             {
               "name": "embedded",
