@@ -18,6 +18,10 @@ export const numberFieldStyles = css`
 		--_number-field-nested-control-corner-radius: calc(var(--_number-field-corner-radius) - var(--_number-field-spin-button-padding) - var(--semantics-input-fields-border-width));
 		--_number-field-text-font: var(--semantics-input-fields-md-text-font);
 		--_number-field-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
+		--_number-field-input-padding-start: var(--_number-field-inline-padding);
+		--_number-field-input-padding-end: var(--primitives-space-6);
+		--_number-field-input-min-width: var(--primitives-space-56);
+		--_number-field-digits: 0;
 
 		${inheritedTextReset}
 		display: inline-block;
@@ -117,9 +121,10 @@ export const numberFieldStyles = css`
 		outline: none;
 		border: none;
 		background: transparent;
+		width: max(var(--_number-field-input-min-width), calc(var(--_number-field-digits) * 1ch + var(--_number-field-input-padding-start) + var(--_number-field-input-padding-end)));
 		min-width: 0;
 		padding-block: 0;
-		padding-inline: var(--_number-field-inline-padding) var(--primitives-space-6);
+		padding-inline: var(--_number-field-input-padding-start) var(--_number-field-input-padding-end);
 		align-self: stretch;
 		flex-grow: 1;
 		text-align: start;
@@ -140,14 +145,17 @@ export const numberFieldStyles = css`
 		-webkit-appearance: none;
 	}
 
+	:host([spin-buttons="split"]) {
+		--_number-field-input-padding-start: var(--primitives-space-6);
+	}
+
 	:host([spin-buttons="split"]) .number-field__input {
-		padding: 0 var(--primitives-space-6);
 		text-align: center;
 	}
 
-	:host([spin-buttons="none"]) .number-field__input {
-		min-width: var(--primitives-space-80);
-		padding-inline: var(--_number-field-inline-padding);
+	:host([spin-buttons="none"]) {
+		--_number-field-input-padding-end: var(--_number-field-inline-padding);
+		--_number-field-input-min-width: var(--primitives-space-80);
 	}
 
 `;

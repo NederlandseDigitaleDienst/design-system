@@ -54,13 +54,13 @@ export default {
 	},
 };
 
-type Placement = { order: [number, number, number]; above?: string };
+type Placement = { order: [number, number, number]; hideBelow?: string };
 
 // Reusable toolbar matching the WithPriority story from nldd-toolbar
-const toolbar = ({ order, above }: Placement) => html`
+const toolbar = ({ order, hideBelow }: Placement) => html`
 	<nldd-container
 		slot="toolbar"
-		above=${ifDefined(above)}
+		hide-below=${ifDefined(hideBelow)}
 		sm-order=${order[0]}
 		md-order=${order[1]}
 		lg-order=${order[2]}
@@ -70,7 +70,6 @@ const toolbar = ({ order, above }: Placement) => html`
 		<nldd-toolbar>
 			<nldd-toolbar-item
 				slot="start"
-				label="Tekststijl"
 				priority="1"
 			>
 				<nldd-segmented-control
@@ -112,7 +111,6 @@ const toolbar = ({ order, above }: Placement) => html`
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="start"
-				label="Lijst"
 				priority="2"
 			>
 				<nldd-segmented-control
@@ -160,7 +158,6 @@ const toolbar = ({ order, above }: Placement) => html`
 			></nldd-toolbar-title>
 			<nldd-toolbar-item
 				slot="end"
-				label="Delen"
 				priority="3"
 			>
 				<nldd-button text="Delen"></nldd-button>
@@ -171,7 +168,6 @@ const toolbar = ({ order, above }: Placement) => html`
 			</nldd-toolbar-item>
 			<nldd-toolbar-item
 				slot="end"
-				label="Bewaar"
 				priority="10"
 			>
 				<nldd-button
@@ -261,7 +257,6 @@ export const MetBalkOnderaan = {
 				<nldd-toolbar-item
 					max-width="480px"
 					slot="center"
-					label="Zoeken"
 					min-width="240px"
 					width="70%"
 					priority="3"
@@ -302,11 +297,11 @@ export const WisselVolgorde = {
 export const ResponsieveBalken = {
 	render: () => html`
 	<nldd-bar-split-view style="height: 600px;">
-		${toolbar({ order: [1, 1, 1], above: 'md' })}
+		${toolbar({ order: [1, 1, 1], hideBelow: 'md' })}
 		${mainContent({ order: [2, 2, 2] })}
 		<nldd-container
 			slot="mobile-bar"
-			only="sm"
+			hide-above="sm"
 			sm-order="3"
 			padding-inline="16"
 			padding-block="12"
@@ -316,7 +311,6 @@ export const ResponsieveBalken = {
 				<nldd-toolbar-item
 					priority="1"
 					slot="start"
-					label="Bewaar"
 				>
 					<nldd-button
 						appearance="primary"
@@ -327,10 +321,7 @@ export const ResponsieveBalken = {
 						text="Bewaar"
 					></nldd-menu-item>
 				</nldd-toolbar-item>
-				<nldd-toolbar-item
-					slot="end"
-					label="Delen"
-				>
+				<nldd-toolbar-item slot="end">
 					<nldd-button text="Delen"></nldd-button>
 					<nldd-menu-item
 						slot="overflow"

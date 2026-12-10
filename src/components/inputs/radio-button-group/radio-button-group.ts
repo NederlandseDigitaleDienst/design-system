@@ -65,6 +65,44 @@ export class NLDDRadioButtonGroup extends LitElement {
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
+	/**
+	 * The value of the checked field, or '' when none is checked, as `value` on
+	 * the radios of a native form. Setting it checks the field with that value
+	 * and unchecks the others; a value no field has unchecks them all. Like a
+	 * native radio, it fires no `change`. Set before the fields are there, it
+	 * waits for them.
+	 */
+	get value(): string {
+		return this._getFields().find((field) => field.checked)?.value ?? '';
+	}
+
+	set value(value: string) {
+		this._requestedValue = value;
+		this._applyRequestedValue();
+	}
+
+	/** A value set before any field was slotted, applied once they are. */
+	private _requestedValue: string | null = null;
+
+	private _applyRequestedValue(): void {
+		const value = this._requestedValue;
+		const fields = this._getFields();
+		if (value === null || !fields.length) return;
+		// A field that is not upgraded yet has no value to match. The group is
+		// upgraded before the fields in it, so this happens on every page load.
+		if (fields.some((field) => !field.matches(':defined'))) {
+			customElements.whenDefined('nldd-radio-button-field').then(() => this._applyRequestedValue());
+			return;
+		}
+		this._requestedValue = null;
+		const match = fields.find((field) => field.value === value);
+		for (const field of fields) {
+			field.checked = field === match;
+			field.commitFormValue?.();
+		}
+		this._choices.settle();
+	}
+
 	/** The name this group wrote onto its host, so it only takes back its own. */
 	private _appliedLabel: string | null = null;
 
@@ -80,6 +118,13 @@ export class NLDDRadioButtonGroup extends LitElement {
 
 	override connectedCallback(): void {
 		super.connectedCallback();
+		// A value set before the element was defined is an own property that
+		// hides the accessor; take it over.
+		if (Object.prototype.hasOwnProperty.call(this, 'value')) {
+			const value = (this as { value?: string }).value;
+			delete (this as { value?: string }).value;
+			if (typeof value === 'string') this.value = value;
+		}
 		this.setAttribute('role', 'radiogroup');
 		this.addEventListener('keydown', this._handleKeyDown);
 		this.addEventListener('change', this._choices.handleChange);
@@ -157,6 +202,7 @@ export class NLDDRadioButtonGroup extends LitElement {
 	};
 
 	_onSlotChange = (): void => {
+		this._applyRequestedValue();
 		this._choices.sync();
 	};
 

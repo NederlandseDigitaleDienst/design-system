@@ -20,7 +20,7 @@ export default {
 			control: 'select',
 			options: ['(auto)', 'content'],
 			mapping: { '(auto)': '' },
-			description: 'Met content krijgt de control de tekstkleur eromheen, voor een gekleurd vlak zoals het paneel van een hero. Anders het accent.',
+			description: 'Met content krijgt de control de tekstkleur eromheen, voor een gekleurd vlak zoals het tekstvlak van een hero. Anders het accent.',
 			table: { defaultValue: { summary: '(auto)' } },
 		},
 		label: {

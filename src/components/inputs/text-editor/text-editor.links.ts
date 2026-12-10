@@ -14,6 +14,7 @@ import { isMentionHref } from './text-editor.mention.js';
 import { enclosingNode, treeAdvanced } from './text-editor.syntax.js';
 import { textCaretBox } from './text-editor.caret.js';
 import { touchesSelection } from './text-editor.hidden-syntax.js';
+import { focusChanged } from './text-editor.focus.js';
 import '../../content/icon/icon.js';
 import '../../content/tooltip/tooltip.js';
 
@@ -262,7 +263,7 @@ export function linkOpenBadge(label: OpenInNewTabLabel): ViewPlugin<{ decoration
 			}
 
 			update(update: ViewUpdate): void {
-				if (update.docChanged || update.viewportChanged || treeAdvanced(update.startState, update.state) || update.transactions.some((tr) => tr.effects.some((e) => e.is(relabel))) || update.startState.facet(linkBadgeTooltip) !== update.state.facet(linkBadgeTooltip) || ((update.selectionSet || update.focusChanged) && update.state.facet(linkBadgeTooltip))) {
+				if (update.docChanged || update.viewportChanged || treeAdvanced(update.startState, update.state) || update.transactions.some((tr) => tr.effects.some((e) => e.is(relabel))) || update.startState.facet(linkBadgeTooltip) !== update.state.facet(linkBadgeTooltip) || ((update.selectionSet || update.focusChanged || update.transactions.some(focusChanged)) && update.state.facet(linkBadgeTooltip))) {
 					this.decorations = buildBadges(update.view, label);
 				}
 			}

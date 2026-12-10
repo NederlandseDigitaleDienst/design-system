@@ -971,8 +971,8 @@ describe('--fix', () => {
 	});
 
 	it('reads an escaped quote in code as part of the string', () => {
-		const props = "const a = <nldd-toolbar title={'foto\\'s'} label=\"a\"><nldd-toolbar-item label=\"b\" /></nldd-toolbar>;";
-		assert.match(fixed('a.tsx', props).text, /<nldd-toolbar title=\{'foto\\'s'\} accessible-label="a"><nldd-toolbar-item label="b" \/>/);
+		const props = "const a = <nldd-toolbar title={'foto\\'s'} label=\"a\"><nldd-toolbar-item priority=\"2\" /></nldd-toolbar>;";
+		assert.match(fixed('a.tsx', props).text, /<nldd-toolbar title=\{'foto\\'s'\} accessible-label="a"><nldd-toolbar-item priority="2" \/>/);
 		const removed = "const a = <nldd-sheet full-height={'foto\\'s'} accessible-label=\"b\">c</nldd-sheet>;";
 		assert.equal(fixed('a.tsx', removed).text, 'const a = <nldd-sheet accessible-label="b">c</nldd-sheet>;');
 	});

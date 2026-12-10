@@ -1,6 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { wrapBodyText, wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { surfaceContent } from '../../../assets/styles/shadow-resets.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 
@@ -18,7 +19,7 @@ export const notificationStyles = css`
 		--_notification-stack-scale-step: 0.03;
 		--_notification-padding: var(--primitives-space-12);
 		--_notification-gap: var(--primitives-space-6);
-		--_notification-icon-color: var(--semantics-content-secondary-color);
+		--_notification-icon-color: var(--context-content-secondary-color);
 		--_notification-icon-size: var(--primitives-space-32);
 		--_notification-actions-margin-top: var(--primitives-space-4);
 		--_notification-actions-gap: var(--primitives-space-6);
@@ -36,6 +37,8 @@ export const notificationStyles = css`
 		border-radius: var(--_notification-corner-radius);
 		box-shadow: var(--_notification-box-shadow);
 		background-color: var(--_notification-background-color);
+		--context-background-color: var(--_notification-background-color);
+		${surfaceContent}
 		width: var(--_notification-width);
 		max-width: 100%;
 		overflow: hidden;
@@ -54,15 +57,15 @@ export const notificationStyles = css`
 	}
 
 	:host([variant="success"]) {
-		--_notification-icon-color: var(--primitives-color-success-500);
+		--_notification-icon-color: var(--context-content-success-color);
 	}
 
 	:host([variant="warning"]) {
-		--_notification-icon-color: light-dark(var(--primitives-color-warning-350), var(--primitives-color-warning-250));
+		--_notification-icon-color: var(--context-content-warning-color);
 	}
 
 	:host([variant="critical"]) {
-		--_notification-icon-color: var(--primitives-color-critical-500);
+		--_notification-icon-color: var(--context-content-critical-color);
 	}
 
 	:host([hidden]) {

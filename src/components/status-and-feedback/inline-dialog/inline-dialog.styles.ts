@@ -12,7 +12,7 @@ export const inlineDialogStyles = css`
 
 	:host {
 		--_inline-dialog-icon-size: var(--primitives-space-40);
-		--_inline-dialog-icon-color: var(--semantics-content-color);
+		--_inline-dialog-icon-color: var(--context-content-color);
 		--_inline-dialog-text-font: var(--primitives-font-body-md-bold-tight);
 		--_inline-dialog-supporting-text-font: var(--primitives-font-body-sm-regular-tight);
 		--_inline-dialog-footer-max-width: var(--primitives-area-360);
@@ -31,15 +31,15 @@ export const inlineDialogStyles = css`
 	}
 
 	:host([variant="alert"]) {
-		--_inline-dialog-icon-color: light-dark(var(--primitives-color-warning-350), var(--primitives-color-warning-650));
+		--_inline-dialog-icon-color: var(--context-content-warning-color);
 	}
 
 	:host([variant="success"]) {
-		--_inline-dialog-icon-color: var(--primitives-color-success-500);
+		--_inline-dialog-icon-color: var(--context-content-success-color);
 	}
 
 	:host([icon-color="secondary"]) {
-		--_inline-dialog-icon-color: var(--semantics-content-secondary-color);
+		--_inline-dialog-icon-color: var(--context-content-secondary-color);
 	}
 
 	:host([icon-color="accent"]) {
@@ -47,15 +47,15 @@ export const inlineDialogStyles = css`
 	}
 
 	:host([icon-color="critical"]) {
-		--_inline-dialog-icon-color: var(--primitives-color-critical-500);
+		--_inline-dialog-icon-color: var(--context-content-critical-color);
 	}
 
 	:host([icon-color="warning"]) {
-		--_inline-dialog-icon-color: light-dark(var(--primitives-color-warning-350), var(--primitives-color-warning-650));
+		--_inline-dialog-icon-color: var(--context-content-warning-color);
 	}
 
 	:host([icon-color="success"]) {
-		--_inline-dialog-icon-color: var(--primitives-color-success-500);
+		--_inline-dialog-icon-color: var(--context-content-success-color);
 	}
 
 	:host([hidden]) {

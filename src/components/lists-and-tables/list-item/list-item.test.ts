@@ -386,6 +386,46 @@ describe('nldd-list-item', () => {
 		expect(action.classList.contains('is-pressed')).toBe(false);
 	});
 
+	describe('touch press', () => {
+		const touch = (type: string) =>
+			new PointerEvent(type, { bubbles: true, composed: true, button: 0, pointerType: 'touch' });
+		let action: Element;
+
+		beforeEach(async () => {
+			el = await fixture('<nldd-list-item button>Item</nldd-list-item>');
+			await waitForUpdate(el);
+			action = el.shadowRoot!.querySelector('.list-item__action')!;
+			vi.useFakeTimers();
+		});
+		afterEach(() => vi.useRealTimers());
+
+		it('shows nothing for a quick tap', () => {
+			el.dispatchEvent(touch('pointerdown'));
+			vi.advanceTimersByTime(100);
+			el.dispatchEvent(touch('pointerup'));
+			vi.advanceTimersByTime(500);
+			expect(action.classList.contains('is-pressed')).toBe(false);
+		});
+
+		it('shows the press once a touch lasts 150ms', () => {
+			el.dispatchEvent(touch('pointerdown'));
+			vi.advanceTimersByTime(149);
+			expect(action.classList.contains('is-pressed')).toBe(false);
+			vi.advanceTimersByTime(1);
+			expect(action.classList.contains('is-pressed')).toBe(true);
+			el.dispatchEvent(touch('pointerup'));
+			expect(action.classList.contains('is-pressed')).toBe(false);
+		});
+
+		it('shows nothing for a touch that turns into a scroll', () => {
+			el.dispatchEvent(touch('pointerdown'));
+			vi.advanceTimersByTime(50);
+			el.dispatchEvent(touch('pointercancel'));
+			vi.advanceTimersByTime(500);
+			expect(action.classList.contains('is-pressed')).toBe(false);
+		});
+	});
+
 	it('clears press feedback when the button is let go outside the row', async () => {
 		el = await fixture('<nldd-list-item button text="Rij"></nldd-list-item>');
 		await waitForUpdate(el);

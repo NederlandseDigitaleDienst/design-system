@@ -15,7 +15,7 @@ export const progressBarStyles = css`
 		--_progress-bar-track-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-150));
 		--_progress-bar-track-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-200));
 		--_progress-bar-track-border-width: var(--primitives-border-width-thin);
-		--_progress-bar-corner-radius: var(--primitives-corner-radius-full);
+		--_progress-bar-corner-radius: var(--semantics-tracks-corner-radius);
 		--_progress-bar-segment-indicator-gap: var(--primitives-space-1);
 		--_progress-bar-caption-gap: var(--primitives-space-6);
 		--_progress-bar-text-color: var(--semantics-content-color);
@@ -45,7 +45,7 @@ export const progressBarStyles = css`
 
 	:host([variant="distribution"]) {
 		--_progress-bar-segment-indicator-gap: var(--primitives-space-2);
-		--_progress-bar-corner-radius: var(--primitives-corner-radius-xxs);
+		--_progress-bar-corner-radius: var(--semantics-data-bars-corner-radius);
 	}
 
 
@@ -231,8 +231,8 @@ export const progressBarSegmentIndicatorStyles = css`
 		--_progress-bar-segment-indicator-background-color: var(--components-progress-bar-accent-background-color);
 		--_progress-bar-segment-indicator-border-color: var(--components-progress-bar-accent-highlight-border-color);
 		--_progress-bar-segment-indicator-border-width: var(--primitives-border-width-thin);
-		--_progress-bar-segment-indicator-corner-radius: var(--primitives-corner-radius-full);
-		--_progress-bar-segment-indicator-distribution-corner-radius: var(--primitives-corner-radius-xxs);
+		--_progress-bar-segment-indicator-corner-radius: var(--semantics-tracks-corner-radius);
+		--_progress-bar-segment-indicator-distribution-corner-radius: var(--semantics-data-bars-corner-radius);
 
 		box-sizing: border-box;
 		display: block;
@@ -280,9 +280,8 @@ export const progressBarSegmentIndicatorStyles = css`
 
 
 	/* ## Rounding per variant
-	   Progress variant: every segment is its own capsule. Distribution variant:
-	   segments use a small radius matching the track's outer corners.
-	   data-variant is set by the parent. */
+	   Progress segments end as a track does, distribution segments as a data
+	   bar. data-variant is set by the parent. */
 
 	:host([data-variant="progress"]) {
 		border-radius: var(--_progress-bar-segment-indicator-corner-radius);

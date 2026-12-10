@@ -1307,7 +1307,7 @@ describe('nldd-form-field – a toolbar in the field is never the field', () => 
 			<nldd-form-field label="Omschrijving">
 				<div>
 					<nldd-toolbar accessible-label="Opmaak">
-						<nldd-toolbar-item slot="start" label="Vet">
+						<nldd-toolbar-item slot="start">
 							<nldd-toggle-button variant="icon" icon="bold" accessible-label="Vet"></nldd-toggle-button>
 						</nldd-toolbar-item>
 					</nldd-toolbar>

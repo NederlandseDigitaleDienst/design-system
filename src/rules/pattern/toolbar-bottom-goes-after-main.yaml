@@ -1,7 +1,7 @@
 severity: hint
-context: 'nldd-bar-split-view > [only="sm"] ~ [slot="main"]'
-message: 'Put the bar with only="sm" after slot="main" in the HTML: on a phone it belongs at the bottom, within reach of a thumb.'
+context: 'nldd-bar-split-view > [hide-above="sm"] ~ [slot="main"]'
+message: 'Put the bar with hide-above="sm" after slot="main" in the HTML: on a phone it belongs at the bottom, within reach of a thumb.'
 see: patronen/application
 examples:
-  passed: ['<nldd-bar-split-view><nldd-page slot="main"></nldd-page><nldd-container slot="toolbar-sm" only="sm"></nldd-container></nldd-bar-split-view>']
-  failed: ['<nldd-bar-split-view><nldd-container slot="toolbar-sm" only="sm"></nldd-container><nldd-page slot="main"></nldd-page></nldd-bar-split-view>']
+  passed: ['<nldd-bar-split-view><nldd-page slot="main"></nldd-page><nldd-container slot="toolbar-sm" hide-above="sm"></nldd-container></nldd-bar-split-view>']
+  failed: ['<nldd-bar-split-view><nldd-container slot="toolbar-sm" hide-above="sm"></nldd-container><nldd-page slot="main"></nldd-page></nldd-bar-split-view>']

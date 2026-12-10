@@ -8,7 +8,7 @@ import { isMentionLink, mentionTokens } from './text-editor.mention.js';
 import { inLinkContext } from './text-editor.links.js';
 import { heldEmphasis, heldEmphasisField } from './text-editor.emphasis.js';
 import { linkDestination } from './text-editor.link-destination.js';
-import { Highlight } from './text-editor.highlight.js';
+import { TextHighlight } from './text-editor.text-highlight.js';
 import { focusTracking } from './text-editor.focus.js';
 import { forEachLineStart, inCodeBlock, isRuleLine, treeAdvanced } from './text-editor.syntax.js';
 import { nestedLanguages } from '../../../utilities/codemirror/languages.js';
@@ -30,7 +30,7 @@ const NODE_CLASS: Record<string, string> = {
 	StrongEmphasis: 'cm-md-strong',
 	Emphasis: 'cm-md-emphasis',
 	Strikethrough: 'cm-md-strike',
-	Highlight: 'cm-md-highlight',
+	TextHighlight: 'cm-md-text-highlight',
 	InlineCode: 'cm-md-code',
 	// Fenced/indented code blocks are tinted per content line (see line decorations
 	// below), not here, so the whole block reads as one filled surface.
@@ -40,7 +40,7 @@ const NODE_CLASS: Record<string, string> = {
 
 // Syntax markers — kept visible but dimmed so the source stays legible.
 const MARK_NODES = new Set([
-	'HeaderMark', 'EmphasisMark', 'StrikethroughMark', 'HighlightMark', 'CodeMark',
+	'HeaderMark', 'EmphasisMark', 'StrikethroughMark', 'TextHighlightMark', 'CodeMark',
 	'QuoteMark', 'ListMark', 'LinkMark',
 ]);
 
@@ -179,12 +179,12 @@ function buildMarkDecorations(view: EditorView): DecorationSet {
 						ranges.push(classDeco(cls).range(node.from, node.to));
 						// Highlighted text darkens where it is selected, as an annotation
 						// does: its own tint would hide the selection behind it.
-						if (!sel.empty && cls === 'cm-md-highlight') {
+						if (!sel.empty && cls === 'cm-md-text-highlight') {
 							const f = Math.max(node.from, sel.from);
 							const t = Math.min(node.to, sel.to);
 							// At the highlight's own edge the slice takes over its corners.
-							const edges = (f === node.from ? ' cm-md-highlight-selected-start' : '') + (t === node.to ? ' cm-md-highlight-selected-end' : '');
-							if (t > f) ranges.push(classDeco(`cm-md-highlight-selected${edges}`).range(f, t));
+							const edges = (f === node.from ? ' cm-md-text-highlight-selected-start' : '') + (t === node.to ? ' cm-md-text-highlight-selected-end' : '');
+							if (t > f) ranges.push(classDeco(`cm-md-text-highlight-selected${edges}`).range(f, t));
 						}
 						if (!sel.empty && cls === 'cm-md-code') {
 							const f = Math.max(node.from, sel.from);
@@ -307,15 +307,22 @@ const indentedText: MarkdownConfig = {
 	}],
 };
 
-/** Markdown language (with GFM) plus the hybrid inline-styling decorations. */
+// A code block that names its language is highlighted in it, as in the code
+// viewer; the grammar loads when the first such block appears.
+// A line indented four spaces stays text: in a field for prose that is pasted
+// or indented text, not code. Code takes a fence, which nobody types by accident.
+// The language's own Enter and Backspace come from listKeymap, with Enter
+// ending a list on any empty item.
+const markdownWith = (extensions: MarkdownConfig[]): Extension =>
+	markdown({ extensions: [GFM, ...extensions, { remove: ['IndentedCode'] }, indentedText], codeLanguages: nestedLanguages, addKeymap: false });
+const withTextHighlight = markdownWith([TextHighlight]);
+const withoutTextHighlight = markdownWith([]);
+
+/** The markdown language (with GFM), with or without `==text highlight==`. */
+export const markdownLanguage = (textHighlight: boolean): Extension => (textHighlight ? withTextHighlight : withoutTextHighlight);
+
+/** The hybrid inline-styling decorations and editing on top of the language. */
 export const markdownEditing: Extension = [
-	// A code block that names its language is highlighted in it, as in the code
-	// viewer; the grammar loads when the first such block appears.
-	// A line indented four spaces stays text: in a field for prose that is pasted
-	// or indented text, not code. Code takes a fence, which nobody types by accident.
-	// The language's own Enter and Backspace come from listKeymap, with Enter
-	// ending a list on any empty item.
-	markdown({ extensions: [GFM, Highlight, { remove: ['IndentedCode'] }, indentedText], codeLanguages: nestedLanguages, addKeymap: false }),
 	focusTracking,
 	listKeymap,
 	listMarkerInput,

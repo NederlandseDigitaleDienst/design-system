@@ -15,7 +15,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cssRules, declarations, TOKEN_PREFIX, withoutComments } from '../lint/css.js';
 import { shippedStylesheets } from './build-styles.js';
@@ -44,24 +44,37 @@ const tags = buildContract(elements);
 /**
  * The translation keys each element reads from its own `translations`: the defaults
  * it passes to translate() or withTranslations(), read from the .i18n.ts they come from.
+ * An element that inherits them, as nldd-form-field-row does from the base it shares
+ * with nldd-form-field, has them from the class it extends.
  */
 function translationKeys() {
 	const keys = {};
 	for (const { tag: tagName, className, path } of elements) {
-		const file = existsSync(resolve(repoRoot, path)) ? readFileSync(resolve(repoRoot, path), 'utf8') : '';
-		// A file can hold more than one element: read the class, with the imports above it.
-		const start = file.search(new RegExp(`class ${className}\\b`));
-		const next = file.slice(start + 1).search(/\nexport class /);
-		const source = file.slice(0, file.search(/\n(export )?(abstract )?class /) + 1) + file.slice(start, next < 0 ? undefined : start + 1 + next);
-		const name = source.match(/translate\(\s*this\.translations,\s*(nldd\w+Translations)/)?.[1] ?? source.match(/withTranslations(?:<[^>]*>)?\([^)]*?(nldd\w+Translations),?\s*\)/)?.[1];
-		if (!name) continue;
-		const from = source.match(new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '([^']+)'`))?.[1];
-		if (!from) throw new Error(`No import of ${name} in ${path}`);
-		const i18n = readFileSync(resolve(repoRoot, dirname(path), from.replace(/\.js$/, '.ts')), 'utf8');
-		const body = i18n.slice(i18n.indexOf(`export const ${name}`)).match(/=\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
-		keys[tagName] = [...body.matchAll(/^\s*'([^']+)'\s*:/gm)].map((match) => match[1]).sort();
+		const found = translationsOf(className, path);
+		if (found) keys[tagName] = found;
 	}
 	return Object.fromEntries(Object.keys(keys).sort().map((tag) => [tag, keys[tag]]));
+}
+
+/** The translation keys of a class in a file, or of the class it extends; null for none. */
+function translationsOf(className, path) {
+	const file = existsSync(resolve(repoRoot, path)) ? readFileSync(resolve(repoRoot, path), 'utf8') : '';
+	// A file can hold more than one element: read the class, with the imports above it.
+	const start = file.search(new RegExp(`class ${className}\\b`));
+	if (start < 0) return null;
+	const next = file.slice(start + 1).search(/\nexport class /);
+	const source = file.slice(0, file.search(/\n(export )?(abstract )?class /) + 1) + file.slice(start, next < 0 ? undefined : start + 1 + next);
+	const name = source.match(/translate\(\s*this\.translations,\s*(nldd\w+Translations)/)?.[1] ?? source.match(/withTranslations(?:<[^>]*>)?\([^)]*?(nldd\w+Translations),?\s*\)/)?.[1];
+	if (!name) {
+		const base = file.slice(start).match(new RegExp(`^class ${className} extends (\\w+)\\b`))?.[1];
+		const from = base && file.match(new RegExp(`import \\{[^}]*\\b${base}\\b[^}]*\\} from '(\\.[^']+)'`))?.[1];
+		return from ? translationsOf(base, join(dirname(path), from.replace(/\.js$/, '.ts'))) : null;
+	}
+	const from = source.match(new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '([^']+)'`))?.[1];
+	if (!from) throw new Error(`No import of ${name} in ${path}`);
+	const i18n = readFileSync(resolve(repoRoot, dirname(path), from.replace(/\.js$/, '.ts')), 'utf8');
+	const body = i18n.slice(i18n.indexOf(`export const ${name}`)).match(/=\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+	return [...body.matchAll(/^\s*'([^']+)'\s*:/gm)].map((match) => match[1]).sort();
 }
 const translations = translationKeys();
 

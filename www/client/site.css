@@ -103,6 +103,13 @@ body:not(:has(nldd-navigation-split-view[data-site-wide])) nldd-toolbar-title {
 		--context-background-color: var(--semantics-surfaces-tinted-background-color);
 	}
 
+	/* A shortcut hides where nothing can press it, but a phone still has to see the example. */
+	@media (any-hover: none) {
+		.site-stage__canvas nldd-keyboard-shortcut:not([hidden]) {
+			display: inline-flex;
+		}
+	}
+
 	.site-stage__frame {
 		display: block;
 		width: 100%;

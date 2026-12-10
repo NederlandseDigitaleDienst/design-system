@@ -20,6 +20,7 @@ import { nlddComboBoxTranslations } from '../components/inputs/combo-box/combo-b
 import { nlddDateFieldTranslations } from '../components/inputs/date-field/date-field.i18n.js';
 import { nlddDatePickerTranslations } from '../components/inputs/date-picker/date-picker.i18n.js';
 import { nlddFileFieldTranslations } from '../components/inputs/file-field/file-field.i18n.js';
+import { nlddMultiLineTextFieldTranslations } from '../components/inputs/multi-line-text-field/multi-line-text-field.i18n.js';
 import { nlddNumberFieldTranslations } from '../components/inputs/number-field/number-field.i18n.js';
 import { nlddPasswordFieldTranslations } from '../components/inputs/password-field/password-field.i18n.js';
 import { nlddSearchFieldTranslations } from '../components/inputs/search-field/search-field.i18n.js';
@@ -38,6 +39,7 @@ import { nlddSidebarSectionTranslations } from '../components/layout/page-sectio
 import { nlddPopoverTranslations } from '../components/layout/popover/popover.i18n.js';
 import { nlddWindowTranslations } from '../components/layout/window/window.i18n.js';
 import { nlddReorderHandleCellTranslations } from '../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.i18n.js';
+import { nlddStepCellTranslations } from '../components/lists-and-tables/cells/step-cell/step-cell.i18n.js';
 import { nlddListItemSegmentTranslations } from '../components/lists-and-tables/list-item-segment/list-item-segment.i18n.js';
 import { nlddListItemTranslations } from '../components/lists-and-tables/list-item/list-item.i18n.js';
 import { nlddListTranslations } from '../components/lists-and-tables/list/list.i18n.js';
@@ -80,6 +82,7 @@ export const nl = {
 	...nlddDateFieldTranslations,
 	...nlddDatePickerTranslations,
 	...nlddFileFieldTranslations,
+	...nlddMultiLineTextFieldTranslations,
 	...nlddNumberFieldTranslations,
 	...nlddPasswordFieldTranslations,
 	...nlddSearchFieldTranslations,
@@ -98,6 +101,7 @@ export const nl = {
 	...nlddPopoverTranslations,
 	...nlddWindowTranslations,
 	...nlddReorderHandleCellTranslations,
+	...nlddStepCellTranslations,
 	...nlddListItemSegmentTranslations,
 	...nlddListItemTranslations,
 	...nlddListTranslations,

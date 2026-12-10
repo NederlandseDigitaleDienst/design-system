@@ -37,9 +37,12 @@ export function stepCellTemplate(component: NLDDStepCell): TemplateResult {
 
 	return html`
 		<div class="step-cell">
+			<span class="step-cell__status">
+				${component.statusText},
+			</span>
 			<div class="step-cell__content">
 				${showTopLine ? html`<div class="step-cell__top-line"></div>` : nothing}
-				<div class="step-cell__marker">${content}</div>
+				<div class="step-cell__marker" aria-hidden="true">${content}</div>
 				${showBottomLine ? html`<div class="step-cell__bottom-line"></div>` : nothing}
 			</div>
 		</div>

@@ -20,7 +20,6 @@
  * @keywords werkbalk
  * @related nldd-button-bar, nldd-button-group
  * @attr {'sm'|'md'|'lg'} size - Toolbar size, propagated to all child controls: 'sm' | 'md' | 'lg' (default: 'md'). At 'lg' the overflow button (and lg-capable children like nldd-icon-button) stack their label below the icon.
- * @attr {boolean} show-item-labels - When true, shows a text label below each toolbar item and the overflow button
  * @attr {string} accessible-label - Accessible name of the toolbar. Only needed when multiple toolbars appear on the same page.
  * @attr {object} translations - Override translation keys (e.g. the overflow button label); unset keys fall back to Dutch.
  *
@@ -153,9 +152,6 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 	@property({ reflect: true, converter: reflectNonDefault<Size>('md') })
 	size: Size = 'md';
 
-	@property({ type: Boolean, reflect: true, attribute: 'show-item-labels' })
-	showItemLabels = false;
-
 	@property({ reflect: true, attribute: 'accessible-label', converter: reflectNonDefault<string>('') })
 	accessibleLabel = '';
 
@@ -235,13 +231,18 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 					if (tag === 'nldd-toolbar-item' || tag === 'nldd-toolbar-title') {
 						// The toolbar sets `hidden` on its own items when they overflow.
 						if (m.attributeName === 'hidden') continue;
-						// Structural attribute change (label/priority/width/…) → rebuild.
+						// Structural attribute change (priority/width/…) → rebuild.
 						needsRebuild = true;
 					} else if (el.closest?.('[slot="overflow"]')) {
 						// An overflow-slot item changed (e.g. `selected`/`disabled` on a
 						// menu-item). The overflow menu holds a clone, so re-sync it —
 						// otherwise the clone freezes at its state when it was made.
 						needsMenuResync = true;
+					} else if (m.attributeName === 'text' && el.closest?.('nldd-toolbar-item')) {
+						// A longer text inside an item (a count on a tab) needs more room,
+						// but the item shrinks along in its row, so its size does not
+						// change and the resize observer never hears of it.
+						needsRebuild = true;
 					}
 					// Otherwise a visible control changed (e.g. nldd-segmented-control-item)
 					// — no toolbar work needed.
@@ -334,7 +335,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 	}
 
 	override updated(changedProperties: Map<string, unknown>): void {
-		if (changedProperties.has('size') || changedProperties.has('showItemLabels')) {
+		if (changedProperties.has('size')) {
 			this._syncHosts();
 		}
 		// Not for the first render: the children are only known once they are
@@ -375,7 +376,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 
 	/**
 	 * Syncs declarative state onto the slotted item and title hosts: size,
-	 * show-item-labels, the base fluid flag and the fluid width custom
+	 * the base fluid flag and the fluid width custom
 	 * properties. The parent owns layout decisions; each host owns its own box
 	 * and rendering. The hosts turn these into custom states synchronously, so
 	 * the host box reflows before the next measurement.
@@ -384,7 +385,6 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 		this._allHostChildren().forEach(child => {
 			if (child.type === 'item') {
 				const host = child.element as NLDDToolbarItem;
-				host.showItemLabels = this.showItemLabels;
 				host.fluid = child.isFluid;
 				if (child.isFluid && child.minWidth) {
 					host.style.setProperty('--_toolbar-item-min-width', child.minWidth);
@@ -776,7 +776,6 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 
 				if (tag === 'nldd-toolbar-item') {
 					const id = this._getId(el);
-					const label = el.getAttribute('label') ?? '';
 					// Read priority as a property, not an attribute: for a custom element,
 					// Vue/React set `priority` as a DOM property (`'priority' in el`), not an
 					// attribute, and it isn't reflected — so getAttribute misses it (same
@@ -802,7 +801,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 					});
 					overflowItems.forEach(child => child.setAttribute('slot', 'overflow'));
 
-					return { type: 'item', element: el, label, id, priority, hasPriority, overflowItems, minWidth, maxWidth, width, isFluid } as ToolbarChild;
+					return { type: 'item', element: el, id, priority, hasPriority, overflowItems, minWidth, maxWidth, width, isFluid } as ToolbarChild;
 				}
 
 				const id = this._getId(el);
@@ -833,7 +832,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 		this._prioritizedItemsCache = null;
 		this._syncHosts();
 
-		const itemAttributeFilter = ['label', 'priority', 'min-width', 'max-width', 'width', 'text', 'disabled', 'selected', 'type', 'hidden'];
+		const itemAttributeFilter = ['priority', 'min-width', 'max-width', 'width', 'text', 'disabled', 'selected', 'type', 'hidden'];
 		this._observer?.observe(this, { childList: true, attributes: true, subtree: true, attributeFilter: itemAttributeFilter });
 		this._watchChildSizes();
 

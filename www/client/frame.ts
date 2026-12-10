@@ -28,6 +28,8 @@ if (scheme) document.documentElement.dataset.scheme = scheme;
 
 const overrides = new Map<string, { tag: string; value: string | boolean }>();
 let story: LoadedStory | undefined;
+// Where the story renders: the root, or the section of the page it stands on.
+let target: HTMLElement = root;
 let args: Record<string, unknown> = {};
 
 function tell(message: Record<string, unknown>): void {
@@ -44,6 +46,33 @@ function applyOverrides(container: ParentNode): void {
 	}
 }
 
+// A section of a page. A form section is a part of a form, not of a page.
+const SECTION = /^nldd-(hero|(?!form-)[a-z-]+-section)$/;
+
+/**
+ * Opened in a tab of its own, an example stands in a page, as it does in an
+ * app: what it lacks of a shell, a page and a section goes around it. The shell
+ * paints the surface and takes the margin off the body. In a stage's frame the
+ * stage paints the surface, and a shell, at least as tall as the window, would
+ * keep the frame from ever getting shorter.
+ */
+function placeOnPage(current: LoadedStory): void {
+	if (parent !== window) return;
+	const scratch = document.createElement('div');
+	const silent: StoryContext = { args, updateArgs: () => {} };
+	mount(withContext(silent, () => current.render(mapArgs(args, current.argTypes))), scratch);
+	const names = [...scratch.querySelectorAll('*')].map((element) => element.localName);
+	if (names.includes('nldd-shell')) return;
+	const shell = document.createElement('nldd-shell');
+	if (params.get('surface') === 'tinted') shell.setAttribute('background', 'tinted');
+	target = shell;
+	if (!names.includes('nldd-page')) {
+		target = target.appendChild(document.createElement('nldd-page'));
+		if (!names.some((name) => SECTION.test(name))) target = target.appendChild(document.createElement('nldd-simple-section'));
+	}
+	root.append(shell);
+}
+
 function draw(): void {
 	if (!story) return;
 	const current = story;
@@ -54,8 +83,8 @@ function draw(): void {
 			draw();
 		},
 	};
-	mount(withContext(context, () => current.render(mapArgs(args, current.argTypes))), root);
-	applyOverrides(root);
+	mount(withContext(context, () => current.render(mapArgs(args, current.argTypes))), target);
+	applyOverrides(target);
 
 	if (current.parameters.docs?.source?.code) return;
 	const scratch = document.createElement('div');
@@ -89,6 +118,7 @@ try {
 	showTheme(own ?? chosenTheme());
 	if (!own) onThemeChosenElsewhere(showTheme);
 	if (story.parameters.layout !== 'fullscreen') root.classList.add('site-frame__root--padded');
+	placeOnPage(story);
 	keepInPlace(root);
 	draw();
 	// What the stage changed before this page was there went nowhere: it sends it again.

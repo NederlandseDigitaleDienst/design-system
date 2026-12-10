@@ -7,7 +7,7 @@ import '../../layout/container/container.js';
 /**
  * `nldd-title` toont een paginatitel of sectietitel, met een optionele overline,
  * ondertitel en een actie aan het eind van de regel. Gebruik hem bovenaan een
- * pagina, een paneel of een sectie.
+ * pagina, een vlak of een sectie.
  *
  * ## Gebruik
  * ```html

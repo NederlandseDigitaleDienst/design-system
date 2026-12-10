@@ -8,4 +8,4 @@ examples:
     - '<nldd-navigation-split-view><nldd-page slot="main" landmarks="page"></nldd-page></nldd-navigation-split-view>'
   failed:
     - '<nldd-navigation-split-view><nldd-split-view-pane slot="main" has-content><nldd-page landmarks="page"></nldd-page></nldd-split-view-pane></nldd-navigation-split-view>'
-    - '<nldd-bar-split-view><nldd-split-view-pane slot="toolbar" only="sm"><nldd-container padding="8"></nldd-container></nldd-split-view-pane><nldd-split-view-pane slot="main" background="tinted"><nldd-page landmarks="page"></nldd-page></nldd-split-view-pane></nldd-bar-split-view>'
+    - '<nldd-bar-split-view><nldd-split-view-pane slot="toolbar" hide-above="sm"><nldd-container padding="8"></nldd-container></nldd-split-view-pane><nldd-split-view-pane slot="main" background="tinted"><nldd-page landmarks="page"></nldd-page></nldd-split-view-pane></nldd-bar-split-view>'

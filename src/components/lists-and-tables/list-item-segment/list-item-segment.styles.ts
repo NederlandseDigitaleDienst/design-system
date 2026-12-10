@@ -12,6 +12,7 @@ export const listItemSegmentStyles = css`
 		--_list-item-segment-inline-inset: var(--context-list-item-inline-inset, var(--semantics-list-items-indicator-inline-inset));
 		--_list-item-segment-min-size: var(--context-list-item-size, var(--semantics-controls-md-min-size));
 		--_list-item-segment-expanded-rotation: 90deg;
+		--_list-item-segment-expanded-flip-rotation: var(--semantics-disclosures-disclosure-icon-open-rotation);
 		--_list-item-segment-fill-z-index: -1;
 
 		display: flex;
@@ -56,6 +57,10 @@ export const listItemSegmentStyles = css`
 	   its divider. */
 	:host([disclosure].is-expanded) ::slotted(nldd-icon-cell) {
 		--context-cell-glyph-rotation: var(--_list-item-segment-expanded-rotation);
+	}
+
+	:host([disclosure].is-expanded) ::slotted(nldd-icon-cell[icon="chevron-down"]) {
+		--context-cell-glyph-rotation: var(--_list-item-segment-expanded-flip-rotation);
 	}
 
 	/* The control owns its inline padding, fixed at the indicator inset. Do not

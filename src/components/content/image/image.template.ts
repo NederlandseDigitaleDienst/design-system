@@ -91,7 +91,7 @@ export function imageTemplate(component: NLDDImage) {
 	const errorStatusMessage = component._imageErrored && !component.decorative
 		? (component.alt ? `${errorBase}: ${component.alt}` : errorBase)
 		: '';
-	const liveRegion = html`<span class="image__status"
+	const liveRegion = html`<span class="image__announcer"
 		aria-live="polite"
 	>${errorStatusMessage}</span>`;
 
@@ -118,7 +118,9 @@ export function imageTemplate(component: NLDDImage) {
 			${media}
 			<figcaption class="image__caption">
 				<slot
-					name="caption" @slotchange=${component._onCaptionSlotChange}
+					name="caption"
+					?hidden=${!component.caption && !component._hasSlottedCaption}
+					@slotchange=${component._onCaptionSlotChange}
 				>${component.caption}</slot>
 				${component.credit ? html`<span class="image__credit">${component.credit}</span>` : nothing}
 			</figcaption>

@@ -474,7 +474,8 @@ describe('nldd-rich-text details', () => {
 		if (el) cleanup(el);
 	});
 
-	const render = (html: string) => fixture<HTMLElement>(`<nldd-rich-text style="width: 600px">${html}</nldd-rich-text>`);
+	// The default theme has square corners; a radius shows which corners round.
+	const render = (html: string) => fixture<HTMLElement>(`<nldd-rich-text style="width: 600px; --primitives-corner-radius-lg: 12px">${html}</nldd-rich-text>`);
 	const block = (body = '<p>Inhoud</p>') => `<details><summary>Vraag</summary>${body}</details>`;
 
 	const middle = (rect: DOMRect) => (rect.top + rect.bottom) / 2;
@@ -690,6 +691,16 @@ describe('nldd-rich-text breaking long words', () => {
 	it('geeft de summary van een details wrapUiText', () => {
 		render('<nldd-rich-text><details><summary>Vraag</summary><p>Antwoord</p></details></nldd-rich-text>');
 		expect(wrapOf(wrap.querySelector('summary')!)).toEqual(wrapOfSets(wrapUiText));
+	});
+
+	it('houdt een citaat driekwart regel van de streep, zoals nldd-blockquote, en rechts niets', () => {
+		for (const width of [400, 800]) {
+			render('<nldd-rich-text><blockquote><p>Citaat</p></blockquote></nldd-rich-text>', width);
+			const style = getComputedStyle(wrap.querySelector('blockquote')!);
+			expect(parseFloat(style.paddingLeft)).toBeCloseTo(parseFloat(style.lineHeight) * 0.75, 1);
+			expect(style.paddingRight).toBe('0px');
+			wrap.remove();
+		}
 	});
 
 	it('geeft een citaat wrapDisplayText, zoals nldd-blockquote', () => {

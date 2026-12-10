@@ -17,7 +17,7 @@ export const COMPONENT_ORDER = {
 		['accordion', 'admonition'],
 		['visually-hidden'],
 	],
-	Forms: [['form', 'form-section', 'form-field', 'validation-list', 'form-actions']],
+	Forms: [['form', 'form-section', 'form-field', 'form-field-row', 'validation-list', 'form-actions']],
 	Inputs: [
 		['text-field', 'multi-line-text-field', 'number-field', 'stepper', 'password-field', 'one-time-code-field', 'search-field', 'file-field'],
 		['dropdown', 'combo-box', 'token-field'],

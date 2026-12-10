@@ -1,0 +1,49 @@
+<nldd-form
+  name="aanvraag"
+  method="post"
+>
+  <nldd-form-section>
+    <nldd-title
+      slot="header"
+      text="Je adres"
+      heading-level="2"
+      size="display-4"
+    ></nldd-title>
+
+    <nldd-form-field-row
+      help-text="We vinden geen adres bij deze postcode en dit huisnummer. Vul de straat en de plaats zelf in."
+    >
+      <nldd-form-field label="Postcode">
+        <nldd-text-field
+          name="postcode"
+          width="128px"
+          autocomplete="postal-code"
+          value="1234 AB"
+          required
+        ></nldd-text-field>
+      </nldd-form-field>
+      <nldd-form-field label="Huisnummer">
+        <nldd-text-field
+          name="huisnummer"
+          width="112px"
+          value="99"
+          required
+        ></nldd-text-field>
+      </nldd-form-field>
+    </nldd-form-field-row>
+
+    <nldd-form-field label="Straat">
+      <nldd-text-field
+        name="straat"
+        required
+      ></nldd-text-field>
+    </nldd-form-field>
+    <nldd-form-field label="Plaats">
+      <nldd-text-field
+        name="plaats"
+        autocomplete="address-level2"
+        required
+      ></nldd-text-field>
+    </nldd-form-field>
+  </nldd-form-section>
+</nldd-form>

@@ -66,8 +66,8 @@ export class NLDDPasswordField extends DescribedBy(FormAssociated(withTranslatio
 
 
 
-	@property({ reflect: true, converter: reflectNonDefault<'md' | 'sm'>('md') })
-	size: 'md' | 'sm' = 'md';
+	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })
+	size: 'sm' | 'md' = 'md';
 
 	/** Optional fixed width (any CSS length). When unset, the field stretches to fill its container. */
 	@property({ reflect: true, converter: reflectNonDefault('') })

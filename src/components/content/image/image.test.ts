@@ -57,6 +57,22 @@ describe('nldd-image', () => {
 		expect(cap.textContent).toContain('Een caption');
 	});
 
+	it('starts a credit without a caption at the edge of the figcaption', async () => {
+		el = await fixture('<nldd-image src="/foo.jpg" alt="Foo" credit="Foto: Rijksoverheid"></nldd-image>');
+		await waitForUpdate(el);
+		const caption = el.shadowRoot!.querySelector('.image__caption')!.getBoundingClientRect();
+		const credit = el.shadowRoot!.querySelector('.image__credit')!.getBoundingClientRect();
+		expect(credit.left).toBe(caption.left);
+	});
+
+	it('shows a slotted caption beside a credit', async () => {
+		el = await fixture('<nldd-image src="/foo.jpg" alt="Foo" credit="Foto: Rijksoverheid"><span slot="caption">Folder</span></nldd-image>');
+		await waitForUpdate(el);
+		const slot = el.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="caption"]')!;
+		expect(slot.hidden).toBe(false);
+		expect(slot.getBoundingClientRect().width).toBeGreaterThan(0);
+	});
+
 	it('renders credit inside the figcaption', async () => {
 		el = await fixture('<nldd-image src="/foo.jpg" alt="Foo" credit="Foto: Rijksoverheid"></nldd-image>');
 		await waitForUpdate(el);
@@ -71,10 +87,21 @@ describe('nldd-image', () => {
 		expect(el.getAttribute('shape')).toBe('circle');
 	});
 
-	it('defaults shape to square', async () => {
+	it('gives a rectangle the corner radius of images', async () => {
+		document.documentElement.style.setProperty('--semantics-images-corner-radius', '12px');
+		try {
+			el = await fixture<NLDDImage>('<nldd-image src="/foo.jpg" alt="Foo"></nldd-image>');
+			await waitForUpdate(el);
+			expect(getComputedStyle(el.shadowRoot!.querySelector('.image__media')!).borderTopLeftRadius).toBe('12px');
+		} finally {
+			document.documentElement.style.removeProperty('--semantics-images-corner-radius');
+		}
+	});
+
+	it('defaults shape to rectangle', async () => {
 		el = await fixture<NLDDImage>('<nldd-image src="/foo.jpg" alt="Foo"></nldd-image>');
 		await waitForUpdate(el);
-		expect((el as unknown as NLDDImage).shape).toBe('square');
+		expect((el as unknown as NLDDImage).shape).toBe('rectangle');
 		// The default shape is not reflected — kept out of the DOM.
 		expect(el.hasAttribute('shape')).toBe(false);
 	});
@@ -156,7 +183,7 @@ describe('nldd-image', () => {
 		// "pre-error state is empty" assertion below.
 		el = await fixture<NLDDImage>('<nldd-image src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Beschrijving"></nldd-image>');
 		await waitForUpdate(el);
-		const status = el.shadowRoot!.querySelector('.image__status');
+		const status = el.shadowRoot!.querySelector('.image__announcer');
 		expect(status).not.toBeNull();
 		expect(status!.getAttribute('aria-live')).toBe('polite');
 		expect(status!.textContent).toBe('');
@@ -179,7 +206,7 @@ describe('nldd-image', () => {
 		const img = el.shadowRoot!.querySelector('img')!;
 		img.dispatchEvent(new Event('error'));
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.image__status')!.textContent).toBe('');
+		expect(el.shadowRoot!.querySelector('.image__announcer')!.textContent).toBe('');
 	});
 
 	it('renders the error overlay with icon + alt text when the image errors', async () => {
@@ -405,7 +432,7 @@ describe('nldd-image missing text alternative', () => {
 	it('states an image from src that has no alt', async () => {
 		el = await fixture<NLDDImage>('<nldd-image src="/foo.jpg"></nldd-image>');
 		await waitForUpdate(el);
-		(el as unknown as NLDDImage).shape = 'rounded';
+		(el as unknown as NLDDImage).shape = 'circle';
 		await waitForUpdate(el);
 		expect(noAlt()).toBe(true);
 	});

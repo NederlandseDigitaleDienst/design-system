@@ -8,7 +8,7 @@
  * @related nldd-slider, nldd-stepper
  * @attr {'end'|'split'|'none'} spin-buttons - Where the decrement and increment buttons go: 'end' (the default) puts them side by side at the end, so the value lines up at the start with the other fields in a form; 'split' puts decrement at the start and increment at the end, with the value centered between them, for a short counter such as a quantity; 'none' leaves them out.
  * @attr {'sm'|'md'} size - Size: 'sm' | 'md' (default: 'md')
- * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')
+ * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px'). Without it the value gets room for the longest number from `min` to `max`, with the decimals of `step`, and at least 56px (80px with `spin-buttons="none"`), the same in every browser
  * @attr {string} accessible-label - Accessible label (aria-label) forwarded to the native input
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Name for form submission
@@ -103,9 +103,19 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 	@property({ reflect: true, converter: reflectNonDefault('') })
 	name = '';
 
+	private _value: number | null = null;
+
 	/** The value, or null for an empty field. An empty or unreadable attribute is empty too. */
 	@property({ converter: emptyOrNumber })
-	value: number | null = null;
+	get value(): number | null {
+		return this._value;
+	}
+
+	set value(next: number | string | null) {
+		// React 19 sets an attribute as the property, so `.value = "6"` is read as the
+		// attribute is; otherwise + would append and give "61".
+		this._value = typeof next === 'string' ? emptyOrNumber(next) : next;
+	}
 
 	@property({ type: Number })
 	min = -Infinity;
@@ -135,6 +145,23 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 	 *  that arrives in the meantime comes from outside and counts as committed. */
 	private _typed: number | null | undefined = undefined;
 
+	/**
+	 * Characters in the longest number the range allows, with the decimals of
+	 * the step, so the input is wide enough for it. 0 for an open range: the
+	 * input then has its minimum width.
+	 */
+	private _longestNumber(): number {
+		if (!Number.isFinite(this.min) || !Number.isFinite(this.max)) return 0;
+		// String(0.0000001) is "1e-7", so the decimals come from the mantissa and the exponent.
+		const decimalsOf = (n: number) => {
+			const [mantissa, exponent = '0'] = String(n).split('e');
+			return Math.max(0, (mantissa.split('.')[1] ?? '').length - Number(exponent));
+		};
+		const decimals = decimalsOf(this.step);
+		const length = (n: number) => n.toFixed(Math.min(100, Math.max(decimals, decimalsOf(n)))).length;
+		return Math.max(length(this.min), length(this.max));
+	}
+
 	override updated(changedProperties: Map<string, unknown>): void {
 		if (changedProperties.has('width')) {
 			const w = this.width;
@@ -145,6 +172,9 @@ export class NLDDNumberField extends DescribedBy(FormAssociated(withTranslations
 			} else {
 				this.style.removeProperty('--_number-field-width');
 			}
+		}
+		if (changedProperties.has('min') || changedProperties.has('max') || changedProperties.has('step')) {
+			this.style.setProperty('--_number-field-digits', String(this._longestNumber()));
 		}
 		if (changedProperties.has('value')) {
 			if (this.value !== this._typed) {

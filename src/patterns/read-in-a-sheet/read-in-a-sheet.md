@@ -11,12 +11,13 @@ Kies de accordion voor korte, aanvullende inhoud. Kies deze sheet zodra de inhou
 ## Compositie
 
 ```
-nldd-page                      de pagina met de lijst
-  └─ nldd-simple-section
-       └─ nldd-list            appearance="box-base", accessible-label
-            └─ nldd-list-item  button, per onderwerp
-                 ├─ nldd-text-cell     het onderwerp
-                 └─ nldd-icon-cell     chevron-right: hier gaat iets open
+nldd-shell
+  └─ nldd-page                 de pagina met de lijst
+       └─ nldd-simple-section
+            └─ nldd-list       appearance="box-base", accessible-label
+                 └─ nldd-list-item  button, per onderwerp
+                      ├─ nldd-text-cell     het onderwerp
+                      └─ nldd-icon-cell     chevron-right: hier gaat iets open
 
 nldd-sheet                     open, placement, width; in de document-root
   └─ nldd-page               sticky-header, zodat de balk in beeld blijft

@@ -356,7 +356,7 @@ export const codeViewerStyles = css`
 		pointer-events: none;
 	}
 
-	.code-viewer__live-region {
+	.code-viewer__announcer {
 		${visuallyHidden}
 	}
 

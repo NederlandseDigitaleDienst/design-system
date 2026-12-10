@@ -3,7 +3,7 @@
  *
  * The section that says what a page is for: it names the main goal of what
  * you can find there, draws the eye and is the visual welcome. It has a media
- * area and a text panel (the main) that can stand in eight positions. The
+ * area and a content area (the main) that can stand in eleven positions. The
  * areas are rectangular; `corner` rounds one corner of each. Use it on pages
  * where a visitor first has to know where they are, such as a home or a topic
  * page; where the title already does that, a section with a title is enough.
@@ -11,15 +11,15 @@
  * lays out by the width of that page.
  *
  * The image in a hero sets the mood and is never the main content, so the
- * panel always stands on it. Over an image the panel keeps a section gap from
- * its edges, so it reads as a panel on the image rather than a frame cut out of
+ * content area always stands on it. Over an image the content area keeps a section gap from
+ * its edges, so it reads as a content area on the image rather than a frame cut out of
  * it; with `main-width="full"` it is a strip across the whole image, the same
- * gap from the sides. On mobile the image comes first and the panel below it,
+ * gap from the sides. On mobile the image comes first and the content area below it,
  * indented by the section gap and overlapping the image by 48px. For an
  * image beside text without that relation, use a section with an image beside
- * text instead. Without media the main fills the whole area; with
- * `main-background="base"` that area gets a border so it stays visible on the
- * base surface.
+ * text instead. Without media the main fills the whole area. With
+ * `main-background="base"` the content area gets the highlight border of a card, with
+ * or without media, so its edge shows where it stands on the base surface.
  *
  * The hero is the head of a page and sits right under the top bar, so on md
  * and lg its top padding is half that of the other page sections: the full
@@ -28,17 +28,18 @@
  * The bottom keeps the full distance to the section below. Set `padding-top`
  * to place a hero elsewhere.
  *
- * By default the panel falls over the bottom of the image and runs on below it
- * (`layout="overlap"`), so the image keeps its height whatever the content.
- * `layout="contained"` keeps the panel on the image, for a short panel or one
- * that stands at the top or along a side.
+ * By default the content area falls over the bottom of the image and runs on below it
+ * (`main-position="overlap-left"`, `overlap-center` or `overlap-right`), so the
+ * image keeps its height whatever the content. The other positions keep the
+ * content area on the image, for a short content area or one that stands at the top or along
+ * a side.
  *
  * The height of a hero comes from its image: `media-aspect-ratio`, or a fixed
  * `media-height`. The `height` of the other page sections is not used here: as
- * a minimum height for the whole hero it stretched the panel once that sat
+ * a minimum height for the whole hero it stretched the content area once that sat
  * below the image. A hero given `height` says so in development.
  *
- * The panel takes the accent color of the theme, closest to its reference
+ * The content area takes the accent color of the theme, closest to its reference
  * color in both modes, with a pure white or black content color that it
  * passes on, so the text, links and icons on it keep their contrast. `main-background="base"` gives it the base surface instead. A
  * Rijkshuisstijl color per hero is gone: the theme picks the color for the
@@ -48,19 +49,22 @@
  * @related nldd-full-bleed-section
  *
  * @attr {'inherit'|'base'|'tinted'} background - Surface behind the hero (section API)
- * @attr {'accent'|'base'} main-background - Surface color of the panel: 'accent' (default), the accent color of the theme, or 'base', the base surface
- * @attr {string} corner - Rounds one corner of the media area, in the shape language of the Rijkshuisstijl: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right', or empty (or 'auto') to let the hero choose a corner the panel leaves free. With media it applies with `layout="contained"` and the panel in a corner or along a side; with overlap or a centered panel the hero stays rectangular and says so in development. The panel stands against the edge of the image, so a `main-width` in percent (33.33%, 50%) is a share of the image, and gets a corner at half the radius, the one pointing into the image, with more padding along its two sides so the content keeps its distance to the curve. A panel along the same edge as the rounded corner of the image stops before the curve, at the panel's padding from it; a panel along a full side, a `main-width="full"` strip and the panel on mobile stay square. On mobile a bottom corner moves to the top, and the panel stands under the image, as wide as it, instead of overlapping it. Without media the panel is the whole hero: the corner applies in every layout and position, at half the radius, and the hero chooses top-right, or top-left for a panel on the right. The radius comes from the ribbon width: 1.5X on sm, 2X on md and lg, and is never more than a third of the shortest side of the area it rounds, so a low hero keeps a corner rather than a drop. Says so in development when the chosen corner sits under the panel, or with `width="full"`
- * @attr {'contained'|'overlap'} layout - How the panel relates to the image (default: 'overlap'). 'contained' keeps it on the image, in any of the eight positions; 'overlap' lets it fall `overlap-size` over the bottom of the image and run on below as far as its content needs, so the image keeps its height whatever the content. In 'overlap' the image has a fixed height (320px on md, 400px on lg) unless `media-height` or `media-aspect-ratio` is set, and only the horizontal side of `main-position` counts. A panel shorter than `overlap-size` ends inside the image and says so in development
+ * @attr {'accent'|'base'} main-background - Surface color of the content area: 'accent' (default), the accent color of the theme, or 'base', the base surface
+ * @attr {string} corner - Rounds one corner of the media area, in the shape language of the Rijkshuisstijl: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right', or empty (or 'auto') to let the hero choose a corner the content area leaves free. With media it applies in every position: with a content area that overlaps the image takes the corner of `bottom-left`, `bottom-center` or `bottom-right`, and the content area keeps its distance from the edge and stays square; a centered content area gets its corner on the side of the corner of the image. A content area on the image stands against its edge, so a `main-width` in percent (33.33%, 50%) is a share of the image, and gets a corner at half the radius, the one pointing into the image, with more padding along its two sides so the content keeps its distance to the curve. A content area along the same edge as the rounded corner of the image stops before the curve, at the content area's padding from it; a content area along a full side, a `main-width="full"` strip and the content area on mobile stay square. On mobile a bottom corner moves to the top, and the content area stands under the image, as wide as it, instead of overlapping it. Without media the content area is the whole hero: the corner applies in every position, at half the radius, and the hero chooses top-right, or top-left for a content area on the right. The radius comes from the ribbon width: 1.5X on sm, 2X on md and lg, and is never more than a third of the shortest side of the area it rounds, so a low hero keeps a corner rather than a drop. Says so in development when the chosen corner sits under the content area, or with `width="full"`
+ * @attr {'overlap-left'|'overlap-center'|'overlap-right'|'top-left'|'top-center'|'top-right'|'left'|'right'|'bottom-left'|'bottom-center'|'bottom-right'} main-position -
+ *   Where the content area stands, and how it relates to the image (default: 'overlap-left'). The 'overlap-' positions
+ *   let it fall `overlap-size` over the bottom of the image and run on below as far as its content needs, so the image
+ *   keeps its height whatever the content; the image then has a fixed height (320px on md, 400px on lg) unless
+ *   `media-height` or `media-aspect-ratio` is set, and a content area shorter than `overlap-size` ends inside the image and
+ *   says so in development. The other positions keep the content area on the image; 'left'/'right' span its full height
  * @attr {string} width - Body max-width; 'full' removes the bound (section API)
  * @attr {string} media-height - Fixed height of the media area, any CSS length (e.g. '320px', '40vh'); wins over media-aspect-ratio. An invalid value falls back to the ratio
  * @attr {string} media-aspect-ratio - Aspect ratio of the media area (CSS form, '16/9' or '16:9');
  *   default '21/9'. On md/lg it sets the height of the hero, on sm the height of the media area
  * @attr {boolean} grow - Takes the height the page has left, so the footer sits at the bottom of a short page. Without it, nldd-page lets its last section grow.
- * @attr {string} main-width - Width of the panel (default: 'auto'). 'auto' follows the content, between 480px and 640px and never wider than the image allows: a short title gets a narrow panel, a paragraph runs on to a readable line length. 'full' makes a strip across the whole image, at the top or the bottom, and is ignored with 'left'/'right'. Any CSS width (e.g. '560px', '60%') sets it exactly on md and lg, still never wider than the image allows; an invalid value falls back to 'auto'
- * @attr {string} overlap-size - With layout="overlap": how far the panel falls over the bottom of the image, any CSS length (default: 160px). The overlap stays the same whatever the height of the image; a panel shorter than this ends inside the image
+ * @attr {string} main-width - Width of the content area (default: 'auto'). 'auto' follows the content, between 480px and 640px and never wider than the image allows: a short title gets a narrow content area, a paragraph runs on to a readable line length. 'full' makes a strip across the whole image, at the top or the bottom, and is ignored with 'left'/'right'. Any CSS width (e.g. '560px', '60%') sets it exactly on md and lg, still never wider than the image allows; an invalid value falls back to 'auto'
+ * @attr {string} overlap-size - With an overlap position: how far the content area falls over the bottom of the image, any CSS length (default: 160px). The overlap stays the same whatever the height of the image; a content area shorter than this ends inside the image
  * @attr {string} padding-block - Block padding override, also per edge and responsive (section API)
- * @attr {'top-left'|'top-center'|'top-right'|'bottom-left'|'bottom-center'|'bottom-right'|'left'|'right'} main-position -
- *   Position of the text panel (default: 'bottom-left'); 'left'/'right' span the full height
  * @attr {string} media-src - Source of the media area (an alternative to the media slot);
  *   ignored as soon as the media slot is filled
  * @attr {string} media-srcset - Responsive source set for media-src
@@ -71,7 +75,7 @@
  * @accepts img
  *   Takes precedence over the media-src attributes. Set `alt=""` when the image is decorative;
  *   otherwise give a describing alt text.
- * @slot - Content of the text panel (nldd-title and nldd-rich-text, for instance)
+ * @slot - What goes in the content area (nldd-title and nldd-rich-text, for instance)
  */
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -84,9 +88,11 @@ import { heroCornerStyles } from './hero-corner.styles.js';
 import { applyCorner, clearCornerLimits, limitCorner } from './hero-corner.js';
 import { setState } from '../../../../utilities/element-state.js';
 
-export type HeroMainPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' | 'left' | 'right';
+export type HeroMainPosition = 'overlap-left' | 'overlap-center' | 'overlap-right' | 'top-left' | 'top-center' | 'top-right' | 'left' | 'right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 export type HeroMainWidth = 'auto' | 'full' | (string & {});
-export type HeroLayout = 'contained' | 'overlap';
+
+/** The positions that keep the content area on the image; any other value overlaps, as the default does. */
+const ON_IMAGE = new Set<string>(['top-left', 'top-center', 'top-right', 'left', 'right', 'bottom-left', 'bottom-center', 'bottom-right']);
 
 const CSS_WIDE_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
 
@@ -108,14 +114,14 @@ export class NLDDHero extends PageSectionMixin(LitElement) {
 	@property({ reflect: true, attribute: 'main-background', converter: reflectNonDefault<HeroMainBackground>('accent') })
 	mainBackground: HeroMainBackground = 'accent';
 
-	/** Rounds one corner of the media area and one of the panel, or without
+	/** Rounds one corner of the media area and one of the content area, or without
 	 *  media one corner of the hero. An empty value lets the hero choose the
 	 *  corner from `main-position`. */
 	@property({ type: String, reflect: true })
 	corner: string | null = null;
 
-	@property({ reflect: true, converter: reflectNonDefault<HeroLayout>('overlap') })
-	layout: HeroLayout = 'overlap';
+	@property({ reflect: true, attribute: 'main-position', converter: reflectNonDefault<HeroMainPosition>('overlap-left') })
+	mainPosition: HeroMainPosition = 'overlap-left';
 
 	/** Width mode: 'full' (removes body max-width) or any CSS length. */
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
@@ -134,9 +140,6 @@ export class NLDDHero extends PageSectionMixin(LitElement) {
 
 	@property({ reflect: true, attribute: 'overlap-size', converter: reflectNonDefault<string>('') })
 	overlapSize = '';
-
-	@property({ reflect: true, attribute: 'main-position', converter: reflectNonDefault<HeroMainPosition>('bottom-left') })
-	mainPosition: HeroMainPosition = 'bottom-left';
 
 	/** Hybrid media source: media-src renders an internal <img>, but a slotted
 	 *  media element wins (mirrors nldd-image / nldd-identity). srcset/sizes/alt
@@ -161,9 +164,15 @@ export class NLDDHero extends PageSectionMixin(LitElement) {
 		return this.mediaSrc !== '' || this._slotHasMedia;
 	}
 
+	/** Whether the content area falls over the bottom of the image instead of standing on it. */
+	get _overlaps(): boolean {
+		return !ON_IMAGE.has(this.mainPosition);
+	}
+
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
 		this.toggleAttribute('data-has-media', this._hasMedia);
+		this.toggleAttribute('data-overlap', this._overlaps);
 		applyCorner(this);
 	}
 
@@ -193,7 +202,7 @@ export class NLDDHero extends PageSectionMixin(LitElement) {
 				this.style.removeProperty('--_hero-max-width');
 			}
 		}
-		if (import.meta.env?.DEV && changed.has('layout')) this._watchOverlap();
+		if (import.meta.env?.DEV && changed.has('mainPosition')) this._watchOverlap();
 		if (changed.has('corner')) this._watchCorner();
 		if (changed.has('mainWidth')) {
 			const width = (this.mainWidth ?? '').trim();
@@ -258,11 +267,11 @@ export class NLDDHero extends PageSectionMixin(LitElement) {
 		this._cornerObserver.observe(main);
 	}
 
-	/** DEV-only: watches an overlap hero for a panel that does not reach below its image. */
+	/** DEV-only: watches an overlap hero for a content area that does not reach below its image. */
 	private _overlapObserver: ResizeObserver | null = null;
 
 	private _watchOverlap(): void {
-		const watch = this.layout !== 'contained' && typeof ResizeObserver !== 'undefined';
+		const watch = this._overlaps && typeof ResizeObserver !== 'undefined';
 		if (!watch) {
 			this._overlapObserver?.disconnect();
 			this._overlapObserver = null;
@@ -279,7 +288,7 @@ export class NLDDHero extends PageSectionMixin(LitElement) {
 	}
 
 	/**
-	 * In an overlap hero the panel is meant to run on below the image. When it
+	 * In an overlap hero the content area is meant to run on below the image. When it
 	 * ends inside it, the content is shorter than `overlap-size`; the consumer
 	 * decides how far it runs on, so this is only stated, in development.
 	 */

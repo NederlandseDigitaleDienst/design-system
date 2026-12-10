@@ -172,10 +172,12 @@ export const aliases = {
 	'history': 'clock-arrow-counter-clockwise',
 
 	// cloud-arrow-down
+	'cloud-download': 'cloud-arrow-down',
 	'download-from-cloud': 'cloud-arrow-down',
 
 	// cloud-arrow-up
 	'backup-in-cloud': 'cloud-arrow-up',
+	'cloud-upload': 'cloud-arrow-up',
 	'deploy': 'cloud-arrow-up',
 	'upload-to-cloud': 'cloud-arrow-up',
 
@@ -192,6 +194,7 @@ export const aliases = {
 	'locked-database': 'cylinder-split-badge-lock',
 
 	// cylinder-split-slash
+	'database-slash': 'cylinder-split-slash',
 	'disabled-database': 'cylinder-split-slash',
 	'unavailable-database': 'cylinder-split-slash',
 
@@ -261,6 +264,7 @@ export const aliases = {
 	// eye-slash
 	'hidden': 'eye-slash',
 	'hide': 'eye-slash',
+	'invisible': 'eye-slash',
 
 	// eyeglasses
 	'reading-list': 'eyeglasses',
@@ -562,6 +566,7 @@ export const aliases = {
 
 	// photo-slash
 	'broken-image': 'photo-slash',
+	'image-slash': 'photo-slash',
 
 	// photo-stack
 	'image-stack': 'photo-stack',
@@ -591,6 +596,7 @@ export const aliases = {
 	// person-text-rectangle
 	'contact-card': 'person-text-rectangle',
 	'profile': 'person-text-rectangle',
+	'identity-card': 'person-text-rectangle',
 
 	// plus
 	'add': 'plus',
@@ -610,6 +616,9 @@ export const aliases = {
 	'add-plugin': 'puzzle-piece-badge-plus',
 	'add-extension': 'puzzle-piece-badge-plus',
 	'add-module': 'puzzle-piece-badge-plus',
+
+	// puzzle-piece-filled
+	'plugin-filled': 'puzzle-piece-filled',
 
 	// question-mark-circle
 	'help': 'question-mark-circle',

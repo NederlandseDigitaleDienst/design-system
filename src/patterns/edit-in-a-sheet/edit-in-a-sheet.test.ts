@@ -77,6 +77,7 @@ describe('patroon: bewerken in een sheet', () => {
 		const sheet = await mount();
 		const page = root.querySelector('nldd-page')!;
 		expect(page.contains(sheet)).toBe(false);
+		expect(root.querySelector('nldd-shell')!.contains(sheet)).toBe(false);
 		expect(page.querySelectorAll('nldd-list-item').length).toBeGreaterThan(1);
 	});
 });

@@ -224,7 +224,6 @@ export function progressCircleTemplate(component: NLDDProgressCircle, onSlotChan
 						r=${radius}
 						fill="none"
 						pathLength="100"
-						stroke-linecap="round"
 						filter="url(#progress-circle-border-indeterminate-${uid})"
 					></circle>
 				` : nothing}

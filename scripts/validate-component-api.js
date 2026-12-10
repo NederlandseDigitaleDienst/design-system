@@ -57,7 +57,10 @@ const SKIP_SUFFIXES = ['.styles.ts', '.template.ts', '.test.ts', '.stories.ts', 
  * slot of a later element in a shared file is therefore listed under the first
  * element of that file, not under its own tag.
  */
-const INTERNAL_SLOTS = new Map();
+const INTERNAL_SLOTS = new Map([
+	// The row assigns its children to these itself (slotAssignment: 'manual').
+	['nldd-form-field-row', new Set(['fields', 'messages'])],
+]);
 
 /**
  * Per tag, the attributes a mixin or base class brings in, from the component

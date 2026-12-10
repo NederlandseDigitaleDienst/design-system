@@ -5,14 +5,14 @@ import type { EditorView } from '@codemirror/view';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './text-editor.js';
 import type { NLDDTextEditor } from './text-editor.js';
-import { markdownEditing } from './text-editor.markdown.js';
+import { markdownEditing, markdownLanguage } from './text-editor.markdown.js';
 import { renumberOrderedLists } from './text-editor.ordered-list.js';
 
 type El = NLDDTextEditor & { view: EditorView };
 
 /** The block nodes markdown finds in `doc`. */
 function blocks(doc: string): string[] {
-	const state = EditorState.create({ doc, extensions: [markdownEditing] });
+	const state = EditorState.create({ doc, extensions: [markdownLanguage(true), markdownEditing] });
 	const out: string[] = [];
 	ensureSyntaxTree(state, doc.length, 5000)!.iterate({
 		enter: (node) => { if (['BulletList', 'OrderedList', 'Blockquote', 'FencedCode', 'ATXHeading1', 'Paragraph'].includes(node.name)) out.push(node.name); },

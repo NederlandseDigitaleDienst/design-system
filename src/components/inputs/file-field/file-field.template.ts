@@ -457,7 +457,7 @@ export function fileFieldTemplate(component: NLDDFileField): TemplateResult {
 					@click=${() => component._handleDismiss()}
 				></button>
 			` : nothing}
-			<span class="file-field__status" role="status">${component._rejection
+			<span class="file-field__announcer" role="status">${component._rejection
 				? component._rejectionText(component._rejection)
 				: component._announcement}</span>
 		</div>

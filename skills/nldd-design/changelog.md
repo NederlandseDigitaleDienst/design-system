@@ -15,6 +15,105 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.33.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.1...v0.33.0) (2026-12-09)
+
+### Highlights
+
+- **Forms are a pattern group of their own.** The form pattern became an overview that helps you pick a shape by how the form is built, with five patterns under it: on one page, with sections, with a step bar (2 to 7 steps), with a step list (more than 7) and with subpages in a sidebar. Four more cover the parts forms share: the start (what someone needs and what you already know), an address (looked up from postcode and house number), the summary before sending and the confirmation after it. Each comes with markup, the reasons behind it and a page in the `nldd-design-build` skill.
+
+### Breaking
+
+- **The `highlight` command of `nldd-text-editor` is now `textHighlight`.** In the editor "highlight" also meant the border of a token, the chosen row of the typeahead and the colors of code; this one marks the text, as text highlight does in a word processor. The old name does nothing. `nldd lint` reports a control with `text-editor-command="highlight"` as `text-editor-command-renamed`, and `--fix` changes it.
+- **`toggleHighlight()` on `nldd-text-editor` is now `toggleTextHighlight()`, and `getState().active.highlight` is `active.textHighlight`.** No rule: the linter reads markup, not the calls and reads in your scripts. Search them for `toggleHighlight` and `.highlight`.
+- **`show-item-labels` on `nldd-toolbar` and `label` on `nldd-toolbar-item` are gone.** No app used them, and `size="lg"` already puts the label of an `nldd-icon-button` under its icon, as it does for the overflow button. Both attributes do nothing now. `nldd lint` reports them as `toolbar-show-item-labels-no-effect`, and `--fix` removes them.
+
+### Added
+
+- **`nldd-form-field-row` puts short fields side by side that answer one question together**, such as postcode and house number. Each field is an `nldd-form-field` with its own label above its box. The validation lists and help text are children of the row and stand under it, so a narrow field never has to hold a long message: with `for` they are about the control with that id, without it about the row as a whole. Under a heading the row needs no label; with a `label` it is a group named by it. In a form with `label-alignment` the label of the row takes the column, and the fields keep their labels on top. Replace an `nldd-form-field group` around a postcode and a house number with a row, so each box gets a visible label.
+- **`nldd-step-cell` says its status to assistive tech.** The dot showed how far along a step is in color and shape only. The cell now reads "Afgerond", "Huidige stap" or "Nog te doen" in front of the row, the same words as `nldd-step-bar`, and hides the number or icon in the dot, which the list already conveys. A `level="none"` row says nothing. Remove a visible "Afgerond" you put beside a step for this reason, or a screen reader hears it twice. Three translation keys under `components.step-cell`.
+- **A `chevron-down` in a `disclosure` segment of `nldd-list-item-segment` flips to point up while the row is open**, as on an accordion. Use it for a chevron at the end of a row; a `chevron-right` before the row's content still turns a quarter, as in a tree.
+- **`no-text-highlight` on `nldd-text-editor` turns `==text highlight==` off**, for a field whose markdown renderer does not read it. `==` is plain text then, and a control for `textHighlight` is disabled.
+- **Seven icon aliases, the names the Figma library already used**: `cloud-download` and `cloud-upload` for the clouds with an arrow, `image-slash`, `database-slash`, `plugin-filled`, `identity-card` and `invisible`.
+
+### Changed
+
+- **The status icons of `nldd-inline-dialog` and `nldd-notification` take the color of the surface they are on**, as `nldd-icon` with `color="success"` does: success, warning and critical read `--context-content-success-color` and its siblings. They had a lighter color of their own, so the green of a success dialog differed from a success icon beside it. On a plain surface they are a step darker now.
+- **Six icons are redrawn with square line ends**, as the style guide asks: `lightbulb`, `lightbulb-circle`, `lightbulb-circle-filled`, `slider-horizontal-3`, `desk-with-screen` and `calendar-event`, whose square also has rounded corners now. The names stay the same.
+- **`nldd-form-actions` stacks what you put in it, top to bottom.** So a short note can stand under the button group, such as one that says the form keeps what was filled in. Two buttons placed straight in it, without a group, now stack too; put them in an `nldd-button-group`, as `form-actions-needs-button-group` already hints.
+
+### Fixed
+
+- **A current `nldd-step-cell` with `line="auto"` set after it rendered draws the track below it as still ahead.** The styles only knew `auto` as a missing attribute, so writing it back, as you do when a group collapses, left the track below the dot colored as covered.
+- **The line of an `nldd-step-cell` no longer carries the fill of a highlighted row one pixel past its edge.** The line runs on through the divider space below the row so the track stays whole, and the ring around it, in the color of the row, ran on with it.
+- **An `nldd-list-item-segment` without `href`, `button` or `checkbox` no longer lights up when pressed.** It showed the pressed fill while nothing happened, for example on the part of a row beside its disclosure button. A press there now does what it does on any text, so you can select it. In a listbox every segment still presses with the option.
+- **Tab from the text of an `nldd-text-editor` to the open badge of a `[text](url)` link keeps the focus on the badge again.** Since 0.31.0 the focus fell to the page: moving it to the badge counted as leaving the editor, the link's marks hid, and the badge was drawn anew without the focus. Focus on the badge now counts as being in the editor, so the marks stay in view while you are on it.
+- **`==` inside a word no longer opens a highlight in `nldd-text-editor`.** It opens and closes as `_` does, so `a==b` stays text. Marking a selection that starts or ends inside a word marks the whole word, as `==` around part of a word would not read.
+
+## [0.32.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.0...v0.32.1) (2026-12-06)
+
+### Added
+
+- **`form` and `labels` on every form field**, as on a native input: the form the field belongs to, by nesting or by its `form` attribute, and the `<label>` elements that point at it. They complete the constraint API that came in 0.32.0.
+- **`counter` on `nldd-multi-line-text-field`.** With `maxlength`, the field shows how many characters are left, at the bottom right or to the left of the button. You may type past the limit: the count then says how many are too many, and the field is invalid with `tooLong` until the text is short enough. A screen reader hears the limit with the field, and the count when typing pauses, from 80% of the limit. Without `counter`, `maxlength` still stops typing at the limit, as on a native textarea. Six translation keys under `components.multi-line-text-field`.
+- **`value` on `nldd-radio-button-group`.** It reads the value of the checked field, or `''`, and setting it checks the field with that value, as `value` does on the radios of a native form. It fires no `change`. A value set before the fields are there waits for them.
+- **`nldd-token-field` tells a screen reader what was added or removed.** The input is empty again after either, so nothing said what happened. It now reads "Nederland toegevoegd" or "België verwijderd", by the token's label. A `values` set by the app is not announced. Two translation keys: `components.token-field.added-text` and `components.token-field.removed-text`.
+
+### Changed
+
+- **`nldd-multi-line-text-field` fades its text at an edge where more is to scroll.** A field that scrolls cut its last line in half against the count or the button. The text now fades out at the bottom while there is more below, and at the top once you have scrolled, as in a menu. The resize grip stays visible.
+- **`nldd-menu` listens on the document only while it needs to.** A closed menu no longer keeps a click listener on the document, which matters on a page with many menus.
+
+### Fixed
+
+- **A page link of `nldd-pagination` opens in a new tab with Cmd or Ctrl.** With `href-pattern` every click on a page went through the component, so Cmd-click, Ctrl-click and Shift-click opened the page in the same tab. A click with a modifier is now left to the browser, without `page-change`.
+- **The text of an `expandable` `nldd-button` is centered in a stacked `nldd-button-group`.** The room for the chevron was only kept on both sides with `width="full"`, so in a group that stretches its buttons the text and icon stood off to the left. The button now centers its content however it is stretched.
+- **The square ends of the `nldd-slider` track no longer show beside the thumb at the minimum or maximum.** Since the track got square corners, its corners stuck out past the round thumb at either end. An end is now cut by a pixel while a thumb is on it, so the track keeps its full length everywhere else.
+- **Focus goes back to the menu's button when an overlay opened from a menu item closes.** A sheet or dialog that opened while the chosen item still blinked, from a `select` handler or a fast server, remembered the item. By the time it closed, the menu was closed too, and focus fell to the page, so the next Tab started at the top. It now remembers the button that opened the menu.
+- **`nldd-combo-box` picks the right option after the page replaces them while it is open.** With `no-filter` and options from a server search, none of the new options was highlighted, so Enter chose nothing, closed the menu and cleared what you typed. The first new option is now highlighted, as it is when the list opens.
+- **`nldd-toolbar` measures again when a text inside an item gets longer.** A count that arrives later on a tab in a `nldd-tab-bar` made the tabs cut off their text, and none went to the tab bar's menu. The toolbar now gives the item the room it needs, or moves tabs to the menu when there is none.
+
+## [0.32.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.31.0...v0.32.0) (2026-12-04)
+
+### Highlights
+
+- **Corners are square.** Surfaces, controls, fields, menus, tooltips, tracks and tiles have square corners now. What is round by its shape stays round: the switch, the radio button, an avatar, a badge, the thumb of a slider and the markers of a step bar. Every `--primitives-corner-radius-*` from `xxs` to `xxxl` is `0px`.
+
+### Breaking
+
+- **Corners are square by default.** No rule: the corner tokens keep their names and get `0px`, so nothing in an app is wrong, it only looks different.
+- **A pane of `nldd-bar-split-view` now takes `hide-below` and `hide-above`, the same attributes as a cell, instead of `above`, `below` and `only`.** React drops an attribute that starts with "on" from a plain element, so `<div only="sm">` showed at every width. The values mean what they meant: `above="md"` is `hide-below="md"`, `below="md"` is `hide-above="md"`, and `only="md"` is `hide-below="md" hide-above="md"`. A pane also takes a length now, as a cell does: `hide-below="480px"` compares it with the width of the view. `nldd lint --fix` changes all three and reports them as `bar-split-view-visibility-renamed`. A pane with more than one kept only the one that counted, `only` before `above` and `above` before `below`, and the fix keeps that one and removes the others.
+- **`layout` is gone from `nldd-hero`: `main-position` says where the content area stands and whether it overlaps.** The overlap has three positions of its own, `overlap-left` (the default), `overlap-center` and `overlap-right`; the eight positions on the image keep their names. `layout="contained"` with a position becomes that position, and without one `bottom-left`; `layout="overlap"` becomes the overlap position on the same side. `nldd lint` reports `layout` as `hero-layout-renamed`, which takes over the suppressions of `hero-corner-layout-no-effect`.
+- **A hero with a `main-position` such as `top-right` and no `layout` now keeps its content area on the image.** No rule: the same markup is valid before and after, and only meant overlap because overlap was the default layout. Look up every `nldd-hero` with a `main-position` and no `layout`, and give it the overlap position on the same side (`top-right` and `right` become `overlap-right`) to keep it as it was.
+- **`shape` on `nldd-image` is `rectangle` or `circle`; `square` and `rounded` are gone.** With square corners by default the two looked the same. `rectangle`, the default, takes the new `--semantics-images-corner-radius`, as an image in `nldd-rich-text` does. `nldd lint` reports the old values as `image-shape-renamed`, and `--fix` changes them.
+- **`--semantics-tiles-corner-radius` is now `--semantics-tiles-corner-ratio`, a number instead of a percentage.** It is `0` now that corners are square; `0.2` gives the corner of a fifth it had. `nldd-keyboard-shortcut` takes its corner from it too, as that part of its height, so one number sets the tile of `nldd-icon`, the organization `nldd-avatar` and the keycap. `nldd lint` reports the old name as `token-not-found`.
+
+### Added
+
+- **`--semantics-images-corner-radius`**, the corner of `nldd-image` and of an image in `nldd-rich-text`. It points to `--primitives-corner-radius-md`, so it is square by default. Both took the corner of a control before.
+- **`--semantics-tracks-corner-radius`, `--semantics-tracks-line-cap` and `--semantics-data-bars-corner-radius`**, so the rounding of tracks and data bars is set in one place. A track is the bar of `nldd-progress-bar` and `nldd-slider`, the compact bar of `nldd-step-bar`, and the arc of `nldd-progress-circle` and `nldd-activity-indicator`; a data bar is a segment of a `distribution` progress bar and a bar in the histogram of `nldd-slider`. Like every corner they are square by default: `0`, `butt` and `0`. The histogram bars take the radius of the distribution segments.
+- **`validity`, `validationMessage`, `willValidate`, `checkValidity()` and `reportValidity()` on every form field**, as on a native input. The reference of `nldd-date-field` and `nldd-time-field` already pointed to `validity`, but the element did not have it. Now a filter without a submit can tell an empty date field from one with text that is no date: `field.validity.badInput` on `change`.
+
+### Changed
+
+- **`nldd-number-field` sizes its value itself: room for the longest number from `min` to `max`, and at least 56px.** It used to take the width a browser gives a native number input, which on an iPhone left about 36px for the digits beside two buttons of 34px. A field with `width` keeps the width you set.
+- **An expandable `nldd-button` with a width keeps its label on the center line of the button.** The chevron stands at the edge, and the room it takes on the right is now on the left too, so a button with a chevron and one without stack with their labels aligned. With `horizontal-alignment` left or right, or without a width, nothing changes.
+- **`corner` on `nldd-hero` works in every position.** With a content area that overlaps, the image takes the corner of the bottom position on its side, and the content area stays square, at its distance from the edge; a centered content area on the image gets its corner on the side of the corner of the image. Both heroes stayed rectangular before.
+- **On sm and md the image of an `nldd-hero` runs to the edges of the page.** It stood within the page margin, which leaves little image on a small screen. The content area under it on sm, and a content area that overlaps on md, keeps the page margin from the edge; a content area on the image on md stands in its corner, with the page margin as padding on the side of the edge. Either way the content area lines up with the content of the page.
+- **A content area of `nldd-hero` with `main-background="base"` has the highlight border of a card, with or without media.** Without media it had a line in the text color, and over an image the white content area ran into a white section below it without an edge.
+- **A quote in `nldd-blockquote` and `nldd-rich-text` stands three quarters of a line from its border, and has no space on the right.** A whole line, about 34px, made the border read as a loose line in the margin; three quarters is about 26px. The distance now follows the quote itself, so a quote with `size="lg"` or a custom size keeps it in proportion, where it used to stay at the distance of a medium quote. On the right the space only made the quote narrower than the text around it: `nldd-blockquote` already limits its line length, and in `nldd-rich-text` the column does.
+- **An `nldd-toolbar` with `size="sm"` has 8px between its items, as at md and lg.** At 6px two segmented controls side by side read as one.
+- **On a narrow screen `nldd-top-navigation-bar` shows the ribbon without the wordmark.** Beside the ribbon a phone has room for only a few words per line, so an official name with its ministry under it took up to seven lines, more than the hero below it. The wordmark returns from md up, and a screen reader still hears it as the name of the logo.
+- **The website title of `nldd-top-navigation-bar` is centered under the ribbon again on a narrow screen.** With the ribbon alone in the middle, a title at the left stood beside the axis of the bar. Without a logo it is centered too, so it is in the same place on every site.
+- **A touch on `nldd-list-item` and `nldd-list-item-segment` shows the press only after 150ms**, as iOS does. A tap that opens a row flashed grey before the row turned blue, and a touch that became a scroll flashed grey too. A tap now goes straight to the next state, and only a slow press shows grey. A mouse and a pen still show the press at once.
+
+### Fixed
+
+- **The credit of an `nldd-image` without a caption starts at the left edge.** The empty place of the caption still took the 8px gap before the credit, so a credit alone stood indented from the image.
+- **`nldd-menu-bar` keeps the `current` item in the bar**, as `nldd-tab-bar` does: when it would fall behind the overflow button, the items before it go to the menu instead. Under the title of a page the bar is often the only sign of where you are.
+- **`nldd-bar-split-view` follows a bar that changes height** while the view keeps its size, in root scroll mode. A bar that was tall while it loaded left the divider and the bars below it at that height, and a sticky header of `nldd-page` stuck there too.
+- **`nldd-number-field` reads a value set as a string as a number.** React 19 sets an attribute as the property, so `value="6"` arrived as text and + made it 61 instead of 7.
+- **`nldd-one-time-code-field` keeps typing in order between filled boxes.** After a character the focus ring moved on to the next box even when it was filled, and the next character then skipped that box: typing 4 twice after the first 3 of 33333 gave 34343. The ring now stays on the box you just filled until the next one is empty, and the same keys give 34433.
+
 ## [0.31.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.30.1...v0.31.0) (2026-12-02)
 
 ### Highlights

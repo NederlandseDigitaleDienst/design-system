@@ -47,6 +47,7 @@ export { NLDDVisuallyHidden } from './content/visually-hidden/visually-hidden.js
 export { NLDDForm } from './forms/form/form.js';
 export { NLDDFormActions } from './forms/form-actions/form-actions.js';
 export { NLDDFormField } from './forms/form-field/form-field.js';
+export { NLDDFormFieldRow } from './forms/form-field-row/form-field-row.js';
 export { NLDDValidationList } from './forms/validation-list/validation-list.js';
 export { NLDDFormSection } from './forms/form-section/form-section.js';
 

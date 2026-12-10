@@ -420,6 +420,23 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._input?.focus();
 	};
 
+	/**
+	 * Keeps a highlight on a visible option while the menu is open, so Enter
+	 * picks something, as it does right after opening. Options that replaced
+	 * others start on the first one, also when the page reused an element that
+	 * was highlighted in the old list. Options that were only added keep the
+	 * highlight where the arrow keys put it.
+	 */
+	private _seatHighlight(replaced: boolean): void {
+		if (!this._menu) return;
+		const current = this._menu.getHighlighted();
+		if (replaced || !current || current.hidden) {
+			for (const item of this._ownMenuItems()) item.removeAttribute('highlighted');
+			this._menu.moveHighlight('next');
+		}
+		this._updateActiveDescendant();
+	}
+
 	private _updateActiveDescendant(): void {
 		this._highlightedId = this._menu?.getHighlightedId() ?? '';
 	}
@@ -451,12 +468,16 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	 * with allow-custom a menu whose options all went away closes again, as it
 	 * would on typing. Only while the user is still in the field.
 	 */
-	private _handleMenuItemsChange = (): void => {
+	private _handleMenuItemsChange = (records: MutationRecord[]): void => {
 		if (!this._menu || this.shadowRoot?.activeElement !== this._input) return;
 		if (this._menu.matches(':popover-open')) {
-			if (this.allowCustom && !this._hasVisibleMenuItems()) this._closeMenu();
+			if (this.allowCustom && !this._hasVisibleMenuItems()) {
+				this._closeMenu();
+				return;
+			}
 			// Options that came in after the keystroke, as a server sends them.
-			else this._menu._announceResults();
+			this._seatHighlight(records.some((record) => Array.from(record.removedNodes).some((node) => node.nodeType === Node.ELEMENT_NODE)));
+			this._menu._announceResults();
 			return;
 		}
 		if (this._openPending && this._hasVisibleMenuItems()) {

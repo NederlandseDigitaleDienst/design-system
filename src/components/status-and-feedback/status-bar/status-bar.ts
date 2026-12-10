@@ -17,8 +17,9 @@
  * The whole bar can be clickable: set `href` (renders an `<a>`) or `button`
  * (renders a `<button>`; listen for the native `click` event). Without either
  * the bar is static. On interaction a chevron appears as an affordance. One
- * action per bar at most; several actions, or links in running text, belong in
- * nldd-banner.
+ * action per bar at most: more text, or more actions, go on the page or sheet
+ * it opens. nldd-banner is no alternative, since it belongs in the content of a
+ * page and not above the app.
  *
  * ## Placement
  * The bar is the first thing on the screen: above nldd-top-navigation-bar or

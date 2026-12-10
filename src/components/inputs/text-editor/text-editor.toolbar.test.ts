@@ -97,7 +97,7 @@ describe('nldd-text-editor toolbar in a slot', () => {
 		const el = await make(`
 			<nldd-segmented-control slot="toolbar" type="checkbox" accessible-label="Nadruk">
 				<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet"></nldd-segmented-control-item>
-				<nldd-segmented-control-item text-editor-command="highlight" value="highlight" text="Markeren"></nldd-segmented-control-item>
+				<nldd-segmented-control-item text-editor-command="textHighlight" value="textHighlight" text="Markeren"></nldd-segmented-control-item>
 			</nldd-segmented-control>`, 'een **==woord==**');
 		const [bold, highlight] = el.querySelectorAll('nldd-segmented-control-item');
 		// Both on from the text, not from a press: the group never saw them.
@@ -149,7 +149,7 @@ describe('nldd-text-editor toolbar in a slot', () => {
 			<div style="width: 120px">
 				<nldd-text-editor accessible-label="t">
 					<nldd-toolbar slot="toolbar" accessible-label="Opmaak">
-						<nldd-toolbar-item slot="start" label="Vet">
+						<nldd-toolbar-item slot="start">
 							<nldd-toggle-button text-editor-command="bold" text="Vet met een lange naam"></nldd-toggle-button>
 							<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="bold" text="Vet"></nldd-menu-item>
 						</nldd-toolbar-item>
@@ -180,8 +180,8 @@ describe('nldd-text-editor toolbar in a slot', () => {
 	it('disables every control in a disabled editor, and all but copy when read-only', async () => {
 		const el = await make(`
 			<nldd-toolbar slot="toolbar" accessible-label="Opmaak">
-				<nldd-toolbar-item slot="start" label="Vet"><nldd-toggle-button text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item>
-				<nldd-toolbar-item slot="start" label="Kopieer"><nldd-button text-editor-command="copy" text="Kopieer"></nldd-button></nldd-toolbar-item>
+				<nldd-toolbar-item slot="start"><nldd-toggle-button text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item>
+				<nldd-toolbar-item slot="start"><nldd-button text-editor-command="copy" text="Kopieer"></nldd-button></nldd-toolbar-item>
 			</nldd-toolbar>`);
 		el.view.dispatch({ selection: { anchor: 0, head: 3 } });
 		await settle(el);
@@ -204,7 +204,7 @@ describe('nldd-text-editor toolbar elsewhere, with text-editor-for', () => {
 		root = await fixture<HTMLElement>(`
 			<div>
 				<nldd-toolbar text-editor-for="notities" accessible-label="Opmaak">
-					<nldd-toolbar-item slot="start" label="Cursief">
+					<nldd-toolbar-item slot="start">
 						<nldd-toggle-button text-editor-command="italic" text="Cursief"></nldd-toggle-button>
 					</nldd-toolbar-item>
 				</nldd-toolbar>

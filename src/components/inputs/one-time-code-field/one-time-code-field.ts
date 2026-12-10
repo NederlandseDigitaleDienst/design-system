@@ -544,7 +544,11 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 		return this.getAttribute('data-fit') === 'field';
 	}
 
-	/** Writes characters from the caret on; a whole code at once replaces what was there. */
+	/**
+	 * Writes characters from the caret on; a whole code at once replaces what was there.
+	 * The caret then moves to the next box if it is empty, and otherwise stays after the
+	 * last character written, so typing on between filled boxes fills them one by one.
+	 */
 	private _write(text: string, pasted: boolean): void {
 		if (pasted && text.length === this.boxes) {
 			this._setChars(text.split(''), this.boxes - 1);
@@ -558,7 +562,7 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 			chars[box] = char;
 			box++;
 		}
-		this._setChars(chars, box);
+		this._setChars(chars, box < this.boxes && !chars[box] ? box : box - 1);
 	}
 
 	public _handleKeydown(e: KeyboardEvent): void {

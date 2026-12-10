@@ -207,7 +207,7 @@ export const menuStyles = css`
 
 	/* Sibling of .menu so role="status" stays outside menu's required-owned
 	   children (WCAG 4.1.3); visually hidden, kept in the a11y tree. */
-	.menu__live-region {
+	.menu__announcer {
 		${visuallyHidden}
 	}
 

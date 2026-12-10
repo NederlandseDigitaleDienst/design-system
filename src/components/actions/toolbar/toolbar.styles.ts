@@ -22,21 +22,12 @@ export const toolbarStyles = css`
 		   spacer basis doesn't over-subtract and pull the center off-center. */
 		--_toolbar-left-spacer-gap: var(--_toolbar-gap);
 		--_toolbar-right-spacer-gap: var(--_toolbar-gap);
-		--_toolbar-label-margin-top: var(--primitives-space-4);
 
 		${inheritedTextReset}
 		box-sizing: border-box;
 		display: block;
 		width: 100%;
 		min-width: 0;
-	}
-
-	:host([size="sm"]) {
-		--_toolbar-gap: var(--primitives-space-6);
-	}
-
-	:host([size="lg"]) {
-		--_toolbar-gap: var(--primitives-space-8);
 	}
 
 	:host([hidden]) {
@@ -128,19 +119,6 @@ export const toolbarStyles = css`
 	.toolbar__overflow-button.is-hidden {
 		display: none;
 	}
-
-	.toolbar__overflow-button-label {
-		display: none;
-		margin-top: var(--_toolbar-label-margin-top);
-		--context-content-color: var(--semantics-content-color);
-		color: var(--semantics-content-color);
-		font: var(--primitives-font-body-xs-regular-flat);
-		white-space: nowrap;
-	}
-
-	:host([show-item-labels]) .toolbar__overflow-button-label {
-		display: block;
-	}
 `;
 
 export const toolbarItemStyles = css`
@@ -154,7 +132,6 @@ export const toolbarItemStyles = css`
 		--_toolbar-item-width: auto;
 		--_toolbar-item-preferred-width: auto;
 		--_toolbar-item-shrunk-min-width: 0px;
-		--_toolbar-item-label-margin-top: var(--primitives-space-4);
 
 		display: inline-flex;
 		max-width: var(--_toolbar-item-max-width);
@@ -206,22 +183,6 @@ export const toolbarItemStyles = css`
 	:host(:state(solo-fluid)) .toolbar__item-content ::slotted(*),
 	:host(:state(shrinkable)) .toolbar__item-content ::slotted(*) {
 		width: 100%;
-	}
-
-
-	/* # Elements */
-
-	.toolbar__item-label {
-		display: none;
-		margin-top: var(--_toolbar-item-label-margin-top);
-		--context-content-color: var(--semantics-content-color);
-		color: var(--semantics-content-color);
-		font: var(--primitives-font-body-xs-regular-flat);
-		white-space: nowrap;
-	}
-
-	:host(:state(show-item-labels)) .toolbar__item-label {
-		display: block;
 	}
 
 

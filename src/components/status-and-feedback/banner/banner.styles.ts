@@ -52,6 +52,7 @@ export const bannerStyles = css`
 	   right gives the button equal air on both sides of its corner. */
 
 	:host([size="sm"]) {
+		--_banner-corner-radius: var(--primitives-corner-radius-lg);
 		--_banner-padding: var(--primitives-space-8);
 		--_banner-variant-icon-size: var(--primitives-space-24);
 		--_banner-column-gap: var(--primitives-space-4);

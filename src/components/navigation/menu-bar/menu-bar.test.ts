@@ -365,6 +365,86 @@ describe('nldd-menu-bar – overflow detection', () => {
 		expect(overflowButton.style.display).toBe('inline-block');
 	});
 
+	// Under the title of a page the bar is the only sign of where you are.
+	it('keeps the current item in the bar, and moves the item before it to the menu', async () => {
+		el = await fixture(`
+			<nldd-menu-bar>
+				<nldd-menu-bar-item text="Overzicht"></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Documenten"></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Planning"></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Geschiedenis" current></nldd-menu-bar-item>
+			</nldd-menu-bar>
+		`);
+		await waitForUpdate(el);
+
+		// 300px for four items of 100px and a button of 44px: two fit.
+		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(300);
+		const items = el.querySelectorAll('nldd-menu-bar-item');
+		items.forEach(item => vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100));
+		const overflowButton = el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement;
+		vi.spyOn(overflowButton, 'offsetWidth', 'get').mockReturnValue(44);
+
+		(el as any)._updateOverflow();
+
+		expect([...items].map(item => item.hasAttribute('data-overflow'))).toEqual([false, true, true, false]);
+		expect(items[3].style.display).not.toBe('none');
+	});
+
+	it('keeps the current item in the bar when it alone is wider than the bar', async () => {
+		el = await fixture(`
+			<nldd-menu-bar>
+				<nldd-menu-bar-item text="Overzicht"></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Documenten"></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Geschiedenis" current></nldd-menu-bar-item>
+			</nldd-menu-bar>
+		`);
+		await waitForUpdate(el);
+		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(120);
+		const items = el.querySelectorAll('nldd-menu-bar-item');
+		items.forEach(item => vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100));
+		vi.spyOn(el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement, 'offsetWidth', 'get').mockReturnValue(44);
+
+		(el as any)._updateOverflow();
+
+		expect([...items].map(item => item.hasAttribute('data-overflow'))).toEqual([true, true, false]);
+		expect(items[2].style.display).not.toBe('none');
+	});
+
+	it('cuts as before when the current item fits', async () => {
+		el = await fixture(`
+			<nldd-menu-bar>
+				<nldd-menu-bar-item text="Overzicht" current></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Documenten"></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Planning"></nldd-menu-bar-item>
+			</nldd-menu-bar>
+		`);
+		await waitForUpdate(el);
+		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(200);
+		const items = el.querySelectorAll('nldd-menu-bar-item');
+		items.forEach(item => vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100));
+		vi.spyOn(el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement, 'offsetWidth', 'get').mockReturnValue(44);
+
+		(el as any)._updateOverflow();
+
+		expect([...items].map(item => item.hasAttribute('data-overflow'))).toEqual([false, true, true]);
+	});
+
+	it('lays out again when another item becomes current', async () => {
+		el = await fixture(`
+			<nldd-menu-bar>
+				<nldd-menu-bar-item text="Overzicht" current></nldd-menu-bar-item>
+				<nldd-menu-bar-item text="Documenten"></nldd-menu-bar-item>
+			</nldd-menu-bar>
+		`);
+		await waitForUpdate(el);
+		const spy = vi.spyOn(el as any, 'requestOverflowUpdate');
+		const items = el.querySelectorAll<HTMLElement & { current: boolean; updateComplete: Promise<boolean> }>('nldd-menu-bar-item');
+		items[0].current = false;
+		items[1].current = true;
+		await items[1].updateComplete;
+		expect(spy).toHaveBeenCalled();
+	});
+
 	it('keeps an overflowed link a link, with aria-current on the current page', async () => {
 		el = await fixture(`
 			<nldd-menu-bar>

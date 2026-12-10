@@ -47,7 +47,7 @@ export function codeViewerTemplate(component: NLDDCodeViewer): TemplateResult {
 					></nldd-icon-button>
 				</nldd-tooltip>
 			</div>
-			<div class="code-viewer__live-region"
+			<div class="code-viewer__announcer"
 				role="status"
 				aria-live="polite"
 			>${liveRegionText}</div>

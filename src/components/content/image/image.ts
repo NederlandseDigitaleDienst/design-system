@@ -21,7 +21,7 @@
  * @keywords afbeelding, foto
  * @related nldd-avatar
  *
- * @attr {'square'|'rounded'|'circle'} shape - Corner shape (default: 'square')
+ * @attr {'rectangle'|'circle'} shape - Shape of the image (default: 'rectangle'). 'rectangle' takes `--semantics-images-corner-radius`, as an image in nldd-rich-text does. 'circle' makes a circle of a square image and an ellipse of any other
  * @attr {number|string|'full'} width - Display width, never wider than the parent. `full` (default) fills the parent. A number is pixels and also sets the `<img>` layout-hint width; any other CSS length (`20rem`, `50%`) only sets the width, so reserve space with `height` or `aspect-ratio`. Written as an inline `max-width` on the host, so it holds against a rule from a parent such as `nldd-rich-text`, and against one of your own.
  * @attr {number} height - Height in pixels as a layout hint for the `<img>`, not a display height. With a `width` in pixels the browser takes the ratio of the two and reserves the space before the image loads; the shown height follows from the width. With any other `width` it does nothing: reserve space with `aspect-ratio` instead.
  * @attr {string} aspect-ratio - Aspect ratio in CSS form (e.g. "16/9", "1/1", "4/3").
@@ -79,7 +79,7 @@ import '../icon/icon.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { setState } from '../../../utilities/element-state.js';
 
-export type ImageShape = 'square' | 'rounded' | 'circle';
+export type ImageShape = 'rectangle' | 'circle';
 export type ImageObjectFit = 'cover' | 'contain' | 'fill' | 'scale-down' | 'none';
 export type ImageObjectPosition = 'center' | 'top' | 'bottom' | 'left' | 'right';
 export type ImageLoading = 'lazy' | 'eager';
@@ -116,8 +116,8 @@ function hasAriaName(el: Element): boolean {
 export class NLDDImage extends withTranslations(LitElement, nlddImageTranslations) {
 	static override styles = imageStyles;
 
-	@property({ reflect: true, converter: reflectNonDefault<ImageShape>('square') })
-	shape: ImageShape = 'square';
+	@property({ reflect: true, converter: reflectNonDefault<ImageShape>('rectangle') })
+	shape: ImageShape = 'rectangle';
 
 	/** `'full'` (fills the parent) or a numeric pixel string like `'320'`.
 	 *  Typed as `string` because `type: String` means a `width="320"`

@@ -2,18 +2,18 @@ import type { MarkdownConfig } from '@lezer/markdown';
 
 /* `==text==` marks text, as a highlighter does on paper (#528). Not CommonMark
  * or GFM, but the form markdown-it-mark, Obsidian, Typora and Pandoc's `mark`
- * extension read, and it renders to `<mark>`. It parses the way GFM's
- * strikethrough does: two characters that open and close by the same flanking
- * rules, so `a == b` stays text. */
+ * extension read, and it renders to `<mark>`. It parses the way `_` emphasis
+ * does: two characters that open and close by the same flanking rules, and
+ * never inside a word, so `a == b` and `a==b` stay text. */
 
 const PUNCTUATION = /[\p{S}\p{P}]/u;
 const EQUALS = 61;
-const HighlightDelim = { resolve: 'Highlight', mark: 'HighlightMark' };
+const TextHighlightDelim = { resolve: 'TextHighlight', mark: 'TextHighlightMark' };
 
-export const Highlight: MarkdownConfig = {
-	defineNodes: ['Highlight', 'HighlightMark'],
+export const TextHighlight: MarkdownConfig = {
+	defineNodes: ['TextHighlight', 'TextHighlightMark'],
 	parseInline: [{
-		name: 'Highlight',
+		name: 'TextHighlight',
 		parse(cx, next, pos) {
 			// Exactly two: not the last two of `===`, nor the first two.
 			if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS || cx.char(pos - 1) === EQUALS) return -1;
@@ -23,12 +23,14 @@ export const Highlight: MarkdownConfig = {
 			const sAfter = /\s|^$/.test(after);
 			const pBefore = PUNCTUATION.test(before);
 			const pAfter = PUNCTUATION.test(after);
+			const leftFlanking = !sAfter && (!pAfter || sBefore || pBefore);
+			const rightFlanking = !sBefore && (!pBefore || sAfter || pAfter);
 			return cx.addDelimiter(
-				HighlightDelim,
+				TextHighlightDelim,
 				pos,
 				pos + 2,
-				!sAfter && (!pAfter || sBefore || pBefore),
-				!sBefore && (!pBefore || sAfter || pAfter),
+				leftFlanking && (!rightFlanking || pBefore),
+				rightFlanking && (!leftFlanking || pAfter),
 			);
 		},
 		after: 'Emphasis',

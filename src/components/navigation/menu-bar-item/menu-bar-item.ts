@@ -152,6 +152,10 @@ export class NLDDMenuBarItem extends LitElement {
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
 		if (changed.has('compact')) styleState(this, 'compact', this.compact);
+		// The bar keeps the current item out of its overflow menu.
+		if (changed.has('current') && this.hasUpdated) {
+			(this.parentElement?.closest('nldd-menu-bar') as { requestOverflowUpdate?: () => void } | null)?.requestOverflowUpdate?.();
+		}
 	}
 
 	override firstUpdated(): void {

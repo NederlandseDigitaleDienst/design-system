@@ -118,7 +118,8 @@ describe('nldd-admonition', () => {
 	});
 
 	it('keeps the bar square with its line until the content has closed', async () => {
-		el = await fixture('<nldd-admonition text="Vraag" collapsible><p>Inhoud</p></nldd-admonition>');
+		// The default theme has square corners; a radius shows when the bar rounds.
+		el = await fixture('<nldd-admonition text="Vraag" collapsible style="--primitives-corner-radius-lg: 12px"><p>Inhoud</p></nldd-admonition>');
 		expect(getComputedStyle(titleBar()!).boxShadow).toContain('0px -1px 0px');
 		el.collapsed = true;
 		await el.updateComplete;

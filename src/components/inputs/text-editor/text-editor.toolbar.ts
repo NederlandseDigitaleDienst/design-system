@@ -17,6 +17,7 @@ const FOR_ATTR = 'text-editor-for';
 export interface CommandTarget extends HTMLElement {
 	disabled: boolean;
 	readonly: boolean;
+	noTextHighlight: boolean;
 	getState(): TextEditorState;
 	runCommand(name: string, payload?: unknown): void;
 }
@@ -36,7 +37,7 @@ function currentList(state: TextEditorState): ListValue {
 	return active.taskList ? 'task' : active.orderedList ? 'ordered' : active.bulletList ? 'bullet' : 'none';
 }
 
-const TOGGLES = new Set(['bold', 'italic', 'inlineCode', 'strikethrough', 'highlight', 'link', 'quote', 'codeBlock', 'taskList']);
+const TOGGLES = new Set(['bold', 'italic', 'inlineCode', 'strikethrough', 'textHighlight', 'link', 'quote', 'codeBlock', 'taskList']);
 
 /** Whether the command is on at the caret, for a toggle or a menu item. */
 function isActive(name: string, arg: unknown, state: TextEditorState): boolean {
@@ -51,13 +52,14 @@ function isActive(name: string, arg: unknown, state: TextEditorState): boolean {
 
 // Formatting inside code is literal text: the inline formats are off in any
 // code, the block formats in a code block. A text style stays, as the way out.
-const INLINE = new Set(['bold', 'italic', 'strikethrough', 'highlight', 'link']);
+const INLINE = new Set(['bold', 'italic', 'strikethrough', 'textHighlight', 'link']);
 const BLOCK = new Set(['inlineCode', 'quote', 'bulletList', 'taskList', 'setList', 'heading']);
 
 /** Whether the command can run now. */
 function canRun(name: string, target: CommandTarget, state: TextEditorState): boolean {
 	if (target.disabled) return false;
 	if (target.readonly) return name === 'copy';
+	if (name === 'textHighlight' && target.noTextHighlight) return false;
 	const { active } = state;
 	if (INLINE.has(name)) return !active.inlineCode && !active.codeBlock;
 	if (BLOCK.has(name)) return !active.codeBlock;

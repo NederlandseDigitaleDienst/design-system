@@ -3,6 +3,7 @@ import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { fixture, cleanup, waitForUpdate } from '../test-utils.js';
 import { FormAssociated, type FormValue } from './form-associated-mixin.js';
+import '../components/inputs/text-field/text-field.js';
 
 class TestField extends FormAssociated(LitElement) {
 	@property({ type: String, reflect: true })
@@ -28,6 +29,36 @@ describe('FormAssociated', () => {
 	let el: HTMLElement;
 
 	afterEach(() => cleanup(el));
+
+	// Every field answers as a native input does, so its own verdict can be read
+	// without a form around it.
+	it('answers validity, validationMessage and checkValidity on the element', async () => {
+		el = await fixture('<test-form-field name="a"></test-form-field>');
+		const field = el as TestField;
+		expect(field.validity.valid).toBe(true);
+		expect(field.checkValidity()).toBe(true);
+
+		let invalid = 0;
+		field.addEventListener('invalid', () => invalid++);
+		field.setCustomValidity('Bestaat al');
+		expect(field.validity.customError).toBe(true);
+		expect(field.validationMessage).toBe('Bestaat al');
+		expect(field.checkValidity()).toBe(false);
+		expect(invalid).toBe(1);
+		expect(field.willValidate).toBe(true);
+	});
+
+	it('answers for a constraint set in the same task, before the render', async () => {
+		el = await fixture<HTMLElement>('<nldd-text-field value="Dakisolatie"></nldd-text-field>');
+		const field = el as unknown as { required: boolean; value: string; checkValidity(): boolean; validity: ValidityState };
+		await waitForUpdate(el);
+		expect(field.checkValidity()).toBe(true);
+
+		field.required = true;
+		field.value = '';
+		expect(field.validity.valueMissing).toBe(true);
+		expect(field.checkValidity()).toBe(false);
+	});
 
 	it('submits its value under name', async () => {
 		el = await fixture<HTMLFormElement>('<form><test-form-field name="field" value="a"></test-form-field></form>');
@@ -67,6 +98,17 @@ describe('FormAssociated', () => {
 		await waitForUpdate(field);
 
 		expect(field.disabled).toBe(true);
+	});
+
+	it('answers form and labels as a native input does', async () => {
+		el = await fixture<HTMLFormElement>(`
+			<form><label for="x">Naam</label><test-form-field id="x" name="field"></test-form-field></form>
+		`);
+		const field = el.querySelector('test-form-field') as TestField;
+		await waitForUpdate(field);
+
+		expect(field.form).toBe(el);
+		expect([...field.labels].map((label) => label.textContent)).toEqual(['Naam']);
 	});
 
 	it('leaves updated() to the component', async () => {

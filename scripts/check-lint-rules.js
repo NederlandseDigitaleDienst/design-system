@@ -77,6 +77,10 @@ function checkName({ id, group }) {
 	}
 }
 
+/** An attribute that takes any text somewhere, such as `hide-below`, which also takes a length. */
+const isFreeText = (attribute) =>
+	Object.values(data.tags).some((tag) => [tag.attrs, tag.childAttrs, tag.descendantAttrs ?? {}, tag.globalAttrs ?? {}].some((attrs) => attrs[attribute] && !attrs[attribute].values));
+
 const existsAsValue = (attribute, value) =>
 	Object.values(data.tags).some((tag) => (attribute === 'slot' ? tag.slots.includes(value) : tag.attrs[attribute]?.values?.includes(value)));
 
@@ -89,12 +93,23 @@ function checkFix({ id, context, fix, removed = [] }) {
 	for (const name of fix?.remove ?? []) {
 		if (!removed.includes(name)) problems.push(`${id}: the fix removes ${name}, which is not in removed.`);
 	}
-	for (const [from, to] of Object.entries(fix?.flag ?? {})) {
+	for (const [from, flags] of Object.entries(fix?.flag ?? {})) {
 		if (!removed.includes(from)) problems.push(`${id}: the fix turns ${from} into a flag, and ${from} is not in removed.`);
 		// The new attribute, or the new attribute with the value it takes: `spin-buttons="none"`.
-		const [, name, value] = /^([a-z0-9-]+)(?:="([^"]*)")?$/.exec(to) ?? [];
-		if (!name || !allAttributes.has(name)) problems.push(`${id}: the fix turns ${from} into ${to}, which no component has.`);
-		else if (value !== undefined && !existsAsValue(name, value)) problems.push(`${id}: the fix sets ${name} to ${value}, which no component has.`);
+		// Per value, one or more of them: `hide-below="md" hide-above="md"`.
+		for (const to of typeof flags === 'string' ? [flags] : Object.values(flags)) {
+			for (const written of to.split(/\s+/)) {
+				const [, name, value] = /^([a-z0-9-]+)(?:="([^"]*)")?$/.exec(written) ?? [];
+				if (!name || !allAttributes.has(name)) problems.push(`${id}: the fix turns ${from} into ${to}, which no component has.`);
+				else if (value !== undefined && !existsAsValue(name, value) && !isFreeText(name)) problems.push(`${id}: the fix sets ${name} to ${value}, which no component has.`);
+			}
+		}
+	}
+	for (const [name, winners] of Object.entries(fix?.yields ?? {})) {
+		if (!removed.includes(name)) problems.push(`${id}: the fix lets ${name} yield, and ${name} is not in removed.`);
+		for (const winner of winners) {
+			if (!removed.includes(winner)) problems.push(`${id}: ${name} yields to ${winner}, which is not in removed.`);
+		}
 	}
 	for (const [from, key] of Object.entries(fix?.translation ?? {})) {
 		if (!removed.includes(from)) problems.push(`${id}: the fix moves ${from} into translations, and ${from} is not in removed.`);
@@ -108,7 +123,7 @@ function checkFix({ id, context, fix, removed = [] }) {
 	if (fix?.tag && removed.length === 0) problems.push(`${id}: the fix renames a tag, and removed does not name it.`);
 	for (const [attribute, values] of Object.entries(fix?.value ?? {})) {
 		for (const to of Object.values(values)) {
-			if (!existsAsValue(attribute, to)) problems.push(`${id}: the fix sets ${attribute} to ${to}, which no component has.`);
+			if (!existsAsValue(attribute, to) && !isFreeText(attribute)) problems.push(`${id}: the fix sets ${attribute} to ${to}, which no component has.`);
 		}
 	}
 }

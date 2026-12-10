@@ -2,7 +2,8 @@
   <nldd-bar-split-view>
     <nldd-container
       slot="toolbar-md"
-      only="md"
+      hide-below="md"
+      hide-above="md"
       padding="8"
     >
       <nldd-toolbar accessible-label="Mijn Dienst">
@@ -124,7 +125,7 @@
 
     <nldd-container
       slot="toolbar-lg"
-      above="lg"
+      hide-below="lg"
       padding="8"
     >
       <nldd-toolbar accessible-label="Mijn Dienst">
@@ -365,7 +366,7 @@
     </nldd-navigation-split-view>
     <nldd-container
       slot="toolbar-sm"
-      only="sm"
+      hide-above="sm"
       padding="8"
     >
       <nldd-toolbar

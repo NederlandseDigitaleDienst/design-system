@@ -249,8 +249,22 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * The trailing `click` of that same gesture consumes it in
 	 * `_handleDocumentClick` and must NOT reopen. The flag is gesture-correlated, so
 	 * it's reliable on touch regardless of pointerup→click timing.
+	 * The document listener that spends it is only there while it is set.
 	 * @internal */
-	_collapsedByPointerGesture = false;
+	get _collapsedByPointerGesture(): boolean {
+		return this._pointerGestureMarker;
+	}
+
+	set _collapsedByPointerGesture(value: boolean) {
+		if (value === this._pointerGestureMarker) return;
+		this._pointerGestureMarker = value;
+		// Added after the anchor's own document listener, so the anchor still
+		// reads the marker before this one spends it.
+		if (value && this.isConnected) document.addEventListener('click', this._handleDocumentClick);
+		else document.removeEventListener('click', this._handleDocumentClick);
+	}
+
+	private _pointerGestureMarker = false;
 	private _cleanupAutoUpdate: (() => void) | null = null;
 
 	/** Resolved empty text: emptyText attribute takes precedence, then i18n fallback. */
@@ -303,7 +317,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	_announce(message: string): void {
 		if (!message) return;
 		if (this._announceRaf && message === this._pendingAnnouncement) return;
-		const region = this.shadowRoot?.querySelector<HTMLElement>('.menu__live-region');
+		const region = this.shadowRoot?.querySelector<HTMLElement>('.menu__announcer');
 		if (!region) return;
 		if (this._announceRaf) cancelAnimationFrame(this._announceRaf);
 		this._pendingAnnouncement = message;
@@ -1043,11 +1057,11 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		this.addEventListener('pointercancel', this._forgetPress, true);
 		this.addEventListener('click', this._forgetPress);
 		// The anchor's click reads the gesture marker before the document click
-		// below spends it, so this listener goes first.
+		// that spends it, so this listener goes first.
 		this._anchorInvoker.setOverlay(this as unknown as InvokableOverlay);
 		this._stopWatchingAnchor = watchTrigger(this._anchorInvoker, () =>
 			this.anchorElement || !this.anchor ? null : document.getElementById(this.anchor));
-		document.addEventListener('click', this._handleDocumentClick);
+		if (this._pointerGestureMarker) document.addEventListener('click', this._handleDocumentClick);
 		if (this.hasUpdated) this._watchAnchorPress();
 	}
 
