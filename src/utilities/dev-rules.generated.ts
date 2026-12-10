@@ -2150,6 +2150,16 @@ export const devRules: DevRule[] = [
 		"context": "nldd-menu-item[type]:not([type=\"button\"], [type=\"checkbox\"], [type=\"radio\"], [type=\"submit\"])"
 	},
 	{
+		"id": "invalid-value-message-variant",
+		"message": "`variant` on nldd-message takes: bubble, plain.",
+		"context": "nldd-message[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
+	},
+	{
+		"id": "invalid-value-message-list-divider-color",
+		"message": "`color` on nldd-message-list-divider takes: accent, neutral.",
+		"context": "nldd-message-list-divider[color]:not([color=\"accent\"], [color=\"neutral\"])"
+	},
+	{
 		"id": "invalid-value-modal-dialog-variant",
 		"message": "`variant` on nldd-modal-dialog takes: alert, loading, success.",
 		"context": "nldd-modal-dialog[variant]:not([variant=\"\"], [variant=\"alert\"], [variant=\"loading\"], [variant=\"success\"])"

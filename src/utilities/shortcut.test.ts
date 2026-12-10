@@ -71,6 +71,20 @@ describe('shortcut', () => {
 		expect(displayKeys('Cmd+Shift+Z', 'mac').map((key) => key.name)).toEqual(['Shift', 'Command', 'Z']);
 	});
 
+	it('shows Return, Tab, Escape, Delete and the arrows on macOS as symbols, read as their names', () => {
+		const labels = (spec: string) => displayKeys(spec, 'mac').map((key) => key.label);
+		expect(labels('Enter')).toEqual(['↩']);
+		expect(labels('Cmd+Return')).toEqual(['⌘', '↩']);
+		expect(labels('Shift+Tab')).toEqual(['⇧', '⇥']);
+		expect(labels('Esc')).toEqual(['⎋']);
+		expect(labels('Cmd+Backspace')).toEqual(['⌘', '⌫']);
+		expect(labels('Option+ArrowUp')).toEqual(['⌥', '↑']);
+		expect(labels('Down')).toEqual(['↓']);
+		expect(displayKeys('Cmd+Enter', 'mac').map((key) => key.name)).toEqual(['Command', 'Return']);
+		expect(displayKeys('Enter', 'windows')).toEqual([{ label: 'Enter', name: 'Enter' }]);
+		expect(displayKeys('↩', 'other').map((key) => key.name)).toEqual(['Return']);
+	});
+
 	it('leaves the keys as written on other platforms, and reads a symbol as its name', () => {
 		expect(displayKeys('Shift+Ctrl+K', 'windows')).toEqual([
 			{ label: 'Shift', name: 'Shift' },

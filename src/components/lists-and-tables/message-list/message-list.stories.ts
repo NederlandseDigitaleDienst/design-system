@@ -1,0 +1,178 @@
+import { html } from 'lit';
+import './message-list.js';
+import './message-list-divider.js';
+import '../../content/message/message.js';
+import '../../content/avatar/avatar.js';
+import '../../content/text/text.js';
+import '../../content/rich-text/rich-text.js';
+import '../../inputs/message-composer/message-composer.js';
+import type { NLDDMessageList } from './message-list.js';
+import type { NLDDMessage } from '../../content/message/message.js';
+
+/**
+ * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een eigen
+ * vlak dat scrollt. Hij opent bij het nieuwste bericht en blijft daar zolang je
+ * er bent; scroll je terug, dan blijf je staan waar je leest. Opeenvolgende
+ * berichten van dezelfde persoon horen bij elkaar, en een schermlezer hoort een
+ * nieuw bericht van een ander één keer, als het compleet is.
+ */
+export default {
+	title: 'Components/Lists & Tables/Message List',
+	component: 'nldd-message-list',
+	tags: ['autodocs'],
+	parameters: {
+		componentSource: {
+			file: 'src/components/lists-and-tables/message-list/message-list.ts',
+			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
+		},
+	},
+	args: {
+		accessibleLabel: 'Gesprek met Anouk de Vries',
+		loading: false,
+	},
+};
+
+const anouk = (text: string, datetime: string) => html`
+	<nldd-message author="Anouk de Vries" datetime=${datetime}>
+		<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>
+		<nldd-text text=${text}></nldd-text>
+	</nldd-message>
+`;
+
+const own = (text: string, datetime: string) => html`
+	<nldd-message author="Jij" datetime=${datetime} outgoing>
+		<nldd-text text=${text}></nldd-text>
+	</nldd-message>
+`;
+
+const Template = ({ accessibleLabel, loading }: Record<string, unknown>) => html`
+	<nldd-message-list
+		style="height: 480px"
+		accessible-label=${accessibleLabel}
+		?loading=${loading}
+	>
+		<nldd-message-list-divider text="Gisteren"></nldd-message-list-divider>
+		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', '2026-12-09T16:02')}
+		${anouk('Welke stukken heb je nog van mij nodig?', '2026-12-09T16:02')}
+		${own('De offerte van de dakisolatie en een foto van het dak.', '2026-12-09T16:10')}
+		${own('Een foto met je telefoon is goed genoeg.', '2026-12-09T16:10')}
+		<nldd-message-list-divider text="Vandaag"></nldd-message-list-divider>
+		${anouk('De offerte staat erbij.', '2026-12-10T09:14')}
+		<nldd-message-list-divider color="accent" text="Nieuw"></nldd-message-list-divider>
+		${anouk('En de foto ook. Kan team Uitvoering nu verder?', '2026-12-10T14:32')}
+	</nldd-message-list>
+`;
+
+export const Standaard = Template.bind({});
+
+let answerTimer = 0;
+
+const ask = (event: CustomEvent<{ value: string }>): void => {
+	const composer = event.target as HTMLElement & { busy: boolean };
+	const list = composer.closest('.story-chat')!.querySelector('nldd-message-list')!;
+	const question = document.createElement('nldd-message');
+	question.setAttribute('author', 'Jij');
+	question.setAttribute('outgoing', '');
+	question.innerHTML = '<nldd-text></nldd-text>';
+	question.querySelector('nldd-text')!.setAttribute('text', event.detail.value);
+	list.append(question);
+	const answer = document.createElement('nldd-message') as NLDDMessage;
+	answer.setAttribute('variant', 'plain');
+	answer.setAttribute('author', 'Assistent');
+	answer.setAttribute('ai', '');
+	answer.setAttribute('busy', '');
+	answer.innerHTML = '<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>';
+	list.append(answer);
+	composer.busy = true;
+	const words = 'Voor Aanvraag A-1042 ontbreekt nu niets meer. Team Uitvoering kan de aanvraag verder behandelen.'.split(' ');
+	const text = document.createElement('nldd-text');
+	let shown = 0;
+	window.clearInterval(answerTimer);
+	answerTimer = window.setInterval(() => {
+		if (shown === 0) answer.append(text);
+		shown += 1;
+		text.setAttribute('text', words.slice(0, shown).join(' '));
+		if (shown === words.length || !composer.busy) {
+			window.clearInterval(answerTimer);
+			answer.busy = false;
+			composer.busy = false;
+		}
+	}, 120);
+};
+
+const stop = (event: Event): void => {
+	(event.target as HTMLElement & { busy: boolean }).busy = false;
+};
+
+export const MetEenAssistent = {
+	name: 'Met een assistent',
+	render: () => html`
+		<div class="story-chat"
+			style="display: flex; flex-direction: column; height: 480px"
+		>
+			<nldd-message-list
+				style="flex-grow: 1"
+				accessible-label="Gesprek met de assistent"
+			>
+				<nldd-message author="Jij" outgoing>
+					<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
+				</nldd-message>
+				<nldd-message variant="plain" author="Assistent" ai>
+					<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
+					<nldd-rich-text>
+						<p>Er ontbreekt nog een foto van het dak. De offerte staat erbij.</p>
+					</nldd-rich-text>
+				</nldd-message>
+			</nldd-message-list>
+			<nldd-message-composer
+				accessible-label="Vraag aan de assistent"
+				placeholder="Stel een vraag"
+				@send=${ask}
+				@stop=${stop}
+			></nldd-message-composer>
+		</div>
+	`,
+	parameters: {
+		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`. Stel een vraag: het antwoord komt binnen met `busy`, de lijst blijft bij het nieuwste woord, en een schermlezer hoort het antwoord als het klaar is.' } },
+	},
+};
+
+let older = 0;
+
+const loadOlder = (event: Event): void => {
+	const list = event.target as NLDDMessageList;
+	if (list.loading || older >= 3) return;
+	list.loading = true;
+	window.setTimeout(() => {
+		older += 1;
+		const first = list.firstElementChild;
+		for (let i = 3; i > 0; i -= 1) {
+			const message = document.createElement('nldd-message');
+			message.setAttribute('author', i % 2 ? 'Anouk de Vries' : 'Jij');
+			if (i % 2 === 0) message.setAttribute('outgoing', '');
+			const avatar = i % 2 ? '<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>' : '';
+			message.innerHTML = `${avatar}<nldd-text text="Ouder bericht ${older}.${i}"></nldd-text>`;
+			list.insertBefore(message, first);
+		}
+		list.loading = false;
+	}, 800);
+};
+
+export const OudereBerichtenLaden = {
+	name: 'Oudere berichten laden',
+	render: () => {
+		older = 0;
+		return html`
+			<nldd-message-list
+				style="height: 360px"
+				accessible-label="Gesprek met Anouk de Vries"
+				@load-more=${loadOlder}
+			>
+				${Array.from({ length: 8 }, (_, i) => (i % 2 ? own(`Bericht ${i + 1}`, '') : anouk(`Bericht ${i + 1}`, '')))}
+			</nldd-message-list>
+		`;
+	},
+	parameters: {
+		docs: { description: { story: 'Scroll naar boven: bij de bovenkant vuurt de lijst `load-more`. Zet `loading` aan, zet de oudere berichten voor het eerste, en zet `loading` weer uit. Het bericht dat je las blijft staan waar het stond.' } },
+	},
+};

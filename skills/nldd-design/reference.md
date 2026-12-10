@@ -859,7 +859,7 @@ Wraps a native `<img>` with design-system styling: corner radius variants, aspec
 
 ### `<nldd-keyboard-shortcut>`
 
-Shows a key combination (such as Cmd+K or Ctrl+Shift+P) in one combined container with a semantic <kbd> element per key. On touch-only devices (no hover-capable input) the shortcut is hidden by default, because it cannot be invoked there. Use the `always-visible` attribute when the shortcut is purely informative and should stay visible. For cross-platform shortcuts you can set `mac-keys`, `windows-keys` and `linux-keys`. The component picks the right one from the detected OS, with `keys` as the fallback for unknown platforms. On macOS the modifiers show as their symbols, in the order of a macOS menu: `Cmd+Shift+Z` becomes ⇧⌘Z. Write them as Cmd (or Command, Meta), Option (or Alt, Opt), Shift and Ctrl (or Control), or as the symbols. A screen reader reads the name (Command), not the symbol.
+Shows a key combination (such as Cmd+K or Ctrl+Shift+P) in one combined container with a semantic <kbd> element per key. On touch-only devices (no hover-capable input) the shortcut is hidden by default, because it cannot be invoked there. Use the `always-visible` attribute when the shortcut is purely informative and should stay visible. For cross-platform shortcuts you can set `mac-keys`, `windows-keys` and `linux-keys`. The component picks the right one from the detected OS, with `keys` as the fallback for unknown platforms. On macOS the modifiers show as their symbols, in the order of a macOS menu: `Cmd+Shift+Z` becomes ⇧⌘Z. Write them as Cmd (or Command, Meta), Option (or Alt, Opt), Shift and Ctrl (or Control), or as the symbols. So do the other keys a macOS menu writes as a symbol: Enter (or Return) ↩, Tab ⇥, Escape (or Esc) ⎋, Backspace (or Delete) ⌫ and the arrows (ArrowUp or Up) ↑ ↓ ← →. A screen reader reads the name (Command, Return), not the symbol.
 
 **Keywords:** kbd, hotkey, sneltoets.
 
@@ -888,6 +888,36 @@ Shows a key combination (such as Cmd+K or Ctrl+Shift+P) in one combined containe
 | Slot | Description |
 | --- | --- |
 | _(default)_ | Optional custom <kbd> elements. Ignored when keys is set. |
+
+### `<nldd-message>`
+
+One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. Both can stand in one conversation: the question you ask an assistant as a bubble, its answer plain. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in. The message says so to assistive software, which then waits for the text, and shows three dots as long as it has no text yet. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message (copy it, answer it, rate it) goes in `actions`. They show while the pointer is over the message or focus is in it, and always on a touch screen. What hangs under it, such as the sources of an answer or the reactions, goes in `footer`.
+
+**Keywords:** chat, bericht, chatbericht, bubble, ballon, conversation, gesprek.
+
+**Related:** `<nldd-message-list>`, `<nldd-message-composer>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `variant` | `'bubble'\|'plain'` | `bubble` (the default): the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. |
+| `outgoing` | `boolean` | A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar. |
+| `author` | `string` | Who wrote the message. Shown above it, and the start of what a screen reader hears for it. |
+| `datetime` | `string` | When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page. |
+| `ai` | `boolean` | The message was written by an AI. Shows a label beside the author. |
+| `busy` | `boolean` | The text is still coming in. Assistive software waits for it; without text, three dots show. Actions stay hidden. |
+| `continued` | `boolean` | Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | The text of the message: an nldd-text, or an nldd-rich-text for formatted text |
+| `avatar` | An nldd-avatar of the author, beside the message. Not shown for an `outgoing` bubble. |
+| `actions` | Controls for the message, such as copy or answer: nldd-icon-button with `size="sm"`. Shown on hover and focus, and always on a touch screen. |
+| `footer` | What hangs under the message, such as the sources of an answer or the reactions |
 
 ### `<nldd-rich-text>`
 
@@ -4105,6 +4135,45 @@ A segment inside an `nldd-list-item`: it groups a run of cells and makes just th
 | Event | Description |
 | --- | --- |
 | `change` | On a `checkbox` segment after it toggles; detail: { checked: boolean } |
+
+### `<nldd-message-list>`
+
+A conversation: nldd-message elements from old to new, in a pane of its own that scrolls. Give it a height, or let a flex layout give it one, and put an nldd-message-composer under it. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-message-list-divider between them, with the day or "Nieuw", starts a new run. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.
+
+**Keywords:** chat, gesprek, conversation, berichten, messages, log.
+
+**Related:** `<nldd-message>`, `<nldd-message-composer>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `accessible-label` | `string` | The name of the conversation, such as who it is with |
+| `loading` | `boolean` | Older messages are loading: shows an indicator above the first message |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | nldd-message elements, oldest first, with nldd-message-list-divider between them |
+
+**Events**
+
+| Event | Description |
+| --- | --- |
+| `load-more` | When the user scrolls near the oldest message: put older ones before it |
+
+### `<nldd-message-list-divider>`
+
+A line with a label across an nldd-message-list: the day the messages under it were sent, or where the new messages start (`color="accent"`). A message under it starts a new group, with its avatar and its name.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `color` | `'neutral'\|'accent'` | `neutral` (the default), or `accent` for where the new messages start |
+| `text` | `string` | The label, such as the day or "Nieuw" |
 
 ### `<nldd-reorder-handle-cell>`
 

@@ -433,7 +433,7 @@ paddingTop, paddingRight, paddingBottom, paddingLeft
 
 [4. Alignment and position]
 horizontalAlignment, verticalAlignment, align, centered, iconAligned,
-direction, orientation, placement,
+direction, outgoing, orientation, placement,
 markerOffset, top, right, bottom, left, position, stickyTop, stickyBottom,
 order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn
@@ -446,7 +446,7 @@ initials, src, srcset, sizes, alt, image, imageSrcset, avatarSrc,
 avatarSrcset, avatarAlt, mediaSrc, mediaSrcset, mediaSizes, mediaAlt,
 objectFit, objectPosition,
 lqip, decoding, fetchPriority, caption, credit,
-quote, attribution, cite, definition, source, sourceHref, keys, macKeys,
+quote, attribution, cite, author, datetime, ai, definition, source, sourceHref, keys, macKeys,
 windowsKeys, linuxKeys, language, diff, hyphens,
 logoTitle, logoSubtitle, logoSupportingText1, logoSupportingText2, logoHref,
 websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
@@ -487,7 +487,7 @@ textEditorFor, textEditorCommand, sidebarSectionOnly, parent
 [12. States]
 selected, checked, indeterminate, expanded, collapsed, open, active,
 loading, busy, complete, shrunk, valid, invalid, judging, unmet, masked,
-current, empty, visible, hidden, copyUnavailable
+current, continued, empty, visible, hidden, copyUnavailable
 
 [13. Form]
 form, for, name, inputId, groupName, value, values, startValue, endValue,

@@ -11,6 +11,7 @@ import { nlddAvatarGroupTranslations } from '../components/content/avatar-group/
 import { nlddAvatarTranslations } from '../components/content/avatar/avatar.i18n.js';
 import { nlddCodeViewerTranslations } from '../components/content/code-viewer/code-viewer.i18n.js';
 import { nlddImageTranslations } from '../components/content/image/image.i18n.js';
+import { nlddMessageTranslations } from '../components/content/message/message.i18n.js';
 import { nlddRichTextTranslations } from '../components/content/rich-text/rich-text.i18n.js';
 import { nlddTermTranslations } from '../components/content/term/term.i18n.js';
 import { nlddTokenTranslations } from '../components/content/token/token.i18n.js';
@@ -44,6 +45,7 @@ import { nlddStepCellTranslations } from '../components/lists-and-tables/cells/s
 import { nlddListItemSegmentTranslations } from '../components/lists-and-tables/list-item-segment/list-item-segment.i18n.js';
 import { nlddListItemTranslations } from '../components/lists-and-tables/list-item/list-item.i18n.js';
 import { nlddListTranslations } from '../components/lists-and-tables/list/list.i18n.js';
+import { nlddMessageListTranslations } from '../components/lists-and-tables/message-list/message-list.i18n.js';
 import { nlddTableTranslations } from '../components/lists-and-tables/table/table.i18n.js';
 import { nlddBreadcrumbsTranslations } from '../components/navigation/breadcrumbs/breadcrumbs.i18n.js';
 import { nlddDocumentTabBarTranslations } from '../components/navigation/document-tab-bar/document-tab-bar.i18n.js';
@@ -74,6 +76,7 @@ export const nl = {
 	...nlddAvatarTranslations,
 	...nlddCodeViewerTranslations,
 	...nlddImageTranslations,
+	...nlddMessageTranslations,
 	...nlddRichTextTranslations,
 	...nlddTermTranslations,
 	...nlddTokenTranslations,
@@ -107,6 +110,7 @@ export const nl = {
 	...nlddListItemSegmentTranslations,
 	...nlddListItemTranslations,
 	...nlddListTranslations,
+	...nlddMessageListTranslations,
 	...nlddTableTranslations,
 	...nlddBreadcrumbsTranslations,
 	...nlddDocumentTabBarTranslations,

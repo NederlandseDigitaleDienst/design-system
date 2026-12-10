@@ -1,0 +1,151 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { fixture, cleanup } from '../../../test-utils.js';
+import './message-list.js';
+import '../../content/message/message.js';
+import type { NLDDMessageList } from './message-list.js';
+import type { NLDDMessage } from '../../content/message/message.js';
+
+const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+function message(author: string, text: string, attrs = ''): string {
+	return `<nldd-message author="${author}" ${attrs}><p style="height: 60px; margin: 0">${text}</p></nldd-message>`;
+}
+
+describe('nldd-message-list', () => {
+	let el: NLDDMessageList;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	async function make(children: string, style = 'height: 300px'): Promise<NLDDMessageList> {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="${style}">${children}</nldd-message-list>`);
+		await frame();
+		return el;
+	}
+
+	const scroller = (): HTMLElement => el.shadowRoot!.querySelector('.message-list__scroller')!;
+	const messages = (): NLDDMessage[] => [...el.querySelectorAll('nldd-message')];
+	const announcer = (): string => el.shadowRoot!.querySelector('.message-list__announcer')!.textContent!.trim();
+	const atEnd = (): boolean => scroller().scrollHeight - scroller().scrollTop - scroller().clientHeight < 4;
+
+	it('renders a log named by accessible-label', async () => {
+		await make(message('Anouk', 'Hallo'));
+		expect(scroller().getAttribute('role')).toBe('log');
+		expect(scroller().getAttribute('aria-label')).toBe('Gesprek');
+	});
+
+	it('continues a run of messages by the same author', async () => {
+		await make([
+			message('Anouk', 'Een'),
+			message('Anouk', 'Twee'),
+			message('Bram', 'Drie'),
+			message('Bram', 'Vier', 'outgoing'),
+		].join(''));
+		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
+	});
+
+	it('starts a new run after a divider, or after five minutes', async () => {
+		await make([
+			message('Anouk', 'Een', 'datetime="2026-12-10T14:00"'),
+			message('Anouk', 'Twee', 'datetime="2026-12-10T14:04"'),
+			message('Anouk', 'Drie', 'datetime="2026-12-10T14:20"'),
+			'<nldd-message-list-divider text="Nieuw" color="accent"></nldd-message-list-divider>',
+			message('Anouk', 'Vier', 'datetime="2026-12-10T14:21"'),
+		].join(''));
+		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
+	});
+
+	it('groups again when a message changes or comes in', async () => {
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Twee'));
+		await frame();
+		expect(messages()[1].continued).toBe(true);
+		messages()[1].author = 'Bram';
+		await frame();
+		expect(messages()[1].continued).toBe(false);
+	});
+
+	it('opens at the latest message and stays there as messages come in', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		expect(atEnd()).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('leaves a reader who scrolled up where they are, and offers the way back', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 250;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		expect(button.hidden).toBe(false);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(scroller().scrollTop).toBe(250);
+		el.scrollToLatest();
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		expect(atEnd()).toBe(true);
+	});
+
+	it('asks for older messages near the top, and keeps the view when they come', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const loadMore = vi.fn();
+		el.addEventListener('load-more', loadMore);
+		scroller().scrollTop = 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		expect(loadMore).toHaveBeenCalledTimes(1);
+		// Still near the top: not asked again.
+		scroller().scrollTop = 90;
+		scroller().dispatchEvent(new Event('scroll'));
+		expect(loadMore).toHaveBeenCalledTimes(1);
+		const first = messages()[0];
+		const before = first.getBoundingClientRect().top;
+		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder 1') + message('Bram', 'Ouder 2'));
+		await frame();
+		expect(Math.round(first.getBoundingClientRect().top)).toBe(Math.round(before));
+	});
+
+	it('announces a new message of someone else, not your own or older ones', async () => {
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));
+		await frame();
+		expect(announcer()).toBe('Bram: Hoi daar');
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Mijn eigen', 'outgoing'));
+		await frame();
+		expect(announcer()).toBe('Bram: Hoi daar');
+		el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder'));
+		await frame();
+		expect(announcer()).toBe('Bram: Hoi daar');
+	});
+
+	it('announces an answer once, when it is done', async () => {
+		await make(message('Jij', 'Vraag', 'outgoing'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy></nldd-message>');
+		await frame();
+		expect(announcer()).toBe('');
+		const answer = messages()[1];
+		answer.textContent = 'Het antwoord';
+		await frame();
+		expect(announcer()).toBe('');
+		answer.busy = false;
+		await frame();
+		expect(announcer()).toBe('Assistent: Het antwoord');
+	});
+
+	it('reads the text an element in the message draws itself', async () => {
+		await import('../../content/text/text.js');
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram"><span slot="avatar">B</span><nldd-text text="Uit een attribuut"></nldd-text></nldd-message>');
+		await frame();
+		expect(announcer()).toBe('Bram: Uit een attribuut');
+	});
+
+	it('shows an indicator while older messages load', async () => {
+		await make(message('Anouk', 'Een'));
+		el.loading = true;
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('nldd-activity-indicator')!.getAttribute('text')).toBe('Oudere berichten laden');
+	});
+});

@@ -1,0 +1,47 @@
+import { html, nothing, TemplateResult } from 'lit';
+import type { NLDDMessageList } from './message-list.js';
+import '../../actions/icon-button/icon-button.js';
+import '../../status-and-feedback/activity-indicator/activity-indicator.js';
+
+export function messageListTemplate(component: NLDDMessageList): TemplateResult {
+	return html`
+		<div class="message-list">
+			<div class="message-list__scroller"
+				role="log"
+				aria-live="off"
+				aria-label=${component.accessibleLabel || nothing}
+				tabindex="0"
+				@scroll=${component._handleScroll}
+			>
+				${component.loading ? html`
+					<div class="message-list__loading">
+						<nldd-activity-indicator
+							size="24"
+							text=${component._t('components.message-list.loading-text')}
+							timing="instant"
+						></nldd-activity-indicator>
+					</div>
+				` : nothing}
+				<div class="message-list__items">
+					<slot></slot>
+				</div>
+			</div>
+			<div class="message-list__latest-button"
+				?hidden=${component._atEnd}
+			>
+				<nldd-icon-button
+					appearance="neutral-tinted"
+					size="sm"
+					icon="arrow-down"
+					text=${component._t('components.message-list.latest-action')}
+					@click=${() => component.scrollToLatest()}
+				></nldd-icon-button>
+			</div>
+			<div class="message-list__announcer"
+				aria-live="polite"
+			>
+				${component._announcement}
+			</div>
+		</div>
+	`;
+}

@@ -33,6 +33,7 @@ export { NLDDTerm } from './content/term/term.js';
 export { NLDDIcon } from './content/icon/icon.js';
 export { NLDDImage } from './content/image/image.js';
 export { NLDDKeyboardShortcut } from './content/keyboard-shortcut/keyboard-shortcut.js';
+export { NLDDMessage } from './content/message/message.js';
 export { NLDDRichText } from './content/rich-text/rich-text.js';
 export { NLDDTag } from './content/tag/tag.js';
 export { NLDDText } from './content/text/text.js';
@@ -128,6 +129,8 @@ export { NLDDKanban, NLDDKanbanColumn } from './layout/kanban/kanban.js';
 export { NLDDList } from './lists-and-tables/list/list.js';
 export { NLDDListItem } from './lists-and-tables/list-item/list-item.js';
 export { NLDDListItemSegment } from './lists-and-tables/list-item-segment/list-item-segment.js';
+export { NLDDMessageList } from './lists-and-tables/message-list/message-list.js';
+export { NLDDMessageListDivider } from './lists-and-tables/message-list/message-list-divider.js';
 export { NLDDTable, NLDDTableRow } from './lists-and-tables/table/table.js';
 
 export { NLDDCell } from './lists-and-tables/cells/cell/cell.js';

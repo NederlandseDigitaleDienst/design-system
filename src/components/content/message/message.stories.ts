@@ -1,0 +1,136 @@
+import { html, nothing } from 'lit';
+import './message.js';
+import '../avatar/avatar.js';
+import '../text/text.js';
+import '../rich-text/rich-text.js';
+import '../../actions/icon-button/icon-button.js';
+import '../../navigation/link/link.js';
+
+/**
+ * `nldd-message` is één bericht in een gesprek: wie het schreef, wanneer, en
+ * wat. Als `bubble` staat de tekst op een eigen vlak, zoals in de
+ * berichtenapps; als `plain` staat hij zonder vlak onder de naam en de tijd,
+ * zoals in Slack en voor het antwoord van een assistent. Zet berichten in een
+ * `nldd-message-list`.
+ */
+export default {
+	title: 'Components/Content/Message',
+	component: 'nldd-message',
+	tags: ['autodocs'],
+	parameters: {
+		componentSource: {
+			file: 'src/components/content/message/message.ts',
+			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
+		},
+	},
+	args: {
+		variant: 'bubble',
+		outgoing: false,
+		author: 'Anouk de Vries',
+		datetime: '2026-12-10T14:32',
+		ai: false,
+		busy: false,
+		continued: false,
+	},
+	argTypes: {
+		variant: {
+			description: 'Met een eigen vlak, zoals in de berichtenapps, of zonder, onder de naam en de tijd',
+		},
+		outgoing: {
+			description: 'Een bericht dat de gebruiker stuurde: als bubble aan de eindkant, in de accentkleur',
+		},
+		datetime: {
+			description: 'Wanneer het bericht verstuurd is, als ISO-datum en -tijd; getoond als de tijd',
+		},
+	},
+};
+
+const Template = ({
+	variant,
+	outgoing,
+	author,
+	datetime,
+	ai,
+	busy,
+	continued,
+}: Record<string, unknown>) => html`
+	<nldd-message
+		variant=${variant || nothing}
+		?outgoing=${outgoing}
+		author=${author || nothing}
+		datetime=${datetime || nothing}
+		?ai=${ai}
+		?busy=${busy}
+		?continued=${continued}
+	>
+		<nldd-avatar
+			slot="avatar"
+			size="32"
+			name=${author || nothing}
+			decorative
+		></nldd-avatar>
+		<nldd-text text="De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?"></nldd-text>
+	</nldd-message>
+`;
+
+export const Standaard = Template.bind({});
+
+export const Varianten = {
+	render: () => html`
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+			<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-text text="De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?"></nldd-text>
+		</nldd-message>
+		<nldd-message author="Jij" datetime="2026-12-10T14:33" outgoing>
+			<nldd-text text="Ja, graag. Dan kan team Uitvoering verder."></nldd-text>
+		</nldd-message>
+		<nldd-message variant="plain" author="Bram Jansen" datetime="2026-12-10T14:35">
+			<nldd-avatar slot="avatar" size="32" name="Bram Jansen" decorative></nldd-avatar>
+			<nldd-text text="Ik pak hem morgen op."></nldd-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubble die je zelf stuurde (`outgoing`) aan de eindkant, in de accentkleur en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd.' } },
+	},
+};
+
+export const AntwoordVanEenAssistent = {
+	name: 'Antwoord van een assistent',
+	render: () => html`
+		<nldd-message author="Jij" datetime="2026-12-10T14:40" outgoing>
+			<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
+		</nldd-message>
+		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai>
+			<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
+			<nldd-rich-text>
+				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
+				<ul>
+					<li>de offerte van de dakisolatie;</li>
+					<li>een foto van het dak voor de werkzaamheden.</li>
+				</ul>
+			</nldd-rich-text>
+			<nldd-text slot="footer" size="sm" color="secondary">
+				<p>Bron: <nldd-link href="#">Dossier D-318</nldd-link></p>
+			</nldd-text>
+			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="copy" text="Kopieer"></nldd-icon-button>
+			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="arrow-clockwise" text="Opnieuw"></nldd-icon-button>
+			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="hand-thumbs-up" text="Goed antwoord"></nldd-icon-button>
+			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="hand-thumbs-down" text="Slecht antwoord"></nldd-icon-button>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`, de acties in `actions`; die verschijnen bij hover en focus, en op een touchscreen altijd.' } },
+	},
+};
+
+export const ToestandBusy = {
+	name: 'Toestand busy',
+	render: () => html`
+		<nldd-message variant="plain" author="Assistent" ai busy>
+			<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Met `busy` komt het antwoord nog binnen. Zonder tekst staan er drie puntjes; een schermlezer wacht op de tekst, en hoort het antwoord pas als het klaar is.' } },
+	},
+};

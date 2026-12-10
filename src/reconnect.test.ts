@@ -18,6 +18,8 @@ import './components/actions/menu/menu-item.js';
 import './components/inputs/combo-box/combo-box.js';
 import './components/inputs/token-field/token-field.js';
 import './components/inputs/message-composer/message-composer.js';
+import './components/lists-and-tables/message-list/message-list.js';
+import './components/content/message/message.js';
 import './components/inputs/text-editor/text-editor.js';
 import './components/actions/toolbar/toolbar.js';
 import './components/layout/container/container.js';
@@ -123,6 +125,7 @@ const CASES: Record<string, string> = {
 	'nldd-combo-box': '<nldd-combo-box accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-combo-box>',
 	'nldd-token-field': '<nldd-token-field accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>',
 	'nldd-message-composer': '<nldd-message-composer><nldd-text-editor><nldd-toolbar slot="toolbar"></nldd-toolbar></nldd-text-editor></nldd-message-composer>',
+	'nldd-message-list': '<nldd-message-list style="height: 200px"><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list>',
 	'nldd-container': '<nldd-container><div>A</div><div>B</div></nldd-container>',
 	'nldd-page': '<nldd-page><div>Inhoud</div></nldd-page>',
 	'nldd-list': '<nldd-list><nldd-list-item><span>A</span></nldd-list-item><nldd-list-item><span>B</span></nldd-list-item></nldd-list>',

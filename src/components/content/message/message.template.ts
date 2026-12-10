@@ -1,0 +1,75 @@
+import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
+import type { NLDDMessage } from './message.js';
+import '../../status-and-feedback/badge/badge.js';
+
+function renderHeader(component: NLDDMessage): TemplateResult {
+	const time = component._time;
+	return html`
+		<div class="message__header"
+			id="header"
+		>
+			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
+			${component.ai ? html`
+				<span class="message__ai-badge">
+					<nldd-badge
+						size="sm"
+						color="neutral"
+						text=${component._t('components.message.ai-label')}
+						accessible-label=${component._t('components.message.ai-accessible-label')}
+					></nldd-badge>
+				</span>
+			` : nothing}
+			${time ? html`<time class="message__time" datetime=${component.datetime}>${time}</time>` : nothing}
+		</div>
+	`;
+}
+
+export function messageTemplate(component: NLDDMessage): TemplateResult {
+	const modifiers = {
+		'message--bubble': component.variant !== 'plain',
+		'message--plain': component.variant === 'plain',
+	};
+	const states = {
+		'is-outgoing': component.outgoing,
+		'is-continued': component.continued,
+		'is-busy': component.busy,
+		'has-header': Boolean(component.author || component.ai || component._time),
+		'has-avatar': component._hasAvatar,
+		'has-content': component._hasContent,
+		'has-actions': component._hasActions,
+		'has-footer': component._hasFooter,
+	};
+	return html`
+		<article class="message ${classMap({ ...modifiers, ...states })}"
+			aria-labelledby="header"
+			aria-busy=${component.busy ? 'true' : nothing}
+		>
+			<div class="message__avatar">
+				<slot name="avatar" @slotchange=${component._handleNamedSlotChange}></slot>
+			</div>
+			<div class="message__body">
+				${renderHeader(component)}
+				<div class="message__content">
+					<slot @slotchange=${component._handleDefaultSlotChange}></slot>
+					${component.busy && !component._hasContent ? html`
+						<span class="message__typing">
+							<span class="message__typing-dot"></span>
+							<span class="message__typing-dot"></span>
+							<span class="message__typing-dot"></span>
+							<span class="message__typing-text">
+								${component._t('components.message.busy-text')}
+							</span>
+						</span>
+					` : nothing}
+				</div>
+				<div class="message__footer">
+					<slot name="footer" @slotchange=${component._handleNamedSlotChange}></slot>
+				</div>
+				<div class="message__actions">
+					<slot name="actions" @slotchange=${component._handleNamedSlotChange}></slot>
+				</div>
+			</div>
+		</article>
+	`;
+}

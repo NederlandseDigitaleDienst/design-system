@@ -91,6 +91,10 @@
       "types": "./dist/components/content/keyboard-shortcut/keyboard-shortcut.d.ts",
       "default": "./dist/components/content/keyboard-shortcut/keyboard-shortcut.js"
     },
+    "./message": {
+      "types": "./dist/components/content/message/message.d.ts",
+      "default": "./dist/components/content/message/message.js"
+    },
     "./rich-text": {
       "types": "./dist/components/content/rich-text/rich-text.d.ts",
       "default": "./dist/components/content/rich-text/rich-text.js"
@@ -378,6 +382,14 @@
     "./list-item-segment": {
       "types": "./dist/components/lists-and-tables/list-item-segment/list-item-segment.d.ts",
       "default": "./dist/components/lists-and-tables/list-item-segment/list-item-segment.js"
+    },
+    "./message-list": {
+      "types": "./dist/components/lists-and-tables/message-list/message-list.d.ts",
+      "default": "./dist/components/lists-and-tables/message-list/message-list.js"
+    },
+    "./message-list-divider": {
+      "types": "./dist/components/lists-and-tables/message-list/message-list-divider.d.ts",
+      "default": "./dist/components/lists-and-tables/message-list/message-list-divider.js"
     },
     "./table": {
       "types": "./dist/components/lists-and-tables/table/table.d.ts",

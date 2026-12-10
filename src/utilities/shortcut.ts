@@ -76,22 +76,52 @@ const MODIFIERS: Record<string, Modifier> = {
 	cmd: COMMAND, command: COMMAND, meta: COMMAND, '⌘': COMMAND,
 };
 
+// The other keys a macOS menu shows as a symbol, under the names they go by.
+const RETURN: Modifier = { symbol: '↩', name: 'Return' };
+const TAB: Modifier = { symbol: '⇥', name: 'Tab' };
+const ESCAPE: Modifier = { symbol: '⎋', name: 'Escape' };
+const DELETE: Modifier = { symbol: '⌫', name: 'Delete' };
+const UP: Modifier = { symbol: '↑', name: 'Up Arrow' };
+const DOWN: Modifier = { symbol: '↓', name: 'Down Arrow' };
+const LEFT: Modifier = { symbol: '←', name: 'Left Arrow' };
+const RIGHT: Modifier = { symbol: '→', name: 'Right Arrow' };
+
+const SYMBOL_KEYS: Record<string, Modifier> = {
+	enter: RETURN, return: RETURN, '↩': RETURN,
+	tab: TAB, '⇥': TAB,
+	escape: ESCAPE, esc: ESCAPE, '⎋': ESCAPE,
+	backspace: DELETE, delete: DELETE, '⌫': DELETE,
+	arrowup: UP, up: UP, '↑': UP,
+	arrowdown: DOWN, down: DOWN, '↓': DOWN,
+	arrowleft: LEFT, left: LEFT, '←': LEFT,
+	arrowright: RIGHT, right: RIGHT, '→': RIGHT,
+};
+
+/** The name a symbol written in a spec is read as elsewhere, such as Command for ⌘. */
+function nameOfSymbol(key: string): string {
+	if (key.length !== 1) return key;
+	return MODIFIERS[key]?.name ?? SYMBOL_KEYS[key]?.name ?? key;
+}
+
 /**
  * The keys of a spec as this OS shows them. On macOS the modifiers become
- * their symbols, in the macOS order (`Cmd+Shift+Z` is ⇧ ⌘ Z); elsewhere the
- * keys stay as written. A symbol is read as its name, as the speech engine
- * says nothing for ⌘ ⌥ ⇧ ⌃.
+ * their symbols, in the macOS order (`Cmd+Shift+Z` is ⇧ ⌘ Z), and so do the
+ * keys a macOS menu writes as one: Return ↩, Tab ⇥, Escape ⎋, Delete ⌫ and
+ * the arrows. Elsewhere the keys stay as written. A symbol is read as its
+ * name, as the speech engine says nothing for ⌘ ⌥ ⇧ ⌃.
  */
 export function displayKeys(spec: string, os: OS): DisplayKey[] {
 	const keys = parseKeys(spec);
 	if (os !== 'mac') {
-		return keys.map((key) => ({ label: key, name: key.length === 1 && MODIFIERS[key] ? MODIFIERS[key].name : key }));
+		return keys.map((key) => ({ label: key, name: nameOfSymbol(key) }));
 	}
 	const modifiers = new Set<Modifier>();
 	const rest: DisplayKey[] = [];
 	for (const key of keys) {
 		const modifier = MODIFIERS[key.toLowerCase()];
+		const symbolKey = SYMBOL_KEYS[key.toLowerCase()];
 		if (modifier) modifiers.add(modifier);
+		else if (symbolKey) rest.push({ label: symbolKey.symbol, name: symbolKey.name });
 		else rest.push({ label: key, name: key });
 	}
 	const ordered = MAC_ORDER.filter((modifier) => modifiers.has(modifier))
