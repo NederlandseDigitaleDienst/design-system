@@ -30,9 +30,11 @@ export const messageStyles = css`
 		--_message-row-gap: var(--primitives-space-4);
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-content-color: var(--semantics-content-color);
-		--_message-bubble-max-width: 80%;
+		--_message-bubble-max-width: var(--primitives-area-640);
+		--_message-bubble-free-width: var(--primitives-space-48);
+		--_message-bubble-actions-free-width: 20%;
 		--_message-bubble-corner-radius: var(--primitives-corner-radius-xl);
-		--_message-bubble-background-color: var(--semantics-surfaces-tinted-background-color);
+		--_message-bubble-background-color: var(--context-message-bubble-background-color, var(--semantics-surfaces-tinted-background-color));
 		--_message-bubble-padding-block: var(--primitives-space-6);
 		--_message-bubble-padding-inline: var(--primitives-space-12);
 		--_message-typing-dot-size: var(--primitives-space-8);
@@ -62,10 +64,6 @@ export const messageStyles = css`
 
 	:host([hidden]) {
 		display: none;
-	}
-
-	:host([outgoing]:not([variant="plain"])) {
-		--_message-bubble-background-color: var(--semantics-surfaces-accent-tinted-background-color);
 	}
 
 
@@ -123,6 +121,10 @@ export const messageStyles = css`
 		.message--plain.has-actions:not(.is-busy):hover::before {
 			display: block;
 		}
+	}
+
+	.message--bubble.is-outgoing {
+		--_message-bubble-background-color: var(--semantics-surfaces-accent-tinted-background-color);
 	}
 
 	.message.has-avatar:not(.message--bubble.is-outgoing) {
@@ -200,7 +202,7 @@ export const messageStyles = css`
 		${visuallyHidden}
 	}
 
-	.message__ai-badge {
+	.message__ai-tag {
 		display: inline-flex;
 		align-self: center;
 	}
@@ -229,6 +231,7 @@ export const messageStyles = css`
 	/* # Content */
 
 	.message__content {
+		box-sizing: border-box;
 		min-width: 0;
 		color: var(--_message-content-color);
 		--context-content-color: var(--_message-content-color);
@@ -243,17 +246,21 @@ export const messageStyles = css`
 	.message--bubble .message__content {
 		--context-background-color: var(--_message-bubble-background-color);
 		${surfaceContent}
-		max-width: var(--_message-bubble-max-width);
+		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-free-width));
 		border-radius: var(--_message-bubble-corner-radius);
 		background-color: var(--_message-bubble-background-color);
 		padding: var(--_message-bubble-padding-block) var(--_message-bubble-padding-inline);
+	}
+
+	.message--bubble.has-actions .message__content {
+		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
 	}
 
 
 	/* # Typing */
 
 	.message__typing {
-		display: inline-flex;
+		display: flex;
 		min-height: 1lh;
 		gap: var(--_message-typing-dot-gap);
 		align-items: center;

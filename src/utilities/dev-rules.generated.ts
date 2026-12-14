@@ -2165,6 +2165,16 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
 	},
 	{
+		"id": "invalid-value-message-list-variant",
+		"message": "`variant` on nldd-message-list takes: bubble, plain.",
+		"context": "nldd-message-list[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
+	},
+	{
+		"id": "invalid-value-messenger-appearance",
+		"message": "`appearance` on nldd-messenger takes: box-base, box-tinted, simple.",
+		"context": "nldd-messenger[appearance]:not([appearance=\"box-base\"], [appearance=\"box-tinted\"], [appearance=\"simple\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
+	},
+	{
 		"id": "invalid-value-modal-dialog-variant",
 		"message": "`variant` on nldd-modal-dialog takes: alert, loading, success.",
 		"context": "nldd-modal-dialog[variant]:not([variant=\"\"], [variant=\"alert\"], [variant=\"loading\"], [variant=\"success\"])"
@@ -2848,6 +2858,11 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-text-horizontal-alignment",
 		"message": "`horizontal-alignment` on nldd-text takes: center, left, right.",
 		"context": "nldd-text[horizontal-alignment]:not([horizontal-alignment=\"center\"], [horizontal-alignment=\"left\"], [horizontal-alignment=\"right\"])"
+	},
+	{
+		"id": "invalid-value-text-text-align",
+		"message": "`text-align` on nldd-text takes: center, left, right.",
+		"context": "nldd-text[text-align]:not([text-align=\"center\"], [text-align=\"left\"], [text-align=\"right\"])"
 	},
 	{
 		"id": "invalid-value-text-cell-color",

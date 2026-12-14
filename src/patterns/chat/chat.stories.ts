@@ -1,5 +1,6 @@
 import markup from './chat.html?raw';
 import assistant from './chat.assistant.html?raw';
+import contact from './chat.contact.html?raw';
 import team from './chat.team.html?raw';
 import { patternStory } from '../pattern-story.js';
 
@@ -15,6 +16,17 @@ type Popover = HTMLElement & { anchorElement: Element | null; placement: string;
 /** Who gave what, in the order it was given. */
 type Reaction = [name: string, emoji: string];
 
+/**
+ * Focus for something that is no control, when what had it is gone: announced,
+ * without a ring. Not -1: Safari would then tab past all that is in it.
+ */
+function focusQuietly(element: HTMLElement): void {
+	element.tabIndex = 0;
+	element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true });
+	const quiet: FocusOptions & { focusVisible: boolean } = { preventScroll: true, focusVisible: false };
+	element.focus(quiet);
+}
+
 /** Adds what the user sent to the list, as a message of their own. */
 function addOwn(list: Element, value: string): void {
 	const message = document.createElement('nldd-message');
@@ -23,11 +35,8 @@ function addOwn(list: Element, value: string): void {
 	const text = document.createElement('nldd-text');
 	text.setAttribute('text', value);
 	message.append(text);
-	// As the messages of the user that are there already: plain or a bubble, and
-	// with the same avatar and button.
+	// With the avatar and the button of the messages of the user that are there.
 	const earlier = list.querySelector('nldd-message[outgoing]');
-	const variant = earlier?.getAttribute('variant');
-	if (variant) message.setAttribute('variant', variant);
 	for (const part of earlier?.querySelectorAll(':scope > :is([slot="avatar"], [slot="actions"])') ?? []) message.append(part.cloneNode(true));
 	list.append(message);
 }
@@ -84,14 +93,17 @@ function wireCopy(root: HTMLElement) {
 function wireActions(root: HTMLElement, given: Reaction[][]): void {
 	const copy = wireCopy(root);
 	const popover = root.querySelector<Popover>('nldd-popover')!;
-	const picker = popover.querySelector<HTMLElement>('nldd-container')!;
+	const picker = popover.querySelector<HTMLElement>('nldd-container[layout="grid"]')!;
 	const options = [...picker.querySelectorAll<Toggle>('nldd-toggle-button')];
 	// Between two people there is no list: the buttons say what you gave.
 	const people = popover.querySelector<HTMLElement>('nldd-list');
 	const row = people?.querySelector('nldd-list-item');
 	const reactions = new Map<Element, Reaction[]>();
 	root.querySelectorAll('nldd-message > nldd-button').forEach((button, index) => reactions.set(button.parentElement!, given[index]));
-	let message: Element;
+	let message: HTMLElement;
+	let keyboard = false;
+	root.addEventListener('keydown', () => { keyboard = true; }, true);
+	root.addEventListener('pointerdown', () => { keyboard = false; }, true);
 
 	const isOwn = (emoji: string) => ([name, value]: Reaction) => name === 'Jij' && value === emoji;
 
@@ -119,7 +131,7 @@ function wireActions(root: HTMLElement, given: Reaction[][]): void {
 		popover.anchorElement = button;
 		// Beside the message it goes up, so the message stays in view.
 		popover.placement = button.localName === 'nldd-button' ? 'bottom-start' : 'top';
-		message = button.closest('nldd-message')!;
+		message = button.closest<HTMLElement>('nldd-message')!;
 		if (!reactions.has(message)) reactions.set(message, []);
 		const all = reactions.get(message)!;
 		// Beside a message you came to react, under it to see who did. To your
@@ -154,8 +166,12 @@ function wireActions(root: HTMLElement, given: Reaction[][]): void {
 		reactions.set(message, selected ? [...others, ['Jij', value]] : others);
 		popover.hide();
 		showButton();
-		// The last one is gone, and the button that had the focus with it.
-		if (!message.querySelector(':scope > nldd-button')) message.querySelector<HTMLElement>('[slot="actions"] > nldd-icon-button')!.focus();
+		if (message.querySelector(':scope > nldd-button')) return;
+		// The last one is gone, and the button that had the focus with it. After a
+		// click the message takes it: the button to react, with its ring and its
+		// tooltip, would light up far from the pointer.
+		if (keyboard) message.querySelector<HTMLElement>('[slot="actions"] > nldd-icon-button')!.focus();
+		else focusQuietly(message);
 	});
 }
 
@@ -180,12 +196,8 @@ function wireBack(root: HTMLElement): void {
 		main.removeAttribute('empty');
 		if (!stacked) return;
 		await inView(main);
-		// The row with the focus is gone, so the conversation takes it: announced,
-		// without a ring. Not -1: Safari would then tab past all that is in it.
-		main.tabIndex = 0;
-		main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
-		const quiet: FocusOptions & { focusVisible: boolean } = { preventScroll: true, focusVisible: false };
-		main.focus(quiet);
+		// The row with the focus is gone, so the conversation takes it.
+		focusQuietly(main);
 	});
 }
 
@@ -197,6 +209,13 @@ export const Standaard = patternStory(markup, (root) => {
 	wireActions(root, [[['Jij', '👍']]]);
 	wireBack(root);
 }, 560);
+
+export const OpEenPagina = patternStory(contact, (root) => {
+	const list = root.querySelector('nldd-message-list')!;
+	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
+		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
+	});
+}, 720);
 
 export const MetEenTeam = patternStory(team, (root) => {
 	const list = root.querySelector('nldd-message-list')!;

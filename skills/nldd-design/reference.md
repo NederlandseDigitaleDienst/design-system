@@ -890,36 +890,6 @@ Shows a key combination (such as Cmd+K or Ctrl+Shift+P) in one combined containe
 | --- | --- |
 | _(default)_ | Optional custom <kbd> elements. Ignored when keys is set. |
 
-### `<nldd-message>`
-
-One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. Both can stand in one conversation: the question you ask an assistant as a bubble, its answer plain. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots as long as it has no text yet. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside a bubble or in the top corner of a `plain` message: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.
-
-**Keywords:** chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt.
-
-**Related:** `<nldd-message-list>`, `<nldd-message-composer>`.
-
-**Attributes**
-
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `variant` | `'bubble'\|'plain'` | `bubble` (the default): the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. |
-| `outgoing` | `boolean` | A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar. |
-| `author` | `string` | Who wrote the message. Shown above it, and the start of what a screen reader hears for it. |
-| `datetime` | `string` | When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page. |
-| `ai` | `boolean` | The message was written by an AI. Shows a label beside the author. |
-| `busy` | `boolean` | The text is still coming in. Assistive software waits for it; without text, three dots show. Actions stay hidden. |
-| `continued` | `boolean` | Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. |
-| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
-
-**Slots**
-
-| Slot | Description |
-| --- | --- |
-| _(default)_ | The text of the message: an nldd-text, or an nldd-rich-text for formatted text |
-| `avatar` | An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble. |
-| `actions` | What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`. |
-| `footer` | What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble |
-
 ### `<nldd-rich-text>`
 
 A container for rich text content that automatically applies responsive typography. Uses no shadow DOM so styles apply to all nested elements. Import nldd-rich-text.css globally in your application. The rich text lays out its direct children in a grid: the vertical rhythm between headings, paragraphs and lists, and the width zones below, apply to those children only. A single wrapper `div` without `class`, `style`, `role` or `data-rich-text-width`, as a markdown renderer or a component root produces it, is passed through with `display: contents`, so its children count as direct. Any other wrapper becomes a single grid item, and the paragraphs inside it lose their spacing. The content is HTML made of block elements, so whoever produces it, a server, a CMS or a markdown renderer, wraps text in a `p`. Bare text or an inline element such as `strong` or `a` as a direct child lands in a column of 0px, one word per line. Plain text, where a component has no attribute for it, goes in nldd-text. The headings keep one size on every width, the one they have on a phone. A heading in running text sits in a column as wide as a line of reading, on any screen, so its relation to the text beside it does not change and it has no reason to grow. Growing, an h2 on a wide screen was more than twice the size of the text, and an article broke into blocks at every heading. Page and section titles do grow: use nldd-title for those. Children are placed in three zones. A child belongs to the text unless it is listed, so it reads at the `main` size and is never wider than a line: text (headings, paragraphs, lists, blockquote, div/section) and every component that is not named below, such as nldd-box, nldd-card, nldd-banner, nldd-list and a button, and code (pre, nldd-code-viewer), which scrolls inside its block when a line is longer. Media, tables and a step bar (img, figure, video, iframe, table, nldd-table, nldd-image, nldd-step-bar) get the `wide` accent. What needs the room gets the `full` span: hr, nldd-collection and nldd-container. A child takes the room it needs inside its zone (`justify-self: start`), so the room is available without being forced. Overridable per child with `data-rich-text-width="main" | "wide" | "full"`. In the left-aligned layout, wide and full read as a bleed to the right; with `centered` they are symmetrical. An element with `data-mention` reads as a mention: the name in the mention color with the @ icon in front of it. Use `<a href="…" data-mention>` when the person has a page to go to: it becomes the tinted token nldd-text-editor shows, and the tint is what says you can follow it. Use `<span data-mention>` when not: it keeps the color and the icon, without the tint. Write the name without the `@`: the rich text draws it. A mention in the editor's value, `[@Name](user:id)`, comes out of a markdown renderer as a link to `user:id`, which goes nowhere, so turn it into one of these yourself. A `details` is a bordered block with rounded corners. Its `summary` is a tinted bar as high as an md control, with a chevron at the end that points down while it is closed and up once it is open, and the whole bar shows hover and press. Open, the content sits on the base surface below a line, where the browser supports `::details-content`; elsewhere it stays on the tinted surface. Details that follow each other join into one block; give them the same `name` and only one opens at a time. They stay native, so the keyboard, a screen reader and find in page work as they do anywhere, and find in page opens the one it finds in. When printed they are open, where the browser supports `::details-content`; elsewhere a closed one prints closed. Keep what you fold away short and additional: see the design guidelines on expand/collapse.
@@ -1039,7 +1009,8 @@ One run of body text at a size from the type scale. It is what you reach for whe
 | `lg-custom-size` | `string` | The same, at lg |
 | `weight` | `'regular'\|'medium'\|'bold'` | Font weight: 'regular' \| 'medium' \| 'bold' (default: 'regular'). With 'bold' a slotted `<strong>` no longer stands out: there is nothing bolder in the scale. |
 | `line-height` | `'flat'\|'tight'\|'snug'\|'loose'` | Line height: 'flat' \| 'tight' \| 'snug' \| 'loose' (default: 'snug') |
-| `horizontal-alignment` | `'left'\|'center'\|'right'` | Alignment of the text within the block: 'left' \| 'center' \| 'right' (default: 'left'). Aligns the words; `horizontal-alignment` on nldd-container moves the box. |
+| `horizontal-alignment` | `'left'\|'center'\|'right'` | Where the text stands in the width it gets: 'left' \| 'center' \| 'right' (default: 'left'). Moves the block, which is no wider than 40em, and aligns the lines in it the same way unless `text-align` says otherwise. |
+| `text-align` | `'left'\|'center'\|'right'` | How the lines stand in the block: 'left' \| 'center' \| 'right'. Unset it follows `horizontal-alignment`. Set `left` on a block in the center with more than two or three lines: they read better from one edge. |
 | `text` | `string` | The text, when it is plain text. The component draws it as a `<p>`. Content in the slot wins. |
 | `hyphens` | `boolean` | Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-rich-text does. Needs a `lang` on the page (`lang="nl"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters. A display size hyphenates regardless of this attribute. |
 
@@ -1783,43 +1754,6 @@ A file picker that reads as one control. Empty, the whole tinted surface is one 
 | Event | Description |
 | --- | --- |
 | `change` | When the chosen files change, including a clear; detail: { files: File[], paths: string[] } |
-
-### `<nldd-message-composer>`
-
-The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. Put an nldd-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. In a form, sending submits the form, with the text under `name`, before the field is emptied. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. Clear `busy` when the answer is in. The send button shows once there is text: an empty field has nothing to send. It is never disabled. Other controls go in `start` (add a file, more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What belongs to the message you are writing, such as the files you added, the message you reply to or the one you are editing, or suggestions for what to ask, goes in `top`. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.
-
-**Keywords:** chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea.
-
-**Related:** `<nldd-text-editor>`, `<nldd-multi-line-text-field>`.
-
-**Attributes**
-
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `placeholder` | `string` | Placeholder text, also passed to an nldd-text-editor in it |
-| `accessible-label` | `string` | The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label. |
-| `busy` | `boolean` | An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing. |
-| `name` | `string` | Field name for form submission: the text, from the textarea or from an nldd-text-editor in it |
-| `value` | `string` | The text. With an nldd-text-editor in it, the editor's markdown. |
-| `disabled` | `boolean` | Disabled state, also of the editor and the controls in `start` and `end` |
-| `translations` | `object` | Override the texts of the send and stop button. Unset keys fall back to Dutch. |
-
-**Slots**
-
-| Slot | Description |
-| --- | --- |
-| _(default)_ | An nldd-text-editor, in place of the plain textarea |
-| `top` | What belongs to the message you are writing, above the text: the files you added, the message you reply to or edit, suggestions |
-| `start` | Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`. |
-| `end` | Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`. |
-
-**Events**
-
-| Event | Description |
-| --- | --- |
-| `send` | When the user sends the text, by Enter or the send button (detail: { value }). Cancelable: cancel it to keep the text in the field. |
-| `stop` | When the user presses the stop button, while `busy` |
-| `input` | When the user changes the text (detail: { value }) |
 
 ### `<nldd-multi-line-text-field>`
 
@@ -2939,7 +2873,7 @@ A container for displaying collections of items. Supports grid, stack, lanes and
 
 ### `<nldd-container>`
 
-A simple layout primitive: pick a layout mode, give it a gap, optionally align contents, and add padding. Padding can be set for all sides, per axis (inline/block), or per individual side. Specificity: per side > per axis > all sides. The container owns the space around and between its children; use `nldd-spacer` only for a one-off gap between two different things. A block that is placed in more than one context gets no padding of its own: whoever places it wraps it in a container, so the inset is not counted twice. Responsive padding and gap have sm/md/lg variants. Each variant emits both an @media (viewport) and @container (layout-container) query. When inside a layout-container the @container query wins; otherwise the @media query provides the viewport-based fallback. Layout modes: - `stack` (default): block items, stacked vertically. The "what you expect from DOM flow" mode. - `row`: flex row, no wrapping. Items shrink or overflow. - `wrap`: flex row, items wrap to new lines. - `grid`: CSS grid, auto-fit columns at min 280px wide. - `columns`: CSS multi-column flow, 280px minimum column width, items don't split across column breaks. Alignment maps to the layout's natural axis: - `stack`: vertical = main-axis (justify-content), horizontal = cross-axis (align-items) - `row` / `wrap`: horizontal = main-axis, vertical = cross-axis - `grid`: horizontal = justify-items, vertical = align-items (per cell) - `columns`: alignment props have no effect (CSS multicol doesn't expose alignment) Item order is set per-child via attributes on the slotted children themselves: `<child order="3">` for a fixed position, or `<child sm-order="N">` / `<child md-order="N">` / `<child lg-order="N">` to override per breakpoint (resolved against THIS container's width via @container queries, same scope as the responsive padding/gap). The container observes slot changes and child attribute mutations and bridges these to `--_container-slot-order` / `--_container-slot-sm-order` / etc. custom properties on each child's inline style, which the container's CSS then reads via `::slotted(*)` inside @container queries. Cascade: `sm-order` falls back to `order` falls back to `0` at sm (and analogously for md/lg). No-op for `layout="columns"` (CSS multicol has no per-item ordering hook). The `column-count` attribute (1-8) forces an exact column count for `layout="grid"` (overrides auto-fit) and `layout="columns"` (overrides the natural width-driven count). `sm-column-count` / `md-column-count` / `lg-column-count` resolve against this container's OWN width via an `@container (...)` query on the host, not against the viewport. That lets a footer in a narrow sidebar choose its own column count independent of the surrounding page width. `layout="lanes"` packs items into balanced columns using native CSS grid lanes where supported, falling back to CSS multicol (column-order) elsewhere. CSS-only, no JS. Honours `gap` on both axes and `column-count`. Note that nldd-collection's lanes falls back to its own grid rather than to multicol: that component pages, and multicol redistributes the whole set every time load-more adds to it.
+A simple layout primitive: pick a layout mode, give it a gap, optionally align contents, and add padding. Padding can be set for all sides, per axis (inline/block), or per individual side. Specificity: per side > per axis > all sides. The container owns the space around and between its children; use `nldd-spacer` only for a one-off gap between two different things. A block that is placed in more than one context gets no padding of its own: whoever places it wraps it in a container, so the inset is not counted twice. Directly in an nldd-page it is the finer tool next to the sections: a section such as nldd-simple-section sets the reading width, the margins per breakpoint and the surface of a block of content, and here you set the space yourself. That fits a pane of an application, a sheet or a popover. Responsive padding and gap have sm/md/lg variants. Each variant emits both an @media (viewport) and @container (layout-container) query. When inside a layout-container the @container query wins; otherwise the @media query provides the viewport-based fallback. Layout modes: - `stack` (default): block items, stacked vertically. The "what you expect from DOM flow" mode. - `row`: flex row, no wrapping. Items shrink or overflow. - `wrap`: flex row, items wrap to new lines. - `grid`: CSS grid, auto-fit columns at min 280px wide. - `columns`: CSS multi-column flow, 280px minimum column width, items don't split across column breaks. Alignment maps to the layout's natural axis: - `stack`: vertical = main-axis (justify-content), horizontal = cross-axis (align-items) - `row` / `wrap`: horizontal = main-axis, vertical = cross-axis - `grid`: horizontal = justify-items, vertical = align-items (per cell) - `columns`: alignment props have no effect (CSS multicol doesn't expose alignment) Item order is set per-child via attributes on the slotted children themselves: `<child order="3">` for a fixed position, or `<child sm-order="N">` / `<child md-order="N">` / `<child lg-order="N">` to override per breakpoint (resolved against THIS container's width via @container queries, same scope as the responsive padding/gap). The container observes slot changes and child attribute mutations and bridges these to `--_container-slot-order` / `--_container-slot-sm-order` / etc. custom properties on each child's inline style, which the container's CSS then reads via `::slotted(*)` inside @container queries. Cascade: `sm-order` falls back to `order` falls back to `0` at sm (and analogously for md/lg). No-op for `layout="columns"` (CSS multicol has no per-item ordering hook). The `column-count` attribute (1-8) forces an exact column count for `layout="grid"` (overrides auto-fit) and `layout="columns"` (overrides the natural width-driven count). `sm-column-count` / `md-column-count` / `lg-column-count` resolve against this container's OWN width via an `@container (...)` query on the host, not against the viewport. That lets a footer in a narrow sidebar choose its own column count independent of the surrounding page width. `layout="lanes"` packs items into balanced columns using native CSS grid lanes where supported, falling back to CSS multicol (column-order) elsewhere. CSS-only, no JS. Honours `gap` on both axes and `column-count`. Note that nldd-collection's lanes falls back to its own grid rather than to multicol: that component pages, and multicol redistributes the whole set every time load-more adds to it.
 
 **Keywords:** stack, flex, padding.
 
@@ -2968,6 +2902,7 @@ A simple layout primitive: pick a layout mode, give it a gap, optionally align c
 | `min-width` | `string` | Minimum width as a CSS length (e.g. '280px') |
 | `max-width` | `string` | Maximum width as a CSS length (e.g. '480px') |
 | `min-height` | `string` | Minimum height as a CSS length (e.g. '240px'), padding included. Reserves the room that content still on its way will take; vertical-alignment then places the children within it. |
+| `grow` | `boolean` | Takes the room its parent has left, such as the height of a short nldd-page; vertical-alignment then places the children within it. Unlike a section, a container only grows with this set, also as the last one in a page. |
 | `gap` | `string` | Gap between children. One distance for all of them, so it fits children of one kind; for a stack of different kinds, space each seam with nldd-spacer instead. |
 | `sm-gap` | `string` | Gap at sm breakpoint |
 | `md-gap` | `string` | Gap at md breakpoint |
@@ -3324,7 +3259,7 @@ A section with a 1/3 sidebar on the left and 2/3 main content on the right. The 
 
 ### `<nldd-page>`
 
-A page layout with optional sticky header and footer. Without sticky-header, the host is the scroll container and the header is in normal flow. With sticky-header, the header becomes absolute and .page__scroll takes over scrolling, padded by the measured header height. That padding freezes once you scroll, so a collapsing bar cannot drag the content up under the cursor. In root-scroll mode (--context-scroll-mode: root, derived upstream by nldd-shell) the page stops owning a scroller: the document scrolls and the sticky header/footer stick against the document, offset by --context-inset-top/bottom. The mode is read on connect/resize and reflected to [data-scroll] so the CSS can branch. The page passes those insets on to its own content, with its sticky header and footer added: anything sticky inside (an nldd-sidebar-section, a sticky table head) reads --context-inset-top / --context-inset-bottom and clears every bar above and below it without being told a number. The heights are measured, because a top title bar shrinks as you scroll past its anchor. While the page owns the scroller, only its own bars count: the chrome above the page sits outside that scroller and does not push sticky content down. A page carries the landmarks of a document: its header is the banner, its content the main landmark, its footer the contentinfo. A document has one of each, so a page that sits beside another one cannot have them. Such a page renders a section and a plain div instead, which drops all three at once: a header inside sectioning content is no longer a banner. With `accessible-label` that section is a named region, so there is still one landmark to jump to; without a name it is no landmark at all, which beats an unnamed one. `landmarks` says which of the two a page is, and `auto` (the default) reads it off where the page sits: - in an overlay (nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover) a region, because the overlay is not the document; - in a pane of nldd-navigation-split-view, nldd-side-by-side-split-view or nldd-stacked-split-view a region, because those place pages beside each other; - anywhere else the page, including the `main` slot of an nldd-bar-split-view, which stacks bars around a single content area. So an app shell has no main until you say which pane holds the primary content, with `landmarks="page"` on that one page. Only the application knows which pane that is. Two pages that both render a main is invalid HTML, and the page says so in development. A step deeper in the same surface is a page beside the one it starts from, in the same parent and slot, not a second sheet on top of the first. Give each page an `id` and the deeper one a `parent`, and hide all but one with `hidden`: <nldd-sheet> <nldd-page id="opdracht">…</nldd-page> <nldd-page id="kiezer" parent="opdracht" hidden>…</nldd-page> </nldd-sheet> A page with `parent` gives the nldd-top-title-bar in its header a back button, also in a split view's pane that hides it otherwise, with the title of that parent page (its title bar's `text`, or else its `accessible-label`), unless the bar has a `back-text` of its own. Which page is in view stays yours: on `back`, read `parent` of the page it comes from, hide that page, show the parent and put focus back on the control that opened the step. Keep the pages in the DOM with `hidden` rather than rendering one at a time, or the step finds no parent to take the title from.
+A page layout with optional sticky header and footer. Without either, the host is the scroll container and both are in normal flow. A sticky bar stands outside what scrolls, so it stays still when Safari lets the content bounce past its end: .page__scroll takes over scrolling, with the sticky footer below it. A sticky header is absolute over it, padded by the measured header height. That padding freezes once you scroll, so a collapsing bar cannot drag the content up under the cursor. In root-scroll mode (--context-scroll-mode: root, derived upstream by nldd-shell) the page stops owning a scroller: the document scrolls and the sticky header/footer stick against the document, offset by --context-inset-top/bottom. The mode is read on connect/resize and reflected to [data-scroll] so the CSS can branch. The sticky bars bounce with the document there; see nldd-shell to let the page scroll instead. The page passes those insets on to its own content, with its sticky header and footer added: anything sticky inside (an nldd-sidebar-section, a sticky table head) reads --context-inset-top / --context-inset-bottom and clears every bar above and below it without being told a number. The heights are measured, because a top title bar shrinks as you scroll past its anchor. While the page owns the scroller, only its own sticky header counts: the chrome around the page and its sticky footer sit outside that scroller and cover none of its content. A page carries the landmarks of a document: its header is the banner, its content the main landmark, its footer the contentinfo. A document has one of each, so a page that sits beside another one cannot have them. Such a page renders a section and a plain div instead, which drops all three at once: a header inside sectioning content is no longer a banner. With `accessible-label` that section is a named region, so there is still one landmark to jump to; without a name it is no landmark at all, which beats an unnamed one. `landmarks` says which of the two a page is, and `auto` (the default) reads it off where the page sits: - in an overlay (nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover) a region, because the overlay is not the document; - in a pane of nldd-navigation-split-view, nldd-side-by-side-split-view or nldd-stacked-split-view a region, because those place pages beside each other; - anywhere else the page, including the `main` slot of an nldd-bar-split-view, which stacks bars around a single content area. So an app shell has no main until you say which pane holds the primary content, with `landmarks="page"` on that one page. Only the application knows which pane that is. Two pages that both render a main is invalid HTML, and the page says so in development. A step deeper in the same surface is a page beside the one it starts from, in the same parent and slot, not a second sheet on top of the first. Give each page an `id` and the deeper one a `parent`, and hide all but one with `hidden`: <nldd-sheet> <nldd-page id="opdracht">…</nldd-page> <nldd-page id="kiezer" parent="opdracht" hidden>…</nldd-page> </nldd-sheet> A page with `parent` gives the nldd-top-title-bar in its header a back button, also in a split view's pane that hides it otherwise, with the title of that parent page (its title bar's `text`, or else its `accessible-label`), unless the bar has a `back-text` of its own. Which page is in view stays yours: on `back`, read `parent` of the page it comes from, hide that page, show the parent and put focus back on the control that opened the step. Keep the pages in the DOM with `hidden` rather than rendering one at a time, or the step finds no parent to take the title from.
 
 **Keywords:** pagina.
 
@@ -3334,7 +3269,7 @@ A page layout with optional sticky header and footer. Without sticky-header, the
 
 - `breadcrumbs-goes-in-footer` (hint): Put nldd-breadcrumbs in the `breadcrumbs` slot of nldd-page-footer, and leave the top of the page to the content.
 - `hero-goes-first` (hint): Make nldd-hero the first section, which says what the site is for.
-- `page-content-goes-in-section` (hint): Put this in a section, such as nldd-simple-section, which sets the width and the white space.
+- `page-content-goes-in-section` (hint): Put this in a section, such as nldd-simple-section, which sets the width and the white space, or in an nldd-container to set the space yourself.
 - `page-footer-goes-in-page`: Put nldd-page-footer in the `footer` slot of nldd-page, which makes it the contentinfo landmark and sets its width and spacing.
 - `page-footer-needs-slot`: Set slot="footer": the page gives the footer its place and it sets its own width and spacing.
 - `page-needs-shell` (hint): Put nldd-shell around it: the shell sets the background and decides who scrolls.
@@ -3376,7 +3311,7 @@ A page layout with optional sticky header and footer. Without sticky-header, the
 | Property | Description |
 | --- | --- |
 | `--context-inset-top` | Height of every bar above the content, sticky header included. Read it as `top` of anything sticky inside the page |
-| `--context-inset-bottom` | Height of every bar below the content, sticky footer included. Read it as `bottom` of anything sticky inside the page |
+| `--context-inset-bottom` | Height of every bar that covers the end of the content: those below the page and its sticky footer while the document scrolls, and none while the page scrolls in its pane. Read it as `bottom` of anything sticky inside the page |
 | `--context-scroller-height` | Height of the area the content scrolls in, for sticky content that caps its own height. The height of the page's own scroller while it scrolls in its pane, and `100dvh` while the document scrolls |
 
 ### `<nldd-page-footer>`
@@ -3557,7 +3492,7 @@ An overlay component that slides in from the side or bottom of the screen. Based
 
 ### `<nldd-shell>`
 
-The required root shell of a Nederlandse Digitale Dienst application. Always contains a split view or an nldd-page as direct content. The document font comes from the package stylesheet (`@nldd/design-system/styles`), not from this component: it gives `body` the body font and content color as soon as a shell is on the page, inside `@layer reset` so any rule of your own wins. Import only the tokens (`/styles/tokens`) and text you write in the light DOM keeps the browser default. Set background="tinted" to give the whole application a tinted background. All descendants read --context-background-color via --_shell-background-color automatically. Individual components can override locally with their own background attribute. The same background color is forced on `document.body` so that browser- chrome surfaces (iOS overscroll bounce, status bar, page-margin areas) blend with the app instead of revealing the user-agent's default white. Cleared when the shell disconnects. The app scrolls the DOCUMENT (root mode) or lets each `nldd-page` scroll inside its pane (nested mode). The mode is derived from the outermost horizontal split view: one column means the document scrolls, several columns mean the panes do. An app without such a split view is a single column at every width and therefore scrolls the document too. Nested scrolling would cost it the rubber-band and the collapsing browser toolbar on iOS for nothing. Set `--context-scroll-mode` on the `nldd-shell` itself to override the derived mode; an inherited value loses from it. In nested scroll mode `overscroll-behavior: none` is set on `document.documentElement` and `document.body` while the shell is connected. Combined with `overscroll-behavior: contain` on `nldd-page`'s scroll target, this prevents iOS rubber-band on the viewport when scroll gestures land outside an `nldd-page` (e.g. on a top-bar). In root scroll mode the document itself is the scroller, so this is lifted to let the native rubber-band happen. Cleared on last disconnect.
+The required root shell of a Nederlandse Digitale Dienst application. Always contains a split view or an nldd-page as direct content. The document font comes from the package stylesheet (`@nldd/design-system/styles`), not from this component: it gives `body` the body font and content color as soon as a shell is on the page, inside `@layer reset` so any rule of your own wins. Import only the tokens (`/styles/tokens`) and text you write in the light DOM keeps the browser default. Set background="tinted" to give the whole application a tinted background. All descendants read --context-background-color via --_shell-background-color automatically. Individual components can override locally with their own background attribute. The same background color is forced on `document.body` so that browser- chrome surfaces (iOS overscroll bounce, status bar, page-margin areas) blend with the app instead of revealing the user-agent's default white. Cleared when the shell disconnects. The app scrolls the DOCUMENT (root mode) or lets each `nldd-page` scroll inside its pane (nested mode). The mode is derived from the outermost horizontal split view: one column means the document scrolls, several columns mean the panes do. An app without such a split view is a single column at every width and therefore scrolls the document too. Nested scrolling would cost it the rubber-band and the collapsing browser toolbar on iOS for nothing. Set `--context-scroll-mode` on the `nldd-shell` itself to override the derived mode, in a media query when it differs by width; an inherited value loses from it. `nested` suits a screen whose sticky footer has to stay still: while the document scrolls, Safari bounces the footer along. In nested scroll mode `overscroll-behavior: none` is set on `document.documentElement` and `document.body` while the shell is connected. Combined with `overscroll-behavior: contain` on `nldd-page`'s scroll target, this prevents iOS rubber-band on the viewport when scroll gestures land outside an `nldd-page` (e.g. on a top-bar). In root scroll mode the document itself is the scroller, so this is lifted to let the native rubber-band happen. Cleared on last disconnect.
 
 **Related:** `<nldd-page>`.
 
@@ -4146,35 +4081,6 @@ A segment inside an `nldd-list-item`: it groups a run of cells and makes just th
 | --- | --- |
 | `change` | On a `checkbox` segment after it toggles; detail: { checked: boolean } |
 
-### `<nldd-message-list>`
-
-A conversation: nldd-message elements from old to new. It scrolls with what it stands in: in an nldd-page that is the page, or the document while the document scrolls, so put it last in the page and the nldd-message-composer in the page's sticky footer. Give it a height of its own instead and it scrolls by itself. Either way it opens at the latest message, so on a page it scrolls that page to its end. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or "Nieuw", starts a new run. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.
-
-**Keywords:** chat, gesprek, conversation, berichten, messages, log.
-
-**Related:** `<nldd-message>`, `<nldd-message-composer>`, `<nldd-divider>`.
-
-**Attributes**
-
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `accessible-label` | `string` | The name of the conversation, such as who it is with |
-| `hide-authors` | `boolean` | Shows no name and no avatar beside the bubbles, for a conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it. |
-| `loading` | `boolean` | Older messages are loading: shows an indicator above the first message |
-| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
-
-**Slots**
-
-| Slot | Description |
-| --- | --- |
-| _(default)_ | nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start |
-
-**Events**
-
-| Event | Description |
-| --- | --- |
-| `load-more` | When the user scrolls near the oldest message: put older ones before it |
-
 ### `<nldd-reorder-handle-cell>`
 
 The grip that drags its row in a `reorderable` nldd-list, by pointer or with the arrow keys. Always vertically centered and sized to fit the handle. It carries `reorder-handle` by itself, so it shows only while the row is `reorderable` and needs nothing else:
@@ -4403,6 +4309,128 @@ A cell component for displaying a title with optional overline and supporting te
 | `supporting-text` | A `<p>` of your own for supporting text that is more than text, or an nldd-text with a `<p>` in it for text with a link, bold or code. Wins over `supporting-text`. |
 
 **Plain HTML it styles:** `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, `<p>`. `nldd lint --pure` reports plain HTML only where no component styles it.
+
+## Messaging
+
+### `<nldd-message>`
+
+One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside a bubble or in the top corner of a `plain` message: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.
+
+**Keywords:** chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt.
+
+**Related:** `<nldd-messenger>`, `<nldd-message-list>`, `<nldd-message-composer>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `variant` | `'bubble'\|'plain'` | `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one. |
+| `outgoing` | `boolean` | A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar. |
+| `author` | `string` | Who wrote the message. Shown above it, and the start of what a screen reader hears for it. |
+| `datetime` | `string` | When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page. |
+| `ai` | `boolean` | The message was written by an AI. Shows a label beside the author. |
+| `busy` | `boolean` | The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden. |
+| `continued` | `boolean` | Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | The text of the message: an nldd-text, or an nldd-rich-text for formatted text |
+| `avatar` | An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble. |
+| `actions` | What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`. |
+| `footer` | What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble |
+
+### `<nldd-message-composer>`
+
+The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in, so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. With no controls in `start` and `end` the text stays beside the send button, which stands at the last line. Put an nldd-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows, or 40% of the messenger, the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. In a form, sending submits the form, with the text under `name`, before the field is emptied. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. Clear `busy` when the answer is in. The send button shows once there is text: an empty field has nothing to send. It is never disabled. Other controls go in `start` (add a file, more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What belongs to the message you are writing, such as the files you added, the message you reply to or the one you are editing, or suggestions for what to ask, goes in `top`. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.
+
+**Keywords:** chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea.
+
+**Related:** `<nldd-messenger>`, `<nldd-text-editor>`, `<nldd-multi-line-text-field>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `placeholder` | `string` | Placeholder text, also passed to an nldd-text-editor in it |
+| `accessible-label` | `string` | The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label. |
+| `busy` | `boolean` | An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing. |
+| `name` | `string` | Field name for form submission: the text, from the textarea or from an nldd-text-editor in it |
+| `value` | `string` | The text. With an nldd-text-editor in it, the editor's markdown. |
+| `disabled` | `boolean` | Disabled state, also of the editor and the controls in `start` and `end` |
+| `translations` | `object` | Override the texts of the send and stop button. Unset keys fall back to Dutch. |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | An nldd-text-editor, in place of the plain textarea |
+| `top` | What belongs to the message you are writing, above the text: the files you added, the message you reply to or edit, suggestions |
+| `start` | Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`. |
+| `end` | Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`. |
+
+**Events**
+
+| Event | Description |
+| --- | --- |
+| `send` | When the user sends the text, by Enter or the send button (detail: { value }). Cancelable: cancel it to keep the text in the field. |
+| `stop` | When the user presses the stop button, while `busy` |
+| `input` | When the user changes the text (detail: { value }) |
+
+### `<nldd-message-list>`
+
+A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it scrolls by itself once you give it a height. Without one it scrolls with what it stands in, and takes that page to its end as it opens. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or "Nieuw", starts a new run. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.
+
+**Keywords:** chat, gesprek, conversation, berichten, messages, log.
+
+**Related:** `<nldd-messenger>`, `<nldd-message>`, `<nldd-message-composer>`, `<nldd-divider>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `variant` | `'bubble'\|'plain'` | How the messages look: `bubble` (the default) on a surface of their own, or `plain` without one, under the name and the time, as in a group. A message with a `variant` of its own wins from it. |
+| `accessible-label` | `string` | The name of the conversation, such as who it is with |
+| `hide-authors` | `boolean` | Shows no name and no avatar beside the bubbles, for a conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it. |
+| `loading` | `boolean` | Older messages are loading: shows an indicator above the first message |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start |
+
+**Events**
+
+| Event | Description |
+| --- | --- |
+| `load-more` | When the user scrolls near the oldest message: put older ones before it |
+
+### `<nldd-messenger>`
+
+A conversation and the field under it, in one frame: an nldd-message-list that scrolls, and an nldd-message-composer in `footer` that stays in view. Only the messages scroll. The page around them stays where it is when the conversation opens and when a message comes in, and the field stands still while Safari lets the messages bounce past their end. Where it stands says how it behaves. Straight in an nldd-page it is what the page is about: it takes the room the page has left and shows no frame. The nldd-top-title-bar goes in the header of that page, which keeps the title, the back button and the landmarks. Anywhere else, such as a section of a contact page, it is a block with a border, 640px high and never more than 80% of the screen, so there is page left to scroll by on a phone. `height` and `appearance` change either of the two: `height="full"` for an element of your own between the page and the messenger, `appearance="simple"` in an nldd-card, which has a frame already. On a low screen, such as a phone in landscape or a page zoomed in far, there is no room for both. The messages and the field then scroll as one, so you can see what you type. So does a block lower than 240px. The messages and the field always stand 16px from its sides, in line with an nldd-top-title-bar above it, and the scrollbar at the edge. So it needs no container around it: not in a page, and not in a card, a sheet or a window. It opens at the latest message and follows new ones; see nldd-message-list. With `footer` empty it is a conversation you can only read, and a line says so where the field would stand. Put an nldd-text in `footer` to give the reason, with `size="sm"`, `color="secondary"` and `horizontal-alignment="center"` to look the same.
+
+**Keywords:** chat, chatvenster, gesprek, conversation, berichten, messaging.
+
+**Related:** `<nldd-message-list>`, `<nldd-message-composer>`, `<nldd-message>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `appearance` | `'simple'\|'box-base'\|'box-tinted'` | Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block. |
+| `height` | `string` | 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else. |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view. |
+| `footer` | The nldd-message-composer, under the messages. Empty, a line says that you can no longer reply. |
 
 ## Navigation
 

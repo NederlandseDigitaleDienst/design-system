@@ -7405,246 +7405,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/content/message/message.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. Both can stand in one conversation: the question you ask an assistant as a bubble, its answer plain. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots as long as it has no text yet. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside a bubble or in the top corner of a `plain` message: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.",
-          "name": "NLDDMessage",
-          "members": [
-            {
-              "kind": "field",
-              "name": "variant",
-              "type": {
-                "text": "Variant"
-              },
-              "default": "'bubble'",
-              "attribute": "variant",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "outgoing",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "outgoing",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "author",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "author",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "datetime",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "datetime",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "ai",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "ai",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "busy",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "busy",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "continued",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "continued",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "attribute": "translations",
-              "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "variant",
-              "type": {
-                "text": "Variant"
-              },
-              "default": "'bubble'",
-              "fieldName": "variant",
-              "expandedType": {
-                "text": "'bubble' | 'plain'"
-              },
-              "description": "`bubble` (the default): the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time."
-            },
-            {
-              "name": "outgoing",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "outgoing",
-              "description": "A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar."
-            },
-            {
-              "name": "author",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "author",
-              "description": "Who wrote the message. Shown above it, and the start of what a screen reader hears for it."
-            },
-            {
-              "name": "datetime",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "datetime",
-              "description": "When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page."
-            },
-            {
-              "name": "ai",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "ai",
-              "description": "The message was written by an AI. Shows a label beside the author."
-            },
-            {
-              "name": "busy",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "busy",
-              "description": "The text is still coming in. Assistive software waits for it; without text, three dots show. Actions stay hidden."
-            },
-            {
-              "name": "continued",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "continued",
-              "description": "Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside."
-            },
-            {
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "fieldName": "translations",
-              "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
-              },
-              "description": "Override translation keys; unset keys fall back to Dutch"
-            }
-          ],
-          "mixins": [
-            {
-              "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "nldd-message",
-          "customElement": true,
-          "keywords": [
-            "chat",
-            "bericht",
-            "chatbericht",
-            "bubble",
-            "ballon",
-            "conversation",
-            "gesprek",
-            "typing",
-            "typt"
-          ],
-          "related": [
-            "nldd-message-list",
-            "nldd-message-composer"
-          ],
-          "slots": [
-            {
-              "name": "",
-              "description": "The text of the message: an nldd-text, or an nldd-rich-text for formatted text"
-            },
-            {
-              "name": "avatar",
-              "description": "An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble."
-            },
-            {
-              "name": "actions",
-              "description": "What you can do with the message, beside it: one or two nldd-icon-buttons with `size=\"sm\"`, with an nldd-menu behind `icon=\"more\"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`."
-            },
-            {
-              "name": "footer",
-              "description": "What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "NLDDMessage",
-          "declaration": {
-            "name": "NLDDMessage",
-            "module": "src/components/content/message/message.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "nldd-message",
-          "declaration": {
-            "name": "NLDDMessage",
-            "module": "src/components/content/message/message.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/content/rich-text/rich-text.ts",
       "declarations": [
         {
@@ -8299,6 +8059,15 @@
             },
             {
               "kind": "field",
+              "name": "textAlign",
+              "type": {
+                "text": "TextAlign | undefined"
+              },
+              "attribute": "text-align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "text",
               "type": {
                 "text": "string"
@@ -8404,7 +8173,18 @@
               "expandedType": {
                 "text": "'center' | 'left' | 'right'"
               },
-              "description": "Alignment of the text within the block: 'left' | 'center' | 'right' (default: 'left'). Aligns the words; `horizontal-alignment` on nldd-container moves the box."
+              "description": "Where the text stands in the width it gets: 'left' | 'center' | 'right' (default: 'left'). Moves the block, which is no wider than 40em, and aligns the lines in it the same way unless `text-align` says otherwise."
+            },
+            {
+              "name": "text-align",
+              "type": {
+                "text": "TextAlign | undefined"
+              },
+              "fieldName": "textAlign",
+              "expandedType": {
+                "text": "'center' | 'left' | 'right'"
+              },
+              "description": "How the lines stand in the block: 'left' | 'center' | 'right'. Unset it follows `horizontal-alignment`. Set `left` on a block in the center with more than two or three lines: they read better from one edge."
             },
             {
               "name": "text",
@@ -10886,14 +10666,6 @@
         },
         {
           "kind": "js",
-          "name": "NLDDMessage",
-          "declaration": {
-            "name": "NLDDMessage",
-            "module": "./content/message/message.js"
-          }
-        },
-        {
-          "kind": "js",
           "name": "NLDDRichText",
           "declaration": {
             "name": "NLDDRichText",
@@ -11066,14 +10838,6 @@
           "declaration": {
             "name": "NLDDFileField",
             "module": "./inputs/file-field/file-field.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "NLDDMessageComposer",
-          "declaration": {
-            "name": "NLDDMessageComposer",
-            "module": "./inputs/message-composer/message-composer.js"
           }
         },
         {
@@ -11502,14 +11266,6 @@
         },
         {
           "kind": "js",
-          "name": "NLDDMessageList",
-          "declaration": {
-            "name": "NLDDMessageList",
-            "module": "./lists-and-tables/message-list/message-list.js"
-          }
-        },
-        {
-          "kind": "js",
           "name": "NLDDTable",
           "declaration": {
             "name": "NLDDTable",
@@ -11586,6 +11342,38 @@
           "declaration": {
             "name": "NLDDStepCell",
             "module": "./lists-and-tables/cells/step-cell/step-cell.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NLDDMessenger",
+          "declaration": {
+            "name": "NLDDMessenger",
+            "module": "./messaging/messenger/messenger.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NLDDMessageList",
+          "declaration": {
+            "name": "NLDDMessageList",
+            "module": "./messaging/message-list/message-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NLDDMessage",
+          "declaration": {
+            "name": "NLDDMessage",
+            "module": "./messaging/message/message.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NLDDMessageComposer",
+          "declaration": {
+            "name": "NLDDMessageComposer",
+            "module": "./messaging/message-composer/message-composer.js"
           }
         },
         {
@@ -19072,644 +18860,6 @@
           "declaration": {
             "name": "NLDDFileField",
             "module": "src/components/inputs/file-field/file-field.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/inputs/message-composer/message-composer.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. Put an nldd-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. In a form, sending submits the form, with the text under `name`, before the field is emptied. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. Clear `busy` when the answer is in. The send button shows once there is text: an empty field has nothing to send. It is never disabled. Other controls go in `start` (add a file, more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What belongs to the message you are writing, such as the files you added, the message you reply to or the one you are editing, or suggestions for what to ask, goes in `top`. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
-          "name": "NLDDMessageComposer",
-          "members": [
-            {
-              "kind": "field",
-              "name": "shadowRootOptions",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
-            },
-            {
-              "kind": "field",
-              "name": "formProperties",
-              "type": {
-                "text": "readonly string[]"
-              },
-              "static": true,
-              "default": "['value']",
-              "description": "The properties that hold the value, for reset and restore.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "isTextEntry",
-              "type": {
-                "text": "boolean"
-              },
-              "static": true,
-              "default": "true",
-              "description": "Says you type in this control, so focus moved into it by script keeps\nits ring after a click too, as a text field does. See focusAsLastInput."
-            },
-            {
-              "kind": "field",
-              "name": "placeholder",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "placeholder"
-            },
-            {
-              "kind": "field",
-              "name": "accessibleLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "accessible-label"
-            },
-            {
-              "kind": "field",
-              "name": "busy",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "busy",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "name",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "name"
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "value"
-            },
-            {
-              "kind": "field",
-              "name": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "disabled",
-              "reflects": true
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "FocusOptions"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "formValue",
-              "return": {
-                "type": {
-                  "text": "FormValue"
-                }
-              },
-              "description": "The value submitted under `name`; `null` submits nothing. Override.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "formAssociated",
-              "type": {
-                "text": "boolean"
-              },
-              "static": true,
-              "default": "true",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "internals",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "formDefault",
-              "return": {
-                "type": {
-                  "text": "unknown"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "name",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ],
-              "description": "What a reset puts `name` back to: its attribute, or the first render.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "formResetCallback",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "formStateRestoreCallback",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "state",
-                  "type": {
-                    "text": "FormValue"
-                  }
-                },
-                {
-                  "name": "_mode",
-                  "optional": true,
-                  "type": {
-                    "text": "'restore' | 'autocomplete'"
-                  }
-                }
-              ],
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "emitFormEvent",
-              "return": {
-                "type": {
-                  "text": "boolean"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "type",
-                  "type": {
-                    "text": "string"
-                  }
-                },
-                {
-                  "name": "detail",
-                  "optional": true,
-                  "type": {
-                    "text": "unknown"
-                  }
-                },
-                {
-                  "name": "init",
-                  "default": "{}",
-                  "type": {
-                    "text": "EventInit"
-                  }
-                }
-              ],
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "formState",
-              "return": {
-                "type": {
-                  "text": "FormValue | undefined"
-                }
-              },
-              "description": "Extra state kept for bfcache and state restore, when the submitted\nvalue alone cannot rebuild the control (a combo box submits a code but\nshows a label). Override alongside `formValue()`.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "commitFormValue",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Commit the value now, from the handler that changed it.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "validationTarget",
-              "return": {
-                "type": {
-                  "text": "HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null"
-                }
-              },
-              "description": "The native control this host speaks for.\n\nThe constraint attributes are handed to a control inside the shadow\nroot, and that control is not a member of the form around the host: the\nform sees the host, the host sees the control, and without something\njoining them a `required` field submits empty. Override when the control\nis not the first one in the shadow root, or return null for a component\nthat has no native control to speak for.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "validationAnchor",
-              "return": {
-                "type": {
-                  "text": "HTMLElement | undefined"
-                }
-              },
-              "description": "Where an invalid submit points its message and puts the focus.\n\nThe native control, where the user reads and fixes it. Not when that\ncontrol is hidden, as the radio that only carries `required` is: a radio\ninside an element that is itself the radio is a control inside a control,\nand a hidden element cannot hold the message. Then it goes on this\nelement. Override where neither is what the user should land on, such as\na group that has no focus of its own.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "ownValidity",
-              "return": {
-                "type": {
-                  "text": "OwnValidity | null"
-                }
-              },
-              "description": "What the component knows is wrong and its native control does not, such\nas typed text that is no date in a text input. Override; null is valid.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "setCustomValidity",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "message",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ],
-              "description": "A reason the host is invalid that no attribute can express: a server that\nrefused the value, or an nldd-validation-list whose rule it fails. Kept\nbeside the native flags rather than replacing them, because\n`setValidity` writes the whole set at once and the two arrive from\ndifferent places at different times.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "commitValidity",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "form",
-              "type": {
-                "text": "HTMLFormElement | null"
-              },
-              "description": "The form the element belongs to, by nesting or by its `form` attribute, as on a native input.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "labels",
-              "type": {
-                "text": "NodeList"
-              },
-              "description": "The `<label>` elements that point at the element, as on a native input.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "validity",
-              "type": {
-                "text": "ValidityState"
-              },
-              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "validationMessage",
-              "type": {
-                "text": "string"
-              },
-              "description": "The message that goes with `validity`; empty when the value is valid.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "willValidate",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "False when the field is barred from validation, such as when it is disabled.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "checkValidity",
-              "return": {
-                "type": {
-                  "text": "boolean"
-                }
-              },
-              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "reportValidity",
-              "return": {
-                "type": {
-                  "text": "boolean"
-                }
-              },
-              "description": "As `checkValidity()`, and the browser also shows the message.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "formDisabledCallback",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "disabled",
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ],
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "attribute": "translations",
-              "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "placeholder",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "placeholder",
-              "description": "Placeholder text, also passed to an nldd-text-editor in it"
-            },
-            {
-              "name": "accessible-label",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "accessibleLabel",
-              "description": "The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label."
-            },
-            {
-              "name": "busy",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "busy",
-              "description": "An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing."
-            },
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "name",
-              "description": "Field name for form submission: the text, from the textarea or from an nldd-text-editor in it"
-            },
-            {
-              "name": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "value",
-              "description": "The text. With an nldd-text-editor in it, the editor's markdown."
-            },
-            {
-              "name": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "disabled",
-              "description": "Disabled state, also of the editor and the controls in `start` and `end`"
-            },
-            {
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "fieldName": "translations",
-              "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
-              },
-              "description": "Override the texts of the send and stop button. Unset keys fall back to Dutch."
-            }
-          ],
-          "mixins": [
-            {
-              "name": "FormAssociated",
-              "module": "/src/utilities/form-associated-mixin.js"
-            },
-            {
-              "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "nldd-message-composer",
-          "customElement": true,
-          "events": [
-            {
-              "name": "send",
-              "description": "When the user sends the text, by Enter or the send button (detail: { value }). Cancelable: cancel it to keep the text in the field."
-            },
-            {
-              "name": "stop",
-              "description": "When the user presses the stop button, while `busy`"
-            },
-            {
-              "name": "input",
-              "description": "When the user changes the text (detail: { value })"
-            }
-          ],
-          "keywords": [
-            "chat",
-            "message",
-            "bericht",
-            "berichtveld",
-            "composer",
-            "prompt",
-            "send",
-            "text editor",
-            "teksteditor",
-            "textarea"
-          ],
-          "related": [
-            "nldd-text-editor",
-            "nldd-multi-line-text-field"
-          ],
-          "slots": [
-            {
-              "name": "",
-              "description": "An nldd-text-editor, in place of the plain textarea"
-            },
-            {
-              "name": "top",
-              "description": "What belongs to the message you are writing, above the text: the files you added, the message you reply to or edit, suggestions"
-            },
-            {
-              "name": "start",
-              "description": "Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`."
-            },
-            {
-              "name": "end",
-              "description": "Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "NLDDMessageComposer",
-          "declaration": {
-            "name": "NLDDMessageComposer",
-            "module": "src/components/inputs/message-composer/message-composer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "nldd-message-composer",
-          "declaration": {
-            "name": "NLDDMessageComposer",
-            "module": "src/components/inputs/message-composer/message-composer.ts"
           }
         }
       ]
@@ -41849,7 +40999,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A simple layout primitive: pick a layout mode, give it a gap, optionally align contents, and add padding. Padding can be set for all sides, per axis (inline/block), or per individual side. Specificity: per side > per axis > all sides. The container owns the space around and between its children; use `nldd-spacer` only for a one-off gap between two different things. A block that is placed in more than one context gets no padding of its own: whoever places it wraps it in a container, so the inset is not counted twice. Responsive padding and gap have sm/md/lg variants. Each variant emits both an @media (viewport) and @container (layout-container) query. When inside a layout-container the @container query wins; otherwise the @media query provides the viewport-based fallback. Layout modes: - `stack` (default): block items, stacked vertically. The \"what you expect from DOM flow\" mode. - `row`: flex row, no wrapping. Items shrink or overflow. - `wrap`: flex row, items wrap to new lines. - `grid`: CSS grid, auto-fit columns at min 280px wide. - `columns`: CSS multi-column flow, 280px minimum column width, items don't split across column breaks. Alignment maps to the layout's natural axis: - `stack`: vertical = main-axis (justify-content), horizontal = cross-axis (align-items) - `row` / `wrap`: horizontal = main-axis, vertical = cross-axis - `grid`: horizontal = justify-items, vertical = align-items (per cell) - `columns`: alignment props have no effect (CSS multicol doesn't expose alignment) Item order is set per-child via attributes on the slotted children themselves: `<child order=\"3\">` for a fixed position, or `<child sm-order=\"N\">` / `<child md-order=\"N\">` / `<child lg-order=\"N\">` to override per breakpoint (resolved against THIS container's width via @container queries, same scope as the responsive padding/gap). The container observes slot changes and child attribute mutations and bridges these to `--_container-slot-order` / `--_container-slot-sm-order` / etc. custom properties on each child's inline style, which the container's CSS then reads via `::slotted(*)` inside @container queries. Cascade: `sm-order` falls back to `order` falls back to `0` at sm (and analogously for md/lg). No-op for `layout=\"columns\"` (CSS multicol has no per-item ordering hook). The `column-count` attribute (1-8) forces an exact column count for `layout=\"grid\"` (overrides auto-fit) and `layout=\"columns\"` (overrides the natural width-driven count). `sm-column-count` / `md-column-count` / `lg-column-count` resolve against this container's OWN width via an `@container (...)` query on the host, not against the viewport. That lets a footer in a narrow sidebar choose its own column count independent of the surrounding page width. `layout=\"lanes\"` packs items into balanced columns using native CSS grid lanes where supported, falling back to CSS multicol (column-order) elsewhere. CSS-only, no JS. Honours `gap` on both axes and `column-count`. Note that nldd-collection's lanes falls back to its own grid rather than to multicol: that component pages, and multicol redistributes the whole set every time load-more adds to it.",
+          "description": "A simple layout primitive: pick a layout mode, give it a gap, optionally align contents, and add padding. Padding can be set for all sides, per axis (inline/block), or per individual side. Specificity: per side > per axis > all sides. The container owns the space around and between its children; use `nldd-spacer` only for a one-off gap between two different things. A block that is placed in more than one context gets no padding of its own: whoever places it wraps it in a container, so the inset is not counted twice. Directly in an nldd-page it is the finer tool next to the sections: a section such as nldd-simple-section sets the reading width, the margins per breakpoint and the surface of a block of content, and here you set the space yourself. That fits a pane of an application, a sheet or a popover. Responsive padding and gap have sm/md/lg variants. Each variant emits both an @media (viewport) and @container (layout-container) query. When inside a layout-container the @container query wins; otherwise the @media query provides the viewport-based fallback. Layout modes: - `stack` (default): block items, stacked vertically. The \"what you expect from DOM flow\" mode. - `row`: flex row, no wrapping. Items shrink or overflow. - `wrap`: flex row, items wrap to new lines. - `grid`: CSS grid, auto-fit columns at min 280px wide. - `columns`: CSS multi-column flow, 280px minimum column width, items don't split across column breaks. Alignment maps to the layout's natural axis: - `stack`: vertical = main-axis (justify-content), horizontal = cross-axis (align-items) - `row` / `wrap`: horizontal = main-axis, vertical = cross-axis - `grid`: horizontal = justify-items, vertical = align-items (per cell) - `columns`: alignment props have no effect (CSS multicol doesn't expose alignment) Item order is set per-child via attributes on the slotted children themselves: `<child order=\"3\">` for a fixed position, or `<child sm-order=\"N\">` / `<child md-order=\"N\">` / `<child lg-order=\"N\">` to override per breakpoint (resolved against THIS container's width via @container queries, same scope as the responsive padding/gap). The container observes slot changes and child attribute mutations and bridges these to `--_container-slot-order` / `--_container-slot-sm-order` / etc. custom properties on each child's inline style, which the container's CSS then reads via `::slotted(*)` inside @container queries. Cascade: `sm-order` falls back to `order` falls back to `0` at sm (and analogously for md/lg). No-op for `layout=\"columns\"` (CSS multicol has no per-item ordering hook). The `column-count` attribute (1-8) forces an exact column count for `layout=\"grid\"` (overrides auto-fit) and `layout=\"columns\"` (overrides the natural width-driven count). `sm-column-count` / `md-column-count` / `lg-column-count` resolve against this container's OWN width via an `@container (...)` query on the host, not against the viewport. That lets a footer in a narrow sidebar choose its own column count independent of the surrounding page width. `layout=\"lanes\"` packs items into balanced columns using native CSS grid lanes where supported, falling back to CSS multicol (column-order) elsewhere. CSS-only, no JS. Honours `gap` on both axes and `column-count`. Note that nldd-collection's lanes falls back to its own grid rather than to multicol: that component pages, and multicol redistributes the whole set every time load-more adds to it.",
           "name": "NLDDContainer",
           "members": [
             {
@@ -41935,6 +41085,16 @@
               },
               "default": "''",
               "attribute": "min-height",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "grow",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "grow",
               "reflects": true
             },
             {
@@ -42390,6 +41550,15 @@
               "default": "''",
               "fieldName": "minHeight",
               "description": "Minimum height as a CSS length (e.g. '240px'), padding included. Reserves the room that content still on its way will take; vertical-alignment then places the children within it."
+            },
+            {
+              "name": "grow",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "grow",
+              "description": "Takes the room its parent has left, such as the height of a short nldd-page; vertical-alignment then places the children within it. Unlike a section, a container only grows with this set, also as the last one in a page."
             },
             {
               "name": "gap",
@@ -47702,7 +46871,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A page layout with optional sticky header and footer. Without sticky-header, the host is the scroll container and the header is in normal flow. With sticky-header, the header becomes absolute and .page__scroll takes over scrolling, padded by the measured header height. That padding freezes once you scroll, so a collapsing bar cannot drag the content up under the cursor. In root-scroll mode (--context-scroll-mode: root, derived upstream by nldd-shell) the page stops owning a scroller: the document scrolls and the sticky header/footer stick against the document, offset by --context-inset-top/bottom. The mode is read on connect/resize and reflected to [data-scroll] so the CSS can branch. The page passes those insets on to its own content, with its sticky header and footer added: anything sticky inside (an nldd-sidebar-section, a sticky table head) reads --context-inset-top / --context-inset-bottom and clears every bar above and below it without being told a number. The heights are measured, because a top title bar shrinks as you scroll past its anchor. While the page owns the scroller, only its own bars count: the chrome above the page sits outside that scroller and does not push sticky content down. A page carries the landmarks of a document: its header is the banner, its content the main landmark, its footer the contentinfo. A document has one of each, so a page that sits beside another one cannot have them. Such a page renders a section and a plain div instead, which drops all three at once: a header inside sectioning content is no longer a banner. With `accessible-label` that section is a named region, so there is still one landmark to jump to; without a name it is no landmark at all, which beats an unnamed one. `landmarks` says which of the two a page is, and `auto` (the default) reads it off where the page sits: - in an overlay (nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover) a region, because the overlay is not the document; - in a pane of nldd-navigation-split-view, nldd-side-by-side-split-view or nldd-stacked-split-view a region, because those place pages beside each other; - anywhere else the page, including the `main` slot of an nldd-bar-split-view, which stacks bars around a single content area. So an app shell has no main until you say which pane holds the primary content, with `landmarks=\"page\"` on that one page. Only the application knows which pane that is. Two pages that both render a main is invalid HTML, and the page says so in development. A step deeper in the same surface is a page beside the one it starts from, in the same parent and slot, not a second sheet on top of the first. Give each page an `id` and the deeper one a `parent`, and hide all but one with `hidden`: <nldd-sheet> <nldd-page id=\"opdracht\">…</nldd-page> <nldd-page id=\"kiezer\" parent=\"opdracht\" hidden>…</nldd-page> </nldd-sheet> A page with `parent` gives the nldd-top-title-bar in its header a back button, also in a split view's pane that hides it otherwise, with the title of that parent page (its title bar's `text`, or else its `accessible-label`), unless the bar has a `back-text` of its own. Which page is in view stays yours: on `back`, read `parent` of the page it comes from, hide that page, show the parent and put focus back on the control that opened the step. Keep the pages in the DOM with `hidden` rather than rendering one at a time, or the step finds no parent to take the title from.",
+          "description": "A page layout with optional sticky header and footer. Without either, the host is the scroll container and both are in normal flow. A sticky bar stands outside what scrolls, so it stays still when Safari lets the content bounce past its end: .page__scroll takes over scrolling, with the sticky footer below it. A sticky header is absolute over it, padded by the measured header height. That padding freezes once you scroll, so a collapsing bar cannot drag the content up under the cursor. In root-scroll mode (--context-scroll-mode: root, derived upstream by nldd-shell) the page stops owning a scroller: the document scrolls and the sticky header/footer stick against the document, offset by --context-inset-top/bottom. The mode is read on connect/resize and reflected to [data-scroll] so the CSS can branch. The sticky bars bounce with the document there; see nldd-shell to let the page scroll instead. The page passes those insets on to its own content, with its sticky header and footer added: anything sticky inside (an nldd-sidebar-section, a sticky table head) reads --context-inset-top / --context-inset-bottom and clears every bar above and below it without being told a number. The heights are measured, because a top title bar shrinks as you scroll past its anchor. While the page owns the scroller, only its own sticky header counts: the chrome around the page and its sticky footer sit outside that scroller and cover none of its content. A page carries the landmarks of a document: its header is the banner, its content the main landmark, its footer the contentinfo. A document has one of each, so a page that sits beside another one cannot have them. Such a page renders a section and a plain div instead, which drops all three at once: a header inside sectioning content is no longer a banner. With `accessible-label` that section is a named region, so there is still one landmark to jump to; without a name it is no landmark at all, which beats an unnamed one. `landmarks` says which of the two a page is, and `auto` (the default) reads it off where the page sits: - in an overlay (nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover) a region, because the overlay is not the document; - in a pane of nldd-navigation-split-view, nldd-side-by-side-split-view or nldd-stacked-split-view a region, because those place pages beside each other; - anywhere else the page, including the `main` slot of an nldd-bar-split-view, which stacks bars around a single content area. So an app shell has no main until you say which pane holds the primary content, with `landmarks=\"page\"` on that one page. Only the application knows which pane that is. Two pages that both render a main is invalid HTML, and the page says so in development. A step deeper in the same surface is a page beside the one it starts from, in the same parent and slot, not a second sheet on top of the first. Give each page an `id` and the deeper one a `parent`, and hide all but one with `hidden`: <nldd-sheet> <nldd-page id=\"opdracht\">…</nldd-page> <nldd-page id=\"kiezer\" parent=\"opdracht\" hidden>…</nldd-page> </nldd-sheet> A page with `parent` gives the nldd-top-title-bar in its header a back button, also in a split view's pane that hides it otherwise, with the title of that parent page (its title bar's `text`, or else its `accessible-label`), unless the bar has a `back-text` of its own. Which page is in view stays yours: on `back`, read `parent` of the page it comes from, hide that page, show the parent and put focus back on the control that opened the step. Keep the pages in the DOM with `hidden` rather than rendering one at a time, or the step finds no parent to take the title from.",
           "name": "NLDDPage",
           "members": [
             {
@@ -47848,7 +47017,7 @@
             },
             {
               "name": "--context-inset-bottom",
-              "description": "Height of every bar below the content, sticky footer included. Read it as `bottom` of anything sticky inside the page"
+              "description": "Height of every bar that covers the end of the content: those below the page and its sticky footer while the document scrolls, and none while the page scrolls in its pane. Read it as `bottom` of anything sticky inside the page"
             },
             {
               "name": "--context-scroller-height",
@@ -48492,7 +47661,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The required root shell of a Nederlandse Digitale Dienst application. Always contains a split view or an nldd-page as direct content. The document font comes from the package stylesheet (`@nldd/design-system/styles`), not from this component: it gives `body` the body font and content color as soon as a shell is on the page, inside `@layer reset` so any rule of your own wins. Import only the tokens (`/styles/tokens`) and text you write in the light DOM keeps the browser default. Set background=\"tinted\" to give the whole application a tinted background. All descendants read --context-background-color via --_shell-background-color automatically. Individual components can override locally with their own background attribute. The same background color is forced on `document.body` so that browser- chrome surfaces (iOS overscroll bounce, status bar, page-margin areas) blend with the app instead of revealing the user-agent's default white. Cleared when the shell disconnects. The app scrolls the DOCUMENT (root mode) or lets each `nldd-page` scroll inside its pane (nested mode). The mode is derived from the outermost horizontal split view: one column means the document scrolls, several columns mean the panes do. An app without such a split view is a single column at every width and therefore scrolls the document too. Nested scrolling would cost it the rubber-band and the collapsing browser toolbar on iOS for nothing. Set `--context-scroll-mode` on the `nldd-shell` itself to override the derived mode; an inherited value loses from it. In nested scroll mode `overscroll-behavior: none` is set on `document.documentElement` and `document.body` while the shell is connected. Combined with `overscroll-behavior: contain` on `nldd-page`'s scroll target, this prevents iOS rubber-band on the viewport when scroll gestures land outside an `nldd-page` (e.g. on a top-bar). In root scroll mode the document itself is the scroller, so this is lifted to let the native rubber-band happen. Cleared on last disconnect.",
+          "description": "The required root shell of a Nederlandse Digitale Dienst application. Always contains a split view or an nldd-page as direct content. The document font comes from the package stylesheet (`@nldd/design-system/styles`), not from this component: it gives `body` the body font and content color as soon as a shell is on the page, inside `@layer reset` so any rule of your own wins. Import only the tokens (`/styles/tokens`) and text you write in the light DOM keeps the browser default. Set background=\"tinted\" to give the whole application a tinted background. All descendants read --context-background-color via --_shell-background-color automatically. Individual components can override locally with their own background attribute. The same background color is forced on `document.body` so that browser- chrome surfaces (iOS overscroll bounce, status bar, page-margin areas) blend with the app instead of revealing the user-agent's default white. Cleared when the shell disconnects. The app scrolls the DOCUMENT (root mode) or lets each `nldd-page` scroll inside its pane (nested mode). The mode is derived from the outermost horizontal split view: one column means the document scrolls, several columns mean the panes do. An app without such a split view is a single column at every width and therefore scrolls the document too. Nested scrolling would cost it the rubber-band and the collapsing browser toolbar on iOS for nothing. Set `--context-scroll-mode` on the `nldd-shell` itself to override the derived mode, in a media query when it differs by width; an inherited value loses from it. `nested` suits a screen whose sticky footer has to stay still: while the document scrolls, Safari bounces the footer along. In nested scroll mode `overscroll-behavior: none` is set on `document.documentElement` and `document.body` while the shell is connected. Combined with `overscroll-behavior: contain` on `nldd-page`'s scroll target, this prevents iOS rubber-band on the viewport when scroll gestures land outside an `nldd-page` (e.g. on a top-bar). In root scroll mode the document itself is the scroller, so this is lifted to let the native rubber-band happen. Cleared on last disconnect.",
           "name": "NLDDShell",
           "members": [
             {
@@ -53215,168 +52384,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/lists-and-tables/message-list/message-list.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A conversation: nldd-message elements from old to new. It scrolls with what it stands in: in an nldd-page that is the page, or the document while the document scrolls, so put it last in the page and the nldd-message-composer in the page's sticky footer. Give it a height of its own instead and it scrolls by itself. Either way it opens at the latest message, so on a page it scrolls that page to its end. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or \"Nieuw\", starts a new run. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.",
-          "name": "NLDDMessageList",
-          "members": [
-            {
-              "kind": "field",
-              "name": "accessibleLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "accessible-label"
-            },
-            {
-              "kind": "field",
-              "name": "hideAuthors",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "hide-authors",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "loading",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "loading",
-              "reflects": true
-            },
-            {
-              "kind": "method",
-              "name": "scrollToLatest",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Scrolls to the latest message."
-            },
-            {
-              "kind": "field",
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "attribute": "translations",
-              "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "accessible-label",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "accessibleLabel",
-              "description": "The name of the conversation, such as who it is with"
-            },
-            {
-              "name": "hide-authors",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "hideAuthors",
-              "description": "Shows no name and no avatar beside the bubbles, for a conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it."
-            },
-            {
-              "name": "loading",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "loading",
-              "description": "Older messages are loading: shows an indicator above the first message"
-            },
-            {
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "fieldName": "translations",
-              "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
-              },
-              "description": "Override translation keys; unset keys fall back to Dutch"
-            }
-          ],
-          "mixins": [
-            {
-              "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "nldd-message-list",
-          "customElement": true,
-          "events": [
-            {
-              "name": "load-more",
-              "description": "When the user scrolls near the oldest message: put older ones before it"
-            }
-          ],
-          "keywords": [
-            "chat",
-            "gesprek",
-            "conversation",
-            "berichten",
-            "messages",
-            "log"
-          ],
-          "related": [
-            "nldd-message",
-            "nldd-message-composer",
-            "nldd-divider"
-          ],
-          "slots": [
-            {
-              "name": "",
-              "description": "nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "NLDDMessageList",
-          "declaration": {
-            "name": "NLDDMessageList",
-            "module": "src/components/lists-and-tables/message-list/message-list.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "nldd-message-list",
-          "declaration": {
-            "name": "NLDDMessageList",
-            "module": "src/components/lists-and-tables/message-list/message-list.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/lists-and-tables/table/table.ts",
       "declarations": [
         {
@@ -53664,6 +52671,1200 @@
           "declaration": {
             "name": "NLDDTableRow",
             "module": "src/components/lists-and-tables/table/table.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/messaging/message-composer/message-composer.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in, so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. With no controls in `start` and `end` the text stays beside the send button, which stands at the last line. Put an nldd-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows, or 40% of the messenger, the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. In a form, sending submits the form, with the text under `name`, before the field is emptied. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. Clear `busy` when the answer is in. The send button shows once there is text: an empty field has nothing to send. It is never disabled. Other controls go in `start` (add a file, more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What belongs to the message you are writing, such as the files you added, the message you reply to or the one you are editing, or suggestions for what to ask, goes in `top`. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
+          "name": "NLDDMessageComposer",
+          "members": [
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "formProperties",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "static": true,
+              "default": "['value']",
+              "description": "The properties that hold the value, for reset and restore.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isTextEntry",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true",
+              "description": "Says you type in this control, so focus moved into it by script keeps\nits ring after a click too, as a text field does. See focusAsLastInput."
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "accessible-label"
+            },
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "formValue",
+              "return": {
+                "type": {
+                  "text": "FormValue"
+                }
+              },
+              "description": "The value submitted under `name`; `null` submits nothing. Override.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "internals",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formDefault",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "What a reset puts `name` back to: its attribute, or the first render.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "FormValue"
+                  }
+                },
+                {
+                  "name": "_mode",
+                  "optional": true,
+                  "type": {
+                    "text": "'restore' | 'autocomplete'"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "emitFormEvent",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "detail",
+                  "optional": true,
+                  "type": {
+                    "text": "unknown"
+                  }
+                },
+                {
+                  "name": "init",
+                  "default": "{}",
+                  "type": {
+                    "text": "EventInit"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formState",
+              "return": {
+                "type": {
+                  "text": "FormValue | undefined"
+                }
+              },
+              "description": "Extra state kept for bfcache and state restore, when the submitted\nvalue alone cannot rebuild the control (a combo box submits a code but\nshows a label). Override alongside `formValue()`.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "commitFormValue",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Commit the value now, from the handler that changed it.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "validationTarget",
+              "return": {
+                "type": {
+                  "text": "HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null"
+                }
+              },
+              "description": "The native control this host speaks for.\n\nThe constraint attributes are handed to a control inside the shadow\nroot, and that control is not a member of the form around the host: the\nform sees the host, the host sees the control, and without something\njoining them a `required` field submits empty. Override when the control\nis not the first one in the shadow root, or return null for a component\nthat has no native control to speak for.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "validationAnchor",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | undefined"
+                }
+              },
+              "description": "Where an invalid submit points its message and puts the focus.\n\nThe native control, where the user reads and fixes it. Not when that\ncontrol is hidden, as the radio that only carries `required` is: a radio\ninside an element that is itself the radio is a control inside a control,\nand a hidden element cannot hold the message. Then it goes on this\nelement. Override where neither is what the user should land on, such as\na group that has no focus of its own.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "ownValidity",
+              "return": {
+                "type": {
+                  "text": "OwnValidity | null"
+                }
+              },
+              "description": "What the component knows is wrong and its native control does not, such\nas typed text that is no date in a text input. Override; null is valid.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "A reason the host is invalid that no attribute can express: a server that\nrefused the value, or an nldd-validation-list whose rule it fails. Kept\nbeside the native flags rather than replacing them, because\n`setValidity` writes the whole set at once and the two arrive from\ndifferent places at different times.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "commitValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Hands the control's verdict to the form, as the host's own.\n\nCalled on every render and from `commitFormValue`, so it follows the\nvalue for the same reason and with the same timing.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "description": "The form the element belongs to, by nesting or by its `form` attribute, as on a native input.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "description": "The `<label>` elements that point at the element, as on a native input.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The verdict on the value, as on a native input. Where `value` cannot\ntell an empty field from one with text that is no value (a date field\nreads '' for both), `validity.badInput` can.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message that goes with `validity`; empty when the value is valid.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "False when the field is barred from validation, such as when it is disabled.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "True when the value is valid; otherwise fires `invalid` on the element and returns false.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "As `checkValidity()`, and the browser also shows the message.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "disabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "placeholder",
+              "description": "Placeholder text, also passed to an nldd-text-editor in it"
+            },
+            {
+              "name": "accessible-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "accessibleLabel",
+              "description": "The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label."
+            },
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "description": "An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "name",
+              "description": "Field name for form submission: the text, from the textarea or from an nldd-text-editor in it"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "value",
+              "description": "The text. With an nldd-text-editor in it, the editor's markdown."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled",
+              "description": "Disabled state, also of the editor and the controls in `start` and `end`"
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              },
+              "description": "Override the texts of the send and stop button. Unset keys fall back to Dutch."
+            }
+          ],
+          "mixins": [
+            {
+              "name": "FormAssociated",
+              "module": "/src/utilities/form-associated-mixin.js"
+            },
+            {
+              "name": "withTranslations",
+              "module": "/src/utilities/with-translations.js"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "nldd-message-composer",
+          "customElement": true,
+          "events": [
+            {
+              "name": "send",
+              "description": "When the user sends the text, by Enter or the send button (detail: { value }). Cancelable: cancel it to keep the text in the field."
+            },
+            {
+              "name": "stop",
+              "description": "When the user presses the stop button, while `busy`"
+            },
+            {
+              "name": "input",
+              "description": "When the user changes the text (detail: { value })"
+            }
+          ],
+          "keywords": [
+            "chat",
+            "message",
+            "bericht",
+            "berichtveld",
+            "composer",
+            "prompt",
+            "send",
+            "text editor",
+            "teksteditor",
+            "textarea"
+          ],
+          "related": [
+            "nldd-messenger",
+            "nldd-text-editor",
+            "nldd-multi-line-text-field"
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "An nldd-text-editor, in place of the plain textarea"
+            },
+            {
+              "name": "top",
+              "description": "What belongs to the message you are writing, above the text: the files you added, the message you reply to or edit, suggestions"
+            },
+            {
+              "name": "start",
+              "description": "Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`."
+            },
+            {
+              "name": "end",
+              "description": "Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NLDDMessageComposer",
+          "declaration": {
+            "name": "NLDDMessageComposer",
+            "module": "src/components/messaging/message-composer/message-composer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "nldd-message-composer",
+          "declaration": {
+            "name": "NLDDMessageComposer",
+            "module": "src/components/messaging/message-composer/message-composer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/messaging/message-list/message-list.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it scrolls by itself once you give it a height. Without one it scrolls with what it stands in, and takes that page to its end as it opens. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or \"Nieuw\", starts a new run. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.",
+          "name": "NLDDMessageList",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "MessageVariant"
+              },
+              "default": "'bubble'",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "accessible-label"
+            },
+            {
+              "kind": "field",
+              "name": "hideAuthors",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-authors",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "scrollToLatest",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Scrolls to the latest message."
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "MessageVariant"
+              },
+              "default": "'bubble'",
+              "fieldName": "variant",
+              "expandedType": {
+                "text": "'bubble' | 'plain'"
+              },
+              "description": "How the messages look: `bubble` (the default) on a surface of their own, or `plain` without one, under the name and the time, as in a group. A message with a `variant` of its own wins from it."
+            },
+            {
+              "name": "accessible-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "accessibleLabel",
+              "description": "The name of the conversation, such as who it is with"
+            },
+            {
+              "name": "hide-authors",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideAuthors",
+              "description": "Shows no name and no avatar beside the bubbles, for a conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "loading",
+              "description": "Older messages are loading: shows an indicator above the first message"
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              },
+              "description": "Override translation keys; unset keys fall back to Dutch"
+            }
+          ],
+          "mixins": [
+            {
+              "name": "withTranslations",
+              "module": "/src/utilities/with-translations.js"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "nldd-message-list",
+          "customElement": true,
+          "events": [
+            {
+              "name": "load-more",
+              "description": "When the user scrolls near the oldest message: put older ones before it"
+            }
+          ],
+          "keywords": [
+            "chat",
+            "gesprek",
+            "conversation",
+            "berichten",
+            "messages",
+            "log"
+          ],
+          "related": [
+            "nldd-messenger",
+            "nldd-message",
+            "nldd-message-composer",
+            "nldd-divider"
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NLDDMessageList",
+          "declaration": {
+            "name": "NLDDMessageList",
+            "module": "src/components/messaging/message-list/message-list.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "nldd-message-list",
+          "declaration": {
+            "name": "NLDDMessageList",
+            "module": "src/components/messaging/message-list/message-list.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/messaging/message/message.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside a bubble or in the top corner of a `plain` message: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.",
+          "name": "NLDDMessage",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "MessageVariant | undefined"
+              },
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "outgoing",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "outgoing",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "author",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "author",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "datetime",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "datetime",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "ai",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "ai",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "busy",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "continued",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "continued",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "MessageVariant | undefined"
+              },
+              "fieldName": "variant",
+              "expandedType": {
+                "text": "'bubble' | 'plain'"
+              },
+              "description": "`bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one."
+            },
+            {
+              "name": "outgoing",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "outgoing",
+              "description": "A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar."
+            },
+            {
+              "name": "author",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "author",
+              "description": "Who wrote the message. Shown above it, and the start of what a screen reader hears for it."
+            },
+            {
+              "name": "datetime",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "datetime",
+              "description": "When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page."
+            },
+            {
+              "name": "ai",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "ai",
+              "description": "The message was written by an AI. Shows a label beside the author."
+            },
+            {
+              "name": "busy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "busy",
+              "description": "The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden."
+            },
+            {
+              "name": "continued",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "continued",
+              "description": "Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside."
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              },
+              "description": "Override translation keys; unset keys fall back to Dutch"
+            }
+          ],
+          "mixins": [
+            {
+              "name": "withTranslations",
+              "module": "/src/utilities/with-translations.js"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "nldd-message",
+          "customElement": true,
+          "keywords": [
+            "chat",
+            "bericht",
+            "chatbericht",
+            "bubble",
+            "ballon",
+            "conversation",
+            "gesprek",
+            "typing",
+            "typt"
+          ],
+          "related": [
+            "nldd-messenger",
+            "nldd-message-list",
+            "nldd-message-composer"
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The text of the message: an nldd-text, or an nldd-rich-text for formatted text"
+            },
+            {
+              "name": "avatar",
+              "description": "An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble."
+            },
+            {
+              "name": "actions",
+              "description": "What you can do with the message, beside it: one or two nldd-icon-buttons with `size=\"sm\"`, with an nldd-menu behind `icon=\"more\"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`."
+            },
+            {
+              "name": "footer",
+              "description": "What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NLDDMessage",
+          "declaration": {
+            "name": "NLDDMessage",
+            "module": "src/components/messaging/message/message.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "nldd-message",
+          "declaration": {
+            "name": "NLDDMessage",
+            "module": "src/components/messaging/message/message.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/messaging/messenger/messenger.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A conversation and the field under it, in one frame: an nldd-message-list that scrolls, and an nldd-message-composer in `footer` that stays in view. Only the messages scroll. The page around them stays where it is when the conversation opens and when a message comes in, and the field stands still while Safari lets the messages bounce past their end. Where it stands says how it behaves. Straight in an nldd-page it is what the page is about: it takes the room the page has left and shows no frame. The nldd-top-title-bar goes in the header of that page, which keeps the title, the back button and the landmarks. Anywhere else, such as a section of a contact page, it is a block with a border, 640px high and never more than 80% of the screen, so there is page left to scroll by on a phone. `height` and `appearance` change either of the two: `height=\"full\"` for an element of your own between the page and the messenger, `appearance=\"simple\"` in an nldd-card, which has a frame already. On a low screen, such as a phone in landscape or a page zoomed in far, there is no room for both. The messages and the field then scroll as one, so you can see what you type. So does a block lower than 240px. The messages and the field always stand 16px from its sides, in line with an nldd-top-title-bar above it, and the scrollbar at the edge. So it needs no container around it: not in a page, and not in a card, a sheet or a window. It opens at the latest message and follows new ones; see nldd-message-list. With `footer` empty it is a conversation you can only read, and a line says so where the field would stand. Put an nldd-text in `footer` to give the reason, with `size=\"sm\"`, `color=\"secondary\"` and `horizontal-alignment=\"center\"` to look the same.",
+          "name": "NLDDMessenger",
+          "members": [
+            {
+              "kind": "field",
+              "name": "appearance",
+              "type": {
+                "text": "MessengerAppearance | undefined"
+              },
+              "attribute": "appearance",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "string | undefined"
+              },
+              "attribute": "height",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "appearance",
+              "type": {
+                "text": "MessengerAppearance | undefined"
+              },
+              "fieldName": "appearance",
+              "expandedType": {
+                "text": "'box-base' | 'box-tinted' | 'simple'"
+              },
+              "description": "Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block."
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "string | undefined"
+              },
+              "fieldName": "height",
+              "description": "'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else."
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
+              },
+              "description": "Override translation keys; unset keys fall back to Dutch"
+            }
+          ],
+          "mixins": [
+            {
+              "name": "withTranslations",
+              "module": "/src/utilities/with-translations.js"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "nldd-messenger",
+          "customElement": true,
+          "keywords": [
+            "chat",
+            "chatvenster",
+            "gesprek",
+            "conversation",
+            "berichten",
+            "messaging"
+          ],
+          "related": [
+            "nldd-message-list",
+            "nldd-message-composer",
+            "nldd-message"
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view."
+            },
+            {
+              "name": "footer",
+              "description": "The nldd-message-composer, under the messages. Empty, a line says that you can no longer reply."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NLDDMessenger",
+          "declaration": {
+            "name": "NLDDMessenger",
+            "module": "src/components/messaging/messenger/messenger.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "nldd-messenger",
+          "declaration": {
+            "name": "NLDDMessenger",
+            "module": "src/components/messaging/messenger/messenger.ts"
           }
         }
       ]
@@ -59676,7 +59877,7 @@
           "type": {
             "text": "Record<string, () => Promise<unknown>>"
           },
-          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-field-row': () => import('../components/forms/form-field-row/form-field-row.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-message': () => import('../components/content/message/message.js'), 'nldd-message-composer': () => import('../components/inputs/message-composer/message-composer.js'), 'nldd-message-list': () => import('../components/lists-and-tables/message-list/message-list.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
+          "default": "{ 'nldd-accordion': () => import('../components/content/accordion/accordion.js'), 'nldd-accordion-item': () => import('../components/content/accordion/accordion-item.js'), 'nldd-activity-indicator': () => import('../components/status-and-feedback/activity-indicator/activity-indicator.js'), 'nldd-admonition': () => import('../components/content/admonition/admonition.js'), 'nldd-avatar': () => import('../components/content/avatar/avatar.js'), 'nldd-avatar-group': () => import('../components/content/avatar-group/avatar-group.js'), 'nldd-badge': () => import('../components/status-and-feedback/badge/badge.js'), 'nldd-banner': () => import('../components/status-and-feedback/banner/banner.js'), 'nldd-bar-split-view': () => import('../components/layout/split-views/bar-split-view/bar-split-view.js'), 'nldd-blockquote': () => import('../components/content/blockquote/blockquote.js'), 'nldd-box': () => import('../components/layout/box/box.js'), 'nldd-breadcrumbs': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-breadcrumbs-item': () => import('../components/navigation/breadcrumbs/breadcrumbs.js'), 'nldd-button': () => import('../components/actions/button/button.js'), 'nldd-button-bar': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-bar-divider': () => import('../components/actions/button-bar/button-bar.js'), 'nldd-button-group': () => import('../components/actions/button-group/button-group.js'), 'nldd-card': () => import('../components/layout/card/card.js'), 'nldd-cell': () => import('../components/lists-and-tables/cells/cell/cell.js'), 'nldd-checkbox': () => import('../components/inputs/checkbox/checkbox.js'), 'nldd-checkbox-field': () => import('../components/inputs/checkbox-field/checkbox-field.js'), 'nldd-checkbox-group': () => import('../components/inputs/checkbox-group/checkbox-group.js'), 'nldd-code-editor': () => import('../components/inputs/code-editor/code-editor.js'), 'nldd-code-viewer': () => import('../components/content/code-viewer/code-viewer.js'), 'nldd-collection': () => import('../components/layout/collection/collection.js'), 'nldd-combo-box': () => import('../components/inputs/combo-box/combo-box.js'), 'nldd-container': () => import('../components/layout/container/container.js'), 'nldd-date-field': () => import('../components/inputs/date-field/date-field.js'), 'nldd-date-picker': () => import('../components/inputs/date-picker/date-picker.js'), 'nldd-description-cell': () => import('../components/lists-and-tables/cells/description-cell/description-cell.js'), 'nldd-divider': () => import('../components/layout/divider/divider.js'), 'nldd-document-tab-bar': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-document-tab-bar-item': () => import('../components/navigation/document-tab-bar/document-tab-bar.js'), 'nldd-dropdown': () => import('../components/inputs/dropdown/dropdown.js'), 'nldd-file-field': () => import('../components/inputs/file-field/file-field.js'), 'nldd-form': () => import('../components/forms/form/form.js'), 'nldd-form-actions': () => import('../components/forms/form-actions/form-actions.js'), 'nldd-form-field': () => import('../components/forms/form-field/form-field.js'), 'nldd-form-field-row': () => import('../components/forms/form-field-row/form-field-row.js'), 'nldd-form-section': () => import('../components/forms/form-section/form-section.js'), 'nldd-full-bleed-section': () => import('../components/layout/page-sections/full-bleed-section/full-bleed-section.js'), 'nldd-hero': () => import('../components/layout/page-sections/hero/hero.js'), 'nldd-icon': () => import('../components/content/icon/icon.js'), 'nldd-icon-button': () => import('../components/actions/icon-button/icon-button.js'), 'nldd-icon-cell': () => import('../components/lists-and-tables/cells/icon-cell/icon-cell.js'), 'nldd-identity': () => import('../components/content/identity/identity.js'), 'nldd-image': () => import('../components/content/image/image.js'), 'nldd-inline-dialog': () => import('../components/status-and-feedback/inline-dialog/inline-dialog.js'), 'nldd-just-in-time-education': () => import('../components/status-and-feedback/just-in-time-education/just-in-time-education.js'), 'nldd-kanban': () => import('../components/layout/kanban/kanban.js'), 'nldd-kanban-column': () => import('../components/layout/kanban/kanban-column.js'), 'nldd-keyboard-shortcut': () => import('../components/content/keyboard-shortcut/keyboard-shortcut.js'), 'nldd-link': () => import('../components/navigation/link/link.js'), 'nldd-link-group': () => import('../components/navigation/link-group/link-group.js'), 'nldd-list': () => import('../components/lists-and-tables/list/list.js'), 'nldd-list-item': () => import('../components/lists-and-tables/list-item/list-item.js'), 'nldd-list-item-segment': () => import('../components/lists-and-tables/list-item-segment/list-item-segment.js'), 'nldd-menu': () => import('../components/actions/menu/menu.js'), 'nldd-menu-bar': () => import('../components/navigation/menu-bar/menu-bar.js'), 'nldd-menu-bar-item': () => import('../components/navigation/menu-bar-item/menu-bar-item.js'), 'nldd-menu-divider': () => import('../components/actions/menu/menu-divider.js'), 'nldd-menu-group': () => import('../components/actions/menu/menu-group.js'), 'nldd-menu-item': () => import('../components/actions/menu/menu-item.js'), 'nldd-message': () => import('../components/messaging/message/message.js'), 'nldd-message-composer': () => import('../components/messaging/message-composer/message-composer.js'), 'nldd-message-list': () => import('../components/messaging/message-list/message-list.js'), 'nldd-messenger': () => import('../components/messaging/messenger/messenger.js'), 'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'), 'nldd-multi-line-text-field': () => import('../components/inputs/multi-line-text-field/multi-line-text-field.js'), 'nldd-navigation-split-view': () => import('../components/layout/split-views/navigation-split-view/navigation-split-view.js'), 'nldd-notification': () => import('../components/status-and-feedback/notification/notification.js'), 'nldd-number-field': () => import('../components/inputs/number-field/number-field.js'), 'nldd-one-half-one-half-section': () => import('../components/layout/page-sections/one-half-one-half-section/one-half-one-half-section.js'), 'nldd-one-third-two-thirds-section': () => import('../components/layout/page-sections/one-third-two-thirds-section/one-third-two-thirds-section.js'), 'nldd-one-time-code-field': () => import('../components/inputs/one-time-code-field/one-time-code-field.js'), 'nldd-page': () => import('../components/layout/page/page.js'), 'nldd-page-footer': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-page-footer-legal-bar-item': () => import('../components/layout/page-footer/page-footer.js'), 'nldd-pagination': () => import('../components/navigation/pagination/pagination.js'), 'nldd-password-field': () => import('../components/inputs/password-field/password-field.js'), 'nldd-popover': () => import('../components/layout/popover/popover.js'), 'nldd-progress-bar': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-bar-segment-indicator': () => import('../components/status-and-feedback/progress-bar/progress-bar.js'), 'nldd-progress-circle': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-progress-circle-segment-indicator': () => import('../components/status-and-feedback/progress-circle/progress-circle.js'), 'nldd-radio-button': () => import('../components/inputs/radio-button/radio-button.js'), 'nldd-radio-button-field': () => import('../components/inputs/radio-button-field/radio-button-field.js'), 'nldd-radio-button-group': () => import('../components/inputs/radio-button-group/radio-button-group.js'), 'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'), 'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'), 'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'), 'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'), 'nldd-sheet': () => import('../components/layout/sheet/sheet.js'), 'nldd-shell': () => import('../components/layout/shell/shell.js'), 'nldd-side-by-side-split-view': () => import('../components/layout/split-views/side-by-side-split-view/side-by-side-split-view.js'), 'nldd-sidebar-section': () => import('../components/layout/page-sections/sidebar-section/sidebar-section.js'), 'nldd-simple-section': () => import('../components/layout/page-sections/simple-section/simple-section.js'), 'nldd-skip-link': () => import('../components/navigation/skip-link/skip-link.js'), 'nldd-slider': () => import('../components/inputs/slider/slider.js'), 'nldd-spacer': () => import('../components/layout/spacer/spacer.js'), 'nldd-spacer-cell': () => import('../components/lists-and-tables/cells/spacer-cell/spacer-cell.js'), 'nldd-split-button': () => import('../components/actions/split-button/split-button.js'), 'nldd-split-view-divider': () => import('../components/layout/split-views/split-view-divider/split-view-divider.js'), 'nldd-stacked-split-view': () => import('../components/layout/split-views/stacked-split-view/stacked-split-view.js'), 'nldd-status-bar': () => import('../components/status-and-feedback/status-bar/status-bar.js'), 'nldd-step-bar': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-bar-item': () => import('../components/status-and-feedback/step-bar/step-bar.js'), 'nldd-step-cell': () => import('../components/lists-and-tables/cells/step-cell/step-cell.js'), 'nldd-stepper': () => import('../components/inputs/stepper/stepper.js'), 'nldd-swatch-picker': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-swatch-picker-item': () => import('../components/inputs/swatch-picker/swatch-picker.js'), 'nldd-switch': () => import('../components/inputs/switch/switch.js'), 'nldd-switch-field': () => import('../components/inputs/switch-field/switch-field.js'), 'nldd-tab-bar': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-tab-bar-item': () => import('../components/navigation/tab-bar/tab-bar.js'), 'nldd-table': () => import('../components/lists-and-tables/table/table.js'), 'nldd-table-row': () => import('../components/lists-and-tables/table/table.js'), 'nldd-tag': () => import('../components/content/tag/tag.js'), 'nldd-term': () => import('../components/content/term/term.js'), 'nldd-text': () => import('../components/content/text/text.js'), 'nldd-text-cell': () => import('../components/lists-and-tables/cells/text-cell/text-cell.js'), 'nldd-text-editor': () => import('../components/inputs/text-editor/text-editor.js'), 'nldd-text-field': () => import('../components/inputs/text-field/text-field.js'), 'nldd-time-field': () => import('../components/inputs/time-field/time-field.js'), 'nldd-time-picker': () => import('../components/inputs/time-picker/time-picker.js'), 'nldd-title': () => import('../components/content/title/title.js'), 'nldd-title-cell': () => import('../components/lists-and-tables/cells/title-cell/title-cell.js'), 'nldd-toggle-button': () => import('../components/inputs/toggle-button/toggle-button.js'), 'nldd-toggle-button-group': () => import('../components/inputs/toggle-button-group/toggle-button-group.js'), 'nldd-token': () => import('../components/content/token/token.js'), 'nldd-token-field': () => import('../components/inputs/token-field/token-field.js'), 'nldd-toolbar': () => import('../components/actions/toolbar/toolbar.js'), 'nldd-toolbar-item': () => import('../components/actions/toolbar/toolbar-item.js'), 'nldd-toolbar-title': () => import('../components/actions/toolbar/toolbar-title.js'), 'nldd-tooltip': () => import('../components/content/tooltip/tooltip.js'), 'nldd-top-navigation-bar': () => import('../components/navigation/top-navigation-bar/top-navigation-bar.js'), 'nldd-top-title-bar': () => import('../components/navigation/top-title-bar/top-title-bar.js'), 'nldd-two-thirds-one-third-section': () => import('../components/layout/page-sections/two-thirds-one-third-section/two-thirds-one-third-section.js'), 'nldd-validation-item': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-validation-list': () => import('../components/forms/validation-list/validation-list.js'), 'nldd-visually-hidden': () => import('../components/content/visually-hidden/visually-hidden.js'), 'nldd-window': () => import('../components/layout/window/window.js'), }",
           "description": "Per nldd-* tag, a dynamic import of the module that defines it."
         }
       ],

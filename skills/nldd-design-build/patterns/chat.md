@@ -6,7 +6,7 @@
 
 # Patroon: chat
 
-Een chat gebruik je voor een gesprek dat heen en weer gaat: tussen een inwoner en een behandelaar over een aanvraag, tussen collega's in een team, of met een assistent die vragen beantwoordt. Het gesprek is het werk zelf. Is een reactie onder een aanvraag of een dossier alles wat er nodig is, gebruik dan alleen een [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) onder die pagina, zonder lijst met gesprekken.
+Een chat gebruik je voor een gesprek dat heen en weer gaat: tussen een inwoner en een behandelaar over een aanvraag, tussen collega's in een team, of met een assistent die vragen beantwoordt. Het gesprek vult het scherm of staat als blok op een pagina. Is een reactie onder een aanvraag of een dossier alles wat er nodig is, gebruik dan [bericht sturen](send-a-message.md).
 
 ## Compositie
 
@@ -18,17 +18,16 @@ nldd-shell
        │    └─ nldd-simple-section
        │         ├─ nldd-title           slot="header", dezelfde tekst als de balk
        │         └─ nldd-list            type="navigation", een rij per gesprek
-       └─ nldd-page                      slot="main", landmarks="page", sticky-header, sticky-footer
+       └─ nldd-page                      slot="main", landmarks="page", sticky-header
             ├─ nldd-top-title-bar        slot="header", met wie, en back-text naar de gesprekken
-            ├─ nldd-simple-section       width="full", grow, vertical-alignment="bottom"
-            │    └─ nldd-message-list    het gesprek, met hide-authors bij één op één
-            │         ├─ nldd-divider    een dag, of "Nieuw"
-            │         └─ nldd-message    een bericht
-            │              ├─ nldd-tooltip    slot="actions", een per actie
-            │              │    └─ nldd-icon-button
-            │              └─ nldd-button     slot="footer", de reacties
-            └─ nldd-simple-section       slot="footer", width="full"
-                 └─ nldd-message-composer
+            └─ nldd-messenger            vult de pagina
+                 ├─ nldd-message-list    het gesprek, met hide-authors bij één op één
+                 │    ├─ nldd-divider    een dag, of "Nieuw"
+                 │    └─ nldd-message    een bericht
+                 │         ├─ nldd-tooltip    slot="actions", een per actie
+                 │         │    └─ nldd-icon-button
+                 │         └─ nldd-button     slot="footer", de reacties
+                 └─ nldd-message-composer     slot="footer"
 nldd-popover                             een voor het hele gesprek
   ├─ nldd-top-title-bar                  in een groep, in een nldd-page om de inhoud
   ├─ nldd-container                      de emoji, elk een nldd-toggle-button
@@ -100,19 +99,13 @@ nldd-popover                             een voor het hele gesprek
       slot="main"
       landmarks="page"
       sticky-header
-      sticky-footer
     >
       <nldd-top-title-bar
         slot="header"
         text="Anouk de Vries"
         back-text="Gesprekken"
       ></nldd-top-title-bar>
-      <nldd-simple-section
-        width="full"
-        padding-block="0"
-        grow
-        vertical-alignment="bottom"
-      >
+      <nldd-messenger>
         <nldd-message-list
           accessible-label="Gesprek met Anouk de Vries"
           hide-authors
@@ -265,14 +258,8 @@ nldd-popover                             een voor het hele gesprek
             </nldd-tooltip>
           </nldd-message>
         </nldd-message-list>
-      </nldd-simple-section>
-      <nldd-simple-section
-        slot="footer"
-        width="full"
-        padding-top="0"
-        padding-bottom="16"
-      >
         <nldd-message-composer
+          slot="footer"
           name="bericht"
           accessible-label="Bericht aan Anouk de Vries"
           placeholder="Bericht"
@@ -284,7 +271,7 @@ nldd-popover                             een voor het hele gesprek
             text="Bestand toevoegen"
           ></nldd-icon-button>
         </nldd-message-composer>
-      </nldd-simple-section>
+      </nldd-messenger>
     </nldd-page>
   </nldd-navigation-split-view>
 </nldd-shell>
@@ -355,7 +342,9 @@ nldd-popover                             een voor het hele gesprek
 
 ## Waarom zo
 
-**De lijst scrolt met de pagina, de composer staat in de footer.** Een [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) zonder eigen hoogte gebruikt de scroller waar hij in staat: de pagina van het paneel, of het document op een telefoon. Daar opent hij bij het nieuwste bericht, blijft hij bij nieuwe berichten onderaan, gaat hij naar het bericht dat je zelf verstuurt, en laadt hij oudere als je naar boven scrolt. De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) staat in een [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section) in `slot="footer"` van de [`nldd-page`](../../nldd-design/reference.md#nldd-page) met `sticky-footer`, zodat hij in beeld blijft terwijl het gesprek eronder door scrolt. Die sectie heeft dezelfde `width="full"` als die om de lijst, dus het veld staat los van de randen, en lijnt aan beide kanten uit met het gesprek. Zo krijgt een chat op een telefoon hetzelfde als elke pagina: een balk die inklapt en een scroll die meeveert. Zet de lijst in een [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section) met `grow` en `vertical-alignment="bottom"`, zodat een kort gesprek onderaan begint, bij het veld. Geef de lijst zelf geen hoogte: dan scrollen er twee dingen in elkaar.
+**Elk gesprek staat in een messenger, waar het ook staat.** Een [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger) zet de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) boven de [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) en laat alleen de berichten scrollen. Het veld blijft dus in beeld, en een kort gesprek begint onderaan, bij het veld. De messenger regelt de hoogte en de ruimte aan de zijkanten: geef de lijst zelf geen hoogte en zet er geen sectie of container omheen.
+
+**Vult het gesprek het scherm, zet de messenger dan direct in de pagina.** In een [`nldd-page`](../../nldd-design/reference.md#nldd-page) neemt hij vanzelf de ruimte onder de titelbalk, zonder kader. Zit er een eigen element tussen, zoals een `div` van je framework, zet dan `height="full"`. De pagina zelf scrollt niet, en heeft dus geen `sticky-footer` nodig. Ze houdt wel de titelbalk, de terugknop en de plek van de hoofdinhoud voor een schermlezer. Op een telefoon klapt de adresbalk van de browser niet in, want het document scrollt niet. Op een laag scherm, zoals een telefoon in landscape, scrollen de berichten en het veld als één geheel, zodat je ziet wat je typt. Is het gesprek een onderdeel van een pagina, zet hem dan in een sectie. Zie [op een pagina](#op-een-pagina).
 
 **De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben. Een [`nldd-list`](../../nldd-design/reference.md#nldd-list) met `type="navigation"` in de zijbalk, met per rij een avatar, de naam en het laatste bericht. De avatar staat met `vertical-alignment="top"` bij de naam, ook als het bericht over meer regels loopt. Op een telefoon valt de zijbalk weg, en staat er met `back-text` op de titelbalk van het gesprek een terugknop. Die vuurt `back`. Zet dan `empty` op de pagina van het gesprek, en de [`nldd-navigation-split-view`](../../nldd-design/reference.md#nldd-navigation-split-view) toont de lijst; haal het weg als iemand een gesprek kiest. Geef de focus bij terug aan de rij van het gesprek, en anders aan de pagina van het gesprek. Het overige staat in [applicatie](application.md).
 
@@ -367,29 +356,61 @@ nldd-popover                             een voor het hele gesprek
 
 **Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](../../nldd-design/reference.md#nldd-divider) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer.
 
+## Op een pagina
+
+```html
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section width="800px">
+      <nldd-title
+        slot="header"
+        size="display-3"
+        text="Contact"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-text text="Heb je een vraag over je aanvraag? Stel hem in de chat, dan krijg je zo snel mogelijk antwoord."></nldd-text>
+      <nldd-spacer size="24"></nldd-spacer>
+      <nldd-messenger>
+        <nldd-message-list accessible-label="Gesprek met Mijn Dienst">
+          <nldd-message author="Mijn Dienst">
+            <nldd-text text="Hoi! Wat wil je weten?"></nldd-text>
+          </nldd-message>
+        </nldd-message-list>
+        <nldd-message-composer
+          slot="footer"
+          name="bericht"
+          accessible-label="Bericht aan Mijn Dienst"
+          placeholder="Bericht"
+        ></nldd-message-composer>
+      </nldd-messenger>
+      <nldd-spacer size="24"></nldd-spacer>
+      <nldd-text><p>Liever bellen of mailen? <a href="#contactgegevens">Bekijk de contactgegevens</a>.</p></nldd-text>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>
+```
+
+**Op een pagina over meer dan het gesprek is de messenger een blok.** Dat is bijvoorbeeld een contactpagina, met een titel en uitleg erboven en andere manieren van contact eronder. In een sectie krijgt het gesprek een rand en een vaste hoogte, en blijft er op een telefoon pagina over om langs te scrollen. De pagina blijft bij het openen bovenaan staan en verspringt niet als er een bericht komt. Gebruik er geen `iframe` voor. Moet het gesprek opvallen op een witte pagina, kies dan `appearance="box-tinted"`.
+
+**Laat de namen hier staan.** Er is geen titelbalk die zegt met wie je praat, dus laat `hide-authors` weg van de lijst.
+
+**Geef een andere weg.** Niet iedereen kan of wil chatten. Zet onder het gesprek hoe iemand je anders bereikt.
+
 ## Met een team
 
 ```html
 <nldd-shell>
-  <nldd-page
-    sticky-header
-    sticky-footer
-  >
+  <nldd-page sticky-header>
     <nldd-top-title-bar
       slot="header"
       text="Team Uitvoering"
     ></nldd-top-title-bar>
-    <nldd-simple-section
-      width="full"
-      padding-block="0"
-      grow
-      vertical-alignment="bottom"
-    >
-      <nldd-message-list accessible-label="Gesprek van team Uitvoering">
-        <nldd-message
-          variant="plain"
-          author="Anouk de Vries"
-        >
+    <nldd-messenger>
+      <nldd-message-list
+        variant="plain"
+        accessible-label="Gesprek van team Uitvoering"
+      >
+        <nldd-message author="Anouk de Vries">
           <nldd-avatar
             slot="avatar"
             name="Anouk de Vries"
@@ -434,10 +455,7 @@ nldd-popover                             een voor het hele gesprek
             popup-type="dialog"
           ></nldd-button>
         </nldd-message>
-        <nldd-message
-          variant="plain"
-          author="Bram Jansen"
-        >
+        <nldd-message author="Bram Jansen">
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -483,7 +501,6 @@ nldd-popover                             een voor het hele gesprek
           ></nldd-button>
         </nldd-message>
         <nldd-message
-          variant="plain"
           author="Jij"
           outgoing
         >
@@ -516,10 +533,7 @@ nldd-popover                             een voor het hele gesprek
             popup-type="dialog"
           ></nldd-button>
         </nldd-message>
-        <nldd-message
-          variant="plain"
-          author="Bram Jansen"
-        >
+        <nldd-message author="Bram Jansen">
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -556,19 +570,13 @@ nldd-popover                             een voor het hele gesprek
           </nldd-tooltip>
         </nldd-message>
       </nldd-message-list>
-    </nldd-simple-section>
-    <nldd-simple-section
-      slot="footer"
-      width="full"
-      padding-top="0"
-      padding-bottom="16"
-    >
       <nldd-message-composer
+        slot="footer"
         name="bericht"
         accessible-label="Bericht aan team Uitvoering"
         placeholder="Bericht"
       ></nldd-message-composer>
-    </nldd-simple-section>
+    </nldd-messenger>
   </nldd-page>
 </nldd-shell>
 <nldd-visually-hidden role="status"></nldd-visually-hidden>
@@ -587,10 +595,7 @@ nldd-popover                             een voor het hele gesprek
       heading-level="2"
       dismiss-text="Sluit"
     ></nldd-top-title-bar>
-    <nldd-simple-section
-      width="full"
-      padding-block="16"
-    >
+    <nldd-container padding="16">
       <nldd-container
         layout="grid"
         column-count="6"
@@ -673,12 +678,12 @@ nldd-popover                             een voor het hele gesprek
           </nldd-list-item>
         </nldd-list>
       </nldd-container>
-    </nldd-simple-section>
+    </nldd-container>
   </nldd-page>
 </nldd-popover>
 ```
 
-**In een groep staat elk bericht onder zijn afzender.** Met `variant="plain"` op elk [`nldd-message`](../../nldd-design/reference.md#nldd-message) staan alle berichten aan dezelfde kant, zonder vlak. Wie wat zei, lees je dan van boven naar beneden, hoeveel mensen er ook meedoen. Je eigen berichten staan ertussen en krijgen dus ook een avatar; `outgoing` blijft erop staan. Praat je met één persoon, neem dan bubbels. Kies per gesprek en wissel niet per bericht. Een gesprek met een assistent is de uitzondering, zie verderop.
+**In een groep staat elk bericht onder zijn afzender.** Met `variant="plain"` op de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) staan alle berichten, ook wat later binnenkomt, aan dezelfde kant, zonder vlak. Wie wat zei, lees je dan van boven naar beneden, hoeveel mensen er ook meedoen. Je eigen berichten staan ertussen en krijgen dus ook een avatar; `outgoing` blijft erop staan. Praat je met één persoon, neem dan bubbels. Kies per gesprek, op de lijst, en wissel niet per bericht. Een gesprek met een assistent is de uitzondering, zie verderop.
 
 ## Reacties
 
@@ -686,7 +691,7 @@ nldd-popover                             een voor het hele gesprek
 
 **Laat reacties weg waar een duim een toezegging kan lijken.** Een duim van een behandelaar onder de vraag of een aanvraag door kan, leest een inwoner als een ja. Tussen collega's speelt dat minder.
 
-**Alle reacties samen zijn één knop onder het bericht.** Een [`nldd-button`](../../nldd-design/reference.md#nldd-button) met `appearance="neutral-base"` en `size="xs"`, in `slot="footer"`, met elke emoji één keer en daarachter het aantal reacties. Toon dat aantal vanaf twee: bij één zegt het niets. Zonder reacties is er geen knop.
+**Alle reacties samen zijn één knop onder het bericht.** Een [`nldd-button`](../../nldd-design/reference.md#nldd-button) met `appearance="neutral-base"` en `size="xs"`, in `slot="footer"`, met elke emoji één keer en daarachter het aantal reacties. Toon dat aantal vanaf twee: bij één zegt het niets. Zonder reacties is er geen knop. Haalt iemand de laatste reactie weg, dan verdwijnt de knop waar de focus op stond. Zet de focus bij het toetsenbord op de knop om te reageren, en na een klik op het bericht zelf, zodat er nergens anders een knop oplicht.
 
 **Een klik op die knop laat zien wie wat gaf.** Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. De popover toont dezelfde emoji, met een [`nldd-list`](../../nldd-design/reference.md#nldd-list) van namen eronder. Meedoen kan daar dus ook. Ben jij de enige die reageerde, laat de namen dan weg: de knoppen die aan staan, zeggen het al. In een gesprek met zijn tweeën heb je de lijst dus niet nodig. Bij een eigen bericht staan er alleen de namen.
 
@@ -700,20 +705,12 @@ nldd-popover                             een voor het hele gesprek
 
 ```html
 <nldd-shell>
-  <nldd-page
-    sticky-header
-    sticky-footer
-  >
+  <nldd-page sticky-header>
     <nldd-top-title-bar
       slot="header"
       text="Assistent"
     ></nldd-top-title-bar>
-    <nldd-simple-section
-      width="full"
-      padding-block="0"
-      grow
-      vertical-alignment="bottom"
-    >
+    <nldd-messenger>
       <nldd-message-list accessible-label="Gesprek met de assistent">
         <nldd-message
           author="Jij"
@@ -785,14 +782,8 @@ nldd-popover                             een voor het hele gesprek
           </nldd-container>
         </nldd-message>
       </nldd-message-list>
-    </nldd-simple-section>
-    <nldd-simple-section
-      slot="footer"
-      width="full"
-      padding-top="0"
-      padding-bottom="16"
-    >
       <nldd-message-composer
+        slot="footer"
         name="vraag"
         accessible-label="Vraag aan de assistent"
         placeholder="Stel een vraag"
@@ -811,19 +802,19 @@ nldd-popover                             een voor het hele gesprek
           ></nldd-button>
         </nldd-button-group>
       </nldd-message-composer>
-    </nldd-simple-section>
+    </nldd-messenger>
   </nldd-page>
 </nldd-shell>
 <nldd-visually-hidden role="status"></nldd-visually-hidden>
 ```
 
-Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagina, met de lijst en de composer.
+Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagina, met de messenger.
 
-**De vraag is een bubbel, het antwoord niet.** De vraag staat als `outgoing` bubbel aan de eindkant. Het antwoord krijgt `variant="plain"`: zonder vlak, over de volle breedte, want een antwoord is vaak langer dan een bericht en heeft opmaak, zoals een lijst of een codeblok, in een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text) met `spacing="tight"`. Dat past bij de maat van een gesprek, en alinea's blijven uit elkaar te houden.
+**De vraag is een bubbel, het antwoord niet.** De vraag staat als `outgoing` bubbel aan de eindkant. Het antwoord krijgt zelf `variant="plain"`, en dat wint van de lijst: zonder vlak, over de volle breedte, want een antwoord is vaak langer dan een bericht en heeft opmaak, zoals een lijst of een codeblok, in een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text) met `spacing="tight"`. Dat past bij de maat van een gesprek, en alinea's blijven uit elkaar te houden.
 
 **Zeg bij elk antwoord dat het van een AI komt.** Zet `ai` op elk bericht van de assistent. Geef de assistent een avatar met een icoon en geen naam of foto van een mens. Zie [de ontwerprichtlijnen](../../nldd-design/design-guidelines.md#feedback-en-state).
 
-**Een antwoord dat binnenkomt, is `busy`.** Zet `busy` op het bericht zolang de tekst binnenkomt, en op de composer: de verstuurknop wordt dan een stopknop, die `stop` vuurt. Haal `busy` weg als het antwoord klaar is. Een schermlezer hoort het antwoord dan één keer, in zijn geheel, en niet elk woord. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de markdown en voeg geen HTML toe aan wat er al stond: een codeblok of lijst die nog niet af is, staat dan elke keer goed.
+**Een antwoord dat binnenkomt, is `busy`.** Zet `busy` op het bericht zolang de tekst binnenkomt, en op de composer: de verstuurknop wordt dan een stopknop, die `stop` vuurt. Zolang `busy` aan staat, staan er drie puntjes onder de tekst, zodat een pauze niet als het einde leest. Haal het weg als het antwoord klaar is. Een schermlezer hoort het antwoord dan één keer, in zijn geheel, en niet elk woord. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de markdown en voeg geen HTML toe aan wat er al stond: een codeblok of lijst die nog niet af is, staat dan elke keer goed.
 
 **Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan kopiëren, opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen. Goed en slecht sluiten elkaar uit: zet de een aan, en je app zet de ander uit. Maak er geen radioknoppen van, want een tweede klik haalt het oordeel weer weg.
 

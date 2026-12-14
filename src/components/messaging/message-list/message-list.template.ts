@@ -6,7 +6,7 @@ import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 
 export function messageListTemplate(component: NLDDMessageList): TemplateResult {
 	return html`
-		<div class="message-list">
+		<div class="message-list ${classMap({ 'is-on-tinted': component._onTinted })}">
 			<div class="message-list__scroller ${classMap({ 'is-scrollable': component._scrollsItself })}"
 				role="log"
 				aria-live="off"

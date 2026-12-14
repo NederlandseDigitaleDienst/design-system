@@ -1,14 +1,25 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message.js';
-import '../text/text.js';
+import '../../content/text/text.js';
 import '../../actions/button/button.js';
 import '../../layout/container/container.js';
 import type { NLDDMessage } from './message.js';
 
 describe('nldd-message', () => {
 	let el: NLDDMessage;
+
+	// A test file before this one can leave the mouse where the message comes, and
+	// under the mouse it shows its actions.
+	beforeAll(async () => {
+		const corner = document.createElement('div');
+		corner.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 4px; height: 4px';
+		document.body.append(corner);
+		await userEvent.hover(corner);
+		corner.remove();
+	});
 
 	afterEach(() => {
 		if (el) cleanup(el);
@@ -45,21 +56,24 @@ describe('nldd-message', () => {
 
 	it('labels a message an AI wrote', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" ai>Antwoord</nldd-message>');
-		const badge = el.shadowRoot!.querySelector('nldd-badge')!;
-		expect(badge.getAttribute('text')).toBe('AI');
-		expect(badge.getAttribute('accessible-label')).toBe('Gemaakt met AI');
+		const tag = el.shadowRoot!.querySelector('nldd-tag')!;
+		expect(tag.getAttribute('text')).toBe('AI');
+		expect(tag.getAttribute('accessible-label')).toBe('Gemaakt met AI');
 	});
 
-	it('is busy while the answer comes in, with dots until there is text', async () => {
+	it('is busy while the answer comes in, with dots until it is done', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy></nldd-message>');
 		const article = el.shadowRoot!.querySelector('article')!;
 		expect(article.getAttribute('aria-busy')).toBe('true');
 		expect(el.shadowRoot!.querySelector('.message__typing')).not.toBeNull();
-		el.textContent = 'Een';
+		// Under the text, so a pause does not read as the end.
+		el.innerHTML = 'Een <span>antwoord</span>';
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.message__typing')).toBeNull();
+		const dots = el.shadowRoot!.querySelector('.message__typing')!;
+		expect(dots.getBoundingClientRect().top).toBeGreaterThanOrEqual(el.querySelector('span')!.getBoundingClientRect().bottom - 1);
 		el.busy = false;
 		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('.message__typing')).toBeNull();
 		expect(article.hasAttribute('aria-busy')).toBe(false);
 	});
 
@@ -143,6 +157,23 @@ describe('nldd-message', () => {
 			expect(button.top - box.top - parseFloat(surface.top)).toBeCloseTo(attributes ? 0 : 4, 0);
 			expect(box.right - parseFloat(surface.right) - button.right).toBeCloseTo(4, 0);
 			cleanup(el);
+		}
+	});
+
+	it('leaves less room beside a bubble without actions, and is no wider than a line reads well', async () => {
+		const unload = loadTokens();
+		try {
+			const text = 'Tekst '.repeat(80);
+			const actions = '<button slot="actions">Kopieer</button>';
+			for (const [width, slotted, expected] of [[400, '', 352], [400, actions, 320], [1000, '', 640], [1000, actions, 640]] as const) {
+				const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message outgoing>${text}${slotted}</nldd-message></div>`);
+				el = pane.querySelector('nldd-message')!;
+				await waitForUpdate(el);
+				expect(el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().width).toBeCloseTo(expected, 0);
+				cleanup(pane);
+			}
+		} finally {
+			unload();
 		}
 	});
 

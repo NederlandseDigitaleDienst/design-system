@@ -32,7 +32,7 @@ function renderAction(component: NLDDMessageComposer): TemplateResult {
 export function messageComposerTemplate(component: NLDDMessageComposer): TemplateResult {
 	const states = {
 		'has-editor': component._editor !== null,
-		'is-stacked': component._editor !== null || component._wraps,
+		'is-stacked': component._editor !== null || (component._wraps && (component._hasStart || component._hasEnd)),
 		'has-toolbar': component._hasToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,

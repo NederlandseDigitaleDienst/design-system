@@ -1,18 +1,10 @@
 <nldd-shell>
-  <nldd-page
-    sticky-header
-    sticky-footer
-  >
+  <nldd-page sticky-header>
     <nldd-top-title-bar
       slot="header"
       text="Assistent"
     ></nldd-top-title-bar>
-    <nldd-simple-section
-      width="full"
-      padding-block="0"
-      grow
-      vertical-alignment="bottom"
-    >
+    <nldd-messenger>
       <nldd-message-list accessible-label="Gesprek met de assistent">
         <nldd-message
           author="Jij"
@@ -84,14 +76,8 @@
           </nldd-container>
         </nldd-message>
       </nldd-message-list>
-    </nldd-simple-section>
-    <nldd-simple-section
-      slot="footer"
-      width="full"
-      padding-top="0"
-      padding-bottom="16"
-    >
       <nldd-message-composer
+        slot="footer"
         name="vraag"
         accessible-label="Vraag aan de assistent"
         placeholder="Stel een vraag"
@@ -110,7 +96,7 @@
           ></nldd-button>
         </nldd-button-group>
       </nldd-message-composer>
-    </nldd-simple-section>
+    </nldd-messenger>
   </nldd-page>
 </nldd-shell>
 <nldd-visually-hidden role="status"></nldd-visually-hidden>

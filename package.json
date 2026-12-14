@@ -91,10 +91,6 @@
       "types": "./dist/components/content/keyboard-shortcut/keyboard-shortcut.d.ts",
       "default": "./dist/components/content/keyboard-shortcut/keyboard-shortcut.js"
     },
-    "./message": {
-      "types": "./dist/components/content/message/message.d.ts",
-      "default": "./dist/components/content/message/message.js"
-    },
     "./rich-text": {
       "types": "./dist/components/content/rich-text/rich-text.d.ts",
       "default": "./dist/components/content/rich-text/rich-text.js"
@@ -182,10 +178,6 @@
     "./file-field": {
       "types": "./dist/components/inputs/file-field/file-field.d.ts",
       "default": "./dist/components/inputs/file-field/file-field.js"
-    },
-    "./message-composer": {
-      "types": "./dist/components/inputs/message-composer/message-composer.d.ts",
-      "default": "./dist/components/inputs/message-composer/message-composer.js"
     },
     "./multi-line-text-field": {
       "types": "./dist/components/inputs/multi-line-text-field/multi-line-text-field.d.ts",
@@ -383,10 +375,6 @@
       "types": "./dist/components/lists-and-tables/list-item-segment/list-item-segment.d.ts",
       "default": "./dist/components/lists-and-tables/list-item-segment/list-item-segment.js"
     },
-    "./message-list": {
-      "types": "./dist/components/lists-and-tables/message-list/message-list.d.ts",
-      "default": "./dist/components/lists-and-tables/message-list/message-list.js"
-    },
     "./table": {
       "types": "./dist/components/lists-and-tables/table/table.d.ts",
       "default": "./dist/components/lists-and-tables/table/table.js"
@@ -422,6 +410,22 @@
     "./step-cell": {
       "types": "./dist/components/lists-and-tables/cells/step-cell/step-cell.d.ts",
       "default": "./dist/components/lists-and-tables/cells/step-cell/step-cell.js"
+    },
+    "./messenger": {
+      "types": "./dist/components/messaging/messenger/messenger.d.ts",
+      "default": "./dist/components/messaging/messenger/messenger.js"
+    },
+    "./message-list": {
+      "types": "./dist/components/messaging/message-list/message-list.d.ts",
+      "default": "./dist/components/messaging/message-list/message-list.js"
+    },
+    "./message": {
+      "types": "./dist/components/messaging/message/message.d.ts",
+      "default": "./dist/components/messaging/message/message.js"
+    },
+    "./message-composer": {
+      "types": "./dist/components/messaging/message-composer/message-composer.d.ts",
+      "default": "./dist/components/messaging/message-composer/message-composer.js"
     },
     "./breadcrumbs": {
       "types": "./dist/components/navigation/breadcrumbs/breadcrumbs.d.ts",

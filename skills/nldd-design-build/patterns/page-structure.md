@@ -157,6 +157,8 @@ nldd-shell                            de buitenste schil
 
 **Eén sectie per inhoudsblok, en kies de sectie met de indeling die je nodig hebt.** Een [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section) regelt zelf de breedte en de witruimte, en geeft de titel in zijn `header`-slot de juiste afstand tot de inhoud. Moet een blok anders liggen, dan verwissel je de sectie in plaats van er zelf kolommen in te bouwen: [`nldd-two-thirds-one-third-section`](../../nldd-design/reference.md#nldd-two-thirds-one-third-section) en [`nldd-one-half-one-half-section`](../../nldd-design/reference.md#nldd-one-half-one-half-section) verdelen de breedte, [`nldd-sidebar-section`](../../nldd-design/reference.md#nldd-sidebar-section) zet een vast paneel naast de inhoud, en [`nldd-full-bleed-section`](../../nldd-design/reference.md#nldd-full-bleed-section) laat een vlak tot de rand lopen. Ze delen dezelfde marges en dezelfde `background`, dus afwisselen geeft ritme zonder dat de pagina uit het lood raakt.
 
+**Een container mag ook, als je de ruimte zelf wilt bepalen.** Een [`nldd-container`](../../nldd-design/reference.md#nldd-container) rechtstreeks in de pagina heeft geen leesbreedte, geen marges die meegroeien en geen vlak: je geeft hem zelf zijn padding. Dat past bij een paneel van een applicatie, een sheet of een popover, waar de inhoud moet uitlijnen met de balk erboven. Zie [chat](chat.md). Voor de inhoud van een website is een sectie bijna altijd wat je zoekt.
+
 **Een vlak maak je met `background`, niet met eigen CSS.** Elke sectie kent het, en het cascadeert het oppervlak naar alles wat erin staat: een `nldd-card` in een getinte sectie kiest zelf een andere vulling.
 
 **Eén `h1` per pagina, en geen niveau overslaan.** De kop in het slot van een [`nldd-title`](../../nldd-design/reference.md#nldd-title) is wat die is, en daarmee ook hoe groot die standaard is. Moet een kop kleiner, geef de titel dan een `size` en geen lager niveau. Dat maakt een herbruikbaar blok eenvoudig: geef het een kopniveau als parameter, zodat het onder een sectiekop een `h3` kan zijn en direct onder de paginatitel een `h2`, en zet een vaste `size` als het blok overal even groot moet zijn. De koppen in een rich text tellen gewoon mee.
@@ -867,7 +869,7 @@ Hints: zo is het bedoeld. Die laten niets falen.
 - `breadcrumbs-goes-in-footer`: Put nldd-breadcrumbs in the `breadcrumbs` slot of nldd-page-footer, and leave the top of the page to the content.
 - `login-link-needs-full-verb`: A link to the login screen does not log in itself, so use the full verb: "Inloggen".
 - `logout-no-link`: Make it a button: logging out happens at once.
-- `page-content-goes-in-section`: Put this in a section, such as nldd-simple-section, which sets the width and the white space.
+- `page-content-goes-in-section`: Put this in a section, such as nldd-simple-section, which sets the width and the white space, or in an nldd-container to set the space yourself.
 - `page-footer-needs-privacy-link`: Add a direct link "Privacy": European privacy regulators ask for one on every page.
 - `page-footer-no-vague-about`: Call it "Over deze website": "Over" could just as well be about the organization.
 - `page-needs-shell`: Put nldd-shell around it: the shell sets the background and decides who scrolls.

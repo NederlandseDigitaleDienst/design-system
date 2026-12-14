@@ -33,7 +33,6 @@ export { NLDDTerm } from './content/term/term.js';
 export { NLDDIcon } from './content/icon/icon.js';
 export { NLDDImage } from './content/image/image.js';
 export { NLDDKeyboardShortcut } from './content/keyboard-shortcut/keyboard-shortcut.js';
-export { NLDDMessage } from './content/message/message.js';
 export { NLDDRichText } from './content/rich-text/rich-text.js';
 export { NLDDTag } from './content/tag/tag.js';
 export { NLDDText } from './content/text/text.js';
@@ -64,7 +63,6 @@ export { NLDDDateField } from './inputs/date-field/date-field.js';
 export { NLDDDatePicker } from './inputs/date-picker/date-picker.js';
 export { NLDDDropdown } from './inputs/dropdown/dropdown.js';
 export { NLDDFileField } from './inputs/file-field/file-field.js';
-export { NLDDMessageComposer } from './inputs/message-composer/message-composer.js';
 export { NLDDMultiLineTextField } from './inputs/multi-line-text-field/multi-line-text-field.js';
 export { NLDDNumberField } from './inputs/number-field/number-field.js';
 export { NLDDOneTimeCodeField } from './inputs/one-time-code-field/one-time-code-field.js';
@@ -129,7 +127,6 @@ export { NLDDKanban, NLDDKanbanColumn } from './layout/kanban/kanban.js';
 export { NLDDList } from './lists-and-tables/list/list.js';
 export { NLDDListItem } from './lists-and-tables/list-item/list-item.js';
 export { NLDDListItemSegment } from './lists-and-tables/list-item-segment/list-item-segment.js';
-export { NLDDMessageList } from './lists-and-tables/message-list/message-list.js';
 export { NLDDTable, NLDDTableRow } from './lists-and-tables/table/table.js';
 
 export { NLDDCell } from './lists-and-tables/cells/cell/cell.js';
@@ -141,6 +138,14 @@ export { NLDDDescriptionCell } from './lists-and-tables/cells/description-cell/d
 
 export { NLDDReorderHandleCell } from './lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js';
 export { NLDDStepCell } from './lists-and-tables/cells/step-cell/step-cell.js';
+
+
+// # Messaging components
+
+export { NLDDMessenger } from './messaging/messenger/messenger.js';
+export { NLDDMessageList } from './messaging/message-list/message-list.js';
+export { NLDDMessage } from './messaging/message/message.js';
+export { NLDDMessageComposer } from './messaging/message-composer/message-composer.js';
 
 
 // # Navigation components

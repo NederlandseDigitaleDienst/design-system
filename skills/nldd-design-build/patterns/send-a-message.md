@@ -6,7 +6,7 @@
 
 # Patroon: bericht sturen
 
-Een bericht sturen gebruik je als iemand op een pagina iets kort moet kunnen zeggen tegen een ander: een reactie aan de behandelaar van een aanvraag, een vraag over een dossier, een opmerking bij een stuk. De berichten staan op de pagina van waar ze over gaan, met het veld eronder. Is het gesprek zelf het werk, met meer gesprekken naast elkaar, gebruik dan een [chat](chat.md).
+Een bericht sturen gebruik je als iemand op een pagina iets kort moet kunnen zeggen tegen een ander: een reactie aan de behandelaar van een aanvraag, een vraag over een dossier, een opmerking bij een stuk. De berichten staan op de pagina van waar ze over gaan, met het veld eronder. Gaat het gesprek snel heen en weer, gebruik dan een [chat](chat.md), die ook als blok op een pagina past.
 
 ## Compositie
 
@@ -70,7 +70,7 @@ nldd-page
 
 **Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) heeft een eigen tekstvak dat meegroeit, met een verstuurknop die verschijnt zodra er tekst staat. Enter verstuurt, Shift+Enter begint een nieuwe regel, en op een touchscreen maakt Enter een nieuwe regel en verstuurt de knop. Dat is genoeg voor de meeste berichten.
 
-**De berichten zijn `plain`, zonder lijst.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: [`nldd-message`](../../nldd-design/reference.md#nldd-message) met `variant="plain"`, alle aan de beginkant, onder elkaar in de sectie. Gebruik hier geen [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list): die opent bij het nieuwste bericht en scrolt daarvoor de hele pagina naar beneden, zodat de bovenkant van de aanvraag uit beeld raakt.
+**De berichten zijn `plain`, zonder lijst.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: [`nldd-message`](../../nldd-design/reference.md#nldd-message) met `variant="plain"`, alle aan de beginkant, onder elkaar in de sectie. Gebruik hier geen [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
 
 **Het veld staat onder de berichten.** Zo lees je eerst wat er gezegd is, en schrijf je daarna. Het nieuwste bericht staat het dichtst bij het veld. Komt een bericht binnen, dan zet de app het er net boven.
 

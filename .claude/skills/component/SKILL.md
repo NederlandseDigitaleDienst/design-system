@@ -432,7 +432,7 @@ paddingTop, paddingRight, paddingBottom, paddingLeft
 + smPadding…, mdPadding…, lgPadding…, layoutAreaXxxxPadding…
 
 [4. Alignment and position]
-horizontalAlignment, verticalAlignment, align, centered, iconAligned,
+horizontalAlignment, textAlign, verticalAlignment, align, centered, iconAligned,
 direction, outgoing, orientation, placement, smAnchored,
 markerOffset, top, right, bottom, left, position, stickyTop, stickyBottom,
 order, smOrder, mdOrder, lgOrder,

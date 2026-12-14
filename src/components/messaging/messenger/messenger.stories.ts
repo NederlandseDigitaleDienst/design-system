@@ -1,0 +1,166 @@
+import { html, nothing } from 'lit';
+import './messenger.js';
+import '../message/message.js';
+import '../message-list/message-list.js';
+import '../message-composer/message-composer.js';
+import '../../content/avatar/avatar.js';
+import '../../content/text/text.js';
+import '../../layout/divider/divider.js';
+import '../../layout/page/page.js';
+import '../../navigation/top-title-bar/top-title-bar.js';
+
+/**
+ * `nldd-messenger` is een gesprek met het veld eronder: de berichten scrollen, het
+ * veld blijft staan. In een pagina over meer dan het gesprek is het een blok met een
+ * rand. Direct in een `nldd-page` vult het vanzelf de pagina, zonder rand.
+ */
+export default {
+	title: 'Components/Messaging/Messenger',
+	component: 'nldd-messenger',
+	tags: ['autodocs'],
+	parameters: {
+		componentSource: {
+			file: 'src/components/messaging/messenger/messenger.ts',
+			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
+		},
+	},
+	args: {
+		appearance: undefined,
+		height: '480px',
+	},
+	argTypes: {
+		appearance: {
+			options: ['(auto)', 'simple', 'box-base', 'box-tinted'],
+			mapping: { '(auto)': undefined },
+			description: 'Zonder kader, of met een rand en een wit of grijs vlak. Leeg is het `box-base`, en `simple` als het de pagina vult',
+			table: { defaultValue: { summary: '(auto)' } },
+		},
+		height: {
+			description: 'Hoogte van het blok als CSS-lengte, tot 80% van het scherm. Met `full` neemt hij de ruimte die over is; direct in een `nldd-page` doet hij dat vanzelf',
+			table: { defaultValue: { summary: '(auto)' } },
+		},
+	},
+};
+
+const send = (event: CustomEvent<{ value: string }>): void => {
+	const message = document.createElement('nldd-message');
+	message.setAttribute('author', 'Jij');
+	message.setAttribute('outgoing', '');
+	const avatar = (event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message[outgoing] > nldd-avatar');
+	if (avatar) message.append(avatar.cloneNode(true));
+	const text = document.createElement('nldd-text');
+	text.setAttribute('text', event.detail.value);
+	message.append(text);
+	(event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message-list')!.append(message);
+};
+
+const messages = html`
+	<nldd-divider text="Vandaag"></nldd-divider>
+	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
+		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+		<nldd-text text="Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?"></nldd-text>
+	</nldd-message>
+	<nldd-message author="Jij" datetime="2026-12-14T09:20" outgoing>
+		<nldd-text text="De offerte van de dakisolatie en een foto van het dak."></nldd-text>
+	</nldd-message>
+	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:31">
+		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+		<nldd-text text="De offerte staat erbij."></nldd-text>
+	</nldd-message>
+`;
+
+const composer = html`
+	<nldd-message-composer
+		slot="footer"
+		accessible-label="Bericht aan Anouk de Vries"
+		placeholder="Bericht"
+		@send=${send}
+	></nldd-message-composer>
+`;
+
+const Template = ({ appearance, height }: Record<string, unknown>) => html`
+	<nldd-messenger
+		appearance=${appearance || nothing}
+		height=${height || nothing}
+	>
+		<nldd-message-list accessible-label="Gesprek met Anouk de Vries">${messages}</nldd-message-list>
+		${composer}
+	</nldd-messenger>
+`;
+
+export const Standaard = Template.bind({});
+
+export const BoxTinted = {
+	name: 'Appearance box-tinted',
+	render: Template,
+	args: { appearance: 'box-tinted', height: '480px' },
+	parameters: {
+		docs: { description: { story: 'Een grijs vlak, voor een gesprek dat op een witte pagina moet opvallen. De bubbels van een ander zijn dan wit.' } },
+	},
+};
+
+export const ZonderBubbels = {
+	name: 'Zonder bubbels',
+	render: () => html`
+		<nldd-messenger height="480px">
+			<nldd-message-list variant="plain" accessible-label="Gesprek van team Uitvoering">
+				<nldd-divider text="Vandaag"></nldd-divider>
+				<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
+					<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+					<nldd-text text="Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet."></nldd-text>
+				</nldd-message>
+				<nldd-message author="Bram Jansen" datetime="2026-12-14T09:20">
+					<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
+					<nldd-text text="Mooi. Wie pakt Aanvraag A-1043 op?"></nldd-text>
+				</nldd-message>
+				<nldd-message author="Jij" datetime="2026-12-14T09:31" outgoing>
+					<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
+					<nldd-text text="Die doe ik morgen."></nldd-text>
+				</nldd-message>
+			</nldd-message-list>
+			<nldd-message-composer
+				slot="footer"
+				accessible-label="Bericht aan team Uitvoering"
+				placeholder="Bericht"
+				@send=${send}
+			></nldd-message-composer>
+		</nldd-messenger>
+	`,
+	parameters: {
+		docs: { description: { story: 'Met `variant="plain"` op de `nldd-message-list` staan alle berichten onder hun afzender, zonder vlak. Dat past bij een gesprek met een groep.' } },
+	},
+};
+
+export const InEenPagina = {
+	name: 'In een pagina',
+	render: () => html`
+		<div style="height: 100dvh">
+			<nldd-page sticky-header>
+				<nldd-top-title-bar slot="header" text="Anouk de Vries"></nldd-top-title-bar>
+				<nldd-messenger>
+					<nldd-message-list accessible-label="Gesprek met Anouk de Vries" hide-authors>${messages}</nldd-message-list>
+					${composer}
+				</nldd-messenger>
+			</nldd-page>
+		</div>
+	`,
+	parameters: {
+		layout: 'fullscreen',
+		docs: {
+			story: { inline: false, iframeHeight: 560 },
+			description: { story: 'Direct in een `nldd-page` vult het gesprek de ruimte onder de titelbalk, zonder rand.' },
+		},
+	},
+};
+
+export const AlleenLezen = {
+	name: 'Zonder veld',
+	render: () => html`
+		<nldd-messenger height="360px">
+			<nldd-message-list accessible-label="Gesprek met Anouk de Vries">${messages}</nldd-message-list>
+		</nldd-messenger>
+	`,
+	parameters: {
+		docs: { description: { story: 'Zonder iets in `footer` is het een gesprek dat je alleen kunt lezen, bijvoorbeeld omdat het is afgesloten. Waar het veld zou staan, staat dat je niet meer kunt reageren. Zet een `nldd-text` in `footer` om de reden te geven.' } },
+	},
+};

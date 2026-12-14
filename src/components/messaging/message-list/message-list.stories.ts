@@ -1,32 +1,35 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import './message-list.js';
 import '../../layout/divider/divider.js';
-import '../../content/message/message.js';
+import '../message/message.js';
 import '../../content/avatar/avatar.js';
 import '../../content/text/text.js';
 import '../../content/rich-text/rich-text.js';
-import '../../inputs/message-composer/message-composer.js';
+import '../message-composer/message-composer.js';
+import '../messenger/messenger.js';
 import type { NLDDMessageList } from './message-list.js';
-import type { NLDDMessage } from '../../content/message/message.js';
+import type { NLDDMessage } from '../message/message.js';
 
 /**
  * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een eigen
- * vlak dat scrollt. Hij opent bij het nieuwste bericht en blijft daar zolang je
+ * vlak dat scrollt. Meestal staat hij in een `nldd-messenger`, met het veld
+ * eronder; los geef je hem zelf een hoogte. Hij opent bij het nieuwste bericht en blijft daar zolang je
  * er bent; scroll je terug, dan blijf je staan waar je leest. Opeenvolgende
  * berichten van dezelfde persoon horen bij elkaar, en een schermlezer hoort een
  * nieuw bericht van een ander één keer, als het compleet is.
  */
 export default {
-	title: 'Components/Lists & Tables/Message List',
+	title: 'Components/Messaging/Message List',
 	component: 'nldd-message-list',
 	tags: ['autodocs'],
 	parameters: {
 		componentSource: {
-			file: 'src/components/lists-and-tables/message-list/message-list.ts',
+			file: 'src/components/messaging/message-list/message-list.ts',
 			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
 		},
 	},
 	args: {
+		variant: 'bubble',
 		accessibleLabel: 'Gesprek met Anouk de Vries',
 		hideAuthors: false,
 		loading: false,
@@ -46,8 +49,9 @@ const own = (text: string, datetime: string) => html`
 	</nldd-message>
 `;
 
-const Template = ({ accessibleLabel, hideAuthors, loading }: Record<string, unknown>) => html`
+const Template = ({ variant, accessibleLabel, hideAuthors, loading }: Record<string, unknown>) => html`
 	<nldd-message-list
+		variant=${variant || nothing}
 		style="height: 480px"
 		accessible-label=${accessibleLabel}
 		?hide-authors=${hideAuthors}
@@ -67,6 +71,15 @@ const Template = ({ accessibleLabel, hideAuthors, loading }: Record<string, unkn
 
 export const Standaard = Template.bind({});
 
+export const VariantPlain = {
+	name: 'Variant plain',
+	render: Template,
+	args: { variant: 'plain', accessibleLabel: 'Gesprek van team Uitvoering' },
+	parameters: {
+		docs: { description: { story: 'Met `variant="plain"` op de lijst staan alle berichten zonder vlak onder hun afzender, voor een gesprek met een groep. Een bericht met een eigen `variant` wint daarvan.' } },
+	},
+};
+
 export const ZonderNamen = {
 	name: 'Zonder namen',
 	render: Template,
@@ -80,7 +93,7 @@ let answerTimer = 0;
 
 const ask = (event: CustomEvent<{ value: string }>): void => {
 	const composer = event.target as HTMLElement & { busy: boolean };
-	const list = composer.closest('.story-chat')!.querySelector('nldd-message-list')!;
+	const list = composer.closest('nldd-messenger')!.querySelector('nldd-message-list')!;
 	const question = document.createElement('nldd-message');
 	question.setAttribute('author', 'Jij');
 	question.setAttribute('outgoing', '');
@@ -118,13 +131,8 @@ const stop = (event: Event): void => {
 export const MetEenAssistent = {
 	name: 'Met een assistent',
 	render: () => html`
-		<div class="story-chat"
-			style="display: flex; flex-direction: column; height: 480px"
-		>
-			<nldd-message-list
-				style="flex-grow: 1"
-				accessible-label="Gesprek met de assistent"
-			>
+		<nldd-messenger height="480px">
+			<nldd-message-list accessible-label="Gesprek met de assistent">
 				<nldd-message author="Jij" outgoing>
 					<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
 				</nldd-message>
@@ -136,12 +144,13 @@ export const MetEenAssistent = {
 				</nldd-message>
 			</nldd-message-list>
 			<nldd-message-composer
+				slot="footer"
 				accessible-label="Vraag aan de assistent"
 				placeholder="Stel een vraag"
 				@send=${ask}
 				@stop=${stop}
 			></nldd-message-composer>
-		</div>
+		</nldd-messenger>
 	`,
 	parameters: {
 		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`. Stel een vraag: het antwoord komt binnen met `busy`, de lijst blijft bij het nieuwste woord, en een schermlezer hoort het antwoord als het klaar is.' } },

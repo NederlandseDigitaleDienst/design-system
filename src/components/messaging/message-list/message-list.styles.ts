@@ -8,8 +8,10 @@ export const messageListStyles = css`
 	/* # Host */
 
 	:host {
-		--_message-list-padding-inline: var(--semantics-list-items-indicator-inline-inset);
+		--_message-list-padding-inline: var(--context-messenger-inline-padding, var(--semantics-list-items-indicator-inline-inset));
 		--_message-list-padding-block: var(--primitives-space-16);
+		--_message-list-focus-ring-z-index: 1;
+		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
 		--_message-list-divider-padding-block-start: var(--primitives-space-12);
 		--_message-list-latest-button-inset: var(--primitives-space-24);
 		--_message-list-latest-button-shadow: var(--semantics-overlays-box-shadow);
@@ -36,9 +38,17 @@ export const messageListStyles = css`
 		flex-grow: 1;
 	}
 
+	/* A bubble has the tinted surface, and would not show on it. */
+	.message-list.is-on-tinted {
+		--context-message-bubble-background-color: var(--semantics-surfaces-base-background-color);
+	}
+
 	/* Wider than the list by its own padding, so it does not cut off the surface
 	   behind a plain message, which runs past the text. */
 	.message-list__scroller {
+		/* Holds the hidden names of continued messages, which would otherwise add
+		   their place to the height of what is around the list. */
+		position: relative;
 		margin-inline: calc(-1 * var(--_message-list-padding-inline));
 		outline: none;
 		min-height: 0;
@@ -57,12 +67,21 @@ export const messageListStyles = css`
 		overscroll-behavior: contain;
 	}
 
-	.message-list__scroller:focus-visible {
-		box-shadow: var(--semantics-focus-ring-box-shadow);
-		outline: var(--semantics-focus-ring-outline);
-	}
-
 	${scrollFade('.message-list__scroller')}
+
+	/* Not on the scroller: its fade would take the ring along. Inside the edge, as
+	   an nldd-messenger cuts off what runs past it. */
+	.message-list:has(.message-list__scroller:focus-visible)::after {
+		position: absolute;
+		inset-block: 0;
+		inset-inline: calc(-1 * var(--_message-list-padding-inline));
+		z-index: var(--_message-list-focus-ring-z-index);
+		border-radius: inherit;
+		outline: var(--semantics-focus-ring-outline);
+		outline-offset: var(--_message-list-focus-ring-outline-offset);
+		pointer-events: none;
+		content: '';
+	}
 
 	.message-list__items {
 		display: flex;

@@ -1,8 +1,8 @@
 import { html, nothing } from 'lit';
 import './message.js';
-import '../avatar/avatar.js';
-import '../text/text.js';
-import '../rich-text/rich-text.js';
+import '../../content/avatar/avatar.js';
+import '../../content/text/text.js';
+import '../../content/rich-text/rich-text.js';
 import '../../actions/button/button.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../layout/container/container.js';
@@ -17,17 +17,17 @@ import '../../navigation/link/link.js';
  * `nldd-message-list`.
  */
 export default {
-	title: 'Components/Content/Message',
+	title: 'Components/Messaging/Message',
 	component: 'nldd-message',
 	tags: ['autodocs'],
 	parameters: {
 		componentSource: {
-			file: 'src/components/content/message/message.ts',
+			file: 'src/components/messaging/message/message.ts',
 			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
 		},
 	},
 	args: {
-		variant: 'bubble',
+		variant: undefined,
 		outgoing: false,
 		author: 'Anouk de Vries',
 		datetime: '2026-12-10T14:32',
@@ -37,7 +37,10 @@ export default {
 	},
 	argTypes: {
 		variant: {
-			description: 'Met een eigen vlak, zoals in de berichtenapps, of zonder, onder de naam en de tijd',
+			options: ['(auto)', 'bubble', 'plain'],
+			mapping: { '(auto)': undefined },
+			table: { defaultValue: { summary: '(auto)' } },
+			description: 'Met een eigen vlak, zoals in de berichtenapps, of zonder, onder de naam en de tijd. Leeg neemt hij die van de lijst over, en anders `bubble`',
 		},
 		outgoing: {
 			description: 'Een bericht dat de gebruiker stuurde: als bubble aan de eindkant, in de accentkleur',
@@ -168,8 +171,13 @@ export const ToestandBusy = {
 		<nldd-message variant="plain" author="Assistent" ai busy>
 			<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
 		</nldd-message>
+		<nldd-spacer size="24"></nldd-spacer>
+		<nldd-message variant="plain" author="Assistent" ai busy>
+			<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
+			<nldd-text text="Voor Aanvraag A-1042 ontbreken nog twee stukken:"></nldd-text>
+		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Met `busy` komt het antwoord nog binnen. Zonder tekst staan er drie puntjes; een schermlezer wacht op de tekst, en hoort het antwoord pas als het klaar is.' } },
+		docs: { description: { story: 'Met `busy` komt het antwoord nog binnen. Er staan drie puntjes, onder de tekst die er al is, tot het klaar is. Een schermlezer wacht op de tekst, en hoort het antwoord pas als het klaar is.' } },
 	},
 };

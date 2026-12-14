@@ -125,6 +125,53 @@ describe('nldd-page', () => {
 		expect(errors).toEqual([]);
 	});
 
+	it('keeps a sticky footer outside what scrolls, and scrolls a header that is not sticky along', async () => {
+		for (const [attributes, headerInside, footerInside] of [
+			['', false, true],
+			['sticky-header', false, true],
+			['sticky-footer', true, false],
+			['sticky-header sticky-footer', false, false],
+		] as const) {
+			el = await fixture(`
+				<nldd-page ${attributes} style="height: 300px;">
+					<div slot="header" style="height: 48px;">Header</div>
+					<div style="height: 900px;">Content</div>
+					<div slot="footer" style="height: 32px;">Footer</div>
+				</nldd-page>
+			`);
+			await waitForUpdate(el);
+			await nextFrames();
+			const scroller = el.shadowRoot!.querySelector('.page__scroll')!;
+			expect(scroller.querySelector('.page__header') !== null, `header of "${attributes}"`).toBe(headerInside);
+			expect(scroller.querySelector('.page__footer') !== null, `footer of "${attributes}"`).toBe(footerInside);
+			const target = (el as unknown as { scrollTarget: HTMLElement }).scrollTarget;
+			expect(target).toBe(attributes ? scroller : el);
+			const [header, footer] = ['header', 'footer'].map((slot) => el.querySelector(`[slot="${slot}"]`)!);
+			const top = () => [header, footer].map((bar) => bar.getBoundingClientRect().top - el.getBoundingClientRect().top);
+			const before = top();
+			target.scrollTop = 100;
+			await nextFrames();
+			expect(top()[0] === before[0], `header of "${attributes}" stays`).toBe(attributes.includes('sticky-header'));
+			expect(top()[1] === before[1], `footer of "${attributes}" stays`).toBe(attributes.includes('sticky-footer'));
+			if (attributes.includes('sticky-footer')) expect(top()[1]).toBe(268);
+			cleanup(el);
+		}
+	});
+
+	it('moves the scroller along when a footer turns sticky', async () => {
+		el = await fixture('<nldd-page style="height: 300px;"><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>');
+		await waitForUpdate(el);
+		el.toggleAttribute('sticky-footer', true);
+		await waitForUpdate(el);
+		await nextFrames();
+		const footer = el.shadowRoot!.querySelector('.page__footer')!;
+		expect(footer.classList.contains('is-at-end')).toBe(false);
+		(el as unknown as { scrollTarget: HTMLElement }).scrollTarget.scrollTop = 900;
+		await nextFrames();
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.page__footer')!.classList.contains('is-at-end')).toBe(true);
+	});
+
 	describe('layer heights for sticky content', () => {
 		/* A custom property hands on its calc() untouched, so the value only
 		   resolves where it lands. This probe is what a consumer writes anyway:

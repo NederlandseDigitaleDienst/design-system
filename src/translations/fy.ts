@@ -191,6 +191,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message.busy-text': 'Dwaande mei skriuwen',
 	'components.message-list.latest-action': 'Nei nijste',
 	'components.message-list.loading-text': 'Âldere berjochten lade',
+	'components.messenger.read-only-text': 'Do kinst net mear reagearje.',
 	'components.password-field.show-action': 'Toan',
 	'components.password-field.hide-action': 'Ferbergje',
 	'components.password-field.show-accessible-label': 'Toan wachtwurd',

@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { waitForUpdate } from '../../test-utils.js';
 import markup from './chat.html?raw';
 import assistant from './chat.assistant.html?raw';
+import contact from './chat.contact.html?raw';
 import team from './chat.team.html?raw';
 import { MetEenAssistent, MetEenTeam, Standaard } from './chat.stories.js';
 import '../../components/index.js';
@@ -17,33 +18,27 @@ describe('patroon: chat', () => {
 		root = document.createElement('div');
 		root.innerHTML = html;
 		document.body.append(root);
-		for (const el of root.querySelectorAll('nldd-page, nldd-message-list, nldd-message, nldd-message-composer')) await waitForUpdate(el as HTMLElement);
+		for (const el of root.querySelectorAll('nldd-page, nldd-messenger, nldd-message-list, nldd-message, nldd-message-composer')) await waitForUpdate(el as HTMLElement);
 	}
 
-	it('zet het gesprek in de pagina en de composer in haar footer', async () => {
-		for (const html of [markup, assistant, team]) {
+	it('zet elk gesprek in een messenger, met de composer in de footer', async () => {
+		for (const html of [markup, assistant, team, contact]) {
 			await render(html);
-			const list = root.querySelector('nldd-message-list')!;
-			// In a section that takes the height the page has left, so a short
-			// conversation still starts at the bottom, next to the field.
-			const section = list.parentElement!;
-			expect(section.matches('nldd-simple-section[grow][vertical-alignment="bottom"]')).toBe(true);
-			const page = section.parentElement!;
-			expect(page.localName).toBe('nldd-page');
-			// The list scrolls with the page, so it has no height of its own and
-			// the composer stays in view as the page's sticky footer.
+			const messenger = root.querySelector('nldd-messenger')!;
+			const list = messenger.querySelector(':scope > nldd-message-list')!;
+			const composer = messenger.querySelector(':scope > nldd-message-composer[slot="footer"]')!;
 			expect(list.hasAttribute('style')).toBe(false);
-			expect(page.hasAttribute('sticky-footer')).toBe(true);
-			// In a section of its own, so the field lines up with the messages.
-			const composer = page.querySelector(':scope > nldd-simple-section[slot="footer"] > nldd-message-composer')!;
-			expect(composer).not.toBeNull();
-			expect(composer.parentElement!.getAttribute('width')).toBe(section.getAttribute('width'));
+			expect(list.getAttribute('accessible-label')).toBeTruthy();
+			expect(composer.getAttribute('accessible-label')).toBeTruthy();
 			const field = composer.getBoundingClientRect();
 			const first = list.querySelector('nldd-divider, nldd-message')!.getBoundingClientRect();
 			expect(first.left).toBeCloseTo(field.left, 0);
 			expect(first.right).toBeCloseTo(field.right, 0);
-			expect(list.getAttribute('accessible-label')).toBeTruthy();
-			expect(composer.getAttribute('accessible-label')).toBeTruthy();
+			// The conversation is the page, or a block in a page about more.
+			const full = html !== contact;
+			expect(messenger.parentElement!.localName).toBe(full ? 'nldd-page' : 'nldd-simple-section');
+			expect(messenger.hasAttribute('data-fills')).toBe(full);
+			expect(root.querySelector('nldd-page[sticky-footer]')).toBeNull();
 			root.remove();
 		}
 	});
@@ -70,7 +65,7 @@ describe('patroon: chat', () => {
 		expect(messages.at(-1)!.querySelector('nldd-text')!.getAttribute('text')).toBe('Is gelukt.');
 		await waitForUpdate(messages.at(-1)!);
 		for (const message of messages) {
-			expect(message.getAttribute('variant')).toBe('plain');
+			expect(message.shadowRoot!.querySelector('.message--plain')).not.toBeNull();
 			expect(message.querySelector(':scope > nldd-avatar[slot="avatar"]')).not.toBeNull();
 		}
 		// All in one column, your own too.
@@ -147,7 +142,7 @@ describe('patroon: chat', () => {
 		await waitForUpdate(root.querySelector('nldd-message')!);
 		const [first, second, own, last] = root.querySelectorAll('nldd-message');
 		const popover = root.querySelector('nldd-popover')!;
-		const picker = popover.querySelector('nldd-container')!;
+		const picker = popover.querySelector<HTMLElement>('nldd-container[layout="grid"]')!;
 		const people = popover.querySelector('nldd-list')!.parentElement!;
 		const reactions = (message: Element) => message.querySelector<HTMLElement>(':scope > nldd-button');
 		const react = (message: Element) => message.querySelector<HTMLElement>('nldd-icon-button[icon="add-emoji"]')!;
@@ -193,6 +188,7 @@ describe('patroon: chat', () => {
 		// To a message of your own only others react.
 		await open(reactions(own)!);
 		expect([picker.hidden, people.hidden]).toEqual([true, false]);
+		expect([picker, people].map((part) => part.checkVisibility())).toEqual([false, true]);
 	});
 
 	it('haalt de knop weg met de laatste reactie, en laat de focus bij het bericht', async () => {
@@ -206,6 +202,24 @@ describe('patroon: chat', () => {
 		root.querySelector('nldd-popover [value="👍"]')!.shadowRoot!.querySelector<HTMLElement>('.toggle-button')!.click();
 		await waitForUpdate(message);
 		expect(message.querySelector(':scope > nldd-button')).toBeNull();
+		// After a click the message itself, so no button lights up elsewhere.
+		await vi.waitFor(() => expect(document.activeElement).toBe(message));
+		(document.activeElement as HTMLElement).blur();
+		expect(message.hasAttribute('tabindex')).toBe(false);
+	});
+
+	it('zet de focus met het toetsenbord op de knop om te reageren', async () => {
+		root = Standaard.render();
+		document.body.append(root);
+		const button = root.querySelector<HTMLElement>('nldd-message > nldd-button')!;
+		const message = button.parentElement!;
+		await waitForUpdate(button);
+		button.shadowRoot!.querySelector('button')!.click();
+		await waitForUpdate(button);
+		const option = root.querySelector('nldd-popover [value="👍"]')!;
+		option.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, composed: true }));
+		option.shadowRoot!.querySelector<HTMLElement>('.toggle-button')!.click();
+		await waitForUpdate(message);
 		await vi.waitFor(() => expect(document.activeElement).toBe(message.querySelector('nldd-icon-button')));
 	});
 

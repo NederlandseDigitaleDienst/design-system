@@ -2,13 +2,13 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.ts';
 import { loadTokens } from '../../../test-tokens.ts';
 import './message-composer.ts';
-import '../text-editor/text-editor.ts';
+import '../../inputs/text-editor/text-editor.ts';
 import '../../actions/icon-button/icon-button.ts';
 import '../../actions/toolbar/toolbar.ts';
-import '../toggle-button/toggle-button.ts';
+import '../../inputs/toggle-button/toggle-button.ts';
 import '../../actions/menu/menu.ts';
 import type { NLDDMessageComposer } from './message-composer.ts';
-import type { NLDDTextEditor } from '../text-editor/text-editor.ts';
+import type { NLDDTextEditor } from '../../inputs/text-editor/text-editor.ts';
 
 const textarea = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('textarea')!;
 const frame = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer')!;
@@ -241,6 +241,21 @@ describe('nldd-message-composer', () => {
 			pressEnter(textarea(el));
 			await settle();
 			expect(stacked()).toBe(false);
+		});
+
+		it('keeps the text beside the send button, at its last line, with no other controls', async () => {
+			const pane = await fixture<HTMLElement>('<div style="width: 300px"><nldd-message-composer></nldd-message-composer></div>');
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+			type(el, 'Hallo '.repeat(20));
+			await settle();
+			expect(stacked()).toBe(false);
+			expect(part('input').height).toBeGreaterThan(part('end').height);
+			expect(part('input').right).toBeLessThanOrEqual(part('end').left + 0.5);
+			expect(part('end').bottom).toBeCloseTo(part('input').bottom, 0);
+			el.insertAdjacentHTML('beforeend', '<nldd-icon-button slot="end" icon="microphone" text="Dicteren"></nldd-icon-button>');
+			await settle();
+			expect(stacked()).toBe(true);
 		});
 
 		it('follows the width it gets', async () => {

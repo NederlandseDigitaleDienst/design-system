@@ -3,9 +3,12 @@
  *
  * The field you write a message in, as in a chat: text, a send button, and
  * room for what goes with a message. Plain text by default, in a textarea of
- * its own that grows with the text and scrolls past ten lines. One line stands
+ * its own that grows with the text and scrolls past ten lines, or past 40% of
+ * the nldd-messenger it is in, so the messages stay in view. One line stands
  * between the controls; text that does not fit there gets the full width, with
- * the controls in a row under it, until it fits on one line again. Put an
+ * the controls in a row under it, until it fits on one line again. With no
+ * controls in `start` and `end` the text stays beside the send button, which
+ * stands at the last line. Put an
  * nldd-text-editor in it for formatting, mentions and a toolbar: the composer
  * makes it `embedded`, gives it `enter-sends`, one row to start from and ten
  * at most (`rows` and `max-rows`, unless you set them), and its own
@@ -14,7 +17,7 @@
  * full width, and the controls of `start` and `end` and the send button go in
  * a row under it, as in the chat apps with formatting. The composer sets the
  * `size` of that toolbar to `sm`, the size of the other controls. Past ten
- * rows the text scrolls inside the editor, under its toolbar. The ring goes
+ * rows, or 40% of the messenger, the text scrolls inside the editor, under its toolbar. The ring goes
  * round the composer while the text has focus; a control in the toolbar has
  * its own.
  *
@@ -47,7 +50,7 @@
  *
  * @element nldd-message-composer
  * @keywords chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea
- * @related nldd-text-editor, nldd-multi-line-text-field
+ * @related nldd-messenger, nldd-text-editor, nldd-multi-line-text-field
  *
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-text-editor in it
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label.
@@ -77,7 +80,7 @@ import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
-import type { NLDDTextEditor } from '../text-editor/text-editor.js';
+import type { NLDDTextEditor } from '../../inputs/text-editor/text-editor.js';
 
 export interface MessageComposerSendDetail {
 	value: string;

@@ -127,6 +127,7 @@ export const textEditorStyles = css`
 		--_text-editor-variable-token-is-selected-background-color: var(--_text-editor-code-token-is-selected-background-color);
 		--_text-editor-rows: 6;
 		--_text-editor-max-rows: 0;
+		--_text-editor-max-height: var(--context-text-editor-max-height, calc(infinity * 1px));
 		--_text-editor-text-gap: 0px;
 		--_text-editor-popup-corner-radius: var(--semantics-overlays-corner-radius);
 		--_text-editor-popup-background-color: var(--semantics-surfaces-base-background-color);
@@ -368,7 +369,7 @@ export const textEditorStyles = css`
 
 	:host([max-rows]) .cm-scroller {
 		overflow-y: auto;
-		max-height: calc(var(--_text-editor-max-rows) * 1lh + 2 * var(--_text-editor-padding-block) + var(--_text-editor-text-gap));
+		max-height: min(calc(var(--_text-editor-max-rows) * 1lh + 2 * var(--_text-editor-padding-block) + var(--_text-editor-text-gap)), var(--_text-editor-max-height));
 	}
 
 	${scrollFade(':host([max-rows]) .cm-scroller', { grip: ':host([max-rows][resize="vertical"]) .cm-scroller' })}

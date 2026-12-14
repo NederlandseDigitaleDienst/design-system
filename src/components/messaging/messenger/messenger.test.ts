@@ -1,0 +1,271 @@
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
+import './messenger.js';
+import '../message/message.js';
+import '../message-list/message-list.js';
+import '../message-composer/message-composer.js';
+import '../../layout/page/page.js';
+import type { NLDDMessenger } from './messenger.js';
+
+const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+const message = (text: string, attributes = '') => `<nldd-message author="Anouk" ${attributes}>${text}</nldd-message>`;
+const conversation = (count: number) => Array.from({ length: count }, (_, i) => message(`Bericht ${i}`)).join('');
+const markup = (count: number, attributes = '', composer = true) => `
+	<nldd-messenger ${attributes}>
+		<nldd-message-list accessible-label="Gesprek">${conversation(count)}</nldd-message-list>
+		${composer ? '<nldd-message-composer slot="footer" accessible-label="Bericht"></nldd-message-composer>' : ''}
+	</nldd-messenger>
+`;
+
+describe('nldd-messenger', () => {
+	let root: HTMLElement;
+	let unload: () => void;
+
+	beforeEach(() => {
+		unload = loadTokens();
+	});
+
+	afterEach(() => {
+		if (root) cleanup(root);
+		unload();
+		window.scrollTo(0, 0);
+	});
+
+	const messenger = (): NLDDMessenger => (root.matches('nldd-messenger') ? root as NLDDMessenger : root.querySelector('nldd-messenger')!);
+	const list = () => messenger().querySelector('nldd-message-list')!;
+	const scroller = (): HTMLElement => list().shadowRoot!.querySelector('.message-list__scroller')!;
+	const latest = (): HTMLElement => list().shadowRoot!.querySelector('.message-list__latest-button')!;
+	const box = (el: Element) => el.getBoundingClientRect();
+	const make = async (html: string) => {
+		root = await fixture(html);
+		await waitForUpdate(messenger());
+		for (let i = 0; i < 4; i++) await frame();
+	};
+
+	it('renders without errors', async () => {
+		await make('<nldd-messenger></nldd-messenger>');
+		expect(root.shadowRoot).not.toBeNull();
+	});
+
+	it('is as high as you ask, up to 80% of the screen', async () => {
+		await make(markup(1, 'height="300px"'));
+		expect(box(root).height).toBe(300);
+		messenger().height = undefined;
+		await waitForUpdate(root);
+		expect(box(root).height).toBeCloseTo(Math.min(640, window.innerHeight * 0.8), 0);
+		messenger().height = '4000px';
+		await waitForUpdate(root);
+		expect(box(root).height).toBeCloseTo(window.innerHeight * 0.8, 0);
+	});
+
+	it('scrolls only the messages, with the field under them in line', async () => {
+		await make(markup(40, 'height="300px"'));
+		const field = box(root.querySelector('nldd-message-composer')!);
+		expect(scroller().scrollHeight).toBeGreaterThan(scroller().clientHeight);
+		expect(scroller().scrollTop).toBeCloseTo(scroller().scrollHeight - scroller().clientHeight, 0);
+		expect(box(root).bottom - field.bottom).toBe(16);
+		expect(field.left - box(root).left).toBe(16);
+		expect(box(list().lastElementChild!).left).toBeCloseTo(field.left, 0);
+		expect(box(list().lastElementChild!).bottom).toBeLessThanOrEqual(field.top);
+		// The scrollbar stands at the edge of the block, not beside the messages.
+		expect(box(scroller()).left).toBeCloseTo(box(root).left, 0);
+		expect(box(scroller()).right).toBeCloseTo(box(root).right, 0);
+	});
+
+	it('leaves the page where it is, with a short conversation and a long one', async () => {
+		for (const count of [1, 40]) {
+			await make(`<div><div style="height: 400px"></div>${markup(count, 'height="300px"')}<div style="height: 2000px"></div></div>`);
+			expect(window.scrollY).toBe(0);
+			expect(latest().hidden).toBe(true);
+			for (const attributes of ['', 'outgoing']) {
+				list().insertAdjacentHTML('beforeend', message('Nieuw', attributes));
+				for (let i = 0; i < 3; i++) await frame();
+				expect(window.scrollY).toBe(0);
+			}
+			window.scrollTo(0, 200);
+			for (let i = 0; i < 3; i++) await frame();
+			expect(window.scrollY).toBe(200);
+			expect(latest().hidden).toBe(true);
+			cleanup(root);
+			window.scrollTo(0, 0);
+		}
+	});
+
+	it('starts a short conversation at the bottom, and goes on to scroll once it is long', async () => {
+		await make(markup(1, 'height="300px"'));
+		const gap = () => box(root.querySelector('nldd-message-composer')!).top - box(list().lastElementChild!).bottom;
+		expect(gap()).toBeCloseTo(16, 0);
+		for (let i = 0; i < 12; i++) {
+			list().insertAdjacentHTML('beforeend', message(`Nieuw ${i}`));
+			for (let j = 0; j < 2; j++) await frame();
+			expect(gap()).toBeCloseTo(16, 0);
+		}
+		expect(scroller().scrollHeight).toBeGreaterThan(scroller().clientHeight);
+	});
+
+	it('is a block with a frame, and fills the page without one straight in an nldd-page', async () => {
+		const frame = () => {
+			const el = messenger().shadowRoot!.querySelector('.messenger')!;
+			return getComputedStyle(el, '::after').content === 'none' ? 'none' : getComputedStyle(el).backgroundColor;
+		};
+		const page = (inside: string) => `<nldd-page style="height: 500px">${inside}</nldd-page>`;
+		for (const [html, fills, framed] of [
+			[markup(1), false, true],
+			[markup(1, 'appearance="simple"'), false, false],
+			[page(markup(1)), true, false],
+			[page(markup(1, 'appearance="box-tinted"')), true, true],
+			[page(markup(1, 'height="300px"')), false, true],
+			[page(`<div style="height: 100%; display: flex; flex-direction: column; flex-grow: 1">${markup(1)}</div>`), false, true],
+			[page(`<div style="display: flex; flex-direction: column; flex-grow: 1">${markup(1, 'height="full"')}</div>`), true, false],
+		] as const) {
+			await make(html);
+			expect(messenger().hasAttribute('data-fills'), html).toBe(fills);
+			expect(frame() !== 'none', html).toBe(framed);
+			if (fills) expect(box(messenger()).height, html).toBeCloseTo(500, 0);
+			cleanup(root);
+		}
+	});
+
+	it('follows along when it moves into a page, and out of it', async () => {
+		await make(`<div><nldd-page style="height: 500px"></nldd-page>${markup(1)}</div>`);
+		const el = messenger();
+		root.querySelector('nldd-page')!.append(el);
+		await waitForUpdate(el);
+		expect(el.hasAttribute('data-fills')).toBe(true);
+		root.append(el);
+		await waitForUpdate(el);
+		expect(el.hasAttribute('data-fills')).toBe(false);
+	});
+
+	it('keeps the bubbles visible on a tinted surface', async () => {
+		const colors = () => {
+			const bubble = list().lastElementChild!.shadowRoot!.querySelector('.message__content')!;
+			return [getComputedStyle(bubble).backgroundColor, getComputedStyle(bubble).getPropertyValue('--_message-bubble-background-color')];
+		};
+		await make(markup(1));
+		const [onBase] = colors();
+		messenger().appearance = 'box-tinted';
+		await waitForUpdate(messenger());
+		await frame();
+		const surface = getComputedStyle(messenger().shadowRoot!.querySelector('.messenger')!).backgroundColor;
+		expect(surface).toBe(onBase);
+		expect(colors()[0]).not.toBe(surface);
+		cleanup(root);
+
+		await make(`<nldd-page background="tinted" style="height: 500px">${markup(1)}</nldd-page>`);
+		expect(colors()[0]).not.toBe(getComputedStyle(root).backgroundColor);
+	});
+
+	it('takes the room that is left in a page also while the document scrolls', async () => {
+		for (const mode of ['nested', 'root']) {
+			for (const count of [1, 60]) {
+				await make(`<nldd-page sticky-header style="--context-scroll-mode: ${mode}; height: 500px"><div slot="header" style="height: 48px"></div><div style="height: 30px"></div>${markup(count)}</nldd-page>`);
+				const height = mode === 'root' ? window.innerHeight : 500;
+				expect(box(messenger()).top - box(root).top, `${mode} ${count}`).toBeCloseTo(78, 0);
+				expect(box(messenger()).height, `${mode} ${count}`).toBeCloseTo(height - 78, 0);
+				const target = (root as unknown as { scrollTarget: Element }).scrollTarget;
+				if (mode === 'nested') expect(target.scrollHeight).toBe(target.clientHeight);
+				expect(scroller().scrollTop).toBeCloseTo(scroller().scrollHeight - scroller().clientHeight, 0);
+				expect(getComputedStyle(messenger().shadowRoot!.querySelector('.messenger')!).borderRadius).toBe('0px');
+				cleanup(root);
+			}
+		}
+	});
+
+	it('keeps the field in view in a small page, also with a long text in it', async () => {
+		for (const sticky of ['', 'sticky-header']) {
+			await make(`<nldd-page ${sticky} style="height: 340px"><div slot="header" style="height: 48px"></div>${markup(30)}</nldd-page>`);
+			const composer = root.querySelector('nldd-message-composer')!;
+			expect(box(composer).bottom).toBeLessThanOrEqual(box(root).bottom);
+			expect(box(composer).height).toBeGreaterThan(40);
+			expect(box(scroller()).height).toBeGreaterThan(40);
+			cleanup(root);
+		}
+		await make(markup(30, 'height="300px"'));
+		const composer = root.querySelector('nldd-message-composer')!;
+		composer.value = 'Regel\n'.repeat(40);
+		for (let i = 0; i < 3; i++) await frame();
+		expect(box(composer.shadowRoot!.querySelector('textarea')!).height).toBeCloseTo(300 * 0.4, 0);
+	});
+
+	describe('on a low screen', () => {
+		const whole = () => messenger().shadowRoot!.querySelector('.messenger__scroller')!;
+		const settle = async () => {
+			for (let i = 0; i < 4; i++) await frame();
+		};
+		const open = async (count: number, attributes = 'height="200px"') => {
+			await make(markup(count, attributes));
+			await settle();
+		};
+
+		it('scrolls the messages and the field as one, and opens at the field', async () => {
+			await open(30);
+			expect(scroller().scrollHeight).toBeLessThanOrEqual(scroller().clientHeight + 1);
+			expect(whole().scrollHeight).toBeGreaterThan(whole().clientHeight + 200);
+			expect(whole().scrollTop).toBeCloseTo(whole().scrollHeight - whole().clientHeight, 0);
+			const composer = root.querySelector('nldd-message-composer')!;
+			expect(box(composer).bottom).toBeLessThanOrEqual(box(root).bottom);
+
+			// The field grows past what fits, and its last line stays in reach.
+			composer.value = 'Regel\n'.repeat(9);
+			await settle();
+			const field = composer.shadowRoot!.querySelector('textarea')!;
+			expect(field.scrollHeight).toBeLessThanOrEqual(field.clientHeight + 1);
+			whole().scrollTop = whole().scrollHeight;
+			expect(box(composer).bottom).toBeLessThanOrEqual(box(root).bottom);
+		});
+
+		it('follows a new message, and leaves the reader who scrolled back', async () => {
+			await open(30);
+			list().insertAdjacentHTML('beforeend', message('Nieuw'));
+			await settle();
+			expect(whole().scrollTop).toBeCloseTo(whole().scrollHeight - whole().clientHeight, 0);
+			whole().scrollTop = 400;
+			await settle();
+			list().insertAdjacentHTML('beforeend', message('Nog een'));
+			await settle();
+			expect(whole().scrollTop).toBeCloseTo(400, 0);
+		});
+
+		it('keeps the place of the reader as the height changes, as when a phone turns', async () => {
+			await open(60, 'height="400px"');
+			expect(whole().scrollHeight).toBeLessThanOrEqual(whole().clientHeight + 1);
+			scroller().scrollTop = 600;
+			await settle();
+			const first = () => [...list().children].findIndex((child) => box(child).bottom > box(root).top + 1);
+			const before = first();
+			messenger().height = '200px';
+			await settle();
+			expect(whole().scrollTop).toBeGreaterThan(0);
+			expect(first()).toBe(before);
+			messenger().height = '400px';
+			await settle();
+			expect(whole().scrollTop).toBe(0);
+			expect(first()).toBe(before);
+
+			// At the latest message it stays there.
+			scroller().scrollTop = scroller().scrollHeight;
+			await settle();
+			messenger().height = '200px';
+			await settle();
+			expect(whole().scrollTop).toBeCloseTo(whole().scrollHeight - whole().clientHeight, 0);
+		});
+	});
+
+	it('says you can no longer reply where the field would stand', async () => {
+		await make(markup(1, 'height="300px"', false));
+		const text = () => messenger().shadowRoot!.querySelector<HTMLElement>('slot[name="footer"] > nldd-text')!;
+		expect(text().getAttribute('text')).toBe('Je kunt niet meer reageren.');
+		expect(box(text()).height).toBeGreaterThan(0);
+		expect(box(text()).top).toBeGreaterThanOrEqual(box(list()).bottom - 1);
+
+		// Its own reason takes the place, and so does a field.
+		root.insertAdjacentHTML('beforeend', '<span slot="footer">Dit gesprek is afgesloten.</span>');
+		await frame();
+		expect(box(text()).height).toBe(0);
+		root.querySelector('[slot="footer"]')!.remove();
+		await frame();
+		expect(box(text()).height).toBeGreaterThan(0);
+	});
+});

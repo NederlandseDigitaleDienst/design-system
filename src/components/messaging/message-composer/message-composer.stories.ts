@@ -1,14 +1,14 @@
 import { action } from 'storybook/actions';
 import { html, nothing } from 'lit';
 import './message-composer.js';
-import '../text-editor/text-editor.js';
-import '../toggle-button/toggle-button.js';
+import '../../inputs/text-editor/text-editor.js';
+import '../../inputs/toggle-button/toggle-button.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/button/button.js';
 import '../../actions/button-group/button-group.js';
 import '../../actions/toolbar/toolbar.js';
 import '../../actions/menu/menu.js';
-import '../segmented-control/segmented-control.js';
+import '../../inputs/segmented-control/segmented-control.js';
 
 /**
  * `nldd-message-composer` is het veld waarin je een bericht schrijft, zoals in
@@ -18,12 +18,12 @@ import '../segmented-control/segmented-control.js';
  * een werkbalk.
  */
 export default {
-	title: 'Components/Inputs/Message Composer',
+	title: 'Components/Messaging/Message Composer',
 	component: 'nldd-message-composer',
 	tags: ['autodocs'],
 	parameters: {
 		componentSource: {
-			file: 'src/components/inputs/message-composer/message-composer.ts',
+			file: 'src/components/messaging/message-composer/message-composer.ts',
 			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
 		},
 	},

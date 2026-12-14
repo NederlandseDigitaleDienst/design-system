@@ -1,10 +1,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup } from '../../../test-utils.js';
 import './message-list.js';
-import '../../content/message/message.js';
+import '../../layout/page/page.js';
+import '../message/message.js';
 import '../../layout/divider/divider.js';
 import type { NLDDMessageList } from './message-list.js';
-import type { NLDDMessage } from '../../content/message/message.js';
+import type { NLDDMessage } from '../message/message.js';
 
 const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
@@ -55,6 +56,32 @@ describe('nldd-message-list', () => {
 			message('Anouk', 'Vier', 'datetime="2026-12-10T14:21"'),
 		].join(''));
 		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
+	});
+
+	it('gives its messages its variant, and lets one of their own win', async () => {
+		await make([message('Anouk', 'Een'), message('Anouk', 'Twee'), message('Anouk', 'Drie', 'variant="plain"')].join(''));
+		const shown = () => messages().map((m) => (m.shadowRoot!.querySelector('.message--plain') ? 'plain' : 'bubble'));
+		expect(shown()).toEqual(['bubble', 'bubble', 'plain']);
+		expect(messages().map((m) => m.continued)).toEqual([false, true, false]);
+
+		el.variant = 'plain';
+		await frame();
+		expect(shown()).toEqual(['plain', 'plain', 'plain']);
+		// All the same now, so the run goes on.
+		expect(messages().map((m) => m.continued)).toEqual([false, true, true]);
+
+		// One that comes in later, one that goes its own way, and one that leaves.
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Vier') + message('Jij', 'Vijf', 'outgoing variant="bubble"'));
+		await frame();
+		expect(shown()).toEqual(['plain', 'plain', 'plain', 'plain', 'bubble']);
+		messages()[2].removeAttribute('variant');
+		await frame();
+		expect(shown()[2]).toBe('plain');
+		const gone = messages()[0];
+		el.after(gone);
+		await frame();
+		expect(gone.shadowRoot!.querySelector('.message--bubble')).not.toBeNull();
+		gone.remove();
 	});
 
 	it('shows no author beside the bubbles with hide-authors, though it still names them', async () => {
@@ -216,6 +243,41 @@ describe('nldd-message-list', () => {
 		} finally {
 			pane.remove();
 		}
+	});
+
+	it('stays at the latest message when the footer of its page grows while the document scrolls', async () => {
+		const root = document.documentElement;
+		// As the shell has it: the root element keeps its height, the page grows in it.
+		root.style.height = '100%';
+		try {
+			const page = await fixture<HTMLElement>(`<nldd-page sticky-footer style="--context-scroll-mode: root"><nldd-message-list accessible-label="Gesprek">${Array.from({ length: 60 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}</nldd-message-list><div slot="footer" style="height: 40px"></div></nldd-page>`);
+			el = page.querySelector('nldd-message-list')!;
+			for (let i = 0; i < 4; i++) await frame();
+			const last = messages().at(-1)!;
+			const footer = page.querySelector<HTMLElement>('[slot="footer"]')!;
+			const gap = () => footer.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+			const before = gap();
+			expect(before).toBeGreaterThanOrEqual(0);
+			footer.style.height = '140px';
+			for (let i = 0; i < 3; i++) await frame();
+			expect(gap()).toBeCloseTo(before, 0);
+			cleanup(page);
+		} finally {
+			root.style.height = '';
+			root.scrollTop = 0;
+		}
+	});
+
+	it('scrolls by itself with a height of its own, also while its messages still fit', async () => {
+		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" style="height: 300px">${message('Anouk', 'Hallo')}</nldd-message-list><div style="height: 2000px"></div></div>`);
+		el = wrap.querySelector('nldd-message-list')!;
+		for (let i = 0; i < 4; i++) await frame();
+		expect(window.scrollY).toBe(0);
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Dag', 'outgoing'));
+		await frame();
+		expect(window.scrollY).toBe(0);
+		cleanup(wrap);
 	});
 
 	it('announces a new message of someone else, not your own or older ones', async () => {

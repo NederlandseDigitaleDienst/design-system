@@ -11,7 +11,6 @@ import { nlddAvatarGroupTranslations } from '../components/content/avatar-group/
 import { nlddAvatarTranslations } from '../components/content/avatar/avatar.i18n.js';
 import { nlddCodeViewerTranslations } from '../components/content/code-viewer/code-viewer.i18n.js';
 import { nlddImageTranslations } from '../components/content/image/image.i18n.js';
-import { nlddMessageTranslations } from '../components/content/message/message.i18n.js';
 import { nlddRichTextTranslations } from '../components/content/rich-text/rich-text.i18n.js';
 import { nlddTermTranslations } from '../components/content/term/term.i18n.js';
 import { nlddTokenTranslations } from '../components/content/token/token.i18n.js';
@@ -21,7 +20,6 @@ import { nlddComboBoxTranslations } from '../components/inputs/combo-box/combo-b
 import { nlddDateFieldTranslations } from '../components/inputs/date-field/date-field.i18n.js';
 import { nlddDatePickerTranslations } from '../components/inputs/date-picker/date-picker.i18n.js';
 import { nlddFileFieldTranslations } from '../components/inputs/file-field/file-field.i18n.js';
-import { nlddMessageComposerTranslations } from '../components/inputs/message-composer/message-composer.i18n.js';
 import { nlddMultiLineTextFieldTranslations } from '../components/inputs/multi-line-text-field/multi-line-text-field.i18n.js';
 import { nlddNumberFieldTranslations } from '../components/inputs/number-field/number-field.i18n.js';
 import { nlddPasswordFieldTranslations } from '../components/inputs/password-field/password-field.i18n.js';
@@ -45,8 +43,11 @@ import { nlddStepCellTranslations } from '../components/lists-and-tables/cells/s
 import { nlddListItemSegmentTranslations } from '../components/lists-and-tables/list-item-segment/list-item-segment.i18n.js';
 import { nlddListItemTranslations } from '../components/lists-and-tables/list-item/list-item.i18n.js';
 import { nlddListTranslations } from '../components/lists-and-tables/list/list.i18n.js';
-import { nlddMessageListTranslations } from '../components/lists-and-tables/message-list/message-list.i18n.js';
 import { nlddTableTranslations } from '../components/lists-and-tables/table/table.i18n.js';
+import { nlddMessageComposerTranslations } from '../components/messaging/message-composer/message-composer.i18n.js';
+import { nlddMessageListTranslations } from '../components/messaging/message-list/message-list.i18n.js';
+import { nlddMessageTranslations } from '../components/messaging/message/message.i18n.js';
+import { nlddMessengerTranslations } from '../components/messaging/messenger/messenger.i18n.js';
 import { nlddBreadcrumbsTranslations } from '../components/navigation/breadcrumbs/breadcrumbs.i18n.js';
 import { nlddDocumentTabBarTranslations } from '../components/navigation/document-tab-bar/document-tab-bar.i18n.js';
 import { nlddLinkTranslations } from '../components/navigation/link/link.i18n.js';
@@ -76,7 +77,6 @@ export const nl = {
 	...nlddAvatarTranslations,
 	...nlddCodeViewerTranslations,
 	...nlddImageTranslations,
-	...nlddMessageTranslations,
 	...nlddRichTextTranslations,
 	...nlddTermTranslations,
 	...nlddTokenTranslations,
@@ -86,7 +86,6 @@ export const nl = {
 	...nlddDateFieldTranslations,
 	...nlddDatePickerTranslations,
 	...nlddFileFieldTranslations,
-	...nlddMessageComposerTranslations,
 	...nlddMultiLineTextFieldTranslations,
 	...nlddNumberFieldTranslations,
 	...nlddPasswordFieldTranslations,
@@ -110,8 +109,11 @@ export const nl = {
 	...nlddListItemSegmentTranslations,
 	...nlddListItemTranslations,
 	...nlddListTranslations,
-	...nlddMessageListTranslations,
 	...nlddTableTranslations,
+	...nlddMessageComposerTranslations,
+	...nlddMessageListTranslations,
+	...nlddMessageTranslations,
+	...nlddMessengerTranslations,
 	...nlddBreadcrumbsTranslations,
 	...nlddDocumentTabBarTranslations,
 	...nlddLinkTranslations,

@@ -10,8 +10,11 @@
  * one you sent (`outgoing`) on the end side in the accent tint, without an
  * avatar. `plain` puts every message on the start side without a surface,
  * under a line with the name and the time, as in Slack and Mattermost, and
- * for the answer of an assistant. Both can stand in one conversation: the
- * question you ask an assistant as a bubble, its answer plain.
+ * for the answer of an assistant. An nldd-message-list sets one for all its
+ * messages, and a message with a `variant` of its own wins from it: the
+ * question you ask an assistant as a bubble, its answer plain. A bubble is no
+ * wider than a line reads well, and leaves some room free on the other side,
+ * so you see whose it is: more for a message with `actions`, which stand there.
  *
  * In an nldd-message-list a message that follows one of the same author is
  * `continued`: the list sets it, and the avatar and the line with the name
@@ -19,7 +22,8 @@
  *
  * `busy` is for an answer that is still coming in, or a person who is typing.
  * The message says so to assistive software, which then waits for the text, and
- * shows three dots as long as it has no text yet. Actions are hidden until it is done. `ai`
+ * shows three dots, under the text once there is some, so a pause does not read
+ * as the end. Actions are hidden until it is done. `ai`
  * labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
@@ -38,14 +42,14 @@
  *
  * @element nldd-message
  * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt
- * @related nldd-message-list, nldd-message-composer
+ * @related nldd-messenger, nldd-message-list, nldd-message-composer
  *
- * @attr {'bubble'|'plain'} variant - `bubble` (the default): the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time.
+ * @attr {'bubble'|'plain'} variant - `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one.
  * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar.
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
- * @attr {boolean} busy - The text is still coming in. Assistive software waits for it; without text, three dots show. Actions stay hidden.
+ * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -63,7 +67,7 @@ import { nlddMessageTranslations } from './message.i18n.js';
 import { messageStyles } from './message.styles.js';
 import { messageTemplate } from './message.template.js';
 
-type Variant = 'bubble' | 'plain';
+export type MessageVariant = 'bubble' | 'plain';
 
 /** What a tap in the message is for itself, and not to show the actions. */
 const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], [slot="actions"]';
@@ -88,7 +92,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 
 	@property({ type: String, reflect: true })
-	variant: Variant = 'bubble';
+	variant?: MessageVariant;
 
 	@property({ type: Boolean, reflect: true })
 	outgoing = false;
@@ -107,6 +111,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	@property({ type: Boolean, reflect: true })
 	continued = false;
+
+	/** @internal The `variant` of the nldd-message-list around it, which sets this. */
+	@state()
+	_listVariant?: MessageVariant;
 
 	/** @internal Set by an nldd-message-list with `hide-authors`. */
 	@state()
@@ -159,6 +167,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._actionsObserver?.disconnect();
 		this._actionsObserver = undefined;
 		this._setTapped(false);
+		// What the list said; the one it lands in next says it again.
+		this._listVariant = undefined;
+		this._hidesAuthor = false;
 	}
 
 	/** An action can sit in a tooltip or a container, so it looks at any depth. */
@@ -192,6 +203,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._tapped = tapped;
 		if (tapped) document.addEventListener('pointerup', this._handleTapElsewhere, true);
 		else document.removeEventListener('pointerup', this._handleTapElsewhere, true);
+	}
+
+	/** @internal The variant it shows: its own, or else that of the list. */
+	get _shownVariant(): MessageVariant {
+		return this.variant || this._listVariant || 'bubble';
 	}
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */

@@ -22,6 +22,7 @@ export const messageComposerStyles = css`
 		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
 		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
 		--_message-composer-max-lines: 10;
+		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
 
 		${inheritedTextReset}
@@ -77,6 +78,8 @@ export const messageComposerStyles = css`
 		position: relative;
 		grid-template-areas: "start input end";
 		grid-template-columns: auto minmax(0, 1fr) auto;
+		/* Safari keeps the height of an auto row when a wider text area needs fewer lines. */
+		grid-auto-rows: max-content;
 		align-items: end;
 	}
 
@@ -181,6 +184,7 @@ export const messageComposerStyles = css`
 		--context-text-editor-toolbar-gap: var(--_message-composer-button-padding);
 		--context-text-editor-toolbar-text-gap: 0px;
 		--context-text-editor-padding-block: var(--_message-composer-text-padding-block);
+		--context-text-editor-max-height: var(--_message-composer-text-max-height);
 		padding: 0 var(--_message-composer-button-padding);
 	}
 
@@ -197,7 +201,7 @@ export const messageComposerStyles = css`
 		background: transparent;
 		width: 100%;
 		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
-		max-height: calc(var(--_message-composer-max-lines) * 1lh + var(--_message-composer-min-height));
+		max-height: min(calc(var(--_message-composer-max-lines) * 1lh + var(--_message-composer-min-height)), var(--_message-composer-text-max-height));
 		padding-block: var(--_message-composer-text-padding-block);
 		padding-inline: var(--_message-composer-inline-padding);
 		--context-content-color: var(--semantics-content-color);

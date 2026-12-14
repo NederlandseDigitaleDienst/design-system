@@ -1,7 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMessage } from './message.js';
-import '../../status-and-feedback/badge/badge.js';
+import '../../content/tag/tag.js';
 
 function renderHeader(component: NLDDMessage): TemplateResult {
 	const time = component._time;
@@ -11,13 +11,13 @@ function renderHeader(component: NLDDMessage): TemplateResult {
 		>
 			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
 			${component.ai ? html`
-				<span class="message__ai-badge">
-					<nldd-badge
+				<span class="message__ai-tag">
+					<nldd-tag
 						size="sm"
 						color="neutral"
 						text=${component._t('components.message.ai-label')}
 						accessible-label=${component._t('components.message.ai-accessible-label')}
-					></nldd-badge>
+					></nldd-tag>
 				</span>
 			` : nothing}
 			${time ? html`<time class="message__time" datetime=${component.datetime}>${time}</time>` : nothing}
@@ -35,7 +35,7 @@ function renderActions(component: NLDDMessage): TemplateResult {
 }
 
 export function messageTemplate(component: NLDDMessage): TemplateResult {
-	const plain = component.variant === 'plain';
+	const plain = component._shownVariant === 'plain';
 	const modifiers = {
 		'message--bubble': !plain,
 		'message--plain': plain,
@@ -67,7 +67,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				<div class="message__row">
 					<div class="message__content">
 						<slot @slotchange=${component._handleDefaultSlotChange}></slot>
-						${component.busy && !component._hasContent ? html`
+						${component.busy ? html`
 							<span class="message__typing">
 								<span class="message__typing-dot"></span>
 								<span class="message__typing-dot"></span>

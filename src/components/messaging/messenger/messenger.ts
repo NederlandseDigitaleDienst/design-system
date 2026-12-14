@@ -1,0 +1,165 @@
+/**
+ * Nederlandse Digitale Dienst Messenger Component (Lit + TypeScript)
+ *
+ * A conversation and the field under it, in one frame: an nldd-message-list
+ * that scrolls, and an nldd-message-composer in `footer` that stays in view.
+ * Only the messages scroll. The page around them stays where it is when the
+ * conversation opens and when a message comes in, and the field stands still
+ * while Safari lets the messages bounce past their end.
+ *
+ * Where it stands says how it behaves. Straight in an nldd-page it is what the
+ * page is about: it takes the room the page has left and shows no frame. The
+ * nldd-top-title-bar goes in the header of that page, which keeps the title,
+ * the back button and the landmarks. Anywhere else, such as a section of a
+ * contact page, it is a block with a border, 640px high and never more than 80%
+ * of the screen, so there is page left to scroll by on a phone. `height` and
+ * `appearance` change either of the two: `height="full"` for an element of your
+ * own between the page and the messenger, `appearance="simple"` in an nldd-card,
+ * which has a frame already.
+ *
+ * On a low screen, such as a phone in landscape or a page zoomed in far, there is
+ * no room for both. The messages and the field then scroll as one, so you can
+ * see what you type. So does a block lower than 240px.
+ *
+ * The messages and the field always stand 16px from its sides, in line with an
+ * nldd-top-title-bar above it, and the scrollbar at the edge. So it needs no
+ * container around it: not in a page, and not in a card, a sheet or a window.
+ * It opens at the latest message and follows new ones; see nldd-message-list.
+ * With `footer` empty it is a conversation you can only read, and a line says so
+ * where the field would stand. Put an nldd-text in `footer` to give the reason,
+ * with `size="sm"`, `color="secondary"` and `horizontal-alignment="center"` to
+ * look the same.
+ *
+ * @element nldd-messenger
+ * @keywords chat, chatvenster, gesprek, conversation, berichten, messaging
+ * @related nldd-message-list, nldd-message-composer, nldd-message
+ *
+ * @attr {'simple'|'box-base'|'box-tinted'} appearance - Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block.
+ * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
+ * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
+ *
+ * @slot - The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view.
+ * @slot footer - The nldd-message-composer, under the messages. Empty, a line says that you can no longer reply.
+ */
+import { LitElement } from 'lit';
+import type { PropertyValues } from 'lit';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement } from '../../../utilities/custom-element.js';
+import { withTranslations } from '../../../utilities/with-translations.js';
+import { nlddMessengerTranslations } from './messenger.i18n.js';
+import { messengerStyles } from './messenger.styles.js';
+import { messengerTemplate } from './messenger.template.js';
+import type { NLDDMessageList } from '../message-list/message-list.js';
+
+/** A screen this low has no room for the messages and the field apart: every phone
+ *  in landscape. In rem, as the breakpoints are. */
+const LOW_SCREEN = '(max-height: 30rem)';
+/** The same for a messenger that is this low on a higher screen. */
+const LOW = 240;
+
+export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
+
+@customElement('nldd-messenger')
+export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTranslations) {
+
+	static override styles = messengerStyles;
+
+
+	@property({ type: String, reflect: true })
+	appearance?: MessengerAppearance;
+
+	@property({ type: String, reflect: true })
+	height?: string;
+
+	/** @internal Whether it stands straight in an nldd-page. */
+	@state()
+	_inPage = false;
+
+	/** @internal Whether the messages and the field scroll as one. */
+	@state()
+	_isLow = false;
+
+	@query('.messenger')
+	private _frame!: HTMLElement;
+
+	@query('.messenger__footer')
+	private _footer!: HTMLElement;
+
+	private _resize: ResizeObserver | null = null;
+	private _lowScreen = matchMedia(LOW_SCREEN);
+
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		this._inPage = this.parentElement?.localName === 'nldd-page';
+		this._lowScreen.addEventListener('change', this._handleResize);
+		// Moved in the DOM: `firstUpdated` does not come again.
+		if (this.hasUpdated) this._watch();
+	}
+
+	override firstUpdated(): void {
+		this._watch();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._lowScreen.removeEventListener('change', this._handleResize);
+		this._resize?.disconnect();
+		this._resize = null;
+	}
+
+	private get _list(): NLDDMessageList | null {
+		return this.querySelector<NLDDMessageList>(':scope > nldd-message-list');
+	}
+
+	private _watch(): void {
+		this._resize?.disconnect();
+		this._resize = new ResizeObserver(this._handleResize);
+		this._resize.observe(this._frame);
+		this._resize.observe(this._footer);
+	}
+
+	private _handleResize = async (): Promise<void> => {
+		const height = this._frame.offsetHeight;
+		// Hidden, or not in the page yet.
+		if (!height) return;
+		const low = this._lowScreen.matches || height < LOW;
+		if (low !== this._isLow) {
+			const restore = this._list?._keepPlace?.();
+			this._isLow = low;
+			await this.updateComplete;
+			restore?.();
+		}
+		// The list follows its own messages, and here the field under them too.
+		// A field higher than the view is left to the browser, which follows the caret.
+		else if (low && this._footer.offsetHeight < height) this._list?._handleResize?.();
+	};
+
+	override updated(changed: PropertyValues): void {
+		// Derived, and never written back into `height`.
+		this.toggleAttribute('data-fills', this._fills);
+		// The surface under the messages can be another one now.
+		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface?.();
+	}
+
+	/** @internal Whether it takes the room that is left, or is a block. */
+	get _fills(): boolean {
+		return this.height ? this.height === 'full' : this._inPage;
+	}
+
+	/** @internal */
+	get _shownAppearance(): MessengerAppearance {
+		return this.appearance || (this._fills ? 'simple' : 'box-base');
+	}
+
+	override render() {
+		return messengerTemplate(this);
+	}
+}
+
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'nldd-messenger': NLDDMessenger;
+	}
+}

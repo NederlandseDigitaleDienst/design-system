@@ -203,13 +203,13 @@ describe('nldd-shell – derived scroll mode', () => {
 		const nav = el.querySelector('nldd-navigation-split-view') as NLDDNavigationSplitView;
 
 		await setNavWidth(nav, 320);   // sidebar + main can't fit → one column
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('root');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('root');
 
 		await setNavWidth(nav, 1280);  // both fit → multi-column
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('nested');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('nested');
 
 		await setNavWidth(nav, 320);
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('root');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('root');
 	});
 
 	it('re-derives when a split view is swapped in after the shell connected', async () => {
@@ -225,7 +225,7 @@ describe('nldd-shell – derived scroll mode', () => {
 				<nldd-page></nldd-page>
 			</nldd-shell>
 		`);
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('root');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('root');
 
 		el.innerHTML = `
 			<nldd-navigation-split-view>
@@ -236,7 +236,7 @@ describe('nldd-shell – derived scroll mode', () => {
 		const nav = el.querySelector('nldd-navigation-split-view') as NLDDNavigationSplitView;
 		await setNavWidth(nav, 1280);
 
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('nested');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('nested');
 	});
 
 	it('falls back to root when the split view is taken away again', async () => {
@@ -250,12 +250,12 @@ describe('nldd-shell – derived scroll mode', () => {
 		`);
 		const nav = el.querySelector('nldd-navigation-split-view') as NLDDNavigationSplitView;
 		await setNavWidth(nav, 1280);
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('nested');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('nested');
 
 		el.innerHTML = '<nldd-page></nldd-page>';
 		await waitForUpdate(el);
 
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('root');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('root');
 	});
 
 	it('pushes the derived mode down to a nested nldd-page', async () => {
@@ -292,7 +292,7 @@ describe('nldd-shell – derived scroll mode', () => {
 
 		await setNavWidth(nav, 320);   // collapse the nav → the whole app is one column
 
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('root');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('root');
 		// The mode reaches every layer regardless of nesting depth: the outer bar,
 		// the deeply-nested inner bar, and the page all flip to root.
 		expect(innerBar.dataset.scroll).toBe('root');
@@ -309,7 +309,7 @@ describe('nldd-shell – derived scroll mode', () => {
 		`);
 		const nav = el.querySelector('nldd-navigation-split-view') as NLDDNavigationSplitView;
 		await setNavWidth(nav, 320);   // shell derives root before the new layer exists
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('root');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('root');
 
 		// A layer registering now (e.g. a page re-mounted on navigation) must be
 		// handed the current mode immediately — not left to self-read a var that
@@ -407,7 +407,39 @@ describe('nldd-shell – derived scroll mode', () => {
 			</nldd-shell>
 		`);
 		await waitForUpdate(el);
-		expect(el.style.getPropertyValue('--context-scroll-mode')).toBe('root');
+		expect(getComputedStyle(el).getPropertyValue('--context-scroll-mode').trim()).toBe('root');
 		expect(el.querySelector('nldd-page')!.dataset.scroll).toBe('root');
+	});
+
+	it('takes the mode the app sets on the shell over the derived one, and hands it to a layer that comes later', async () => {
+		el = await fixture<NLDDShell>('<nldd-shell style="--context-scroll-mode: nested"><nldd-page></nldd-page></nldd-shell>');
+		await waitForUpdate(el);
+		expect(el.dataset.scroll).not.toBe('root');
+		expect(el.querySelector('nldd-page')!.dataset.scroll).not.toBe('root');
+		el.insertAdjacentHTML('beforeend', '<nldd-page id="later"></nldd-page>');
+		await waitForUpdate(el);
+		expect(el.querySelector<HTMLElement>('#later')!.dataset.scroll).not.toBe('root');
+	});
+
+	it('follows the mode of a stylesheet after a resize, and ignores an inherited one', async () => {
+		const style = document.createElement('style');
+		document.head.append(style);
+		try {
+			const wrap = await fixture<HTMLElement>('<div style="--context-scroll-mode: nested"><nldd-shell><nldd-page></nldd-page></nldd-shell></div>');
+			el = wrap.querySelector('nldd-shell')!;
+			await waitForUpdate(el);
+			const page = el.querySelector('nldd-page')!;
+			expect(page.dataset.scroll).toBe('root');
+			style.textContent = 'nldd-shell { --context-scroll-mode: nested; }';
+			window.dispatchEvent(new Event('resize'));
+			await waitForUpdate(el);
+			expect(page.dataset.scroll).toBe('nested');
+			style.textContent = '';
+			window.dispatchEvent(new Event('resize'));
+			await waitForUpdate(el);
+			expect(page.dataset.scroll).toBe('root');
+		} finally {
+			style.remove();
+		}
 	});
 });

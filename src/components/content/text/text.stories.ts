@@ -32,6 +32,7 @@ export default {
 		weight: 'regular',
 		lineHeight: 'snug',
 		horizontalAlignment: 'left',
+		textAlign: undefined,
 		text: 'Een korte regel tekst die laat zien hoe de maat, het gewicht en de regelhoogte samen uitpakken.',
 	},
 	argTypes: {
@@ -80,8 +81,15 @@ export default {
 			name: 'horizontal-alignment',
 			control: 'select',
 			options: ['left', 'center', 'right'],
-			description: 'Uitlijning van de tekst binnen het blok',
+			description: 'Waar het tekstblok staat in de breedte die er is. De regels erin lijnen mee uit',
 			table: { defaultValue: { summary: 'left' } },
+		},
+		textAlign: {
+			name: 'text-align',
+			options: ['(auto)', 'left', 'center', 'right'],
+			mapping: { '(auto)': undefined },
+			description: 'Uitlijning van de regels binnen het blok. Leeg volgt die `horizontal-alignment`',
+			table: { defaultValue: { summary: '(auto)' } },
 		},
 		text: {
 			control: 'text',
@@ -99,6 +107,7 @@ const Template = ({
 	weight,
 	lineHeight,
 	horizontalAlignment,
+	textAlign,
 	text,
 }: Record<string, unknown>) => html`
 	<nldd-text
@@ -110,6 +119,7 @@ const Template = ({
 		weight=${weight || nothing}
 		line-height=${lineHeight || nothing}
 		horizontal-alignment=${horizontalAlignment || nothing}
+		text-align=${textAlign || nothing}
 		text="${text}"
 	></nldd-text>
 `;
@@ -212,16 +222,32 @@ export const Kleuren = {
 };
 
 /**
- * Dit lijnt de woorden uit binnen het blok. Wil je het blok zelf verschuiven,
- * dan is dat `horizontal-alignment` op `nldd-container`.
+ * Een tekst wordt niet breder dan 40em. `horizontal-alignment` zet dat blok links,
+ * in het midden of rechts in de breedte die er is, en lijnt de regels mee uit.
  */
 export const HorizontaleUitlijning = {
 	render: () => html`
-		<div style="display: grid; gap: 8px; max-width: 320px;">
+		<div style="display: grid; gap: 8px;">
 			<nldd-text horizontal-alignment="left" text="left"></nldd-text>
 			<nldd-text horizontal-alignment="center" text="center"></nldd-text>
 			<nldd-text horizontal-alignment="right" text="right"></nldd-text>
 		</div>
+	`,
+};
+
+/**
+ * `text-align` lijnt de regels uit binnen het blok. Zo staat een langere tekst in
+ * het midden, en beginnen de regels toch allemaal links. Dat leest prettiger dan
+ * gecentreerde regels.
+ */
+export const TextAlign = {
+	name: 'Text-align',
+	render: () => html`
+		<nldd-text
+			horizontal-alignment="center"
+			text-align="left"
+			text="Je aanvraag is binnen. We kijken eerst of alle stukken erbij zitten. Missen we iets, dan krijg je daar een bericht over. Daarna beoordelen we de aanvraag en hoor je wat we besloten hebben."
+		></nldd-text>
 	`,
 };
 

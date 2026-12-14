@@ -1,23 +1,15 @@
 <nldd-shell>
-  <nldd-page
-    sticky-header
-    sticky-footer
-  >
+  <nldd-page sticky-header>
     <nldd-top-title-bar
       slot="header"
       text="Team Uitvoering"
     ></nldd-top-title-bar>
-    <nldd-simple-section
-      width="full"
-      padding-block="0"
-      grow
-      vertical-alignment="bottom"
-    >
-      <nldd-message-list accessible-label="Gesprek van team Uitvoering">
-        <nldd-message
-          variant="plain"
-          author="Anouk de Vries"
-        >
+    <nldd-messenger>
+      <nldd-message-list
+        variant="plain"
+        accessible-label="Gesprek van team Uitvoering"
+      >
+        <nldd-message author="Anouk de Vries">
           <nldd-avatar
             slot="avatar"
             name="Anouk de Vries"
@@ -62,10 +54,7 @@
             popup-type="dialog"
           ></nldd-button>
         </nldd-message>
-        <nldd-message
-          variant="plain"
-          author="Bram Jansen"
-        >
+        <nldd-message author="Bram Jansen">
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -111,7 +100,6 @@
           ></nldd-button>
         </nldd-message>
         <nldd-message
-          variant="plain"
           author="Jij"
           outgoing
         >
@@ -144,10 +132,7 @@
             popup-type="dialog"
           ></nldd-button>
         </nldd-message>
-        <nldd-message
-          variant="plain"
-          author="Bram Jansen"
-        >
+        <nldd-message author="Bram Jansen">
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -184,19 +169,13 @@
           </nldd-tooltip>
         </nldd-message>
       </nldd-message-list>
-    </nldd-simple-section>
-    <nldd-simple-section
-      slot="footer"
-      width="full"
-      padding-top="0"
-      padding-bottom="16"
-    >
       <nldd-message-composer
+        slot="footer"
         name="bericht"
         accessible-label="Bericht aan team Uitvoering"
         placeholder="Bericht"
       ></nldd-message-composer>
-    </nldd-simple-section>
+    </nldd-messenger>
   </nldd-page>
 </nldd-shell>
 <nldd-visually-hidden role="status"></nldd-visually-hidden>
@@ -215,10 +194,7 @@
       heading-level="2"
       dismiss-text="Sluit"
     ></nldd-top-title-bar>
-    <nldd-simple-section
-      width="full"
-      padding-block="16"
-    >
+    <nldd-container padding="16">
       <nldd-container
         layout="grid"
         column-count="6"
@@ -301,6 +277,6 @@
           </nldd-list-item>
         </nldd-list>
       </nldd-container>
-    </nldd-simple-section>
+    </nldd-container>
   </nldd-page>
 </nldd-popover>

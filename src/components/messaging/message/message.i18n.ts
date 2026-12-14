@@ -3,8 +3,7 @@ export const nlddMessageTranslations = {
 	// reader hears for it.
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Gemaakt met AI',
-	// What a screen reader hears while an answer is still coming in and there
-	// is no text yet.
+	// What a screen reader hears for the dots while an answer is still coming in.
 	'components.message.busy-text': 'Bezig met schrijven',
 };
 
