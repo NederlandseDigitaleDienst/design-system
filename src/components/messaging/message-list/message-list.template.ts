@@ -44,7 +44,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 			<div class="message-list__announcer"
 				aria-live="polite"
 			>
-				${component._announcement}
+				${component._announcements.map((text) => html`<p>${text}</p>`)}
 			</div>
 		</div>
 	`;

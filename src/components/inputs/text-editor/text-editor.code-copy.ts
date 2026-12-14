@@ -1,6 +1,7 @@
 import { EditorState, Facet, StateField, type Extension, type Range } from '@codemirror/state';
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
+import { isClipboardAvailable } from '../../../utilities/clipboard.js';
 import { treeAdvanced } from './text-editor.syntax.js';
 
 /* A copy button on the opening line of every code block, at its right edge,
@@ -32,10 +33,6 @@ export const codeCopyLabels = Facet.define<CodeCopyLabels, CodeCopyLabels>({
 const COPY_LEAVE_DELAY_MS = 300;
 /** How long the outcome stays after a tap: a finger leaves no pointer behind. */
 const COPY_TOUCH_DURATION_MS = 2000;
-
-function clipboardAvailable(): boolean {
-	return typeof window !== 'undefined' && window.isSecureContext && typeof navigator.clipboard?.writeText === 'function';
-}
 
 /** The code of the block whose opening line starts at `lineFrom`. */
 function codeOf(state: EditorState, lineFrom: number): string {
@@ -143,7 +140,7 @@ class CopyButton extends WidgetType {
 }
 
 function buildButtons(state: EditorState): DecorationSet {
-	if (!clipboardAvailable()) return Decoration.none;
+	if (!isClipboardAvailable()) return Decoration.none;
 	const ranges: Range<Decoration>[] = [];
 	const focusable = state.readOnly;
 	const label = state.facet(codeCopyLabels).copy();

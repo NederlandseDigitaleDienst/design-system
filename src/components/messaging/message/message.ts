@@ -15,6 +15,8 @@
  * question you ask an assistant as a bubble, its answer plain. A bubble is no
  * wider than a line reads well, and leaves some room free on the other side,
  * so you see whose it is: more for a message with `actions`, which stand there.
+ * It is as wide as its text, so an nldd-rich-text straight in it gets
+ * `width="fit-content"`, unless you set a `width`.
  *
  * In an nldd-message-list a message that follows one of the same author is
  * `continued`: the list sets it, and the avatar and the line with the name
@@ -36,6 +38,14 @@
  * shifts. A `plain` message lights up with them, as a row of an nldd-list does,
  * so you see which message they are for.
  *
+ * Copying is built in, as the last of the actions: no need to make a button for
+ * it. It copies the text, without the author and the time. Formatted text goes
+ * along twice, with its formatting for an app like Word and as Markdown for a
+ * plain field. The button says whether it worked, as that of nldd-code-viewer
+ * does. Set `no-copy` where there is nothing to copy, such as a message that is
+ * only an image or that was deleted. Without https there is no button, since
+ * the browser then does not allow it.
+ *
  * What belongs under the message and stays in view goes in `footer`: the
  * reactions, the sources of an answer, or the few buttons an answer of an
  * assistant has. Both work the same in each variant.
@@ -49,23 +59,30 @@
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
+ * @attr {boolean} no-copy - Leaves out the button that copies the text of the message.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-text, or an nldd-rich-text for formatted text
  * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble.
- * @slot actions - What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`.
- * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
+ * @slot actions - What else you can do with the message than copy it, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`.
+ * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  */
-import { LitElement } from 'lit';
+import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
+import { copyToClipboard, isClipboardAvailable } from '../../../utilities/clipboard.js';
+import { CopyButtonController } from '../../../utilities/copy-button-controller.js';
+import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
+import { toPlainHtml } from '../../../utilities/plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
 import { messageStyles } from './message.styles.js';
 import { messageTemplate } from './message.template.js';
+import '../../actions/icon-button/icon-button.js';
+import '../../content/tooltip/tooltip.js';
 
 export type MessageVariant = 'bubble' | 'plain';
 
@@ -106,6 +123,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ type: Boolean, reflect: true })
 	ai = false;
 
+	@property({ type: Boolean, reflect: true, attribute: 'no-copy' })
+	noCopy = false;
+
 	@property({ type: Boolean, reflect: true })
 	busy = false;
 
@@ -119,10 +139,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Set by an nldd-message-list with `hide-authors`. */
 	@state()
 	_hidesAuthor = false;
-
-	/** @internal Whether the default slot holds text or elements. */
-	@state()
-	_hasContent = false;
 
 	/** @internal Whether an avatar is slotted. */
 	@state()
@@ -145,7 +161,20 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_hasFooter = false;
 
+	/** @internal The button that copies the text. */
+	_copy = new CopyButtonController(this, {
+		write: () => this._write(),
+		texts: () => ({
+			action: this._t('components.message.copy-action'),
+			label: this._copyLabel,
+			success: this._t('components.message.copy-success-text'),
+			failure: this._t('components.message.copy-failure-text'),
+		}),
+		appearance: 'neutral-transparent',
+	});
 
+	/** The rich texts whose `width` this message has set. */
+	private _fitted = new WeakSet<Element>();
 	private _actionsObserver?: MutationObserver;
 	/** The pointer of the last press: only a finger or a pen taps. */
 	private _pointerType = '';
@@ -172,6 +201,48 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._hidesAuthor = false;
 	}
 
+	override updated(changed: PropertyValues): void {
+		super.updated(changed);
+		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
+	}
+
+	/** @internal A bubble is as wide as its text, and a rich text fills what it is in. */
+	_fitRichText = (): void => {
+		const fits = this._shownVariant === 'bubble';
+		for (const child of this.children) {
+			if (child.localName !== 'nldd-rich-text' || child.hasAttribute('slot')) continue;
+			if (fits && !child.hasAttribute('width')) {
+				child.setAttribute('width', 'fit-content');
+				this._fitted.add(child);
+			} else if (!fits && this._fitted.delete(child)) child.removeAttribute('width');
+		}
+	};
+
+	/** @internal Whether there is a button to copy: not where a browser refuses. */
+	get _canCopy(): boolean {
+		return !this.noCopy && isClipboardAvailable();
+	}
+
+	/** Says whose message it is, since every message has this button. */
+	private get _copyLabel(): string {
+		if (this.outgoing) return this._t('components.message.copy-own-message-label');
+		if (!this.author) return this._t('components.message.copy-message-label');
+		return this._t('components.message.copy-message-of-label', { author: this.author });
+	}
+
+	private get _content(): Node[] {
+		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+		return slot ? slot.assignedNodes({ flatten: true }) : [...this.childNodes];
+	}
+
+	private _write(): Promise<void> {
+		const content = toPlainHtml(this._content);
+		if (!hasMarkup(content)) return copyToClipboard(toMarkdown(content));
+		const box = document.createElement('div');
+		box.append(content.cloneNode(true));
+		return copyToClipboard(toMarkdown(content), box.innerHTML);
+	}
+
 	/** An action can sit in a tooltip or a container, so it looks at any depth. */
 	private _watchActions(): void {
 		const selector = ':scope > [slot="actions"][expanded], :scope > [slot="actions"] [expanded]';
@@ -187,7 +258,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** For a finger: with a keyboard, focus on an action shows them. */
 	private _handleClick = (event: Event): void => {
-		if (!['touch', 'pen'].includes(this._pointerType) || !this._hasActions) return;
+		if (!['touch', 'pen'].includes(this._pointerType) || !(this._hasActions || this._canCopy)) return;
 		const path = event.composedPath();
 		const inside = path.slice(0, path.indexOf(this));
 		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
@@ -223,16 +294,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * of the elements in it: an nldd-text with `text` keeps its words there.
 	 */
 	get _spokenText(): string {
-		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
-		const nodes = slot ? slot.assignedNodes({ flatten: true }) : [...this.childNodes];
-		return nodes.map(readText).join(' ').replace(/\s+/g, ' ').trim();
+		return this._content.map(readText).join(' ').replace(/\s+/g, ' ').trim();
 	}
-
-	/** @internal */
-	_handleDefaultSlotChange = (event: Event): void => {
-		const nodes = (event.target as HTMLSlotElement).assignedNodes();
-		this._hasContent = nodes.some((node) => node.nodeType === Node.ELEMENT_NODE || node.textContent?.trim());
-	};
 
 	/** @internal */
 	_handleNamedSlotChange = (event: Event): void => {

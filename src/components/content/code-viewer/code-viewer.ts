@@ -76,7 +76,8 @@ import '../tooltip/tooltip.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
-import { onAncestorScroll } from '../../../utilities/ancestor-scroll.js';
+import { copyToClipboard, isClipboardAvailable } from '../../../utilities/clipboard.js';
+import { CopyButtonController } from '../../../utilities/copy-button-controller.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 
 /** Every viewer measures whether it overflows, then they all mark it: one
@@ -89,25 +90,6 @@ function measureViewers(viewers: NLDDCodeViewer[]): void {
 
 const scrollablePass = new LayoutPass<NLDDCodeViewer>(measureViewers);
 const scrollerObserver = sharedResizeObserver<NLDDCodeViewer>(measureViewers);
-
-export type CodeViewerCopyState = 'idle' | 'success' | 'failure';
-
-/** Time to cross from the button onto the tooltip without losing it. */
-const COPY_LEAVE_DELAY_MS = 300;
-
-/** How long the outcome of a tap stays: on touch nothing ever leaves the
- *  button, so the focus would hold it until the next tap elsewhere. */
-const COPY_TOUCH_DURATION_MS = 2000;
-
-/* navigator.clipboard is undefined off a secure context (not https/localhost),
- * so the copy button would be a permanent dead button that only ever flashes
- * "Kopiëren mislukt". Feature-detect and hide it when it genuinely can't work. */
-function isClipboardAvailable(): boolean {
-	return typeof window !== 'undefined'
-		&& window.isSecureContext === true
-		&& typeof navigator !== 'undefined'
-		&& typeof navigator.clipboard?.writeText === 'function';
-}
 
 export type CodeViewerAppearance = 'box-tinted' | 'box-base' | 'simple';
 
@@ -150,10 +132,16 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 	@state()
 	_isScrollable = false;
 
-	@state()
-	_copyState: CodeViewerCopyState = 'idle';
-
-	private _stopCopyScroll?: () => void;
+	/** @internal The button that copies the code. */
+	_copy = new CopyButtonController(this, {
+		write: () => copyToClipboard(this._getRawText()),
+		texts: () => ({
+			action: this._t('components.code-viewer.copy-action'),
+			success: this._t('components.code-viewer.copy-success-text'),
+			failure: this._t('components.code-viewer.copy-failure-text'),
+		}),
+		placement: 'left',
+	});
 
 	private _languageCompartment = new Compartment();
 	private _wrapCompartment = new Compartment();
@@ -166,9 +154,6 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 	_parsedDiff: ParsedDiff | null = null;
 	private _unsubscribeScheme?: () => void;
 	private _mutationObserver?: MutationObserver;
-	private _copyResetTimer?: ReturnType<typeof setTimeout>;
-	/** The pointer of the last press on the copy button, '' for a keyboard. */
-	private _copyPointerType = '';
 
 	/* The copy button only renders when the user hasn't opted out (no-copy) AND
 	 * the Clipboard API can actually work here (secure context). Off https the
@@ -253,10 +238,6 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 		scrollablePass.cancel(this);
 		this._mutationObserver?.disconnect();
 		this._mutationObserver = undefined;
-		clearTimeout(this._copyResetTimer);
-		this._copyResetTimer = undefined;
-		this._stopCopyScroll?.();
-		this._stopCopyScroll = undefined;
 	}
 
 	override firstUpdated(): void {
@@ -305,10 +286,6 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 	}
 
 	override updated(changed: Map<string, unknown>): void {
-		if (changed.has('_copyState')) {
-			this._stopCopyScroll?.();
-			this._stopCopyScroll = this._copyState === 'idle' ? undefined : onAncestorScroll(this, this._onCopyScroll);
-		}
 		// Keep the button-suppression flag current when no-copy toggles at runtime.
 		if (changed.has('noCopy')) {
 			this._copyUnavailable = !this.noCopy && !isClipboardAvailable();
@@ -503,76 +480,6 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 		return slot.assignedNodes({ flatten: true })
 			.map((n) => n.textContent ?? '')
 			.join('');
-	}
-
-	public async _onCopyClick(event?: Event): Promise<void> {
-		// Safari and Firefox on Mac do not focus a button on click. The outcome
-		// clears on focusout, so without focus it could stay after the reader
-		// moved on.
-		// Without preventScroll a half-visible button scrolls into view, and
-		// that scroll would clear the outcome right away.
-		(event?.currentTarget as HTMLElement | null)?.focus?.({ preventScroll: true });
-		try {
-			if (!isClipboardAvailable()) throw new Error('Clipboard API unavailable');
-			await navigator.clipboard.writeText(this._getRawText());
-			this._copyState = 'success';
-		} catch {
-			this._copyState = 'failure';
-		}
-		clearTimeout(this._copyResetTimer);
-		this._copyResetTimer = undefined;
-		if (this._copyPointerType && this._copyPointerType !== 'mouse') {
-			this._copyResetTimer = setTimeout(() => {
-				this._copyResetTimer = undefined;
-				this._copyState = 'idle';
-			}, COPY_TOUCH_DURATION_MS);
-		}
-	}
-
-	public _onCopyPointerDown(event: PointerEvent): void {
-		this._copyPointerType = event.pointerType;
-	}
-
-	public _onCopyKeyDown(): void {
-		this._copyPointerType = '';
-	}
-
-	/* The outcome belongs to the moment of copying: whoever scrolls has
-	 * moved on. */
-	private _onCopyScroll = (): void => {
-		clearTimeout(this._copyResetTimer);
-		this._copyResetTimer = undefined;
-		this._copyState = 'idle';
-	};
-
-	/* The outcome stays while the pointer or the focus is on the button
-	 * (WCAG 1.4.13): a timer took it away before a screen magnifier user had
-	 * found it. Leaving the button, or Escape, clears it. */
-	public _onCopyBlur(): void {
-		if (this._copyState !== 'idle') this._copyState = 'idle';
-	}
-
-	public _onCopyPointerLeave(): void {
-		if (this._copyState === 'idle') return;
-		// With focus on the button the outcome stays: a tap and a click both
-		// focus it, and on touch the pointer leaves right after the tap.
-		if (this.shadowRoot?.querySelector('nldd-icon-button')?.matches(':focus-within')) return;
-		clearTimeout(this._copyResetTimer);
-		this._copyResetTimer = setTimeout(() => {
-			this._copyResetTimer = undefined;
-			this._copyState = 'idle';
-		}, COPY_LEAVE_DELAY_MS);
-	}
-
-	public _onCopyPointerEnter(): void {
-		clearTimeout(this._copyResetTimer);
-		this._copyResetTimer = undefined;
-	}
-
-	/** Escape on the open feedback tooltip dismisses it early (WCAG 1.4.13). */
-	public _onCopyDismiss(): void {
-		clearTimeout(this._copyResetTimer);
-		this._copyState = 'idle';
 	}
 
 	private _repaint(): void {

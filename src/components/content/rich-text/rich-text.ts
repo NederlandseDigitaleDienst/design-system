@@ -69,6 +69,7 @@
  * @keywords prose, markdown, typography, opgemaakte tekst, disclosure, details
  * @related nldd-text, nldd-title, nldd-accordion, nldd-admonition
  *
+ * @attr {'full'|'fit-content'} width - 'full' (default, fills the parent) | 'fit-content', as wide as the text in it and no wider than the parent, for a surface that follows its text: an nldd-message sets it in a bubble. There are no width zones then, and a definition list has each value under its name. A component that measures itself has no width to give (an nldd-table, nldd-list, nldd-container, nldd-card and the like): with one in it the width stays full.
  * @attr {'flat'|'tight'|'snug'|'loose'} spacing - Spacing between elements: 'flat' | 'tight' | 'snug' (default) | 'loose'
  * @attr {boolean} centered - Centers the main column inside the container; without it, content is left-aligned
  * @attr {boolean} hyphens - Opt-in automatic hyphenation for running text (p,
@@ -96,6 +97,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { setState } from '../../../utilities/element-state.js';
 
 type Spacing = 'flat' | 'tight' | 'snug' | 'loose';
+type Width = 'full' | 'fit-content';
 
 const MANAGED_LABEL_ATTR = 'data-nldd-managed-label';
 
@@ -117,6 +119,9 @@ function hasInlineContent(nodes: NodeListOf<ChildNode>): boolean {
 
 @customElement('nldd-rich-text')
 export class NLDDRichText extends withTranslations(LitElement, nlddRichTextTranslations) {
+
+	@property({ reflect: true, converter: reflectNonDefault<Width>('full') })
+	width: Width = 'full';
 
 	@property({ reflect: true, converter: reflectNonDefault<Spacing>('snug') })
 	spacing: Spacing = 'snug';

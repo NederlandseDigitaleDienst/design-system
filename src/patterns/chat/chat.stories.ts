@@ -11,7 +11,6 @@ export default {
 type Composer = HTMLElement & { busy: boolean; value: string };
 type Message = HTMLElement & { busy: boolean };
 type Toggle = HTMLElement & { selected: boolean; value: string };
-type Tooltip = HTMLElement & { open: boolean; text: string };
 type Popover = HTMLElement & { anchorElement: Element | null; placement: string; smAnchored: boolean; hide(): void };
 /** Who gave what, in the order it was given. */
 type Reaction = [name: string, emoji: string];
@@ -35,53 +34,17 @@ function addOwn(list: Element, value: string): void {
 	const text = document.createElement('nldd-text');
 	text.setAttribute('text', value);
 	message.append(text);
-	// With the avatar and the button of the messages of the user that are there.
-	const earlier = list.querySelector('nldd-message[outgoing]');
-	for (const part of earlier?.querySelectorAll(':scope > :is([slot="avatar"], [slot="actions"])') ?? []) message.append(part.cloneNode(true));
+	// With the avatar the messages of the user that are there have.
+	const avatar = list.querySelector('nldd-message[outgoing] > [slot="avatar"]');
+	if (avatar) message.append(avatar.cloneNode(true));
 	list.append(message);
 }
 
-/**
- * Copies, and says so the way nldd-code-viewer does: a check mark and a tooltip
- * on the button, until the reader moves on.
- */
-function wireCopy(root: HTMLElement) {
-	const status = root.querySelector('[role="status"]')!;
-	let touch = false;
-	let clear = () => {};
-	root.addEventListener('pointerdown', (event) => { touch = event.pointerType !== 'mouse'; }, true);
-	root.addEventListener('keydown', () => { touch = false; }, true);
-
-	return async (button: HTMLElement, value: string) => {
-		const tooltip = button.closest<Tooltip>('nldd-tooltip')!;
-		clear();
-		// Written at once: a browser allows it only right after the press.
-		const writing = navigator.clipboard ? navigator.clipboard.writeText(value) : Promise.reject(new Error('No clipboard'));
-		const outcome = await writing.then(() => 'Gekopieerd', () => 'Kopiëren mislukt');
-		clear();
-		const { text } = tooltip;
-		const icon = button.getAttribute('icon')!;
-		const leaving = new AbortController();
-		let timer = 0;
-		clear = () => {
-			leaving.abort();
-			window.clearTimeout(timer);
-			tooltip.open = false;
-			tooltip.text = text;
-			button.setAttribute('icon', icon);
-			status.textContent = '';
-			clear = () => {};
-		};
-		button.focus({ preventScroll: true });
-		tooltip.text = outcome;
-		tooltip.open = true;
-		if (outcome === 'Gekopieerd') button.setAttribute('icon', 'check-mark');
-		status.textContent = outcome;
-		button.addEventListener('focusout', () => clear(), { signal: leaving.signal });
-		tooltip.addEventListener('dismiss', () => clear(), { signal: leaving.signal });
-		// A finger leaves no pointer behind, so after a tap it goes by itself.
-		if (touch) timer = window.setTimeout(() => clear(), 2000);
-	};
+function wireSend(root: HTMLElement): void {
+	const list = root.querySelector('nldd-message-list')!;
+	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
+		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
+	});
 }
 
 /**
@@ -91,7 +54,6 @@ function wireCopy(root: HTMLElement) {
  * reactions per message that has them, in the order of the page.
  */
 function wireActions(root: HTMLElement, given: Reaction[][]): void {
-	const copy = wireCopy(root);
 	const popover = root.querySelector<Popover>('nldd-popover')!;
 	const picker = popover.querySelector<HTMLElement>('nldd-container[layout="grid"]')!;
 	const options = [...picker.querySelectorAll<Toggle>('nldd-toggle-button')];
@@ -154,10 +116,8 @@ function wireActions(root: HTMLElement, given: Reaction[][]): void {
 	};
 
 	root.addEventListener('click', (event) => {
-		const button = (event.target as Element).closest<HTMLElement>('nldd-message nldd-icon-button, nldd-message > nldd-button');
-		if (!button) return;
-		if (button.hasAttribute('popovertarget')) showPopover(button);
-		else void copy(button, button.closest('nldd-message')!.querySelector(':scope > nldd-text')!.getAttribute('text')!);
+		const button = (event.target as Element).closest('nldd-message [popovertarget]');
+		if (button) showPopover(button);
 	});
 
 	picker.addEventListener('change', (event) => {
@@ -202,26 +162,15 @@ function wireBack(root: HTMLElement): void {
 }
 
 export const Standaard = patternStory(markup, (root) => {
-	const list = root.querySelector('nldd-message-list')!;
-	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
-		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
-	});
+	wireSend(root);
 	wireActions(root, [[['Jij', '👍']]]);
 	wireBack(root);
 }, 560);
 
-export const OpEenPagina = patternStory(contact, (root) => {
-	const list = root.querySelector('nldd-message-list')!;
-	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
-		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
-	});
-}, 720);
+export const OpEenPagina = patternStory(contact, wireSend, 720);
 
 export const MetEenTeam = patternStory(team, (root) => {
-	const list = root.querySelector('nldd-message-list')!;
-	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
-		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
-	});
+	wireSend(root);
 	wireActions(root, [
 		[['Bram Jansen', '🎉'], ['Jij', '🎉'], ['Noor Bakker', '👍']],
 		[['Anouk de Vries', '👀']],
@@ -233,13 +182,7 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 	const list = root.querySelector('nldd-message-list')!;
 	const composer = root.querySelector<Composer>('nldd-message-composer')!;
 	const suggestions = composer.querySelector('[slot="top"]');
-	const copy = wireCopy(root);
 	let timer = 0;
-
-	list.addEventListener('click', (event) => {
-		const button = (event.target as Element).closest<HTMLElement>('nldd-tooltip > nldd-icon-button');
-		if (button) void copy(button, button.closest('nldd-message')!.querySelector<HTMLElement>('nldd-rich-text')!.innerText.trim());
-	});
 
 	// Good or bad, not both. A second click takes it back, which a radio cannot.
 	list.addEventListener('change', (event) => {
@@ -261,7 +204,7 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 		answer.setAttribute('busy', '');
 		const avatar = document.createElement('nldd-avatar');
 		avatar.setAttribute('slot', 'avatar');
-		avatar.setAttribute('icon', 'sparkles');
+		avatar.setAttribute('icon', 'ai');
 		avatar.setAttribute('decorative', '');
 		answer.append(avatar);
 		list.append(answer);

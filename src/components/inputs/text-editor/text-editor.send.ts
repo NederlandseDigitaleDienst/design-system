@@ -22,8 +22,8 @@ const continueMarkup = insertNewlineContinueMarkupCommand({ nonTightLists: false
  * says so, and on a touch screen (where `shortcutsAvailable()` says no): the
  * keyboard there has no Shift for a new line, so the send button sends. An open
  * typeahead keeps Enter for its choice, a composition for its candidate, and a
- * code block for a new line. Shift+Enter is a new
- * line that continues a list or a quote, as Enter does without this.
+ * code block for a new line. Shift+Enter is a new line that continues a list or
+ * a quote, as Enter does without this.
  */
 export function sendOnEnter(enabled: () => boolean, send: () => void): Extension {
 	const applies = (view: EditorView): boolean => enabled() && shortcutsAvailable() && !view.composing;

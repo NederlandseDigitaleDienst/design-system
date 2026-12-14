@@ -1,0 +1,53 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, fixture, waitForUpdate } from '../test-utils.js';
+import { toPlainHtml } from './plain-html.js';
+import '../components/content/code-viewer/code-viewer.js';
+import '../components/content/rich-text/rich-text.js';
+import '../components/content/tag/tag.js';
+import '../components/content/text/text.js';
+import '../components/lists-and-tables/cells/text-cell/text-cell.js';
+import '../components/lists-and-tables/table/table.js';
+import '../components/navigation/link/link.js';
+
+describe('toPlainHtml', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	async function convert(html: string): Promise<string> {
+		el = await fixture<HTMLElement>(`<div>${html}</div>`);
+		await waitForUpdate(el);
+		const box = document.createElement('div');
+		box.append(toPlainHtml(el.childNodes));
+		return box.innerHTML.replace(/\s+/g, ' ').replace(/> (?=\S)|(?<=\S) (?=<\/)/g, (space) => space.trim());
+	}
+
+	it('keeps what means something elsewhere, and nothing of the page', async () => {
+		expect(await convert('<p class="a" style="color: red" onclick="x()">Een <strong id="b">twee</strong></p><script>1</script><button>Open</button><p hidden>Weg</p><span aria-hidden="true">Weg</span>'))
+			.toBe('<p>Een <strong>twee</strong></p>');
+	});
+
+	it('gives a link its whole address, and drops a script', async () => {
+		expect(await convert('<a href="/a" target="_blank">A</a><a href="javascript:x()">B</a>')).toBe(`<a href="${location.origin}/a">A</a><a>B</a>`);
+	});
+
+	it('takes the text of components', async () => {
+		expect(await convert('<nldd-text text="Een\ntwee"></nldd-text><nldd-text><p>Met <nldd-link href="https://voorbeeld.nl/" text="link" target="_blank"></nldd-link></p></nldd-text><p><nldd-tag text="Nieuw"></nldd-tag></p>'))
+			.toBe('<p>Een<br>twee</p><p>Met <a href="https://voorbeeld.nl/">link</a></p><p>Nieuw</p>');
+	});
+
+	it('gives the code of a code viewer with its language', async () => {
+		expect(await convert('<nldd-code-viewer language="js">const a = 1;</nldd-code-viewer>')).toBe('<pre><code class="language-js">const a = 1;</code></pre>');
+	});
+
+	it('writes an nldd-table as a table', async () => {
+		expect(await convert('<nldd-table><nldd-table-row slot="header"><nldd-text-cell text="Stuk"></nldd-text-cell></nldd-table-row><nldd-table-row><nldd-text-cell text="Offerte"></nldd-text-cell></nldd-table-row></nldd-table>'))
+			.toMatch(/^<table><tr><th>.*Stuk.*<\/th><\/tr><tr><td>.*Offerte.*<\/td><\/tr><\/table>$/s);
+	});
+
+	it('writes the @ of a mention and the box of a task', async () => {
+		expect(await convert('<nldd-rich-text><p><span data-mention>Anouk</span></p><ul><li><input type="checkbox" checked>Klaar</li></ul></nldd-rich-text>')).toContain('<p>@Anouk</p><ul><li>☑ Klaar</li></ul>');
+	});
+});

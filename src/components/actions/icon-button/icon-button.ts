@@ -188,11 +188,12 @@ export class NLDDIconButton extends DescribedBy(withTranslations(LitElement, nld
 	@property({ type: Boolean, reflect: true, attribute: 'no-tab' })
 	noTab = false;
 
-	/** Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to
-	 * suppress the visual tooltip; aria-label still describes the button. */
+	/** Forwarded to the inner nldd-tooltip's `placement`. */
 	@property({ reflect: true, attribute: 'tooltip-placement', converter: reflectNonDefault<'top' | 'bottom' | 'left' | 'right'>('bottom') })
 	tooltipPlacement: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
 
+	/** Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to
+	 * suppress the visual tooltip; aria-label still describes the button. */
 	@property({ reflect: true, attribute: 'tooltip-timing', converter: reflectNonDefault<'delay' | 'instant' | 'never'>('delay') })
 	tooltipTiming: 'delay' | 'instant' | 'never' = 'delay';
 

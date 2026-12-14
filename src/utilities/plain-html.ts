@@ -1,0 +1,118 @@
+/** The elements that mean the same in any app you paste in, with the attributes
+ *  that go along. Any other element gives only what is in it. */
+const KEPT: Record<string, readonly string[]> = {
+	a: ['href', 'title'], img: ['src', 'alt'], ol: ['start'], td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'],
+	...Object.fromEntries((
+		'h1 h2 h3 h4 h5 h6 p br hr strong b em i u s del ins sub sup mark small q kbd samp var abbr cite '
+		+ 'ul li dl dt dd blockquote figure figcaption details summary table caption thead tbody tfoot tr'
+	).split(' ').map((name) => [name, []])),
+};
+
+/** What is no text: a control, a drawing, a player. */
+const SKIPPED = new Set(['style', 'script', 'template', 'button', 'input', 'select', 'textarea', 'svg', 'video', 'audio', 'iframe', 'object', 'nldd-icon']);
+
+const BLOCK = 'h1, h2, h3, h4, h5, h6, p, hr, ul, ol, dl, blockquote, figure, details, table, pre';
+
+function contentOf(element: Element): Node[] {
+	if (element instanceof HTMLSlotElement) {
+		const assigned = element.assignedNodes({ flatten: true });
+		return assigned.length ? assigned : [...element.childNodes];
+	}
+	return [...(element.shadowRoot ?? element).childNodes];
+}
+
+/** `content` in an element, except that a block does not go into a paragraph. */
+function wrap(name: string, content: DocumentFragment): Element | DocumentFragment {
+	if (name === 'p' && content.querySelector(`${BLOCK}, div`)) return content;
+	const element = document.createElement(name);
+	element.append(content);
+	return element;
+}
+
+function code(element: Element, language: string): Element {
+	const block = document.createElement('pre');
+	const inner = document.createElement('code');
+	if (language) inner.className = `language-${language}`;
+	inner.textContent = element.textContent!.replace(/^\n|\n$/g, '');
+	block.append(inner);
+	return block;
+}
+
+/** The line breaks in an attribute are written ones; in HTML they are a space. */
+function lines(text: string): DocumentFragment {
+	const fragment = document.createDocumentFragment();
+	text.split(/\r?\n/).forEach((line, index) => fragment.append(...(index ? [document.createElement('br'), line] : [line])));
+	return fragment;
+}
+
+/** The components whose shadow root says something else than what they mean. */
+const COMPONENTS: Record<string, (element: Element) => Node> = {
+	'nldd-text': (element) => wrap('p', element.textContent!.trim() ? toPlainHtml(element.childNodes) : lines(element.getAttribute('text') ?? '')),
+	'nldd-link': (element) => {
+		const content = element.textContent!.trim() ? toPlainHtml(element.childNodes) : lines(element.getAttribute('text') ?? '');
+		const href = element.getAttribute('href');
+		if (!href || content.querySelector('a')) return content;
+		const link = wrap('a', content) as HTMLAnchorElement;
+		setAddress(link, 'href', href);
+		return link;
+	},
+	'nldd-code-viewer': (element) => code(element, element.getAttribute('language') ?? ''),
+	'nldd-table': (element) => {
+		const rows = [...element.querySelectorAll('nldd-table-row')];
+		return wrap('table', fragmentOf(rows.map((row) => wrap('tr', fragmentOf([...row.children].map((cell) => wrap(row.slot === 'header' ? 'th' : 'td', toPlainHtml([cell]))))))));
+	},
+};
+
+function fragmentOf(nodes: Node[]): DocumentFragment {
+	const fragment = document.createDocumentFragment();
+	fragment.append(...nodes);
+	return fragment;
+}
+
+/** The whole address, since the text is read on another page. */
+function setAddress(element: Element, name: string, value: string): void {
+	const { href, protocol } = new URL(value, document.baseURI);
+	if (protocol !== 'javascript:') element.setAttribute(name, href);
+}
+
+function convert(node: Node): Node | null {
+	if (node.nodeType === Node.TEXT_NODE) return node.cloneNode();
+	if (!(node instanceof Element)) return null;
+	const name = node.localName;
+	// A list with boxes from a Markdown renderer.
+	if (name === 'input' && (node as HTMLInputElement).type === 'checkbox') return new Text((node as HTMLInputElement).checked ? '☑ ' : '☐ ');
+	if (SKIPPED.has(name) || node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true') return null;
+	if (name in COMPONENTS) return COMPONENTS[name](node);
+	if (name === 'pre') return code(node, /\blanguage-([\w+#-]+)/.exec(node.querySelector('code')?.className ?? '')?.[1] ?? '');
+	// Not in KEPT with the rest: in a `pre` it is part of the block above.
+	if (name === 'code') return wrap('code', fragmentOf([new Text(node.textContent!)]));
+	const content = toPlainHtml(contentOf(node));
+	// The rich text draws the @ in front of a mention.
+	if (node.hasAttribute('data-mention')) content.prepend('@');
+	const attributes = KEPT[name];
+	if (!attributes) {
+		const inline = node instanceof HTMLSlotElement || /^(inline|contents)/.test(getComputedStyle(node).display);
+		if (!inline) return wrap('div', content);
+		// Inline, and only drawn with boxes: a tag is a word in the sentence.
+		return content.querySelector('div') && !content.querySelector(BLOCK) ? new Text(content.textContent!.trim()) : content;
+	}
+	const kept = wrap(name, content);
+	if (!(kept instanceof Element)) return kept;
+	for (const attribute of attributes) {
+		const value = node.getAttribute(attribute);
+		if (value === null) continue;
+		if (attribute === 'href' || attribute === 'src') {
+			try { setAddress(kept, attribute, value); } catch { /* No address. */ }
+		} else kept.setAttribute(attribute, value);
+	}
+	return kept;
+}
+
+/**
+ * What these nodes say, as HTML without anything of the page: no classes,
+ * styles, controls or components, for the clipboard or for `toMarkdown()`. Of a
+ * component it takes what is drawn, through its shadow root.
+ */
+export function toPlainHtml(nodes: Iterable<Node>): DocumentFragment {
+	return fragmentOf([...nodes].map(convert).filter((node) => node !== null));
+}

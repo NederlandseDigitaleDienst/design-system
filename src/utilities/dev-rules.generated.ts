@@ -2465,6 +2465,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-reorder-handle-cell[size]:not([size=\"md\"], [size=\"sm\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
+		"id": "invalid-value-rich-text-width",
+		"message": "`width` on nldd-rich-text takes: fit-content, full.",
+		"context": "nldd-rich-text[width]:not([width=\"fit-content\"], [width=\"full\"])"
+	},
+	{
 		"id": "invalid-value-rich-text-spacing",
 		"message": "`spacing` on nldd-rich-text takes: flat, loose, snug, tight.",
 		"context": "nldd-rich-text[spacing]:not([spacing=\"flat\"], [spacing=\"loose\"], [spacing=\"snug\"], [spacing=\"tight\"])"

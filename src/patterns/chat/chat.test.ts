@@ -103,37 +103,11 @@ describe('patroon: chat', () => {
 			await render(html);
 			for (const message of root.querySelectorAll('nldd-message')) {
 				const actions = [...message.querySelectorAll('[slot="actions"] > nldd-icon-button')];
-				expect(actions.map((action) => action.getAttribute('icon'))).toEqual(message.hasAttribute('outgoing') ? ['copy'] : ['add-emoji', 'copy']);
-				for (const action of actions) expect(action.getAttribute('accessible-label')).toContain(message.hasAttribute('outgoing') ? 'je bericht' : message.getAttribute('author'));
+				expect(actions.map((action) => action.getAttribute('icon'))).toEqual(message.hasAttribute('outgoing') ? [] : ['add-emoji']);
+				for (const action of actions) expect(action.getAttribute('accessible-label')).toContain(message.getAttribute('author'));
 			}
 			root.remove();
 		}
-	});
-
-	it('zegt dat het kopiëren lukte, of niet, tot de lezer verder gaat', async () => {
-		root = Standaard.render();
-		document.body.append(root);
-		const message = root.querySelector('nldd-message[outgoing]')!;
-		await waitForUpdate(message as HTMLElement);
-		const tooltip = message.querySelector('nldd-tooltip')!;
-		const button = tooltip.querySelector('nldd-icon-button')!;
-		const status = root.querySelector('[role="status"]')!;
-		const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
-		const press = async () => {
-			button.shadowRoot!.querySelector('button')!.click();
-			await vi.waitFor(() => expect(tooltip.open).toBe(true));
-		};
-
-		await press();
-		expect(write).toHaveBeenCalledWith(message.querySelector('nldd-text')!.getAttribute('text'));
-		expect([tooltip.text, button.getAttribute('icon'), status.textContent]).toEqual(['Gekopieerd', 'check-mark', 'Gekopieerd']);
-		button.blur();
-		expect([tooltip.open, tooltip.text, button.getAttribute('icon'), status.textContent]).toEqual([false, 'Kopieer', 'copy', '']);
-
-		write.mockRejectedValue(new Error('denied'));
-		await press();
-		expect([tooltip.text, button.getAttribute('icon')]).toEqual(['Kopiëren mislukt', 'copy']);
-		write.mockRestore();
 	});
 
 	it('geeft een reactie, doet mee en haalt hem weer weg', async () => {
@@ -231,7 +205,7 @@ describe('patroon: chat', () => {
 			expect(answer.hasAttribute('ai')).toBe(true);
 			expect(answer.getAttribute('variant')).toBe('plain');
 			// No face or human name: an avatar with an icon, not a photo.
-			expect(answer.querySelector('nldd-avatar')!.getAttribute('icon')).toBe('sparkles');
+			expect(answer.querySelector('nldd-avatar')!.getAttribute('icon')).toBe('ai');
 		}
 		// Every action on an answer has a name.
 		const actions = root.querySelectorAll('nldd-message [slot="footer"] :is(nldd-icon-button, nldd-toggle-button)');

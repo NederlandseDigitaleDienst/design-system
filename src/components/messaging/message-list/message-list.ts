@@ -3,17 +3,18 @@
  *
  * A conversation: nldd-message elements from old to new. Put it in an
  * nldd-messenger, with the nldd-message-composer under it: that gives it the
- * height it scrolls in. On its own it scrolls by itself once you give it a
- * height. Without one it scrolls with what it stands in, and takes that page
- * to its end as it opens.
+ * height it scrolls in. On its own it needs a height from you. For messages that
+ * scroll with the page, such as the comments under a document, leave the list out
+ * and put `plain` nldd-message elements in the page.
  *
  * It opens at the latest message and stays there while new ones come in or
  * an answer grows, as long as you are there. Scroll up to read back and it
- * leaves you where you are, with a button to go back to the latest. A message
- * you send yourself (`outgoing`) always takes you to the latest. Near the
- * top it fires `load-more`: put the older messages before the first one,
- * with `loading` on while they come, and the messages you were reading stay
- * in place.
+ * leaves you where you are, also when something above grows, such as an image
+ * that loads, with a button to go back to the latest. A message you send
+ * yourself (`outgoing`) always takes you to the latest. Near the top it fires
+ * `load-more`, and so it does while the messages do not fill it yet: put the
+ * older messages before the first one, with `loading` on while they come, and
+ * the messages you were reading stay in place.
  *
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
@@ -46,7 +47,7 @@
  *
  * @slot - nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start
  *
- * @fires load-more - When the user scrolls near the oldest message: put older ones before it
+ * @fires load-more - When the user scrolls near the oldest message, or the messages do not fill the list: put older ones before the first
  *
  * @method scrollToLatest - Scrolls to the latest message
  */
@@ -67,8 +68,19 @@ const CONTINUE_WITHIN = 5 * 60 * 1000;
 const AT_END = 4;
 /** How close to the start asks for older messages. */
 const NEAR_START = 200;
+/** How long nothing changes size before the list looks whether it is full: a
+ *  message is low until its text is drawn. */
+const AT_REST = 100;
 /** The attributes of a message that change how it groups or what is heard. */
 const WATCHED = ['author', 'outgoing', 'datetime', 'variant', 'busy'];
+
+/** Where an element of the conversation stood in the scroller. */
+interface Place {
+	scroller: Element;
+	scrollTop: number;
+	element: Element;
+	offset: number;
+}
 
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
 
@@ -102,9 +114,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@state()
 	_onTinted = false;
 
-	/** @internal What the live region says: a new message of someone else. */
+	/** @internal What the live region says: the new messages of someone else. */
 	@state()
-	_announcement = '';
+	_announcements: string[] = [];
 
 	/** @internal The pane of its own, which scrolls once the list has a height. */
 	@query('.message-list__scroller')
@@ -116,17 +128,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	private _mutations: MutationObserver | null = null;
 	private _resize: ResizeObserver | null = null;
-	private _itemsHeight = 0;
 	/** How far the scroller could scroll when it was last looked at. */
 	private _range = 0;
-	private _outer: Element | null = null;
-	/** The page around the list. It grows with a composer in its footer while the
-	 *  document scrolls, and the root element keeps its height. */
-	private _page: Element | null = null;
+	/** What a reader who scrolled back has at the top of the view. */
+	private _place: Place | null = null;
 	private _messenger: NLDDMessenger | null = null;
-	private _prepended = false;
-	private _nearStart = false;
-
+	/** Whether the older messages were asked for, and have not come yet. */
+	private _asked = false;
+	private _askTimer = 0;
+	private _toAnnounce: NLDDMessage[] = [];
 
 	override connectedCallback(): void {
 		super.connectedCallback();
@@ -140,6 +150,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('variant') || changed.has('hideAuthors')) this._group();
+		if (changed.get('loading') && !this.loading) this._askForOlder();
 	}
 
 	override disconnectedCallback(): void {
@@ -148,70 +159,20 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._mutations = null;
 		this._resize?.disconnect();
 		this._resize = null;
-		this._listenTo(null);
+		clearTimeout(this._askTimer);
 	}
 
 	/** Scrolls to the latest message. */
 	scrollToLatest(): void {
 		const scroller = this._active();
-		if (!scroller) return;
 		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 		scroller.scrollTo({ top: scroller.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
 	}
 
-	/** The element that scrolls the messages: the list's own pane once it
-	 *  overflows, else what the list stands in. */
-	private _active(): Element | null {
-		return this._hasOwnHeight() ? this._scroller : this._outer;
-	}
-
-	/** Whether the list has a height to scroll in, also while its messages still
-	 *  fit: the page around it is not the one to scroll then. */
-	private _hasOwnHeight(): boolean {
-		// On a low screen the messenger scrolls, with the field.
-		if (this._messenger) return !this._messenger._isLow;
-		if (this._overflows()) return true;
-		// Messages stand at the end, so a height to spare shows above the first.
-		const first = this.firstElementChild;
-		return Boolean(first && this._items) && first!.getBoundingClientRect().top - this._items.getBoundingClientRect().top > 1;
-	}
-
-	/** The nearest scroll container around the list, through slots and shadow
-	 *  roots, or the document. None when the list always scrolls by itself. */
-	private _findOuter(): Element | null {
-		// An nldd-messenger gives the list its height.
-		if (this._messenger && !this._messenger._isLow) return null;
-		let node: Element | null = this;
-		while (node) {
-			node = node.assignedSlot ?? node.parentElement ?? ((node.getRootNode() as ShadowRoot).host ?? null);
-			if (!node || node === document.documentElement || node === document.body) break;
-			const overflow = getComputedStyle(node).overflowY;
-			if (overflow === 'auto' || overflow === 'scroll') return node;
-		}
-		return document.scrollingElement ?? document.documentElement;
-	}
-
-	/** Follows the scroll of `outer`; the document scrolls on the window. */
-	private _listenTo(outer: Element | null): void {
-		if (outer === this._outer) return;
-		const target = (el: Element) => (el === document.scrollingElement ? window : el);
-		if (this._outer) {
-			target(this._outer).removeEventListener('scroll', this._handleScroll);
-			this._resize?.unobserve(this._outer);
-			if (this._page) this._resize?.unobserve(this._page);
-		}
-		this._outer = outer;
-		this._page = outer && this.closest('nldd-page');
-		if (outer) {
-			target(outer).addEventListener('scroll', this._handleScroll, { passive: true });
-			// The next frame: from `_handleResize`, a first look at an element higher
-			// up is a ResizeObserver loop, which the browser reports as an error.
-			requestAnimationFrame(() => {
-				if (this._outer !== outer) return;
-				this._resize?.observe(outer);
-				if (this._page) this._resize?.observe(this._page);
-			});
-		}
+	/** What scrolls the messages: the pane of the list, or on a low screen that of
+	 *  the nldd-messenger, with the field. */
+	private _active(): HTMLElement {
+		return this._messenger?._isLow ? this._messenger._scroller : this._scroller;
 	}
 
 	private _watch(): void {
@@ -222,34 +183,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._resize = new ResizeObserver(this._handleResize);
 		this._resize.observe(this._items);
 		this._resize.observe(this._scroller);
-		this._outer = null;
 		this._messenger = this.parentElement?.localName === 'nldd-messenger' ? this.parentElement as NLDDMessenger : null;
-		this._listenTo(this._findOuter());
 		this._readSurface();
 		this._group();
-		const scroller = this._active();
-		if (scroller) scroller.scrollTop = scroller.scrollHeight;
-		this._itemsHeight = this._items.offsetHeight;
-		this._range = this._rangeOf(scroller);
-		this._scrollsItself = this._overflows();
 		this._atEnd = true;
-	}
-
-	/** @internal Remembers the place in the conversation, for an nldd-messenger
-	 *  that switches what scrolls. Call what it returns once it has. */
-	_keepPlace(): () => void {
-		const top = this._active()?.getBoundingClientRect().top ?? 0;
-		const anchor = this._atEnd ? undefined : [...this.children].find((child) => child.getBoundingClientRect().bottom > top);
-		const before = anchor?.getBoundingClientRect().top ?? 0;
-		return () => {
-			this._listenTo(this._findOuter());
-			const scroller = this._active();
-			if (!scroller) return;
-			if (anchor) scroller.scrollTop += anchor.getBoundingClientRect().top - before;
-			else scroller.scrollTop = scroller.scrollHeight;
-			this._range = this._rangeOf(scroller);
-			this._scrollsItself = this._overflows();
-		};
+		this._asked = false;
+		this._follow();
 	}
 
 	/** @internal Looks which surface the list stands on. Called again by an
@@ -265,87 +204,126 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return Boolean(own) && own.scrollHeight > own.clientHeight + 1;
 	}
 
-	private _rangeOf(scroller: Element | null): number {
-		return scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
+	/** Where `element` stands in what `scroller` scrolls, wherever that is now. */
+	private _offsetOf(element: Element, scroller: Element): number {
+		return element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
 	}
 
-	/** @internal */
+	/** Remembers the first message in view, for a reader who scrolled back. */
+	private _rememberPlace(): void {
+		this._place = null;
+		if (this._atEnd) return;
+		const scroller = this._active();
+		const top = scroller.getBoundingClientRect().top;
+		const element = [...this.children].find((child) => child.getBoundingClientRect().bottom > top);
+		if (element) this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
+	}
+
+	/** Puts the view where the reader is: at the latest message, or on what they
+	 *  read, whatever came in or grew above it. */
+	private _follow(): void {
+		const scroller = this._active();
+		const place = this._place;
+		if (this._atEnd) scroller.scrollTop = scroller.scrollHeight;
+		else if (place?.element.parentElement === this) {
+			const shift = this._offsetOf(place.element, scroller) - place.offset;
+			// On a low screen another element scrolls, from its start.
+			if (place.scroller !== scroller) scroller.scrollTop = place.scrollTop + shift;
+			// Only when needed: it ends a scroll that is still rolling on.
+			else if (Math.abs(shift) >= 1) scroller.scrollTop += shift;
+		}
+		this._range = scroller.scrollHeight - scroller.clientHeight;
+		this._scrollsItself = this._overflows();
+		this._rememberPlace();
+	}
+
+	/** Fires `load-more` near the first message, or with room to spare above it:
+	 *  once, until older ones came or the reader went away and back. */
+	private _askForOlder(): void {
+		const scroller = this._active();
+		const first = this.firstElementChild;
+		if (this.loading || !first || !scroller.clientHeight) return;
+		const start = this._items.getBoundingClientRect().top;
+		const near = scroller.scrollHeight > scroller.clientHeight + 1
+			? scroller.getBoundingClientRect().top - start < NEAR_START
+			: first.getBoundingClientRect().top - start > 1;
+		if (near && !this._asked) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true }));
+		this._asked = near;
+	}
+
+	/** @internal Also called by an nldd-messenger that scrolls the messages. */
 	_handleScroll = (): void => {
 		const scroller = this._active();
-		if (!scroller) return;
-		const range = this._rangeOf(scroller);
+		const range = scroller.scrollHeight - scroller.clientHeight;
+		// With a message or a line more than last time it is the content that
+		// moved, and `_handleResize` follows it later in this frame.
+		const settled = range === this._range;
 		if (range - scroller.scrollTop < AT_END) this._atEnd = true;
-		// Away from the end only when the reader scrolled there. With a message
-		// or a line more than last time it is the end that moved, and
-		// `_handleResize` follows it later in this frame.
-		else if (range === this._range) this._atEnd = false;
+		else if (settled) this._atEnd = false;
 		this._range = range;
-		// How far the first message lies above the top of what is in view.
-		const viewTop = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
-		const above = viewTop - this._items.getBoundingClientRect().top;
-		const nearStart = above < NEAR_START && scroller.scrollHeight > scroller.clientHeight;
-		if (nearStart && !this._nearStart && !this.loading) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true }));
-		this._nearStart = nearStart;
+		if (settled) this._rememberPlace();
+		if (!this._atEnd) this._askForOlder();
 	};
 
-	/** @internal Keeps the view where the reader is: at the latest message, or on what they read. */
+	/** @internal Also called by an nldd-messenger as its height or its field changes. */
 	_handleResize = (): void => {
 		if (!this._items) return;
-		// A page can switch between scrolling itself and the document scrolling.
-		this._listenTo(this._findOuter());
-		const scroller = this._active();
-		const height = this._items.offsetHeight;
-		if (scroller && this._atEnd) scroller.scrollTop = scroller.scrollHeight;
-		else if (scroller && this._prepended) scroller.scrollTop += height - this._itemsHeight;
-		this._prepended = false;
-		this._itemsHeight = height;
-		this._range = this._rangeOf(scroller);
-		this._scrollsItself = this._overflows();
+		this._follow();
+		clearTimeout(this._askTimer);
+		this._askTimer = window.setTimeout(() => this._askForOlder(), AT_REST);
 	};
 
 	private _handleMutations = (records: MutationRecord[]): void => {
+		const added = new Set<Node>();
+		const complete: NLDDMessage[] = [];
 		let regroup = false;
-		for (const record of records) {
-			if (record.type === 'childList' && record.target === this) {
+		for (const { type, target, addedNodes, attributeName, oldValue } of records) {
+			if (type === 'childList') {
+				if (target !== this) continue;
 				regroup = true;
-				for (const node of record.addedNodes) {
-					if (!(node instanceof Element)) continue;
-					// Something that was here already follows it: older messages came in before.
-					if (this._followedByOld(node, record.addedNodes)) this._prepended = true;
-					else if (isMessage(node)) {
-						// The reader wrote it, so that is where they are now.
-						if (node.outgoing) this._atEnd = true;
-						if (!node.busy) this._announce(node);
-					}
-				}
-			} else if (record.type === 'attributes' && isMessage(record.target as Element) && (record.target as Element).parentElement === this) {
-				const message = record.target as NLDDMessage;
-				if (record.attributeName === 'busy') {
-					if (record.oldValue !== null && !message.hasAttribute('busy')) this._announce(message);
-				} else {
-					regroup = true;
-				}
+				for (const node of addedNodes) added.add(node);
+			} else if (isMessage(target as Element) && target.parentNode === this) {
+				const message = target as NLDDMessage;
+				if (attributeName !== 'busy') regroup = true;
+				else if (oldValue !== null && !message.hasAttribute('busy') && !added.has(message)) complete.push(message);
 			}
 		}
+		if (added.size) {
+			complete.push(...this._receive(added));
+			// While the messages do not fill the list, nothing changes size.
+			requestAnimationFrame(this._handleResize);
+		}
+		this._announce(complete);
 		if (regroup) this._group();
 	};
 
-	private _followedByOld(node: Element, added: NodeList): boolean {
-		const fresh = new Set(added);
-		for (let next = node.nextElementSibling; next; next = next.nextElementSibling) {
-			if (!fresh.has(next)) return true;
-		}
-		return false;
+	/** Sorts what came in: what has only new elements after it is new itself, and
+	 *  the rest is older. Returns the messages that are complete as they come. */
+	private _receive(added: Set<Node>): NLDDMessage[] {
+		const children = [...this.children];
+		const known = children.findLastIndex((child) => !added.has(child));
+		const fresh = children.slice(known + 1).filter(isMessage);
+		if (children.slice(0, known + 1).some((child) => added.has(child))) this._asked = false;
+		// A whole conversation at once: it opens, and is not read out.
+		const opens = known < 0 && fresh.length > 1;
+		// The reader wrote it, so that is where they are now.
+		if (opens || fresh.some((message) => message.outgoing)) this._atEnd = true;
+		return opens ? [] : fresh.filter((message) => !message.busy);
 	}
 
-	private _announce(message: NLDDMessage): void {
-		if (message.outgoing) return;
+	private _announce(messages: NLDDMessage[]): void {
+		const others = messages.filter((message) => !message.outgoing);
+		if (!others.length) return;
 		// Cleared first, so the same words said twice are heard twice. Read a
 		// frame later, once the elements in the message have drawn their text.
-		this._announcement = '';
+		this._announcements = [];
+		this._toAnnounce.push(...others);
+		if (this._toAnnounce.length > others.length) return;
 		requestAnimationFrame(() => {
-			const text = message._spokenText ?? '';
-			if (text) this._announcement = message.author ? `${message.author}: ${text}` : text;
+			this._announcements = this._toAnnounce
+				.map((message) => [message.author, message._spokenText].filter(Boolean).join(': '))
+				.filter(Boolean);
+			this._toAnnounce = [];
 		});
 	}
 

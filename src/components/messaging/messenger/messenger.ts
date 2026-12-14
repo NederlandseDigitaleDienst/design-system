@@ -82,6 +82,10 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	@query('.messenger')
 	private _frame!: HTMLElement;
 
+	/** @internal What scrolls on a low screen. */
+	@query('.messenger__scroller')
+	_scroller!: HTMLElement;
+
 	@query('.messenger__footer')
 	private _footer!: HTMLElement;
 
@@ -125,14 +129,18 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (!height) return;
 		const low = this._lowScreen.matches || height < LOW;
 		if (low !== this._isLow) {
-			const restore = this._list?._keepPlace?.();
 			this._isLow = low;
 			await this.updateComplete;
-			restore?.();
+			this._list?._handleResize?.();
 		}
 		// The list follows its own messages, and here the field under them too.
 		// A field higher than the view is left to the browser, which follows the caret.
 		else if (low && this._footer.offsetHeight < height) this._list?._handleResize?.();
+	};
+
+	/** @internal The list follows the scroll of the messenger on a low screen. */
+	_handleScroll = (): void => {
+		if (this._isLow) this._list?._handleScroll?.();
 	};
 
 	override updated(changed: PropertyValues): void {

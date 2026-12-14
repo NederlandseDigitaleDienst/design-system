@@ -5,7 +5,7 @@ import '../../inputs/text-editor/text-editor.js';
 import '../../inputs/toggle-button/toggle-button.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/button/button.js';
-import '../../actions/button-group/button-group.js';
+import '../../layout/container/container.js';
 import '../../actions/toolbar/toolbar.js';
 import '../../actions/menu/menu.js';
 import '../../inputs/segmented-control/segmented-control.js';
@@ -236,26 +236,29 @@ export const MetSuggesties = {
 			accessible-label="Vraag"
 			@send=${log}
 		>
-			<nldd-button-group
+			<nldd-container
 				slot="top"
-				size="sm"
+				layout="wrap"
+				gap="4"
 			>
 				<nldd-button
 					appearance="secondary"
+					size="sm"
 					text="Wat is de status van A-1042?"
 				></nldd-button>
 				<nldd-button
 					appearance="secondary"
+					size="sm"
 					text="Welke stukken mis ik nog?"
 				></nldd-button>
-			</nldd-button-group>
+			</nldd-container>
 		</nldd-message-composer>
 	`,
 	parameters: {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Wat bij het bericht hoort dat je schrijft, staat in `top`: de bestanden die je toevoegt, het bericht waarop je reageert, of suggesties voor een vraag.',
+				story: 'Wat bij het bericht hoort dat je schrijft, staat in `top`: de bestanden die je toevoegt, het bericht waarop je reageert, of suggesties voor een vraag. Zet suggesties in een `nldd-container` met `layout="wrap"`: zo blijven ze links staan en gaan ze door op de volgende regel, hoeveel het er ook zijn.',
 			},
 		},
 	},

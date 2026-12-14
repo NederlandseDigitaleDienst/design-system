@@ -1303,7 +1303,7 @@
                 "text": "'top' | 'bottom' | 'left' | 'right'"
               },
               "default": "'bottom'",
-              "description": "Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to\nsuppress the visual tooltip; aria-label still describes the button.",
+              "description": "Forwarded to the inner nldd-tooltip's `placement`.",
               "attribute": "tooltip-placement",
               "reflects": true
             },
@@ -1314,6 +1314,7 @@
                 "text": "'delay' | 'instant' | 'never'"
               },
               "default": "'delay'",
+              "description": "Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to\nsuppress the visual tooltip; aria-label still describes the button.",
               "attribute": "tooltip-timing",
               "reflects": true
             },
@@ -1682,11 +1683,11 @@
                 "text": "'delay' | 'instant' | 'never'"
               },
               "default": "'delay'",
+              "description": "Forwarded to the inner nldd-tooltip's `timing`: 'delay' (the default, a 700 ms show-delay), 'instant', or 'never' (suppress the visual tooltip; screen readers still get the aria-label). Use 'never' when the surrounding context already explains the button (e.g. spin buttons in nldd-number-field, the chevron in nldd-split-button).",
               "fieldName": "tooltipTiming",
               "expandedType": {
                 "text": "'delay' | 'instant' | 'never'"
-              },
-              "description": "Forwarded to the inner nldd-tooltip's `timing`: 'delay' (the default, a 700 ms show-delay), 'instant', or 'never' (suppress the visual tooltip; screen readers still get the aria-label). Use 'never' when the surrounding context already explains the button (e.g. spin buttons in nldd-number-field, the chevron in nldd-split-button)."
+              }
             },
             {
               "name": "expanded",
@@ -7414,6 +7415,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "Width"
+              },
+              "default": "'full'",
+              "attribute": "width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "spacing",
               "type": {
                 "text": "Spacing"
@@ -7457,6 +7468,18 @@
             }
           ],
           "attributes": [
+            {
+              "name": "width",
+              "type": {
+                "text": "Width"
+              },
+              "default": "'full'",
+              "fieldName": "width",
+              "expandedType": {
+                "text": "'fit-content' | 'full'"
+              },
+              "description": "'full' (default, fills the parent) | 'fit-content', as wide as the text in it and no wider than the parent, for a surface that follows its text: an nldd-message sets it in a bubble. There are no width zones then, and a definition list has each value under its name. A component that measures itself has no width to give (an nldd-table, nldd-list, nldd-container, nldd-card and the like): with one in it the width stays full."
+            },
             {
               "name": "spacing",
               "type": {
@@ -32722,7 +32745,7 @@
               }
             }
           ],
-          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new\nline that continues a list or a quote, as Enter does without this."
+          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new line that continues a list or\na quote, as Enter does without this."
         }
       ],
       "exports": [
@@ -52681,7 +52704,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in, so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. With no controls in `start` and `end` the text stays beside the send button, which stands at the last line. Put an nldd-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows, or 40% of the messenger, the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. In a form, sending submits the form, with the text under `name`, before the field is emptied. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. Clear `busy` when the answer is in. The send button shows once there is text: an empty field has nothing to send. It is never disabled. Other controls go in `start` (add a file, more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What belongs to the message you are writing, such as the files you added, the message you reply to or the one you are editing, or suggestions for what to ask, goes in `top`. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
+          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in, so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. With no controls in `start` and `end` the text stays beside the send button, which stands at the last line. Put an nldd-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows, or 40% of the messenger, the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. In a form, sending submits the form, with the text under `name`, before the field is emptied. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. Clear `busy` when the answer is in: focus on the stop button then goes to the field. The send button shows once there is text: an empty field has nothing to send. It is never disabled. Other controls go in `start` (add a file, more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What belongs to the message you are writing, such as the files you added, the message you reply to or the one you are editing, or suggestions for what to ask, goes in `top`. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
           "name": "NLDDMessageComposer",
           "members": [
             {
@@ -53320,7 +53343,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it scrolls by itself once you give it a height. Without one it scrolls with what it stands in, and takes that page to its end as it opens. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or \"Nieuw\", starts a new run. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.",
+          "description": "A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it needs a height from you. For messages that scroll with the page, such as the comments under a document, leave the list out and put `plain` nldd-message elements in the page. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, also when something above grows, such as an image that loads, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`, and so it does while the messages do not fill it yet: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or \"Nieuw\", starts a new run. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.",
           "name": "NLDDMessageList",
           "members": [
             {
@@ -53384,6 +53407,12 @@
                 "name": "withTranslations",
                 "module": "src/utilities/with-translations.ts"
               }
+            }
+          ],
+          "events": [
+            {
+              "name": "load-more",
+              "description": "When the user scrolls near the oldest message, or the messages do not fill the list: put older ones before the first"
             }
           ],
           "attributes": [
@@ -53452,12 +53481,6 @@
           },
           "tagName": "nldd-message-list",
           "customElement": true,
-          "events": [
-            {
-              "name": "load-more",
-              "description": "When the user scrolls near the oldest message: put older ones before it"
-            }
-          ],
           "keywords": [
             "chat",
             "gesprek",
@@ -53505,7 +53528,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside a bubble or in the top corner of a `plain` message: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.",
+          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside a bubble or in the top corner of a `plain` message: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. Copying is built in, as the last of the actions: no need to make a button for it. It copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field. The button says whether it worked, as that of nldd-code-viewer does. Set `no-copy` where there is nothing to copy, such as a message that is only an image or that was deleted. Without https there is no button, since the browser then does not allow it. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.",
           "name": "NLDDMessage",
           "members": [
             {
@@ -53555,6 +53578,16 @@
               },
               "default": "false",
               "attribute": "ai",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "noCopy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "no-copy",
               "reflects": true
             },
             {
@@ -53640,6 +53673,15 @@
               "description": "The message was written by an AI. Shows a label beside the author."
             },
             {
+              "name": "no-copy",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "noCopy",
+              "description": "Leaves out the button that copies the text of the message."
+            },
+            {
               "name": "busy",
               "type": {
                 "text": "boolean"
@@ -53710,11 +53752,11 @@
             },
             {
               "name": "actions",
-              "description": "What you can do with the message, beside it: one or two nldd-icon-buttons with `size=\"sm\"`, with an nldd-menu behind `icon=\"more\"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`."
+              "description": "What else you can do with the message than copy it, beside it: one or two nldd-icon-buttons with `size=\"sm\"`, with an nldd-menu behind `icon=\"more\"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`."
             },
             {
               "name": "footer",
-              "description": "What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble"
+              "description": "What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble"
             }
           ]
         }
@@ -60292,6 +60334,62 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/clipboard.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "isClipboardAvailable",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "description": "Whether this page can write to the clipboard. `navigator.clipboard` is not\nthere off https, and a copy button would then only ever say that it failed."
+        },
+        {
+          "kind": "function",
+          "name": "copyToClipboard",
+          "return": {
+            "type": {
+              "text": "Promise<void>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "html",
+              "default": "''"
+            }
+          ],
+          "description": "Copies `text`, and with `html` the same content with its formatting: an app\nlike Word takes that, and a plain field takes the text. Call it right in the\nevent handler, since a browser allows it only right after the press."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "isClipboardAvailable",
+          "declaration": {
+            "name": "isClipboardAvailable",
+            "module": "src/utilities/clipboard.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "copyToClipboard",
+          "declaration": {
+            "name": "copyToClipboard",
+            "module": "src/utilities/clipboard.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/codemirror/codemirror-input.ts",
       "declarations": [
         {
@@ -61488,6 +61586,157 @@
           "declaration": {
             "name": "forceScrollLayerRepaint",
             "module": "src/utilities/color-scheme-repaint.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/copy-button-controller.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A button that copies, and says whether that worked: a check mark and a\ntooltip on the button, and the words for a screen reader. Used by\nnldd-code-viewer and nldd-message, which import nldd-icon-button and\nnldd-tooltip, and put `renderButton()` and, in an element with\n`role=\"status\"`, `announcement` in their template.\n\nThe outcome stays while the pointer or the focus is on the button (WCAG\n1.4.13): a timer took it away before a screen magnifier user had found it.\nLeaving the button, Escape or a scroll clears it.",
+          "name": "CopyButtonController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_state",
+              "type": {
+                "text": "CopyState"
+              },
+              "privacy": "private",
+              "default": "'idle'"
+            },
+            {
+              "kind": "field",
+              "name": "_timer",
+              "type": {
+                "text": "ReturnType<typeof setTimeout> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_stopScroll",
+              "type": {
+                "text": "() => void | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_pointerType",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The pointer of the last press on the button, '' for a keyboard."
+            },
+            {
+              "kind": "field",
+              "name": "_button",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "state",
+              "type": {
+                "text": "CopyState"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "description": "What a screen reader hears. Empty when idle, so the next one is heard too.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "clear"
+            },
+            {
+              "kind": "field",
+              "name": "press"
+            },
+            {
+              "kind": "method",
+              "name": "_clearAfter",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "delay",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_setState",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "CopyState"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "_handlePointerLeave",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderButton",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CopyButtonController",
+          "declaration": {
+            "name": "CopyButtonController",
+            "module": "src/utilities/copy-button-controller.ts"
           }
         }
       ]
@@ -63146,6 +63395,66 @@
           "declaration": {
             "name": "FramePass",
             "module": "src/utilities/frame-pass.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/html-to-markdown.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "hasMarkup",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "root",
+              "type": {
+                "text": "ParentNode"
+              }
+            }
+          ],
+          "description": "Whether there is anything in it that plain text cannot say."
+        },
+        {
+          "kind": "function",
+          "name": "toMarkdown",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "root",
+              "type": {
+                "text": "ParentNode & Node"
+              }
+            }
+          ],
+          "description": "The HTML in `root` as Markdown (GitHub flavored). HTML without any markup,\nonly paragraphs and line breaks, comes out as the plain text it is, so\nnothing in it gets a backslash."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "hasMarkup",
+          "declaration": {
+            "name": "hasMarkup",
+            "module": "src/utilities/html-to-markdown.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "toMarkdown",
+          "declaration": {
+            "name": "toMarkdown",
+            "module": "src/utilities/html-to-markdown.ts"
           }
         }
       ]
@@ -65697,6 +66006,40 @@
           "declaration": {
             "name": "PickerPopoverController",
             "module": "src/utilities/picker-popover-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/plain-html.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "toPlainHtml",
+          "return": {
+            "type": {
+              "text": "DocumentFragment"
+            }
+          },
+          "parameters": [
+            {
+              "name": "nodes",
+              "type": {
+                "text": "Iterable<Node>"
+              }
+            }
+          ],
+          "description": "What these nodes say, as HTML without anything of the page: no classes,\nstyles, controls or components, for the clipboard or for `toMarkdown()`. Of a\ncomponent it takes what is drawn, through its shadow root."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "toPlainHtml",
+          "declaration": {
+            "name": "toPlainHtml",
+            "module": "src/utilities/plain-html.ts"
           }
         }
       ]

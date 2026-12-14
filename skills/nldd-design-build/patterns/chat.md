@@ -135,38 +135,12 @@ nldd-popover                             een voor het hele gesprek
                 popup-type="dialog"
               ></nldd-icon-button>
             </nldd-tooltip>
-            <nldd-tooltip
-              slot="actions"
-              text="Kopieer"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="copy"
-                text="Kopieer"
-                accessible-label="Kopieer het bericht van Anouk de Vries"
-                tooltip-timing="never"
-              ></nldd-icon-button>
-            </nldd-tooltip>
           </nldd-message>
           <nldd-message
             author="Jij"
             outgoing
           >
             <nldd-text text="De offerte van de dakisolatie en een foto van het dak."></nldd-text>
-            <nldd-tooltip
-              slot="actions"
-              text="Kopieer"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="copy"
-                text="Kopieer"
-                accessible-label="Kopieer je bericht"
-                tooltip-timing="never"
-              ></nldd-icon-button>
-            </nldd-tooltip>
           </nldd-message>
           <nldd-message
             author="Anouk de Vries"
@@ -190,19 +164,6 @@ nldd-popover                             een voor het hele gesprek
                 tooltip-timing="never"
                 popovertarget="reacties"
                 popup-type="dialog"
-              ></nldd-icon-button>
-            </nldd-tooltip>
-            <nldd-tooltip
-              slot="actions"
-              text="Kopieer"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="copy"
-                text="Kopieer"
-                accessible-label="Kopieer het bericht van Anouk de Vries"
-                tooltip-timing="never"
               ></nldd-icon-button>
             </nldd-tooltip>
             <nldd-button
@@ -243,19 +204,6 @@ nldd-popover                             een voor het hele gesprek
                 popup-type="dialog"
               ></nldd-icon-button>
             </nldd-tooltip>
-            <nldd-tooltip
-              slot="actions"
-              text="Kopieer"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="copy"
-                text="Kopieer"
-                accessible-label="Kopieer het bericht van Anouk de Vries"
-                tooltip-timing="never"
-              ></nldd-icon-button>
-            </nldd-tooltip>
           </nldd-message>
         </nldd-message-list>
         <nldd-message-composer
@@ -275,7 +223,6 @@ nldd-popover                             een voor het hele gesprek
     </nldd-page>
   </nldd-navigation-split-view>
 </nldd-shell>
-<nldd-visually-hidden role="status"></nldd-visually-hidden>
 <nldd-popover
   id="reacties"
   accessible-label="Reacties"
@@ -350,9 +297,7 @@ nldd-popover                             een voor het hele gesprek
 
 **Met zijn tweeën hoeft de naam niet bij elk bericht.** De kant en de kleur van de bubbel zeggen wie het schreef, en met wie je praat, staat in de titelbalk. Zet daarom `hide-authors` op de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list). Geef elk bericht wel gewoon zijn `author` en avatar: een schermlezer hoort de naam nog, en je rendert elk gesprek op dezelfde manier. Laat het weg in een groep, ook als daar nog maar één iemand iets schreef.
 
-**Wat je met een bericht kunt, staat ernaast.** Elke actie is een [`nldd-icon-button`](../../nldd-design/reference.md#nldd-icon-button) met `size="sm"`, in `slot="actions"` van het [`nldd-message`](../../nldd-design/reference.md#nldd-message). Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren. Houd het bij twee knoppen. Komt er een derde bij, zoals Beantwoorden, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](../../nldd-design/reference.md#nldd-menu) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](../../nldd-design/reference.md#nldd-tooltip) kort.
-
-**Zeg dat het kopiëren gelukt is.** Aan het klembord zie je niets, dus de knop krijgt even een vinkje, en de tooltip zegt met `open` "Gekopieerd" of "Kopiëren mislukt". Dat blijft staan tot de lezer verdergaat, net als in [`nldd-code-viewer`](../../nldd-design/reference.md#nldd-code-viewer). Een element met `role="status"` zegt hetzelfde tegen een schermlezer.
+**Wat je met een bericht kunt, staat ernaast.** Kopiëren zit al in elk [`nldd-message`](../../nldd-design/reference.md#nldd-message), dus daar maak je geen knop voor. Opgemaakte tekst gaat mee als Markdown en met zijn opmaak. Elke andere actie is een [`nldd-icon-button`](../../nldd-design/reference.md#nldd-icon-button) met `size="sm"`, in `slot="actions"` van het bericht. Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren. Houd het met kopiëren erbij op twee of drie knoppen. Wordt het er één meer, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](../../nldd-design/reference.md#nldd-menu) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Heeft een bericht geen tekst, zet dan `no-copy`. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](../../nldd-design/reference.md#nldd-tooltip) kort.
 
 **Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](../../nldd-design/reference.md#nldd-divider) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer.
 
@@ -432,19 +377,6 @@ nldd-popover                             een voor het hele gesprek
               popup-type="dialog"
             ></nldd-icon-button>
           </nldd-tooltip>
-          <nldd-tooltip
-            slot="actions"
-            text="Kopieer"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="copy"
-              text="Kopieer"
-              accessible-label="Kopieer het bericht van Anouk de Vries"
-              tooltip-timing="never"
-            ></nldd-icon-button>
-          </nldd-tooltip>
           <nldd-button
             slot="footer"
             appearance="neutral-base"
@@ -477,19 +409,6 @@ nldd-popover                             een voor het hele gesprek
               popup-type="dialog"
             ></nldd-icon-button>
           </nldd-tooltip>
-          <nldd-tooltip
-            slot="actions"
-            text="Kopieer"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="copy"
-              text="Kopieer"
-              accessible-label="Kopieer het bericht van Bram Jansen"
-              tooltip-timing="never"
-            ></nldd-icon-button>
-          </nldd-tooltip>
           <nldd-button
             slot="footer"
             appearance="neutral-base"
@@ -510,19 +429,6 @@ nldd-popover                             een voor het hele gesprek
             decorative
           ></nldd-avatar>
           <nldd-text text="Die doe ik morgen."></nldd-text>
-          <nldd-tooltip
-            slot="actions"
-            text="Kopieer"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="copy"
-              text="Kopieer"
-              accessible-label="Kopieer je bericht"
-              tooltip-timing="never"
-            ></nldd-icon-button>
-          </nldd-tooltip>
           <nldd-button
             slot="footer"
             appearance="neutral-base"
@@ -555,19 +461,6 @@ nldd-popover                             een voor het hele gesprek
               popup-type="dialog"
             ></nldd-icon-button>
           </nldd-tooltip>
-          <nldd-tooltip
-            slot="actions"
-            text="Kopieer"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="copy"
-              text="Kopieer"
-              accessible-label="Kopieer het bericht van Bram Jansen"
-              tooltip-timing="never"
-            ></nldd-icon-button>
-          </nldd-tooltip>
         </nldd-message>
       </nldd-message-list>
       <nldd-message-composer
@@ -579,7 +472,6 @@ nldd-popover                             een voor het hele gesprek
     </nldd-messenger>
   </nldd-page>
 </nldd-shell>
-<nldd-visually-hidden role="status"></nldd-visually-hidden>
 <nldd-popover
   id="reacties"
   accessible-label="Reacties"
@@ -725,7 +617,7 @@ nldd-popover                             een voor het hele gesprek
         >
           <nldd-avatar
             slot="avatar"
-            icon="sparkles"
+            icon="ai"
             decorative
           ></nldd-avatar>
           <nldd-rich-text spacing="tight">
@@ -750,17 +642,6 @@ nldd-popover                             een voor het hele gesprek
             layout="row"
             gap="4"
           >
-            <nldd-tooltip
-              text="Kopieer"
-            >
-              <nldd-icon-button
-                appearance="neutral-base"
-                size="sm"
-                icon="copy"
-                text="Kopieer"
-                tooltip-timing="never"
-              ></nldd-icon-button>
-            </nldd-tooltip>
             <nldd-icon-button
               appearance="neutral-base"
               size="sm"
@@ -788,24 +669,26 @@ nldd-popover                             een voor het hele gesprek
         accessible-label="Vraag aan de assistent"
         placeholder="Stel een vraag"
       >
-        <nldd-button-group
+        <nldd-container
           slot="top"
-          size="sm"
+          layout="wrap"
+          gap="4"
         >
           <nldd-button
             appearance="secondary"
+            size="sm"
             text="Hoe lever ik de foto aan?"
           ></nldd-button>
           <nldd-button
             appearance="secondary"
+            size="sm"
             text="Wanneer hoor ik meer?"
           ></nldd-button>
-        </nldd-button-group>
+        </nldd-container>
       </nldd-message-composer>
     </nldd-messenger>
   </nldd-page>
 </nldd-shell>
-<nldd-visually-hidden role="status"></nldd-visually-hidden>
 ```
 
 Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagina, met de messenger.
@@ -816,9 +699,9 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Een antwoord dat binnenkomt, is `busy`.** Zet `busy` op het bericht zolang de tekst binnenkomt, en op de composer: de verstuurknop wordt dan een stopknop, die `stop` vuurt. Zolang `busy` aan staat, staan er drie puntjes onder de tekst, zodat een pauze niet als het einde leest. Haal het weg als het antwoord klaar is. Een schermlezer hoort het antwoord dan één keer, in zijn geheel, en niet elk woord. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de markdown en voeg geen HTML toe aan wat er al stond: een codeblok of lijst die nog niet af is, staat dan elke keer goed.
 
-**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan kopiëren, opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen. Goed en slecht sluiten elkaar uit: zet de een aan, en je app zet de ander uit. Maak er geen radioknoppen van, want een tweede klik haalt het oordeel weer weg.
+**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen. Goed en slecht sluiten elkaar uit: zet de een aan, en je app zet de ander uit. Maak er geen radioknoppen van, want een tweede klik haalt het oordeel weer weg.
 
-**Suggesties staan boven het veld en versturen meteen.** Een [`nldd-button-group`](../../nldd-design/reference.md#nldd-button-group) met `size="sm"` in `slot="top"` van de composer. Een klik verstuurt de vraag, want wie een suggestie kiest, wil die vraag stellen. Haal de suggesties weg zodra het gesprek begonnen is.
+**Suggesties staan boven het veld en versturen meteen.** Zet ze als [`nldd-button`](../../nldd-design/reference.md#nldd-button) met `size="sm"` in een [`nldd-container`](../../nldd-design/reference.md#nldd-container) met `layout="wrap"`, in `slot="top"` van de composer. Zo blijven ze links staan en gaan ze door op de volgende regel, hoeveel het er ook zijn. Een [`nldd-button-group`](../../nldd-design/reference.md#nldd-button-group) is voor hooguit drie knoppen, en stapelt ze over de volle breedte als ze niet passen. Een klik verstuurt de vraag, want wie een suggestie kiest, wil die vraag stellen. Haal de suggesties weg zodra het gesprek begonnen is.
 
 ## Toegankelijkheid
 

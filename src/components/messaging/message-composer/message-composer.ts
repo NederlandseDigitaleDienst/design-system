@@ -8,17 +8,18 @@
  * between the controls; text that does not fit there gets the full width, with
  * the controls in a row under it, until it fits on one line again. With no
  * controls in `start` and `end` the text stays beside the send button, which
- * stands at the last line. Put an
- * nldd-text-editor in it for formatting, mentions and a toolbar: the composer
- * makes it `embedded`, gives it `enter-sends`, one row to start from and ten
- * at most (`rows` and `max-rows`, unless you set them), and its own
- * `accessible-label` and `placeholder`, and the editor takes the place of
- * the textarea. The text, with the toolbar of the editor above it, then has the
- * full width, and the controls of `start` and `end` and the send button go in
- * a row under it, as in the chat apps with formatting. The composer sets the
- * `size` of that toolbar to `sm`, the size of the other controls. Past ten
- * rows, or 40% of the messenger, the text scrolls inside the editor, under its toolbar. The ring goes
- * round the composer while the text has focus; a control in the toolbar has
+ * stands at the last line.
+ *
+ * Put an nldd-text-editor in it for formatting, mentions and a toolbar: the
+ * composer makes it `embedded`, gives it `enter-sends`, one row to start from
+ * and ten at most (`rows` and `max-rows`, unless you set them), and its own
+ * `accessible-label` and `placeholder`, and the editor takes the place of the
+ * textarea. The text, with the toolbar of the editor above it, then has the full
+ * width, and the controls of `start` and `end` and the send button go in a row
+ * under it, as in the chat apps with formatting. The composer sets the `size` of
+ * that toolbar to `sm`, the size of the other controls. Past ten rows, or 40% of
+ * the messenger, the text scrolls inside the editor, under its toolbar. The ring
+ * goes round the composer while the text has focus; a control in the toolbar has
  * its own.
  *
  * Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a
@@ -34,7 +35,8 @@
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
  * process. The send button becomes a stop button that fires `stop`, and Enter
- * sends nothing, but you can keep writing. Clear `busy` when the answer is in.
+ * sends nothing, but you can keep writing. Clear `busy` when the answer is in:
+ * focus on the stop button then goes to the field.
  *
  * The send button shows once there is text: an empty field has nothing to
  * send. It is never disabled. Other controls go in `start` (add a file, more
@@ -223,6 +225,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	override formValue(): FormValue {
 		return this.value;
+	}
+
+	/** The send and the stop button take each other's place, focus and all. */
+	override willUpdate(changed: PropertyValues): void {
+		super.willUpdate(changed);
+		if (changed.has('busy') && this.shadowRoot?.activeElement?.closest('.message-composer__action-button')) this.focus();
 	}
 
 	override updated(changed: PropertyValues): void {

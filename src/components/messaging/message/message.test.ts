@@ -1,25 +1,31 @@
-import { describe, it, expect, afterEach, beforeAll } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message.js';
 import '../../content/text/text.js';
 import '../../actions/button/button.js';
+import '../../content/rich-text/rich-text.js';
 import '../../layout/container/container.js';
 import type { NLDDMessage } from './message.js';
 
 describe('nldd-message', () => {
 	let el: NLDDMessage;
+	let unload: () => void;
 
 	// A test file before this one can leave the mouse where the message comes, and
 	// under the mouse it shows its actions.
 	beforeAll(async () => {
+		// The icon of the button to copy has no size without them.
+		unload = loadTokens();
 		const corner = document.createElement('div');
 		corner.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 4px; height: 4px';
 		document.body.append(corner);
 		await userEvent.hover(corner);
 		corner.remove();
 	});
+
+	afterAll(() => unload());
 
 	afterEach(() => {
 		if (el) cleanup(el);
@@ -118,7 +124,7 @@ describe('nldd-message', () => {
 			const content = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
 			const action = el.querySelector('button')!.getBoundingClientRect();
 			// Level with the bubble; the corner of a plain message has a test of its own.
-			if (!attributes.includes('plain')) expect(Math.round(action.top)).toBe(Math.round(content.top));
+			if (!attributes.includes('plain')) expect(action.top + action.height / 2).toBeCloseTo(content.top + content.height / 2, 0);
 			if (side === 'right') expect(action.left).toBeGreaterThanOrEqual(content.right);
 			else expect(action.right).toBeLessThanOrEqual(content.left);
 			cleanup(el);
@@ -140,7 +146,7 @@ describe('nldd-message', () => {
 		for (const [attributes, text] of [['', 'Hallo'], ['', 'Hallo<br>daar'], ['continued', 'Hallo'], ['continued', 'Hallo<br>daar']] as const) {
 			const actions = '<button slot="actions" expanded style="min-height: 10px; line-height: 24px">Meer</button>';
 			const height = async (inner: string) => {
-				el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" ${attributes} style="${tokens}">${text}${inner}</nldd-message>`);
+				el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" no-copy ${attributes} style="${tokens}">${text}${inner}</nldd-message>`);
 				await waitForUpdate(el);
 				return el.getBoundingClientRect().height;
 			};
@@ -161,19 +167,14 @@ describe('nldd-message', () => {
 	});
 
 	it('leaves less room beside a bubble without actions, and is no wider than a line reads well', async () => {
-		const unload = loadTokens();
-		try {
-			const text = 'Tekst '.repeat(80);
-			const actions = '<button slot="actions">Kopieer</button>';
-			for (const [width, slotted, expected] of [[400, '', 352], [400, actions, 320], [1000, '', 640], [1000, actions, 640]] as const) {
-				const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message outgoing>${text}${slotted}</nldd-message></div>`);
-				el = pane.querySelector('nldd-message')!;
-				await waitForUpdate(el);
-				expect(el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().width).toBeCloseTo(expected, 0);
-				cleanup(pane);
-			}
-		} finally {
-			unload();
+		const text = 'Tekst '.repeat(80);
+		const actions = '<button slot="actions" style="box-sizing: border-box; width: 32px; padding: 0">R</button>';
+		for (const [width, slotted, expected] of [[400, '', 352], [400, actions, 320], [1000, '', 640], [1000, actions, 640]] as const) {
+			const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message outgoing>${text}${slotted}</nldd-message></div>`);
+			el = pane.querySelector('nldd-message')!;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().width).toBeCloseTo(expected, 0);
+			cleanup(pane);
 		}
 	});
 
@@ -247,6 +248,105 @@ describe('nldd-message', () => {
 		expect(open()).toBe(false);
 	});
 
+	it('makes a rich text as wide as its text in a bubble, and only there', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk"><nldd-rich-text><p>Hoi!</p></nldd-rich-text></nldd-message>');
+		await waitForUpdate(el);
+		const text = el.querySelector('nldd-rich-text')!;
+		expect(text.getAttribute('width')).toBe('fit-content');
+		el.variant = 'plain';
+		await waitForUpdate(el);
+		expect(text.hasAttribute('width')).toBe(false);
+		el._listVariant = 'bubble';
+		el.variant = undefined;
+		await waitForUpdate(el);
+		expect(text.getAttribute('width')).toBe('fit-content');
+		cleanup(el);
+		// A width of your own stays, also in a plain message.
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk" variant="plain"><nldd-rich-text width="fit-content"><p>Hoi!</p></nldd-rich-text></nldd-message>');
+		await waitForUpdate(el);
+		expect(el.querySelector('nldd-rich-text')!.getAttribute('width')).toBe('fit-content');
+	});
+
+	describe('copying', () => {
+		const button = () => el.shadowRoot!.querySelector('.message__copy-button nldd-icon-button');
+		/** Presses the button, and gives what went to the clipboard. */
+		async function copy(): Promise<Record<string, string>> {
+			const copied: Record<string, string> = {};
+			const write = vi.spyOn(navigator.clipboard, 'write').mockImplementation(async ([item]) => {
+				for (const type of item.types) copied[type] = await (await item.getType(type)).text();
+			});
+			const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(async (text) => { copied['text/plain'] = text; });
+			try {
+				button()!.shadowRoot!.querySelector('button')!.click();
+				await vi.waitFor(() => expect(el._copy.state).toBe('success'));
+				await waitForUpdate(el);
+			} finally {
+				write.mockRestore();
+				writeText.mockRestore();
+			}
+			return copied;
+		}
+
+		it('copies the text, without the author, the footer and the actions', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" datetime="2026-12-10T14:32"><nldd-text text="Kosten 2 * 3 euro"></nldd-text><button slot="actions">Meer</button><span slot="footer">Bron</span></nldd-message>');
+			await waitForUpdate(el);
+			expect(await copy()).toEqual({ 'text/plain': 'Kosten 2 * 3 euro' });
+		});
+
+		it('copies formatted text as Markdown and with its formatting', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Assistent"><nldd-rich-text><p>Er <strong>mist</strong>:</p><ul><li>een foto</li></ul></nldd-rich-text></nldd-message>');
+			await waitForUpdate(el);
+			const copied = await copy();
+			expect(copied['text/plain']).toBe('Er **mist**:\n\n- een foto');
+			expect(copied['text/html']).toBe('<p>Er <strong>mist</strong>:</p><ul><li>een foto</li></ul>');
+		});
+
+		it('says that it worked, or not, and whose message it is', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const status = () => el.shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
+			expect([button()!.getAttribute('accessible-label'), status()]).toEqual(['Kopieer het bericht van Anouk', '']);
+			await copy();
+			expect([button()!.getAttribute('accessible-label'), button()!.getAttribute('icon'), status()]).toEqual(['Gekopieerd', 'check-mark', 'Gekopieerd']);
+			// In view until the reader moves on.
+			expect(frame().classList.contains('shows-actions')).toBe(true);
+			(button() as HTMLElement).blur();
+			await waitForUpdate(el);
+			expect([button()!.getAttribute('icon'), status(), frame().classList.contains('shows-actions')]).toEqual(['copy', '', false]);
+
+			const write = vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+			button()!.shadowRoot!.querySelector('button')!.click();
+			await vi.waitFor(() => expect(status()).toBe('Kopiëren mislukt'));
+			write.mockRestore();
+			el.outgoing = true;
+			el._copy.clear();
+			await waitForUpdate(el);
+			expect(button()!.getAttribute('accessible-label')).toBe('Kopieer je bericht');
+		});
+
+		it('has no button with no-copy, while busy, or where the browser does not allow it', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" no-copy>Hallo</nldd-message>');
+			await waitForUpdate(el);
+			expect(button()).toBeNull();
+			el.noCopy = false;
+			el.busy = true;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('.message__actions')!.checkVisibility()).toBe(false);
+			cleanup(el);
+			const own = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+			Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+			try {
+				el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				expect(button()).toBeNull();
+				expect(frame().classList.contains('has-actions')).toBe(false);
+			} finally {
+				if (own) Object.defineProperty(navigator, 'clipboard', own);
+				else delete (navigator as { clipboard?: unknown }).clipboard;
+			}
+		});
+	});
+
 	describe('a tap on a touch screen', () => {
 		const shown = (message = el) => message.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions');
 		async function press(target: Element, pointerType = 'touch'): Promise<void> {
@@ -299,7 +399,7 @@ describe('nldd-message', () => {
 			await press(el.querySelector('p')!, 'mouse');
 			expect(shown()).toBe(false);
 			cleanup(el);
-			el = await fixture<NLDDMessage>('<nldd-message author="Anouk"><p>Hallo</p></nldd-message>');
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" no-copy><p>Hallo</p></nldd-message>');
 			await waitForUpdate(el);
 			await press(el.querySelector('p')!);
 			expect(shown()).toBe(false);

@@ -223,7 +223,7 @@ describe('nldd-code-viewer', () => {
 		try {
 			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>hello world</nldd-code-viewer>');
 			await waitForUpdate(el);
-			(el as unknown as NLDDCodeViewer)._onCopyClick();
+			(el as unknown as NLDDCodeViewer)._copy.press();
 			await waitForUpdate(el);
 			expect(writeText).toHaveBeenCalledWith('hello world');
 		} finally {
@@ -237,9 +237,9 @@ describe('nldd-code-viewer', () => {
 		try {
 			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>x</nldd-code-viewer>');
 			await waitForUpdate(el);
-			await (el as unknown as NLDDCodeViewer)._onCopyClick();
+			await (el as unknown as NLDDCodeViewer)._copy.press();
 			await waitForUpdate(el);
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('success');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('success');
 			const iconBtn = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-icon-button');
 			expect(iconBtn!.getAttribute('icon')).toBe('check-mark');
 			const tooltip = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-tooltip');
@@ -255,9 +255,9 @@ describe('nldd-code-viewer', () => {
 		try {
 			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>x</nldd-code-viewer>');
 			await waitForUpdate(el);
-			await (el as unknown as NLDDCodeViewer)._onCopyClick();
+			await (el as unknown as NLDDCodeViewer)._copy.press();
 			await waitForUpdate(el);
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('failure');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('failure');
 			const iconBtn = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-icon-button');
 			expect(iconBtn!.getAttribute('icon')).toBe('copy');
 			const tooltip = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-tooltip');
@@ -275,16 +275,16 @@ describe('nldd-code-viewer', () => {
 			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>x</nldd-code-viewer>');
 			const litEl = el as HTMLElement & { updateComplete: Promise<boolean> };
 			await litEl.updateComplete;
-			await (el as unknown as NLDDCodeViewer)._onCopyClick();
+			await (el as unknown as NLDDCodeViewer)._copy.press();
 			await litEl.updateComplete;
 			await vi.advanceTimersByTimeAsync(5000);
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('failure');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('failure');
 
 			const iconBtn = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-icon-button')!;
 			iconBtn.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('idle');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('idle');
 		} finally {
 			vi.useRealTimers();
 			Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
@@ -299,11 +299,11 @@ describe('nldd-code-viewer', () => {
 			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>x</nldd-code-viewer>');
 			const litEl = el as HTMLElement & { updateComplete: Promise<boolean> };
 			await litEl.updateComplete;
-			await (el as unknown as NLDDCodeViewer)._onCopyClick();
+			await (el as unknown as NLDDCodeViewer)._copy.press();
 			await litEl.updateComplete;
 			await vi.advanceTimersByTimeAsync(5000);
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('success');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('success');
 			const tooltip = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-tooltip')!;
 			expect(tooltip.hasAttribute('open')).toBe(true);
 
@@ -313,12 +313,12 @@ describe('nldd-code-viewer', () => {
 			tooltip.dispatchEvent(new PointerEvent('pointerenter'));
 			await vi.advanceTimersByTimeAsync(1000);
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('success');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('success');
 
 			tooltip.dispatchEvent(new PointerEvent('pointerleave'));
 			await vi.advanceTimersByTimeAsync(400);
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('idle');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('idle');
 		} finally {
 			vi.useRealTimers();
 			Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
@@ -334,16 +334,16 @@ describe('nldd-code-viewer', () => {
 			await litEl.updateComplete;
 			const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
 			// As on touch: the tap focuses the button, and the pointer leaves right after.
-			await (el as unknown as NLDDCodeViewer)._onCopyClick({ currentTarget: button } as unknown as Event);
+			await (el as unknown as NLDDCodeViewer)._copy.press({ currentTarget: button } as unknown as Event);
 			await litEl.updateComplete;
 			const tooltip = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-tooltip')!;
 			tooltip.dispatchEvent(new PointerEvent('pointerleave'));
 			await new Promise((resolve) => setTimeout(resolve, 400));
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('success');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('success');
 			button.blur();
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('idle');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('idle');
 		} finally {
 			Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
 		}
@@ -356,12 +356,12 @@ describe('nldd-code-viewer', () => {
 			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>x</nldd-code-viewer>');
 			const litEl = el as HTMLElement & { updateComplete: Promise<boolean> };
 			await litEl.updateComplete;
-			await (el as unknown as NLDDCodeViewer)._onCopyClick();
+			await (el as unknown as NLDDCodeViewer)._copy.press();
 			await litEl.updateComplete;
 			const iconBtn = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-icon-button')!;
 			iconBtn.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('idle');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('idle');
 		} finally {
 			Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
 		}
@@ -375,17 +375,17 @@ describe('nldd-code-viewer', () => {
 			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>x</nldd-code-viewer>');
 			const litEl = el as HTMLElement & { updateComplete: Promise<boolean> };
 			await litEl.updateComplete;
-			await (el as unknown as NLDDCodeViewer)._onCopyClick();
+			await (el as unknown as NLDDCodeViewer)._copy.press();
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('success');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('success');
 			const tooltip = el.shadowRoot!.querySelector('.code-viewer__copy-button nldd-tooltip')!;
 			tooltip.dispatchEvent(new CustomEvent('dismiss', { bubbles: true, composed: true }));
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('idle');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('idle');
 			expect(tooltip.hasAttribute('open')).toBe(false);
 			await vi.advanceTimersByTimeAsync(2100);
 			await litEl.updateComplete;
-			expect((el as unknown as NLDDCodeViewer)._copyState).toBe('idle');
+			expect((el as unknown as NLDDCodeViewer)._copy.state).toBe('idle');
 		} finally {
 			vi.useRealTimers();
 			Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
@@ -400,12 +400,12 @@ describe('nldd-code-viewer', () => {
 			const viewer = el as unknown as NLDDCodeViewer;
 			await viewer.updateComplete;
 			const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
-			await viewer._onCopyClick({ currentTarget: button } as unknown as Event);
+			await viewer._copy.press({ currentTarget: button } as unknown as Event);
 			await viewer.updateComplete;
-			expect(viewer._copyState).toBe('success');
+			expect(viewer._copy.state).toBe('success');
 			window.dispatchEvent(new Event('scroll'));
 			await viewer.updateComplete;
-			expect(viewer._copyState).toBe('idle');
+			expect(viewer._copy.state).toBe('idle');
 			const iconBtn = el.shadowRoot!.querySelector('nldd-icon-button')!;
 			expect(iconBtn.getAttribute('icon')).toBe('copy');
 			expect(el.shadowRoot!.querySelector('nldd-tooltip')!.hasAttribute('open')).toBe(false);
@@ -427,11 +427,11 @@ describe('nldd-code-viewer', () => {
 			const viewer = host.firstElementChild as NLDDCodeViewer;
 			await viewer.updateComplete;
 			const button = viewer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
-			await viewer._onCopyClick({ currentTarget: button } as unknown as Event);
+			await viewer._copy.press({ currentTarget: button } as unknown as Event);
 			await viewer.updateComplete;
-			expect(viewer._copyState).toBe('success');
+			expect(viewer._copy.state).toBe('success');
 			(host.shadowRoot!.firstElementChild as HTMLElement).scrollTop = 20;
-			await until(() => viewer._copyState === 'idle');
+			await until(() => viewer._copy.state === 'idle');
 			expect(viewer.shadowRoot!.querySelector('nldd-tooltip')!.hasAttribute('open')).toBe(false);
 		} finally {
 			host.remove();
@@ -450,26 +450,26 @@ describe('nldd-code-viewer', () => {
 			const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
 
 			button.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
-			await viewer._onCopyClick({ currentTarget: button } as unknown as Event);
+			await viewer._copy.press({ currentTarget: button } as unknown as Event);
 			await viewer.updateComplete;
-			expect(viewer._copyState).toBe('success');
+			expect(viewer._copy.state).toBe('success');
 			await vi.advanceTimersByTimeAsync(2100);
 			await viewer.updateComplete;
-			expect(viewer._copyState).toBe('idle');
+			expect(viewer._copy.state).toBe('idle');
 
 			button.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'pen', bubbles: true, composed: true }));
-			await viewer._onCopyClick({ currentTarget: button } as unknown as Event);
+			await viewer._copy.press({ currentTarget: button } as unknown as Event);
 			await viewer.updateComplete;
 			await vi.advanceTimersByTimeAsync(2100);
 			await viewer.updateComplete;
-			expect(viewer._copyState).toBe('idle');
+			expect(viewer._copy.state).toBe('idle');
 
 			button.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true, composed: true }));
-			await viewer._onCopyClick({ currentTarget: button } as unknown as Event);
+			await viewer._copy.press({ currentTarget: button } as unknown as Event);
 			await viewer.updateComplete;
 			await vi.advanceTimersByTimeAsync(2100);
 			await viewer.updateComplete;
-			expect(viewer._copyState).toBe('success');
+			expect(viewer._copy.state).toBe('success');
 		} finally {
 			vi.useRealTimers();
 			Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
@@ -823,7 +823,7 @@ describe('nldd-code-viewer diff', () => {
 		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 		try {
 			await mount();
-			el._onCopyClick();
+			el._copy.press();
 			await waitForUpdate(el);
 			expect(writeText).toHaveBeenCalledWith(DIFF);
 		} finally {

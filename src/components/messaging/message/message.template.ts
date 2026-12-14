@@ -3,8 +3,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMessage } from './message.js';
 import '../../content/tag/tag.js';
 
-function renderHeader(component: NLDDMessage): TemplateResult {
-	const time = component._time;
+function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 	return html`
 		<div class="message__header"
 			id="header"
@@ -30,11 +29,22 @@ function renderActions(component: NLDDMessage): TemplateResult {
 	return html`
 		<div class="message__actions">
 			<slot name="actions" @slotchange=${component._handleNamedSlotChange}></slot>
+			${component._canCopy ? html`
+				<div class="message__copy-button">
+					${component._copy.renderButton()}
+				</div>
+				<div class="message__copy-status"
+					role="status"
+				>
+					${component._copy.announcement}
+				</div>
+			` : nothing}
 		</div>
 	`;
 }
 
 export function messageTemplate(component: NLDDMessage): TemplateResult {
+	const time = component._time;
 	const plain = component._shownVariant === 'plain';
 	const modifiers = {
 		'message--bubble': !plain,
@@ -46,12 +56,12 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-outgoing': component.outgoing,
 		'is-continued': component.continued,
 		'is-busy': component.busy,
-		'has-header': Boolean(component.author || component.ai || component._time),
+		'has-header': Boolean(component.author || component.ai || time),
 		'has-avatar': component._hasAvatar && !hidesAuthor,
 		'hides-author': hidesAuthor,
-		'has-content': component._hasContent,
-		'has-actions': component._hasActions,
-		'shows-actions': component._actionsOpen || component._tapped,
+		'has-actions': component._hasActions || component._canCopy,
+		'has-own-actions': component._hasActions,
+		'shows-actions': component._actionsOpen || component._tapped || component._copy.state !== 'idle',
 		'has-footer': component._hasFooter,
 	};
 	return html`
@@ -63,10 +73,10 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				<slot name="avatar" @slotchange=${component._handleNamedSlotChange}></slot>
 			</div>
 			<div class="message__body">
-				${renderHeader(component)}
+				${renderHeader(component, time)}
 				<div class="message__row">
 					<div class="message__content">
-						<slot @slotchange=${component._handleDefaultSlotChange}></slot>
+						<slot @slotchange=${component._fitRichText}></slot>
 						${component.busy ? html`
 							<span class="message__typing">
 								<span class="message__typing-dot"></span>

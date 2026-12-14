@@ -148,6 +148,23 @@ describe('nldd-message-composer', () => {
 		expect(el.value).toBe('Hallo');
 	});
 
+	it('gives focus on the stop button to the field when the answer is in, and only then', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		await waitForUpdate(el);
+		const active = () => el.shadowRoot!.activeElement?.localName;
+		el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
+		expect(active()).toBe('nldd-icon-button');
+		el.busy = false;
+		await waitForUpdate(el);
+		expect(active()).toBe('textarea');
+		(document.activeElement as HTMLElement).blur();
+		el.busy = true;
+		await waitForUpdate(el);
+		el.busy = false;
+		await waitForUpdate(el);
+		expect(document.activeElement).toBe(document.body);
+	});
+
 	it('turns the send button into a stop button while busy, and Enter sends nothing', async () => {
 		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
 		const sent = vi.fn();

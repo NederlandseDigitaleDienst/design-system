@@ -1,0 +1,174 @@
+const BLOCK = new Set((
+	'address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 '
+	+ 'header hr li main nav ol p pre section summary table ul'
+).split(' '));
+
+const MARKUP = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
+
+const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
+const isBlock = (node: Node): node is Element => isElement(node) && BLOCK.has(node.localName);
+
+/** Whether there is anything in it that plain text cannot say. */
+export function hasMarkup(root: ParentNode): boolean {
+	return root.querySelector(MARKUP) !== null;
+}
+
+/** A backslash before what would read as markup, and before nothing else: a
+ *  name like `aantal_dagen` or a sum like `2 * 3` stays as it is. */
+function escapeText(text: string): string {
+	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
+	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
+	return text.replace(/\\(?=[!-/:-@[-`{-~])|[`*_[<]|~~/g, (match, at: number) => {
+		const before = text[at - 1];
+		const after = text[at + match.length];
+		if (match === '*' && isSpace(before) && isSpace(after)) return match;
+		if (match === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
+		if (match === '[' && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
+		if (match === '<' && !/[a-z/!]/i.test(after ?? '')) return match;
+		return `\\${match}`;
+	});
+}
+
+/** The same for what only means something at the start of a line. */
+function escapeLine(line: string): string {
+	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
+}
+
+/** The mark goes against the words: `** tekst**` is not bold. */
+function mark(text: string, sign: string): string {
+	const [, before, words, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)!;
+	return words ? `${before}${sign}${words}${sign}${after}` : text;
+}
+
+/** A run of backticks in the code asks for a longer one around it. */
+function fence(text: string, least: number): string {
+	const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+	return '`'.repeat(Math.max(least, longest + 1));
+}
+
+function codeSpan(text: string): string {
+	if (!text) return '';
+	const ticks = fence(text, 1);
+	const space = /^`|`$/.test(text) ? ' ' : '';
+	return `${ticks}${space}${text}${space}${ticks}`;
+}
+
+function inlineElement(element: Element, escape: boolean): string {
+	const content = () => inline(element.childNodes, escape);
+	switch (element.localName) {
+		case 'br': return escape ? '\\\n' : '\n';
+		case 'strong':
+		case 'b': return mark(content(), '**');
+		case 'em':
+		case 'i': return mark(content(), '*');
+		case 's':
+		case 'del': return mark(content(), '~~');
+		case 'code':
+		case 'kbd':
+		case 'samp': return codeSpan(element.textContent!);
+		case 'q': return `“${content()}”`;
+		case 'img': return `![${element.getAttribute('alt') ?? ''}](${element.getAttribute('src') ?? ''})`;
+		case 'a': {
+			const href = element.getAttribute('href');
+			if (!href) return content();
+			// An address with a space or a bracket in it needs brackets of its own.
+			return element.textContent === href ? href : `[${content().trim()}](${/[\s()]/.test(href) ? `<${href}>` : href})`;
+		}
+		default: return content();
+	}
+}
+
+function inline(nodes: Iterable<Node>, escape: boolean): string {
+	let out = '';
+	for (const node of nodes) {
+		let text = '';
+		if (node.nodeType === Node.TEXT_NODE) {
+			const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
+			text = escape ? escapeText(collapsed) : collapsed;
+		} else if (isElement(node)) text = inlineElement(node, escape);
+		// Whitespace collapses across elements too.
+		if (/^ /.test(text) && /\s$/.test(out)) text = text.slice(1);
+		out += text;
+	}
+	return out;
+}
+
+const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`);
+
+function list(element: Element, escape: boolean): string {
+	const items = [...element.children].filter((child) => child.localName === 'li').map((item) => blocks(item, escape));
+	let number = Number(element.getAttribute('start') ?? 1);
+	// An item with paragraphs of its own asks for air between them all.
+	const loose = [...element.children].some((item) => item.querySelectorAll(':scope > p').length > 1);
+	return items.map((parts) => {
+		const marker = element.localName === 'ol' ? `${number++}. ` : '- ';
+		return marker + indent(parts.join(loose ? '\n\n' : '\n'), ' '.repeat(marker.length));
+	}).join(loose ? '\n\n' : '\n');
+}
+
+function table(element: Element, escape: boolean): string[] {
+	const caption = element.querySelector('caption');
+	const rows = [...element.querySelectorAll('tr')].map((row) => [...row.children].map((cell) => blocks(cell, escape).join(' ').replace(/\\?\n/g, ' ').replace(/\|/g, '\\|')));
+	if (!rows.length) return [];
+	const width = Math.max(...rows.map((row) => row.length));
+	const line = (cells: string[]) => `| ${Array.from({ length: width }, (_, index) => cells[index] ?? '').join(' | ')} |`;
+	const [head, ...body] = rows;
+	return [...(caption ? blocks(caption, escape) : []), [line(head), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join('\n')];
+}
+
+function block(element: Element, escape: boolean): string[] {
+	const name = element.localName;
+	switch (name) {
+		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
+			return [`${'#'.repeat(Number(name[1]))} ${inline(element.childNodes, escape).replace(/\\?\n/g, ' ').trim()}`];
+		case 'hr': return ['---'];
+		case 'ul':
+		case 'ol': return [list(element, escape)];
+		case 'table': return table(element, escape);
+		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/ $/gm, '')];
+		case 'pre': {
+			const language = /\blanguage-([\w+#-]+)/.exec(element.querySelector('code')?.className ?? '')?.[1] ?? '';
+			const text = element.textContent!.replace(/\n$/, '');
+			const ticks = fence(text, 3);
+			return [`${ticks}${language}\n${text}\n${ticks}`];
+		}
+		case 'dl': {
+			const lines: string[] = [];
+			for (const part of element.querySelectorAll('dt, dd')) {
+				const text = blocks(part, escape).join(' ');
+				if (part.localName === 'dt') lines.push(`- ${mark(text, '**')}:`);
+				else lines.push(`${lines.pop() ?? '-'} ${text}`);
+			}
+			return [lines.join('\n')];
+		}
+		case 'summary': return [mark(inline(element.childNodes, escape), '**').trim()];
+		default: return blocks(element, escape);
+	}
+}
+
+function blocks(parent: Node, escape: boolean): string[] {
+	const out: string[] = [];
+	let run: Node[] = [];
+	const flush = () => {
+		const text = inline(run, escape).split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n').replace(/^(\\?\n)+|\\?\n*$/g, '').trim();
+		if (text) out.push(text);
+		run = [];
+	};
+	for (const node of parent.childNodes) {
+		if (isBlock(node)) {
+			flush();
+			out.push(...block(node, escape));
+		} else run.push(node);
+	}
+	flush();
+	return out.filter(Boolean);
+}
+
+/**
+ * The HTML in `root` as Markdown (GitHub flavored). HTML without any markup,
+ * only paragraphs and line breaks, comes out as the plain text it is, so
+ * nothing in it gets a backslash.
+ */
+export function toMarkdown(root: ParentNode & Node): string {
+	return blocks(root, hasMarkup(root)).join('\n\n');
+}

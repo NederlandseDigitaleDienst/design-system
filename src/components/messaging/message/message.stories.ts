@@ -112,13 +112,6 @@ export const MetActiesEnReacties = {
 				icon="add-emoji"
 				text="Reactie geven"
 			></nldd-icon-button>
-			<nldd-icon-button
-				slot="actions"
-				appearance="neutral-transparent"
-				size="sm"
-				icon="copy"
-				text="Kopieer"
-			></nldd-icon-button>
 			<nldd-button
 				slot="footer"
 				appearance="neutral-base"
@@ -129,7 +122,7 @@ export const MetActiesEnReacties = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Knoppen in `actions` staan naast het bericht en verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Reacties staan in `footer`. Wat de knoppen doen, staat in het patroon [Chat](/patronen/chat/).' } },
+		docs: { description: { story: 'De knop om te kopiëren heeft elk bericht zelf; met `no-copy` laat je hem weg. Je eigen knoppen in `actions` staan ervoor. Ze staan naast het bericht en verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Reacties staan in `footer`. Wat de knoppen doen, staat in het patroon [Chat](/patronen/chat/).' } },
 	},
 };
 
@@ -140,7 +133,7 @@ export const AntwoordVanEenAssistent = {
 			<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
 		</nldd-message>
 		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai>
-			<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
 				<ul>
@@ -153,7 +146,6 @@ export const AntwoordVanEenAssistent = {
 			</nldd-text>
 			<nldd-spacer slot="footer" size="8"></nldd-spacer>
 			<nldd-container slot="footer" layout="row" gap="4">
-				<nldd-icon-button appearance="neutral-base" size="sm" icon="copy" text="Kopieer"></nldd-icon-button>
 				<nldd-icon-button appearance="neutral-base" size="sm" icon="arrow-clockwise" text="Opnieuw"></nldd-icon-button>
 				<nldd-icon-button appearance="neutral-base" size="sm" icon="hand-thumbs-up" text="Goed antwoord"></nldd-icon-button>
 				<nldd-icon-button appearance="neutral-base" size="sm" icon="hand-thumbs-down" text="Slecht antwoord"></nldd-icon-button>
@@ -169,11 +161,11 @@ export const ToestandBusy = {
 	name: 'Toestand busy',
 	render: () => html`
 		<nldd-message variant="plain" author="Assistent" ai busy>
-			<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
 		</nldd-message>
 		<nldd-spacer size="24"></nldd-spacer>
 		<nldd-message variant="plain" author="Assistent" ai busy>
-			<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
 			<nldd-text text="Voor Aanvraag A-1042 ontbreken nog twee stukken:"></nldd-text>
 		</nldd-message>
 	`,

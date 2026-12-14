@@ -1,7 +1,7 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { fixture, cleanup } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './message-list.js';
-import '../../layout/page/page.js';
 import '../message/message.js';
 import '../../layout/divider/divider.js';
 import type { NLDDMessageList } from './message-list.js';
@@ -15,6 +15,11 @@ function message(author: string, text: string, attrs = ''): string {
 
 describe('nldd-message-list', () => {
 	let el: NLDDMessageList;
+	let unload: () => void;
+
+	// The icon of the button to copy has no size without them.
+	beforeAll(() => { unload = loadTokens(); });
+	afterAll(() => unload());
 
 	afterEach(() => {
 		if (el) cleanup(el);
@@ -210,62 +215,60 @@ describe('nldd-message-list', () => {
 		expect(Math.round(first.getBoundingClientRect().top)).toBe(Math.round(before));
 	});
 
-	it('scrolls with what it stands in when it has no height of its own', async () => {
-		const pane = document.createElement('div');
-		pane.style.cssText = 'height: 300px; overflow-y: auto';
-		pane.innerHTML = `<nldd-message-list accessible-label="Gesprek">${Array.from({ length: 8 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}</nldd-message-list>`;
-		document.body.append(pane);
-		const list = pane.querySelector('nldd-message-list')!;
-		await list.updateComplete;
+	it('goes to your own message when the answer to it comes in at the same moment', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 100;
 		await frame();
-		const paneAtEnd = () => pane.scrollHeight - pane.scrollTop - pane.clientHeight < 4;
-		try {
-			// Opens at the latest message, in the pane around it.
-			expect(pane.scrollHeight).toBeGreaterThan(pane.clientHeight);
-			expect(paneAtEnd()).toBe(true);
-			list.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
-			await frame();
-			expect(paneAtEnd()).toBe(true);
-			// Near the top it asks for more, and the way back shows.
-			const more = vi.fn();
-			list.addEventListener('load-more', more);
-			pane.scrollTop = 0;
-			pane.dispatchEvent(new Event('scroll'));
-			await list.updateComplete;
-			expect(more).toHaveBeenCalledTimes(1);
-			expect(list.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false);
-			list.scrollToLatest();
-			await frame();
-			pane.dispatchEvent(new Event('scroll'));
-			await new Promise((resolve) => setTimeout(resolve, 600));
-			pane.dispatchEvent(new Event('scroll'));
-			expect(paneAtEnd()).toBe(true);
-		} finally {
-			pane.remove();
-		}
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Vraag', 'outgoing'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy></nldd-message>');
+		await frame();
+		expect(atEnd()).toBe(true);
 	});
 
-	it('stays at the latest message when the footer of its page grows while the document scrolls', async () => {
-		const root = document.documentElement;
-		// As the shell has it: the root element keeps its height, the page grows in it.
-		root.style.height = '100%';
-		try {
-			const page = await fixture<HTMLElement>(`<nldd-page sticky-footer style="--context-scroll-mode: root"><nldd-message-list accessible-label="Gesprek">${Array.from({ length: 60 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}</nldd-message-list><div slot="footer" style="height: 40px"></div></nldd-page>`);
-			el = page.querySelector('nldd-message-list')!;
-			for (let i = 0; i < 4; i++) await frame();
-			const last = messages().at(-1)!;
-			const footer = page.querySelector<HTMLElement>('[slot="footer"]')!;
-			const gap = () => footer.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
-			const before = gap();
-			expect(before).toBeGreaterThanOrEqual(0);
-			footer.style.height = '140px';
-			for (let i = 0; i < 3; i++) await frame();
-			expect(gap()).toBeCloseTo(before, 0);
-			cleanup(page);
-		} finally {
-			root.style.height = '';
-			root.scrollTop = 0;
-		}
+	it('leaves the reader where they are when something above them grows or goes', async () => {
+		await make(Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 600;
+		await frame();
+		const view = scroller().getBoundingClientRect().top;
+		const read = messages().find((item) => item.getBoundingClientRect().top > view)!;
+		const before = read.getBoundingClientRect().top;
+		const still = () => expect(Math.abs(read.getBoundingClientRect().top - before)).toBeLessThanOrEqual(1);
+		messages()[1].style.paddingBottom = '150px';
+		await frame();
+		still();
+		messages()[0].remove();
+		await frame();
+		still();
+		// What grows below changes nothing.
+		const top = scroller().scrollTop;
+		messages().at(-1)!.style.paddingBottom = '150px';
+		await frame();
+		expect(scroller().scrollTop).toBe(top);
+	});
+
+	it('asks for older messages until they fill the list, and opens at the latest', async () => {
+		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		await make('');
+		const more = vi.fn();
+		el.addEventListener('load-more', more);
+		await rest();
+		expect(more).not.toHaveBeenCalled();
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Een') + message('Anouk', 'Twee'));
+		await rest();
+		expect(more).toHaveBeenCalledTimes(1);
+		// Nothing older came: not asked again, also not after the loading.
+		el.loading = true;
+		await rest();
+		el.loading = false;
+		await rest();
+		expect(more).toHaveBeenCalledTimes(1);
+		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder'));
+		await rest();
+		expect(more).toHaveBeenCalledTimes(2);
+		el.insertAdjacentHTML('afterbegin', Array.from({ length: 12 }, (_, i) => message('Bram', `Ouder ${i}`)).join(''));
+		await rest();
+		expect(more).toHaveBeenCalledTimes(2);
+		expect(atEnd()).toBe(true);
 	});
 
 	it('scrolls by itself with a height of its own, also while its messages still fit', async () => {
@@ -291,6 +294,17 @@ describe('nldd-message-list', () => {
 		el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder'));
 		await frame();
 		expect(announcer()).toBe('Bram: Hoi daar');
+	});
+
+	it('announces each of the messages that come in at the same moment, not a conversation that opens', async () => {
+		await make('');
+		el.append(...['Een', 'Twee'].map((text) => Object.assign(document.createElement('nldd-message'), { author: 'Anouk', textContent: text })));
+		await frame();
+		expect(announcer()).toBe('');
+		for (const text of ['Drie', 'Vier']) el.insertAdjacentHTML('beforeend', message('Bram', text));
+		await frame();
+		const said = [...el.shadowRoot!.querySelectorAll('.message-list__announcer p')].map((item) => item.textContent);
+		expect(said).toEqual(['Bram: Drie', 'Bram: Vier']);
 	});
 
 	it('announces an answer once, when it is done', async () => {

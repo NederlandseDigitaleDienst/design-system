@@ -13,9 +13,9 @@ import type { NLDDMessage } from '../message/message.js';
 /**
  * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een eigen
  * vlak dat scrollt. Meestal staat hij in een `nldd-messenger`, met het veld
- * eronder; los geef je hem zelf een hoogte. Hij opent bij het nieuwste bericht en blijft daar zolang je
- * er bent; scroll je terug, dan blijf je staan waar je leest. Opeenvolgende
- * berichten van dezelfde persoon horen bij elkaar, en een schermlezer hoort een
+ * eronder; los geef je hem zelf een hoogte. Hij opent bij het nieuwste bericht en
+ * blijft daar zolang je er bent; scroll je terug, dan blijf je staan waar je
+ * leest. Opeenvolgende berichten van dezelfde persoon horen bij elkaar, en een schermlezer hoort een
  * nieuw bericht van een ander één keer, als het compleet is.
  */
 export default {
@@ -105,7 +105,7 @@ const ask = (event: CustomEvent<{ value: string }>): void => {
 	answer.setAttribute('author', 'Assistent');
 	answer.setAttribute('ai', '');
 	answer.setAttribute('busy', '');
-	answer.innerHTML = '<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>';
+	answer.innerHTML = '<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>';
 	list.append(answer);
 	composer.busy = true;
 	const words = 'Voor Aanvraag A-1042 ontbreekt nu niets meer. Team Uitvoering kan de aanvraag verder behandelen.'.split(' ');
@@ -137,7 +137,7 @@ export const MetEenAssistent = {
 					<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
 				</nldd-message>
 				<nldd-message variant="plain" author="Assistent" ai>
-					<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
+					<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">
 						<p>Er ontbreekt nog een foto van het dak. De offerte staat erbij.</p>
 					</nldd-rich-text>
@@ -193,6 +193,6 @@ export const OudereBerichtenLaden = {
 		`;
 	},
 	parameters: {
-		docs: { description: { story: 'Scroll naar boven: bij de bovenkant vuurt de lijst `load-more`. Zet `loading` aan, zet de oudere berichten voor het eerste, en zet `loading` weer uit. Het bericht dat je las blijft staan waar het stond.' } },
+		docs: { description: { story: 'Scroll naar boven: bij de bovenkant vuurt de lijst `load-more`, en ook als de berichten de lijst nog niet vullen. Zet `loading` aan, zet de oudere berichten voor het eerste, en zet `loading` weer uit. Het bericht dat je las blijft staan waar het stond.' } },
 	},
 };

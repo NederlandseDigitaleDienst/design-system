@@ -19,7 +19,7 @@
         >
           <nldd-avatar
             slot="avatar"
-            icon="sparkles"
+            icon="ai"
             decorative
           ></nldd-avatar>
           <nldd-rich-text spacing="tight">
@@ -44,17 +44,6 @@
             layout="row"
             gap="4"
           >
-            <nldd-tooltip
-              text="Kopieer"
-            >
-              <nldd-icon-button
-                appearance="neutral-base"
-                size="sm"
-                icon="copy"
-                text="Kopieer"
-                tooltip-timing="never"
-              ></nldd-icon-button>
-            </nldd-tooltip>
             <nldd-icon-button
               appearance="neutral-base"
               size="sm"
@@ -82,21 +71,23 @@
         accessible-label="Vraag aan de assistent"
         placeholder="Stel een vraag"
       >
-        <nldd-button-group
+        <nldd-container
           slot="top"
-          size="sm"
+          layout="wrap"
+          gap="4"
         >
           <nldd-button
             appearance="secondary"
+            size="sm"
             text="Hoe lever ik de foto aan?"
           ></nldd-button>
           <nldd-button
             appearance="secondary"
+            size="sm"
             text="Wanneer hoor ik meer?"
           ></nldd-button>
-        </nldd-button-group>
+        </nldd-container>
       </nldd-message-composer>
     </nldd-messenger>
   </nldd-page>
 </nldd-shell>
-<nldd-visually-hidden role="status"></nldd-visually-hidden>

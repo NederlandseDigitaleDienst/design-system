@@ -252,7 +252,7 @@ export const messageStyles = css`
 		padding: var(--_message-bubble-padding-block) var(--_message-bubble-padding-inline);
 	}
 
-	.message--bubble.has-actions .message__content {
+	.message--bubble.has-own-actions .message__content {
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
 	}
 
@@ -313,6 +313,10 @@ export const messageStyles = css`
 
 	.message.has-actions:not(.is-busy) .message__actions {
 		display: flex;
+	}
+
+	.message__copy-status {
+		${visuallyHidden}
 	}
 
 	/* As high as a bubble of one line, so they stand on the first line of any. */

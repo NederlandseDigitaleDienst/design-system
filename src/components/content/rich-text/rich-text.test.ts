@@ -819,4 +819,23 @@ describe('nldd-rich-text breaking long words', () => {
 		expect(getComputedStyle(wrap.querySelector('dl')!).gridTemplateColumns.split(' ')).toHaveLength(2);
 		expect(dd.getBoundingClientRect().right).toBeLessThanOrEqual(wrap.getBoundingClientRect().right + 1);
 	});
+
+	it('is met width="fit-content" zo breed als zijn tekst, en niet breder dan zijn ouder', () => {
+		const width = (html: string) => {
+			render(`<div style="display: flex"><div style="min-width: 0"><nldd-rich-text width="fit-content">${html}</nldd-rich-text></div></div>`, 600);
+			return wrap.querySelector('nldd-rich-text')!.getBoundingClientRect().width;
+		};
+		expect(width('<p>Hoi!</p>')).toBeLessThan(60);
+		expect(width('<div><p>Hoi!</p></div>')).toBeLessThan(60);
+		expect(width('<ul><li>Offerte</li></ul>')).toBeLessThan(150);
+		expect(width(`<p>${'Een zin van gewone lengte. '.repeat(8)}</p>`)).toBeCloseTo(600, 0);
+		expect(width(`<pre><code>${'const naam = 1; '.repeat(12)}</code></pre>`)).toBeCloseTo(600, 0);
+		expect(width('<dl><dt>Status</dt><dd>Open</dd></dl>')).toBeLessThan(120);
+		expect(getComputedStyle(wrap.querySelector('dl')!).gridTemplateColumns.split(' ')).toHaveLength(1);
+	});
+
+	it('houdt met width="fit-content" de volle breedte om een component dat zichzelf meet', () => {
+		render('<nldd-rich-text width="fit-content"><p>Hoi!</p><nldd-table></nldd-table></nldd-rich-text>', 600);
+		expect(wrap.querySelector('nldd-rich-text')!.getBoundingClientRect().width).toBeCloseTo(600, 0);
+	});
 });
