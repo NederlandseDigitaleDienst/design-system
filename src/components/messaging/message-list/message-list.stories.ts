@@ -61,14 +61,14 @@ const Template = ({ variant, accessibleLabel, hideAuthors, loading }: Record<str
 		?hide-authors=${hideAuthors}
 		?loading=${loading}
 	>
-		<nldd-divider text="Gisteren"></nldd-divider>
+		<nldd-divider text="Gisteren" heading-level="2"></nldd-divider>
 		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', '2026-12-09T16:02')}
 		${anouk('Welke stukken heb je nog van mij nodig?', '2026-12-09T16:02')}
 		${own('De offerte van de dakisolatie en een foto van het dak.', '2026-12-09T16:10')}
 		${own('Een foto met je telefoon is goed genoeg.', '2026-12-09T16:10')}
-		<nldd-divider text="Vandaag"></nldd-divider>
+		<nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
 		${anouk('De offerte staat erbij.', '2026-12-10T09:14')}
-		<nldd-divider color="accent" text="Nieuw"></nldd-divider>
+		<nldd-divider color="accent" text="Nieuw" heading-level="2"></nldd-divider>
 		${anouk('En de foto ook. Kan team Uitvoering nu verder?', '2026-12-10T14:32')}
 	</nldd-message-list>
 `;

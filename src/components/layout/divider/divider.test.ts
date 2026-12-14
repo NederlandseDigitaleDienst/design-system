@@ -37,6 +37,23 @@ describe('nldd-divider', () => {
 		expect(Math.abs(before.getBoundingClientRect().width - after.getBoundingClientRect().width)).toBeLessThan(1);
 	});
 
+	it('is a heading with a heading-level, and looks the same', async () => {
+		el = await fixture('<div><nldd-divider text="of"></nldd-divider><nldd-divider text="of" heading-level="2"></nldd-divider></div>');
+		await waitForUpdate(el);
+		const [plain, heading] = [...el.children].map((divider) => divider.shadowRoot!.querySelector<HTMLElement>('.divider__text')!);
+		expect(plain.tagName).toBe('SPAN');
+		expect(heading.tagName).toBe('H2');
+		expect(heading.textContent).toBe('of');
+		expect(getComputedStyle(heading).font).toBe(getComputedStyle(plain).font);
+		expect(el.children[1].getBoundingClientRect().height).toBe(el.children[0].getBoundingClientRect().height);
+	});
+
+	it('stays text with a heading-level that does not exist', async () => {
+		el = await fixture('<nldd-divider text="Vandaag" heading-level="7"></nldd-divider>');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.divider__text')!.tagName).toBe('SPAN');
+	});
+
 	it('keeps a line on both sides of a label that does not fit', async () => {
 		el = await fixture(`<nldd-divider style="width: 160px" text="${'Een lang label '.repeat(6)}"></nldd-divider>`);
 		await waitForUpdate(el);

@@ -454,7 +454,7 @@ websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
 [6. Key behavior]
 control, group, button, checkbox, radio, navigation, embedded, expandable,
 disclosure, popupType, haspopup, popovertarget, interestfor, controls,
-selectable, reorderable, exclusive, collapsible
+selectable, reorderable, attachable, exclusive, collapsible
 
 [7. A11y]
 accessibleLabel, accessibleLabeledBy, accessibleDescription,
@@ -463,7 +463,7 @@ primarySidebarAccessibleLabel, decorative, role, landmarks, list,
 rowHeader, currentType
 
 [8. Elements]
-showSearchButton, searchButton, noPicker, noFilter,
+showSearchButton, searchButton, noPicker, noAttachmentButton, noFilter,
 noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
 noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, retryable,
 tokenControl, hideLgText, maxItems, counter

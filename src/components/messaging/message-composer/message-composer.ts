@@ -33,14 +33,25 @@
  * not sent: the press puts focus in the field. In a form, sending submits the
  * form, with the text under `name`, before the field is emptied.
  *
- * Files and images the user adds go in `top` as nldd-attachment, in an
- * nldd-container with `layout="wrap"` and `list`, so many of them wrap and a
- * screen reader hears how many there are. With an attachment there is something
- * to send, so `send` then also fires without text, with an empty `value`. The
- * composer does not keep the files: send them along and remove the attachments
- * yourself, and cancel `send` while one is still `loading`. When a keyboard
- * user removes one, focus goes to the next attachment, or to the field after
- * the last one.
+ * With `attachable` you can add files: with a paperclip before the text, by
+ * dropping them, and by pasting them, such as a screenshot. Inside an
+ * nldd-messenger the whole conversation takes a drop. All three fire `attach`
+ * with the files, and the composer does nothing else with them: show each as an
+ * nldd-attachment and upload it. Check the type and the size there, for every
+ * file: `accept` only filters the file picker, as on a native input, and what is
+ * dropped or pasted can be anything. A dropped folder is left out. For a button
+ * of your own, such as a plus with a menu, set `no-attachment-button` and call
+ * `showAttachmentPicker()` from it.
+ *
+ * Files and images the user adds go in `attachments`, each an nldd-attachment
+ * with `dismissible`. They stand in one row above the text, which scrolls
+ * sideways when they do not fit, so the field stays low however many there are.
+ * One you add later scrolls into view, and a screen reader hears how many there
+ * are. With an attachment there is something to send, so `send` then also fires
+ * without text, with an empty `value`. The composer does not keep the files:
+ * send them along and remove the attachments yourself, and cancel `send` while
+ * one is still `loading`. When a keyboard user removes one, focus goes to the
+ * next attachment, or to the field after the last one.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
  * process. The send button becomes a stop button that fires `stop`, and Enter
@@ -52,9 +63,9 @@
  * options) and `end` (dictation, an emoji picker), where the composer sizes
  * them to fit inside the border and disables them with itself. Those in `end`
  * stand against the right edge while the field is empty, and move over for the
- * send button when it comes. What belongs to the message you are writing, such as the files
- * you added, the message you reply to or the one you are editing, or
- * suggestions for what to ask, goes in `top`.
+ * send button when it comes. What else belongs to the message you are writing,
+ * such as the message you reply to or the one you are editing, or suggestions
+ * for what to ask, goes in `top`.
  *
  * Name it with `accessible-label`: a placeholder is no name, and a message
  * field usually has no visible label.
@@ -64,19 +75,26 @@
  * @related nldd-messenger, nldd-attachment, nldd-text-editor, nldd-multi-line-text-field
  *
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-text-editor in it
+ * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label.
+ * @attr {boolean} no-attachment-button - Leaves out the paperclip of `attachable`, for a button of your own in `start` that calls `showAttachmentPicker()`. Dropping and pasting stay.
  * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-text-editor in it
  * @attr {string} value - The text, with its line breaks. With an nldd-text-editor in it, the editor's markdown.
+ * @attr {string} accept - The file types the picker of `attachable` offers, as on a native file input (e.g. 'image/*,.pdf')
  * @attr {boolean} disabled - Disabled state, also of the editor and the controls in `start` and `end`
- * @attr {object} translations - Override the texts of the send and stop button. Unset keys fall back to Dutch.
+ * @attr {object} translations - Override the texts of the buttons and of the drop area. Unset keys fall back to Dutch.
+ *
+ * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
  *
  * @slot - An nldd-text-editor, in place of the plain textarea
- * @slot top - What belongs to the message you are writing, above the text: the files you added as `nldd-attachment`, the message you reply to or edit, suggestions
+ * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to or edit, suggestions
+ * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
  * @slot start - Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
  * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text). Cancelable: cancel it to keep the text in the field.
+ * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files }, an array of File). Show each as an nldd-attachment in `attachments`.
  * @fires stop - When the user presses the stop button, while `busy`
  * @fires input - When the user changes the text (detail: { value })
  */
@@ -84,9 +102,12 @@ import { LitElement, type PropertyValues, type ReactiveController } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
+import { carriesFiles, looseFiles, unwatchDrags, watchDrags, type DragState } from '../../../utilities/file-drop.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
+import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
+import { releaseScrollFade } from '../../../utilities/release-scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
@@ -97,10 +118,15 @@ export interface MessageComposerSendDetail {
 	value: string;
 }
 
+export interface MessageComposerAttachDetail {
+	files: File[];
+}
+
 /* Read for all of them before any writes: a page can have more than one. */
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	const wraps = composers.map((composer) => composer._textWraps());
 	composers.forEach((composer, index) => { composer._wraps = wraps[index]; });
+	for (const composer of composers) composer._releaseFades();
 });
 
 const sizeObserver = sharedResizeObserver<NLDDMessageComposer>((composers) => {
@@ -131,8 +157,14 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: String })
 	placeholder = '';
 
+	@property({ type: Boolean, reflect: true })
+	attachable = false;
+
 	@property({ type: String, attribute: 'accessible-label' })
 	accessibleLabel = '';
+
+	@property({ type: Boolean, attribute: 'no-attachment-button', reflect: true })
+	noAttachmentButton = false;
 
 	@property({ type: Boolean, reflect: true })
 	busy = false;
@@ -142,6 +174,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	@property({ type: String })
 	value = '';
+
+	@property({ type: String })
+	accept = '';
 
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
@@ -170,13 +205,23 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_hasTop = false;
 
-	/** @internal Whether `top` holds an nldd-attachment, which can go without text. */
+	/** @internal Whether `attachments` holds an nldd-attachment, which can go without text. */
 	@state()
 	_hasAttachments = false;
+
+	/** @internal Whether a file is dragged over what takes it. */
+	@state()
+	_dropping = false;
+
+	/** @internal What takes a dropped file: the messenger around it, or itself. */
+	_dropZone: HTMLElement | null = null;
 
 	/** @internal Whether the text needs more than the line between the controls. */
 	@state()
 	_wraps = false;
+
+	@query('.message-composer__file-input')
+	private _fileInput?: HTMLInputElement;
 
 	@query('.message-composer__input')
 	private _textarea?: HTMLTextAreaElement;
@@ -184,8 +229,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Watches the editor for a toolbar put in or taken out. */
 	private _editorObserver: MutationObserver | null = null;
 
-	/** Watches for attachments added to and taken out of `top`, at any depth. */
+	/** Watches for attachments that come and go, also inside an element of the app. */
 	private _attachmentsObserver: MutationObserver | null = null;
+
+	/** What stands in `attachments`, each a list item while it does. */
+	private _attachmentItems: Element[] = [];
 
 	/** An attachment a keyboard user dismissed, and what stood around it. */
 	private _dismissed: { attachment: Element; neighbors: HTMLElement[] } | null = null;
@@ -216,6 +264,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._editorTextFocused = false;
 		});
 		this.addEventListener('dismiss', this._handleAttachmentDismiss);
+		// Before the editor, which would put the text of a file in the message.
+		this.addEventListener('paste', this._handlePaste, true);
 	}
 
 	override connectedCallback(): void {
@@ -225,6 +275,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._watchEditor();
 		this._watchAttachments();
 		this._watchSize();
+		this._watchDrops();
 	}
 
 	override firstUpdated(): void {
@@ -238,6 +289,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._editorObserver = null;
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
+		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
 	}
@@ -260,6 +312,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		if (changed.has('value')) measurePass.schedule(this);
+		if (changed.has('attachable')) this._watchDrops();
 		const editor = this._editor;
 		if (!editor) return;
 		if (changed.has('value') && editor.value !== this.value) editor.value = this.value;
@@ -291,6 +344,80 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._watchEditor();
 	};
 
+	/** Takes files dropped on the conversation, while `attachable`. */
+	private _watchDrops(): void {
+		this._unwatchDrops();
+		if (!this.attachable) return;
+		this._dropZone = this.closest<HTMLElement>('nldd-messenger') ?? this;
+		this._dropZone.addEventListener('dragover', this._handleDragOver, true);
+		this._dropZone.addEventListener('drop', this._handleDrop, true);
+		watchDrags(this);
+	}
+
+	private _unwatchDrops(): void {
+		this._dropZone?.removeEventListener('dragover', this._handleDragOver, true);
+		this._dropZone?.removeEventListener('drop', this._handleDrop, true);
+		this._dropZone = null;
+		this._dropping = false;
+		unwatchDrags(this);
+	}
+
+	/** @internal Called by the shared window listeners in file-drop.ts. */
+	_setDrag(state: DragState): void {
+		this._dropping = state === 'over' && !this.disabled;
+	}
+
+	private _handleDragOver = (event: DragEvent): void => {
+		// Left alone while disabled: the window listeners then refuse the drop.
+		if (this.disabled || !carriesFiles(event.dataTransfer)) return;
+		event.preventDefault();
+		event.dataTransfer!.dropEffect = 'copy';
+	};
+
+	private _handleDrop = (event: DragEvent): void => {
+		if (this.disabled || !carriesFiles(event.dataTransfer)) return;
+		event.preventDefault();
+		this._attach(looseFiles(event.dataTransfer!));
+	};
+
+	private _handlePaste = (event: ClipboardEvent): void => {
+		const data = event.clipboardData;
+		if (!this.attachable || this.disabled || !data) return;
+		// Text copied from an app such as Word brings a picture of itself along.
+		if (data.types.includes('text/html') && data.types.includes('text/plain')) return;
+		const files = looseFiles(data);
+		if (!files.length) return;
+		event.preventDefault();
+		this._attach(files);
+	};
+
+	/** @internal */
+	_handleFilesPicked = (event: Event): void => {
+		event.stopPropagation();
+		const input = event.target as HTMLInputElement;
+		const files = [...(input.files ?? [])];
+		// The same file can be picked again after it was taken out.
+		input.value = '';
+		this._attach(files);
+	};
+
+	/** @internal The file input is no field of the message. */
+	_stopNativeEvent = (event: Event): void => {
+		event.stopPropagation();
+	};
+
+	showAttachmentPicker = (): void => {
+		if (!this.disabled) this._fileInput?.click();
+	};
+
+	private _attach(files: File[]): void {
+		if (!files.length) return;
+		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
+		// What goes with the files can be typed at once. On a touch screen that
+		// would open the keyboard over them.
+		if (shortcutsAvailable()) this.focus();
+	}
+
 	/** Follows the toolbar of the editor: its size, and whether there is one. */
 	private _watchEditor(): void {
 		this._editorObserver?.disconnect();
@@ -310,9 +437,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		sync();
 	}
 
-	/** The attachments of the message, in `top` itself or in a container there. */
+	/** The attachments of the message, in the slot itself or in an element there. */
 	private get _attachments(): HTMLElement[] {
-		return [...this.querySelectorAll<HTMLElement>(':scope > nldd-attachment[slot="top"], :scope > [slot="top"] nldd-attachment')];
+		return [...this.querySelectorAll<HTMLElement>(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')];
 	}
 
 	private _watchAttachments(): void {
@@ -351,7 +478,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Follows what decides whether the text fits on one line: the room, the
 	 *  controls beside it, and the text itself, which a font that loads changes. */
 	private _watchSize(): void {
-		for (const part of ['measure', 'measure-text', 'start', 'end']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+		for (const part of ['measure', 'measure-text', 'start', 'end', 'attachments']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
 	}
 
 	/** @internal Whether the text does not fit on the line between the controls.
@@ -363,6 +490,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
 		const room = width('measure');
 		return room > 0 && width('measure-text') > room - width('start') - width('end');
+	}
+
+	/** @internal Both scroll, and both can have less in them than before. */
+	_releaseFades(): void {
+		for (const scroller of this.shadowRoot!.querySelectorAll<HTMLElement>('.message-composer__attachments, .message-composer__input')) releaseScrollFade(scroller);
 	}
 
 	/** @internal */
@@ -386,6 +518,35 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_handleTopSlotChange = (event: Event): void => {
 		this._hasTop = (event.target as HTMLSlotElement).assignedElements().length > 0;
 	};
+
+	/** @internal */
+	_handleAttachmentsSlotChange = (event: Event): void => {
+		const items = (event.target as HTMLSlotElement).assignedElements();
+		const before = this._attachmentItems;
+		this._attachmentItems = items;
+		// One that was sent stands in a message now, outside a list.
+		for (const item of before) {
+			if (!items.includes(item) && item.getAttribute('role') === 'listitem') item.removeAttribute('role');
+		}
+		markListItems(items);
+		measurePass.schedule(this);
+		// The first ones show from the start; what comes later scrolls into view.
+		const added = items.filter((item) => !before.includes(item));
+		if (before.some((item) => items.includes(item)) && added.length) void this._revealAttachment(added[added.length - 1]);
+	};
+
+	/** Scrolls the row to an attachment, and nothing around the row. */
+	private async _revealAttachment(item: Element): Promise<void> {
+		// It has no width before it has rendered.
+		await (item as Partial<LitElement>).updateComplete;
+		const row = this.shadowRoot!.querySelector('.message-composer__attachments')!;
+		const [box, view] = [item.getBoundingClientRect(), row.getBoundingClientRect()];
+		const inset = parseFloat(getComputedStyle(row).scrollPaddingInlineEnd) || 0;
+		const past = Math.max(box.right - view.right + inset, 0) || Math.min(box.left - view.left - inset, 0);
+		if (!past) return;
+		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		row.scrollBy({ left: past, behavior: still ? 'instant' : 'smooth' });
+	}
 
 	/** @internal */
 	_handleInput = (event: Event): void => {

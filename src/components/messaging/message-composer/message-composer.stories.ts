@@ -10,7 +10,9 @@ import '../../layout/container/container.js';
 import '../../actions/toolbar/toolbar.js';
 import '../../actions/menu/menu.js';
 import '../../inputs/segmented-control/segmented-control.js';
+import { fromFile } from '../../../patterns/attachments.js';
 import { sampleImage } from '../../../sample-images.js';
+import type { NLDDMessageComposer } from './message-composer.js';
 
 /**
  * `nldd-message-composer` is het veld waarin je een bericht schrijft, zoals in
@@ -31,10 +33,13 @@ export default {
 	},
 	args: {
 		placeholder: 'Schrijf een bericht',
+		attachable: false,
 		accessibleLabel: 'Bericht',
+		noAttachmentButton: false,
 		busy: false,
 		name: '',
 		value: '',
+		accept: '',
 		disabled: false,
 	},
 };
@@ -45,20 +50,27 @@ const log = (event: Event): void => {
 
 const Template = ({
 	placeholder,
+	attachable,
 	accessibleLabel,
+	noAttachmentButton,
 	busy,
 	name,
 	value,
+	accept,
 	disabled,
 }: Record<string, unknown>) => html`
 	<nldd-message-composer
 		placeholder=${placeholder || nothing}
+		?attachable=${attachable}
 		accessible-label=${accessibleLabel || nothing}
+		?no-attachment-button=${noAttachmentButton}
 		?busy=${busy}
 		name=${name || nothing}
 		.value=${value as string}
+		accept=${accept || nothing}
 		?disabled=${disabled}
 		@send=${log}
+		@attach=${log}
 		@stop=${log}
 	></nldd-message-composer>
 `;
@@ -71,7 +83,11 @@ export const MetKnoppen = {
 	render: () => html`
 		<nldd-message-composer
 			placeholder="Schrijf een bericht"
+			attachable
 			accessible-label="Bericht"
+			no-attachment-button
+			@attach=${attach}
+			@dismiss=${dismiss}
 			@send=${log}
 		>
 			<nldd-icon-button
@@ -88,10 +104,7 @@ export const MetKnoppen = {
 					<nldd-menu-item
 						text="Bestand toevoegen"
 						icon="paperclip"
-					></nldd-menu-item>
-					<nldd-menu-item
-						text="Foto toevoegen"
-						icon="photo"
+						@select=${openPicker}
 					></nldd-menu-item>
 					<nldd-menu-item
 						text="Foto maken"
@@ -113,7 +126,7 @@ export const MetKnoppen = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Knoppen in `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder.',
+				story: 'Knoppen in `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder. De plus is een eigen knop met een menu: `no-attachment-button` haalt de paperclip van `attachable` weg, en "Bestand toevoegen" roept `showAttachmentPicker()` aan.',
 			},
 		},
 	},
@@ -124,57 +137,64 @@ const dismiss = (event: Event) => {
 	(event.target as HTMLElement).remove();
 };
 
+const attach = (event: Event) => {
+	log(event);
+	const composer = event.currentTarget as HTMLElement;
+	for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+		const attachment = fromFile(file);
+		attachment.slot = 'attachments';
+		composer.append(attachment);
+	}
+};
+
+const openPicker = (event: Event) => {
+	(event.target as HTMLElement).closest<NLDDMessageComposer>('nldd-message-composer')!.showAttachmentPicker();
+};
+
 export const MetBijlagen = {
 	name: 'Met bijlagen',
 	render: () => html`
 		<nldd-message-composer
 			placeholder="Schrijf een bericht"
+			attachable
 			accessible-label="Bericht"
+			@attach=${attach}
 			@send=${log}
+			@dismiss=${dismiss}
 		>
-			<nldd-container
-				slot="top"
-				layout="wrap"
-				gap="8"
-				list
-				@dismiss=${dismiss}
-			>
-				<nldd-attachment
-					text="Foto van het dak.jpg"
-					src=${sampleImage('roof.svg')}
-					dismissible
-				></nldd-attachment>
-				<nldd-attachment
-					text="Offerte dakisolatie.pdf"
-					supporting-text="240 kB"
-					dismissible
-				></nldd-attachment>
-				<nldd-attachment
-					text="Situatietekening.pdf"
-					supporting-text="1,2 MB"
-					dismissible
-					loading
-				></nldd-attachment>
-				<nldd-attachment
-					text="Dakkapel.jpg"
-					error-text="Groter dan 10 MB"
-					dismissible
-					invalid
-				></nldd-attachment>
-			</nldd-container>
-			<nldd-icon-button
-				slot="start"
-				appearance="neutral-transparent"
-				icon="paperclip"
-				text="Bestand toevoegen"
-			></nldd-icon-button>
+			<nldd-attachment
+				slot="attachments"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				dismissible
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Offerte dakisolatie.pdf"
+				supporting-text="240 kB"
+				dismissible
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Situatietekening.pdf"
+				supporting-text="1,2 MB"
+				dismissible
+				loading
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Dakkapel.jpg"
+				error-text="Groter dan 10 MB"
+				dismissible
+				invalid
+			></nldd-attachment>
 		</nldd-message-composer>
 	`,
 	parameters: {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Wat je toevoegt, staat als `nldd-attachment` in `top`, boven de tekst. Met een bijlage kan het bericht ook zonder tekst weg. Het kruisje vuurt `dismiss`; je app haalt de bijlage zelf weg. In het patroon [Chat](/patronen/chat/) kies je zelf een bestand.',
+				story: 'Met `attachable` voeg je bestanden toe met de paperclip, door ze op het veld te slepen of door ze te plakken. Alle drie vuren ze `attach` met de bestanden; je app zet er een `nldd-attachment` voor in `attachments`. Passen ze niet naast elkaar, dan scrollt de rij opzij. Met een bijlage kan het bericht ook zonder tekst weg. Het kruisje vuurt `dismiss`, en je app haalt de bijlage weg.',
 			},
 		},
 	},
@@ -321,7 +341,7 @@ export const MetSuggesties = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Wat bij het bericht hoort dat je schrijft, staat in `top`: de bestanden die je toevoegt, het bericht waarop je reageert, of suggesties voor een vraag. Zet suggesties in een `nldd-container` met `layout="wrap"`: zo blijven ze links staan en gaan ze door op de volgende regel, hoeveel het er ook zijn.',
+				story: 'Wat bij het bericht hoort dat je schrijft, staat in `top`: het bericht waarop je reageert, of suggesties voor een vraag. Zet suggesties in een `nldd-container` met `layout="wrap"`: zo blijven ze links staan en gaan ze door op de volgende regel, hoeveel het er ook zijn.',
 			},
 		},
 	},

@@ -9,6 +9,7 @@ import '../../inputs/toggle-button/toggle-button.ts';
 import '../../actions/menu/menu.ts';
 import '../../content/attachment/attachment.ts';
 import '../../layout/container/container.ts';
+import '../messenger/messenger.ts';
 import type { NLDDMessageComposer } from './message-composer.ts';
 import type { NLDDTextEditor } from '../../inputs/text-editor/text-editor.ts';
 
@@ -450,8 +451,8 @@ describe('nldd-message-composer', () => {
 		});
 	});
 
-	describe('with attachments in top', () => {
-		const withFiles = (...names: string[]) => `<nldd-message-composer><nldd-container slot="top">${names.map((name) => `<nldd-attachment text="${name}" dismissible></nldd-attachment>`).join('')}</nldd-container></nldd-message-composer>`;
+	describe('with attachments', () => {
+		const withFiles = (...names: string[]) => `<nldd-message-composer>${names.map((name) => `<nldd-attachment slot="attachments" text="${name}" dismissible></nldd-attachment>`).join('')}</nldd-message-composer>`;
 		const cross = (attachment: Element) => attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!;
 
 		it('can send them without text', async () => {
@@ -468,7 +469,7 @@ describe('nldd-message-composer', () => {
 		it('follows attachments that come and go', async () => {
 			el = await fixture('<nldd-message-composer></nldd-message-composer>');
 			const attachment = document.createElement('nldd-attachment');
-			attachment.slot = 'top';
+			attachment.slot = 'attachments';
 			el.append(attachment);
 			await waitForUpdate(el);
 			expect(frame(el).classList.contains('is-empty')).toBe(false);
@@ -481,6 +482,54 @@ describe('nldd-message-composer', () => {
 			el = await fixture('<nldd-message-composer><nldd-container slot="top"><button>Vraag</button></nldd-container></nldd-message-composer>');
 			await waitForUpdate(el);
 			expect(frame(el).classList.contains('is-empty')).toBe(true);
+		});
+
+		it('makes them a list, and lets go of one that leaves', async () => {
+			el = await fixture(withFiles('a.pdf', 'b.pdf'));
+			await waitForUpdate(el);
+			const row = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attachments')!;
+			expect(row.getAttribute('role')).toBe('list');
+			const [first, second] = el.querySelectorAll('nldd-attachment');
+			expect(first.getAttribute('role')).toBe('listitem');
+			const message = document.createElement('div');
+			message.append(first);
+			await waitForUpdate(el);
+			expect(first.hasAttribute('role')).toBe(false);
+			expect(second.getAttribute('role')).toBe('listitem');
+			second.remove();
+			await waitForUpdate(el);
+			expect(row.hidden).toBe(true);
+		});
+
+		it('keeps them in one row, and scrolls one that comes later into view', async () => {
+			await loadTokens();
+			el = await fixture(withFiles('a.pdf', 'b.pdf', 'c.pdf'));
+			el.style.width = '320px';
+			await waitForUpdate(el);
+			const row = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attachments')!;
+			const high = row.offsetHeight;
+			expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+			expect(row.scrollLeft).toBe(0);
+			const late = document.createElement('nldd-attachment');
+			late.text = 'd.pdf';
+			late.slot = 'attachments';
+			el.append(late);
+			await vi.waitFor(() => expect(late.getBoundingClientRect().right).toBeLessThanOrEqual(row.getBoundingClientRect().right), 3000);
+			expect(row.scrollLeft).toBeGreaterThan(0);
+			expect(row.offsetHeight).toBe(high);
+		});
+
+		it('shows no fade once everything fits again', async () => {
+			await loadTokens();
+			el = await fixture(withFiles('a.pdf', 'b.pdf'));
+			el.style.width = '320px';
+			await waitForUpdate(el);
+			const row = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attachments')!;
+			const fade = () => getComputedStyle(row).getPropertyValue('--_scroll-fade-start');
+			row.scrollLeft = row.scrollWidth;
+			await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+			el.querySelector('nldd-attachment')!.remove();
+			await vi.waitFor(() => expect(fade()).toBe('0px'));
 		});
 
 		it('moves focus to the next attachment, then to the field', async () => {
@@ -496,6 +545,128 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(el);
 			expect(document.activeElement).toBe(el);
 			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		});
+	});
+
+	describe('attachable', () => {
+		const pdf = () => new File(['x'], 'Offerte.pdf', { type: 'application/pdf' });
+		const carrying = (files: File[], text: Record<string, string> = {}) => {
+			const transfer = new DataTransfer();
+			for (const file of files) transfer.items.add(file);
+			for (const [type, value] of Object.entries(text)) transfer.setData(type, value);
+			return transfer;
+		};
+		const drag = (type: string, target: Element, transfer: DataTransfer) => {
+			const event = new DragEvent(type, { dataTransfer: transfer, bubbles: true, composed: true, cancelable: true });
+			target.dispatchEvent(event);
+			return event;
+		};
+		const paste = (target: Element, transfer: DataTransfer) => {
+			const event = new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, composed: true, cancelable: true });
+			target.dispatchEvent(event);
+			return event;
+		};
+		const listen = () => {
+			const names: string[][] = [];
+			el.addEventListener('attach', (event) => names.push((event as CustomEvent<{ files: File[] }>).detail.files.map((file) => file.name)));
+			return names;
+		};
+		const dropArea = () => el.shadowRoot!.querySelector('.message-composer__drop-area');
+
+		it('has a paperclip that gives the files you pick', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			expect(el.shadowRoot!.querySelector('.message-composer__attach-button')).toBeNull();
+			el.attachable = true;
+			el.accept = '.pdf';
+			await el.updateComplete;
+			const added = listen();
+			const changed = vi.fn();
+			el.addEventListener('input', changed);
+			el.addEventListener('change', changed);
+			const input = el.shadowRoot!.querySelector<HTMLInputElement>('input[type="file"]')!;
+			const opened = vi.spyOn(input, 'click').mockImplementation(() => {});
+			el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attach-button nldd-icon-button')!.click();
+			expect(opened).toHaveBeenCalledOnce();
+			expect(input.accept).toBe('.pdf');
+			expect(input.multiple).toBe(true);
+			input.files = carrying([pdf()]).files;
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			input.dispatchEvent(new Event('change', { bubbles: true }));
+			expect(added).toEqual([['Offerte.pdf']]);
+			expect(changed).not.toHaveBeenCalled();
+			expect(input.files).toHaveLength(0);
+		});
+
+		it('leaves the paperclip out with no-attachment-button, and still opens the picker', async () => {
+			el = await fixture('<nldd-message-composer attachable no-attachment-button></nldd-message-composer>');
+			expect(el.shadowRoot!.querySelector('.message-composer__attach-button')).toBeNull();
+			const opened = vi.spyOn(el.shadowRoot!.querySelector<HTMLInputElement>('input[type="file"]')!, 'click').mockImplementation(() => {});
+			el.showAttachmentPicker();
+			expect(opened).toHaveBeenCalledOnce();
+		});
+
+		it('takes a drop anywhere on the messenger, and shows where', async () => {
+			const messenger = await fixture<HTMLElement>('<nldd-messenger><div>Gesprek</div><nldd-message-composer slot="footer" attachable></nldd-message-composer></nldd-messenger>');
+			try {
+				el = messenger.querySelector('nldd-message-composer')!;
+				await waitForUpdate(el);
+				const added = listen();
+				const conversation = messenger.querySelector('div')!;
+				expect(drag('dragover', conversation, carrying([pdf()])).defaultPrevented).toBe(true);
+				await el.updateComplete;
+				expect(dropArea()).not.toBeNull();
+				drag('dragover', document.body, carrying([pdf()]));
+				await el.updateComplete;
+				expect(dropArea()).toBeNull();
+				drag('drop', conversation, carrying([pdf()]));
+				await el.updateComplete;
+				expect(added).toEqual([['Offerte.pdf']]);
+				expect(dropArea()).toBeNull();
+			} finally {
+				cleanup(messenger);
+			}
+		});
+
+		it('leaves dragged text alone, and takes no file while disabled or without attachable', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const added = listen();
+			expect(drag('dragover', el, carrying([], { 'text/plain': 'tekst' })).defaultPrevented).toBe(false);
+			el.disabled = true;
+			await el.updateComplete;
+			drag('dragover', el, carrying([pdf()]));
+			await el.updateComplete;
+			expect(dropArea()).toBeNull();
+			drag('drop', el, carrying([pdf()]));
+			el.disabled = false;
+			el.attachable = false;
+			await el.updateComplete;
+			drag('drop', el, carrying([pdf()]));
+			paste(textarea(el), carrying([pdf()]));
+			expect(added).toEqual([]);
+		});
+
+		it('takes a pasted file, and leaves text with a picture of itself to the field', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const added = listen();
+			expect(paste(textarea(el), carrying([pdf()])).defaultPrevented).toBe(true);
+			expect(added).toEqual([['Offerte.pdf']]);
+			const word = carrying([pdf()], { 'text/plain': 'tekst', 'text/html': '<p>tekst</p>' });
+			expect(paste(textarea(el), word).defaultPrevented).toBe(false);
+			expect(paste(textarea(el), carrying([], { 'text/plain': 'tekst' })).defaultPrevented).toBe(false);
+			expect(added).toHaveLength(1);
+		});
+
+		it('comes before an editor, which would put the text of the file in the message', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-text-editor></nldd-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			const content = el.querySelector('nldd-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
+			const text = () => new File(['inhoud'], 'notitie.txt', { type: 'text/plain' });
+			paste(content, carrying([text()]));
+			drag('drop', content, carrying([text()]));
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(added).toEqual([['notitie.txt'], ['notitie.txt']]);
+			expect(el.value).toBe('');
 		});
 	});
 });

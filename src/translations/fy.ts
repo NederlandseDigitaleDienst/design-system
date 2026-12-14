@@ -196,6 +196,8 @@ export const fy: Record<TranslationKey, string> = {
 	'components.multi-line-text-field.too-long-error-text': 'Brûk maksimaal {max} tekens',
 	'components.message-composer.send-action': 'Stjoer',
 	'components.message-composer.stop-action': 'Stopje',
+	'components.message-composer.to-add-file-action': 'Bestân tafoegje',
+	'components.message-composer.drop-here-text': 'Set hjir del om ta te foegjen',
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Makke mei AI',
 	'components.message.busy-text': 'Dwaande mei skriuwen',

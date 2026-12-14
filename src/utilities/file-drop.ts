@@ -1,5 +1,6 @@
-/* Drag and drop for nldd-file-field: matching files against `accept`, and one
- * listener set on the window shared by every field on the page.
+/* Dropping files on nldd-file-field and nldd-message-composer: matching files
+ * against `accept`, and one listener set on the window shared by every field on
+ * the page.
  *
  * The window listeners do two things. While files are dragged over the page,
  * every field shows it is a place to put them, and the field under the pointer
@@ -15,6 +16,9 @@ export type DragState = 'none' | 'page' | 'over' | 'rejected';
 export type DropRejection = 'type' | 'count' | 'folder' | 'empty-folder' | 'unreadable-folder';
 
 export interface DropTarget extends HTMLElement {
+	/** @internal What a file can be dropped on, when that is more than the field
+	 *  itself: the whole conversation around a composer. */
+	_dropZone?: HTMLElement | null;
 	/** @internal */
 	_setDrag(state: DragState, transfer: DataTransfer | null): void;
 }
@@ -167,6 +171,15 @@ function readEntry(entry: FileSystemEntry): Promise<DroppedFile[]> {
 	return readAll().then((children) => Promise.all(children.map(readEntry))).then((lists) => lists.flat());
 }
 
+/** The loose files in a drop or on the clipboard. A folder arrives as a file that
+ *  cannot be read, and is left out. */
+export function looseFiles(transfer: DataTransfer): File[] {
+	return Array.from(transfer.items)
+		.filter((item) => item.kind === 'file' && !item.webkitGetAsEntry?.()?.isDirectory)
+		.map((item) => item.getAsFile())
+		.filter((file): file is File => file !== null);
+}
+
 /** Whether a drag carries files, as opposed to text or a link. */
 export function carriesFiles(transfer: DataTransfer | null): boolean {
 	return !!transfer && Array.from(transfer.types).includes('Files');
@@ -200,7 +213,7 @@ function end(): void {
 function onDragOver(event: DragEvent): void {
 	if (!carriesFiles(event.dataTransfer)) return;
 	const path = event.composedPath();
-	for (const target of targets) target._setDrag(path.includes(target) ? 'over' : 'page', event.dataTransfer);
+	for (const target of targets) target._setDrag(path.includes(target._dropZone ?? target) ? 'over' : 'page', event.dataTransfer);
 	clearTimeout(endTimer);
 	endTimer = setTimeout(end, DRAG_TIMEOUT_MS);
 	if (event.defaultPrevented || takesDropItself(path)) return;

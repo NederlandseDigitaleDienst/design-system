@@ -11,7 +11,7 @@
  * shows whole in a tooltip.
  *
  * In nldd-message-composer it is a file the user added: put the attachments in
- * its `top` slot, with `dismissible`. In nldd-message it is a file that was
+ * its `attachments` slot, with `dismissible`. In nldd-message it is a file that was
  * sent: put them in its `attachments` slot, with `href` so a click opens the
  * file. One image on its own can be `size="lg"` there, which shows all of it.
  *

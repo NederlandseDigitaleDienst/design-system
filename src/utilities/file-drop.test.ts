@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { acceptNames, fileMatches, typeRuledOut } from './file-field.drop.js';
+import { acceptNames, fileMatches, typeRuledOut } from './file-drop.js';
 
-describe('file-field drop', () => {
+describe('file drop', () => {
 	it('names what accept takes, one name per format', () => {
 		expect(acceptNames('.pdf')).toEqual(['PDF']);
 		expect(acceptNames('.jpg,.jpeg,.png')).toEqual(['JPG', 'PNG']);

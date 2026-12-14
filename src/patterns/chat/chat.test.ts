@@ -56,6 +56,13 @@ describe('patroon: chat', () => {
 		expect(main.querySelector('nldd-top-title-bar')!.getAttribute('back-text')).toBe('Gesprekken');
 	});
 
+	it('maakt van een dag en "Nieuw" een kop onder de titel van het gesprek', async () => {
+		await render(markup);
+		const headings = [...root.querySelectorAll('nldd-message-list nldd-divider')]
+			.map((divider) => divider.shadowRoot!.querySelector('h2')?.textContent);
+		expect(headings).toEqual(['Vandaag', 'Nieuw']);
+	});
+
 	it('zet in een groep elk bericht plain onder zijn afzender, ook wat je zelf stuurt', async () => {
 		root = MetEenTeam.render();
 		document.body.append(root);

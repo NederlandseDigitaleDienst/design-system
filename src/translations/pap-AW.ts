@@ -198,6 +198,8 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.multi-line-text-field.too-long-error-text': 'Usa maximo {max} karakter',
 	'components.message-composer.send-action': 'Manda',
 	'components.message-composer.stop-action': 'Para',
+	'components.message-composer.to-add-file-action': 'Agrega archivo',
+	'components.message-composer.drop-here-text': 'Pone aki pa agrega',
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Haci cu AI',
 	'components.message.busy-text': 'Ta skirbiendo',

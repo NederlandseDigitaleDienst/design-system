@@ -13,8 +13,8 @@ for (const name of ['--_scroll-fade-start', '--_scroll-fade-end']) {
 
 /** The mask itself: opaque, with a transparent band at each edge as wide as the
  *  animation makes it. */
-const fade = css`linear-gradient(
-	to bottom,
+const fade = (to: string) => css`linear-gradient(
+	to ${unsafeCSS(to)},
 	transparent 0,
 	black var(--_scroll-fade-start),
 	black calc(100% - var(--_scroll-fade-end)),
@@ -23,7 +23,8 @@ const fade = css`linear-gradient(
 
 /**
  * A fade at the edge of a scroll container where more content waits: at the
- * bottom while you can scroll down, at the top once you have scrolled. It is
+ * bottom while you can scroll down, at the top once you have scrolled. With
+ * `axis: 'inline'`, for a row that scrolls sideways, at its end and its start. It is
  * a mask on the content, so it fades into whatever lies behind, whatever its
  * color. Put it on an element that scrolls and paints no surface of its own:
  * the mask would fade that surface, and its shadow, with it. Driven by a
@@ -34,21 +35,29 @@ const fade = css`linear-gradient(
  * resize grip, as a textarea does: the mask covers the whole element, so the
  * bottom-end corner is kept out of it, or the grip would fade with the text.
  */
-export function scrollFade(scroller: string, { grip }: { grip?: string } = {}) {
+export function scrollFade(scroller: string, { grip, axis = 'block' }: { grip?: string; axis?: 'block' | 'inline' } = {}) {
 	const s = unsafeCSS(scroller);
 	const g = grip ? unsafeCSS(grip) : null;
+	const inline = axis === 'inline';
+	const timeline = unsafeCSS(`scroll(self ${axis})`);
 	return css`
 		@supports (animation-timeline: scroll()) {
 			${s} {
-				mask-image: ${fade};
+				mask-image: ${fade(inline ? 'right' : 'bottom')};
 				animation: scroll-fade-start linear both, scroll-fade-end linear both;
-				animation-timeline: scroll(self block), scroll(self block);
+				animation-timeline: ${timeline}, ${timeline};
 				animation-range: 0 var(--primitives-space-24), calc(100% - var(--primitives-space-24)) 100%;
 			}
 
+			${inline ? css`
+				${s}:dir(rtl) {
+					mask-image: ${fade('left')};
+				}
+			` : css``}
+
 			${g ? css`
 				${g} {
-					mask-image: ${fade}, linear-gradient(black, black);
+					mask-image: ${fade('bottom')}, linear-gradient(black, black);
 					mask-size: 100% 100%, var(--primitives-space-16) var(--primitives-space-16);
 					mask-position: 0 0, 100% 100%;
 					mask-repeat: no-repeat;

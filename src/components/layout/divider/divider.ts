@@ -6,9 +6,10 @@
  * sides are to each other: "Nieuw" or the day in an nldd-message-list, "of"
  * between two ways to sign in.
  *
- * The label is text and not a heading: a screen reader reads it where it
- * stands, but cannot jump to it. Use an nldd-title for the heading of a
- * section.
+ * A label that names what comes after it, such as a day, is a heading: give it
+ * a `heading-level`, one below the title of the conversation, and a screen
+ * reader can jump to it. "of" names nothing, and stays text. Use an nldd-title
+ * for the heading of a section of a page.
  *
  * @element nldd-divider
  * @keywords separator, hr, scheidingslijn, label, datum, nieuw, of
@@ -16,6 +17,7 @@
  *
  * @attr {'neutral'|'accent'} color - Color of the rule and its label: 'neutral' (the default), or 'accent' for a place that asks for attention, such as where the new messages start
  * @attr {string} text - Label in the middle of the rule
+ * @attr {1|2|3|4|5|6} heading-level - Renders the label as h1–h6, for a label that names what comes after it; absent renders it as text. The look stays the same.
  */
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
@@ -25,6 +27,7 @@ import { dividerStyles } from './divider.styles.js';
 import { dividerTemplate } from './divider.template.js';
 
 type Color = 'neutral' | 'accent';
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 @customElement('nldd-divider')
 export class NLDDDivider extends LitElement {
@@ -35,6 +38,9 @@ export class NLDDDivider extends LitElement {
 
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	text = '';
+
+	@property({ type: Number, reflect: true, attribute: 'heading-level' })
+	headingLevel: HeadingLevel | null = null;
 
 	override render() {
 		return dividerTemplate(this);

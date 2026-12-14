@@ -30,6 +30,9 @@
  * with `size="sm"`, `color="secondary"` and `horizontal-alignment="center"` to
  * look the same.
  *
+ * With `attachable` on the composer, a file can be dropped anywhere on the
+ * messenger: the composer takes it.
+ *
  * @element nldd-messenger
  * @keywords chat, chatvenster, gesprek, conversation, berichten, messaging
  * @related nldd-message-list, nldd-message-composer, nldd-message

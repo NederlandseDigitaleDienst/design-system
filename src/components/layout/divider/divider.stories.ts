@@ -10,6 +10,7 @@ import '../../content/text/text.js';
  * ```html
  * <nldd-divider></nldd-divider>
  * <nldd-divider text="of"></nldd-divider>
+ * <nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
  * ```
  */
 export default {
@@ -25,18 +26,28 @@ export default {
 	args: {
 		color: 'neutral',
 		text: '',
+		headingLevel: undefined,
 	},
 	argTypes: {
 		color: { description: 'Kleur van de lijn en het label' },
 		text: { description: 'Label in het midden van de lijn' },
+		headingLevel: {
+			name: 'heading-level',
+			control: 'select',
+			options: ['(geen)', 1, 2, 3, 4, 5, 6],
+			mapping: { '(geen)': undefined },
+			description: 'Rendert het label als h1–h6, voor een label dat benoemt wat erna komt. Zonder is het gewone tekst',
+			table: { defaultValue: { summary: '(geen)' } },
+		},
 	},
 };
 
-const Template = ({ color, text }: Record<string, unknown>) => html`
+const Template = ({ color, text, headingLevel }: Record<string, unknown>) => html`
 	<nldd-text text="Inhoud boven de scheidingslijn."></nldd-text>
 	<nldd-divider
 		color=${color || nothing}
 		text=${text || nothing}
+		heading-level=${headingLevel ?? nothing}
 	></nldd-divider>
 	<nldd-text text="Inhoud onder de scheidingslijn."></nldd-text>
 `;
@@ -46,7 +57,7 @@ export const Standaard = Template.bind({});
 export const KleurAccent = {
 	name: 'Kleur accent',
 	render: Template,
-	args: { color: 'accent', text: 'Nieuw' },
+	args: { color: 'accent', text: 'Nieuw', headingLevel: 2 },
 	parameters: {
 		docs: { description: { story: 'Voor een plek die aandacht vraagt, zoals waar de nieuwe berichten beginnen in een `nldd-message-list`.' } },
 	},
@@ -57,6 +68,15 @@ export const MetEenLabel = {
 	render: Template,
 	args: { text: 'of' },
 	parameters: {
-		docs: { description: { story: 'Met `text` staat er een label in de lijn. Het is gewone tekst en geen kop: gebruik een `nldd-title` als er een sectie met een eigen kop begint.' } },
+		docs: { description: { story: 'Met `text` staat er een label in de lijn. "Of" benoemt niets, dus het blijft gewone tekst.' } },
+	},
+};
+
+export const AlsKop = {
+	name: 'Als kop',
+	render: Template,
+	args: { text: 'Vandaag', headingLevel: 2 },
+	parameters: {
+		docs: { description: { story: 'Een label dat benoemt wat erna komt, zoals een dag boven de berichten van die dag, is een kop. Met `heading-level` springt een schermlezer ernaartoe. Het ziet er hetzelfde uit.' } },
 	},
 };

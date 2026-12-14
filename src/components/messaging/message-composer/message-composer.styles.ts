@@ -15,6 +15,7 @@ export const messageComposerStyles = css`
 		--_message-composer-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_message-composer-min-height: var(--semantics-controls-md-min-size);
 		--_message-composer-button-padding: calc((var(--_message-composer-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
+		--_message-composer-attachments-scroll-padding: var(--primitives-space-24);
 		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-button-padding) - var(--semantics-input-fields-border-width));
 		--_message-composer-button-focus-z-index: 1;
 		--_message-composer-text-controls-gap: var(--primitives-space-8);
@@ -24,6 +25,13 @@ export const messageComposerStyles = css`
 		--_message-composer-max-lines: 10;
 		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
+		--_message-composer-drop-area-z-index: 2;
+		--_message-composer-drop-area-border-width: var(--semantics-drop-targets-border-width);
+		--_message-composer-drop-area-border-color: var(--semantics-drop-targets-is-over-border-color);
+		--_message-composer-drop-area-background-color: color-mix(in oklab, var(--semantics-drop-targets-is-over-background-color) calc(var(--primitives-opacity-90) * 100%), transparent);
+		--_message-composer-drop-area-gap: var(--primitives-space-8);
+		--_message-composer-drop-area-content-color: var(--semantics-content-color);
+		--_message-composer-drop-icon-size: var(--primitives-space-24);
 
 		${inheritedTextReset}
 		display: block;
@@ -72,6 +80,30 @@ export const messageComposerStyles = css`
 	.message-composer__top[hidden] {
 		display: none;
 	}
+
+	/* As high as its tiles plus the padding, which the ring of a tile needs: the
+	   scroller cuts off what is outside it. */
+	.message-composer__attachments {
+		box-sizing: border-box;
+		display: flex;
+		width: 100%;
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
+		padding: var(--_message-composer-button-padding);
+		gap: var(--_message-composer-button-padding);
+		scroll-padding-inline: var(--_message-composer-attachments-scroll-padding);
+		scrollbar-width: thin;
+	}
+
+	.message-composer__attachments[hidden] {
+		display: none;
+	}
+
+	.message-composer__attachments slot::slotted(*) {
+		flex-shrink: 0 !important;
+	}
+
+	${scrollFade('.message-composer__attachments', { axis: 'inline' })}
 
 	.message-composer__row {
 		display: grid;
@@ -139,6 +171,7 @@ export const messageComposerStyles = css`
 
 	.message-composer__start slot::slotted(*),
 	.message-composer__end slot::slotted(*),
+	.message-composer__attach-button,
 	.message-composer__action-button {
 		--context-control-corner-radius: var(--_message-composer-nested-control-corner-radius);
 	}
@@ -147,6 +180,10 @@ export const messageComposerStyles = css`
 	.message-composer__end:focus-within {
 		position: relative;
 		z-index: var(--_message-composer-button-focus-z-index);
+	}
+
+	.message-composer__attach-button {
+		display: flex;
 	}
 
 	.message-composer__action-button {
@@ -231,11 +268,45 @@ export const messageComposerStyles = css`
 	}
 
 
+	/* # Drop area */
+
+	/* Covers what it is positioned in: the messenger around the composer, or else
+	   the composer. The drag goes through it. */
+	.message-composer__drop-area {
+		box-sizing: border-box;
+		display: flex;
+		position: absolute;
+		inset: 0;
+		z-index: var(--_message-composer-drop-area-z-index);
+		border: var(--_message-composer-drop-area-border-width) solid var(--_message-composer-drop-area-border-color);
+		background-color: var(--_message-composer-drop-area-background-color);
+		pointer-events: none;
+		gap: var(--_message-composer-drop-area-gap);
+		align-items: center;
+		justify-content: center;
+		color: var(--_message-composer-drop-area-content-color);
+		--context-content-color: var(--_message-composer-drop-area-content-color);
+		font: var(--_message-composer-text-font);
+	}
+
+	.message-composer__drop-icon {
+		display: flex;
+		width: var(--_message-composer-drop-icon-size);
+		height: var(--_message-composer-drop-icon-size);
+		flex-shrink: 0;
+	}
+
+
 	/* # Accessibility */
 
 	@media (forced-colors: active) {
 		.message-composer {
 			border-color: CanvasText;
+		}
+
+		.message-composer__drop-area {
+			border-color: Highlight;
+			background-color: Canvas;
 		}
 	}
 `;

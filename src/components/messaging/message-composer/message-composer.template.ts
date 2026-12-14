@@ -2,6 +2,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMessageComposer } from './message-composer.js';
 import '../../actions/icon-button/icon-button.js';
+import '../../content/icon/icon.js';
 
 function renderAction(component: NLDDMessageComposer): TemplateResult {
 	if (component.busy) {
@@ -29,10 +30,55 @@ function renderAction(component: NLDDMessageComposer): TemplateResult {
 	`;
 }
 
+/** Opens the file picker. The input is only there for its dialog. */
+function renderAttachButton(component: NLDDMessageComposer): TemplateResult {
+	return html`
+		<input class="message-composer__file-input"
+			type="file"
+			accept=${component.accept || nothing}
+			multiple
+			hidden
+			@input=${component._stopNativeEvent}
+			@change=${component._handleFilesPicked}
+		>
+		${component.noAttachmentButton ? nothing : html`
+			<span class="message-composer__attach-button">
+				<nldd-icon-button
+					appearance="neutral-transparent"
+					size="sm"
+					icon="paperclip"
+					text=${component._t('components.message-composer.to-add-file-action')}
+					?disabled=${component.disabled}
+					@click=${component.showAttachmentPicker}
+				></nldd-icon-button>
+			</span>
+		`}
+	`;
+}
+
+/** Over what takes the file. Only a pointer drags, so a screen reader skips it. */
+function renderDropArea(component: NLDDMessageComposer): TemplateResult {
+	return html`
+		<div class="message-composer__drop-area"
+			aria-hidden="true"
+		>
+			<span class="message-composer__drop-icon">
+				<nldd-icon icon="paperclip"></nldd-icon>
+			</span>
+			<span class="message-composer__drop-text">
+				${component._t('components.message-composer.drop-here-text')}
+			</span>
+		</div>
+	`;
+}
+
 export function messageComposerTemplate(component: NLDDMessageComposer): TemplateResult {
+	const hasStart = component._hasStart || (component.attachable && !component.noAttachmentButton);
+	// Without a messenger around it, only the composer itself takes the file.
+	const dropArea = component._dropping ? renderDropArea(component) : nothing;
 	const states = {
 		'has-editor': component._editor !== null,
-		'is-stacked': component._editor !== null || (component._wraps && (component._hasStart || component._hasEnd)),
+		'is-stacked': component._editor !== null || (component._wraps && (hasStart || component._hasEnd)),
 		'has-toolbar': component._hasToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
@@ -47,13 +93,20 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			>
 				<slot name="top" @slotchange=${component._handleTopSlotChange}></slot>
 			</div>
+			<div class="message-composer__attachments"
+				role="list"
+				?hidden=${!component._hasAttachments}
+			>
+				<slot name="attachments" @slotchange=${component._handleAttachmentsSlotChange}></slot>
+			</div>
 			<div class="message-composer__row">
 				<div class="message-composer__measure">
 					<span class="message-composer__measure-text">${component._editor ? '' : component.value.trimEnd()}</span>
 				</div>
 				<div class="message-composer__start"
-					?hidden=${!component._hasStart}
+					?hidden=${!hasStart}
 				>
+					${component.attachable ? renderAttachButton(component) : nothing}
 					<slot name="start" @slotchange=${component._handleStartSlotChange}></slot>
 				</div>
 				<div class="message-composer__input-area">
@@ -79,6 +132,8 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 					</span>
 				</div>
 			</div>
+			${component._dropZone === component ? dropArea : nothing}
 		</div>
+		${component._dropZone === component ? nothing : dropArea}
 	`;
 }

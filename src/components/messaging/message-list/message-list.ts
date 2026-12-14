@@ -19,7 +19,9 @@
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
  * aside, so a run of messages reads as one. An nldd-divider with a `text`
- * between them, with the day or "Nieuw", starts a new run.
+ * between them, with the day or "Nieuw", starts a new run. Give it a
+ * `heading-level`, one below the title of the conversation, so a screen reader
+ * can jump from day to day, and to what is new.
  *
  * `variant` says how all its messages look, also those that come in later. A
  * message with a `variant` of its own wins from it: between the bubbles of the

@@ -55,14 +55,8 @@ nldd-page
         name="bericht"
         accessible-label="Bericht aan team Uitvoering"
         placeholder="Bericht aan team Uitvoering"
-      >
-        <nldd-icon-button
-          slot="start"
-          appearance="neutral-transparent"
-          icon="paperclip"
-          text="Bestand toevoegen"
-        ></nldd-icon-button>
-      </nldd-message-composer>
+        attachable
+      ></nldd-message-composer>
     </nldd-simple-section>
   </nldd-page>
 </nldd-shell>
@@ -117,6 +111,7 @@ nldd-page
         name="bericht"
         accessible-label="Bericht aan team Uitvoering"
         placeholder="Bericht aan team Uitvoering"
+        attachable
       >
         <nldd-text-editor>
           <nldd-toolbar
@@ -201,12 +196,6 @@ nldd-page
             </nldd-toolbar-item>
           </nldd-toolbar>
         </nldd-text-editor>
-        <nldd-icon-button
-          slot="start"
-          appearance="neutral-transparent"
-          icon="paperclip"
-          text="Bestand toevoegen"
-        ></nldd-icon-button>
       </nldd-message-composer>
     </nldd-simple-section>
   </nldd-page>

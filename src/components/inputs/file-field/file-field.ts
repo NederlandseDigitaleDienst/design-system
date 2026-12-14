@@ -133,7 +133,7 @@ import {
 	watchDrags,
 	type DragState,
 	type DropRejection,
-} from './file-field.drop.js';
+} from '../../../utilities/file-drop.js';
 import { lineFitter, textMeasurer, truncateMiddle, truncateMiddleToFit } from './file-field.truncate.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -640,7 +640,7 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 		return items.some((item) => typeRuledOut(this.accept, item.type)) ? 'type' : null;
 	}
 
-	/** @internal Called by the shared window listeners in file-field.drop.ts. */
+	/** @internal Called by the shared window listeners in file-drop.ts. */
 	public _setDrag(state: DragState, transfer: DataTransfer | null): void {
 		if (this.disabled) state = 'none';
 		// Called on every dragover on the page; only over the field is there

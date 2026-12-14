@@ -220,6 +220,8 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.multi-line-text-field.too-long-error-text': 'Use up to {max} characters',
 	'components.message-composer.send-action': 'Send',
 	'components.message-composer.stop-action': 'Stop',
+	'components.message-composer.to-add-file-action': 'Add file',
+	'components.message-composer.drop-here-text': 'Drop here to add',
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Made with AI',
 	'components.message.busy-text': 'Writing',

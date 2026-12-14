@@ -73,7 +73,10 @@
           accessible-label="Gesprek met Anouk de Vries"
           hide-authors
         >
-          <nldd-divider text="Vandaag"></nldd-divider>
+          <nldd-divider
+            text="Vandaag"
+            heading-level="2"
+          ></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
           >
@@ -161,6 +164,7 @@
           <nldd-divider
             color="accent"
             text="Nieuw"
+            heading-level="2"
           ></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
@@ -195,14 +199,8 @@
           name="bericht"
           accessible-label="Bericht aan Anouk de Vries"
           placeholder="Bericht"
-        >
-          <nldd-icon-button
-            slot="start"
-            appearance="neutral-transparent"
-            icon="paperclip"
-            text="Bestand toevoegen"
-          ></nldd-icon-button>
-        </nldd-message-composer>
+          attachable
+        ></nldd-message-composer>
       </nldd-messenger>
     </nldd-page>
   </nldd-navigation-split-view>

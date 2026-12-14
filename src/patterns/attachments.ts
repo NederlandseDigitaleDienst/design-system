@@ -23,54 +23,35 @@ export function fromFile(file: File): HTMLElement {
 }
 
 /**
- * What an app does with the button that adds a file: pick files, show them above
- * the text, and take them out again with their cross. Returns what puts them in
- * the message once it is sent.
+ * What an app does with the files that `attachable` gives: show them above the
+ * text, and take them out again with their cross. Returns what puts them in the
+ * message once it is sent.
  */
 export function wireAttachments(composer: HTMLElement): (message: Element) => void {
-	const picker = document.createElement('input');
-	picker.type = 'file';
-	picker.multiple = true;
-	let box: HTMLElement | null = null;
+	const added = (): HTMLElement[] => [...composer.querySelectorAll<HTMLElement>(':scope > nldd-attachment')];
 
-	const add = (files: Iterable<File>): void => {
-		if (!box) {
-			box = document.createElement('nldd-container');
-			for (const [name, value] of [['slot', 'top'], ['layout', 'wrap'], ['gap', '8'], ['list', '']]) box.setAttribute(name, value);
-			composer.prepend(box);
+	composer.addEventListener('attach', (event) => {
+		for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+			const attachment = fromFile(file);
+			attachment.setAttribute('slot', 'attachments');
+			composer.append(attachment);
 		}
-		box.append(...Array.from(files, fromFile));
-	};
-
-	const clear = (): void => {
-		box?.remove();
-		box = null;
-	};
-
-	picker.addEventListener('change', () => {
-		add(picker.files ?? []);
-		// The same file can be picked again after it was taken out.
-		picker.value = '';
-		composer.focus();
 	});
-	composer.querySelector('[icon="paperclip"]')?.addEventListener('click', () => picker.click());
 	composer.addEventListener('dismiss', (event) => {
 		const attachment = event.target as HTMLElement;
-		if (!box?.contains(attachment)) return;
+		if (!added().includes(attachment)) return;
 		URL.revokeObjectURL(attachment.getAttribute('href')!);
 		attachment.remove();
-		if (!box.childElementCount) clear();
 	});
 
 	return (message) => {
-		const attachments = [...(box?.children ?? [])] as HTMLElement[];
+		const attachments = added();
 		for (const attachment of attachments) {
-			attachment.setAttribute('slot', 'attachments');
 			attachment.removeAttribute('dismissible');
 			// One photo on its own shows whole.
 			if (attachments.length === 1) attachment.setAttribute('size', 'lg');
 		}
+		// The message has a slot of the same name.
 		message.append(...attachments);
-		clear();
 	};
 }

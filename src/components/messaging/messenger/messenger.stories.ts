@@ -54,7 +54,7 @@ const send = (event: CustomEvent<{ value: string }>): void => {
 };
 
 const messages = html`
-	<nldd-divider text="Vandaag"></nldd-divider>
+	<nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
 	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 		<nldd-rich-text spacing="tight">
@@ -109,7 +109,7 @@ export const ZonderBubbels = {
 	render: () => html`
 		<nldd-messenger height="480px">
 			<nldd-message-list variant="plain" accessible-label="Gesprek van team Uitvoering">
-				<nldd-divider text="Vandaag"></nldd-divider>
+				<nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
 				<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
 					<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">

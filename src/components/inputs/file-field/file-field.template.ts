@@ -7,7 +7,7 @@ import '../../content/icon/icon.js';
 import '../../content/tooltip/tooltip.js';
 import '../../actions/menu/menu.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
-import type { DropRejection } from './file-field.drop.js';
+import type { DropRejection } from '../../../utilities/file-drop.js';
 import { fileFormatIcon, splitForTruncation } from '../../../utilities/file-name.js';
 import { fileNameBreaks } from '../../../utilities/file-name-breaks.js';
 

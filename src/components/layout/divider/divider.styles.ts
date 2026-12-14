@@ -57,6 +57,7 @@ export const dividerStyles = css`
 	}
 
 	.divider__text {
+		margin: 0;
 		text-align: center;
 		color: var(--_divider-text-color);
 		--context-content-color: var(--_divider-text-color);
