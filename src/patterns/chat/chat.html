@@ -9,8 +9,16 @@
         slot="header"
         text="Gesprekken"
         heading-level="2"
+        collapse-anchor="gesprekken-titel"
       ></nldd-top-title-bar>
       <nldd-simple-section>
+        <nldd-title
+          id="gesprekken-titel"
+          slot="header"
+          size="display-4"
+          text="Gesprekken"
+          heading-level="2"
+        ></nldd-title>
         <nldd-list
           type="navigation"
           accessible-label="Gesprekken"
@@ -19,7 +27,7 @@
             href="#anouk-de-vries"
             current
           >
-            <nldd-cell>
+            <nldd-cell vertical-alignment="top">
               <nldd-avatar
                 name="Anouk de Vries"
                 size="32"
@@ -33,7 +41,7 @@
             ></nldd-text-cell>
           </nldd-list-item>
           <nldd-list-item href="#team-uitvoering">
-            <nldd-cell>
+            <nldd-cell vertical-alignment="top">
               <nldd-avatar
                 name="Team Uitvoering"
                 size="32"

@@ -54,6 +54,10 @@ describe('patroon: chat', () => {
 		expect(main.getAttribute('landmarks')).toBe('page');
 		expect(sidebar.getAttribute('accessible-label')).toBe('Gesprekken');
 		expect(sidebar.querySelector('nldd-top-title-bar')!.getAttribute('heading-level')).toBe('2');
+		// The bar takes the title over while scrolling, so the words are the same.
+		const bar = sidebar.querySelector('nldd-top-title-bar')!;
+		const title = sidebar.querySelector(`#${bar.getAttribute('collapse-anchor')}`)!;
+		expect(title.getAttribute('text')).toBe(bar.getAttribute('text'));
 		expect(main.querySelector('nldd-top-title-bar')!.getAttribute('back-text')).toBe('Gesprekken');
 	});
 

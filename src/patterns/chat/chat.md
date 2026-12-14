@@ -8,8 +8,10 @@ Een chat gebruik je voor een gesprek dat heen en weer gaat: tussen een inwoner e
 nldd-shell
   └─ nldd-navigation-split-view
        ├─ nldd-page                      slot="primary-sidebar", de gesprekken
-       │    ├─ nldd-top-title-bar        slot="header", heading-level="2"
-       │    └─ nldd-list                 type="navigation", een rij per gesprek
+       │    ├─ nldd-top-title-bar        slot="header", heading-level="2", collapse-anchor
+       │    └─ nldd-simple-section
+       │         ├─ nldd-title           slot="header", dezelfde tekst als de balk
+       │         └─ nldd-list            type="navigation", een rij per gesprek
        └─ nldd-page                      slot="main", landmarks="page", sticky-header, sticky-footer
             ├─ nldd-top-title-bar        slot="header", met wie, en back-text naar de gesprekken
             ├─ nldd-simple-section       width="full", grow, vertical-alignment="bottom"
@@ -32,7 +34,7 @@ nldd-popover                             een voor het hele gesprek
 
 **De lijst scrolt met de pagina, de composer staat in de footer.** Een [`nldd-message-list`](/componenten/message-list/) zonder eigen hoogte gebruikt de scroller waar hij in staat: de pagina van het paneel, of het document op een telefoon. Daar opent hij bij het nieuwste bericht, blijft hij bij nieuwe berichten onderaan, en laadt hij oudere als je naar boven scrolt. De [`nldd-message-composer`](/componenten/message-composer/) staat in een [`nldd-simple-section`](/componenten/simple-section/) in `slot="footer"` van de [`nldd-page`](/componenten/page/) met `sticky-footer`, zodat hij in beeld blijft terwijl het gesprek eronder door scrolt. Die sectie heeft dezelfde `width="full"` als die om de lijst, dus het veld staat los van de randen, en lijnt aan beide kanten uit met het gesprek. Zo krijgt een chat op een telefoon hetzelfde als elke pagina: een balk die inklapt en een scroll die meeveert. Zet de lijst in een [`nldd-simple-section`](/componenten/simple-section/) met `grow` en `vertical-alignment="bottom"`, zodat een kort gesprek onderaan begint, bij het veld. Geef de lijst zelf geen hoogte: dan scrollen er twee dingen in elkaar.
 
-**De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben. Een [`nldd-list`](/componenten/list/) met `type="navigation"` in de zijbalk, met per rij een avatar, de naam en het laatste bericht. Op een telefoon valt de zijbalk weg, en brengt `back-text` op de titelbalk van het gesprek je terug. Het overige staat in [applicatie](/patronen/application/).
+**De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben. Een [`nldd-list`](/componenten/list/) met `type="navigation"` in de zijbalk, met per rij een avatar, de naam en het laatste bericht. De avatar staat met `vertical-alignment="top"` bij de naam, ook als het bericht over meer regels loopt. Op een telefoon valt de zijbalk weg, en brengt `back-text` op de titelbalk van het gesprek je terug. Het overige staat in [applicatie](/patronen/application/).
 
 **Wat je met een bericht kunt, staat ernaast.** Elke actie is een [`nldd-icon-button`](/componenten/icon-button/) met `size="sm"`, in `slot="actions"` van het [`nldd-message`](/componenten/message/). De knoppen verschijnen bij hover en focus, en staan op een touchscreen altijd in beeld, want daar vertelt niets dat je een bericht kunt ingedrukt houden. Houd het bij twee knoppen. Komt er een derde bij, zoals Beantwoorden, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](/componenten/menu/) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](/componenten/tooltip/) kort.
 
