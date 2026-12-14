@@ -1,0 +1,196 @@
+/**
+ * Nederlandse Digitale Dienst Attachment Component (Lit + TypeScript)
+ *
+ * A file or an image that goes with something else, such as a message: a small
+ * tile, beside others like it. With `src` it is a square with a preview of the
+ * image, cropped to fill it, and the file name in a tooltip. Without, it is a
+ * wide tile with the icon of the format, the name and `supporting-text`. An
+ * image the browser cannot show, such as HEIC outside Safari, gets that tile
+ * too, so you can set `src` for every image. A name that does not fit is cut
+ * before its last characters, so its end and the extension stay in view, and
+ * shows whole in a tooltip.
+ *
+ * In nldd-message-composer it is a file the user added: put the attachments in
+ * its `top` slot, with `dismissible`. In nldd-message it is a file that was
+ * sent: put them in its `attachments` slot, with `href` so a click opens the
+ * file. One image on its own can be `size="lg"` there, which shows all of it.
+ *
+ * While a file uploads, set `loading`: the tile shows that it is busy, and a
+ * screen reader hears which file. A cross on such a tile stops the upload. When
+ * it fails, set `invalid`: the tile is then always the wide one, so the reason
+ * in `error-text` can be read, and no link. With `retryable` it gets a button to
+ * try again after the reason.
+ *
+ * Not for a list of documents to read or download: that is nldd-list, with the
+ * name in the row. And not for an image that is content of the page: that is
+ * nldd-image.
+ *
+ * @element nldd-attachment
+ * @keywords bijlage, bestand, file, image, afbeelding, upload, thumbnail, chat
+ * @related nldd-message-composer, nldd-message, nldd-file-field, nldd-image
+ *
+ * @attr {'md'|'lg'} size - Size of an image: 'md' is a square tile (default), 'lg' shows the whole image, up to 320 by 240 pixels. No effect on a file.
+ * @attr {string} text - The file name, with its extension: the icon of the format follows from it
+ * @attr {string} supporting-text - A second line under the name of a file, such as its size
+ * @attr {string} src - The image to preview. Leave it out for a file that is no image.
+ * @attr {string} alt - What the preview shows, for a screen reader. Without it, it hears the file name.
+ * @attr {boolean} dismissible - Adds a cross that fires `dismiss`. It stays in view, also without hover.
+ * @attr {boolean} retryable - Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only
+ * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it (default: "Uploaden mislukt", and "Mislukt" with that button)
+ * @attr {boolean} loading - The file is uploading
+ * @attr {boolean} invalid - The upload failed, or the file is not accepted
+ * @attr {string} href - Where a click on the tile goes: the file itself
+ * @attr {string} target - Link target, e.g. '_blank'; only with `href`. The link then says that it opens a new tab, as every link to another website says so.
+ * @attr {string} download - Saves the file instead of opening it; only with `href`. The value is the file name it gets, and without one the browser takes it from the URL. Needed for a `blob:` URL, which is not opened.
+ * @attr {object} translations - Override the texts of the buttons, the states and the link hints. Unset keys fall back to Dutch.
+ *
+ * @method focus - Focuses the link to the file, or else the cross
+ *
+ * @fires dismiss - When the user presses the cross. It bubbles, so the composer around it can keep focus near. Remove the attachment yourself.
+ * @fires retry - When the user presses the button to try again. It bubbles.
+ */
+import { LitElement, type PropertyValues } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../../utilities/custom-element.js';
+import { sharedResizeObserver } from '../../../utilities/layout-pass.js';
+import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { withTranslations } from '../../../utilities/with-translations.js';
+import { nlddAttachmentTranslations } from './attachment.i18n.js';
+import { attachmentStyles } from './attachment.styles.js';
+import { attachmentTemplate } from './attachment.template.js';
+
+export type AttachmentSize = 'md' | 'lg';
+
+/** Every name that may be cut short, in one pass: a message can have many. */
+const nameObserver = sharedResizeObserver<NLDDAttachment>((attachments) => {
+	const cut = attachments.map((attachment) => attachment._measureCut());
+	attachments.forEach((attachment, i) => {
+		attachment._nameCut = cut[i];
+	});
+});
+
+@customElement('nldd-attachment')
+export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentTranslations) {
+
+	static override styles = attachmentStyles;
+
+	@property({ type: String, converter: reflectNonDefault('md'), reflect: true })
+	size: AttachmentSize = 'md';
+
+	@property({ type: String })
+	text = '';
+
+	@property({ type: String, attribute: 'supporting-text' })
+	supportingText = '';
+
+	@property({ type: String })
+	src = '';
+
+	@property({ type: String })
+	alt = '';
+
+	@property({ type: Boolean, reflect: true })
+	dismissible = false;
+
+	@property({ type: Boolean, reflect: true })
+	retryable = false;
+
+	@property({ type: String, attribute: 'error-text' })
+	errorText = '';
+
+	@property({ type: Boolean, reflect: true })
+	loading = false;
+
+	@property({ type: Boolean, reflect: true })
+	invalid = false;
+
+	@property({ type: String })
+	href = '';
+
+	@property({ type: String })
+	target = '';
+
+	@property({ type: String })
+	download?: string;
+
+	/** @internal Whether the name is cut short, and so shows whole in a tooltip. */
+	@state()
+	_nameCut = false;
+
+	/** The `src` the browser could not show. */
+	@state()
+	private _failedSrc = '';
+
+	private _observedName: Element | null = null;
+
+	/** @internal Whether it shows the image itself, and not the tile of a file. */
+	get _showsImage(): boolean {
+		return this.src !== '' && this.src !== this._failedSrc && !this.invalid;
+	}
+
+	/** @internal */
+	get _shownError(): string {
+		return this.errorText || this._t(this.retryable ? 'components.attachment.upload-failed-short-error-text' : 'components.attachment.upload-failed-error-text');
+	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		if (this.hasUpdated) this._watchName();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		nameObserver.unobserveAll(this);
+		this._observedName = null;
+	}
+
+	override updated(changed: PropertyValues): void {
+		super.updated(changed);
+		this._watchName(changed.has('text'));
+	}
+
+	override focus(options?: FocusOptions): void {
+		this.shadowRoot?.querySelector<HTMLElement>('a.attachment__main, .attachment__dismiss-button nldd-icon-button')?.focus(options);
+	}
+
+	/** Follows the start of the name, which gives way first. It is only there for
+	 *  a file. Observing reports once, so a new name is measured by it as well. */
+	private _watchName(again = false): void {
+		const name = this.shadowRoot?.querySelector('.attachment__name-start') ?? null;
+		if (name === this._observedName && !again) return;
+		if (this._observedName) nameObserver.unobserve(this._observedName, this);
+		this._observedName = name;
+		if (name) nameObserver.observe(name, this);
+	}
+
+	/** @internal */
+	_measureCut(): boolean {
+		const name = this.shadowRoot?.querySelector('.attachment__name-start');
+		return name ? name.scrollWidth > name.clientWidth : false;
+	}
+
+	/** @internal */
+	_handleImageError = (): void => {
+		this._failedSrc = this.src;
+	};
+
+	/** @internal */
+	_handleDismiss = (): void => {
+		this.dispatchEvent(new CustomEvent('dismiss', { bubbles: true, composed: true }));
+	};
+
+	/** @internal */
+	_handleRetry = (): void => {
+		this.dispatchEvent(new CustomEvent('retry', { bubbles: true, composed: true }));
+	};
+
+	override render() {
+		return attachmentTemplate(this);
+	}
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'nldd-attachment': NLDDAttachment;
+	}
+}

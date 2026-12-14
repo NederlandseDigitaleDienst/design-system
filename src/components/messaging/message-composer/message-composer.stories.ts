@@ -1,6 +1,7 @@
 import { action } from 'storybook/actions';
 import { html, nothing } from 'lit';
 import './message-composer.js';
+import '../../content/attachment/attachment.js';
 import '../../inputs/text-editor/text-editor.js';
 import '../../inputs/toggle-button/toggle-button.js';
 import '../../actions/icon-button/icon-button.js';
@@ -9,6 +10,7 @@ import '../../layout/container/container.js';
 import '../../actions/toolbar/toolbar.js';
 import '../../actions/menu/menu.js';
 import '../../inputs/segmented-control/segmented-control.js';
+import { sampleImage } from '../../../sample-images.js';
 
 /**
  * `nldd-message-composer` is het veld waarin je een bericht schrijft, zoals in
@@ -112,6 +114,67 @@ export const MetKnoppen = {
 		docs: {
 			description: {
 				story: 'Knoppen in `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder.',
+			},
+		},
+	},
+};
+
+const dismiss = (event: Event) => {
+	log(event);
+	(event.target as HTMLElement).remove();
+};
+
+export const MetBijlagen = {
+	name: 'Met bijlagen',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			@send=${log}
+		>
+			<nldd-container
+				slot="top"
+				layout="wrap"
+				gap="8"
+				list
+				@dismiss=${dismiss}
+			>
+				<nldd-attachment
+					text="Foto van het dak.jpg"
+					src=${sampleImage('roof.svg')}
+					dismissible
+				></nldd-attachment>
+				<nldd-attachment
+					text="Offerte dakisolatie.pdf"
+					supporting-text="240 kB"
+					dismissible
+				></nldd-attachment>
+				<nldd-attachment
+					text="Situatietekening.pdf"
+					supporting-text="1,2 MB"
+					dismissible
+					loading
+				></nldd-attachment>
+				<nldd-attachment
+					text="Dakkapel.jpg"
+					error-text="Groter dan 10 MB"
+					dismissible
+					invalid
+				></nldd-attachment>
+			</nldd-container>
+			<nldd-icon-button
+				slot="start"
+				appearance="neutral-transparent"
+				icon="paperclip"
+				text="Bestand toevoegen"
+			></nldd-icon-button>
+		</nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Wat je toevoegt, staat als `nldd-attachment` in `top`, boven de tekst. Met een bijlage kan het bericht ook zonder tekst weg. Het kruisje vuurt `dismiss`; je app haalt de bijlage zelf weg. In het patroon [Chat](/patronen/chat/) kies je zelf een bestand.',
 			},
 		},
 	},

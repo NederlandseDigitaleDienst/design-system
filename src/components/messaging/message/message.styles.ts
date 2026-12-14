@@ -35,8 +35,11 @@ export const messageStyles = css`
 		--_message-bubble-actions-free-width: 20%;
 		--_message-bubble-corner-radius: var(--primitives-corner-radius-xl);
 		--_message-bubble-background-color: var(--context-message-bubble-background-color, var(--semantics-surfaces-tinted-background-color));
+		--_message-bubble-outgoing-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
+		--_message-bubble-attachment-background-color: var(--context-message-bubble-attachment-background-color, var(--semantics-surfaces-base-background-color));
 		--_message-bubble-padding-block: var(--primitives-space-6);
 		--_message-bubble-padding-inline: var(--primitives-space-12);
+		--_message-attachments-gap: var(--primitives-space-8);
 		--_message-typing-dot-size: var(--primitives-space-8);
 		--_message-typing-dot-gap: var(--primitives-space-4);
 		--_message-typing-dot-color: var(--semantics-content-secondary-color);
@@ -105,11 +108,11 @@ export const messageStyles = css`
 		inset-block: calc(var(--_message-continued-gap) - var(--_message-highlight-continued-padding-block)) calc(-1 * var(--_message-highlight-continued-padding-block));
 	}
 
-	.message--plain.has-actions.shows-actions:not(.is-busy) {
+	.message--plain.has-actions.is-highlighted:not(.is-busy) {
 		--context-background-color: var(--_message-highlight-background-color);
 	}
 
-	.message--plain.has-actions.shows-actions:not(.is-busy)::before {
+	.message--plain.has-actions.is-highlighted:not(.is-busy)::before {
 		display: block;
 	}
 
@@ -124,7 +127,8 @@ export const messageStyles = css`
 	}
 
 	.message--bubble.is-outgoing {
-		--_message-bubble-background-color: var(--semantics-surfaces-accent-tinted-background-color);
+		--_message-bubble-background-color: var(--_message-bubble-outgoing-background-color);
+		--_message-bubble-attachment-background-color: var(--semantics-surfaces-base-background-color);
 	}
 
 	.message.has-avatar:not(.message--bubble.is-outgoing) {
@@ -245,6 +249,7 @@ export const messageStyles = css`
 
 	.message--bubble .message__content {
 		--context-background-color: var(--_message-bubble-background-color);
+		--context-attachment-background-color: var(--_message-bubble-attachment-background-color);
 		${surfaceContent}
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-free-width));
 		border-radius: var(--_message-bubble-corner-radius);
@@ -254,6 +259,33 @@ export const messageStyles = css`
 
 	.message--bubble.has-own-actions .message__content {
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
+	}
+
+
+	/* # Attachments */
+
+	.message__attachments {
+		display: none;
+	}
+
+	.message.has-attachments .message__attachments {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--_message-attachments-gap);
+		align-items: flex-start;
+	}
+
+	.message.has-attachments.has-text .message__attachments {
+		margin-block-end: var(--_message-attachments-gap);
+	}
+
+	/* Evenly round the tiles: without text there is no line to make room for. */
+	.message--bubble.has-attachments .message__content {
+		padding-block: var(--_message-bubble-padding-inline) var(--_message-bubble-padding-block);
+	}
+
+	.message--bubble.has-attachments:not(.has-text) .message__content {
+		padding-block-end: var(--_message-bubble-padding-inline);
 	}
 
 

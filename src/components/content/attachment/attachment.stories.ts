@@ -1,0 +1,209 @@
+import { html, nothing } from 'lit';
+import { action } from 'storybook/actions';
+import './attachment.js';
+import '../../layout/container/container.js';
+import { sampleImage } from '../../../sample-images.js';
+
+const IMAGE = sampleImage('butterfly-480.jpg');
+
+/**
+ * `nldd-attachment` toont een bestand of een afbeelding die bij iets anders
+ * hoort, zoals een bericht. Met `src` is het een vierkant met een preview, en
+ * de bestandsnaam in een tooltip. Zonder `src` is het een breder vlak met het
+ * icoon van het formaat, de naam en de grootte.
+ */
+export default {
+	title: 'Components/Content/Attachment',
+	component: 'nldd-attachment',
+	tags: ['autodocs'],
+	parameters: {
+		componentSource: {
+			file: 'src/components/content/attachment/attachment.ts',
+			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
+		},
+		status: { type: 'beta' },
+	},
+	args: {
+		size: 'md',
+		text: 'Offerte dakisolatie.pdf',
+		supportingText: '240 kB',
+		src: '',
+		alt: '',
+		dismissible: false,
+		retryable: false,
+		errorText: '',
+		loading: false,
+		invalid: false,
+		href: '',
+		target: '',
+	},
+	argTypes: {
+		size: {
+			description: 'Grootte van een afbeelding: een vierkant vlak (`md`) of de hele afbeelding (`lg`). Op een bestand doet het niets.',
+		},
+		text: {
+			description: 'Bestandsnaam met extensie. Het icoon volgt eruit.',
+		},
+		supportingText: {
+			name: 'supporting-text',
+			description: 'Tweede regel onder de naam van een bestand, zoals de grootte',
+		},
+		src: {
+			description: 'Afbeelding voor de preview. Kan de browser hem niet tonen, dan krijgt hij het vlak van een bestand.',
+		},
+		alt: {
+			description: 'Wat de preview laat zien, voor een schermlezer. Zonder `alt` hoort die de bestandsnaam.',
+		},
+		dismissible: {
+			description: 'Kruisje dat `dismiss` afvuurt',
+		},
+		retryable: {
+			description: '"Probeer opnieuw" achter de reden, een knop die `retry` afvuurt, alleen met `invalid`',
+		},
+		errorText: {
+			name: 'error-text',
+			description: 'Waarom het niet lukte, met `invalid`',
+		},
+		loading: {
+			description: 'Het bestand wordt geüpload',
+		},
+		invalid: {
+			description: 'Het uploaden is mislukt, of het bestand mag niet',
+		},
+		href: {
+			description: 'Waar een klik heen gaat: het bestand zelf',
+		},
+		target: {
+			description: 'Doel van de link, zoals `_blank`',
+		},
+	},
+};
+
+const Template = ({
+	size,
+	text,
+	supportingText,
+	src,
+	alt,
+	dismissible,
+	retryable,
+	errorText,
+	loading,
+	invalid,
+	href,
+	target,
+}: Record<string, any>) => html`
+	<nldd-attachment
+		size=${size || nothing}
+		text=${text}
+		supporting-text=${supportingText || nothing}
+		src=${src || nothing}
+		alt=${alt || nothing}
+		?dismissible=${dismissible}
+		?retryable=${retryable}
+		error-text=${errorText || nothing}
+		?loading=${loading}
+		?invalid=${invalid}
+		href=${href || nothing}
+		target=${target || nothing}
+		@dismiss=${action('dismiss')}
+		@retry=${action('retry')}
+	></nldd-attachment>
+`;
+
+export const Standaard = {
+	render: Template,
+};
+
+/** De preview is bijgesneden tot een vierkant. Wijs hem aan voor de bestandsnaam. */
+export const Afbeelding = {
+	render: Template,
+	args: { text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem' },
+};
+
+/** Voor één afbeelding in een bericht: de hele afbeelding, tot 320 bij 240 pixels. */
+export const GrootteLg = {
+	name: 'Grootte lg',
+	render: Template,
+	args: { size: 'lg', text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem' },
+};
+
+/** Het kruisje staat in het vlak zelf en blijft in beeld, ook op een touchscreen. */
+export const Dismissible = {
+	render: () => html`
+		<nldd-container
+			layout="wrap"
+			gap="8"
+			list
+		>
+			<nldd-attachment
+				text="Vlinder.jpg"
+				src=${IMAGE}
+				dismissible
+				@dismiss=${action('dismiss')}
+			></nldd-attachment>
+			<nldd-attachment
+				text="Offerte dakisolatie.pdf"
+				supporting-text="240 kB"
+				dismissible
+				@dismiss=${action('dismiss')}
+			></nldd-attachment>
+		</nldd-container>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/** Met `href` opent een klik het bestand. */
+export const AlsLink = {
+	name: 'Als link',
+	render: Template,
+	args: { text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem', href: IMAGE, target: '_blank' },
+};
+
+/** Het einde van de naam blijft in beeld, met de extensie. De hele naam staat in de tooltip. */
+export const LangeNaam = {
+	name: 'Lange naam',
+	render: Template,
+	args: { text: 'Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf', dismissible: true },
+};
+
+/** Een afbeelding die de browser niet kan tonen, krijgt het vlak van een bestand. */
+export const ZonderPreview = {
+	name: 'Afbeelding zonder preview',
+	render: Template,
+	args: { text: 'Foto van het dak.heic', supportingText: '2,1 MB', src: 'data:image/heic;base64,AAAA' },
+};
+
+export const ToestandLoading = {
+	name: 'Toestand loading',
+	render: () => html`
+		<nldd-container
+			layout="wrap"
+			gap="8"
+			list
+		>
+			<nldd-attachment
+				text="Vlinder.jpg"
+				src=${IMAGE}
+				dismissible
+				loading
+				@dismiss=${action('dismiss')}
+			></nldd-attachment>
+			<nldd-attachment
+				text="Offerte dakisolatie.pdf"
+				supporting-text="240 kB"
+				dismissible
+				loading
+				@dismiss=${action('dismiss')}
+			></nldd-attachment>
+		</nldd-container>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/** Ook een afbeelding krijgt dan het brede vlak, zodat je leest wat er misging. */
+export const ToestandInvalid = {
+	name: 'Toestand invalid',
+	render: Template,
+	args: { text: 'Vlinder.jpg', src: IMAGE, dismissible: true, retryable: true, invalid: true },
+};

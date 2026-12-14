@@ -44,10 +44,15 @@
  * it. It copies the text, without the author and the time. Formatted text goes
  * along twice, with its formatting for an app like Word and as Markdown for a
  * plain field. The button says whether it worked, as that of nldd-code-viewer
- * does. Set `no-copy` where there is nothing to copy, such as a message that is
- * only an image or that was deleted. There is no button where the browser does
- * not allow it: without https, and in an iframe of another site without
+ * does. Set `no-copy` where copying makes no sense, such as on a message that was
+ * deleted. There is no button where there is no text, and none where the browser
+ * does not allow it: without https, and in an iframe of another site without
  * `allow="clipboard-write"`.
+ *
+ * Files and images that came with the message go in `attachments`, above the
+ * text, each an nldd-attachment with `href` to open it. Several stand side by
+ * side and wrap. One image on its own can have `size="lg"`. The text can be left
+ * out: there is then no button to copy either.
  *
  * What belongs under the message and stays in view goes in `footer`: the
  * reactions, the sources of an answer, or the few buttons an answer of an
@@ -55,7 +60,7 @@
  *
  * @element nldd-message
  * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt
- * @related nldd-messenger, nldd-message-list, nldd-message-composer
+ * @related nldd-messenger, nldd-message-list, nldd-message-composer, nldd-attachment
  *
  * @attr {'bubble'|'plain'} variant - `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one.
  * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar.
@@ -69,6 +74,7 @@
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
  * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble.
+ * @slot attachments - The files and images of the message, above its text: one or more nldd-attachments
  * @slot actions - What else you can do with the message than copy it, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`.
  * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  */
@@ -79,6 +85,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
 import { copyToClipboard, isClipboardAvailable } from '../../../utilities/clipboard.js';
 import { CopyButtonController } from '../../../utilities/copy-button-controller.js';
+import { hasSlotContent, holdsContent, slottedNodes } from '../../../utilities/slot-content.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml } from '../../../utilities/plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
@@ -164,6 +171,14 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_hasFooter = false;
 
+	/** @internal Whether attachments are slotted. */
+	@state()
+	_hasAttachments = false;
+
+	/** @internal Whether there is anything in the message but attachments. */
+	@state()
+	_hasText = false;
+
 	/** @internal The button that copies the text. */
 	_copy = new CopyButtonController(this, {
 		write: () => this._write(),
@@ -190,6 +205,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override connectedCallback(): void {
 		super.connectedCallback();
+		// Before the first slotchange, so the button to copy does not come in later.
+		if (!this.hasUpdated) this._hasText = holdsContent(slottedNodes(this));
 		// Moved in the DOM: the slotchange does not come again.
 		if (this._hasActions) this._watchActions();
 	}
@@ -221,9 +238,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 	};
 
-	/** @internal Whether there is a button to copy: not where a browser refuses. */
+	/** @internal Whether there is a button to copy: not without text, and not where a browser refuses. */
 	get _canCopy(): boolean {
-		return !this.noCopy && isClipboardAvailable();
+		return !this.noCopy && this._hasText && isClipboardAvailable();
 	}
 
 	/** Says whose message it is, since every message has this button. */
@@ -297,8 +314,16 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * of the elements in it: an nldd-text with `text` keeps its words there.
 	 */
 	get _spokenText(): string {
-		return this._content.map(readText).join(' ').replace(/\s+/g, ' ').trim();
+		const attachments = [...this.querySelectorAll(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')]
+			.map((attachment) => attachment.getAttribute('alt') || attachment.getAttribute('text') || '');
+		return [...attachments.filter(Boolean).map((name) => `${name}.`), ...this._content.map(readText)].join(' ').replace(/\s+/g, ' ').trim();
 	}
+
+	/** @internal */
+	_handleSlotChange = (event: Event): void => {
+		this._hasText = hasSlotContent(event.target as HTMLSlotElement);
+		this._fitRichText();
+	};
 
 	/** @internal */
 	_handleNamedSlotChange = (event: Event): void => {
@@ -310,6 +335,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			if (filled) this._watchActions();
 		}
 		else if (slot.name === 'footer') this._hasFooter = filled;
+		else if (slot.name === 'attachments') this._hasAttachments = filled;
 	};
 
 	override render() {

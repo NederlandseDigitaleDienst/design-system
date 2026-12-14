@@ -41,6 +41,7 @@ export const messageListStyles = css`
 	/* A bubble has the tinted surface, and would not show on it. */
 	.message-list.is-on-tinted {
 		--context-message-bubble-background-color: var(--semantics-surfaces-base-background-color);
+		--context-message-bubble-attachment-background-color: var(--semantics-surfaces-tinted-background-color);
 	}
 
 	/* Wider than the list by its own padding, so it does not cut off the surface

@@ -2,6 +2,7 @@ import markup from './chat.html?raw';
 import assistant from './chat.assistant.html?raw';
 import contact from './chat.contact.html?raw';
 import team from './chat.team.html?raw';
+import { wireAttachments } from '../attachments.js';
 import { fromTyped } from '../message-text.js';
 import { patternStory } from '../pattern-story.js';
 
@@ -28,11 +29,13 @@ function focusQuietly(element: HTMLElement): void {
 }
 
 /** Adds what the user sent to the list, as a message of their own. */
-function addOwn(list: Element, value: string): void {
+function addOwn(list: Element, value: string, attachTo?: (message: Element) => void): void {
 	const message = document.createElement('nldd-message');
 	message.setAttribute('author', 'Jij');
 	message.setAttribute('outgoing', '');
-	message.append(fromTyped(value));
+	attachTo?.(message);
+	// Files can go without text.
+	if (value) message.append(fromTyped(value));
 	// With the avatar the messages of the user that are there have.
 	const avatar = list.querySelector('nldd-message[outgoing] > [slot="avatar"]');
 	if (avatar) message.append(avatar.cloneNode(true));
@@ -41,8 +44,10 @@ function addOwn(list: Element, value: string): void {
 
 function wireSend(root: HTMLElement): void {
 	const list = root.querySelector('nldd-message-list')!;
-	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
-		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
+	const composer = root.querySelector<HTMLElement>('nldd-message-composer')!;
+	const attachTo = wireAttachments(composer);
+	composer.addEventListener('send', (event) => {
+		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value, attachTo);
 	});
 }
 

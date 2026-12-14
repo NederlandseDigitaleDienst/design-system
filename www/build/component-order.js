@@ -12,7 +12,7 @@ export const COMPONENT_ORDER = {
 	],
 	Content: [
 		['title', 'text', 'rich-text', 'blockquote', 'code-viewer'],
-		['icon', 'image', 'avatar', 'avatar-group', 'identity'],
+		['icon', 'image', 'attachment', 'avatar', 'avatar-group', 'identity'],
 		['tag', 'token', 'term', 'keyboard-shortcut', 'tooltip'],
 		['accordion', 'admonition'],
 		['visually-hidden'],

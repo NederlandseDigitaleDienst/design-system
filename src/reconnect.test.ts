@@ -36,6 +36,7 @@ import './components/layout/collection/collection.js';
 import './components/layout/kanban/kanban.js';
 import './components/layout/kanban/kanban-column.js';
 import './components/content/code-viewer/code-viewer.js';
+import './components/content/attachment/attachment.js';
 
 const describeNode = (node: unknown): string => {
 	if (node === window) return 'window';
@@ -125,7 +126,7 @@ const CASES: Record<string, string> = {
 	'nldd-menu-item': '<nldd-menu><nldd-menu-item text="Een"></nldd-menu-item><nldd-menu-item text="Twee"></nldd-menu-item></nldd-menu>',
 	'nldd-combo-box': '<nldd-combo-box accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-combo-box>',
 	'nldd-token-field': '<nldd-token-field accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>',
-	'nldd-message-composer': '<nldd-message-composer><nldd-text-editor><nldd-toolbar slot="toolbar"></nldd-toolbar></nldd-text-editor></nldd-message-composer>',
+	'nldd-message-composer': '<nldd-message-composer><nldd-attachment slot="top" text="offerte.pdf"></nldd-attachment><nldd-text-editor><nldd-toolbar slot="toolbar"></nldd-toolbar></nldd-text-editor></nldd-message-composer>',
 	'nldd-message': '<nldd-message author="Anouk">Hallo<button slot="actions">Meer</button></nldd-message>',
 	'nldd-message-list': '<nldd-message-list style="height: 200px"><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list>',
 	'nldd-messenger': '<nldd-messenger><nldd-message-list><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list></nldd-messenger>',
@@ -139,6 +140,7 @@ const CASES: Record<string, string> = {
 	'nldd-progress-circle': '<nldd-progress-circle value="40"><nldd-progress-bar-segment-indicator value="50"></nldd-progress-bar-segment-indicator></nldd-progress-circle>',
 	'nldd-collection': '<nldd-collection lazy-load max-items="1"><div>A</div><div>B</div><div>C</div></nldd-collection>',
 	'nldd-kanban': '<nldd-kanban><nldd-kanban-column heading="Een"><div>A</div></nldd-kanban-column><nldd-kanban-column heading="Twee"></nldd-kanban-column></nldd-kanban>',
+	'nldd-attachment': '<nldd-attachment text="offerte.pdf" supporting-text="240 kB"></nldd-attachment>',
 	'nldd-code-viewer': '<nldd-code-viewer language="js">const a = 1;</nldd-code-viewer>',
 };
 

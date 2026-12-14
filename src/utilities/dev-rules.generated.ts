@@ -244,7 +244,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "download-target-no-effect",
 		"message": "`target` does nothing with `download`, which saves the file instead of opening it. Remove one of the two.",
-		"context": "nldd-link:state(download-with-target), nldd-button:state(download-with-target), nldd-icon-button:state(download-with-target), nldd-card:state(download-with-target), nldd-list-item:state(download-with-target), nldd-list-item-segment:state(download-with-target)"
+		"context": "nldd-link:state(download-with-target), nldd-button:state(download-with-target), nldd-icon-button:state(download-with-target), nldd-card:state(download-with-target), nldd-list-item:state(download-with-target), nldd-list-item-segment:state(download-with-target), nldd-attachment:state(download-with-target)"
 	},
 	{
 		"id": "dropdown-select-needs-name",
@@ -1393,6 +1393,11 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-admonition-variant",
 		"message": "`variant` on nldd-admonition takes: accent, critical, neutral, success, warning.",
 		"context": "nldd-admonition[variant]:not([variant=\"accent\"], [variant=\"critical\"], [variant=\"neutral\"], [variant=\"success\"], [variant=\"warning\"])"
+	},
+	{
+		"id": "invalid-value-attachment-size",
+		"message": "`size` on nldd-attachment takes: lg, md.",
+		"context": "nldd-attachment[size]:not([size=\"lg\"], [size=\"md\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
 		"id": "invalid-value-avatar-variant",

@@ -8,38 +8,14 @@ import '../../content/tooltip/tooltip.js';
 import '../../actions/menu/menu.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 import type { DropRejection } from './file-field.drop.js';
-import { splitName, splitForTruncation } from './file-field.truncate.js';
+import { fileFormatIcon, splitForTruncation } from '../../../utilities/file-name.js';
 import { fileNameBreaks } from '../../../utilities/file-name-breaks.js';
-
-/** Format icons by extension; a format without one gets the plain file. */
-const FORMAT_ICONS: Record<string, string> = {
-	pdf: 'file-pdf',
-	png: 'file-png',
-	jpg: 'file-jpg',
-	jpeg: 'file-jpg',
-	gif: 'file-gif',
-	webp: 'file-webp',
-	svg: 'file-svg',
-	heic: 'file-heic',
-	tif: 'file-tiff',
-	tiff: 'file-tiff',
-	csv: 'file-csv',
-	md: 'file-markdown',
-	markdown: 'file-markdown',
-	txt: 'file-text',
-	odt: 'file-odt',
-	ods: 'file-ods',
-	odp: 'file-odp',
-	odg: 'file-odg',
-	odf: 'file-odf',
-};
 
 function fileIcon(component: NLDDFileField): string {
 	const files = component.files;
 	if (component._folderName()) return 'folder';
 	if (files.length > 1) return 'file-on-file';
-	const extension = splitName(files[0].name)[1].slice(1).toLowerCase();
-	return FORMAT_ICONS[extension] ?? 'file';
+	return fileFormatIcon(files[0].name);
 }
 
 function renderValidationIcon(component: NLDDFileField): TemplateResult | typeof nothing {

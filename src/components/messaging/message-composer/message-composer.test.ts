@@ -7,6 +7,8 @@ import '../../actions/icon-button/icon-button.ts';
 import '../../actions/toolbar/toolbar.ts';
 import '../../inputs/toggle-button/toggle-button.ts';
 import '../../actions/menu/menu.ts';
+import '../../content/attachment/attachment.ts';
+import '../../layout/container/container.ts';
 import type { NLDDMessageComposer } from './message-composer.ts';
 import type { NLDDTextEditor } from '../../inputs/text-editor/text-editor.ts';
 
@@ -445,6 +447,55 @@ describe('nldd-message-composer', () => {
 			expect(sent).toHaveBeenCalledWith('**Hallo**', el);
 			expect(editor.value).toBe('');
 			expect(el.value).toBe('');
+		});
+	});
+
+	describe('with attachments in top', () => {
+		const withFiles = (...names: string[]) => `<nldd-message-composer><nldd-container slot="top">${names.map((name) => `<nldd-attachment text="${name}" dismissible></nldd-attachment>`).join('')}</nldd-container></nldd-message-composer>`;
+		const cross = (attachment: Element) => attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!;
+
+		it('can send them without text', async () => {
+			el = await fixture(withFiles('a.pdf'));
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(false);
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			pressEnter(textarea(el));
+			expect(sent).toHaveBeenCalledOnce();
+			expect(sent.mock.calls[0][0].detail).toEqual({ value: '' });
+		});
+
+		it('follows attachments that come and go', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			const attachment = document.createElement('nldd-attachment');
+			attachment.slot = 'top';
+			el.append(attachment);
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(false);
+			attachment.remove();
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(true);
+		});
+
+		it('does not count what else is in top', async () => {
+			el = await fixture('<nldd-message-composer><nldd-container slot="top"><button>Vraag</button></nldd-container></nldd-message-composer>');
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(true);
+		});
+
+		it('moves focus to the next attachment, then to the field', async () => {
+			el = await fixture(withFiles('a.pdf', 'b.pdf'));
+			await waitForUpdate(el);
+			const [first, second] = el.querySelectorAll<HTMLElement>('nldd-attachment');
+			first.focus();
+			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
+			cross(first).click();
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(second);
+			cross(second).click();
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(el);
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
 		});
 	});
 });

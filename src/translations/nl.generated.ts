@@ -7,6 +7,7 @@ import { nlddMenuItemTranslations } from '../components/actions/menu/menu-item.i
 import { nlddMenuTranslations } from '../components/actions/menu/menu.i18n.js';
 import { nlddSplitButtonTranslations } from '../components/actions/split-button/split-button.i18n.js';
 import { nlddToolbarTranslations } from '../components/actions/toolbar/toolbar.i18n.js';
+import { nlddAttachmentTranslations } from '../components/content/attachment/attachment.i18n.js';
 import { nlddAvatarGroupTranslations } from '../components/content/avatar-group/avatar-group.i18n.js';
 import { nlddAvatarTranslations } from '../components/content/avatar/avatar.i18n.js';
 import { nlddCodeViewerTranslations } from '../components/content/code-viewer/code-viewer.i18n.js';
@@ -73,6 +74,7 @@ export const nl = {
 	...nlddMenuTranslations,
 	...nlddSplitButtonTranslations,
 	...nlddToolbarTranslations,
+	...nlddAttachmentTranslations,
 	...nlddAvatarGroupTranslations,
 	...nlddAvatarTranslations,
 	...nlddCodeViewerTranslations,

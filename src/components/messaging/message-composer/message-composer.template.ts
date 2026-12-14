@@ -36,7 +36,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 		'has-toolbar': component._hasToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
-		'is-empty': !component._hasText && !component.busy,
+		'is-empty': !component._canSend && !component.busy,
 	};
 	return html`
 		<div class="message-composer ${classMap(states)}"

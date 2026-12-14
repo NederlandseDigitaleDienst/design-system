@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message.js';
+import '../../content/attachment/attachment.js';
 import '../../content/text/text.js';
 import '../../actions/button/button.js';
 import '../../content/rich-text/rich-text.js';
@@ -412,5 +413,30 @@ describe('nldd-message', () => {
 		const footer = el.querySelector('nldd-container')!.getBoundingClientRect();
 		const body = el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect();
 		expect(Math.round(footer.width)).toBe(Math.round(body.width));
+	});
+
+	it('puts attachments above the text, and is as wide as they are', async () => {
+		await loadTokens();
+		el = await fixture('<nldd-message author="Anouk"><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment>Hoi</nldd-message>');
+		await waitForUpdate(el);
+		const attachment = el.querySelector('nldd-attachment')!.getBoundingClientRect();
+		const bubble = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
+		expect(attachment.width).toBe(240);
+		expect(bubble.width).toBeCloseTo(240 + 24, 0);
+		expect(bubble.bottom - attachment.bottom).toBeGreaterThan(20);
+	});
+
+	it('has nothing to copy while there is no text', async () => {
+		el = await fixture('<nldd-message author="Anouk"><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment></nldd-message>');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.message__copy-button')).toBeNull();
+		el.append('Toch tekst');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.message__copy-button')).not.toBeNull();
+	});
+
+	it('reads the names of the attachments with the text', async () => {
+		el = await fixture('<nldd-message author="Anouk"><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment><nldd-attachment slot="attachments" text="dak.jpg" alt="Een dak"></nldd-attachment>Zie de bijlagen</nldd-message>');
+		expect((el as unknown as { _spokenText: string })._spokenText).toBe('offerte.pdf. Een dak. Zie de bijlagen');
 	});
 });

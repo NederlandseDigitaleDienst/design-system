@@ -465,12 +465,12 @@ rowHeader, currentType
 [8. Elements]
 showSearchButton, searchButton, noPicker, noFilter,
 noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
-noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable,
+noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, retryable,
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
 showText, hideText, hideAuthors, overflowText, menuText, tooltipText, emptyText,
-emptySupportingText, loadingText, valueText, valueFormat, valueDisplay,
+emptySupportingText, loadingText, errorText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 
 [10. Elements A11y]

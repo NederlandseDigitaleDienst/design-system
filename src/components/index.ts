@@ -24,6 +24,7 @@ export { NLDDMenu } from './actions/menu/menu.js';
 
 export { NLDDAccordion } from './content/accordion/accordion.js';
 export { NLDDAdmonition } from './content/admonition/admonition.js';
+export { NLDDAttachment } from './content/attachment/attachment.js';
 export { NLDDAvatar } from './content/avatar/avatar.js';
 export { NLDDBlockquote } from './content/blockquote/blockquote.js';
 export { NLDDAvatarGroup } from './content/avatar-group/avatar-group.js';

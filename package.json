@@ -55,6 +55,10 @@
       "types": "./dist/components/content/admonition/admonition.d.ts",
       "default": "./dist/components/content/admonition/admonition.js"
     },
+    "./attachment": {
+      "types": "./dist/components/content/attachment/attachment.d.ts",
+      "default": "./dist/components/content/attachment/attachment.js"
+    },
     "./avatar": {
       "types": "./dist/components/content/avatar/avatar.d.ts",
       "default": "./dist/components/content/avatar/avatar.js"

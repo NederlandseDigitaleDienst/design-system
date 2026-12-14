@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit';
 import './message.js';
+import '../../content/attachment/attachment.js';
 import '../../content/avatar/avatar.js';
 import '../../content/text/text.js';
 import '../../content/rich-text/rich-text.js';
@@ -8,6 +9,7 @@ import '../../actions/icon-button/icon-button.js';
 import '../../layout/container/container.js';
 import '../../layout/spacer/spacer.js';
 import '../../navigation/link/link.js';
+import { sampleImage } from '../../../sample-images.js';
 
 /**
  * `nldd-message` is één bericht in een gesprek: wie het schreef, wanneer, en
@@ -133,6 +135,45 @@ export const MetActiesEnReacties = {
 	`,
 	parameters: {
 		docs: { description: { story: 'De knop om te kopiëren heeft elk bericht zelf; met `no-copy` laat je hem weg. Je eigen knoppen in `actions` staan ervoor. Ze staan naast het bericht en verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Reacties staan in `footer`. Wat de knoppen doen, staat in het patroon [Chat](/patronen/chat/).' } },
+	},
+};
+
+export const MetBijlagen = {
+	name: 'Met bijlagen',
+	render: () => html`
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-attachment
+				slot="attachments"
+				text="Offerte dakisolatie.pdf"
+				supporting-text="240 kB"
+				href="#offerte-dakisolatie"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#foto-van-het-dak"
+			></nldd-attachment>
+			<nldd-rich-text spacing="tight">
+				<p>De offerte, en hoe het dak er nu uitziet.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-message outgoing author="Jij" datetime="2026-12-10T14:35">
+			<nldd-attachment
+				slot="attachments"
+				size="lg"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#foto-van-het-dak"
+			></nldd-attachment>
+		</nldd-message>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Eén foto kan met `size="lg"` in zijn geheel. Tekst hoeft niet; zonder tekst is er ook geen knop om te kopiëren.' } },
 	},
 };
 

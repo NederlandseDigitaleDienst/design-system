@@ -1,0 +1,144 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
+import type { NLDDAttachment } from './attachment.js';
+import './attachment.js';
+
+const IMAGE = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'600\'%3E%3Crect width=\'800\' height=\'600\'/%3E%3C/svg%3E';
+
+describe('nldd-attachment', () => {
+	let el: NLDDAttachment;
+	const $ = <T extends HTMLElement = HTMLElement>(selector: string) => el.shadowRoot!.querySelector<T>(selector);
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	it('rendert zonder fouten', async () => {
+		el = await fixture('<nldd-attachment></nldd-attachment>');
+		expect(el.shadowRoot).not.toBeNull();
+	});
+
+	it('shows a file with the icon of its format, its name and its size', async () => {
+		el = await fixture('<nldd-attachment text="Offerte.pdf" supporting-text="240 kB"></nldd-attachment>');
+		expect($('nldd-icon')!.getAttribute('icon')).toBe('file-pdf');
+		expect($('.attachment__accessible-name')!.textContent).toBe('Offerte.pdf');
+		expect($('.attachment__supporting-text')!.textContent).toBe('240 kB');
+		expect($('img')).toBeNull();
+	});
+
+	it('shows an image as a square, named by its file or by alt', async () => {
+		await loadTokens();
+		el = await fixture(`<nldd-attachment text="Dak.jpg" src="${IMAGE}"></nldd-attachment>`);
+		expect($<HTMLImageElement>('img')!.alt).toBe('Dak.jpg');
+		const { width, height } = el.getBoundingClientRect();
+		expect([width, height]).toEqual([64, 64]);
+		expect($('nldd-tooltip')!.getAttribute('text')).toBe('Dak.jpg');
+		el.alt = 'Een dak met losse pannen';
+		await el.updateComplete;
+		expect($<HTMLImageElement>('img')!.alt).toBe('Een dak met losse pannen');
+	});
+
+	it('shows all of an image with size="lg", within its largest size', async () => {
+		await loadTokens();
+		el = await fixture(`<nldd-attachment size="lg" text="Dak.jpg" src="${IMAGE}"></nldd-attachment>`);
+		await $<HTMLImageElement>('img')!.decode();
+		const { width, height } = el.getBoundingClientRect();
+		expect([Math.round(width), Math.round(height)]).toEqual([320, 240]);
+	});
+
+	it('turns into a file when the browser cannot show the image, until src changes', async () => {
+		el = await fixture('<nldd-attachment text="Dak.heic" src="data:image/heic;base64,AAAA"></nldd-attachment>');
+		await vi.waitFor(() => expect($('nldd-icon')?.getAttribute('icon')).toBe('file-heic'));
+		el.src = IMAGE;
+		await el.updateComplete;
+		expect($('img')).not.toBeNull();
+	});
+
+	it('has a cross that names the file and fires dismiss, which bubbles', async () => {
+		el = await fixture('<nldd-attachment text="Offerte.pdf" dismissible></nldd-attachment>');
+		const button = $('.attachment__dismiss-button nldd-icon-button')!;
+		expect(button.getAttribute('text')).toBe('Verwijder Offerte.pdf');
+		const dismissed = vi.fn();
+		el.parentElement!.addEventListener('dismiss', dismissed);
+		button.click();
+		expect(dismissed).toHaveBeenCalledOnce();
+		expect(dismissed.mock.calls[0][0].target).toBe(el);
+	});
+
+	it('says which file is uploading', async () => {
+		el = await fixture(`<nldd-attachment text="Dak.jpg" src="${IMAGE}" loading></nldd-attachment>`);
+		expect($('nldd-activity-indicator')!.getAttribute('text')).toBe('Dak.jpg wordt geüpload');
+	});
+
+	it('shows why it failed, also for an image, and can try again', async () => {
+		el = await fixture(`<nldd-attachment text="Dak.jpg" supporting-text="2 MB" src="${IMAGE}" retryable></nldd-attachment>`);
+		expect($('.attachment__retry-button')).toBeNull();
+		const status = $('.attachment__status')!;
+		expect(status.textContent!.trim()).toBe('');
+		el.invalid = true;
+		await el.updateComplete;
+		expect($('img')).toBeNull();
+		expect($('.attachment__supporting-text')!.textContent).toBe('Mislukt.');
+		expect($('.attachment__status')).toBe(status);
+		expect(status.textContent!.trim()).toBe('Dak.jpg: Mislukt');
+		el.errorText = 'Groter dan 10 MB';
+		await el.updateComplete;
+		expect($('.attachment__supporting-text')!.textContent).toBe('Groter dan 10 MB.');
+		const retried = vi.fn();
+		el.addEventListener('retry', retried);
+		const button = $('.attachment__retry-button')!;
+		expect(button.textContent!.trim()).toBe('Probeer opnieuw');
+		expect(button.getAttribute('aria-label')).toBe('Probeer opnieuw: Dak.jpg');
+		button.click();
+		expect(retried).toHaveBeenCalledOnce();
+		el.retryable = false;
+		el.errorText = '';
+		await el.updateComplete;
+		expect($('.attachment__supporting-text')!.textContent).toBe('Uploaden mislukt');
+		expect($('.attachment__retry-button')).toBeNull();
+	});
+
+	it('is a link with href, with a hint for a new tab', async () => {
+		el = await fixture('<nldd-attachment text="Offerte.pdf" href="/offerte.pdf" target="_blank"></nldd-attachment>');
+		const link = $<HTMLAnchorElement>('a')!;
+		expect(link.getAttribute('href')).toBe('/offerte.pdf');
+		expect(link.rel).toContain('noopener');
+		expect($('.attachment__link-hint')!.textContent).toBe(', opent in nieuw tabblad');
+	});
+
+	it('is no link while the file is invalid', async () => {
+		el = await fixture('<nldd-attachment text="Offerte.pdf" href="/offerte.pdf" invalid retryable></nldd-attachment>');
+		expect($('a')).toBeNull();
+	});
+
+	it('links to a blob only to download it', async () => {
+		el = await fixture('<nldd-attachment text="Offerte.pdf" href="blob:abc"></nldd-attachment>');
+		expect($('a')).toBeNull();
+		el.download = 'Offerte.pdf';
+		await el.updateComplete;
+		expect($<HTMLAnchorElement>('a')!.download).toBe('Offerte.pdf');
+	});
+
+	it('shows the whole name in a tooltip only when it is cut', async () => {
+		await loadTokens();
+		el = await fixture('<nldd-attachment text="Offerte.pdf"></nldd-attachment>');
+		await waitForUpdate(el);
+		const timing = () => $('nldd-tooltip')!.getAttribute('timing');
+		expect(timing()).toBe('never');
+		el.text = 'Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf';
+		await vi.waitFor(() => expect(timing()).toBe('delay'));
+		expect($('.attachment__name-end')!.textContent).toBe('versie 3.pdf');
+	});
+
+	it('focuses the link, or else the cross', async () => {
+		el = await fixture('<nldd-attachment text="Offerte.pdf" dismissible></nldd-attachment>');
+		await waitForUpdate(el);
+		el.focus();
+		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
+		el.href = '/offerte.pdf';
+		await el.updateComplete;
+		el.focus();
+		expect(el.shadowRoot!.activeElement?.localName).toBe('a');
+	});
+});

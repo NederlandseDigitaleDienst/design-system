@@ -33,13 +33,22 @@
  * not sent: the press puts focus in the field. In a form, sending submits the
  * form, with the text under `name`, before the field is emptied.
  *
+ * Files and images the user adds go in `top` as nldd-attachment, in an
+ * nldd-container with `layout="wrap"` and `list`, so many of them wrap and a
+ * screen reader hears how many there are. With an attachment there is something
+ * to send, so `send` then also fires without text, with an empty `value`. The
+ * composer does not keep the files: send them along and remove the attachments
+ * yourself, and cancel `send` while one is still `loading`. When a keyboard
+ * user removes one, focus goes to the next attachment, or to the field after
+ * the last one.
+ *
  * `busy` is for an answer that is still coming in, from an assistant or a
  * process. The send button becomes a stop button that fires `stop`, and Enter
  * sends nothing, but you can keep writing. Clear `busy` when the answer is in:
  * focus on the stop button then goes to the field.
  *
- * The send button shows once there is text: an empty field has nothing to
- * send. It is never disabled. Other controls go in `start` (add a file, more
+ * The send button shows once there is text or an attachment: an empty field has
+ * nothing to send. It is never disabled. Other controls go in `start` (add a file, more
  * options) and `end` (dictation, an emoji picker), where the composer sizes
  * them to fit inside the border and disables them with itself. Those in `end`
  * stand against the right edge while the field is empty, and move over for the
@@ -52,7 +61,7 @@
  *
  * @element nldd-message-composer
  * @keywords chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea
- * @related nldd-messenger, nldd-text-editor, nldd-multi-line-text-field
+ * @related nldd-messenger, nldd-attachment, nldd-text-editor, nldd-multi-line-text-field
  *
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-text-editor in it
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label.
@@ -63,11 +72,11 @@
  * @attr {object} translations - Override the texts of the send and stop button. Unset keys fall back to Dutch.
  *
  * @slot - An nldd-text-editor, in place of the plain textarea
- * @slot top - What belongs to the message you are writing, above the text: the files you added, the message you reply to or edit, suggestions
+ * @slot top - What belongs to the message you are writing, above the text: the files you added as `nldd-attachment`, the message you reply to or edit, suggestions
  * @slot start - Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
- * @fires send - When the user sends the text, by Enter or the send button (detail: { value }). Cancelable: cancel it to keep the text in the field.
+ * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text). Cancelable: cancel it to keep the text in the field.
  * @fires stop - When the user presses the stop button, while `busy`
  * @fires input - When the user changes the text (detail: { value })
  */
@@ -161,6 +170,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_hasTop = false;
 
+	/** @internal Whether `top` holds an nldd-attachment, which can go without text. */
+	@state()
+	_hasAttachments = false;
+
 	/** @internal Whether the text needs more than the line between the controls. */
 	@state()
 	_wraps = false;
@@ -170,6 +183,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** Watches the editor for a toolbar put in or taken out. */
 	private _editorObserver: MutationObserver | null = null;
+
+	/** Watches for attachments added to and taken out of `top`, at any depth. */
+	private _attachmentsObserver: MutationObserver | null = null;
+
+	/** An attachment a keyboard user dismissed, and what stood around it. */
+	private _dismissed: { attachment: Element; neighbors: HTMLElement[] } | null = null;
 
 	/** Takes the value of the editor after each of its updates: typed, or set
 	 *  on the editor by the app, which fires no event. */
@@ -196,6 +215,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.addEventListener('focusout', () => {
 			this._editorTextFocused = false;
 		});
+		this.addEventListener('dismiss', this._handleAttachmentDismiss);
 	}
 
 	override connectedCallback(): void {
@@ -203,10 +223,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// Moved in the DOM: the slot keeps its editor, and no slotchange comes again.
 		if (!this.hasUpdated) return;
 		this._watchEditor();
+		this._watchAttachments();
 		this._watchSize();
 	}
 
 	override firstUpdated(): void {
+		this._watchAttachments();
 		this._watchSize();
 	}
 
@@ -214,6 +236,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		super.disconnectedCallback();
 		this._editorObserver?.disconnect();
 		this._editorObserver = null;
+		this._attachmentsObserver?.disconnect();
+		this._attachmentsObserver = null;
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
 	}
@@ -286,6 +310,44 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		sync();
 	}
 
+	/** The attachments of the message, in `top` itself or in a container there. */
+	private get _attachments(): HTMLElement[] {
+		return [...this.querySelectorAll<HTMLElement>(':scope > nldd-attachment[slot="top"], :scope > [slot="top"] nldd-attachment')];
+	}
+
+	private _watchAttachments(): void {
+		this._attachmentsObserver?.disconnect();
+		const sync = (): void => {
+			this._hasAttachments = this._attachments.length > 0;
+			this._focusAfterDismiss();
+		};
+		this._attachmentsObserver = new MutationObserver(sync);
+		this._attachmentsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
+		sync();
+	}
+
+	/** The app removes the attachment, now or later, and focus goes with it. Only
+	 *  for a keyboard: after a tap, focus in the field would open the keyboard. */
+	private _handleAttachmentDismiss = (event: Event): void => {
+		const attachments = this._attachments;
+		const index = attachments.indexOf(event.target as HTMLElement);
+		if (index < 0) return;
+		let focused = document.activeElement;
+		while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+		this._dismissed = focused?.matches(':focus-visible')
+			? { attachment: attachments[index], neighbors: [...attachments.slice(index + 1), ...attachments.slice(0, index).reverse()] }
+			: null;
+	};
+
+	private _focusAfterDismiss(): void {
+		if (!this._dismissed || this._dismissed.attachment.isConnected) return;
+		const { neighbors } = this._dismissed;
+		this._dismissed = null;
+		// Focus that the app or the user put somewhere else in the meantime stays there.
+		if (document.activeElement && document.activeElement !== document.body) return;
+		(neighbors.find((neighbor) => neighbor.isConnected) ?? this).focus();
+	}
+
 	/** Follows what decides whether the text fits on one line: the room, the
 	 *  controls beside it, and the text itself, which a font that loads changes. */
 	private _watchSize(): void {
@@ -316,8 +378,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	/** @internal Whether there is something to send, so the send button shows. */
-	get _hasText(): boolean {
-		return this.value.trim() !== '';
+	get _canSend(): boolean {
+		return this.value.trim() !== '' || this._hasAttachments;
 	}
 
 	/** @internal */
@@ -364,7 +426,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
 		const value = this.value;
-		if (!value.trim()) {
+		if (!this._canSend) {
 			this.focus();
 			return;
 		}

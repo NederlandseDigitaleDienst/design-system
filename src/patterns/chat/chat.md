@@ -18,10 +18,13 @@ nldd-shell
                  ├─ nldd-message-list    het gesprek, met hide-authors bij één op één
                  │    ├─ nldd-divider    een dag, of "Nieuw"
                  │    └─ nldd-message    een bericht
+                 │         ├─ nldd-attachment slot="attachments", een per bestand of foto
                  │         ├─ nldd-tooltip    slot="actions", een per actie
                  │         │    └─ nldd-icon-button
                  │         └─ nldd-button     slot="footer", de reacties
                  └─ nldd-message-composer     slot="footer"
+                      └─ nldd-container        slot="top", layout="wrap", list
+                           └─ nldd-attachment  dismissible, een per gekozen bestand
 nldd-popover                             een voor het hele gesprek
   ├─ nldd-top-title-bar                  in een groep, in een nldd-page om de inhoud
   ├─ nldd-container                      de emoji, elk een nldd-toggle-button
@@ -64,6 +67,18 @@ Staat er een [`nldd-text-editor`](/componenten/text-editor/) in de composer, of 
 **Wat je met een bericht kunt, staat ernaast.** Kopiëren zit al in elk [`nldd-message`](/componenten/message/), dus daar maak je geen knop voor. Opgemaakte tekst gaat mee als Markdown en met zijn opmaak. Elke andere actie is een [`nldd-icon-button`](/componenten/icon-button/) met `size="sm"`, in `slot="actions"` van het bericht. Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren. Houd het met kopiëren erbij op twee of drie knoppen. Wordt het er één meer, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](/componenten/menu/) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Heeft een bericht geen tekst, zet dan `no-copy`. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](/componenten/tooltip/) kort.
 
 **Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](/componenten/divider/) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer.
+
+## Bestanden en foto's
+
+**Elk bestand en elke foto is een [`nldd-attachment`](/componenten/attachment/).** Met `src` toont hij een preview, en anders het icoon van het formaat met de naam en de grootte. Zet `src` bij elke afbeelding: kan de browser hem niet tonen, dan komt het vlak van een bestand ervoor in de plaats. Kies je in het voorbeeld een bestand met de paperclip, dan zie je het hele verloop.
+
+**Wat iemand toevoegt, staat boven de tekst.** Zet de bijlagen met `dismissible` in een [`nldd-container`](/componenten/container/) met `layout="wrap"` en `list`, in `slot="top"` van de composer. Haal een bijlage weg bij `dismiss`. Ook zonder tekst kan het bericht dan weg, en is `value` leeg. De composer bewaart de bestanden niet: stuur ze zelf mee, en haal ze na het versturen uit de composer.
+
+**Begin met uploaden zodra iemand een bestand kiest.** Zet `loading` op de bijlage tot hij binnen is. Mislukt het, zet dan `invalid` en `retryable`, met de reden in `error-text`. Annuleer `send` met `preventDefault()` zolang er nog een bestand onderweg is, zodat het bericht niet zonder bijlage aankomt.
+
+**In het bericht staan ze in `slot="attachments"`.** Met `href` opent een klik het bestand. Meer bijlagen staan naast elkaar; één foto kan met `size="lg"` in zijn geheel. Gebruik `nldd-attachment` niet voor een lijst met stukken bij een aanvraag: dat is een [`nldd-list`](/componenten/list/).
+
+**Geef een foto een `alt` als je weet wat erop staat.** Zonder `alt` hoort een schermlezer de bestandsnaam, en `IMG_2041.jpg` zegt niets. Laat de afzender bijvoorbeeld een omschrijving toevoegen.
 
 ## Op een pagina
 

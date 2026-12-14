@@ -52,6 +52,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 	};
 	// Plain, nothing but the name and the avatar says who wrote it.
 	const hidesAuthor = component._hidesAuthor && !plain;
+	const opened = component._actionsOpen || component._tapped;
 	const states = {
 		'is-outgoing': component.outgoing,
 		'is-continued': component.continued,
@@ -61,8 +62,11 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'hides-author': hidesAuthor,
 		'has-actions': component._hasActions || component._canCopy,
 		'has-own-actions': component._hasActions,
-		'shows-actions': component._actionsOpen || component._tapped || component._copy.state !== 'idle',
+		'is-highlighted': opened,
+		'shows-actions': opened || component._copy.state !== 'idle',
 		'has-footer': component._hasFooter,
+		'has-attachments': component._hasAttachments,
+		'has-text': component._hasText || component.busy,
 	};
 	return html`
 		<article class="message ${classMap({ ...modifiers, ...states })}"
@@ -76,7 +80,10 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				${renderHeader(component, time)}
 				<div class="message__row">
 					<div class="message__content">
-						<slot @slotchange=${component._fitRichText}></slot>
+						<div class="message__attachments">
+							<slot name="attachments" @slotchange=${component._handleNamedSlotChange}></slot>
+						</div>
+						<slot @slotchange=${component._handleSlotChange}></slot>
 						${component.busy ? html`
 							<span class="message__typing">
 								<span class="message__typing-dot"></span>
