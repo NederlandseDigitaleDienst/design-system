@@ -7,6 +7,7 @@ import { isMentionLink } from './text-editor.mention.js';
 import { forEachLineStart, treeAdvanced } from './text-editor.syntax.js';
 import { prefixLength } from './text-editor.markdown.js';
 import { taskBox } from './text-editor.tasks.js';
+import { heldEmphasisField } from './text-editor.emphasis.js';
 
 /* syntax="hidden": the formatting marks of bold, italic, strikethrough, highlight, inline
  * code, links and headings are hidden, a bullet reads as a dot, a quote as a
@@ -168,6 +169,14 @@ function quoteColumns(state: EditorState, quote: SyntaxNode): Map<number, number
 	return columns;
 }
 
+/** Whether the rule from `from` to `to` is bold with nothing typed in it yet:
+ *  `****` on a line of its own parses as a rule. A press on a toolbar button
+ *  takes focus from the editor for a moment, and a line would flash there. */
+function isEmptyEmphasis(state: EditorState, from: number, to: number): boolean {
+	const held = state.field(heldEmphasisField, false);
+	return Boolean(held) && !held!.live && held!.from >= from && held!.to <= to;
+}
+
 function revealsAnything(state: EditorState): boolean {
 	return !state.readOnly && state.facet(EditorView.editable) && hasFocus(state);
 }
@@ -258,7 +267,7 @@ function buildHidden(view: EditorView): DecorationSet {
 			enter: (node) => {
 				const parent = node.node.parent;
 				if (node.name === 'HorizontalRule') {
-					if (!revealed(node.from, node.to)) ranges.push(rule.range(node.from, node.to));
+					if (!revealed(node.from, node.to) && !isEmptyEmphasis(state, node.from, node.to)) ranges.push(rule.range(node.from, node.to));
 					return false;
 				}
 				if (node.name === 'Blockquote') {

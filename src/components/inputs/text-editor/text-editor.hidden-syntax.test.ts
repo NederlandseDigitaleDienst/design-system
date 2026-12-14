@@ -7,7 +7,7 @@ import './text-editor.js';
 /* syntax="hidden": marks are hidden where the caret is not, and come back for
  * the construct the caret or the selection touches. */
 
-type El = HTMLElement & { value: string; syntax: string; readonly: boolean; updateComplete: Promise<unknown>; view: EditorView };
+type El = HTMLElement & { value: string; syntax: string; readonly: boolean; updateComplete: Promise<unknown>; view: EditorView; runCommand(name: string): void };
 
 const DOC = [
 	'# Titel',
@@ -93,6 +93,21 @@ describe('nldd-text-editor syntax="hidden"', () => {
 		await new Promise((resolve) => setTimeout(resolve, 30));
 		expect(marks()).toBe('****');
 		button.remove();
+	});
+
+	it('draws no rule for bold with nothing in it while a toolbar button has focus', async () => {
+		el = await make();
+		el.value = '';
+		await waitForUpdate(el);
+		el.runCommand('bold');
+		expect(el.value).toBe('****');
+		await blur(el);
+		expect(line(el, 0).querySelector('.cm-md-rule')).toBeNull();
+		expect(line(el, 0).textContent).toBe('****');
+		el.runCommand('italic');
+		expect(el.value).toBe('******');
+		await blur(el);
+		expect(line(el, 0).querySelector('.cm-md-rule')).toBeNull();
 	});
 
 	it('hides the marks of inline constructs and headings where the caret is not', async () => {
