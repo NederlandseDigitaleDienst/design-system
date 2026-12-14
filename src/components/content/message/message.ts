@@ -17,26 +17,27 @@
  * `continued`: the list sets it, and the avatar and the line with the name
  * and the time step aside, though a screen reader still hears them.
  *
- * `busy` is for an answer that is still coming in. The message says so to
- * assistive software, which then waits for the text, and shows three dots as
- * long as it has no text yet. Actions are hidden until it is done. `ai`
+ * `busy` is for an answer that is still coming in, or a person who is typing.
+ * The message says so to assistive software, which then waits for the text, and
+ * shows three dots as long as it has no text yet. Actions are hidden until it is done. `ai`
  * labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
  * What you can do with a message goes in `actions`, beside a bubble or in the
  * top corner of a `plain` message: one or two buttons, and a button with a menu
  * for the rest when there is more. They show while the pointer is over the
- * message or focus is in it, while the menu or popover of one is open, and
- * always on a touch screen. Their room is kept, so nothing shifts. A `plain`
- * message lights up with them, as a row of an nldd-list does, so you see which
- * message they are for.
+ * message or focus is in it, while the menu or popover of one is open, and on a
+ * touch screen after a tap on the message, until a tap on it again or beside
+ * it. A screen reader finds them at any time. Their room is kept, so nothing
+ * shifts. A `plain` message lights up with them, as a row of an nldd-list does,
+ * so you see which message they are for.
  *
  * What belongs under the message and stays in view goes in `footer`: the
  * reactions, the sources of an answer, or the few buttons an answer of an
  * assistant has. Both work the same in each variant.
  *
  * @element nldd-message
- * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek
+ * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt
  * @related nldd-message-list, nldd-message-composer
  *
  * @attr {'bubble'|'plain'} variant - `bubble` (the default): the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time.
@@ -50,7 +51,7 @@
  *
  * @slot - The text of the message: an nldd-text, or an nldd-rich-text for formatted text
  * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble.
- * @slot actions - What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and always on a touch screen. Hidden while `busy`.
+ * @slot actions - What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`.
  * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  */
 import { LitElement } from 'lit';
@@ -63,6 +64,9 @@ import { messageStyles } from './message.styles.js';
 import { messageTemplate } from './message.template.js';
 
 type Variant = 'bubble' | 'plain';
+
+/** What a tap in the message is for itself, and not to show the actions. */
+const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], [slot="actions"]';
 
 /** The text of a node in the flat tree: into shadow roots, through their slots. */
 function readText(node: Node): string {
@@ -125,12 +129,24 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_actionsOpen = false;
 
+	/** @internal Whether a tap on a touch screen brought the actions in view. */
+	@state()
+	_tapped = false;
+
 	/** @internal Whether a footer is slotted. */
 	@state()
 	_hasFooter = false;
 
 
 	private _actionsObserver?: MutationObserver;
+	/** The pointer of the last press: only a finger or a pen taps. */
+	private _pointerType = '';
+
+	constructor() {
+		super();
+		this.addEventListener('pointerdown', this._handlePointerDown);
+		this.addEventListener('click', this._handleClick);
+	}
 
 	override connectedCallback(): void {
 		super.connectedCallback();
@@ -142,6 +158,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super.disconnectedCallback();
 		this._actionsObserver?.disconnect();
 		this._actionsObserver = undefined;
+		this._setTapped(false);
 	}
 
 	/** An action can sit in a tooltip or a container, so it looks at any depth. */
@@ -151,6 +168,30 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._actionsObserver ??= new MutationObserver(read);
 		this._actionsObserver.observe(this, { subtree: true, attributeFilter: ['expanded'] });
 		read();
+	}
+
+	private _handlePointerDown = (event: PointerEvent): void => {
+		this._pointerType = event.pointerType;
+	};
+
+	/** For a finger: with a keyboard, focus on an action shows them. */
+	private _handleClick = (event: Event): void => {
+		if (!['touch', 'pen'].includes(this._pointerType) || !this._hasActions) return;
+		const path = event.composedPath();
+		const inside = path.slice(0, path.indexOf(this));
+		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
+		this._setTapped(!this._tapped);
+	};
+
+	/** On pointerup and not on pointerdown: a finger that scrolls taps nothing. */
+	private _handleTapElsewhere = (event: PointerEvent): void => {
+		if (!event.composedPath().includes(this)) this._setTapped(false);
+	};
+
+	private _setTapped(tapped: boolean): void {
+		this._tapped = tapped;
+		if (tapped) document.addEventListener('pointerup', this._handleTapElsewhere, true);
+		else document.removeEventListener('pointerup', this._handleTapElsewhere, true);
 	}
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */

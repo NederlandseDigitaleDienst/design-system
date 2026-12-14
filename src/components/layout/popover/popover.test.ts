@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, beforeEach, afterAll, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import '../../actions/button/button.js';
 import '../../actions/icon-button/icon-button.js';
@@ -1276,5 +1276,93 @@ describe('nldd-popover vervaagt waar hij scrollt', () => {
 			await page.viewport(390, 800);
 			expect(await bars()).toEqual(['block', 'block']);
 		});
+	});
+});
+
+describe('nldd-popover with sm-anchored', () => {
+	let el: HTMLElement;
+	let unloadTokens: () => void;
+	beforeAll(async () => {
+		unloadTokens = loadTokens();
+		await restoreMotion();
+	});
+	afterAll(async () => {
+		unloadTokens();
+		restoreMotion = await reduceMotion();
+	});
+	beforeEach(async () => { await page.viewport(390, 800); });
+	afterEach(async () => {
+		if (el) cleanup(el);
+		await page.viewport(1280, 800);
+	});
+
+	async function render(attributes = 'sm-anchored'): Promise<{ popover: NLDDPopover; trigger: HTMLElement; target: HTMLElement }> {
+		el = await fixture(`
+			<div>
+				<button id="anchored-trigger" style="margin: 200px 0 0 40px" popovertarget="anchored">Trigger</button>
+				<button id="anchored-target">Target</button>
+				<nldd-popover id="anchored" anchor="anchored-trigger" accessible-label="Test" width="200px" ${attributes}>
+					<nldd-top-title-bar text="Titel" dismiss-text="Sluit"></nldd-top-title-bar>
+					<div style="height: 40px"></div>
+				</nldd-popover>
+			</div>
+		`);
+		const popover = el.querySelector('nldd-popover') as NLDDPopover;
+		await waitForUpdate(popover);
+		return { popover, trigger: el.querySelector('#anchored-trigger')!, target: el.querySelector('#anchored-target')! };
+	}
+
+	async function open(popover: NLDDPopover, trigger: HTMLElement): Promise<void> {
+		trigger.click();
+		await vi.waitFor(() => expect(popover.hasAttribute('positioned')).toBe(true));
+	}
+
+	it('opens beside its trigger on sm, without a backdrop or a title bar', async () => {
+		const { popover, trigger } = await render();
+		await open(popover, trigger);
+		const box = popover.getBoundingClientRect();
+		const anchor = trigger.getBoundingClientRect();
+		expect([Math.round(box.width), Math.round(box.height)]).toEqual([200, 40]);
+		expect(box.top).toBeCloseTo(anchor.bottom, 0);
+		expect(box.left).toBeCloseTo(anchor.left, 0);
+		expect(getComputedStyle(popover, '::backdrop').backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		expect(getComputedStyle(popover.querySelector('nldd-top-title-bar')!).display).toBe('none');
+	});
+
+	it('closes as on md: a click outside goes on to what it lands on, and nothing slides', async () => {
+		const { popover, trigger, target } = await render();
+		expect(popover.getAttribute('popover')).toBe('');
+		await open(popover, trigger);
+		const click = vi.fn();
+		target.addEventListener('click', click);
+		target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+		target.click();
+		expect(click).toHaveBeenCalledTimes(1);
+		popover.hide();
+		expect(popover.matches(':popover-open')).toBe(false);
+	});
+
+	it('stays beside its trigger on sm where an edge or centered places it on md', async () => {
+		const { popover, trigger } = await render('sm-anchored centered bottom="0"');
+		await open(popover, trigger);
+		expect(popover.getBoundingClientRect().top).toBeCloseTo(trigger.getBoundingClientRect().bottom, 0);
+		expect(popover.style.bottom).toBe('');
+	});
+
+	it('can be set by the click that opens it, and taken off again', async () => {
+		const { popover, trigger } = await render('');
+		let anchored = true;
+		trigger.addEventListener('click', () => { popover.smAnchored = anchored; });
+		await open(popover, trigger);
+		expect(popover.getAttribute('popover')).toBe('');
+		expect(Math.round(popover.getBoundingClientRect().width)).toBe(200);
+		popover.hide();
+		await waitForUpdate(popover);
+
+		anchored = false;
+		await open(popover, trigger);
+		expect(popover.getAttribute('popover')).toBe('manual');
+		expect(Math.round(popover.getBoundingClientRect().width)).toBe(390);
+		expect([popover.style.top, popover.style.left]).toEqual(['', '']);
 	});
 });

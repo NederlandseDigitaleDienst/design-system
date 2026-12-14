@@ -24,6 +24,7 @@ nldd-shell
             └─ nldd-simple-section       slot="footer", width="full"
                  └─ nldd-message-composer
 nldd-popover                             een voor het hele gesprek
+  ├─ nldd-top-title-bar                  in een groep, in een nldd-page om de inhoud
   ├─ nldd-container                      de emoji, elk een nldd-toggle-button
   └─ nldd-list                           wie wat gaf, in een groep
 ```
@@ -38,7 +39,7 @@ nldd-popover                             een voor het hele gesprek
 
 **Met zijn tweeën hoeft de naam niet bij elk bericht.** De kant en de kleur van de bubbel zeggen wie het schreef, en met wie je praat, staat in de titelbalk. Zet daarom `hide-authors` op de [`nldd-message-list`](/componenten/message-list/). Geef elk bericht wel gewoon zijn `author` en avatar: een schermlezer hoort de naam nog, en je rendert elk gesprek op dezelfde manier. Laat het weg in een groep, ook als daar nog maar één iemand iets schreef.
 
-**Wat je met een bericht kunt, staat ernaast.** Elke actie is een [`nldd-icon-button`](/componenten/icon-button/) met `size="sm"`, in `slot="actions"` van het [`nldd-message`](/componenten/message/). Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en staan op een touchscreen altijd in beeld, want daar vertelt niets dat je een bericht kunt ingedrukt houden. Houd het bij twee knoppen. Komt er een derde bij, zoals Beantwoorden, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](/componenten/menu/) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](/componenten/tooltip/) kort.
+**Wat je met een bericht kunt, staat ernaast.** Elke actie is een [`nldd-icon-button`](/componenten/icon-button/) met `size="sm"`, in `slot="actions"` van het [`nldd-message`](/componenten/message/). Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren. Houd het bij twee knoppen. Komt er een derde bij, zoals Beantwoorden, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](/componenten/menu/) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](/componenten/tooltip/) kort.
 
 **Zeg dat het kopiëren gelukt is.** Aan het klembord zie je niets, dus de knop krijgt even een vinkje, en de tooltip zegt met `open` "Gekopieerd" of "Kopiëren mislukt". Dat blijft staan tot de lezer verdergaat, net als in [`nldd-code-viewer`](/componenten/code-viewer/). Een element met `role="status"` zegt hetzelfde tegen een schermlezer.
 
@@ -61,6 +62,8 @@ nldd-popover                             een voor het hele gesprek
 **Een klik op die knop laat zien wie wat gaf.** Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. De popover toont dezelfde emoji, met een [`nldd-list`](/componenten/list/) van namen eronder. Meedoen kan daar dus ook. Ben jij de enige die reageerde, laat de namen dan weg: de knoppen die aan staan, zeggen het al. In een gesprek met zijn tweeën heb je de lijst dus niet nodig. Bij een eigen bericht staan er alleen de namen.
 
 **Eén popover is genoeg voor het hele gesprek.** Elke knop wijst er met `popovertarget` naar, en krijgt `popup-type="dialog"`. Vul de popover bij de klik en zet `anchorElement` op de knop waar de klik vandaan komt.
+
+**Op een telefoon blijven de emoji bij hun knop, en krijgen de namen een bottom sheet.** Voor zes knoppen hoeft het gesprek niet donker te worden, en zo zie je nog bij welk bericht je reageert. Zet daarvoor `sm-anchored` op de popover. Staan er namen in, haal het dan weg: een lijst die kan scrollen, heeft de ruimte van een sheet nodig. Doe dat bij dezelfde klik waarmee je hem vult, en kies daar ook de `placement`: boven de emojiknop, onder de knop met reacties, zodat het bericht zelf in beeld blijft. Geef de sheet een [`nldd-top-title-bar`](/componenten/top-title-bar/) met `dismiss-text`, in een [`nldd-page`](/componenten/page/) in de popover. Bij de knop, en op een groter scherm, verdwijnt die balk vanzelf.
 
 **Houd de volgorde waarin de reacties gegeven zijn.** Een nieuwe komt achteraan, in de knop en in de lijst. Sorteer je op aantal, dan ziet dezelfde knop er na elke reactie anders uit.
 

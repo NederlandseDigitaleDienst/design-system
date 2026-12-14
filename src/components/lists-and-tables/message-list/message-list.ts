@@ -173,7 +173,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._outer = outer;
 		if (outer) {
 			target(outer).addEventListener('scroll', this._handleScroll, { passive: true });
-			this._resize?.observe(outer);
+			// The next frame: from `_handleResize`, a first look at an element higher
+			// up is a ResizeObserver loop, which the browser reports as an error.
+			requestAnimationFrame(() => {
+				if (this._outer === outer) this._resize?.observe(outer);
+			});
 		}
 	}
 

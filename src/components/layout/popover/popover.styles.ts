@@ -6,6 +6,18 @@ import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
+/* Beside its anchor: on md and up, and on sm with `sm-anchored`. */
+const anchored = css`
+	--context-title-bar-display: none;
+
+	position: absolute;
+	inset: unset;
+	border-radius: var(--semantics-overlays-corner-radius);
+	width: var(--_popover-default-width);
+	max-width: calc(100vw - var(--semantics-overlays-inset) * 2);
+	max-height: var(--_popover-max-height);
+`;
+
 export const popoverStyles = css`
 	:host {
 		box-sizing: border-box;
@@ -49,14 +61,15 @@ export const popoverStyles = css`
 		}
 
 		@media (min-width: ${mdMin}) {
-			--context-title-bar-display: none;
+			${anchored}
+		}
+	}
 
-			position: absolute;
-			inset: unset;
-			border-radius: var(--semantics-overlays-corner-radius);
-			width: var(--_popover-default-width);
-			max-width: calc(100vw - var(--semantics-overlays-inset) * 2);
-			max-height: var(--_popover-max-height);
+	:host([sm-anchored]) {
+		@media (max-width: ${smMax}) {
+			${anchored}
+			transform: none;
+			transition: none;
 		}
 	}
 
@@ -96,9 +109,9 @@ export const popoverStyles = css`
 		display: none;
 	}
 
-	/* Desktop only: hide the popover between opening and being placed by Floating UI,
+	/* Beside its anchor: hide the popover between opening and being placed by Floating UI,
 	   so it never flashes at the popover's default position. visibility (not display)
-	   keeps it laid out so its size can be measured. The sm bottom-sheet is CSS-animated
+	   keeps it laid out so its size can be measured. The bottom sheet is CSS-animated
 	   and positioned, so it is excluded. The positioned attribute is set once
 	   reposition() finishes and cleared on every re-open. */
 	@media (min-width: ${mdMin}) {
@@ -107,13 +120,17 @@ export const popoverStyles = css`
 		}
 	}
 
+	:host([sm-anchored]:popover-open:not([positioned])) {
+		visibility: hidden;
+	}
+
 	:host(:focus-visible:not(.is-pointer-focus)) {
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
 		box-shadow: var(--semantics-focus-ring-box-shadow), var(--semantics-overlays-box-shadow);
 	}
 
-	:host(:popover-open) {
+	:host(:popover-open:not([sm-anchored])) {
 		@media (max-width: ${smMax}) {
 			transform: translateY(0);
 
@@ -123,19 +140,19 @@ export const popoverStyles = css`
 		}
 	}
 
-	:host(:popover-open[data-closing]) {
+	:host(:popover-open[data-closing]:not([sm-anchored])) {
 		@media (max-width: ${smMax}) {
 			transform: translateY(100%);
 		}
 	}
 
-	:host::backdrop {
+	:host(:not([sm-anchored]))::backdrop {
 		@media (max-width: ${smMax}) {
 			background-color: var(--semantics-overlays-backdrop-color);
 		}
 	}
 
-	:host([sm-full-height]) {
+	:host([sm-full-height]:not([sm-anchored])) {
 		@media (max-width: ${smMax}) {
 			height: calc(100dvh - var(--semantics-sheets-bottom-top-inset));
 		}

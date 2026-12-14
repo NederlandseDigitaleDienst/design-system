@@ -11,7 +11,7 @@ type Composer = HTMLElement & { busy: boolean; value: string };
 type Message = HTMLElement & { busy: boolean };
 type Toggle = HTMLElement & { selected: boolean; value: string };
 type Tooltip = HTMLElement & { open: boolean; text: string };
-type Popover = HTMLElement & { anchorElement: Element | null; hide(): void };
+type Popover = HTMLElement & { anchorElement: Element | null; placement: string; smAnchored: boolean; hide(): void };
 /** Who gave what, in the order it was given. */
 type Reaction = [name: string, emoji: string];
 
@@ -117,6 +117,8 @@ function wireActions(root: HTMLElement, given: Reaction[][]): void {
 
 	const showPopover = (button: Element) => {
 		popover.anchorElement = button;
+		// Beside the message it goes up, so the message stays in view.
+		popover.placement = button.localName === 'nldd-button' ? 'bottom-start' : 'top';
 		message = button.closest('nldd-message')!;
 		if (!reactions.has(message)) reactions.set(message, []);
 		const all = reactions.get(message)!;
@@ -125,7 +127,11 @@ function wireActions(root: HTMLElement, given: Reaction[][]): void {
 		picker.hidden = message.hasAttribute('outgoing');
 		for (const option of options) option.selected = all.some(isOwn(option.value));
 		if (!people || !row) return;
-		people.parentElement!.hidden = button.localName !== 'nldd-button' || all.every(([name]) => name === 'Jij');
+		const alone = button.localName !== 'nldd-button' || all.every(([name]) => name === 'Jij');
+		people.parentElement!.hidden = alone;
+		// On a phone the emoji stay beside the button, and the names get a bottom sheet.
+		popover.smAnchored = alone;
+		if (alone) return;
 		people.replaceChildren(...[...new Set(all.map(([name]) => name))].map((name) => {
 			const person = row.cloneNode(true) as HTMLElement;
 			const [who, what] = person.querySelectorAll('nldd-text-cell');

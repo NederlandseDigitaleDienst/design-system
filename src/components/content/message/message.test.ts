@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './message.js';
 import '../text/text.js';
 import '../../actions/button/button.js';
@@ -145,6 +146,23 @@ describe('nldd-message', () => {
 		}
 	});
 
+	it('centers the actions of a bubble on its first line', async () => {
+		const unloadTokens = loadTokens();
+		for (const text of ['Hallo', 'Hallo<br>daar']) {
+			for (const attributes of ['', 'outgoing', 'continued']) {
+				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes}>${text}<span slot="actions" style="width: 34px; height: 34px"></span></nldd-message>`);
+				await waitForUpdate(el);
+				const content = el.shadowRoot!.querySelector('.message__content')!;
+				const style = getComputedStyle(content);
+				const line = content.getBoundingClientRect().top + parseFloat(style.paddingTop) + parseFloat(style.lineHeight) / 2;
+				const action = el.querySelector('span')!.getBoundingClientRect();
+				expect(Math.abs(action.top + action.height / 2 - line)).toBeLessThan(0.1);
+				cleanup(el);
+			}
+		}
+		unloadTokens();
+	});
+
 	it('lights up a plain message while its popup is open, and no other', async () => {
 		for (const [attributes, action, expected] of [
 			['variant="plain"', '<button slot="actions" expanded>Meer</button>', 'block'],
@@ -188,7 +206,7 @@ describe('nldd-message', () => {
 	it('keeps the actions in view while the menu of one is open, also in a tooltip', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo<span slot="actions"><button>Meer</button></span></nldd-message>');
 		await waitForUpdate(el);
-		const open = () => el.shadowRoot!.querySelector('.message')!.classList.contains('has-open-actions');
+		const open = () => el.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions');
 		expect(open()).toBe(false);
 		el.querySelector('button')!.setAttribute('expanded', '');
 		await waitForUpdate(el);
@@ -196,6 +214,65 @@ describe('nldd-message', () => {
 		el.querySelector('button')!.removeAttribute('expanded');
 		await waitForUpdate(el);
 		expect(open()).toBe(false);
+	});
+
+	describe('a tap on a touch screen', () => {
+		const shown = (message = el) => message.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions');
+		async function press(target: Element, pointerType = 'touch'): Promise<void> {
+			for (const type of ['pointerdown', 'pointerup']) target.dispatchEvent(new PointerEvent(type, { pointerType, bubbles: true, composed: true }));
+			target.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+			await waitForUpdate(el);
+		}
+		const markup = (attributes = '') => `<nldd-message author="Anouk" ${attributes}><p>Hallo <a href="#x">link</a></p><button slot="actions">Kopieer</button></nldd-message>`;
+
+		it('shows the actions, and hides them again', async () => {
+			el = await fixture<NLDDMessage>(markup());
+			await waitForUpdate(el);
+			const actions = el.shadowRoot!.querySelector('.message__actions')!;
+			expect([getComputedStyle(actions).opacity, getComputedStyle(actions).pointerEvents]).toEqual(['0', 'none']);
+			await press(el.querySelector('p')!);
+			expect(shown()).toBe(true);
+			expect([getComputedStyle(actions).opacity, getComputedStyle(actions).pointerEvents]).toEqual(['1', 'auto']);
+			await press(el.querySelector('p')!);
+			expect(shown()).toBe(false);
+		});
+
+		it('leaves a tap on a link or an action to that', async () => {
+			el = await fixture<NLDDMessage>(markup());
+			await waitForUpdate(el);
+			await press(el.querySelector('a')!);
+			expect(shown()).toBe(false);
+			await press(el.querySelector('p')!);
+			await press(el.querySelector('button')!);
+			expect(shown()).toBe(true);
+		});
+
+		it('shows the actions of one message at a time, until a tap beside it', async () => {
+			const list = await fixture<HTMLElement>(`<div>${markup()}${markup()}</div>`);
+			const [first, second] = list.querySelectorAll<NLDDMessage>('nldd-message');
+			el = first;
+			await waitForUpdate(second);
+			await press(first.querySelector('p')!);
+			await press(second.querySelector('p')!);
+			await waitForUpdate(second);
+			expect([shown(first), shown(second)]).toEqual([false, true]);
+			await press(document.body);
+			await waitForUpdate(second);
+			expect(shown(second)).toBe(false);
+			cleanup(list);
+		});
+
+		it('does nothing for a mouse, or without actions', async () => {
+			el = await fixture<NLDDMessage>(markup());
+			await waitForUpdate(el);
+			await press(el.querySelector('p')!, 'mouse');
+			expect(shown()).toBe(false);
+			cleanup(el);
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk"><p>Hallo</p></nldd-message>');
+			await waitForUpdate(el);
+			await press(el.querySelector('p')!);
+			expect(shown()).toBe(false);
+		});
 	});
 
 	it('gives a container in the footer the full width, so a row of buttons has room', async () => {

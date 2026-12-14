@@ -126,7 +126,7 @@ export const MetActiesEnReacties = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Knoppen in `actions` staan naast het bericht en verschijnen bij hover en focus, en op een touchscreen altijd. Reacties staan in `footer`. Wat de knoppen doen, staat in het patroon [Chat](/patronen/chat/).' } },
+		docs: { description: { story: 'Knoppen in `actions` staan naast het bericht en verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Reacties staan in `footer`. Wat de knoppen doen, staat in het patroon [Chat](/patronen/chat/).' } },
 	},
 };
 

@@ -51,7 +51,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'hides-author': hidesAuthor,
 		'has-content': component._hasContent,
 		'has-actions': component._hasActions,
-		'has-open-actions': component._actionsOpen,
+		'shows-actions': component._actionsOpen || component._tapped,
 		'has-footer': component._hasFooter,
 	};
 	return html`

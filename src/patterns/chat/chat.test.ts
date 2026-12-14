@@ -156,6 +156,8 @@ describe('patroon: chat', () => {
 			button.shadowRoot!.querySelector('button')!.click();
 			await waitForUpdate(popover as HTMLElement);
 			expect(popover.matches(':popover-open')).toBe(true);
+			// On a phone the emoji stay beside the button; the names get a sheet.
+			expect(popover.hasAttribute('sm-anchored')).toBe(people.hidden);
 			expect(popover.anchorElement).toBe(button);
 		};
 		const pick = async (emoji: string) => {

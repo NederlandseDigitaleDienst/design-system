@@ -54,10 +54,17 @@
  * with an nldd-top-title-bar and a `dismiss-text`. The popover catches the
  * dismiss of that bar and closes. It draws no bar itself.
  *
+ * A popover with little in it, such as a row of buttons, is better off beside
+ * its trigger on sm too: `sm-anchored` keeps it there, as an nldd-menu stays. It
+ * then works as on md and up, without a backdrop. Keep the bottom sheet for a
+ * list that scrolls, a field or anything with a title. One popover can be both:
+ * set the attribute when you fill it, before it opens.
+ *
  * On md and up that title bar is hidden: anchored beside its trigger, the
  * popover closes with Escape or a click outside it and needs no bar to say
  * what it is. This holds for an nldd-top-title-bar anywhere in the popover,
- * also in the header of an nldd-page. Set `md-title-bar` to keep it there too.
+ * also in the header of an nldd-page, and on sm with `sm-anchored`. Set
+ * `md-title-bar` to keep it there too.
  * An nldd-sheet always shows its bar.
  *
  * @element nldd-popover
@@ -65,16 +72,17 @@
  * @related nldd-sheet, nldd-modal-dialog, nldd-window, nldd-tooltip, nldd-menu
  *
  * @attr {string} width - Width as a CSS length (default: 320px). A content-based size (`fit-content`, `min-content`, `max-content`, `auto`) is refused: the popover is an inline-size container so slotted components can adapt to it, and its width cannot then come from that same content. Such a value is ignored, with a warning in DEV.
- * @attr {boolean} sm-full-height - On an sm viewport (where the popover renders as a bottom sheet) fills the whole available height instead of shrinking to its content. No effect on md and up (anchored mode). Opt-in for content-heavy cases such as search results or long detail views; content-sized is the default, following the Apple and Material convention.
+ * @attr {boolean} sm-full-height - On an sm viewport (where the popover renders as a bottom sheet) fills the whole available height instead of shrinking to its content. No effect on md and up (anchored mode). Opt-in for content-heavy cases such as search results or long detail views; content-sized is the default, following the Apple and Material convention. No effect with `sm-anchored`.
  * @attr {boolean} centered - Centers both axes on the viewport. Overridable per axis: `centered top="0"` is centered horizontally, aligned to the top. Mirrors CSS `place-items: center` with `align-items`/`justify-items` overrides.
  * @attr {'top'|'top-start'|'top-end'|'bottom'|'bottom-start'|'bottom-end'|'left'|'left-start'|'left-end'|'right'|'right-start'|'right-end'} placement - Side of the anchor it opens on, and how it lines up there (default: 'bottom-start')
- * @attr {string} top - CSS top position. When set (on its own, or together with other edge attributes or `centered`) Floating UI's anchor positioning is skipped and the popover stands free on the screen. The `anchor` is still needed for the ARIA link on the trigger. No effect on sm, where the bottom sheet wins.
+ * @attr {boolean} sm-anchored - On an sm viewport keeps the popover beside its anchor instead of making it a bottom sheet, also when `centered` or an edge such as `top` places it on md and up. For a popover with little in it, such as a row of buttons. Set it before the popover opens.
+ * @attr {string} top - CSS top position. When set (on its own, or together with other edge attributes or `centered`) Floating UI's anchor positioning is skipped and the popover stands free on the screen. The `anchor` is still needed for the ARIA link on the trigger. No effect on sm, where the popover is a bottom sheet, or beside its anchor with `sm-anchored`.
  * @attr {string} right - CSS right position. See `top` for the semantics.
  * @attr {string} bottom - CSS bottom position. See `top` for the semantics.
  * @attr {string} left - CSS left position. See `top` for the semantics.
  * @attr {string} accessible-label - (required) Accessible name (aria-label). Falls back to the i18n default ('Popover') when unset. Always give a unique, describing name.
  * @attr {string} role - ARIA role (default: 'dialog'). For informational content (a tooltip callout, a rich-text help panel) without a dialog interaction pattern, set `role="region"`. For menu-style triggers, `role="menu"` plus `aria-haspopup="menu"` on the anchor. The popover never overwrites a role that was set explicitly.
- * @attr {boolean} md-title-bar - Keeps an nldd-top-title-bar in the popover on md and up, where it is hidden by default. For a bar whose dismiss button does what nothing else in the popover does.
+ * @attr {boolean} md-title-bar - Keeps an nldd-top-title-bar in the popover on md and up, and on sm with `sm-anchored`, where it is hidden by default. For a bar whose dismiss button does what nothing else in the popover does.
  * @attr {string} anchor - ID of the trigger element, used for positioning
  * @attr {boolean} open - Whether the popover is open. Set it to open or close the popover, as an alternative to show() and hide(); opening needs an anchor, and without one it stays unset. The popover clears it itself when it closes another way (Escape, a click outside), so bind it together with the close event.
  * @attr {object} translations - Override translation keys; unset keys fall back to the Dutch default.
@@ -123,6 +131,20 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 	@property({ reflect: true, converter: reflectNonDefault<Placement>('bottom-start') })
 	placement: Placement = 'bottom-start';
+
+	/** Takes effect at once, so a click handler can set it on the popover that
+	 *  same click opens. */
+	@property({ type: Boolean, reflect: true, attribute: 'sm-anchored' })
+	get smAnchored(): boolean {
+		return this._smAnchored;
+	}
+
+	set smAnchored(value: boolean) {
+		this._smAnchored = value;
+		this._syncMode();
+	}
+
+	private _smAnchored = false;
 
 	// Default `undefined` (not '') so Lit doesn't reflect an empty value:
 	// `<nldd-popover>` would otherwise carry `top="" left="" right="" bottom=""`
@@ -188,7 +210,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	/** Cleanup function from Floating UI's autoUpdate, only active while open. */
 	private _cleanupAutoUpdate: (() => void) | null = null;
 	private _smQuery: MediaQueryList | null = null;
-	private _wasOnSm = false;
+	private _wasSheet = false;
 
 	/** Widths that come from the content instead of from a length. The popover is
 	 *  an inline-size query container so slotted components can adapt to it, and
@@ -222,7 +244,6 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this._stopWatchingAnchor = watchTrigger(this._anchorInvoker, () =>
 			this.anchorElement || !this.anchor ? null : document.getElementById(this.anchor));
 		this._smQuery = window.matchMedia(`(max-width: ${queryBreakpoints.smMax})`);
-		this._wasOnSm = this._smQuery.matches;
 		this._smQuery.addEventListener('change', this._handleViewportChange);
 		this._syncMode();
 		// Seed aria-expanded/aria-haspopup on the anchor so a screen reader
@@ -300,6 +321,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 			if (!this.bottom) this.style.removeProperty('bottom');
 			if (this._isOpen) this.reposition();
 		}
+		if (changed.has('smAnchored') && this._isOpen) this.reposition();
 	}
 
 	get _resolvedAccessibleLabel(): string {
@@ -356,7 +378,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// Asked of the popover itself: _isOpen follows the toggle event, which
 		// arrives a task later, so a hide right after a show would do nothing.
 		if (!this.matches(':popover-open') || this._closing) return;
-		const animate = (this._smQuery?.matches ?? false)
+		const animate = this._isSheet
 			&& !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if (!animate) {
 			(this as HTMLElement).hidePopover();
@@ -423,21 +445,15 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// a visible left/right slide on resize. We only suppress on the
 		// crossing tick; user-driven open/close on sm continues to animate.
 		// Each path below calls _restoreTransition() before returning.
-		const isSm = this._smQuery?.matches ?? false;
-		const crossedBreakpoint = isSm !== this._wasOnSm;
-		this._wasOnSm = isSm;
+		const isSheet = this._isSheet;
+		const crossedBreakpoint = isSheet !== this._wasSheet;
+		this._wasSheet = isSheet;
 		if (crossedBreakpoint) this.style.transition = 'none';
 
-		// On sm viewport the popover renders as a bottom sheet via CSS; clear
-		// any inline positioning Floating UI may have set previously so the
-		// CSS rules take effect.
-		if (isSm) {
-			this.style.removeProperty('top');
-			this.style.removeProperty('left');
-			this.style.removeProperty('right');
-			this.style.removeProperty('bottom');
-			this.style.removeProperty('transform');
-			this.style.removeProperty('--_popover-max-height');
+		// A bottom sheet is placed by CSS; clear any inline positioning Floating
+		// UI may have set previously so the CSS rules take effect.
+		if (isSheet) {
+			this._clearPosition();
 			if (crossedBreakpoint) this._restoreTransition();
 			return;
 		}
@@ -451,17 +467,20 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// per axis). An explicit edge attribute (top/left/right/bottom) overrides
 		// that axis, so `centered top="0"` is centered horizontally and aligned to
 		// the top. Mirrors CSS `place-items: center` with overrides.
-		const hasOverride = this.top || this.left || this.right || this.bottom || this.centered;
+		const isSmAnchored = this.smAnchored && (this._smQuery?.matches ?? false);
+		const hasOverride = !isSmAnchored && (this.top || this.left || this.right || this.bottom || this.centered);
 		if (hasOverride) {
 			const yCenter = this.centered && !this.top && !this.bottom;
 			const xCenter = this.centered && !this.left && !this.right;
 
 			if (this.top) this.style.setProperty('top', this.top);
 			else if (yCenter) this.style.setProperty('top', '50%');
+			else this.style.removeProperty('top');
 			if (this.bottom) this.style.setProperty('bottom', this.bottom);
 
 			if (this.left) this.style.setProperty('left', this.left);
 			else if (xCenter) this.style.setProperty('left', '50%');
+			else this.style.removeProperty('left');
 			if (this.right) this.style.setProperty('right', this.right);
 
 			if (xCenter || yCenter) {
@@ -482,6 +501,10 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// off screen. Floating UI positions purely via left/top, so there is never
 		// a transform to preserve here.
 		this.style.removeProperty('transform');
+		if (isSmAnchored) {
+			this.style.removeProperty('right');
+			this.style.removeProperty('bottom');
+		}
 
 		const anchorEl = this._getAnchorEl();
 		if (!anchorEl) return;
@@ -514,6 +537,10 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		if (crossedBreakpoint) this._restoreTransition();
 	}
 
+	private _clearPosition(): void {
+		for (const property of ['top', 'left', 'right', 'bottom', 'transform', '--_popover-max-height']) this.style.removeProperty(property);
+	}
+
 	// — Anchor ————————————————————————————————————————————————————————————————
 
 	private _getAnchorEl(): Element | null {
@@ -537,7 +564,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 	private _handleViewportChange = (): void => {
 		// Track the breakpoint even while closed — otherwise the next show()
-		// would see a "crossing" (current vs stale `_wasOnSm`) that didn't
+		// would see a "crossing" (current vs stale `_wasSheet`) that didn't
 		// actually happen during an open state, and the spurious
 		// `transition: none` would suppress the opening animation. When open,
 		// reposition() owns the update (it needs the pre-change value to
@@ -546,16 +573,15 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		if (this._isOpen) {
 			this.reposition();
 		} else {
-			this._wasOnSm = this._smQuery?.matches ?? false;
 			this._syncMode();
 		}
 	};
 
 	/**
-	 * On sm the popover is a manual popover. An auto popover is closed by the
-	 * browser itself on a tap outside, and Safari cannot keep a closing popover
-	 * in the top layer, so the sheet vanished instead of sliding down. The sheet
-	 * closes itself instead: a tap on the backdrop (see _shouldAbsorbTap), Escape
+	 * As a bottom sheet the popover is a manual popover. An auto popover is
+	 * closed by the browser itself on a tap outside, and Safari cannot keep a
+	 * closing popover in the top layer, so the sheet vanished instead of sliding
+	 * down. The sheet closes itself instead: a tap on the backdrop (see _shouldAbsorbTap), Escape
 	 * and the anchor all run hide(). Set only while closed, because changing the
 	 * mode of an open popover closes it.
 	 */
@@ -563,10 +589,19 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// Changing the attribute of an open popover closes it, so an open one
 		// keeps its mode and catches up when it closes. InterestInvoker sets
 		// _interest before it opens the popover, so in practice it never waits.
-		if (!this._managesMode || this.matches(':popover-open')) return;
+		if (this.matches(':popover-open')) return;
+		this._wasSheet = this._isSheet;
+		// From beside its anchor to a sheet: gone before it opens, not while it slides.
+		if (this._isSheet) this._clearPosition();
+		if (!this._managesMode) return;
 		// Interest opens it, so a hover must not close a menu that is open, as
 		// an auto popover would. InterestInvoker closes it instead.
-		this.setAttribute('popover', this._smQuery?.matches || this._interestMode ? 'manual' : '');
+		this.setAttribute('popover', this._isSheet || this._interestMode ? 'manual' : '');
+	}
+
+	/** Whether it is a bottom sheet here, and not beside its anchor. */
+	private get _isSheet(): boolean {
+		return (this._smQuery?.matches ?? false) && !this.smAnchored;
 	}
 
 	private get _isManual(): boolean {
@@ -574,7 +609,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	}
 
 	/**
-	 * On a small screen this popover is a bottom sheet with a dimmed backdrop, and
+	 * As a bottom sheet this popover has a dimmed backdrop, and
 	 * a backdrop that lets the tap through is a promise it does not keep: the page
 	 * underneath is not inert, so one tap both dismissed the sheet and activated
 	 * whatever sat under the dimming. Every native bottom sheet absorbs that tap.
@@ -586,7 +621,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 	private _shouldAbsorbTap(event: Event, anchorEl: Element | null): boolean {
 		if (!this._isOpen) return false;
-		if (!(this._smQuery?.matches ?? false)) return false;
+		if (!this._isSheet) return false;
 		const path = event.composedPath();
 		if (path.includes(this)) return false;
 		if (anchorEl && path.includes(anchorEl)) return false;

@@ -76,6 +76,7 @@ export const messageStyles = css`
 		padding-block-start: var(--_message-group-gap);
 		grid-template-columns: minmax(0, 1fr);
 		column-gap: var(--_message-column-gap);
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	.message.is-continued {
@@ -106,11 +107,11 @@ export const messageStyles = css`
 		inset-block: calc(var(--_message-continued-gap) - var(--_message-highlight-continued-padding-block)) calc(-1 * var(--_message-highlight-continued-padding-block));
 	}
 
-	.message--plain.has-actions.has-open-actions:not(.is-busy) {
+	.message--plain.has-actions.shows-actions:not(.is-busy) {
 		--context-background-color: var(--_message-highlight-background-color);
 	}
 
-	.message--plain.has-actions.has-open-actions:not(.is-busy)::before {
+	.message--plain.has-actions.shows-actions:not(.is-busy)::before {
 		display: block;
 	}
 
@@ -307,6 +308,13 @@ export const messageStyles = css`
 		display: flex;
 	}
 
+	/* As high as a bubble of one line, so they stand on the first line of any. */
+	.message--bubble .message__actions {
+		min-height: calc(1lh + 2 * var(--_message-bubble-padding-block));
+		align-items: center;
+		font: var(--_message-content-font);
+	}
+
 	/* In the corner of the surface behind the message, on the first line of a
 	   continued one. Without a height, so one line is no taller for them. */
 	.message--plain .message__actions {
@@ -320,9 +328,18 @@ export const messageStyles = css`
 		margin-block-start: calc(-1 * var(--_message-highlight-continued-padding-block));
 	}
 
-	@media (any-hover: hover) {
-		.message:not(:hover, :focus-within, .has-open-actions) .message__actions {
+	/* No pointer events either: the first tap shows them, and must not press one
+	   that was not in view. */
+	.message:not(:hover, :focus-within, .shows-actions) .message__actions {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* A finger leaves :hover behind where it tapped. */
+	@media (any-hover: none) {
+		.message:hover:not(:focus-within, .shows-actions) .message__actions {
 			opacity: 0;
+			pointer-events: none;
 		}
 	}
 

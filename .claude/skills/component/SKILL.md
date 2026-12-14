@@ -433,7 +433,7 @@ paddingTop, paddingRight, paddingBottom, paddingLeft
 
 [4. Alignment and position]
 horizontalAlignment, verticalAlignment, align, centered, iconAligned,
-direction, outgoing, orientation, placement,
+direction, outgoing, orientation, placement, smAnchored,
 markerOffset, top, right, bottom, left, position, stickyTop, stickyBottom,
 order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn

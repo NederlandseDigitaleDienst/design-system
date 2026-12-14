@@ -205,87 +205,102 @@
   accessible-label="Reacties"
   width="296px"
 >
-  <nldd-container
-    padding="8"
-    layout="grid"
-    column-count="6"
-    gap="4"
+  <nldd-page
+    landmarks="region"
+    sticky-header
   >
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
+    <nldd-top-title-bar
+      slot="header"
+      text="Reacties"
+      heading-level="2"
+      dismiss-text="Sluit"
+    ></nldd-top-title-bar>
+    <nldd-simple-section
       width="full"
-      text="👍"
-      accessible-label="Duim omhoog"
-      value="👍"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="❤️"
-      accessible-label="Hart"
-      value="❤️"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="😄"
-      accessible-label="Lachend gezicht"
-      value="😄"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="🎉"
-      accessible-label="Feestknaller"
-      value="🎉"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="👀"
-      accessible-label="Ogen"
-      value="👀"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="🙏"
-      accessible-label="Gevouwen handen"
-      value="🙏"
-    ></nldd-toggle-button>
-  </nldd-container>
-  <nldd-container padding="8">
-    <nldd-list
-      accessible-label="Wie reageerde"
-      dividers="never"
+      padding-block="16"
     >
-      <nldd-list-item size="sm">
-        <nldd-text-cell text="Bram Jansen"></nldd-text-cell>
-        <nldd-text-cell
-          text="🎉"
-          width="fit-content"
-        ></nldd-text-cell>
-      </nldd-list-item>
-      <nldd-list-item size="sm">
-        <nldd-text-cell text="Jij"></nldd-text-cell>
-        <nldd-text-cell
-          text="🎉"
-          width="fit-content"
-        ></nldd-text-cell>
-      </nldd-list-item>
-      <nldd-list-item size="sm">
-        <nldd-text-cell text="Noor Bakker"></nldd-text-cell>
-        <nldd-text-cell
+      <nldd-container
+        layout="grid"
+        column-count="6"
+        gap="4"
+      >
+        <nldd-toggle-button
+          appearance="neutral-base"
+          size="sm"
+          width="full"
           text="👍"
-          width="fit-content"
-        ></nldd-text-cell>
-      </nldd-list-item>
-    </nldd-list>
-  </nldd-container>
+          accessible-label="Duim omhoog"
+          value="👍"
+        ></nldd-toggle-button>
+        <nldd-toggle-button
+          appearance="neutral-base"
+          size="sm"
+          width="full"
+          text="❤️"
+          accessible-label="Hart"
+          value="❤️"
+        ></nldd-toggle-button>
+        <nldd-toggle-button
+          appearance="neutral-base"
+          size="sm"
+          width="full"
+          text="😄"
+          accessible-label="Lachend gezicht"
+          value="😄"
+        ></nldd-toggle-button>
+        <nldd-toggle-button
+          appearance="neutral-base"
+          size="sm"
+          width="full"
+          text="🎉"
+          accessible-label="Feestknaller"
+          value="🎉"
+        ></nldd-toggle-button>
+        <nldd-toggle-button
+          appearance="neutral-base"
+          size="sm"
+          width="full"
+          text="👀"
+          accessible-label="Ogen"
+          value="👀"
+        ></nldd-toggle-button>
+        <nldd-toggle-button
+          appearance="neutral-base"
+          size="sm"
+          width="full"
+          text="🙏"
+          accessible-label="Gevouwen handen"
+          value="🙏"
+        ></nldd-toggle-button>
+      </nldd-container>
+      <nldd-container padding-top="8">
+        <nldd-list
+          accessible-label="Wie reageerde"
+          dividers="never"
+        >
+          <nldd-list-item size="sm">
+            <nldd-text-cell text="Bram Jansen"></nldd-text-cell>
+            <nldd-text-cell
+              text="🎉"
+              width="fit-content"
+            ></nldd-text-cell>
+          </nldd-list-item>
+          <nldd-list-item size="sm">
+            <nldd-text-cell text="Jij"></nldd-text-cell>
+            <nldd-text-cell
+              text="🎉"
+              width="fit-content"
+            ></nldd-text-cell>
+          </nldd-list-item>
+          <nldd-list-item size="sm">
+            <nldd-text-cell text="Noor Bakker"></nldd-text-cell>
+            <nldd-text-cell
+              text="👍"
+              width="fit-content"
+            ></nldd-text-cell>
+          </nldd-list-item>
+        </nldd-list>
+      </nldd-container>
+    </nldd-simple-section>
+  </nldd-page>
 </nldd-popover>
