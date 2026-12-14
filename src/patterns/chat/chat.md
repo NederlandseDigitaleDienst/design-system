@@ -68,7 +68,7 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Een antwoord dat binnenkomt, is `busy`.** Zet `busy` op het bericht zolang de tekst binnenkomt, en op de composer: de verstuurknop wordt dan een stopknop, die `stop` vuurt. Haal `busy` weg als het antwoord klaar is. Een schermlezer hoort het antwoord dan één keer, in zijn geheel, en niet elk woord. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de markdown en voeg geen HTML toe aan wat er al stond: een codeblok of lijst die nog niet af is, staat dan elke keer goed.
 
-**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan kopiëren, opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen, zodat een tweede klik het weghaalt.
+**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan kopiëren, opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen. Goed en slecht sluiten elkaar uit: zet de een aan, en je app zet de ander uit. Maak er geen radioknoppen van, want een tweede klik haalt het oordeel weer weg.
 
 **Suggesties staan boven het veld en versturen meteen.** Een [`nldd-button-group`](/componenten/button-group/) met `size="sm"` in `slot="top"` van de composer. Een klik verstuurt de vraag, want wie een suggestie kiest, wil die vraag stellen. Haal de suggesties weg zodra het gesprek begonnen is.
 

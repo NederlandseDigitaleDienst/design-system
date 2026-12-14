@@ -151,10 +151,10 @@ export const AntwoordVanEenAssistent = {
 			</nldd-text>
 			<nldd-spacer slot="footer" size="8"></nldd-spacer>
 			<nldd-container slot="footer" layout="row" gap="4">
-				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="copy" text="Kopieer"></nldd-icon-button>
-				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="arrow-clockwise" text="Opnieuw"></nldd-icon-button>
-				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="hand-thumbs-up" text="Goed antwoord"></nldd-icon-button>
-				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="hand-thumbs-down" text="Slecht antwoord"></nldd-icon-button>
+				<nldd-icon-button appearance="neutral-base" size="sm" icon="copy" text="Kopieer"></nldd-icon-button>
+				<nldd-icon-button appearance="neutral-base" size="sm" icon="arrow-clockwise" text="Opnieuw"></nldd-icon-button>
+				<nldd-icon-button appearance="neutral-base" size="sm" icon="hand-thumbs-up" text="Goed antwoord"></nldd-icon-button>
+				<nldd-icon-button appearance="neutral-base" size="sm" icon="hand-thumbs-down" text="Slecht antwoord"></nldd-icon-button>
 			</nldd-container>
 		</nldd-message>
 	`,

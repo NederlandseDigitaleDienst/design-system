@@ -182,6 +182,15 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 		if (button) void copy(button, button.closest('nldd-message')!.querySelector<HTMLElement>('nldd-rich-text')!.innerText.trim());
 	});
 
+	// Good or bad, not both. A second click takes it back, which a radio cannot.
+	list.addEventListener('change', (event) => {
+		const chosen = (event.target as Element).closest<Toggle>('nldd-toggle-button');
+		if (!chosen?.selected) return;
+		for (const other of chosen.parentElement!.querySelectorAll<Toggle>('nldd-toggle-button')) {
+			if (other !== chosen) other.selected = false;
+		}
+	});
+
 	// The answer comes in word by word, the way a model streams it.
 	const ask = (value: string) => {
 		suggestions?.remove();

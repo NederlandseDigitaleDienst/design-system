@@ -3,7 +3,7 @@ import { waitForUpdate } from '../../test-utils.js';
 import markup from './chat.html?raw';
 import assistant from './chat.assistant.html?raw';
 import team from './chat.team.html?raw';
-import { MetEenTeam, Standaard } from './chat.stories.js';
+import { MetEenAssistent, MetEenTeam, Standaard } from './chat.stories.js';
 import '../../components/index.js';
 
 describe('patroon: chat', () => {
@@ -203,5 +203,20 @@ describe('patroon: chat', () => {
 		for (const action of actions) {
 			expect(action.getAttribute('text') || action.getAttribute('accessible-label')).toBeTruthy();
 		}
+	});
+
+	it('laat een antwoord goed of slecht zijn, niet allebei', async () => {
+		root = MetEenAssistent.render();
+		document.body.append(root);
+		const [good, bad] = root.querySelectorAll<HTMLElementTagNameMap['nldd-toggle-button']>('nldd-message nldd-toggle-button');
+		await waitForUpdate(bad);
+		const press = (button: Element) => {
+			button.shadowRoot!.querySelector<HTMLElement>('.toggle-button')!.click();
+			return [good.selected, bad.selected];
+		};
+		expect(press(good)).toEqual([true, false]);
+		expect(press(bad)).toEqual([false, true]);
+		// A second click takes the verdict back.
+		expect(press(bad)).toEqual([false, false]);
 	});
 });
