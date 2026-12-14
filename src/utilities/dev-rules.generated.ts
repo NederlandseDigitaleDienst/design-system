@@ -1755,6 +1755,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-description-cell[vertical-alignment]:not([vertical-alignment=\"bottom\"], [vertical-alignment=\"center\"], [vertical-alignment=\"top\"])"
 	},
 	{
+		"id": "invalid-value-divider-color",
+		"message": "`color` on nldd-divider takes: accent, neutral.",
+		"context": "nldd-divider[color]:not([color=\"accent\"], [color=\"neutral\"])"
+	},
+	{
 		"id": "invalid-value-dropdown-size",
 		"message": "`size` on nldd-dropdown takes: md, sm, xs.",
 		"context": "nldd-dropdown[size]:not([size=\"md\"], [size=\"sm\"], [size=\"xs\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
@@ -2158,11 +2163,6 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-message-variant",
 		"message": "`variant` on nldd-message takes: bubble, plain.",
 		"context": "nldd-message[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
-	},
-	{
-		"id": "invalid-value-message-list-divider-color",
-		"message": "`color` on nldd-message-list-divider takes: accent, neutral.",
-		"context": "nldd-message-list-divider[color]:not([color=\"accent\"], [color=\"neutral\"])"
 	},
 	{
 		"id": "invalid-value-modal-dialog-variant",

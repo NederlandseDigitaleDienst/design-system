@@ -38,6 +38,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'has-avatar': component._hasAvatar,
 		'has-content': component._hasContent,
 		'has-actions': component._hasActions,
+		'has-open-actions': component._actionsOpen,
 		'has-footer': component._hasFooter,
 	};
 	return html`
@@ -50,24 +51,26 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 			</div>
 			<div class="message__body">
 				${renderHeader(component)}
-				<div class="message__content">
-					<slot @slotchange=${component._handleDefaultSlotChange}></slot>
-					${component.busy && !component._hasContent ? html`
-						<span class="message__typing">
-							<span class="message__typing-dot"></span>
-							<span class="message__typing-dot"></span>
-							<span class="message__typing-dot"></span>
-							<span class="message__typing-text">
-								${component._t('components.message.busy-text')}
+				<div class="message__row">
+					<div class="message__content">
+						<slot @slotchange=${component._handleDefaultSlotChange}></slot>
+						${component.busy && !component._hasContent ? html`
+							<span class="message__typing">
+								<span class="message__typing-dot"></span>
+								<span class="message__typing-dot"></span>
+								<span class="message__typing-dot"></span>
+								<span class="message__typing-text">
+									${component._t('components.message.busy-text')}
+								</span>
 							</span>
-						</span>
-					` : nothing}
+						` : nothing}
+					</div>
+					<div class="message__actions">
+						<slot name="actions" @slotchange=${component._handleNamedSlotChange}></slot>
+					</div>
 				</div>
 				<div class="message__footer">
 					<slot name="footer" @slotchange=${component._handleNamedSlotChange}></slot>
-				</div>
-				<div class="message__actions">
-					<slot name="actions" @slotchange=${component._handleNamedSlotChange}></slot>
 				</div>
 			</div>
 		</article>

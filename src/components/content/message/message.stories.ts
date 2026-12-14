@@ -3,7 +3,10 @@ import './message.js';
 import '../avatar/avatar.js';
 import '../text/text.js';
 import '../rich-text/rich-text.js';
+import '../../actions/button/button.js';
 import '../../actions/icon-button/icon-button.js';
+import '../../layout/container/container.js';
+import '../../layout/spacer/spacer.js';
 import '../../navigation/link/link.js';
 
 /**
@@ -94,6 +97,40 @@ export const Varianten = {
 	},
 };
 
+export const MetActiesEnReacties = {
+	name: 'Met acties en reacties',
+	render: () => html`
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+			<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-text text="Dossier D-318 is compleet."></nldd-text>
+			<nldd-icon-button
+				slot="actions"
+				appearance="neutral-transparent"
+				size="sm"
+				icon="add-emoji"
+				text="Reactie geven"
+			></nldd-icon-button>
+			<nldd-icon-button
+				slot="actions"
+				appearance="neutral-transparent"
+				size="sm"
+				icon="copy"
+				text="Kopieer"
+			></nldd-icon-button>
+			<nldd-button
+				slot="footer"
+				appearance="neutral-base"
+				size="xs"
+				text="🎉 👍 3"
+				accessible-label="3 reacties: feestknaller, duim omhoog"
+			></nldd-button>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Knoppen in `actions` staan naast het bericht en verschijnen bij hover en focus, en op een touchscreen altijd. Reacties staan in `footer`. Wat de knoppen doen, staat in het patroon [Chat](/patronen/chat/).' } },
+	},
+};
+
 export const AntwoordVanEenAssistent = {
 	name: 'Antwoord van een assistent',
 	render: () => html`
@@ -102,7 +139,7 @@ export const AntwoordVanEenAssistent = {
 		</nldd-message>
 		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai>
 			<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
-			<nldd-rich-text>
+			<nldd-rich-text spacing="tight">
 				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
 				<ul>
 					<li>de offerte van de dakisolatie;</li>
@@ -112,14 +149,17 @@ export const AntwoordVanEenAssistent = {
 			<nldd-text slot="footer" size="sm" color="secondary">
 				<p>Bron: <nldd-link href="#">Dossier D-318</nldd-link></p>
 			</nldd-text>
-			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="copy" text="Kopieer"></nldd-icon-button>
-			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="arrow-clockwise" text="Opnieuw"></nldd-icon-button>
-			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="hand-thumbs-up" text="Goed antwoord"></nldd-icon-button>
-			<nldd-icon-button slot="actions" appearance="neutral-transparent" size="sm" icon="hand-thumbs-down" text="Slecht antwoord"></nldd-icon-button>
+			<nldd-spacer slot="footer" size="8"></nldd-spacer>
+			<nldd-container slot="footer" layout="row" gap="4">
+				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="copy" text="Kopieer"></nldd-icon-button>
+				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="arrow-clockwise" text="Opnieuw"></nldd-icon-button>
+				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="hand-thumbs-up" text="Goed antwoord"></nldd-icon-button>
+				<nldd-icon-button appearance="neutral-transparent" size="sm" icon="hand-thumbs-down" text="Slecht antwoord"></nldd-icon-button>
+			</nldd-container>
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`, de acties in `actions`; die verschijnen bij hover en focus, en op een touchscreen altijd.' } },
+		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron en de knoppen staan in `footer`, onder het antwoord, en zijn altijd in beeld.' } },
 	},
 };
 

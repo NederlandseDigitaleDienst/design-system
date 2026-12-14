@@ -125,6 +125,7 @@ const CASES: Record<string, string> = {
 	'nldd-combo-box': '<nldd-combo-box accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-combo-box>',
 	'nldd-token-field': '<nldd-token-field accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>',
 	'nldd-message-composer': '<nldd-message-composer><nldd-text-editor><nldd-toolbar slot="toolbar"></nldd-toolbar></nldd-text-editor></nldd-message-composer>',
+	'nldd-message': '<nldd-message author="Anouk">Hallo<button slot="actions">Meer</button></nldd-message>',
 	'nldd-message-list': '<nldd-message-list style="height: 200px"><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list>',
 	'nldd-container': '<nldd-container><div>A</div><div>B</div></nldd-container>',
 	'nldd-page': '<nldd-page><div>Inhoud</div></nldd-page>',

@@ -1,5 +1,6 @@
 import markup from './chat.html?raw';
 import assistant from './chat.assistant.html?raw';
+import team from './chat.team.html?raw';
 import { patternStory } from '../pattern-story.js';
 
 export default {
@@ -8,6 +9,11 @@ export default {
 
 type Composer = HTMLElement & { busy: boolean; value: string };
 type Message = HTMLElement & { busy: boolean };
+type Toggle = HTMLElement & { selected: boolean; value: string };
+type Tooltip = HTMLElement & { open: boolean; text: string };
+type Popover = HTMLElement & { anchorElement: Element | null; hide(): void };
+/** Who gave what, in the order it was given. */
+type Reaction = [name: string, emoji: string];
 
 /** Adds what the user sent to the list, as a message of their own. */
 function addOwn(list: Element, value: string): void {
@@ -17,7 +23,131 @@ function addOwn(list: Element, value: string): void {
 	const text = document.createElement('nldd-text');
 	text.setAttribute('text', value);
 	message.append(text);
+	// The same button as the messages of the user that are there already.
+	const actions = list.querySelector('nldd-message[outgoing] > [slot="actions"]');
+	if (actions) message.append(actions.cloneNode(true));
 	list.append(message);
+}
+
+/**
+ * Copies, and says so the way nldd-code-viewer does: a check mark and a tooltip
+ * on the button, until the reader moves on.
+ */
+function wireCopy(root: HTMLElement) {
+	const status = root.querySelector('[role="status"]')!;
+	let touch = false;
+	let clear = () => {};
+	root.addEventListener('pointerdown', (event) => { touch = event.pointerType !== 'mouse'; }, true);
+	root.addEventListener('keydown', () => { touch = false; }, true);
+
+	return async (button: HTMLElement, value: string) => {
+		const tooltip = button.closest<Tooltip>('nldd-tooltip')!;
+		clear();
+		// Written at once: a browser allows it only right after the press.
+		const writing = navigator.clipboard ? navigator.clipboard.writeText(value) : Promise.reject(new Error('No clipboard'));
+		const outcome = await writing.then(() => 'Gekopieerd', () => 'Kopiëren mislukt');
+		clear();
+		const { text } = tooltip;
+		const icon = button.getAttribute('icon')!;
+		const leaving = new AbortController();
+		let timer = 0;
+		clear = () => {
+			leaving.abort();
+			window.clearTimeout(timer);
+			tooltip.open = false;
+			tooltip.text = text;
+			button.setAttribute('icon', icon);
+			status.textContent = '';
+			clear = () => {};
+		};
+		button.focus({ preventScroll: true });
+		tooltip.text = outcome;
+		tooltip.open = true;
+		if (outcome === 'Gekopieerd') button.setAttribute('icon', 'check-mark');
+		status.textContent = outcome;
+		button.addEventListener('focusout', () => clear(), { signal: leaving.signal });
+		tooltip.addEventListener('dismiss', () => clear(), { signal: leaving.signal });
+		// A finger leaves no pointer behind, so after a tap it goes by itself.
+		if (touch) timer = window.setTimeout(() => clear(), 2000);
+	};
+}
+
+/**
+ * The buttons beside each message, and the reactions under it. The button
+ * beside a message and the one under it open the same popover, so what it shows
+ * is set on the click, just before the browser opens it. `given` holds the
+ * reactions per message that has them, in the order of the page.
+ */
+function wireActions(root: HTMLElement, given: Reaction[][]): void {
+	const copy = wireCopy(root);
+	const popover = root.querySelector<Popover>('nldd-popover')!;
+	const picker = popover.querySelector<HTMLElement>('nldd-container')!;
+	const options = [...picker.querySelectorAll<Toggle>('nldd-toggle-button')];
+	// Between two people there is no list: the buttons say what you gave.
+	const people = popover.querySelector<HTMLElement>('nldd-list');
+	const row = people?.querySelector('nldd-list-item');
+	const reactions = new Map<Element, Reaction[]>();
+	root.querySelectorAll('nldd-message > nldd-button').forEach((button, index) => reactions.set(button.parentElement!, given[index]));
+	let message: Element;
+
+	const isOwn = (emoji: string) => ([name, value]: Reaction) => name === 'Jij' && value === emoji;
+
+	// One button for all of them: each emoji once, in the order it was first
+	// given, and from two reactions on how many there are.
+	const showButton = () => {
+		const all = reactions.get(message)!;
+		let button = message.querySelector(':scope > nldd-button');
+		if (!all.length) {
+			button?.remove();
+			return;
+		}
+		if (!button) {
+			button = document.createElement('nldd-button');
+			for (const [name, value] of [['slot', 'footer'], ['appearance', 'neutral-base'], ['size', 'xs'], ['popovertarget', popover.id], ['popup-type', 'dialog']]) button.setAttribute(name, value);
+			message.append(button);
+		}
+		const emoji = [...new Set(all.map(([, value]) => value))];
+		const names = emoji.map((value) => options.find((option) => option.value === value)!.getAttribute('accessible-label')!.toLowerCase());
+		button.setAttribute('text', [...emoji, ...(all.length > 1 ? [all.length] : [])].join(' '));
+		button.setAttribute('accessible-label', `${all.length} ${all.length > 1 ? 'reacties' : 'reactie'}: ${names.join(', ')}`);
+	};
+
+	const showPopover = (button: Element) => {
+		popover.anchorElement = button;
+		message = button.closest('nldd-message')!;
+		if (!reactions.has(message)) reactions.set(message, []);
+		const all = reactions.get(message)!;
+		// Beside a message you came to react, under it to see who did. To your
+		// own message only others react.
+		picker.hidden = message.hasAttribute('outgoing');
+		for (const option of options) option.selected = all.some(isOwn(option.value));
+		if (!people || !row) return;
+		people.parentElement!.hidden = button.localName !== 'nldd-button' || all.every(([name]) => name === 'Jij');
+		people.replaceChildren(...[...new Set(all.map(([name]) => name))].map((name) => {
+			const person = row.cloneNode(true) as HTMLElement;
+			const [who, what] = person.querySelectorAll('nldd-text-cell');
+			who.setAttribute('text', name);
+			what.setAttribute('text', all.filter(([other]) => other === name).map(([, value]) => value).join(' '));
+			return person;
+		}));
+	};
+
+	root.addEventListener('click', (event) => {
+		const button = (event.target as Element).closest<HTMLElement>('nldd-message nldd-icon-button, nldd-message > nldd-button');
+		if (!button) return;
+		if (button.hasAttribute('popovertarget')) showPopover(button);
+		else void copy(button, button.closest('nldd-message')!.querySelector(':scope > nldd-text')!.getAttribute('text')!);
+	});
+
+	picker.addEventListener('change', (event) => {
+		const { value, selected } = (event.target as Element).closest<Toggle>('nldd-toggle-button')!;
+		const others = reactions.get(message)!.filter((reaction) => !isOwn(value)(reaction));
+		reactions.set(message, selected ? [...others, ['Jij', value]] : others);
+		popover.hide();
+		showButton();
+		// The last one is gone, and the button that had the focus with it.
+		if (!message.querySelector(':scope > nldd-button')) message.querySelector<HTMLElement>('[slot="actions"] > nldd-icon-button')!.focus();
+	});
 }
 
 export const Standaard = patternStory(markup, (root) => {
@@ -25,13 +155,32 @@ export const Standaard = patternStory(markup, (root) => {
 	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
 		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
 	});
+	wireActions(root, [[['Jij', '👍']]]);
+}, 560);
+
+export const MetEenTeam = patternStory(team, (root) => {
+	const list = root.querySelector('nldd-message-list')!;
+	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
+		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
+	});
+	wireActions(root, [
+		[['Bram Jansen', '🎉'], ['Jij', '🎉'], ['Noor Bakker', '👍']],
+		[['Anouk de Vries', '👀']],
+		[['Anouk de Vries', '👍'], ['Bram Jansen', '👍']],
+	]);
 }, 560);
 
 export const MetEenAssistent = patternStory(assistant, (root) => {
 	const list = root.querySelector('nldd-message-list')!;
 	const composer = root.querySelector<Composer>('nldd-message-composer')!;
 	const suggestions = composer.querySelector('[slot="top"]');
+	const copy = wireCopy(root);
 	let timer = 0;
+
+	list.addEventListener('click', (event) => {
+		const button = (event.target as Element).closest<HTMLElement>('nldd-tooltip > nldd-icon-button');
+		if (button) void copy(button, button.closest('nldd-message')!.querySelector<HTMLElement>('nldd-rich-text')!.innerText.trim());
+	});
 
 	// The answer comes in word by word, the way a model streams it.
 	const ask = (value: string) => {

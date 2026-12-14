@@ -17,7 +17,7 @@
  *
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
- * aside, so a run of messages reads as one. An nldd-message-list-divider
+ * aside, so a run of messages reads as one. An nldd-divider with a `text`
  * between them, with the day or "Nieuw", starts a new run.
  *
  * A screen reader hears a new message of someone else once, when it is
@@ -28,13 +28,13 @@
  *
  * @element nldd-message-list
  * @keywords chat, gesprek, conversation, berichten, messages, log
- * @related nldd-message, nldd-message-composer
+ * @related nldd-message, nldd-message-composer, nldd-divider
  *
  * @attr {string} accessible-label - The name of the conversation, such as who it is with
  * @attr {boolean} loading - Older messages are loading: shows an indicator above the first message
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
- * @slot - nldd-message elements, oldest first, with nldd-message-list-divider between them
+ * @slot - nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start
  *
  * @fires load-more - When the user scrolls near the oldest message: put older ones before it
  *
@@ -48,7 +48,6 @@ import { nlddMessageListTranslations } from './message-list.i18n.js';
 import { messageListStyles } from './message-list.styles.js';
 import { messageListTemplate } from './message-list.template.js';
 import type { NLDDMessage } from '../../content/message/message.js';
-import './message-list-divider.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
 const CONTINUE_WITHIN = 5 * 60 * 1000;

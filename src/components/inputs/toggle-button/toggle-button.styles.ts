@@ -49,6 +49,12 @@ export const toggleButtonStyles = css`
 		-webkit-tap-highlight-color: transparent;
 	}
 
+	:host([width="full"]) {
+		display: block;
+		width: 100%;
+		flex-grow: 1;
+	}
+
 	:host([hidden]) {
 		display: none;
 	}
@@ -210,6 +216,11 @@ export const toggleButtonStyles = css`
 		padding-block: var(--_toggle-button-block-padding);
 		padding-inline: var(--_toggle-button-inline-padding);
 		gap: max(0px, calc(var(--_toggle-button-gap) - var(--_toggle-button-text-inline-padding)));
+	}
+
+	.toggle-button.has-width {
+		min-width: 100%;
+		max-width: 100%;
 	}
 
 	.toggle-button__text {

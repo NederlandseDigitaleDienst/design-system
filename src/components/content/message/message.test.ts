@@ -1,6 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './message.js';
+import '../../actions/button/button.js';
+import '../../layout/container/container.js';
 import type { NLDDMessage } from './message.js';
 
 describe('nldd-message', () => {
@@ -91,5 +93,58 @@ describe('nldd-message', () => {
 		expect(getComputedStyle(avatar).visibility).toBe('hidden');
 		expect(getComputedStyle(avatar).display).toBe('block');
 		expect(header.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+	});
+
+	it('puts the actions beside the message, in each variant', async () => {
+		for (const [attributes, side] of [['', 'right'], ['variant="plain"', 'right'], ['outgoing', 'left']]) {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes}>Hallo<button slot="actions">Meer</button></nldd-message>`);
+			await waitForUpdate(el);
+			const content = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
+			const action = el.querySelector('button')!.getBoundingClientRect();
+			expect(Math.round(action.top)).toBe(Math.round(content.top));
+			if (side === 'right') expect(action.left).toBeGreaterThanOrEqual(content.right);
+			else expect(action.right).toBeLessThanOrEqual(content.left);
+			cleanup(el);
+		}
+	});
+
+	it('puts the footer of an outgoing bubble at the end side', async () => {
+		for (const [attributes, side] of [['outgoing', 'right'], ['', 'left'], ['outgoing variant="plain"', 'left']] as const) {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Jij" ${attributes}>Hallo<button slot="footer">Reacties</button></nldd-message>`);
+			await waitForUpdate(el);
+			const footer = el.shadowRoot!.querySelector('.message__footer')!.getBoundingClientRect();
+			expect(el.querySelector('button')!.getBoundingClientRect()[side]).toBeCloseTo(footer[side], 0);
+			cleanup(el);
+		}
+	});
+
+	it('puts a button in the footer at one distance, whatever the line height around it', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk" style="line-height: 3">Hallo<nldd-button slot="footer" size="xs" text="👍 2"></nldd-button></nldd-message>');
+		await waitForUpdate(el);
+		const footer = el.shadowRoot!.querySelector('.message__footer')!;
+		const button = el.querySelector('nldd-button')!.getBoundingClientRect();
+		expect(button.top - footer.getBoundingClientRect().top).toBeCloseTo(parseFloat(getComputedStyle(footer).paddingTop), 0);
+		expect(button.bottom).toBeCloseTo(footer.getBoundingClientRect().bottom, 0);
+	});
+
+	it('keeps the actions in view while the menu of one is open, also in a tooltip', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo<span slot="actions"><button>Meer</button></span></nldd-message>');
+		await waitForUpdate(el);
+		const open = () => el.shadowRoot!.querySelector('.message')!.classList.contains('has-open-actions');
+		expect(open()).toBe(false);
+		el.querySelector('button')!.setAttribute('expanded', '');
+		await waitForUpdate(el);
+		expect(open()).toBe(true);
+		el.querySelector('button')!.removeAttribute('expanded');
+		await waitForUpdate(el);
+		expect(open()).toBe(false);
+	});
+
+	it('gives a container in the footer the full width, so a row of buttons has room', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing>Hallo<nldd-container slot="footer" layout="row"><button>Reacties</button></nldd-container></nldd-message>');
+		await waitForUpdate(el);
+		const footer = el.querySelector('nldd-container')!.getBoundingClientRect();
+		const body = el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect();
+		expect(Math.round(footer.width)).toBe(Math.round(body.width));
 	});
 });

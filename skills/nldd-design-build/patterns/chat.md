@@ -20,9 +20,16 @@ nldd-shell
             ├─ nldd-top-title-bar        slot="header", met wie, en back-text naar de gesprekken
             ├─ nldd-simple-section       width="full", grow, vertical-alignment="bottom"
             │    └─ nldd-message-list    het gesprek
-            │         ├─ nldd-message-list-divider   een dag, of "Nieuw"
-            │         └─ nldd-message    een bericht, met reacties in slot="footer"
-            └─ nldd-message-composer     slot="footer"
+            │         ├─ nldd-divider    een dag, of "Nieuw"
+            │         └─ nldd-message    een bericht
+            │              ├─ nldd-tooltip    slot="actions", een per actie
+            │              │    └─ nldd-icon-button
+            │              └─ nldd-button     slot="footer", de reacties
+            └─ nldd-simple-section       slot="footer", width="full"
+                 └─ nldd-message-composer
+nldd-popover                             een voor het hele gesprek
+  ├─ nldd-container                      de emoji, elk een nldd-toggle-button
+  └─ nldd-list                           wie wat gaf, in een groep
 ```
 
 ```html
@@ -96,7 +103,7 @@ nldd-shell
         vertical-alignment="bottom"
       >
         <nldd-message-list accessible-label="Gesprek met Anouk de Vries">
-          <nldd-message-list-divider text="Vandaag"></nldd-message-list-divider>
+          <nldd-divider text="Vandaag"></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
           >
@@ -107,12 +114,53 @@ nldd-shell
               decorative
             ></nldd-avatar>
             <nldd-text text="Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?"></nldd-text>
+            <nldd-tooltip
+              slot="actions"
+              text="Reactie geven"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="add-emoji"
+                text="Reactie geven"
+                accessible-label="Reactie geven op het bericht van Anouk de Vries"
+                tooltip-timing="never"
+                popovertarget="reacties"
+                popup-type="dialog"
+              ></nldd-icon-button>
+            </nldd-tooltip>
+            <nldd-tooltip
+              slot="actions"
+              text="Kopieer"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="copy"
+                text="Kopieer"
+                accessible-label="Kopieer het bericht van Anouk de Vries"
+                tooltip-timing="never"
+              ></nldd-icon-button>
+            </nldd-tooltip>
           </nldd-message>
           <nldd-message
             author="Jij"
             outgoing
           >
             <nldd-text text="De offerte van de dakisolatie en een foto van het dak."></nldd-text>
+            <nldd-tooltip
+              slot="actions"
+              text="Kopieer"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="copy"
+                text="Kopieer"
+                accessible-label="Kopieer je bericht"
+                tooltip-timing="never"
+              ></nldd-icon-button>
+            </nldd-tooltip>
           </nldd-message>
           <nldd-message
             author="Anouk de Vries"
@@ -124,23 +172,48 @@ nldd-shell
               decorative
             ></nldd-avatar>
             <nldd-text text="De offerte staat erbij."></nldd-text>
-            <nldd-container
-              slot="footer"
-              layout="row"
-              gap="8"
+            <nldd-tooltip
+              slot="actions"
+              text="Reactie geven"
             >
-              <nldd-toggle-button
+              <nldd-icon-button
+                appearance="neutral-transparent"
                 size="sm"
-                icon="like"
-                text="1"
-                accessible-label="Duim omhoog, 1 reactie"
-              ></nldd-toggle-button>
-            </nldd-container>
+                icon="add-emoji"
+                text="Reactie geven"
+                accessible-label="Reactie geven op het bericht van Anouk de Vries"
+                tooltip-timing="never"
+                popovertarget="reacties"
+                popup-type="dialog"
+              ></nldd-icon-button>
+            </nldd-tooltip>
+            <nldd-tooltip
+              slot="actions"
+              text="Kopieer"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="copy"
+                text="Kopieer"
+                accessible-label="Kopieer het bericht van Anouk de Vries"
+                tooltip-timing="never"
+              ></nldd-icon-button>
+            </nldd-tooltip>
+            <nldd-button
+              slot="footer"
+              appearance="neutral-base"
+              size="xs"
+              text="👍"
+              accessible-label="1 reactie: duim omhoog"
+              popovertarget="reacties"
+              popup-type="dialog"
+            ></nldd-button>
           </nldd-message>
-          <nldd-message-list-divider
+          <nldd-divider
             color="accent"
             text="Nieuw"
-          ></nldd-message-list-divider>
+          ></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
           >
@@ -151,36 +224,436 @@ nldd-shell
               decorative
             ></nldd-avatar>
             <nldd-text text="En de foto ook. Kan team Uitvoering nu verder?"></nldd-text>
+            <nldd-tooltip
+              slot="actions"
+              text="Reactie geven"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="add-emoji"
+                text="Reactie geven"
+                accessible-label="Reactie geven op het bericht van Anouk de Vries"
+                tooltip-timing="never"
+                popovertarget="reacties"
+                popup-type="dialog"
+              ></nldd-icon-button>
+            </nldd-tooltip>
+            <nldd-tooltip
+              slot="actions"
+              text="Kopieer"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="copy"
+                text="Kopieer"
+                accessible-label="Kopieer het bericht van Anouk de Vries"
+                tooltip-timing="never"
+              ></nldd-icon-button>
+            </nldd-tooltip>
           </nldd-message>
         </nldd-message-list>
       </nldd-simple-section>
-      <nldd-message-composer
+      <nldd-simple-section
         slot="footer"
-        name="bericht"
-        accessible-label="Bericht aan Anouk de Vries"
-        placeholder="Bericht"
+        width="full"
+        padding-top="0"
+        padding-bottom="16"
       >
-        <nldd-icon-button
-          slot="start"
-          appearance="neutral-transparent"
-          icon="paperclip"
-          text="Bestand toevoegen"
-        ></nldd-icon-button>
-      </nldd-message-composer>
+        <nldd-message-composer
+          name="bericht"
+          accessible-label="Bericht aan Anouk de Vries"
+          placeholder="Bericht"
+        >
+          <nldd-icon-button
+            slot="start"
+            appearance="neutral-transparent"
+            icon="paperclip"
+            text="Bestand toevoegen"
+          ></nldd-icon-button>
+        </nldd-message-composer>
+      </nldd-simple-section>
     </nldd-page>
   </nldd-navigation-split-view>
 </nldd-shell>
+<nldd-visually-hidden role="status"></nldd-visually-hidden>
+<nldd-popover
+  id="reacties"
+  accessible-label="Reacties"
+  width="296px"
+>
+  <nldd-container
+    padding="8"
+    layout="grid"
+    column-count="6"
+    gap="4"
+  >
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="👍"
+      accessible-label="Duim omhoog"
+      value="👍"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="❤️"
+      accessible-label="Hart"
+      value="❤️"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="😄"
+      accessible-label="Lachend gezicht"
+      value="😄"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="🎉"
+      accessible-label="Feestknaller"
+      value="🎉"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="👀"
+      accessible-label="Ogen"
+      value="👀"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="🙏"
+      accessible-label="Gevouwen handen"
+      value="🙏"
+    ></nldd-toggle-button>
+  </nldd-container>
+</nldd-popover>
 ```
 
 ## Waarom zo
 
-**De lijst scrolt met de pagina, de composer staat in de footer.** Een [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) zonder eigen hoogte gebruikt de scroller waar hij in staat: de pagina van het paneel, of het document op een telefoon. Daar opent hij bij het nieuwste bericht, blijft hij bij nieuwe berichten onderaan, en laadt hij oudere als je naar boven scrolt. De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) staat in `slot="footer"` van de [`nldd-page`](../../nldd-design/reference.md#nldd-page) met `sticky-footer`, zodat hij in beeld blijft terwijl het gesprek eronder door scrolt. Zo krijgt een chat op een telefoon hetzelfde als elke pagina: een balk die inklapt en een scroll die meeveert. Zet de lijst in een [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section) met `grow` en `vertical-alignment="bottom"`, zodat een kort gesprek onderaan begint, bij het veld. Geef de lijst zelf geen hoogte: dan scrollen er twee dingen in elkaar.
+**De lijst scrolt met de pagina, de composer staat in de footer.** Een [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) zonder eigen hoogte gebruikt de scroller waar hij in staat: de pagina van het paneel, of het document op een telefoon. Daar opent hij bij het nieuwste bericht, blijft hij bij nieuwe berichten onderaan, en laadt hij oudere als je naar boven scrolt. De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) staat in een [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section) in `slot="footer"` van de [`nldd-page`](../../nldd-design/reference.md#nldd-page) met `sticky-footer`, zodat hij in beeld blijft terwijl het gesprek eronder door scrolt. Die sectie heeft dezelfde `width="full"` als die om de lijst, dus het veld staat los van de randen, en lijnt aan beide kanten uit met het gesprek. Zo krijgt een chat op een telefoon hetzelfde als elke pagina: een balk die inklapt en een scroll die meeveert. Zet de lijst in een [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section) met `grow` en `vertical-alignment="bottom"`, zodat een kort gesprek onderaan begint, bij het veld. Geef de lijst zelf geen hoogte: dan scrollen er twee dingen in elkaar.
 
 **De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben. Een [`nldd-list`](../../nldd-design/reference.md#nldd-list) met `type="navigation"` in de zijbalk, met per rij een avatar, de naam en het laatste bericht. Op een telefoon valt de zijbalk weg, en brengt `back-text` op de titelbalk van het gesprek je terug. Het overige staat in [applicatie](application.md).
 
-**Reacties zijn aan/uit-knoppen onder het bericht.** Een [`nldd-toggle-button`](../../nldd-design/reference.md#nldd-toggle-button) met een icoon en het aantal, in `slot="footer"` van het [`nldd-message`](../../nldd-design/reference.md#nldd-message). Zeg in `accessible-label` wat hij betekent en hoeveel reacties er zijn, want "1" naast een duim zegt een schermlezer niets. Wie er gereageerd heeft, toont een popover bij interesse op de knop.
+**Wat je met een bericht kunt, staat ernaast.** Elke actie is een [`nldd-icon-button`](../../nldd-design/reference.md#nldd-icon-button) met `size="sm"`, in `slot="actions"` van het [`nldd-message`](../../nldd-design/reference.md#nldd-message). De knoppen verschijnen bij hover en focus, en staan op een touchscreen altijd in beeld, want daar vertelt niets dat je een bericht kunt ingedrukt houden. Houd het bij twee knoppen. Komt er een derde bij, zoals Beantwoorden, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](../../nldd-design/reference.md#nldd-menu) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](../../nldd-design/reference.md#nldd-tooltip) kort.
 
-**Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-message-list-divider`](../../nldd-design/reference.md#nldd-message-list) met de dag, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer.
+**Zeg dat het kopiëren gelukt is.** Aan het klembord zie je niets, dus de knop krijgt even een vinkje, en de tooltip zegt met `open` "Gekopieerd" of "Kopiëren mislukt". Dat blijft staan tot de lezer verdergaat, net als in [`nldd-code-viewer`](../../nldd-design/reference.md#nldd-code-viewer). Een element met `role="status"` zegt hetzelfde tegen een schermlezer.
+
+**Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](../../nldd-design/reference.md#nldd-divider) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer.
+
+## Reacties
+
+```html
+<nldd-shell>
+  <nldd-page
+    sticky-header
+    sticky-footer
+  >
+    <nldd-top-title-bar
+      slot="header"
+      text="Team Uitvoering"
+    ></nldd-top-title-bar>
+    <nldd-simple-section
+      width="full"
+      padding-block="0"
+      grow
+      vertical-alignment="bottom"
+    >
+      <nldd-message-list accessible-label="Gesprek van team Uitvoering">
+        <nldd-message
+          author="Anouk de Vries"
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Anouk de Vries"
+            size="32"
+            decorative
+          ></nldd-avatar>
+          <nldd-text text="Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet."></nldd-text>
+          <nldd-tooltip
+            slot="actions"
+            text="Reactie geven"
+          >
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="add-emoji"
+              text="Reactie geven"
+              accessible-label="Reactie geven op het bericht van Anouk de Vries"
+              tooltip-timing="never"
+              popovertarget="reacties"
+              popup-type="dialog"
+            ></nldd-icon-button>
+          </nldd-tooltip>
+          <nldd-tooltip
+            slot="actions"
+            text="Kopieer"
+          >
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="copy"
+              text="Kopieer"
+              accessible-label="Kopieer het bericht van Anouk de Vries"
+              tooltip-timing="never"
+            ></nldd-icon-button>
+          </nldd-tooltip>
+          <nldd-button
+            slot="footer"
+            appearance="neutral-base"
+            size="xs"
+            text="🎉 👍 3"
+            accessible-label="3 reacties: feestknaller, duim omhoog"
+            popovertarget="reacties"
+            popup-type="dialog"
+          ></nldd-button>
+        </nldd-message>
+        <nldd-message
+          author="Bram Jansen"
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Bram Jansen"
+            size="32"
+            decorative
+          ></nldd-avatar>
+          <nldd-text text="Mooi. Wie pakt Aanvraag A-1043 op?"></nldd-text>
+          <nldd-tooltip
+            slot="actions"
+            text="Reactie geven"
+          >
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="add-emoji"
+              text="Reactie geven"
+              accessible-label="Reactie geven op het bericht van Bram Jansen"
+              tooltip-timing="never"
+              popovertarget="reacties"
+              popup-type="dialog"
+            ></nldd-icon-button>
+          </nldd-tooltip>
+          <nldd-tooltip
+            slot="actions"
+            text="Kopieer"
+          >
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="copy"
+              text="Kopieer"
+              accessible-label="Kopieer het bericht van Bram Jansen"
+              tooltip-timing="never"
+            ></nldd-icon-button>
+          </nldd-tooltip>
+          <nldd-button
+            slot="footer"
+            appearance="neutral-base"
+            size="xs"
+            text="👀"
+            accessible-label="1 reactie: ogen"
+            popovertarget="reacties"
+            popup-type="dialog"
+          ></nldd-button>
+        </nldd-message>
+        <nldd-message
+          author="Jij"
+          outgoing
+        >
+          <nldd-text text="Die doe ik morgen."></nldd-text>
+          <nldd-tooltip
+            slot="actions"
+            text="Kopieer"
+          >
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="copy"
+              text="Kopieer"
+              accessible-label="Kopieer je bericht"
+              tooltip-timing="never"
+            ></nldd-icon-button>
+          </nldd-tooltip>
+          <nldd-button
+            slot="footer"
+            appearance="neutral-base"
+            size="xs"
+            text="👍 2"
+            accessible-label="2 reacties: duim omhoog"
+            popovertarget="reacties"
+            popup-type="dialog"
+          ></nldd-button>
+        </nldd-message>
+        <nldd-message
+          author="Bram Jansen"
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Bram Jansen"
+            size="32"
+            decorative
+          ></nldd-avatar>
+          <nldd-text text="Fijn, dank je."></nldd-text>
+          <nldd-tooltip
+            slot="actions"
+            text="Reactie geven"
+          >
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="add-emoji"
+              text="Reactie geven"
+              accessible-label="Reactie geven op het bericht van Bram Jansen"
+              tooltip-timing="never"
+              popovertarget="reacties"
+              popup-type="dialog"
+            ></nldd-icon-button>
+          </nldd-tooltip>
+          <nldd-tooltip
+            slot="actions"
+            text="Kopieer"
+          >
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="copy"
+              text="Kopieer"
+              accessible-label="Kopieer het bericht van Bram Jansen"
+              tooltip-timing="never"
+            ></nldd-icon-button>
+          </nldd-tooltip>
+        </nldd-message>
+      </nldd-message-list>
+    </nldd-simple-section>
+    <nldd-simple-section
+      slot="footer"
+      width="full"
+      padding-top="0"
+      padding-bottom="16"
+    >
+      <nldd-message-composer
+        name="bericht"
+        accessible-label="Bericht aan team Uitvoering"
+        placeholder="Bericht"
+      ></nldd-message-composer>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>
+<nldd-visually-hidden role="status"></nldd-visually-hidden>
+<nldd-popover
+  id="reacties"
+  accessible-label="Reacties"
+  width="296px"
+>
+  <nldd-container
+    padding="8"
+    layout="grid"
+    column-count="6"
+    gap="4"
+  >
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="👍"
+      accessible-label="Duim omhoog"
+      value="👍"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="❤️"
+      accessible-label="Hart"
+      value="❤️"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="😄"
+      accessible-label="Lachend gezicht"
+      value="😄"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="🎉"
+      accessible-label="Feestknaller"
+      value="🎉"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="👀"
+      accessible-label="Ogen"
+      value="👀"
+    ></nldd-toggle-button>
+    <nldd-toggle-button
+      appearance="neutral-base"
+      size="sm"
+      width="full"
+      text="🙏"
+      accessible-label="Gevouwen handen"
+      value="🙏"
+    ></nldd-toggle-button>
+  </nldd-container>
+  <nldd-container padding="8">
+    <nldd-list
+      accessible-label="Wie reageerde"
+      dividers="never"
+    >
+      <nldd-list-item size="sm">
+        <nldd-text-cell text="Bram Jansen"></nldd-text-cell>
+        <nldd-text-cell
+          text="🎉"
+          width="fit-content"
+        ></nldd-text-cell>
+      </nldd-list-item>
+      <nldd-list-item size="sm">
+        <nldd-text-cell text="Jij"></nldd-text-cell>
+        <nldd-text-cell
+          text="🎉"
+          width="fit-content"
+        ></nldd-text-cell>
+      </nldd-list-item>
+      <nldd-list-item size="sm">
+        <nldd-text-cell text="Noor Bakker"></nldd-text-cell>
+        <nldd-text-cell
+          text="👍"
+          width="fit-content"
+        ></nldd-text-cell>
+      </nldd-list-item>
+    </nldd-list>
+  </nldd-container>
+</nldd-popover>
+```
+
+**Een reactie geef je met de emojiknop naast het bericht.** Hij opent een [`nldd-popover`](../../nldd-design/reference.md#nldd-popover) met een paar emoji, elk een [`nldd-toggle-button`](../../nldd-design/reference.md#nldd-toggle-button). Zet ze in een grid met een `column-count` en `width="full"`: niet elke browser tekent een emoji even breed, en zo blijven ze op één rij. Wat je zelf al gaf, staat aan, en nog een klik haalt het weg. Wil je geen reacties, laat de knop dan weg.
+
+**Laat reacties weg waar een duim een toezegging kan lijken.** Een duim van een behandelaar onder de vraag of een aanvraag door kan, leest een inwoner als een ja. Tussen collega's speelt dat minder.
+
+**Alle reacties samen zijn één knop onder het bericht.** Een [`nldd-button`](../../nldd-design/reference.md#nldd-button) met `appearance="neutral-base"` en `size="xs"`, in `slot="footer"`, met elke emoji één keer en daarachter het aantal reacties. Toon dat aantal vanaf twee: bij één zegt het niets. Zonder reacties is er geen knop.
+
+**Een klik op die knop laat zien wie wat gaf.** Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. De popover toont dezelfde emoji, met een [`nldd-list`](../../nldd-design/reference.md#nldd-list) van namen eronder. Meedoen kan daar dus ook. Ben jij de enige die reageerde, laat de namen dan weg: de knoppen die aan staan, zeggen het al. In een gesprek met zijn tweeën heb je de lijst dus niet nodig. Bij een eigen bericht staan er alleen de namen.
+
+**Eén popover is genoeg voor het hele gesprek.** Elke knop wijst er met `popovertarget` naar, en krijgt `popup-type="dialog"`. Vul de popover bij de klik en zet `anchorElement` op de knop waar de klik vandaan komt.
+
+**Houd de volgorde waarin de reacties gegeven zijn.** Een nieuwe komt achteraan, in de knop en in de lijst. Sorteer je op aantal, dan ziet dezelfde knop er na elke reactie anders uit.
 
 ## Met een assistent
 
@@ -218,7 +691,7 @@ nldd-shell
             icon="sparkles"
             decorative
           ></nldd-avatar>
-          <nldd-rich-text>
+          <nldd-rich-text spacing="tight">
             <p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
             <ul>
               <li>de offerte van de dakisolatie;</li>
@@ -231,70 +704,88 @@ nldd-shell
           >
             <p>Bron: <nldd-link href="#dossier-d-318">Dossier D-318</nldd-link></p>
           </nldd-text>
-          <nldd-icon-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="copy"
-            text="Kopieer"
-          ></nldd-icon-button>
-          <nldd-icon-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="arrow-clockwise"
-            text="Probeer opnieuw"
-          ></nldd-icon-button>
-          <nldd-toggle-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="like"
-            accessible-label="Goed antwoord"
-          ></nldd-toggle-button>
-          <nldd-toggle-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="dislike"
-            accessible-label="Slecht antwoord"
-          ></nldd-toggle-button>
+          <nldd-spacer
+            slot="footer"
+            size="8"
+          ></nldd-spacer>
+          <nldd-container
+            slot="footer"
+            layout="row"
+            gap="4"
+          >
+            <nldd-tooltip
+              text="Kopieer"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="copy"
+                text="Kopieer"
+                tooltip-timing="never"
+              ></nldd-icon-button>
+            </nldd-tooltip>
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="arrow-clockwise"
+              text="Probeer opnieuw"
+            ></nldd-icon-button>
+            <nldd-toggle-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="like"
+              accessible-label="Goed antwoord"
+            ></nldd-toggle-button>
+            <nldd-toggle-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="dislike"
+              accessible-label="Slecht antwoord"
+            ></nldd-toggle-button>
+          </nldd-container>
         </nldd-message>
       </nldd-message-list>
     </nldd-simple-section>
-    <nldd-message-composer
+    <nldd-simple-section
       slot="footer"
-      name="vraag"
-      accessible-label="Vraag aan de assistent"
-      placeholder="Stel een vraag"
+      width="full"
+      padding-top="0"
+      padding-bottom="16"
     >
-      <nldd-button-group
-        slot="top"
-        size="sm"
+      <nldd-message-composer
+        name="vraag"
+        accessible-label="Vraag aan de assistent"
+        placeholder="Stel een vraag"
       >
-        <nldd-button
-          appearance="secondary"
-          text="Hoe lever ik de foto aan?"
-        ></nldd-button>
-        <nldd-button
-          appearance="secondary"
-          text="Wanneer hoor ik meer?"
-        ></nldd-button>
-      </nldd-button-group>
-    </nldd-message-composer>
+        <nldd-button-group
+          slot="top"
+          size="sm"
+        >
+          <nldd-button
+            appearance="secondary"
+            text="Hoe lever ik de foto aan?"
+          ></nldd-button>
+          <nldd-button
+            appearance="secondary"
+            text="Wanneer hoor ik meer?"
+          ></nldd-button>
+        </nldd-button-group>
+      </nldd-message-composer>
+    </nldd-simple-section>
   </nldd-page>
 </nldd-shell>
+<nldd-visually-hidden role="status"></nldd-visually-hidden>
 ```
 
 Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagina, met de lijst en de composer.
 
-**De vraag is een bubbel, het antwoord niet.** De vraag staat als `outgoing` bubbel aan de eindkant. Het antwoord krijgt `variant="plain"`: zonder vlak, over de volle breedte, want een antwoord is vaak langer dan een bericht en heeft opmaak, zoals een lijst of een codeblok, in een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text).
+**De vraag is een bubbel, het antwoord niet.** De vraag staat als `outgoing` bubbel aan de eindkant. Het antwoord krijgt `variant="plain"`: zonder vlak, over de volle breedte, want een antwoord is vaak langer dan een bericht en heeft opmaak, zoals een lijst of een codeblok, in een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text) met `spacing="tight"`. Dat past bij de maat van een gesprek, en alinea's blijven uit elkaar te houden.
 
 **Zeg bij elk antwoord dat het van een AI komt.** Zet `ai` op elk bericht van de assistent. Geef de assistent een avatar met een icoon en geen naam of foto van een mens. Zie [de ontwerprichtlijnen](../../nldd-design/design-guidelines.md#feedback-en-state).
 
 **Een antwoord dat binnenkomt, is `busy`.** Zet `busy` op het bericht zolang de tekst binnenkomt, en op de composer: de verstuurknop wordt dan een stopknop, die `stop` vuurt. Haal `busy` weg als het antwoord klaar is. Een schermlezer hoort het antwoord dan één keer, in zijn geheel, en niet elk woord. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de markdown en voeg geen HTML toe aan wat er al stond: een codeblok of lijst die nog niet af is, staat dan elke keer goed.
 
-**Bronnen onder het antwoord, acties ernaast.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Kopiëren, opnieuw proberen en een oordeel staan in `slot="actions"`. Het oordeel is een paar aan/uit-knoppen, zodat een tweede klik het weghaalt.
+**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan kopiëren, opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen, zodat een tweede klik het weghaalt.
 
 **Suggesties staan boven het veld en versturen meteen.** Een [`nldd-button-group`](../../nldd-design/reference.md#nldd-button-group) met `size="sm"` in `slot="top"` van de composer. Een klik verstuurt de vraag, want wie een suggestie kiest, wil die vraag stellen. Haal de suggesties weg zodra het gesprek begonnen is.
 
@@ -302,4 +793,4 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 Wat je gratis krijgt: het gesprek is een log met een naam, een nieuw bericht van een ander wordt één keer voorgelezen als het compleet is, de afzender van een vervolgbericht blijft hoorbaar, en de knop naar het nieuwste bericht verschijnt zodra je terugscrolt.
 
-Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, een `accessible-label` op elke reactie met wat hij betekent en het aantal, en `landmarks="page"` op de pagina van het gesprek.
+Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, een `accessible-label` op elke knop naast een bericht met bij welk bericht hij hoort, een op de knop met reacties met het aantal en de namen van de emoji, en `landmarks="page"` op de pagina van het gesprek.

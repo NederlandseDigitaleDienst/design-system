@@ -892,7 +892,7 @@ Shows a key combination (such as Cmd+K or Ctrl+Shift+P) in one combined containe
 
 ### `<nldd-message>`
 
-One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. Both can stand in one conversation: the question you ask an assistant as a bubble, its answer plain. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in. The message says so to assistive software, which then waits for the text, and shows three dots as long as it has no text yet. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message (copy it, answer it, rate it) goes in `actions`. They show while the pointer is over the message or focus is in it, and always on a touch screen. What hangs under it, such as the sources of an answer or the reactions, goes in `footer`.
+One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-text, or as an nldd-rich-text for formatted text such as the answer of an assistant. Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. Both can stand in one conversation: the question you ask an assistant as a bubble, its answer plain. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in. The message says so to assistive software, which then waits for the text, and shows three dots as long as it has no text yet. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside it: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and always on a touch screen. Their room is kept, so nothing shifts. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.
 
 **Keywords:** chat, bericht, chatbericht, bubble, ballon, conversation, gesprek.
 
@@ -917,8 +917,8 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 | --- | --- |
 | _(default)_ | The text of the message: an nldd-text, or an nldd-rich-text for formatted text |
 | `avatar` | An nldd-avatar of the author, beside the message. Not shown for an `outgoing` bubble. |
-| `actions` | Controls for the message, such as copy or answer: nldd-icon-button with `size="sm"`. Shown on hover and focus, and always on a touch screen. |
-| `footer` | What hangs under the message, such as the sources of an answer or the reactions |
+| `actions` | What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and always on a touch screen. Hidden while `busy`. |
+| `footer` | What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble |
 
 ### `<nldd-rich-text>`
 
@@ -2676,6 +2676,7 @@ A selectable button that toggles between selected and unselected. Available as a
 | `variant` | `'text' \| 'icon' \| 'icon-and-text'` | What renders: text, icon, or both. Unset → auto-detect from text/icon attributes. |
 | `appearance` | `'neutral-tinted' \| 'neutral-base' \| 'neutral-transparent' \| 'accent-transparent'` | Visual style, color included (default: 'neutral-tinted'). Selected is filled in each of them; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | Button size (default: 'md') |
+| `width` | `string` | Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px') |
 | `text` | `string` | Button text |
 | `icon` | `string` | Icon name for nldd-icon |
 | `selected-icon` | `string` | Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface fill it when on, as without one. The transparent appearances have no surface to fill: with a selected-icon they stay quiet when on and the change of shape says it is on; without one, or with `variant="text"` where the icon does not render, they fill, so the state always shows. |
@@ -3012,11 +3013,18 @@ A simple layout primitive: pick a layout mode, give it a gap, optionally align c
 
 ### `<nldd-divider>`
 
-A rule that visually separates sections of content.
+A rule that visually separates sections of content. With `text` the rule carries a label in its middle that says what starts there, or what the two sides are to each other: "Nieuw" or the day in an nldd-message-list, "of" between two ways to sign in. The label is text and not a heading: a screen reader reads it where it stands, but cannot jump to it. Use an nldd-title for the heading of a section.
 
-**Keywords:** separator, hr, scheidingslijn.
+**Keywords:** separator, hr, scheidingslijn, label, datum, nieuw, of.
 
-**Related:** `<nldd-spacer>`.
+**Related:** `<nldd-spacer>`, `<nldd-message-list>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `color` | `'neutral'\|'accent'` | Color of the rule and its label: 'neutral' (the default), or 'accent' for a place that asks for attention, such as where the new messages start |
+| `text` | `string` | Label in the middle of the rule |
 
 ### `<nldd-full-bleed-section>`
 
@@ -4139,11 +4147,11 @@ A segment inside an `nldd-list-item`: it groups a run of cells and makes just th
 
 ### `<nldd-message-list>`
 
-A conversation: nldd-message elements from old to new. It scrolls with what it stands in: in an nldd-page that is the page, or the document while the document scrolls, so put it last in the page and the nldd-message-composer in the page's sticky footer. Give it a height of its own instead and it scrolls by itself. Either way it opens at the latest message, so on a page it scrolls that page to its end. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-message-list-divider between them, with the day or "Nieuw", starts a new run. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.
+A conversation: nldd-message elements from old to new. It scrolls with what it stands in: in an nldd-page that is the page, or the document while the document scrolls, so put it last in the page and the nldd-message-composer in the page's sticky footer. Give it a height of its own instead and it scrolls by itself. Either way it opens at the latest message, so on a page it scrolls that page to its end. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there. Scroll up to read back and it leaves you where you are, with a button to go back to the latest. Near the top it fires `load-more`: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or "Nieuw", starts a new run. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.
 
 **Keywords:** chat, gesprek, conversation, berichten, messages, log.
 
-**Related:** `<nldd-message>`, `<nldd-message-composer>`.
+**Related:** `<nldd-message>`, `<nldd-message-composer>`, `<nldd-divider>`.
 
 **Attributes**
 
@@ -4157,24 +4165,13 @@ A conversation: nldd-message elements from old to new. It scrolls with what it s
 
 | Slot | Description |
 | --- | --- |
-| _(default)_ | nldd-message elements, oldest first, with nldd-message-list-divider between them |
+| _(default)_ | nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start |
 
 **Events**
 
 | Event | Description |
 | --- | --- |
 | `load-more` | When the user scrolls near the oldest message: put older ones before it |
-
-### `<nldd-message-list-divider>`
-
-A line with a label across an nldd-message-list: the day the messages under it were sent, or where the new messages start (`color="accent"`). A message under it starts a new group, with its avatar and its name.
-
-**Attributes**
-
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `color` | `'neutral'\|'accent'` | `neutral` (the default), or `accent` for where the new messages start |
-| `text` | `string` | The label, such as the day or "Nieuw" |
 
 ### `<nldd-reorder-handle-cell>`
 

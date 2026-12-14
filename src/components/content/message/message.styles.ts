@@ -17,6 +17,7 @@ export const messageStyles = css`
 		--_message-author-color: var(--semantics-content-color);
 		--_message-time-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-time-color: var(--semantics-content-secondary-color);
+		--_message-row-gap: var(--primitives-space-4);
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-content-color: var(--semantics-content-color);
 		--_message-bubble-max-width: 80%;
@@ -27,7 +28,7 @@ export const messageStyles = css`
 		--_message-typing-dot-size: var(--primitives-space-8);
 		--_message-typing-dot-gap: var(--primitives-space-4);
 		--_message-typing-dot-color: var(--semantics-content-secondary-color);
-		--_message-actions-gap: var(--primitives-space-4);
+		--_message-footer-padding-block-start: var(--primitives-space-2);
 
 		${inheritedTextReset}
 		display: block;
@@ -132,10 +133,24 @@ export const messageStyles = css`
 	}
 
 
+	/* # Row */
+
+	.message__row {
+		display: flex;
+		width: 100%;
+		gap: var(--_message-row-gap);
+		align-items: flex-start;
+	}
+
+	.message--bubble.is-outgoing .message__row {
+		flex-direction: row-reverse;
+	}
+
+
 	/* # Content */
 
 	.message__content {
-		max-width: 100%;
+		min-width: 0;
 		color: var(--_message-content-color);
 		--context-content-color: var(--_message-content-color);
 		font: var(--_message-content-font);
@@ -143,7 +158,7 @@ export const messageStyles = css`
 	}
 
 	.message--plain .message__content {
-		width: 100%;
+		flex-grow: 1;
 	}
 
 	.message--bubble .message__content {
@@ -202,32 +217,45 @@ export const messageStyles = css`
 	}
 
 
-	/* # Footer and actions */
+	/* # Actions */
 
-	.message__footer,
 	.message__actions {
 		display: none;
-	}
-
-	.message.has-footer .message__footer {
-		display: block;
-		max-width: 100%;
+		flex-shrink: 0;
+		gap: var(--_message-row-gap);
 	}
 
 	.message.has-actions:not(.is-busy) .message__actions {
 		display: flex;
-		gap: var(--_message-actions-gap);
 	}
 
 	@media (any-hover: hover) {
-		.message.has-actions .message__actions {
+		.message:not(:hover, :focus-within, .has-open-actions) .message__actions {
 			opacity: 0;
 		}
+	}
 
-		.message:hover .message__actions,
-		.message:focus-within .message__actions {
-			opacity: 1;
-		}
+
+	/* # Footer */
+
+	.message__footer {
+		display: none;
+	}
+
+	.message.has-footer .message__footer {
+		display: grid;
+		width: 100%;
+		padding-block-start: var(--_message-footer-padding-block-start);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.message--bubble.is-outgoing .message__footer {
+		justify-items: end;
+	}
+
+	/* A container measures itself, so it has no width of its own to shrink to. */
+	::slotted(nldd-container[slot="footer"]) {
+		justify-self: stretch !important;
 	}
 
 

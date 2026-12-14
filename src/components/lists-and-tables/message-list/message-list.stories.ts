@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import './message-list.js';
-import './message-list-divider.js';
+import '../../layout/divider/divider.js';
 import '../../content/message/message.js';
 import '../../content/avatar/avatar.js';
 import '../../content/text/text.js';
@@ -51,14 +51,14 @@ const Template = ({ accessibleLabel, loading }: Record<string, unknown>) => html
 		accessible-label=${accessibleLabel}
 		?loading=${loading}
 	>
-		<nldd-message-list-divider text="Gisteren"></nldd-message-list-divider>
+		<nldd-divider text="Gisteren"></nldd-divider>
 		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', '2026-12-09T16:02')}
 		${anouk('Welke stukken heb je nog van mij nodig?', '2026-12-09T16:02')}
 		${own('De offerte van de dakisolatie en een foto van het dak.', '2026-12-09T16:10')}
 		${own('Een foto met je telefoon is goed genoeg.', '2026-12-09T16:10')}
-		<nldd-message-list-divider text="Vandaag"></nldd-message-list-divider>
+		<nldd-divider text="Vandaag"></nldd-divider>
 		${anouk('De offerte staat erbij.', '2026-12-10T09:14')}
-		<nldd-message-list-divider color="accent" text="Nieuw"></nldd-message-list-divider>
+		<nldd-divider color="accent" text="Nieuw"></nldd-divider>
 		${anouk('En de foto ook. Kan team Uitvoering nu verder?', '2026-12-10T14:32')}
 	</nldd-message-list>
 `;
@@ -119,7 +119,7 @@ export const MetEenAssistent = {
 				</nldd-message>
 				<nldd-message variant="plain" author="Assistent" ai>
 					<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
-					<nldd-rich-text>
+					<nldd-rich-text spacing="tight">
 						<p>Er ontbreekt nog een foto van het dak. De offerte staat erbij.</p>
 					</nldd-rich-text>
 				</nldd-message>

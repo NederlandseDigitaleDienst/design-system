@@ -23,10 +23,14 @@
  * labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
- * What you can do with a message (copy it, answer it, rate it) goes in
- * `actions`. They show while the pointer is over the message or focus is in
- * it, and always on a touch screen. What hangs under it, such as the sources
- * of an answer or the reactions, goes in `footer`.
+ * What you can do with a message goes in `actions`, beside it: one or two
+ * buttons, and a button with a menu for the rest when there is more. They show
+ * while the pointer is over the message or focus is in it, while the menu or
+ * popover of one is open, and always on a touch screen. Their room is kept, so
+ * nothing shifts.
+ * What belongs under the message and stays in view goes in `footer`: the
+ * reactions, the sources of an answer, or the few buttons an answer of an
+ * assistant has. Both work the same in each variant.
  *
  * @element nldd-message
  * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek
@@ -43,8 +47,8 @@
  *
  * @slot - The text of the message: an nldd-text, or an nldd-rich-text for formatted text
  * @slot avatar - An nldd-avatar of the author, beside the message. Not shown for an `outgoing` bubble.
- * @slot actions - Controls for the message, such as copy or answer: nldd-icon-button with `size="sm"`. Shown on hover and focus, and always on a touch screen.
- * @slot footer - What hangs under the message, such as the sources of an answer or the reactions
+ * @slot actions - What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and always on a touch screen. Hidden while `busy`.
+ * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  */
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -109,10 +113,38 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_hasActions = false;
 
+	/** @internal Whether a menu or popover of an action is open, so the action
+	 *  stays in view while the pointer and the focus are in there. */
+	@state()
+	_actionsOpen = false;
+
 	/** @internal Whether a footer is slotted. */
 	@state()
 	_hasFooter = false;
 
+
+	private _actionsObserver?: MutationObserver;
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// Moved in the DOM: the slotchange does not come again.
+		if (this._hasActions) this._watchActions();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._actionsObserver?.disconnect();
+		this._actionsObserver = undefined;
+	}
+
+	/** An action can sit in a tooltip or a container, so it looks at any depth. */
+	private _watchActions(): void {
+		const selector = ':scope > [slot="actions"][expanded], :scope > [slot="actions"] [expanded]';
+		const read = () => { this._actionsOpen = this.querySelector(selector) !== null; };
+		this._actionsObserver ??= new MutationObserver(read);
+		this._actionsObserver.observe(this, { subtree: true, attributeFilter: ['expanded'] });
+		read();
+	}
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */
 	get _time(): string {
@@ -143,7 +175,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const slot = event.target as HTMLSlotElement;
 		const filled = slot.assignedElements().length > 0;
 		if (slot.name === 'avatar') this._hasAvatar = filled;
-		else if (slot.name === 'actions') this._hasActions = filled;
+		else if (slot.name === 'actions') {
+			this._hasActions = filled;
+			if (filled) this._watchActions();
+		}
 		else if (slot.name === 'footer') this._hasFooter = filled;
 	};
 

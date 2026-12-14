@@ -387,10 +387,6 @@
       "types": "./dist/components/lists-and-tables/message-list/message-list.d.ts",
       "default": "./dist/components/lists-and-tables/message-list/message-list.js"
     },
-    "./message-list-divider": {
-      "types": "./dist/components/lists-and-tables/message-list/message-list-divider.d.ts",
-      "default": "./dist/components/lists-and-tables/message-list/message-list-divider.js"
-    },
     "./table": {
       "types": "./dist/components/lists-and-tables/table/table.d.ts",
       "default": "./dist/components/lists-and-tables/table/table.js"

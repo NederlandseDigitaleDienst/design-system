@@ -55,7 +55,10 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 
 	/* What the stylesheet can't see for itself: a slotted icon lives in the
 	 * light DOM. On lg the icon then stands above the text. */
-	const states = { 'has-icon': component.variant !== 'text' && (component._hasIcon || showPlaceholder) };
+	const states = {
+		'has-icon': component.variant !== 'text' && (component._hasIcon || showPlaceholder),
+		'has-width': component._fillsHost,
+	};
 
 	const textContent = showText
 		? html`<span class="toggle-button__text">${component.text}</span>`

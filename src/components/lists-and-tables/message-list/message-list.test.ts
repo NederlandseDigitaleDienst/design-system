@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup } from '../../../test-utils.js';
 import './message-list.js';
 import '../../content/message/message.js';
+import '../../layout/divider/divider.js';
 import type { NLDDMessageList } from './message-list.js';
 import type { NLDDMessage } from '../../content/message/message.js';
 
@@ -50,7 +51,7 @@ describe('nldd-message-list', () => {
 			message('Anouk', 'Een', 'datetime="2026-12-10T14:00"'),
 			message('Anouk', 'Twee', 'datetime="2026-12-10T14:04"'),
 			message('Anouk', 'Drie', 'datetime="2026-12-10T14:20"'),
-			'<nldd-message-list-divider text="Nieuw" color="accent"></nldd-message-list-divider>',
+			'<nldd-divider text="Nieuw" color="accent"></nldd-divider>',
 			message('Anouk', 'Vier', 'datetime="2026-12-10T14:21"'),
 		].join(''));
 		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);

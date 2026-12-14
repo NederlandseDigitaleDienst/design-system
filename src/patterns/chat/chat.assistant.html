@@ -31,7 +31,7 @@
             icon="sparkles"
             decorative
           ></nldd-avatar>
-          <nldd-rich-text>
+          <nldd-rich-text spacing="tight">
             <p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
             <ul>
               <li>de offerte van de dakisolatie;</li>
@@ -44,56 +44,74 @@
           >
             <p>Bron: <nldd-link href="#dossier-d-318">Dossier D-318</nldd-link></p>
           </nldd-text>
-          <nldd-icon-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="copy"
-            text="Kopieer"
-          ></nldd-icon-button>
-          <nldd-icon-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="arrow-clockwise"
-            text="Probeer opnieuw"
-          ></nldd-icon-button>
-          <nldd-toggle-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="like"
-            accessible-label="Goed antwoord"
-          ></nldd-toggle-button>
-          <nldd-toggle-button
-            slot="actions"
-            appearance="neutral-transparent"
-            size="sm"
-            icon="dislike"
-            accessible-label="Slecht antwoord"
-          ></nldd-toggle-button>
+          <nldd-spacer
+            slot="footer"
+            size="8"
+          ></nldd-spacer>
+          <nldd-container
+            slot="footer"
+            layout="row"
+            gap="4"
+          >
+            <nldd-tooltip
+              text="Kopieer"
+            >
+              <nldd-icon-button
+                appearance="neutral-transparent"
+                size="sm"
+                icon="copy"
+                text="Kopieer"
+                tooltip-timing="never"
+              ></nldd-icon-button>
+            </nldd-tooltip>
+            <nldd-icon-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="arrow-clockwise"
+              text="Probeer opnieuw"
+            ></nldd-icon-button>
+            <nldd-toggle-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="like"
+              accessible-label="Goed antwoord"
+            ></nldd-toggle-button>
+            <nldd-toggle-button
+              appearance="neutral-transparent"
+              size="sm"
+              icon="dislike"
+              accessible-label="Slecht antwoord"
+            ></nldd-toggle-button>
+          </nldd-container>
         </nldd-message>
       </nldd-message-list>
     </nldd-simple-section>
-    <nldd-message-composer
+    <nldd-simple-section
       slot="footer"
-      name="vraag"
-      accessible-label="Vraag aan de assistent"
-      placeholder="Stel een vraag"
+      width="full"
+      padding-top="0"
+      padding-bottom="16"
     >
-      <nldd-button-group
-        slot="top"
-        size="sm"
+      <nldd-message-composer
+        name="vraag"
+        accessible-label="Vraag aan de assistent"
+        placeholder="Stel een vraag"
       >
-        <nldd-button
-          appearance="secondary"
-          text="Hoe lever ik de foto aan?"
-        ></nldd-button>
-        <nldd-button
-          appearance="secondary"
-          text="Wanneer hoor ik meer?"
-        ></nldd-button>
-      </nldd-button-group>
-    </nldd-message-composer>
+        <nldd-button-group
+          slot="top"
+          size="sm"
+        >
+          <nldd-button
+            appearance="secondary"
+            text="Hoe lever ik de foto aan?"
+          ></nldd-button>
+          <nldd-button
+            appearance="secondary"
+            text="Wanneer hoor ik meer?"
+          ></nldd-button>
+        </nldd-button-group>
+      </nldd-message-composer>
+    </nldd-simple-section>
   </nldd-page>
 </nldd-shell>
+<nldd-visually-hidden role="status"></nldd-visually-hidden>

@@ -9,7 +9,7 @@ export const messageListStyles = css`
 
 	:host {
 		--_message-list-padding-block: var(--primitives-space-16);
-		--_message-list-padding-inline: var(--primitives-space-12);
+		--_message-list-divider-padding-block-start: var(--primitives-space-12);
 		--_message-list-latest-button-inset: var(--primitives-space-8);
 		--_message-list-latest-button-shadow: var(--semantics-overlays-box-shadow);
 
@@ -41,7 +41,7 @@ export const messageListStyles = css`
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		overflow-anchor: none;
-		padding: var(--_message-list-padding-block) var(--_message-list-padding-inline);
+		padding-block: var(--_message-list-padding-block);
 		display: flex;
 		flex-direction: column;
 		flex-grow: 1;
@@ -59,6 +59,10 @@ export const messageListStyles = css`
 		flex-direction: column;
 		flex-grow: 1;
 		justify-content: flex-end;
+	}
+
+	::slotted(nldd-divider) {
+		padding-block-start: var(--_message-list-divider-padding-block-start) !important;
 	}
 
 	.message-list__loading {
