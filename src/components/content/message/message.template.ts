@@ -25,17 +25,30 @@ function renderHeader(component: NLDDMessage): TemplateResult {
 	`;
 }
 
+/** Beside a bubble, or in the top corner of a plain message. */
+function renderActions(component: NLDDMessage): TemplateResult {
+	return html`
+		<div class="message__actions">
+			<slot name="actions" @slotchange=${component._handleNamedSlotChange}></slot>
+		</div>
+	`;
+}
+
 export function messageTemplate(component: NLDDMessage): TemplateResult {
+	const plain = component.variant === 'plain';
 	const modifiers = {
-		'message--bubble': component.variant !== 'plain',
-		'message--plain': component.variant === 'plain',
+		'message--bubble': !plain,
+		'message--plain': plain,
 	};
+	// Plain, nothing but the name and the avatar says who wrote it.
+	const hidesAuthor = component._hidesAuthor && !plain;
 	const states = {
 		'is-outgoing': component.outgoing,
 		'is-continued': component.continued,
 		'is-busy': component.busy,
 		'has-header': Boolean(component.author || component.ai || component._time),
-		'has-avatar': component._hasAvatar,
+		'has-avatar': component._hasAvatar && !hidesAuthor,
+		'hides-author': hidesAuthor,
 		'has-content': component._hasContent,
 		'has-actions': component._hasActions,
 		'has-open-actions': component._actionsOpen,
@@ -65,14 +78,13 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 							</span>
 						` : nothing}
 					</div>
-					<div class="message__actions">
-						<slot name="actions" @slotchange=${component._handleNamedSlotChange}></slot>
-					</div>
+					${plain ? nothing : renderActions(component)}
 				</div>
 				<div class="message__footer">
 					<slot name="footer" @slotchange=${component._handleNamedSlotChange}></slot>
 				</div>
 			</div>
+			${plain ? renderActions(component) : nothing}
 		</article>
 	`;
 }

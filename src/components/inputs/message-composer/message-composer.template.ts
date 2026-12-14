@@ -32,6 +32,7 @@ function renderAction(component: NLDDMessageComposer): TemplateResult {
 export function messageComposerTemplate(component: NLDDMessageComposer): TemplateResult {
 	const states = {
 		'has-editor': component._editor !== null,
+		'is-stacked': component._editor !== null || component._wraps,
 		'has-toolbar': component._hasToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
@@ -47,6 +48,9 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				<slot name="top" @slotchange=${component._handleTopSlotChange}></slot>
 			</div>
 			<div class="message-composer__row">
+				<div class="message-composer__measure">
+					<span class="message-composer__measure-text">${component._editor ? '' : component.value.trimEnd()}</span>
+				</div>
 				<div class="message-composer__start"
 					?hidden=${!component._hasStart}
 				>

@@ -3,7 +3,9 @@
  *
  * The field you write a message in, as in a chat: text, a send button, and
  * room for what goes with a message. Plain text by default, in a textarea of
- * its own that grows with the text and scrolls past ten lines. Put an
+ * its own that grows with the text and scrolls past ten lines. One line stands
+ * between the controls; text that does not fit there gets the full width, with
+ * the controls in a row under it, until it fits on one line again. Put an
  * nldd-text-editor in it for formatting, mentions and a toolbar: the composer
  * makes it `embedded`, gives it `enter-sends`, one row to start from and ten
  * at most (`rows` and `max-rows`, unless you set them), and its own
@@ -70,6 +72,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
+import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
@@ -79,6 +82,16 @@ import type { NLDDTextEditor } from '../text-editor/text-editor.js';
 export interface MessageComposerSendDetail {
 	value: string;
 }
+
+/* Read for all of them before any writes: a page can have more than one. */
+const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
+	const wraps = composers.map((composer) => composer._textWraps());
+	composers.forEach((composer, index) => { composer._wraps = wraps[index]; });
+});
+
+const sizeObserver = sharedResizeObserver<NLDDMessageComposer>((composers) => {
+	for (const composer of composers) measurePass.schedule(composer);
+});
 
 @customElement('nldd-message-composer')
 export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElement, nlddMessageComposerTranslations)) {
@@ -143,6 +156,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_hasTop = false;
 
+	/** @internal Whether the text needs more than the line between the controls. */
+	@state()
+	_wraps = false;
+
 	@query('.message-composer__input')
 	private _textarea?: HTMLTextAreaElement;
 
@@ -179,13 +196,21 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	override connectedCallback(): void {
 		super.connectedCallback();
 		// Moved in the DOM: the slot keeps its editor, and no slotchange comes again.
-		if (this.hasUpdated) this._watchEditor();
+		if (!this.hasUpdated) return;
+		this._watchEditor();
+		this._watchSize();
+	}
+
+	override firstUpdated(): void {
+		this._watchSize();
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		this._editorObserver?.disconnect();
 		this._editorObserver = null;
+		sizeObserver.unobserveAll(this);
+		measurePass.cancel(this);
 	}
 
 	override focus(options?: FocusOptions): void {
@@ -199,6 +224,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
+		if (changed.has('value')) measurePass.schedule(this);
 		const editor = this._editor;
 		if (!editor) return;
 		if (changed.has('value') && editor.value !== this.value) editor.value = this.value;
@@ -247,6 +273,23 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._editorObserver = new MutationObserver(sync);
 		this._editorObserver.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
 		sync();
+	}
+
+	/** Follows what decides whether the text fits on one line: the room, the
+	 *  controls beside it, and the text itself, which a font that loads changes. */
+	private _watchSize(): void {
+		for (const part of ['measure', 'measure-text', 'start', 'end']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+	}
+
+	/** @internal Whether the text does not fit on the line between the controls.
+	 *  Always measured for that line, also while the text stands above them, so
+	 *  the answer does not depend on where the text is now. */
+	_textWraps(): boolean {
+		if (this._editor || !this.value) return false;
+		if (this.value.includes('\n')) return true;
+		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
+		const room = width('measure');
+		return room > 0 && width('measure-text') > room - width('start') - width('end');
 	}
 
 	/** @internal */

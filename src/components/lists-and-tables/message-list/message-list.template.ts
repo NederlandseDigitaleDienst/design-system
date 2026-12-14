@@ -1,4 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMessageList } from './message-list.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
@@ -6,7 +7,7 @@ import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 export function messageListTemplate(component: NLDDMessageList): TemplateResult {
 	return html`
 		<div class="message-list">
-			<div class="message-list__scroller"
+			<div class="message-list__scroller ${classMap({ 'is-scrollable': component._scrollsItself })}"
 				role="log"
 				aria-live="off"
 				aria-label=${component.accessibleLabel || nothing}

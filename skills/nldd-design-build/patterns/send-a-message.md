@@ -44,7 +44,6 @@ nldd-page
         <nldd-avatar
           slot="avatar"
           name="Team Uitvoering"
-          size="32"
           decorative
         ></nldd-avatar>
         <nldd-text text="We missen nog een foto van het dak. Kun je die toevoegen?"></nldd-text>

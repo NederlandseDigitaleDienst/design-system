@@ -469,7 +469,7 @@ noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable,
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
-showText, hideText, overflowText, menuText, tooltipText, emptyText,
+showText, hideText, hideAuthors, overflowText, menuText, tooltipText, emptyText,
 emptySupportingText, loadingText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 

@@ -68,7 +68,6 @@ const Template = ({
 	>
 		<nldd-avatar
 			slot="avatar"
-			size="32"
 			name=${author || nothing}
 			decorative
 		></nldd-avatar>
@@ -81,14 +80,14 @@ export const Standaard = Template.bind({});
 export const Varianten = {
 	render: () => html`
 		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
-			<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 			<nldd-text text="De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?"></nldd-text>
 		</nldd-message>
 		<nldd-message author="Jij" datetime="2026-12-10T14:33" outgoing>
 			<nldd-text text="Ja, graag. Dan kan team Uitvoering verder."></nldd-text>
 		</nldd-message>
 		<nldd-message variant="plain" author="Bram Jansen" datetime="2026-12-10T14:35">
-			<nldd-avatar slot="avatar" size="32" name="Bram Jansen" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
 			<nldd-text text="Ik pak hem morgen op."></nldd-text>
 		</nldd-message>
 	`,
@@ -101,7 +100,7 @@ export const MetActiesEnReacties = {
 	name: 'Met acties en reacties',
 	render: () => html`
 		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
-			<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 			<nldd-text text="Dossier D-318 is compleet."></nldd-text>
 			<nldd-icon-button
 				slot="actions"
@@ -138,7 +137,7 @@ export const AntwoordVanEenAssistent = {
 			<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
 		</nldd-message>
 		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai>
-			<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
 				<ul>
@@ -167,7 +166,7 @@ export const ToestandBusy = {
 	name: 'Toestand busy',
 	render: () => html`
 		<nldd-message variant="plain" author="Assistent" ai busy>
-			<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
+			<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
 		</nldd-message>
 	`,
 	parameters: {

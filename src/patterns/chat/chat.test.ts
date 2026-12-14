@@ -61,6 +61,22 @@ describe('patroon: chat', () => {
 		expect(main.querySelector('nldd-top-title-bar')!.getAttribute('back-text')).toBe('Gesprekken');
 	});
 
+	it('zet in een groep elk bericht plain onder zijn afzender, ook wat je zelf stuurt', async () => {
+		root = MetEenTeam.render();
+		document.body.append(root);
+		await waitForUpdate(root.querySelector('nldd-message')!);
+		root.querySelector('nldd-message-composer')!.dispatchEvent(new CustomEvent('send', { detail: { value: 'Is gelukt.' } }));
+		const messages = [...root.querySelectorAll<HTMLElement>('nldd-message')];
+		expect(messages.at(-1)!.querySelector('nldd-text')!.getAttribute('text')).toBe('Is gelukt.');
+		await waitForUpdate(messages.at(-1)!);
+		for (const message of messages) {
+			expect(message.getAttribute('variant')).toBe('plain');
+			expect(message.querySelector(':scope > nldd-avatar[slot="avatar"]')).not.toBeNull();
+		}
+		// All in one column, your own too.
+		expect(new Set(messages.map((message) => Math.round(message.querySelector('nldd-text')!.getBoundingClientRect().left))).size).toBe(1);
+	});
+
 	it('zegt op de knop met reacties hoeveel het er zijn en welke', async () => {
 		for (const [story, html] of [[Standaard, markup], [MetEenTeam, team]] as const) {
 			await render(html);
@@ -207,6 +223,21 @@ describe('patroon: chat', () => {
 		for (const action of actions) {
 			expect(action.getAttribute('text') || action.getAttribute('accessible-label')).toBeTruthy();
 		}
+	});
+
+	it('gaat op een smal scherm terug naar de gesprekken, en weer het gesprek in', async () => {
+		root = Standaard.render();
+		root.style.width = '375px';
+		document.body.append(root);
+		const main = root.querySelector<HTMLElement>('nldd-page[slot="main"]')!;
+		const row = root.querySelector<HTMLElement>('nldd-list-item[current]')!;
+		await vi.waitFor(() => expect([main.checkVisibility(), row.checkVisibility()]).toEqual([true, false]));
+
+		main.querySelector('nldd-top-title-bar')!.dispatchEvent(new CustomEvent('back', { bubbles: true, composed: true }));
+		await vi.waitFor(() => expect([main.checkVisibility(), document.activeElement]).toEqual([false, row]));
+
+		row.click();
+		await vi.waitFor(() => expect([row.checkVisibility(), document.activeElement]).toEqual([false, main]));
 	});
 
 	it('laat een antwoord goed of slecht zijn, niet allebei', async () => {

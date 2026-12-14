@@ -57,6 +57,81 @@ describe('nldd-message-list', () => {
 		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
 	});
 
+	it('shows no author beside the bubbles with hide-authors, though it still names them', async () => {
+		const avatar = '<span slot="avatar">AV</span>';
+		await make([
+			`<nldd-message author="Anouk" datetime="2026-12-10T14:00">${avatar}Een</nldd-message>`,
+			`<nldd-message author="Anouk" variant="plain">${avatar}Twee</nldd-message>`,
+		].join(''));
+		const shows = (message: NLDDMessage) => ['author', 'avatar', 'time'].filter((part) => {
+			const box = message.shadowRoot!.querySelector(`.message__${part}`)?.getBoundingClientRect();
+			return box && box.width > 1;
+		});
+		const set = async (on: boolean) => {
+			el.hideAuthors = on;
+			await frame();
+		};
+		const [bubble, plain] = messages();
+		expect(shows(bubble)).toEqual(['author', 'avatar', 'time']);
+
+		await set(true);
+		expect(shows(bubble)).toEqual(['time']);
+		expect(bubble.shadowRoot!.querySelector('#header')!.textContent).toContain('Anouk');
+		// Plain, nothing else says who wrote it.
+		expect(shows(plain)).toEqual(['author', 'avatar']);
+
+		// A message that comes in later, too.
+		el.insertAdjacentHTML('beforeend', `<nldd-message author="Bram">${avatar}Drie</nldd-message>`);
+		await frame();
+		expect(shows(messages()[2])).toEqual([]);
+
+		await set(false);
+		expect(shows(bubble)).toEqual(['author', 'avatar', 'time']);
+	});
+
+	it('follows a new message when a scroll comes in before it could', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		expect(atEnd()).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Nieuw'));
+		await messages().at(-1)!.updateComplete;
+		// Safari sends one here: the message has its height, the list has not followed.
+		expect(atEnd()).toBe(false);
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('goes to a message you send yourself, also while you read back', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 100;
+		await frame();
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Van een ander'));
+		await frame();
+		expect(scroller().scrollTop).toBe(100);
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Van mij', 'outgoing'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('holds the wheel only when it scrolls by itself', async () => {
+		await make(message('Anouk', 'Hallo'));
+		expect(getComputedStyle(scroller()).overscrollBehaviorY).toBe('auto');
+		el.insertAdjacentHTML('beforeend', Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		await frame();
+		expect(getComputedStyle(scroller()).overscrollBehaviorY).toBe('contain');
+	});
+
+	it('leaves room beside the messages for a surface that runs past the text', async () => {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="height: 300px; margin: 0 40px; --semantics-list-items-indicator-inline-inset: 8px">${message('Anouk', 'Hallo', 'variant="plain"')}</nldd-message-list>`);
+		await frame();
+		const host = el.getBoundingClientRect();
+		const pane = scroller().getBoundingClientRect();
+		expect([host.left - pane.left, pane.right - host.right]).toEqual([8, 8]);
+		const first = messages()[0].getBoundingClientRect();
+		expect([first.left, first.right]).toEqual([host.left, host.right]);
+		expect(scroller().scrollWidth).toBe(scroller().clientWidth);
+	});
+
 	it('groups again when a message changes or comes in', async () => {
 		await make(message('Anouk', 'Een'));
 		el.insertAdjacentHTML('beforeend', message('Anouk', 'Twee'));

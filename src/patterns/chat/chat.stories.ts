@@ -23,9 +23,12 @@ function addOwn(list: Element, value: string): void {
 	const text = document.createElement('nldd-text');
 	text.setAttribute('text', value);
 	message.append(text);
-	// The same button as the messages of the user that are there already.
-	const actions = list.querySelector('nldd-message[outgoing] > [slot="actions"]');
-	if (actions) message.append(actions.cloneNode(true));
+	// As the messages of the user that are there already: plain or a bubble, and
+	// with the same avatar and button.
+	const earlier = list.querySelector('nldd-message[outgoing]');
+	const variant = earlier?.getAttribute('variant');
+	if (variant) message.setAttribute('variant', variant);
+	for (const part of earlier?.querySelectorAll(':scope > :is([slot="avatar"], [slot="actions"])') ?? []) message.append(part.cloneNode(true));
 	list.append(message);
 }
 
@@ -150,12 +153,43 @@ function wireActions(root: HTMLElement, given: Reaction[][]): void {
 	});
 }
 
+/**
+ * The way back to the conversations where only one pane fits, as on a phone:
+ * with `empty` on main the split view shows the sidebar. The row stays current,
+ * so on a wider screen it still says which conversation is open beside it.
+ */
+function wireBack(root: HTMLElement): void {
+	const main = root.querySelector<HTMLElement>('nldd-page[slot="main"]')!;
+	const current = root.querySelector<HTMLElement>('nldd-list-item[current]')!;
+	const inView = async (element: HTMLElement) => {
+		while (element.isConnected && !element.checkVisibility()) await new Promise(requestAnimationFrame);
+	};
+	main.addEventListener('back', async () => {
+		main.setAttribute('empty', '');
+		await inView(current);
+		current.focus();
+	});
+	current.addEventListener('click', async () => {
+		const stacked = !main.checkVisibility();
+		main.removeAttribute('empty');
+		if (!stacked) return;
+		await inView(main);
+		// The row with the focus is gone, so the conversation takes it: announced,
+		// without a ring. Not -1: Safari would then tab past all that is in it.
+		main.tabIndex = 0;
+		main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+		const quiet: FocusOptions & { focusVisible: boolean } = { preventScroll: true, focusVisible: false };
+		main.focus(quiet);
+	});
+}
+
 export const Standaard = patternStory(markup, (root) => {
 	const list = root.querySelector('nldd-message-list')!;
 	root.querySelector('nldd-message-composer')!.addEventListener('send', (event) => {
 		addOwn(list, (event as CustomEvent<{ value: string }>).detail.value);
 	});
 	wireActions(root, [[['Jij', '👍']]]);
+	wireBack(root);
 }, 560);
 
 export const MetEenTeam = patternStory(team, (root) => {
@@ -202,7 +236,6 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 		answer.setAttribute('busy', '');
 		const avatar = document.createElement('nldd-avatar');
 		avatar.setAttribute('slot', 'avatar');
-		avatar.setAttribute('size', '32');
 		avatar.setAttribute('icon', 'sparkles');
 		avatar.setAttribute('decorative', '');
 		answer.append(avatar);

@@ -77,6 +77,7 @@ export const MetKnoppen = {
 				appearance="neutral-transparent"
 				icon="plus"
 				text="Toevoegen"
+				tooltip-timing="never"
 			>
 				<nldd-menu
 					slot="popup"
@@ -110,7 +111,7 @@ export const MetKnoppen = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Knoppen in `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op.',
+				story: 'Knoppen in `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder.',
 			},
 		},
 	},
@@ -164,6 +165,7 @@ export const MetTeksteditor = {
 				appearance="neutral-transparent"
 				icon="plus"
 				text="Toevoegen"
+				tooltip-timing="never"
 			>
 				<nldd-menu
 					slot="popup"
@@ -183,6 +185,14 @@ export const MetTeksteditor = {
 					></nldd-menu-item>
 				</nldd-menu>
 			</nldd-icon-button>
+			<nldd-toggle-button
+				slot="end"
+				appearance="neutral-base"
+				variant="icon"
+				icon="microphone"
+				selected-icon="microphone-filled"
+				accessible-label="Dicteer"
+			></nldd-toggle-button>
 		</nldd-message-composer>
 	`,
 	parameters: {

@@ -23,11 +23,14 @@
  * labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
- * What you can do with a message goes in `actions`, beside it: one or two
- * buttons, and a button with a menu for the rest when there is more. They show
- * while the pointer is over the message or focus is in it, while the menu or
- * popover of one is open, and always on a touch screen. Their room is kept, so
- * nothing shifts.
+ * What you can do with a message goes in `actions`, beside a bubble or in the
+ * top corner of a `plain` message: one or two buttons, and a button with a menu
+ * for the rest when there is more. They show while the pointer is over the
+ * message or focus is in it, while the menu or popover of one is open, and
+ * always on a touch screen. Their room is kept, so nothing shifts. A `plain`
+ * message lights up with them, as a row of an nldd-list does, so you see which
+ * message they are for.
+ *
  * What belongs under the message and stays in view goes in `footer`: the
  * reactions, the sources of an answer, or the few buttons an answer of an
  * assistant has. Both work the same in each variant.
@@ -46,7 +49,7 @@
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-text, or an nldd-rich-text for formatted text
- * @slot avatar - An nldd-avatar of the author, beside the message. Not shown for an `outgoing` bubble.
+ * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble.
  * @slot actions - What you can do with the message, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and always on a touch screen. Hidden while `busy`.
  * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to copy and rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  */
@@ -100,6 +103,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	@property({ type: Boolean, reflect: true })
 	continued = false;
+
+	/** @internal Set by an nldd-message-list with `hide-authors`. */
+	@state()
+	_hidesAuthor = false;
 
 	/** @internal Whether the default slot holds text or elements. */
 	@state()

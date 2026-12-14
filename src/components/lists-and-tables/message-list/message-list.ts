@@ -10,7 +10,8 @@
  *
  * It opens at the latest message and stays there while new ones come in or
  * an answer grows, as long as you are there. Scroll up to read back and it
- * leaves you where you are, with a button to go back to the latest. Near the
+ * leaves you where you are, with a button to go back to the latest. A message
+ * you send yourself (`outgoing`) always takes you to the latest. Near the
  * top it fires `load-more`: put the older messages before the first one,
  * with `loading` on while they come, and the messages you were reading stay
  * in place.
@@ -19,6 +20,10 @@
  * both have a `datetime`, is set `continued`: its avatar and its name step
  * aside, so a run of messages reads as one. An nldd-divider with a `text`
  * between them, with the day or "Nieuw", starts a new run.
+ *
+ * Between two people the side of a bubble says who wrote it, and the title of
+ * the page who it is. Set `hide-authors` there. Leave it off in a group, also
+ * while one person has written: the list cannot tell, the app can.
  *
  * A screen reader hears a new message of someone else once, when it is
  * complete: when it comes in, or when an answer that came in `busy` is done.
@@ -31,6 +36,7 @@
  * @related nldd-message, nldd-message-composer, nldd-divider
  *
  * @attr {string} accessible-label - The name of the conversation, such as who it is with
+ * @attr {boolean} hide-authors - Shows no name and no avatar beside the bubbles, for a conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it.
  * @attr {boolean} loading - Older messages are loading: shows an indicator above the first message
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -41,6 +47,7 @@
  * @method scrollToLatest - Scrolls to the latest message
  */
 import { LitElement } from 'lit';
+import type { PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -69,12 +76,19 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@property({ type: String, attribute: 'accessible-label' })
 	accessibleLabel = '';
 
+	@property({ type: Boolean, reflect: true, attribute: 'hide-authors' })
+	hideAuthors = false;
+
 	@property({ type: Boolean, reflect: true })
 	loading = false;
 
 	/** @internal Whether the latest message is in view. */
 	@state()
 	_atEnd = true;
+
+	/** @internal Whether the list scrolls by itself, with a height of its own. */
+	@state()
+	_scrollsItself = false;
 
 	/** @internal What the live region says: a new message of someone else. */
 	@state()
@@ -91,6 +105,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _mutations: MutationObserver | null = null;
 	private _resize: ResizeObserver | null = null;
 	private _itemsHeight = 0;
+	/** How far the scroller could scroll when it was last looked at. */
+	private _range = 0;
 	private _outer: Element | null = null;
 	private _prepended = false;
 	private _nearStart = false;
@@ -104,6 +120,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	override firstUpdated(): void {
 		this._watch();
+	}
+
+	override updated(changed: PropertyValues): void {
+		if (changed.has('hideAuthors')) this._group();
 	}
 
 	override disconnectedCallback(): void {
@@ -126,9 +146,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** The element that scrolls the messages: the list's own pane once it
 	 *  overflows, else what the list stands in. */
 	private _active(): Element | null {
-		const own = this._scroller;
-		if (own && own.scrollHeight > own.clientHeight + 1) return own;
-		return this._outer;
+		return this._overflows() ? this._scroller : this._outer;
 	}
 
 	/** The nearest scroll container around the list, through slots and shadow
@@ -173,14 +191,31 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const scroller = this._active();
 		if (scroller) scroller.scrollTop = scroller.scrollHeight;
 		this._itemsHeight = this._items.offsetHeight;
+		this._range = this._rangeOf(scroller);
+		this._scrollsItself = this._overflows();
 		this._atEnd = true;
+	}
+
+	private _overflows(): boolean {
+		const own = this._scroller;
+		return Boolean(own) && own.scrollHeight > own.clientHeight + 1;
+	}
+
+	private _rangeOf(scroller: Element | null): number {
+		return scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
 	}
 
 	/** @internal */
 	_handleScroll = (): void => {
 		const scroller = this._active();
 		if (!scroller) return;
-		this._atEnd = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < AT_END;
+		const range = this._rangeOf(scroller);
+		if (range - scroller.scrollTop < AT_END) this._atEnd = true;
+		// Away from the end only when the reader scrolled there. With a message
+		// or a line more than last time it is the end that moved, and
+		// `_handleResize` follows it later in this frame.
+		else if (range === this._range) this._atEnd = false;
+		this._range = range;
 		// How far the first message lies above the top of what is in view.
 		const viewTop = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
 		const above = viewTop - this._items.getBoundingClientRect().top;
@@ -200,6 +235,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		else if (scroller && this._prepended) scroller.scrollTop += height - this._itemsHeight;
 		this._prepended = false;
 		this._itemsHeight = height;
+		this._range = this._rangeOf(scroller);
+		this._scrollsItself = this._overflows();
 	};
 
 	private _handleMutations = (records: MutationRecord[]): void => {
@@ -211,7 +248,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 					if (!(node instanceof Element)) continue;
 					// Something that was here already follows it: older messages came in before.
 					if (this._followedByOld(node, record.addedNodes)) this._prepended = true;
-					else if (isMessage(node) && !node.busy) this._announce(node);
+					else if (isMessage(node)) {
+						// The reader wrote it, so that is where they are now.
+						if (node.outgoing) this._atEnd = true;
+						if (!node.busy) this._announce(node);
+					}
 				}
 			} else if (record.type === 'attributes' && isMessage(record.target as Element) && (record.target as Element).parentElement === this) {
 				const message = record.target as NLDDMessage;
@@ -244,7 +285,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		});
 	}
 
-	/** Sets `continued` on a message that follows one of the same author. */
+	/** Sets `continued` on a message that follows one of the same author, and
+	 *  tells each whether to show its author. */
 	private _group(): void {
 		let previous: NLDDMessage | null = null;
 		for (const child of this.children) {
@@ -254,6 +296,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			}
 			const continued = previous !== null && this._continues(previous, child);
 			if (child.continued !== continued) child.continued = continued;
+			child._hidesAuthor = this.hideAuthors;
 			previous = child;
 		}
 	}

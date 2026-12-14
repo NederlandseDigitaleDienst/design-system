@@ -28,13 +28,14 @@ export default {
 	},
 	args: {
 		accessibleLabel: 'Gesprek met Anouk de Vries',
+		hideAuthors: false,
 		loading: false,
 	},
 };
 
 const anouk = (text: string, datetime: string) => html`
 	<nldd-message author="Anouk de Vries" datetime=${datetime}>
-		<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>
+		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 		<nldd-text text=${text}></nldd-text>
 	</nldd-message>
 `;
@@ -45,10 +46,11 @@ const own = (text: string, datetime: string) => html`
 	</nldd-message>
 `;
 
-const Template = ({ accessibleLabel, loading }: Record<string, unknown>) => html`
+const Template = ({ accessibleLabel, hideAuthors, loading }: Record<string, unknown>) => html`
 	<nldd-message-list
 		style="height: 480px"
 		accessible-label=${accessibleLabel}
+		?hide-authors=${hideAuthors}
 		?loading=${loading}
 	>
 		<nldd-divider text="Gisteren"></nldd-divider>
@@ -64,6 +66,15 @@ const Template = ({ accessibleLabel, loading }: Record<string, unknown>) => html
 `;
 
 export const Standaard = Template.bind({});
+
+export const ZonderNamen = {
+	name: 'Zonder namen',
+	render: Template,
+	args: { hideAuthors: true },
+	parameters: {
+		docs: { description: { story: 'Met `hide-authors` staan er geen naam en avatar bij de bubbels, voor een gesprek met één persoon. Een schermlezer hoort de naam nog.' } },
+	},
+};
 
 let answerTimer = 0;
 
@@ -81,7 +92,7 @@ const ask = (event: CustomEvent<{ value: string }>): void => {
 	answer.setAttribute('author', 'Assistent');
 	answer.setAttribute('ai', '');
 	answer.setAttribute('busy', '');
-	answer.innerHTML = '<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>';
+	answer.innerHTML = '<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>';
 	list.append(answer);
 	composer.busy = true;
 	const words = 'Voor Aanvraag A-1042 ontbreekt nu niets meer. Team Uitvoering kan de aanvraag verder behandelen.'.split(' ');
@@ -118,7 +129,7 @@ export const MetEenAssistent = {
 					<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
 				</nldd-message>
 				<nldd-message variant="plain" author="Assistent" ai>
-					<nldd-avatar slot="avatar" size="32" icon="sparkles" decorative></nldd-avatar>
+					<nldd-avatar slot="avatar" icon="sparkles" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">
 						<p>Er ontbreekt nog een foto van het dak. De offerte staat erbij.</p>
 					</nldd-rich-text>
@@ -150,7 +161,7 @@ const loadOlder = (event: Event): void => {
 			const message = document.createElement('nldd-message');
 			message.setAttribute('author', i % 2 ? 'Anouk de Vries' : 'Jij');
 			if (i % 2 === 0) message.setAttribute('outgoing', '');
-			const avatar = i % 2 ? '<nldd-avatar slot="avatar" size="32" name="Anouk de Vries" decorative></nldd-avatar>' : '';
+			const avatar = i % 2 ? '<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>' : '';
 			message.innerHTML = `${avatar}<nldd-text text="Ouder bericht ${older}.${i}"></nldd-text>`;
 			list.insertBefore(message, first);
 		}

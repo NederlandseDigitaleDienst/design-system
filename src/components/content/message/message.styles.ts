@@ -1,5 +1,9 @@
-import { css } from 'lit';
+import { css, unsafeCSS } from 'lit';
+import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { inheritedTextReset, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+
+const smMax = unsafeCSS(queryBreakpoints.smMax);
+const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
 export const messageStyles = css`
 
@@ -10,6 +14,12 @@ export const messageStyles = css`
 		--_message-group-gap: var(--primitives-space-12);
 		--_message-continued-gap: var(--primitives-space-4);
 		--_message-column-gap: var(--primitives-space-8);
+		--_message-highlight-padding-block: var(--primitives-space-6);
+		--_message-highlight-continued-padding-block: var(--primitives-space-4);
+		--_message-highlight-padding-inline: var(--semantics-list-items-indicator-inline-inset);
+		--_message-highlight-corner-radius: var(--primitives-corner-radius-md);
+		--_message-highlight-background-color: var(--semantics-list-items-is-hovered-background-color);
+		--_message-highlight-actions-inset: var(--primitives-space-4);
 		--_message-avatar-size: var(--primitives-space-32);
 		--_message-body-gap: var(--primitives-space-2);
 		--_message-header-gap: var(--primitives-space-8);
@@ -29,6 +39,22 @@ export const messageStyles = css`
 		--_message-typing-dot-gap: var(--primitives-space-4);
 		--_message-typing-dot-color: var(--semantics-content-secondary-color);
 		--_message-footer-padding-block-start: var(--primitives-space-2);
+
+		@media (max-width: ${smMax}) {
+			--_message-avatar-size: var(--primitives-space-24);
+		}
+
+		@media (min-width: ${mdMin}) {
+			--_message-avatar-size: var(--primitives-space-32);
+		}
+
+		@container layout-container (max-width: ${smMax}) {
+			--_message-avatar-size: var(--primitives-space-24);
+		}
+
+		@container layout-container (min-width: ${mdMin}) {
+			--_message-avatar-size: var(--primitives-space-32);
+		}
 
 		${inheritedTextReset}
 		display: block;
@@ -56,8 +82,58 @@ export const messageStyles = css`
 		padding-block-start: var(--_message-continued-gap);
 	}
 
+	/* ## Highlight */
+
+	/* A plain message has no surface, so one shows which message the buttons at
+	   its end belong to. It runs past the text, as a row of nldd-list does. */
+	.message--plain.has-actions:not(.is-busy) {
+		position: relative;
+		isolation: isolate;
+	}
+
+	.message--plain.has-actions:not(.is-busy)::before {
+		content: '';
+		display: none;
+		position: absolute;
+		inset-block: calc(var(--_message-group-gap) - var(--_message-highlight-padding-block)) calc(-1 * var(--_message-highlight-padding-block));
+		inset-inline: calc(-1 * var(--_message-highlight-padding-inline));
+		z-index: -1;
+		border-radius: var(--_message-highlight-corner-radius);
+		background-color: var(--_message-highlight-background-color);
+	}
+
+	.message--plain.has-actions.is-continued:not(.is-busy)::before {
+		inset-block: calc(var(--_message-continued-gap) - var(--_message-highlight-continued-padding-block)) calc(-1 * var(--_message-highlight-continued-padding-block));
+	}
+
+	.message--plain.has-actions.has-open-actions:not(.is-busy) {
+		--context-background-color: var(--_message-highlight-background-color);
+	}
+
+	.message--plain.has-actions.has-open-actions:not(.is-busy)::before {
+		display: block;
+	}
+
+	@media (any-hover: hover) {
+		.message--plain.has-actions:not(.is-busy):hover {
+			--context-background-color: var(--_message-highlight-background-color);
+		}
+
+		.message--plain.has-actions:not(.is-busy):hover::before {
+			display: block;
+		}
+	}
+
 	.message.has-avatar:not(.message--bubble.is-outgoing) {
 		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr);
+	}
+
+	.message--plain.has-actions:not(.is-busy) {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.message--plain.has-avatar.has-actions:not(.is-busy) {
+		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr) auto;
 	}
 
 
@@ -75,6 +151,7 @@ export const messageStyles = css`
 
 	.message.is-continued .message__avatar {
 		visibility: hidden;
+		height: 0;
 	}
 
 
@@ -117,7 +194,8 @@ export const messageStyles = css`
 		font: var(--_message-author-font);
 	}
 
-	.message--bubble.is-outgoing .message__author {
+	.message--bubble.is-outgoing .message__author,
+	.message.hides-author .message__author {
 		${visuallyHidden}
 	}
 
@@ -227,6 +305,19 @@ export const messageStyles = css`
 
 	.message.has-actions:not(.is-busy) .message__actions {
 		display: flex;
+	}
+
+	/* In the corner of the surface behind the message, on the first line of a
+	   continued one. Without a height, so one line is no taller for them. */
+	.message--plain .message__actions {
+		margin-block-start: calc(var(--_message-highlight-actions-inset) - var(--_message-highlight-padding-block));
+		margin-inline-end: calc(var(--_message-highlight-actions-inset) - var(--_message-highlight-padding-inline));
+		height: 0;
+		align-items: flex-start;
+	}
+
+	.message--plain.is-continued .message__actions {
+		margin-block-start: calc(-1 * var(--_message-highlight-continued-padding-block));
 	}
 
 	@media (any-hover: hover) {

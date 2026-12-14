@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './message.js';
+import '../text/text.js';
 import '../../actions/button/button.js';
 import '../../layout/container/container.js';
 import type { NLDDMessage } from './message.js';
@@ -101,7 +102,8 @@ describe('nldd-message', () => {
 			await waitForUpdate(el);
 			const content = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
 			const action = el.querySelector('button')!.getBoundingClientRect();
-			expect(Math.round(action.top)).toBe(Math.round(content.top));
+			// Level with the bubble; the corner of a plain message has a test of its own.
+			if (!attributes.includes('plain')) expect(Math.round(action.top)).toBe(Math.round(content.top));
 			if (side === 'right') expect(action.left).toBeGreaterThanOrEqual(content.right);
 			else expect(action.right).toBeLessThanOrEqual(content.left);
 			cleanup(el);
@@ -116,6 +118,62 @@ describe('nldd-message', () => {
 			expect(el.querySelector('button')!.getBoundingClientRect()[side]).toBeCloseTo(footer[side], 0);
 			cleanup(el);
 		}
+	});
+
+	it('puts the actions of a plain message in the corner of its surface', async () => {
+		const tokens = '--primitives-space-4: 4px; --primitives-space-6: 6px; --primitives-space-12: 12px; --semantics-list-items-indicator-inline-inset: 8px';
+		for (const [attributes, text] of [['', 'Hallo'], ['', 'Hallo<br>daar'], ['continued', 'Hallo'], ['continued', 'Hallo<br>daar']] as const) {
+			const actions = '<button slot="actions" expanded style="min-height: 10px; line-height: 24px">Meer</button>';
+			const height = async (inner: string) => {
+				el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" ${attributes} style="${tokens}">${text}${inner}</nldd-message>`);
+				await waitForUpdate(el);
+				return el.getBoundingClientRect().height;
+			};
+			const without = await height('');
+			cleanup(el);
+			// They make no message taller, not even one of one line.
+			expect(await height(actions)).toBeCloseTo(without, 0);
+			const message = el.shadowRoot!.querySelector('.message')!;
+			const box = message.getBoundingClientRect();
+			const surface = getComputedStyle(message, '::before');
+			const button = el.querySelector('button')!.getBoundingClientRect();
+			// The row they are in has no height, and they keep theirs.
+			expect(button.height).toBeGreaterThanOrEqual(24);
+			expect(button.top - box.top - parseFloat(surface.top)).toBeCloseTo(attributes ? 0 : 4, 0);
+			expect(box.right - parseFloat(surface.right) - button.right).toBeCloseTo(4, 0);
+			cleanup(el);
+		}
+	});
+
+	it('lights up a plain message while its popup is open, and no other', async () => {
+		for (const [attributes, action, expected] of [
+			['variant="plain"', '<button slot="actions" expanded>Meer</button>', 'block'],
+			['variant="plain"', '<button slot="actions">Meer</button>', 'none'],
+			['variant="plain"', '', 'none'],
+			['', '<button slot="actions" expanded>Meer</button>', 'none'],
+		] as const) {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes}>Hallo${action}</nldd-message>`);
+			await waitForUpdate(el);
+			const { content, display } = getComputedStyle(el.shadowRoot!.querySelector('.message')!, '::before');
+			expect(content === 'none' ? 'none' : display).toBe(expected);
+			cleanup(el);
+		}
+	});
+
+	it('makes the avatar 24px on a narrow pane and 32px on a wider one', async () => {
+		for (const [width, size] of [[400, 24], [800, 32]]) {
+			const pane = await fixture<HTMLElement>(`<div style="container: layout-container / inline-size; width: ${width}px; --primitives-space-24: 24px; --primitives-space-32: 32px"><nldd-message author="Anouk"><span slot="avatar">A</span>Hallo</nldd-message></div>`);
+			const message = pane.querySelector('nldd-message')!;
+			await waitForUpdate(message);
+			expect(message.shadowRoot!.querySelector('.message__avatar')!.getBoundingClientRect().width).toBe(size);
+			cleanup(pane);
+		}
+	});
+
+	it('gives a continued message the height of its text, not of the hidden avatar', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Anouk" continued style="--primitives-space-32: 80px"><span slot="avatar">AV</span><div style="height: 20px"></div></nldd-message>');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().height).toBeLessThan(80);
 	});
 
 	it('puts a button in the footer at one distance, whatever the line height around it', async () => {

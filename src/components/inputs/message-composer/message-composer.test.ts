@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.ts';
+import { loadTokens } from '../../../test-tokens.ts';
 import './message-composer.ts';
 import '../text-editor/text-editor.ts';
 import '../../actions/icon-button/icon-button.ts';
@@ -181,6 +182,76 @@ describe('nldd-message-composer', () => {
 		expect(submitted).toBe('Hallo');
 		expect(el.value).toBe('');
 		cleanup(form);
+	});
+
+	describe('text that does not fit on one line', () => {
+		let unloadTokens: () => void;
+		beforeEach(() => { unloadTokens = loadTokens(); });
+		afterEach(() => unloadTokens());
+
+		const stacked = () => frame(el).classList.contains('is-stacked');
+		const part = (name: string) => el.shadowRoot!.querySelector(`.message-composer__${name}`)!.getBoundingClientRect();
+		const settle = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+		async function make(width = 300): Promise<void> {
+			const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message-composer><nldd-icon-button slot="start" icon="plus" text="Toevoegen"></nldd-icon-button></nldd-message-composer></div>`);
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+		}
+
+		it('gives the text the full width above the controls, and one line back when it fits again', async () => {
+			await make();
+			type(el, 'Hallo');
+			await settle();
+			expect(stacked()).toBe(false);
+			type(el, 'Hallo '.repeat(20));
+			await settle();
+			expect(stacked()).toBe(true);
+			expect(part('input').width).toBeCloseTo(part('row').width, 0);
+			expect(part('start').top).toBeGreaterThanOrEqual(part('input').bottom - 1);
+			type(el, 'Hallo');
+			await settle();
+			expect(stacked()).toBe(false);
+		});
+
+		it('stays at one layout for each text, whatever came before it', async () => {
+			await make();
+			const texts = Array.from({ length: 60 }, (_, i) => 'a'.repeat(i + 1));
+			const layouts = async (order: string[]): Promise<Map<string, boolean>> => {
+				const found = new Map<string, boolean>();
+				for (const text of order) {
+					type(el, text);
+					await settle();
+					found.set(text, stacked());
+				}
+				return found;
+			};
+			const up = await layouts(texts);
+			const down = await layouts([...texts].reverse());
+			expect([...up.values()]).toContain(true);
+			expect([...up.values()]).toContain(false);
+			for (const text of texts) expect(down.get(text)).toBe(up.get(text));
+		});
+
+		it('stacks on a new line, and goes back to one line after sending', async () => {
+			await make();
+			type(el, 'Hallo\n');
+			await settle();
+			expect(stacked()).toBe(true);
+			pressEnter(textarea(el));
+			await settle();
+			expect(stacked()).toBe(false);
+		});
+
+		it('follows the width it gets', async () => {
+			await make(600);
+			type(el, 'Hallo '.repeat(8));
+			await settle();
+			expect(stacked()).toBe(false);
+			el.parentElement!.style.width = '200px';
+			await settle();
+			expect(stacked()).toBe(true);
+		});
 	});
 
 	it('sizes and disables the buttons in start and end', async () => {

@@ -17,6 +17,7 @@ export const messageComposerStyles = css`
 		--_message-composer-button-padding: calc((var(--_message-composer-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
 		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-button-padding) - var(--semantics-input-fields-border-width));
 		--_message-composer-button-focus-z-index: 1;
+		--_message-composer-text-controls-gap: var(--primitives-space-8);
 		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
 		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
 		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
@@ -73,15 +74,33 @@ export const messageComposerStyles = css`
 
 	.message-composer__row {
 		display: grid;
+		position: relative;
 		grid-template-areas: "start input end";
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: end;
 	}
 
-	.message-composer.has-editor .message-composer__row {
+	.message-composer.is-stacked .message-composer__row {
 		grid-template-areas:
 			"input input input"
 			"start . end";
+	}
+
+	/* The text on one line, with the padding it has between the controls, to see
+	   whether it fits there. */
+	.message-composer__measure {
+		position: absolute;
+		inset-inline: 0;
+		visibility: hidden;
+		height: 0;
+		overflow: hidden;
+		font: var(--_message-composer-text-font);
+		white-space: pre;
+	}
+
+	.message-composer__measure-text {
+		display: inline-block;
+		padding-inline: var(--_message-composer-inline-padding) var(--_message-composer-text-controls-gap);
 	}
 
 	.message-composer__start,
@@ -110,7 +129,7 @@ export const messageComposerStyles = css`
 		display: none;
 	}
 
-	.message-composer.has-editor .message-composer__end {
+	.message-composer.is-stacked .message-composer__end {
 		box-sizing: border-box;
 		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
 	}
@@ -197,16 +216,14 @@ export const messageComposerStyles = css`
 		color: var(--semantics-input-fields-placeholder-color);
 	}
 
-	.message-composer__row:has(.message-composer__start:not([hidden])) .message-composer__input {
+	.message-composer:not(.is-stacked, .is-empty) .message-composer__input,
+	.message-composer.has-end:not(.is-stacked) .message-composer__input {
+		padding-inline-end: var(--_message-composer-text-controls-gap);
+	}
+
+	.message-composer__row:has(.message-composer__start:not([hidden])) .message-composer__measure-text,
+	.message-composer:not(.is-stacked) .message-composer__row:has(.message-composer__start:not([hidden])) .message-composer__input {
 		padding-inline-start: var(--_message-composer-button-padding);
-	}
-
-	.message-composer__input {
-		padding-inline-end: var(--_message-composer-button-padding);
-	}
-
-	.message-composer.is-empty:not(.has-end, .has-editor) .message-composer__input {
-		padding-inline-end: var(--_message-composer-inline-padding);
 	}
 
 
