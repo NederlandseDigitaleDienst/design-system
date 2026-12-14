@@ -46,7 +46,9 @@ nldd-page
           name="Team Uitvoering"
           decorative
         ></nldd-avatar>
-        <nldd-text text="We missen nog een foto van het dak. Kun je die toevoegen?"></nldd-text>
+        <nldd-rich-text spacing="tight">
+          <p>We missen nog een foto van het dak. Kun je die toevoegen?</p>
+        </nldd-rich-text>
       </nldd-message>
       <nldd-spacer size="24"></nldd-spacer>
       <nldd-message-composer
@@ -71,6 +73,8 @@ nldd-page
 **Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) heeft een eigen tekstvak dat meegroeit, met een verstuurknop die verschijnt zodra er tekst staat. Enter verstuurt, Shift+Enter begint een nieuwe regel, en op een touchscreen maakt Enter een nieuwe regel en verstuurt de knop. Dat is genoeg voor de meeste berichten.
 
 **De berichten zijn `plain`, zonder lijst.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: [`nldd-message`](../../nldd-design/reference.md#nldd-message) met `variant="plain"`, alle aan de beginkant, onder elkaar in de sectie. Gebruik hier geen [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
+
+**De tekst van een bericht is een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text) met `spacing="tight"`.** Zo blijven de regeleinden staan die iemand typt. Bij [chat](chat.md) staat hoe je getypte tekst veilig omzet.
 
 **Het veld staat onder de berichten.** Zo lees je eerst wat er gezegd is, en schrijf je daarna. Het nieuwste bericht staat het dichtst bij het veld. Komt een bericht binnen, dan zet de app het er net boven.
 
@@ -104,7 +108,9 @@ nldd-page
           size="32"
           decorative
         ></nldd-avatar>
-        <nldd-text text="We missen nog een foto van het dak. Kun je die toevoegen?"></nldd-text>
+        <nldd-rich-text spacing="tight">
+          <p>We missen nog een foto van het dak. Kun je die toevoegen?</p>
+        </nldd-rich-text>
       </nldd-message>
       <nldd-spacer size="24"></nldd-spacer>
       <nldd-message-composer
@@ -207,7 +213,7 @@ nldd-page
 </nldd-shell>
 ```
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-editor) in de composer. De editor neemt de plek van het tekstvak in, met een werkbalk erboven en de knoppen eronder. De composer maakt hem `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Wat niet past, gaat vanzelf in "Meer".
+Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-editor) in de composer. De editor neemt de plek van het tekstvak in, met een werkbalk erboven en de knoppen eronder. De composer maakt hem `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Wat niet past, gaat vanzelf in "Meer". De waarde van de composer is dan Markdown: zet die om met een Markdown-renderer en haal de HTML door een sanitizer voor je hem toont.
 
 ## Toegankelijkheid
 

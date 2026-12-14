@@ -74,7 +74,9 @@ const Template = ({
 			name=${author || nothing}
 			decorative
 		></nldd-avatar>
-		<nldd-text text="De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?"></nldd-text>
+		<nldd-rich-text spacing="tight">
+			<p>De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?</p>
+		</nldd-rich-text>
 	</nldd-message>
 `;
 
@@ -84,14 +86,20 @@ export const Varianten = {
 	render: () => html`
 		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
 			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-			<nldd-text text="De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?"></nldd-text>
+			<nldd-rich-text spacing="tight">
+				<p>De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?</p>
+			</nldd-rich-text>
 		</nldd-message>
 		<nldd-message author="Jij" datetime="2026-12-10T14:33" outgoing>
-			<nldd-text text="Ja, graag. Dan kan team Uitvoering verder."></nldd-text>
+			<nldd-rich-text spacing="tight">
+				<p>Ja, graag. Dan kan team Uitvoering verder.</p>
+			</nldd-rich-text>
 		</nldd-message>
 		<nldd-message variant="plain" author="Bram Jansen" datetime="2026-12-10T14:35">
 			<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
-			<nldd-text text="Ik pak hem morgen op."></nldd-text>
+			<nldd-rich-text spacing="tight">
+				<p>Ik pak hem morgen op.</p>
+			</nldd-rich-text>
 		</nldd-message>
 	`,
 	parameters: {
@@ -104,7 +112,9 @@ export const MetActiesEnReacties = {
 	render: () => html`
 		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
 			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-			<nldd-text text="Dossier D-318 is compleet."></nldd-text>
+			<nldd-rich-text spacing="tight">
+				<p>Dossier D-318 is compleet.</p>
+			</nldd-rich-text>
 			<nldd-icon-button
 				slot="actions"
 				appearance="neutral-transparent"
@@ -130,7 +140,9 @@ export const AntwoordVanEenAssistent = {
 	name: 'Antwoord van een assistent',
 	render: () => html`
 		<nldd-message author="Jij" datetime="2026-12-10T14:40" outgoing>
-			<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
+			<nldd-rich-text spacing="tight">
+				<p>Welke stukken mist Aanvraag A-1042 nog?</p>
+			</nldd-rich-text>
 		</nldd-message>
 		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai>
 			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
@@ -166,7 +178,9 @@ export const ToestandBusy = {
 		<nldd-spacer size="24"></nldd-spacer>
 		<nldd-message variant="plain" author="Assistent" ai busy>
 			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
-			<nldd-text text="Voor Aanvraag A-1042 ontbreken nog twee stukken:"></nldd-text>
+			<nldd-rich-text spacing="tight">
+				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
+			</nldd-rich-text>
 		</nldd-message>
 	`,
 	parameters: {

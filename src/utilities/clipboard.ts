@@ -1,10 +1,19 @@
-/** Whether this page can write to the clipboard. `navigator.clipboard` is not
- *  there off https, and a copy button would then only ever say that it failed. */
+/** Not in the DOM types: only Chromium has it. */
+type PolicyDocument = Document & { featurePolicy?: { allowsFeature: (feature: string) => boolean } };
+
+/**
+ * Whether this page can write to the clipboard. A copy button that cannot would
+ * only ever say that it failed, so it is left out. Off https there is no
+ * `navigator.clipboard`. In an iframe of another site Chromium has it and then
+ * refuses, unless the iframe has `allow="clipboard-write"`. Safari and Firefox
+ * do not say what an iframe may do, so only a plain no counts.
+ */
 export function isClipboardAvailable(): boolean {
 	return typeof window !== 'undefined'
 		&& window.isSecureContext === true
 		&& typeof navigator !== 'undefined'
-		&& typeof navigator.clipboard?.writeText === 'function';
+		&& typeof navigator.clipboard?.writeText === 'function'
+		&& (document as PolicyDocument).featurePolicy?.allowsFeature('clipboard-write') !== false;
 }
 
 /**

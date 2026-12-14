@@ -2,7 +2,7 @@ import { keymap, type EditorView } from '@codemirror/view';
 import { Prec, type EditorState, type Extension } from '@codemirror/state';
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
-import { completionStatus } from '@codemirror/autocomplete';
+import { completionStatus, currentCompletions } from '@codemirror/autocomplete';
 import { insertNewlineContinueMarkupCommand } from '@codemirror/lang-markdown';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 
@@ -16,6 +16,12 @@ function inCodeBlock(state: EditorState): boolean {
 }
 
 const continueMarkup = insertNewlineContinueMarkupCommand({ nonTightLists: false });
+
+/** Whether a typeahead shows. Right after each letter its status is pending for
+ *  a moment, with nothing in view, and Enter then sends. */
+function typeaheadOpen(state: EditorState): boolean {
+	return completionStatus(state) === 'active' || currentCompletions(state).length > 0;
+}
 
 /**
  * Enter sends, for an editor that is a message field. Off while `enabled()`
@@ -31,7 +37,7 @@ export function sendOnEnter(enabled: () => boolean, send: () => void): Extension
 		{
 			key: 'Enter',
 			run: (view) => {
-				if (!applies(view) || completionStatus(view.state) !== null || inCodeBlock(view.state)) return false;
+				if (!applies(view) || typeaheadOpen(view.state) || inCodeBlock(view.state)) return false;
 				send();
 				return true;
 			},

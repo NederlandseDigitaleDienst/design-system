@@ -2,6 +2,7 @@ import markup from './chat.html?raw';
 import assistant from './chat.assistant.html?raw';
 import contact from './chat.contact.html?raw';
 import team from './chat.team.html?raw';
+import { fromTyped } from '../message-text.js';
 import { patternStory } from '../pattern-story.js';
 
 export default {
@@ -31,9 +32,7 @@ function addOwn(list: Element, value: string): void {
 	const message = document.createElement('nldd-message');
 	message.setAttribute('author', 'Jij');
 	message.setAttribute('outgoing', '');
-	const text = document.createElement('nldd-text');
-	text.setAttribute('text', value);
-	message.append(text);
+	message.append(fromTyped(value));
 	// With the avatar the messages of the user that are there have.
 	const avatar = list.querySelector('nldd-message[outgoing] > [slot="avatar"]');
 	if (avatar) message.append(avatar.cloneNode(true));
@@ -210,13 +209,13 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 		list.append(answer);
 		composer.busy = true;
 		const words = 'Maak een foto van het hele dak en voeg hem toe aan Aanvraag A-1042. Team Uitvoering bekijkt hem binnen vijf werkdagen.'.split(' ');
-		const text = document.createElement('nldd-text');
+		const text = fromTyped('');
 		let shown = 0;
 		window.clearInterval(timer);
 		timer = window.setInterval(() => {
 			if (shown === 0) answer.append(text);
 			shown += 1;
-			text.setAttribute('text', words.slice(0, shown).join(' '));
+			text.firstElementChild!.textContent = words.slice(0, shown).join(' ');
 			if (shown === words.length || !composer.busy) {
 				window.clearInterval(timer);
 				answer.busy = false;

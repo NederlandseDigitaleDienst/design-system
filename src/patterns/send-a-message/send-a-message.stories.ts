@@ -1,5 +1,6 @@
 import markup from './send-a-message.html?raw';
 import rich from './send-a-message.rich.html?raw';
+import { fromMarkdown, fromTyped } from '../message-text.js';
 import { patternStory } from '../pattern-story.js';
 
 export default {
@@ -14,9 +15,14 @@ function wire(root: HTMLElement): void {
 		message.setAttribute('variant', 'plain');
 		message.setAttribute('author', 'Jij');
 		message.setAttribute('outgoing', '');
-		const text = document.createElement('nldd-text');
-		text.setAttribute('text', (event as CustomEvent<{ value: string }>).detail.value);
-		message.append(text);
+		const avatar = document.createElement('nldd-avatar');
+		avatar.setAttribute('slot', 'avatar');
+		avatar.setAttribute('name', 'Sanne Visser');
+		avatar.setAttribute('decorative', '');
+		message.append(avatar);
+		const { value } = (event as CustomEvent<{ value: string }>).detail;
+		// With an editor in the composer the value is Markdown.
+		message.append(composer.querySelector('nldd-text-editor') ? fromMarkdown(value) : fromTyped(value));
 		// After the last message, before the space above the field.
 		composer.previousElementSibling!.before(message);
 	});

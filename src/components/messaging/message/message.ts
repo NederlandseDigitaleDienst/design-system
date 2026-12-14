@@ -2,8 +2,10 @@
  * Nederlandse Digitale Dienst Message Component (Lit + TypeScript)
  *
  * One message in a conversation: who wrote it, when, and what. Put the text
- * in it as an nldd-text, or as an nldd-rich-text for formatted text such as
- * the answer of an assistant.
+ * in it as an nldd-rich-text with `spacing="tight"`, also when it is one line:
+ * what someone writes can have line breaks, a link or a list, and an nldd-text
+ * with `text` draws it all as one line. An nldd-text is for a line of the app
+ * itself, such as "Dit bericht is verwijderd".
  *
  * Two variants. `bubble` (the default) puts the text on a surface of its own,
  * as in the messaging apps: a message from someone else on the start side,
@@ -43,8 +45,9 @@
  * along twice, with its formatting for an app like Word and as Markdown for a
  * plain field. The button says whether it worked, as that of nldd-code-viewer
  * does. Set `no-copy` where there is nothing to copy, such as a message that is
- * only an image or that was deleted. Without https there is no button, since
- * the browser then does not allow it.
+ * only an image or that was deleted. There is no button where the browser does
+ * not allow it: without https, and in an iframe of another site without
+ * `allow="clipboard-write"`.
  *
  * What belongs under the message and stays in view goes in `footer`: the
  * reactions, the sources of an answer, or the few buttons an answer of an
@@ -64,7 +67,7 @@
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
- * @slot - The text of the message: an nldd-text, or an nldd-rich-text for formatted text
+ * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
  * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble.
  * @slot actions - What else you can do with the message than copy it, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`.
  * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble

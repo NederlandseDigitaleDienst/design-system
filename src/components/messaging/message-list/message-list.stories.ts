@@ -3,12 +3,12 @@ import './message-list.js';
 import '../../layout/divider/divider.js';
 import '../message/message.js';
 import '../../content/avatar/avatar.js';
-import '../../content/text/text.js';
 import '../../content/rich-text/rich-text.js';
 import '../message-composer/message-composer.js';
 import '../messenger/messenger.js';
 import type { NLDDMessageList } from './message-list.js';
 import type { NLDDMessage } from '../message/message.js';
+import { fromTyped } from '../../../patterns/message-text.js';
 
 /**
  * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een eigen
@@ -39,13 +39,17 @@ export default {
 const anouk = (text: string, datetime: string) => html`
 	<nldd-message author="Anouk de Vries" datetime=${datetime}>
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-		<nldd-text text=${text}></nldd-text>
+		<nldd-rich-text spacing="tight">
+			<p>${text}</p>
+		</nldd-rich-text>
 	</nldd-message>
 `;
 
 const own = (text: string, datetime: string) => html`
 	<nldd-message author="Jij" datetime=${datetime} outgoing>
-		<nldd-text text=${text}></nldd-text>
+		<nldd-rich-text spacing="tight">
+			<p>${text}</p>
+		</nldd-rich-text>
 	</nldd-message>
 `;
 
@@ -97,8 +101,7 @@ const ask = (event: CustomEvent<{ value: string }>): void => {
 	const question = document.createElement('nldd-message');
 	question.setAttribute('author', 'Jij');
 	question.setAttribute('outgoing', '');
-	question.innerHTML = '<nldd-text></nldd-text>';
-	question.querySelector('nldd-text')!.setAttribute('text', event.detail.value);
+	question.append(fromTyped(event.detail.value));
 	list.append(question);
 	const answer = document.createElement('nldd-message') as NLDDMessage;
 	answer.setAttribute('variant', 'plain');
@@ -109,13 +112,13 @@ const ask = (event: CustomEvent<{ value: string }>): void => {
 	list.append(answer);
 	composer.busy = true;
 	const words = 'Voor Aanvraag A-1042 ontbreekt nu niets meer. Team Uitvoering kan de aanvraag verder behandelen.'.split(' ');
-	const text = document.createElement('nldd-text');
+	const text = fromTyped('');
 	let shown = 0;
 	window.clearInterval(answerTimer);
 	answerTimer = window.setInterval(() => {
 		if (shown === 0) answer.append(text);
 		shown += 1;
-		text.setAttribute('text', words.slice(0, shown).join(' '));
+		text.firstElementChild!.textContent = words.slice(0, shown).join(' ');
 		if (shown === words.length || !composer.busy) {
 			window.clearInterval(answerTimer);
 			answer.busy = false;
@@ -134,7 +137,9 @@ export const MetEenAssistent = {
 		<nldd-messenger height="480px">
 			<nldd-message-list accessible-label="Gesprek met de assistent">
 				<nldd-message author="Jij" outgoing>
-					<nldd-text text="Welke stukken mist Aanvraag A-1042 nog?"></nldd-text>
+					<nldd-rich-text spacing="tight">
+						<p>Welke stukken mist Aanvraag A-1042 nog?</p>
+					</nldd-rich-text>
 				</nldd-message>
 				<nldd-message variant="plain" author="Assistent" ai>
 					<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
@@ -171,7 +176,7 @@ const loadOlder = (event: Event): void => {
 			message.setAttribute('author', i % 2 ? 'Anouk de Vries' : 'Jij');
 			if (i % 2 === 0) message.setAttribute('outgoing', '');
 			const avatar = i % 2 ? '<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>' : '';
-			message.innerHTML = `${avatar}<nldd-text text="Ouder bericht ${older}.${i}"></nldd-text>`;
+			message.innerHTML = `${avatar}<nldd-rich-text spacing="tight"><p>Ouder bericht ${older}.${i}</p></nldd-rich-text>`;
 			list.insertBefore(message, first);
 		}
 		list.loading = false;

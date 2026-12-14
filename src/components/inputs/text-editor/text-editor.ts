@@ -61,7 +61,7 @@
  * pointer or the focus is on the button, and goes when you leave it, press
  * Escape or go on in the editor. In an editable editor the button
  * is no tab stop (select and copy is the keyboard route); read-only or disabled
- * it can be focused. Without a secure context there is no button. Commands keep focus on the editor. An inline toggle wraps
+ * it can be focused. Where the browser does not allow copying (without https, or in an iframe of another site without `allow="clipboard-write"`) there is no button. Commands keep focus on the editor. An inline toggle wraps
  * the selected text (whitespace at its edges stays outside the markers), unwraps
  * a run the caret is in, and with the caret at the very end of a run steps out
  * of it. Bold that a typed space has broken (`**woord **`) keeps its styling

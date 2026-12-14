@@ -62,14 +62,14 @@ describe('patroon: chat', () => {
 		await waitForUpdate(root.querySelector('nldd-message')!);
 		root.querySelector('nldd-message-composer')!.dispatchEvent(new CustomEvent('send', { detail: { value: 'Is gelukt.' } }));
 		const messages = [...root.querySelectorAll<HTMLElement>('nldd-message')];
-		expect(messages.at(-1)!.querySelector('nldd-text')!.getAttribute('text')).toBe('Is gelukt.');
+		expect(messages.at(-1)!.querySelector('nldd-rich-text')!.innerHTML).toBe('<p>Is gelukt.</p>');
 		await waitForUpdate(messages.at(-1)!);
 		for (const message of messages) {
 			expect(message.shadowRoot!.querySelector('.message--plain')).not.toBeNull();
 			expect(message.querySelector(':scope > nldd-avatar[slot="avatar"]')).not.toBeNull();
 		}
 		// All in one column, your own too.
-		expect(new Set(messages.map((message) => Math.round(message.querySelector('nldd-text')!.getBoundingClientRect().left))).size).toBe(1);
+		expect(new Set(messages.map((message) => Math.round(message.querySelector('nldd-rich-text')!.getBoundingClientRect().left))).size).toBe(1);
 	});
 
 	it('zegt op de knop met reacties hoeveel het er zijn en welke', async () => {

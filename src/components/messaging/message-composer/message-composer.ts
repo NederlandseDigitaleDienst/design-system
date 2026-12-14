@@ -58,7 +58,7 @@
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label.
  * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-text-editor in it
- * @attr {string} value - The text. With an nldd-text-editor in it, the editor's markdown.
+ * @attr {string} value - The text, with its line breaks. With an nldd-text-editor in it, the editor's markdown.
  * @attr {boolean} disabled - Disabled state, also of the editor and the controls in `start` and `end`
  * @attr {object} translations - Override the texts of the send and stop button. Unset keys fall back to Dutch.
  *

@@ -50,7 +50,7 @@
  * @attr {string} max-height - Tallest the block may get, as a CSS length (e.g. '400px', '50vh'). Beyond it the content scrolls vertically. Unset means no cap.
  * @attr {string} language - Grammar to highlight with. Empty disables highlighting.
  * @attr {boolean} diff - The content is a unified diff: shown with line colors, old and new line numbers, and the changed words marked.
- * @attr {boolean} no-copy - Hide the copy-to-clipboard button (shown by default).
+ * @attr {boolean} no-copy - Hide the copy-to-clipboard button (shown by default). It is not there either where the browser does not allow copying: without https, and in an iframe of another site without `allow="clipboard-write"`.
  * @attr {boolean} line-numbers - Shows a column with the number of each line, the same column a diff has. Screen readers skip it and a copy leaves it out. No effect with `diff`, which numbers its lines itself.
  * @attr {boolean} wrap - Wrap long lines instead of horizontal scroll
  * @attr {object} translations - Override translation keys (e.g. the copy button
@@ -124,7 +124,7 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 	wrap = false;
 
 	/** @internal Reflects when the copy button is suppressed because the
-	 *  Clipboard API is unavailable (non-secure context), so the CSS can drop
+	 *  Clipboard API is unavailable, so the CSS can drop
 	 *  the reserved actions space just like it does for no-copy. */
 	@property({ type: Boolean, reflect: true, attribute: 'copy-unavailable' })
 	_copyUnavailable = false;
@@ -156,7 +156,7 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 	private _mutationObserver?: MutationObserver;
 
 	/* The copy button only renders when the user hasn't opted out (no-copy) AND
-	 * the Clipboard API can actually work here (secure context). Off https the
+	 * the Clipboard API can actually work here. Off https the
 	 * button would be dead, so we hide it rather than flash a failure. */
 	public get _canCopy(): boolean {
 		return !this.noCopy && isClipboardAvailable();

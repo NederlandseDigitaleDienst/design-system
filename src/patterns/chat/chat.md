@@ -40,6 +40,27 @@ nldd-popover                             een voor het hele gesprek
 
 **Met zijn tweeën hoeft de naam niet bij elk bericht.** De kant en de kleur van de bubbel zeggen wie het schreef, en met wie je praat, staat in de titelbalk. Zet daarom `hide-authors` op de [`nldd-message-list`](/componenten/message-list/). Geef elk bericht wel gewoon zijn `author` en avatar: een schermlezer hoort de naam nog, en je rendert elk gesprek op dezelfde manier. Laat het weg in een groep, ook als daar nog maar één iemand iets schreef.
 
+**De tekst van een bericht is een [`nldd-rich-text`](/componenten/rich-text/), ook als het één regel is.** Wat iemand schrijft, kan regeleinden, een link of een lijst hebben. Een [`nldd-text`](/componenten/text/) met `text` maakt daar één regel van. Geef de rich text `spacing="tight"`; de bubbel sluit er vanzelf omheen. `nldd-text` is voor een vaste regel van de app zelf, zoals "Dit bericht is verwijderd".
+
+**Zet getypte tekst nooit als HTML in de pagina.** Anders kan iemand met een bericht een script laten draaien bij wie het leest. Maak zelf de alinea's, en laat de browser de tekst erin zetten:
+
+```js
+function toParagraphs(value) {
+  return value.trim().split(/\n\s*\n/).map((lines) => {
+    const paragraph = document.createElement('p');
+    lines.split('\n').forEach((line, index) => {
+      if (index) paragraph.append(document.createElement('br'));
+      paragraph.append(line);
+    });
+    return paragraph;
+  });
+}
+
+richText.replaceChildren(...toParagraphs(event.detail.value));
+```
+
+Staat er een [`nldd-text-editor`](/componenten/text-editor/) in de composer, of schrijft een assistent het antwoord, dan is de tekst Markdown. Zet die om met een Markdown-renderer, en haal de HTML daarna door een sanitizer.
+
 **Wat je met een bericht kunt, staat ernaast.** Kopiëren zit al in elk [`nldd-message`](/componenten/message/), dus daar maak je geen knop voor. Opgemaakte tekst gaat mee als Markdown en met zijn opmaak. Elke andere actie is een [`nldd-icon-button`](/componenten/icon-button/) met `size="sm"`, in `slot="actions"` van het bericht. Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren. Houd het met kopiëren erbij op twee of drie knoppen. Wordt het er één meer, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](/componenten/menu/) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Heeft een bericht geen tekst, zet dan `no-copy`. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](/componenten/tooltip/) kort.
 
 **Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](/componenten/divider/) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer.
@@ -82,7 +103,7 @@ nldd-popover                             een voor het hele gesprek
 
 Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagina, met de messenger.
 
-**De vraag is een bubbel, het antwoord niet.** De vraag staat als `outgoing` bubbel aan de eindkant. Het antwoord krijgt zelf `variant="plain"`, en dat wint van de lijst: zonder vlak, over de volle breedte, want een antwoord is vaak langer dan een bericht en heeft opmaak, zoals een lijst of een codeblok, in een [`nldd-rich-text`](/componenten/rich-text/) met `spacing="tight"`. Dat past bij de maat van een gesprek, en alinea's blijven uit elkaar te houden.
+**De vraag is een bubbel, het antwoord niet.** De vraag staat als `outgoing` bubbel aan de eindkant. Het antwoord krijgt zelf `variant="plain"`, en dat wint van de lijst: zonder vlak, over de volle breedte, want een antwoord is vaak langer dan een bericht en heeft opmaak, zoals een lijst of een codeblok.
 
 **Zeg bij elk antwoord dat het van een AI komt.** Zet `ai` op elk bericht van de assistent. Geef de assistent een avatar met een icoon en geen naam of foto van een mens. Zie [de ontwerprichtlijnen](/handleidingen/richtlijnen/#feedback-en-state).
 

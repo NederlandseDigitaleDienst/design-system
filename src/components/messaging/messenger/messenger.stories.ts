@@ -4,10 +4,11 @@ import '../message/message.js';
 import '../message-list/message-list.js';
 import '../message-composer/message-composer.js';
 import '../../content/avatar/avatar.js';
-import '../../content/text/text.js';
+import '../../content/rich-text/rich-text.js';
 import '../../layout/divider/divider.js';
 import '../../layout/page/page.js';
 import '../../navigation/top-title-bar/top-title-bar.js';
+import { fromTyped } from '../../../patterns/message-text.js';
 
 /**
  * `nldd-messenger` is een gesprek met het veld eronder: de berichten scrollen, het
@@ -48,9 +49,7 @@ const send = (event: CustomEvent<{ value: string }>): void => {
 	message.setAttribute('outgoing', '');
 	const avatar = (event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message[outgoing] > nldd-avatar');
 	if (avatar) message.append(avatar.cloneNode(true));
-	const text = document.createElement('nldd-text');
-	text.setAttribute('text', event.detail.value);
-	message.append(text);
+	message.append(fromTyped(event.detail.value));
 	(event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message-list')!.append(message);
 };
 
@@ -58,14 +57,20 @@ const messages = html`
 	<nldd-divider text="Vandaag"></nldd-divider>
 	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-		<nldd-text text="Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?"></nldd-text>
+		<nldd-rich-text spacing="tight">
+			<p>Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?</p>
+		</nldd-rich-text>
 	</nldd-message>
 	<nldd-message author="Jij" datetime="2026-12-14T09:20" outgoing>
-		<nldd-text text="De offerte van de dakisolatie en een foto van het dak."></nldd-text>
+		<nldd-rich-text spacing="tight">
+			<p>De offerte van de dakisolatie en een foto van het dak.</p>
+		</nldd-rich-text>
 	</nldd-message>
 	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:31">
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-		<nldd-text text="De offerte staat erbij."></nldd-text>
+		<nldd-rich-text spacing="tight">
+			<p>De offerte staat erbij.</p>
+		</nldd-rich-text>
 	</nldd-message>
 `;
 
@@ -107,15 +112,21 @@ export const ZonderBubbels = {
 				<nldd-divider text="Vandaag"></nldd-divider>
 				<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
 					<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-					<nldd-text text="Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet."></nldd-text>
+					<nldd-rich-text spacing="tight">
+						<p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
+					</nldd-rich-text>
 				</nldd-message>
 				<nldd-message author="Bram Jansen" datetime="2026-12-14T09:20">
 					<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
-					<nldd-text text="Mooi. Wie pakt Aanvraag A-1043 op?"></nldd-text>
+					<nldd-rich-text spacing="tight">
+						<p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
+					</nldd-rich-text>
 				</nldd-message>
 				<nldd-message author="Jij" datetime="2026-12-14T09:31" outgoing>
 					<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
-					<nldd-text text="Die doe ik morgen."></nldd-text>
+					<nldd-rich-text spacing="tight">
+						<p>Die doe ik morgen.</p>
+					</nldd-rich-text>
 				</nldd-message>
 			</nldd-message-list>
 			<nldd-message-composer

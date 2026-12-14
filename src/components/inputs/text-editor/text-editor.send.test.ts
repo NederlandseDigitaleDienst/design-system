@@ -42,6 +42,29 @@ describe('nldd-text-editor – enter-sends', () => {
 		expect(el.value).toBe('Hallo');
 	});
 
+	it('sends right after typing, and keeps Enter for a typeahead that shows', async () => {
+		el = await editor('');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		const type = (insert: string) => {
+			const { length } = el.view.state.doc;
+			el.view.dispatch({ changes: { from: length, insert }, selection: { anchor: length + insert.length }, userEvent: 'input.type' });
+		};
+		(el as unknown as { mentionSource: () => unknown[] }).mentionSource = () => [{ id: 'anouk', label: 'Anouk' }];
+		await el.updateComplete;
+		type('Hallo');
+		// The typeahead looks for a match after each letter; this does not wait for it.
+		press(el);
+		expect(sent).toHaveBeenCalledOnce();
+		expect(el.value).toBe('Hallo');
+
+		el.view.contentDOM.focus();
+		type(' @An');
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector('.cm-tooltip-autocomplete')).not.toBeNull());
+		press(el);
+		expect(sent).toHaveBeenCalledOnce();
+	});
+
 	it('starts a new line on Shift+Enter, continuing a list', async () => {
 		el = await editor('- een');
 		const sent = vi.fn();
