@@ -285,6 +285,34 @@ describe('nldd-message', () => {
 		await vi.waitFor(() => expect(open()).toBe(false));
 	});
 
+	it('shows the actions on focus from the keyboard, and not after a click leaves the focus on a button', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
+		await waitForUpdate(el);
+		const message = el.shadowRoot!.querySelector('.message')!;
+		const shown = () => getComputedStyle(el.shadowRoot!.querySelector('.message__actions')!).opacity !== '0';
+		const corner = document.createElement('div');
+		corner.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 4px; height: 4px';
+		document.body.append(corner);
+		try {
+			await userEvent.hover(el);
+			await userEvent.click(buttons()[0]);
+			await userEvent.hover(corner);
+			el._copy.clear();
+			await waitForUpdate(el);
+			expect(el.matches(':focus-within')).toBe(true);
+			expect(message.classList.contains('has-focus')).toBe(false);
+			expect(shown()).toBe(false);
+			(document.activeElement as HTMLElement | null)?.blur();
+			await userEvent.keyboard('{Tab}');
+			buttons()[0].focus();
+			await waitForUpdate(el);
+			expect(message.classList.contains('has-focus')).toBe(true);
+			expect(shown()).toBe(true);
+		} finally {
+			corner.remove();
+		}
+	});
+
 	it('makes a rich text as wide as its text in a bubble, and only there', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Anouk"><nldd-rich-text><p>Hoi!</p></nldd-rich-text></nldd-message>');
 		await waitForUpdate(el);

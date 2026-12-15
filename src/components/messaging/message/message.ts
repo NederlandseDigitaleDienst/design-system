@@ -129,6 +129,7 @@ import { copyToClipboard, isClipboardAvailable } from '../../../utilities/clipbo
 import { CopyButtonController } from '../../../utilities/copy-button-controller.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
+import { isPointerMode } from '../../../utilities/input-modality.js';
 import { hasSlotContent, holdsContent, slottedNodes } from '../../../utilities/slot-content.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml } from '../../../utilities/plain-html.js';
@@ -275,7 +276,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_pointerIn = false;
 
-	/** @internal Whether the focus is in the message. */
+	/**
+	 * @internal Whether the keyboard brought the focus into the message. A
+	 * click on the button that copies leaves the focus on it, and the actions
+	 * would then stay in view after the pointer left.
+	 */
 	@state()
 	_focusIn = false;
 
@@ -313,8 +318,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this.addEventListener('click', this._handleClick);
 		this.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') this._pointerIn = true; });
 		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
-		this.addEventListener('focusin', () => { this._focusIn = true; });
-		this.addEventListener('focusout', () => queueMicrotask(() => { this._focusIn = this.matches(':focus-within'); }));
+		this.addEventListener('focusin', () => { this._focusIn = !isPointerMode(); });
+		this.addEventListener('focusout', () => queueMicrotask(() => { if (!this.matches(':focus-within')) this._focusIn = false; }));
 	}
 
 	/**

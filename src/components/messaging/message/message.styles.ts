@@ -376,15 +376,15 @@ export const messageStyles = css`
 	}
 
 	/* No pointer events either: the first tap shows them, and must not press one
-	   that was not in view. */
-	.message.has-actions:not(:hover, :focus-within, .shows-actions) .message__actions {
+	   that was not in view. Focus shows them only from the keyboard (has-focus). */
+	.message.has-actions:not(:hover, .has-focus, .shows-actions) .message__actions {
 		opacity: 0;
 		pointer-events: none;
 	}
 
 	/* A finger leaves :hover behind where it tapped. */
 	@media (any-hover: none) {
-		.message.has-actions:hover:not(:focus-within, .shows-actions) .message__actions {
+		.message.has-actions:hover:not(.has-focus, .shows-actions) .message__actions {
 			opacity: 0;
 			pointer-events: none;
 		}

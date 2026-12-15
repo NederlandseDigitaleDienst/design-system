@@ -283,6 +283,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'has-wide-actions': !row && layout.buttons.length + (layout.more ? 1 : 0) > 1,
 		'is-highlighted': opened,
 		'shows-actions': opened || component._copy.state !== 'idle',
+		'has-focus': component._focusIn,
 		'has-footer': component._hasFooter,
 		'has-attachments': component._hasAttachments,
 		'has-text': component._hasText || component.busy,
