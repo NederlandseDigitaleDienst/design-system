@@ -62198,7 +62198,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A button that copies, and says whether that worked: a check mark and a\ntooltip on the button, and the words for a screen reader. Used by\nnldd-code-viewer and nldd-message, which import nldd-icon-button and\nnldd-tooltip, and put `renderButton()` and, in an element with\n`role=\"status\"`, `announcement` in their template.\n\nThe outcome stays while the pointer or the focus is on the button (WCAG\n1.4.13): a timer took it away before a screen magnifier user had found it.\nLeaving the button, Escape or a scroll clears it.",
+          "description": "A button that copies, and says whether that worked: a check mark and a\ntooltip on the button, and the words for a screen reader. Used by\nnldd-code-viewer and nldd-message, which import nldd-icon-button and\nnldd-tooltip, and put `renderButton()` and, in an element with\n`role=\"status\"`, `announcement` in their template.\n\nThe outcome stays while the pointer or the focus is on the button (WCAG\n1.4.13): a timer took it away before a screen magnifier user had found it.\nLeaving the button, Escape, a scroll or a resize clears it: the page moves\nunder it, and the button may leave the screen.",
           "name": "CopyButtonController",
           "members": [
             {

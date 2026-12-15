@@ -414,6 +414,28 @@ describe('nldd-code-viewer', () => {
 		}
 	});
 
+	it('a resize clears the outcome, as a scroll does', async () => {
+		const originalClipboard = navigator.clipboard;
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+		try {
+			el = await fixture<NLDDCodeViewer>('<nldd-code-viewer>x</nldd-code-viewer>');
+			const viewer = el as unknown as NLDDCodeViewer;
+			await viewer.updateComplete;
+			const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
+			await viewer._copy.press({ currentTarget: button } as unknown as Event);
+			await viewer.updateComplete;
+			expect(viewer._copy.state).toBe('success');
+			window.dispatchEvent(new Event('resize'));
+			await viewer.updateComplete;
+			expect(viewer._copy.state).toBe('idle');
+			const iconBtn = el.shadowRoot!.querySelector('nldd-icon-button')!;
+			expect(iconBtn.getAttribute('icon')).toBe('copy');
+			expect(el.shadowRoot!.querySelector('nldd-tooltip')!.hasAttribute('open')).toBe(false);
+		} finally {
+			Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
+		}
+	});
+
 	// The content of nldd-page scrolls in its shadow root, where a scroll
 	// event never reaches the document.
 	it('a scroller in a shadow root clears the outcome too', async () => {

@@ -31,7 +31,8 @@ const TOUCH_DURATION_MS = 2000;
  *
  * The outcome stays while the pointer or the focus is on the button (WCAG
  * 1.4.13): a timer took it away before a screen magnifier user had found it.
- * Leaving the button, Escape or a scroll clears it.
+ * Leaving the button, Escape, a scroll or a resize clears it: the page moves
+ * under it, and the button may leave the screen.
  */
 export class CopyButtonController implements ReactiveController {
 	private _state: CopyState = 'idle';
@@ -91,7 +92,14 @@ export class CopyButtonController implements ReactiveController {
 		if (state === this._state) return;
 		this._state = state;
 		this._stopScroll?.();
-		this._stopScroll = state === 'idle' ? undefined : onAncestorScroll(this.host, this.clear);
+		this._stopScroll = undefined;
+		if (state === 'idle') return this.host.requestUpdate();
+		const stopScroll = onAncestorScroll(this.host, this.clear);
+		window.addEventListener('resize', this.clear);
+		this._stopScroll = () => {
+			stopScroll();
+			window.removeEventListener('resize', this.clear);
+		};
 		this.host.requestUpdate();
 	}
 
