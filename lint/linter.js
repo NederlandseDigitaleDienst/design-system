@@ -58,7 +58,7 @@ function fromAncestors(node, tags, anyDescendantAttrs) {
 	return attrs;
 }
 
-/** Per tag and attribute, the rules in `api` about a name that is gone: `nldd-text-editor` → `appearance` → its two rules. */
+/** Per tag and attribute, the rules in `api` about a name that is gone: `nldd-rich-text-editor` → `appearance` → its two rules. */
 function removedAttributeRules(rules) {
 	const by = {};
 	for (const rule of rules) {
@@ -282,7 +282,7 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 		icons: new Set(data.icons),
 		anyChildAttrs: Object.assign({}, ...Object.values(data.tags).map((tag) => tag.childAttrs)),
 		anyDescendantAttrs: Object.assign({}, ...Object.values(data.tags).map((tag) => tag.descendantAttrs ?? {})),
-		// Set on any element, such as `text-editor-for` on a toolbar elsewhere on the page.
+		// Set on any element, such as `rich-text-editor-for` on a toolbar elsewhere on the page.
 		globalAttrs: Object.assign({}, ...Object.values(data.tags).map((tag) => tag.globalAttrs ?? {})),
 		translations: data.translations ?? {},
 		removedKeys: data.removedKeys ?? {},

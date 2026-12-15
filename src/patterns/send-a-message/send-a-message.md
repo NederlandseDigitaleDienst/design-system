@@ -12,7 +12,7 @@ nldd-page
        ├─ nldd-message             variant="plain", een per bericht
        ├─ nldd-spacer
        └─ nldd-message-composer
-            └─ nldd-text-editor    alleen als opmaak nodig is
+            └─ nldd-rich-text-editor    alleen als opmaak nodig is
 ```
 
 <!-- voorbeeld: Standaard -->
@@ -33,7 +33,7 @@ nldd-page
 
 <!-- voorbeeld: MetOpmaak -->
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-text-editor`](/componenten/text-editor/) in de composer. De editor neemt de plek van het tekstvak in, met een werkbalk erboven en de knoppen eronder. De composer maakt hem `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Wat niet past, gaat vanzelf in "Meer". De waarde van de composer is dan Markdown: zet die om met een Markdown-renderer en haal de HTML door een sanitizer voor je hem toont.
+Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) in de composer. De editor neemt de plek van het tekstvak in, met een werkbalk erboven en de knoppen eronder. De composer maakt hem `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Wat niet past, gaat vanzelf in "Meer". De waarde van de composer is dan Markdown: zet die om met een Markdown-renderer en haal de HTML door een sanitizer voor je hem toont.
 
 ## Toegankelijkheid
 

@@ -254,17 +254,17 @@ export const devRules: DevRule[] = [
 	{
 		"id": "editor-appearance-no-effect",
 		"message": "An editor is framed by default and `appearance=\"input-field\"` does nothing; remove it.",
-		"context": "nldd-text-editor[appearance=\"input-field\"], nldd-code-editor[appearance=\"input-field\"]"
+		"context": "nldd-rich-text-editor[appearance=\"input-field\"], nldd-code-editor[appearance=\"input-field\"]"
 	},
 	{
 		"id": "editor-appearance-renamed",
 		"message": "`appearance=\"simple\"` is now the boolean `embedded`. Replace it here and on every other editor.",
-		"context": "nldd-text-editor[appearance=\"simple\"], nldd-code-editor[appearance=\"simple\"]"
+		"context": "nldd-rich-text-editor[appearance=\"simple\"], nldd-code-editor[appearance=\"simple\"]"
 	},
 	{
 		"id": "editor-needs-name",
 		"message": "An editor needs `accessible-label`, `input-id` or a labeled nldd-form-field around it, or it has no accessible name (WCAG SC 4.1.2).",
-		"context": "nldd-code-editor, nldd-text-editor",
+		"context": "nldd-code-editor, nldd-rich-text-editor",
 		"assert": "[accessible-label]:not([accessible-label=\"\"]), [input-id]:not([input-id=\"\"])",
 		"properties": [
 			"accessibleLabel",
@@ -299,7 +299,7 @@ export const devRules: DevRule[] = [
 		"id": "form-field-needs-input",
 		"message": "nldd-form-field holds no form input, so the label cannot name anything or move focus into it.",
 		"context": "nldd-form-field[label]:not([label=\"\"]):has(> :not([slot=\"help-text\"]))",
-		"assert": ":has(:is(input:not([type=\"hidden\"]), nldd-checkbox, nldd-checkbox-field, nldd-checkbox-group, nldd-code-editor, nldd-combo-box, nldd-date-field, nldd-date-picker, nldd-dropdown, nldd-file-field, nldd-multi-line-text-field, nldd-number-field, nldd-one-time-code-field, nldd-password-field, nldd-radio-button, nldd-radio-button-field, nldd-radio-button-group, nldd-search-field, nldd-segmented-control, nldd-slider, nldd-stepper, nldd-swatch-picker, nldd-switch, nldd-switch-field, nldd-text-editor, nldd-text-field, nldd-time-field, nldd-time-picker, nldd-toggle-button, nldd-toggle-button-group, nldd-token-field, select, textarea)), :state(has-input)",
+		"assert": ":has(:is(input:not([type=\"hidden\"]), nldd-checkbox, nldd-checkbox-field, nldd-checkbox-group, nldd-code-editor, nldd-combo-box, nldd-date-field, nldd-date-picker, nldd-dropdown, nldd-file-field, nldd-multi-line-text-field, nldd-number-field, nldd-one-time-code-field, nldd-password-field, nldd-radio-button, nldd-radio-button-field, nldd-radio-button-group, nldd-rich-text-editor, nldd-search-field, nldd-segmented-control, nldd-slider, nldd-stepper, nldd-swatch-picker, nldd-switch, nldd-switch-field, nldd-text-field, nldd-time-field, nldd-time-picker, nldd-toggle-button, nldd-toggle-button-group, nldd-token-field, select, textarea)), :state(has-input)",
 		"properties": []
 	},
 	{
@@ -852,6 +852,41 @@ export const devRules: DevRule[] = [
 		"context": "nldd-rich-text[color]"
 	},
 	{
+		"id": "rich-text-editor-attributes-renamed",
+		"message": "`text-editor-for` and `text-editor-command` are now `rich-text-editor-for` and `rich-text-editor-command`, after nldd-rich-text-editor. Rename them here and on every other control.",
+		"context": "[text-editor-for], [text-editor-command]"
+	},
+	{
+		"id": "rich-text-editor-command-needs-editor",
+		"message": "A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor or inside an element with `rich-text-editor-for`, or it drives no editor.",
+		"context": "[rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
+		"assert": "nldd-rich-text-editor [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"]) [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"])[rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
+		"properties": [
+			"richTextEditorCommand",
+			"richTextEditorFor"
+		]
+	},
+	{
+		"id": "rich-text-editor-command-not-found",
+		"message": "runCommand() got a name that is not a command.",
+		"context": "nldd-rich-text-editor:state(unknown-command)"
+	},
+	{
+		"id": "rich-text-editor-command-renamed",
+		"message": "The `highlight` command is now `textHighlight`, and the old name does nothing. Rename it here and on every other control.",
+		"context": "[rich-text-editor-command=\"highlight\"]"
+	},
+	{
+		"id": "rich-text-editor-tag-renamed",
+		"message": "This editor is now `nldd-rich-text-editor`, beside nldd-rich-text that shows what it writes. Rename the tag, its import and its class, here and on every page.",
+		"context": "nldd-text-editor"
+	},
+	{
+		"id": "rich-text-editor-typeahead-query-invalid",
+		"message": "The query of this typeahead is not a valid regular expression; the default is used.",
+		"context": "nldd-rich-text-editor:state(invalid-typeahead-query)"
+	},
+	{
 		"id": "rich-text-no-inline-content",
 		"message": "Bare text or an inline element is a direct child, and each one lands in a column of 0px. Wrap it in a block element such as `p` where the content is made, or put plain text in nldd-text.",
 		"context": "nldd-rich-text:state(inline-content)"
@@ -1194,31 +1229,6 @@ export const devRules: DevRule[] = [
 		"context": "nldd-text:state(custom-size-below-floor)"
 	},
 	{
-		"id": "text-editor-command-needs-editor",
-		"message": "A control with `text-editor-command` needs to be inside nldd-text-editor or inside an element with `text-editor-for`, or it drives no editor.",
-		"context": "[text-editor-command]:not([text-editor-command=\"\"])",
-		"assert": "nldd-text-editor [text-editor-command]:not([text-editor-command=\"\"]), [text-editor-for]:not([text-editor-for=\"\"]) [text-editor-command]:not([text-editor-command=\"\"]), [text-editor-for]:not([text-editor-for=\"\"])[text-editor-command]:not([text-editor-command=\"\"])",
-		"properties": [
-			"textEditorCommand",
-			"textEditorFor"
-		]
-	},
-	{
-		"id": "text-editor-command-not-found",
-		"message": "runCommand() got a name that is not a command.",
-		"context": "nldd-text-editor:state(unknown-command)"
-	},
-	{
-		"id": "text-editor-command-renamed",
-		"message": "The `highlight` command is now `textHighlight`, and the old name does nothing. Rename it here and on every other control.",
-		"context": "[text-editor-command=\"highlight\"]"
-	},
-	{
-		"id": "text-editor-typeahead-query-invalid",
-		"message": "The query of this typeahead is not a valid regular expression; the default is used.",
-		"context": "nldd-text-editor:state(invalid-typeahead-query)"
-	},
-	{
 		"id": "text-field-button-size-no-effect",
 		"message": "The button in the `button` slot has a size of its own, but the field sets it: `sm` in a field of `md`, `xs` in one of `sm`. Leave the size off the button.",
 		"context": "nldd-text-field:state(own-button-size-overwritten)"
@@ -1377,7 +1387,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "variant-renamed",
 		"message": "The `variant` attribute is now `appearance`. Rename it here and on every other element like this one.",
-		"context": ":is(nldd-button, nldd-button-bar, nldd-icon-button, nldd-split-button, nldd-keyboard-shortcut, nldd-code-viewer, nldd-code-editor, nldd-text-editor, nldd-list)[variant]"
+		"context": ":is(nldd-button, nldd-button-bar, nldd-icon-button, nldd-split-button, nldd-keyboard-shortcut, nldd-code-viewer, nldd-code-editor, nldd-rich-text-editor, nldd-list)[variant]"
 	},
 	{
 		"id": "website-no-sticky-header",
@@ -2500,6 +2510,16 @@ export const devRules: DevRule[] = [
 		"context": "nldd-rich-text[spacing]:not([spacing=\"flat\"], [spacing=\"loose\"], [spacing=\"snug\"], [spacing=\"tight\"])"
 	},
 	{
+		"id": "invalid-value-rich-text-editor-resize",
+		"message": "`resize` on nldd-rich-text-editor takes: auto, none, vertical.",
+		"context": "nldd-rich-text-editor[resize]:not([resize=\"auto\"], [resize=\"none\"], [resize=\"vertical\"])"
+	},
+	{
+		"id": "invalid-value-rich-text-editor-syntax",
+		"message": "`syntax` on nldd-rich-text-editor takes: hidden, visible.",
+		"context": "nldd-rich-text-editor[syntax]:not([syntax=\"hidden\"], [syntax=\"visible\"])"
+	},
+	{
 		"id": "invalid-value-search-field-size",
 		"message": "`size` on nldd-search-field takes: md, sm.",
 		"context": "nldd-search-field[size]:not([size=\"md\"], [size=\"sm\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
@@ -2918,16 +2938,6 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-text-cell-query-mark-mode",
 		"message": "`query-mark-mode` on nldd-text-cell takes: match, predictive.",
 		"context": "nldd-text-cell[query-mark-mode]:not([query-mark-mode=\"match\"], [query-mark-mode=\"predictive\"])"
-	},
-	{
-		"id": "invalid-value-text-editor-resize",
-		"message": "`resize` on nldd-text-editor takes: auto, none, vertical.",
-		"context": "nldd-text-editor[resize]:not([resize=\"auto\"], [resize=\"none\"], [resize=\"vertical\"])"
-	},
-	{
-		"id": "invalid-value-text-editor-syntax",
-		"message": "`syntax` on nldd-text-editor takes: hidden, visible.",
-		"context": "nldd-text-editor[syntax]:not([syntax=\"hidden\"], [syntax=\"visible\"])"
 	},
 	{
 		"id": "invalid-value-text-field-size",

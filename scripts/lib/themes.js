@@ -732,7 +732,7 @@ export const STATUS_TINT_IN_DARK = new Set([
 	'--components-card-is-hovered-border-color',
 	'--components-card-is-active-background-color',
 	'--components-card-is-active-border-color',
-	'--components-text-editor-drag-ghost-background-color',
+	'--components-rich-text-editor-drag-ghost-background-color',
 ]);
 
 /**
@@ -745,14 +745,14 @@ export const STATUS_IN_COLOR = new Set([
 	'--semantics-steps-is-current-background-color',
 	'--semantics-text-selection-background-color',
 	'--semantics-input-fields-caret-color',
-	'--components-text-editor-drop-cursor-color',
-	'--components-text-editor-link-badge-content-color',
-	'--components-text-editor-link-badge-background-color',
-	'--components-text-editor-link-badge-highlight-border-color',
-	'--components-text-editor-link-badge-is-hovered-background-color',
-	'--components-text-editor-link-badge-is-active-background-color',
-	'--components-text-editor-link-badge-is-hovered-highlight-border-color',
-	'--components-text-editor-link-badge-is-active-highlight-border-color',
+	'--components-rich-text-editor-drop-cursor-color',
+	'--components-rich-text-editor-link-badge-content-color',
+	'--components-rich-text-editor-link-badge-background-color',
+	'--components-rich-text-editor-link-badge-highlight-border-color',
+	'--components-rich-text-editor-link-badge-is-hovered-background-color',
+	'--components-rich-text-editor-link-badge-is-active-background-color',
+	'--components-rich-text-editor-link-badge-is-hovered-highlight-border-color',
+	'--components-rich-text-editor-link-badge-is-active-highlight-border-color',
 	'--semantics-mentions-background-color',
 	'--semantics-mentions-content-color',
 	'--semantics-mentions-highlight-border-color',
@@ -799,7 +799,7 @@ const SECTIONS = [
 	['## Notification', '--components-notification-'],
 	['## Progress bar', '--components-progress-bar-'],
 	['## Progress circle', '--components-progress-circle-'],
-	['## Text editor', '--components-text-editor-'],
+	['## Rich text editor', '--components-rich-text-editor-'],
 	['## Status bar', '--components-status-bar-'],
 ];
 

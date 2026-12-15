@@ -18,7 +18,7 @@
  * gutter (click a number to move the caret to that line).
  *
  * @element nldd-code-editor
- * @related nldd-code-viewer, nldd-text-editor
+ * @related nldd-code-viewer, nldd-rich-text-editor
  *
  * @attr {'none'|'vertical'|'auto'} resize - 'none' (fixed) | 'vertical' (drag) | 'auto' (grow, default)
  * @attr {number} rows - Minimum visible rows (the floor in every resize mode). Default: 6.

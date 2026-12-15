@@ -281,10 +281,10 @@ const overview = (scheme: 'light' | 'dark') => html`
 
 		${section('Tekst', html`
 			<nldd-container max-width="480px">
-				<nldd-text-editor
+				<nldd-rich-text-editor
 					accessible-label="Notitie"
 					.value=${EDITOR_VALUE}
-				></nldd-text-editor>
+				></nldd-rich-text-editor>
 				<nldd-spacer size="12"></nldd-spacer>
 				<nldd-rich-text>
 					<p>Bespreek dit met <a href="#" data-mention>Anouk de Vries</a> en <span data-mention>Bram Jansen</span>, zie de <a href="#">richtlijn</a>.</p>

@@ -10,7 +10,7 @@
  * controls in `start` and `end` the text stays beside the send button, which
  * stands at the last line.
  *
- * Put an nldd-text-editor in it for formatting, mentions and a toolbar: the
+ * Put an nldd-rich-text-editor in it for formatting, mentions and a toolbar: the
  * composer makes it `embedded`, gives it `enter-sends`, one row to start from
  * and ten at most (`rows` and `max-rows`, unless you set them), and its own
  * `accessible-label` and `placeholder`, and the editor takes the place of the
@@ -72,22 +72,22 @@
  *
  * @element nldd-message-composer
  * @keywords chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea
- * @related nldd-messenger, nldd-attachment, nldd-text-editor, nldd-multi-line-text-field
+ * @related nldd-messenger, nldd-attachment, nldd-rich-text-editor, nldd-multi-line-text-field
  *
- * @attr {string} placeholder - Placeholder text, also passed to an nldd-text-editor in it
+ * @attr {string} placeholder - Placeholder text, also passed to an nldd-rich-text-editor in it
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
- * @attr {string} accessible-label - The name of the field, also passed to an nldd-text-editor in it. Needed: a message field rarely has a visible label.
+ * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
  * @attr {boolean} no-attachment-button - Leaves out the paperclip of `attachable`, for a button of your own in `start` that calls `showAttachmentPicker()`. Dropping and pasting stay.
  * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
- * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-text-editor in it
- * @attr {string} value - The text, with its line breaks. With an nldd-text-editor in it, the editor's markdown.
+ * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
+ * @attr {string} value - The text, with its line breaks. With an nldd-rich-text-editor in it, the editor's markdown.
  * @attr {string} accept - The file types the picker of `attachable` offers, as on a native file input (e.g. 'image/*,.pdf')
  * @attr {boolean} disabled - Disabled state, also of the editor and the controls in `start` and `end`
  * @attr {object} translations - Override the texts of the buttons and of the drop area. Unset keys fall back to Dutch.
  *
  * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
  *
- * @slot - An nldd-text-editor, in place of the plain textarea
+ * @slot - An nldd-rich-text-editor, in place of the plain textarea
  * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to or edit, suggestions
  * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
  * @slot start - Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
@@ -112,7 +112,7 @@ import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
-import type { NLDDTextEditor } from '../../inputs/text-editor/text-editor.js';
+import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
 export interface MessageComposerSendDetail {
 	value: string;
@@ -181,9 +181,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
-	/** @internal The nldd-text-editor in the default slot, if there is one. */
+	/** @internal The nldd-rich-text-editor in the default slot, if there is one. */
 	@state()
-	_editor: NLDDTextEditor | null = null;
+	_editor: NLDDRichTextEditor | null = null;
 
 	/** @internal Whether `start` holds anything, so an empty one takes no room. */
 	@state()
@@ -328,7 +328,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal */
 	_handleDefaultSlotChange = (event: Event): void => {
 		const slot = event.target as HTMLSlotElement;
-		const editor = (slot.assignedElements().find((element) => element.localName === 'nldd-text-editor') ?? null) as NLDDTextEditor | null;
+		const editor = (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
 		if (editor === this._editor) return;
 		this._editor?.removeController(this._editorValue);
 		this._editor = editor;

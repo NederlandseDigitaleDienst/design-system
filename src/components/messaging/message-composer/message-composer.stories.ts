@@ -2,7 +2,7 @@ import { action } from 'storybook/actions';
 import { html, nothing } from 'lit';
 import './message-composer.js';
 import '../../content/attachment/attachment.js';
-import '../../inputs/text-editor/text-editor.js';
+import '../../inputs/rich-text-editor/rich-text-editor.js';
 import '../../inputs/toggle-button/toggle-button.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/button/button.js';
@@ -18,7 +18,7 @@ import type { NLDDMessageComposer } from './message-composer.js';
  * `nldd-message-composer` is het veld waarin je een bericht schrijft, zoals in
  * een chat: de tekst, een verstuurknop en ruimte voor wat bij het bericht hoort.
  * Enter verstuurt, Shift+Enter begint een nieuwe regel. Zonder inhoud heeft het
- * een eigen tekstvak; zet er een `nldd-text-editor` in voor opmaak, mentions en
+ * een eigen tekstvak; zet er een `nldd-rich-text-editor` in voor opmaak, mentions en
  * een werkbalk.
  */
 export default {
@@ -214,35 +214,35 @@ export const MetTeksteditor = {
 			accessible-label="Bericht"
 			@send=${log}
 		>
-			<nldd-text-editor .mentionSource=${findPeople}>
+			<nldd-rich-text-editor .mentionSource=${findPeople}>
 				<nldd-toolbar
 					slot="toolbar"
 					accessible-label="Opmaak"
 				>
 					<nldd-toolbar-item slot="start">
 						<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
-							<nldd-segmented-control-item text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
-							<nldd-segmented-control-item text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
+							<nldd-segmented-control-item rich-text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
+							<nldd-segmented-control-item rich-text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
 						</nldd-segmented-control>
 						<nldd-menu-group slot="overflow" text="Nadruk">
-							<nldd-menu-item type="checkbox" text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
-							<nldd-menu-item type="checkbox" text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
+							<nldd-menu-item type="checkbox" rich-text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
+							<nldd-menu-item type="checkbox" rich-text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
 						</nldd-menu-group>
 					</nldd-toolbar-item>
 					<nldd-toolbar-item slot="start">
-						<nldd-toggle-button appearance="neutral-base" text-editor-command="inlineCode" variant="icon" icon="code" accessible-label="Code" shortcut="Ctrl+E" shortcut-mac="Cmd+E"></nldd-toggle-button>
-						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="inlineCode" text="Code" icon="code"></nldd-menu-item>
+						<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="inlineCode" variant="icon" icon="code" accessible-label="Code" shortcut="Ctrl+E" shortcut-mac="Cmd+E"></nldd-toggle-button>
+						<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="inlineCode" text="Code" icon="code"></nldd-menu-item>
 					</nldd-toolbar-item>
 					<nldd-toolbar-item slot="start">
-						<nldd-toggle-button appearance="neutral-base" text-editor-command="link" variant="icon" icon="link" accessible-label="Link" shortcut="Ctrl+K" shortcut-mac="Cmd+K"></nldd-toggle-button>
-						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="link" text="Link" icon="link"></nldd-menu-item>
+						<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="link" variant="icon" icon="link" accessible-label="Link" shortcut="Ctrl+K" shortcut-mac="Cmd+K"></nldd-toggle-button>
+						<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="link" text="Link" icon="link"></nldd-menu-item>
 					</nldd-toolbar-item>
 					<nldd-toolbar-item slot="start">
-						<nldd-toggle-button appearance="neutral-base" text-editor-command="bulletList" variant="icon" icon="bullet-list" accessible-label="Opsomming"></nldd-toggle-button>
-						<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="bulletList" text="Opsomming" icon="bullet-list"></nldd-menu-item>
+						<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="bulletList" variant="icon" icon="bullet-list" accessible-label="Opsomming"></nldd-toggle-button>
+						<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="bulletList" text="Opsomming" icon="bullet-list"></nldd-menu-item>
 					</nldd-toolbar-item>
 				</nldd-toolbar>
-			</nldd-text-editor>
+			</nldd-rich-text-editor>
 			<nldd-icon-button
 				slot="start"
 				appearance="neutral-transparent"
@@ -282,7 +282,7 @@ export const MetTeksteditor = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met een `nldd-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De tekst krijgt dan de volle breedte, met de werkbalk erboven op maat sm en zonder scheidingslijn, en de knoppen staan in een rij eronder. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
+				story: 'Met een `nldd-rich-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De tekst krijgt dan de volle breedte, met de werkbalk erboven op maat sm en zonder scheidingslijn, en de knoppen staan in een rij eronder. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
 			},
 		},
 	},

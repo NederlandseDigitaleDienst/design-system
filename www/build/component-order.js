@@ -24,7 +24,7 @@ export const COMPONENT_ORDER = {
 		['checkbox', 'checkbox-field', 'checkbox-group', 'radio-button', 'radio-button-field', 'radio-button-group', 'switch', 'switch-field'],
 		['segmented-control', 'toggle-button', 'toggle-button-group', 'swatch-picker', 'slider'],
 		['date-field', 'date-picker', 'time-field', 'time-picker'],
-		['text-editor', 'code-editor'],
+		['rich-text-editor', 'code-editor'],
 	],
 	Layout: [
 		['shell', 'page'],

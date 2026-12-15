@@ -45,7 +45,7 @@
  * ## Mentions
  * An element with `data-mention` reads as a mention: the name in the mention
  * color with the @ icon in front of it. Use `<a href="…" data-mention>` when the
- * person has a page to go to: it becomes the tinted token nldd-text-editor shows,
+ * person has a page to go to: it becomes the tinted token nldd-rich-text-editor shows,
  * and the tint is what says you can follow it. Use `<span data-mention>` when
  * not: it keeps the color and the icon, without the tint. Write the name without
  * the `@`: the rich text draws it. A mention in the editor's value, `[@Name](user:id)`, comes out

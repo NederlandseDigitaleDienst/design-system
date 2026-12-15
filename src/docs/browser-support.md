@@ -40,15 +40,15 @@ Nog niet in elke grote browser. Een deel ervan heeft alleen op een telefoon of a
 | Feature | Waar | Zonder |
 | --- | --- | --- |
 | `autocapitalize` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/) met `uppercase` | Het toetsenbord van de telefoon schakelt niet vanzelf naar hoofdletters. |
-| `box-decoration-break` | Een mention in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-text-editor`](/componenten/text-editor/) | Loopt een mention over meer regels, dan krijgen de regels niet afzonderlijk ronde hoeken en een rand. |
+| `box-decoration-break` | Een mention in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-rich-text-editor`](/componenten/rich-text-editor/) | Loopt een mention over meer regels, dan krijgen de regels niet afzonderlijk ronde hoeken en een rand. |
 | `cursor` | Wat je kunt aanklikken of slepen | De gewone cursor. Een touchscreen heeft er geen. |
 | `forced-colors` | [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/), [`nldd-swatch-picker`](/componenten/swatch-picker/) en de cellen | `forced-color-adjust` speelt alleen bij geforceerde kleuren, en die kent Safari niet. |
 | `grid-lanes` | [`nldd-collection`](/componenten/collection/) en [`nldd-container`](/componenten/container/) met `layout="lanes"` | Een gewoon raster in de collectie en kolommen in de container, in plaats van banen waarin elk item onder het kortste komt. |
 | `hyphenate-limit-chars` | [`nldd-rich-text`](/componenten/rich-text/) en tekst die afbreekt | De browser breekt woorden af met zijn eigen grenzen. |
 | `interpolate-size` | [`nldd-accordion`](/componenten/accordion/), [`nldd-admonition`](/componenten/admonition/), een `<details>` in [`nldd-rich-text`](/componenten/rich-text/) | Openen en sluiten gaan zonder overgang. |
 | `overscroll-behavior` | [`nldd-page`](/componenten/page/) | Scrol je voorbij het einde van een pagina in een paneel, dan kan wat eromheen staat meebewegen. |
-| `resize` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/), [`nldd-code-editor`](/componenten/code-editor/), [`nldd-text-editor`](/componenten/text-editor/) | Geen greep om het veld groter te slepen. Op een telefoon is die er nooit. |
-| `selection` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/), [`nldd-text-editor`](/componenten/text-editor/) | Geselecteerde tekst krijgt de kleur van de browser. |
+| `resize` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/), [`nldd-code-editor`](/componenten/code-editor/), [`nldd-rich-text-editor`](/componenten/rich-text-editor/) | Geen greep om het veld groter te slepen. Op een telefoon is die er nooit. |
+| `selection` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/), [`nldd-rich-text-editor`](/componenten/rich-text-editor/) | Geselecteerde tekst krijgt de kleur van de browser. |
 | `text-size-adjust` | De reset van het document, [`nldd-code-viewer`](/componenten/code-viewer/) | Een telefoon kan de tekst zelf vergroten als je hem draait. Op een computer speelt het niet. |
 | `text-wrap-pretty` | Tekst in de meeste componenten | De browser breekt de regels af zoals hij gewend is, en de laatste regel kan één los woord hebben. |
 | `transition-behavior` | [`nldd-activity-indicator`](/componenten/activity-indicator/) | Het vlak erover verschijnt en verdwijnt zonder te faden. |

@@ -222,7 +222,7 @@ function toParagraphs(value) {
 richText.replaceChildren(...toParagraphs(event.detail.value));
 ```
 
-Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-editor) in de composer, of schrijft een assistent het antwoord, dan is de tekst Markdown. Zet die om met een Markdown-renderer, en haal de HTML daarna door een sanitizer.
+Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer, of schrijft een assistent het antwoord, dan is de tekst Markdown. Zet die om met een Markdown-renderer, en haal de HTML daarna door een sanitizer.
 
 **Wat je met een bericht kunt, zet je in `actions`.** Een [`nldd-message`](../../nldd-design/reference.md#nldd-message) kent een vaste set: reageren, beantwoorden, kopiëren, beoordelen, opnieuw proberen, voorlezen, delen, doorsturen, bewerken en verwijderen. Noem wat er kan, in welke volgorde ook. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien en een vertaling ze overal meeneemt. Naast het bericht is plek voor twee knoppen, en de rest staat in een menu, met Verwijderen in rood onderaan. Een actie van je eigen app is een [`nldd-menu-item`](../../nldd-design/reference.md#nldd-menu) in `slot="menu"`, en staat in dat menu boven Verwijderen. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren.
 

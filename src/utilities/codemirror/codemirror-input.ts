@@ -9,7 +9,7 @@ import { NLDDCodeMirrorElement } from './codemirror-element.js';
 
 /**
  * Shared base for the CodeMirror editors that are form controls
- * (nldd-code-editor, nldd-text-editor). nldd-code-viewer is not one, so this
+ * (nldd-code-editor, nldd-rich-text-editor). nldd-code-viewer is not one, so this
  * sits between NLDDCodeMirrorElement and the two editors.
  *
  * It owns what a form control needs and both editors did the same way: the

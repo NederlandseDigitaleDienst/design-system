@@ -1855,15 +1855,15 @@
 
 	/* ## Text editor */
 
-	--components-text-editor-drop-cursor-color: var(--primitives-color-accent-600);
-	--components-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
-	--components-text-editor-link-badge-content-color: var(--primitives-color-accent-700);
-	--components-text-editor-link-badge-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-150));
-	--components-text-editor-link-badge-highlight-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-200));
-	--components-text-editor-link-badge-is-hovered-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-200));
-	--components-text-editor-link-badge-is-active-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
-	--components-text-editor-link-badge-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
-	--components-text-editor-link-badge-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-200), var(--primitives-color-accent-300));
+	--components-rich-text-editor-drop-cursor-color: var(--primitives-color-accent-600);
+	--components-rich-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
+	--components-rich-text-editor-link-badge-content-color: var(--primitives-color-accent-700);
+	--components-rich-text-editor-link-badge-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-150));
+	--components-rich-text-editor-link-badge-highlight-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-200));
+	--components-rich-text-editor-link-badge-is-hovered-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-200));
+	--components-rich-text-editor-link-badge-is-active-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
+	--components-rich-text-editor-link-badge-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
+	--components-rich-text-editor-link-badge-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-200), var(--primitives-color-accent-300));
 
 
 	/* ## Progress bar */

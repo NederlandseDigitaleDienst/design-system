@@ -18,7 +18,7 @@ nldd-page
        ├─ nldd-message             variant="plain", een per bericht
        ├─ nldd-spacer
        └─ nldd-message-composer
-            └─ nldd-text-editor    alleen als opmaak nodig is
+            └─ nldd-rich-text-editor    alleen als opmaak nodig is
 ```
 
 ```html
@@ -113,7 +113,7 @@ nldd-page
         placeholder="Bericht aan team Uitvoering"
         attachable
       >
-        <nldd-text-editor>
+        <nldd-rich-text-editor>
           <nldd-toolbar
             slot="toolbar"
             accessible-label="Opmaak"
@@ -126,7 +126,7 @@ nldd-page
                 accessible-label="Nadruk"
               >
                 <nldd-segmented-control-item
-                  text-editor-command="bold"
+                  rich-text-editor-command="bold"
                   value="bold"
                   text="Vet"
                   shortcut="Ctrl+B"
@@ -134,7 +134,7 @@ nldd-page
                   icon="bold"
                 ></nldd-segmented-control-item>
                 <nldd-segmented-control-item
-                  text-editor-command="italic"
+                  rich-text-editor-command="italic"
                   value="italic"
                   text="Cursief"
                   shortcut="Ctrl+I"
@@ -148,13 +148,13 @@ nldd-page
               >
                 <nldd-menu-item
                   type="checkbox"
-                  text-editor-command="bold"
+                  rich-text-editor-command="bold"
                   text="Vet"
                   icon="bold"
                 ></nldd-menu-item>
                 <nldd-menu-item
                   type="checkbox"
-                  text-editor-command="italic"
+                  rich-text-editor-command="italic"
                   text="Cursief"
                   icon="italic"
                 ></nldd-menu-item>
@@ -163,7 +163,7 @@ nldd-page
             <nldd-toolbar-item slot="start">
               <nldd-toggle-button
                 appearance="neutral-base"
-                text-editor-command="link"
+                rich-text-editor-command="link"
                 variant="icon"
                 icon="link"
                 accessible-label="Link"
@@ -173,7 +173,7 @@ nldd-page
               <nldd-menu-item
                 slot="overflow"
                 type="checkbox"
-                text-editor-command="link"
+                rich-text-editor-command="link"
                 text="Link"
                 icon="link"
               ></nldd-menu-item>
@@ -181,7 +181,7 @@ nldd-page
             <nldd-toolbar-item slot="start">
               <nldd-toggle-button
                 appearance="neutral-base"
-                text-editor-command="bulletList"
+                rich-text-editor-command="bulletList"
                 variant="icon"
                 icon="bullet-list"
                 accessible-label="Opsomming"
@@ -189,20 +189,20 @@ nldd-page
               <nldd-menu-item
                 slot="overflow"
                 type="checkbox"
-                text-editor-command="bulletList"
+                rich-text-editor-command="bulletList"
                 text="Opsomming"
                 icon="bullet-list"
               ></nldd-menu-item>
             </nldd-toolbar-item>
           </nldd-toolbar>
-        </nldd-text-editor>
+        </nldd-rich-text-editor>
       </nldd-message-composer>
     </nldd-simple-section>
   </nldd-page>
 </nldd-shell>
 ```
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-editor) in de composer. De editor neemt de plek van het tekstvak in, met een werkbalk erboven en de knoppen eronder. De composer maakt hem `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Wat niet past, gaat vanzelf in "Meer". De waarde van de composer is dan Markdown: zet die om met een Markdown-renderer en haal de HTML door een sanitizer voor je hem toont.
+Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer. De editor neemt de plek van het tekstvak in, met een werkbalk erboven en de knoppen eronder. De composer maakt hem `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Wat niet past, gaat vanzelf in "Meer". De waarde van de composer is dan Markdown: zet die om met een Markdown-renderer en haal de HTML door een sanitizer voor je hem toont.
 
 ## Toegankelijkheid
 

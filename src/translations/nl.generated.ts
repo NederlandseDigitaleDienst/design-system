@@ -24,11 +24,11 @@ import { nlddFileFieldTranslations } from '../components/inputs/file-field/file-
 import { nlddMultiLineTextFieldTranslations } from '../components/inputs/multi-line-text-field/multi-line-text-field.i18n.js';
 import { nlddNumberFieldTranslations } from '../components/inputs/number-field/number-field.i18n.js';
 import { nlddPasswordFieldTranslations } from '../components/inputs/password-field/password-field.i18n.js';
+import { nlddRichTextEditorTranslations } from '../components/inputs/rich-text-editor/rich-text-editor.i18n.js';
 import { nlddSearchFieldTranslations } from '../components/inputs/search-field/search-field.i18n.js';
 import { nlddSliderTranslations } from '../components/inputs/slider/slider.i18n.js';
 import { nlddStepperTranslations } from '../components/inputs/stepper/stepper.i18n.js';
 import { nlddSwatchPickerItemTranslations } from '../components/inputs/swatch-picker/swatch-picker.i18n.js';
-import { nlddTextEditorTranslations } from '../components/inputs/text-editor/text-editor.i18n.js';
 import { nlddTimeFieldTranslations } from '../components/inputs/time-field/time-field.i18n.js';
 import { nlddTimePickerTranslations } from '../components/inputs/time-picker/time-picker.i18n.js';
 import { nlddTokenFieldTranslations } from '../components/inputs/token-field/token-field.i18n.js';
@@ -91,11 +91,11 @@ export const nl = {
 	...nlddMultiLineTextFieldTranslations,
 	...nlddNumberFieldTranslations,
 	...nlddPasswordFieldTranslations,
+	...nlddRichTextEditorTranslations,
 	...nlddSearchFieldTranslations,
 	...nlddSliderTranslations,
 	...nlddStepperTranslations,
 	...nlddSwatchPickerItemTranslations,
-	...nlddTextEditorTranslations,
 	...nlddTimeFieldTranslations,
 	...nlddTimePickerTranslations,
 	...nlddTokenFieldTranslations,

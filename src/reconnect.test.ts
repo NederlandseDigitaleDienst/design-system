@@ -21,7 +21,7 @@ import './components/messaging/message-composer/message-composer.js';
 import './components/messaging/message-list/message-list.js';
 import './components/messaging/messenger/messenger.js';
 import './components/messaging/message/message.js';
-import './components/inputs/text-editor/text-editor.js';
+import './components/inputs/rich-text-editor/rich-text-editor.js';
 import './components/actions/toolbar/toolbar.js';
 import './components/layout/container/container.js';
 import './components/layout/page/page.js';
@@ -126,7 +126,7 @@ const CASES: Record<string, string> = {
 	'nldd-menu-item': '<nldd-menu><nldd-menu-item text="Een"></nldd-menu-item><nldd-menu-item text="Twee"></nldd-menu-item></nldd-menu>',
 	'nldd-combo-box': '<nldd-combo-box accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-combo-box>',
 	'nldd-token-field': '<nldd-token-field accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>',
-	'nldd-message-composer': '<nldd-message-composer attachable><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment><nldd-text-editor><nldd-toolbar slot="toolbar"></nldd-toolbar></nldd-text-editor></nldd-message-composer>',
+	'nldd-message-composer': '<nldd-message-composer attachable><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment><nldd-rich-text-editor><nldd-toolbar slot="toolbar"></nldd-toolbar></nldd-rich-text-editor></nldd-message-composer>',
 	'nldd-message': '<nldd-message author="Anouk" actions="react reply copy edit">Hallo<nldd-menu-item slot="menu" text="Markeer"></nldd-menu-item></nldd-message>',
 	'nldd-message-list': '<nldd-message-list style="height: 200px"><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list>',
 	'nldd-messenger': '<nldd-messenger><nldd-message-list><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list></nldd-messenger>',

@@ -1302,7 +1302,7 @@ describe('nldd-form-field – a toolbar in the field is never the field', () => 
 	it('finds the editor below a toolbar, not the toggle in it (#422)', async () => {
 		await import('../../actions/toolbar/toolbar.js');
 		await import('../../inputs/toggle-button/toggle-button.js');
-		await import('../../inputs/text-editor/text-editor.js');
+		await import('../../inputs/rich-text-editor/rich-text-editor.js');
 		el = await fixture(`
 			<nldd-form-field label="Omschrijving">
 				<div>
@@ -1311,12 +1311,12 @@ describe('nldd-form-field – a toolbar in the field is never the field', () => 
 							<nldd-toggle-button variant="icon" icon="bold" accessible-label="Vet"></nldd-toggle-button>
 						</nldd-toolbar-item>
 					</nldd-toolbar>
-					<nldd-text-editor></nldd-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
 				</div>
 				<nldd-text slot="help-text"><p>Waar gaat het over?</p></nldd-text>
 			</nldd-form-field>`);
 		await waitForUpdate(el);
-		const editor = el.querySelector('nldd-text-editor') as HTMLElement;
+		const editor = el.querySelector('nldd-rich-text-editor') as HTMLElement;
 		await waitForUpdate(editor);
 		expect(editor.getAttribute('accessible-label')).toBe('Omschrijving');
 		expect(el.querySelector('nldd-toggle-button')!.getAttribute('accessible-label')).toBe('Vet');

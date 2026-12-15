@@ -3,7 +3,7 @@
  *
  * @element nldd-multi-line-text-field
  * @keywords textarea, tekstvak
- * @related nldd-text-field, nldd-text-editor
+ * @related nldd-text-field, nldd-rich-text-editor
  *
  * @attr {'md'|'sm'} size - 'md' (default) | 'sm'. Set automatically by nldd-form-field.
  * @attr {'none'|'vertical'|'auto'} resize - 'none' | 'vertical' | 'auto' (default). 'auto' grows with content (native field-sizing), no manual handle.

@@ -15,7 +15,7 @@ describe('patroon: bericht sturen', () => {
 		root = document.createElement('div');
 		root.innerHTML = html;
 		document.body.append(root);
-		for (const el of root.querySelectorAll('nldd-message, nldd-message-composer, nldd-text-editor')) await waitForUpdate(el as HTMLElement);
+		for (const el of root.querySelectorAll('nldd-message, nldd-message-composer, nldd-rich-text-editor')) await waitForUpdate(el as HTMLElement);
 	}
 
 	it('zet de berichten plain op de pagina, zonder lijst die de pagina scrolt', async () => {
@@ -34,12 +34,12 @@ describe('patroon: bericht sturen', () => {
 		const composer = root.querySelector('nldd-message-composer')!;
 		expect(composer.previousElementSibling!.previousElementSibling!.localName).toBe('nldd-message');
 		expect(composer.getAttribute('accessible-label')).toBe('Bericht aan team Uitvoering');
-		expect(composer.querySelector('nldd-text-editor')).toBeNull();
+		expect(composer.querySelector('nldd-rich-text-editor')).toBeNull();
 	});
 
 	it('neemt met opmaak een editor in de composer, met een korte werkbalk', async () => {
 		await render(rich);
-		const editor = root.querySelector('nldd-message-composer > nldd-text-editor')!;
+		const editor = root.querySelector('nldd-message-composer > nldd-rich-text-editor')!;
 		expect(editor).not.toBeNull();
 		expect(editor.hasAttribute('embedded')).toBe(true);
 		expect(editor.hasAttribute('enter-sends')).toBe(true);

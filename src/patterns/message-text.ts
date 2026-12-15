@@ -24,7 +24,7 @@ export function fromTyped(value: string): HTMLElement {
 const marked = new Marked({ breaks: true });
 
 /**
- * The Markdown of an nldd-text-editor as the text of a message. Markdown can
+ * The Markdown of an nldd-rich-text-editor as the text of a message. Markdown can
  * have HTML in it, so only what `toPlainHtml()` knows comes through. An app
  * takes its own renderer and a sanitizer for this.
  */

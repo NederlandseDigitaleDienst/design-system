@@ -25,7 +25,7 @@ function wire(root: HTMLElement): void {
 		const { value } = (event as CustomEvent<{ value: string }>).detail;
 		attachTo(message);
 		// With an editor in the composer the value is Markdown.
-		if (value) message.append(composer.querySelector('nldd-text-editor') ? fromMarkdown(value) : fromTyped(value));
+		if (value) message.append(composer.querySelector('nldd-rich-text-editor') ? fromMarkdown(value) : fromTyped(value));
 		// After the last message, before the space above the field.
 		composer.previousElementSibling!.before(message);
 	});

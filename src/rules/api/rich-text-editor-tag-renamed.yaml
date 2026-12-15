@@ -1,0 +1,8 @@
+severity: error
+context: 'nldd-text-editor'
+removed: ['nldd-text-editor']
+fix: { tag: nldd-rich-text-editor }
+message: 'This editor is now `nldd-rich-text-editor`, beside nldd-rich-text that shows what it writes. Rename the tag, its import and its class, here and on every page.'
+examples:
+  passed: ['<nldd-rich-text-editor accessible-label="Notitie"></nldd-rich-text-editor>']
+  failed: ['<nldd-text-editor accessible-label="Notitie"></nldd-text-editor>']

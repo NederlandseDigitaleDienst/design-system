@@ -235,9 +235,9 @@
       "types": "./dist/components/inputs/switch-field/switch-field.d.ts",
       "default": "./dist/components/inputs/switch-field/switch-field.js"
     },
-    "./text-editor": {
-      "types": "./dist/components/inputs/text-editor/text-editor.d.ts",
-      "default": "./dist/components/inputs/text-editor/text-editor.js"
+    "./rich-text-editor": {
+      "types": "./dist/components/inputs/rich-text-editor/rich-text-editor.d.ts",
+      "default": "./dist/components/inputs/rich-text-editor/rich-text-editor.js"
     },
     "./text-field": {
       "types": "./dist/components/inputs/text-field/text-field.d.ts",

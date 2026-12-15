@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.ts';
 import { loadTokens } from '../../../test-tokens.ts';
 import './message-composer.ts';
-import '../../inputs/text-editor/text-editor.ts';
+import '../../inputs/rich-text-editor/rich-text-editor.ts';
 import '../../actions/icon-button/icon-button.ts';
 import '../../actions/toolbar/toolbar.ts';
 import '../../inputs/toggle-button/toggle-button.ts';
@@ -11,7 +11,7 @@ import '../../content/attachment/attachment.ts';
 import '../../layout/container/container.ts';
 import '../messenger/messenger.ts';
 import type { NLDDMessageComposer } from './message-composer.ts';
-import type { NLDDTextEditor } from '../../inputs/text-editor/text-editor.ts';
+import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.ts';
 
 const textarea = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('textarea')!;
 const frame = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer')!;
@@ -301,15 +301,15 @@ describe('nldd-message-composer', () => {
 		expect(button.hasAttribute('disabled')).toBe(true);
 	});
 
-	describe('with an nldd-text-editor', () => {
+	describe('with an nldd-rich-text-editor', () => {
 		it('takes the place of the textarea and sets the editor up', async () => {
 			el = await fixture(`
 				<nldd-message-composer accessible-label="Bericht" placeholder="Schrijf een bericht">
-					<nldd-text-editor></nldd-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-text-editor') as NLDDTextEditor;
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
 			await editor.updateComplete;
 			expect(el.shadowRoot!.querySelector('textarea')).toBeNull();
 			expect(editor.embedded).toBe(true);
@@ -323,13 +323,13 @@ describe('nldd-message-composer', () => {
 		it('sets the editor toolbar to sm, also one put in later', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-text-editor>
+					<nldd-rich-text-editor>
 						<nldd-toolbar slot="toolbar" accessible-label="Opmaak"></nldd-toolbar>
-					</nldd-text-editor>
+					</nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-text-editor')!;
+			const editor = el.querySelector('nldd-rich-text-editor')!;
 			expect(editor.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
 			expect(el.shadowRoot!.querySelector('.message-composer')!.classList.contains('has-toolbar')).toBe(true);
 			editor.querySelector('nldd-toolbar')!.remove();
@@ -343,11 +343,11 @@ describe('nldd-message-composer', () => {
 		it('keeps rows and max-rows the app set on the editor', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-text-editor rows="3" max-rows="5"></nldd-text-editor>
+					<nldd-rich-text-editor rows="3" max-rows="5"></nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-text-editor') as NLDDTextEditor;
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
 			expect(editor.rows).toBe(3);
 			expect(editor.maxRows).toBe(5);
 		});
@@ -355,18 +355,18 @@ describe('nldd-message-composer', () => {
 		it('rings the composer for focus in the text, not for a control in the toolbar', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-text-editor>
+					<nldd-rich-text-editor>
 						<nldd-toolbar slot="toolbar" accessible-label="Opmaak">
 							<nldd-toolbar-item slot="start">
-								<nldd-toggle-button text-editor-command="bold" variant="icon" icon="bold" accessible-label="Vet"></nldd-toggle-button>
-								<nldd-menu-item slot="overflow" type="checkbox" text-editor-command="bold" text="Vet"></nldd-menu-item>
+								<nldd-toggle-button rich-text-editor-command="bold" variant="icon" icon="bold" accessible-label="Vet"></nldd-toggle-button>
+								<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="bold" text="Vet"></nldd-menu-item>
 							</nldd-toolbar-item>
 						</nldd-toolbar>
-					</nldd-text-editor>
+					</nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-text-editor') as NLDDTextEditor;
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
 			await editor.updateComplete;
 			const frame = el.shadowRoot!.querySelector('.message-composer')!;
 			editor.shadowRoot!.querySelector<HTMLElement>('.cm-content')!.focus();
@@ -381,11 +381,11 @@ describe('nldd-message-composer', () => {
 		it('follows a value the app sets on the editor, so the send button shows', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-text-editor></nldd-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-text-editor') as NLDDTextEditor;
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
 			const frame = el.shadowRoot!.querySelector('.message-composer')!;
 			expect(frame.classList.contains('is-empty')).toBe(true);
 			editor.value = 'Hallo';
@@ -402,11 +402,11 @@ describe('nldd-message-composer', () => {
 		it('lets go of an editor that is taken out', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-text-editor></nldd-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-text-editor') as NLDDTextEditor;
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
 			editor.remove();
 			await waitForUpdate(el);
 			document.body.append(editor);
@@ -420,7 +420,7 @@ describe('nldd-message-composer', () => {
 		it('stacks: the text over the full width, the controls in a row under it', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-text-editor></nldd-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
@@ -432,11 +432,11 @@ describe('nldd-message-composer', () => {
 		it('sends the editor text when the editor asks, and empties both', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-text-editor></nldd-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-text-editor') as NLDDTextEditor;
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
 			await editor.updateComplete;
 			editor.value = '**Hallo**';
 			editor.dispatchEvent(new CustomEvent('input', { detail: { value: editor.value }, bubbles: true, composed: true }));
@@ -657,10 +657,10 @@ describe('nldd-message-composer', () => {
 		});
 
 		it('comes before an editor, which would put the text of the file in the message', async () => {
-			el = await fixture('<nldd-message-composer attachable><nldd-text-editor></nldd-text-editor></nldd-message-composer>');
+			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
 			await waitForUpdate(el);
 			const added = listen();
-			const content = el.querySelector('nldd-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
+			const content = el.querySelector('nldd-rich-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
 			const text = () => new File(['inhoud'], 'notitie.txt', { type: 'text/plain' });
 			paste(content, carrying([text()]));
 			drag('drop', content, carrying([text()]));
