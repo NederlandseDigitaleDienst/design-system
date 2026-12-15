@@ -441,7 +441,8 @@ export const messageStyles = css`
 		justify-items: end;
 	}
 
-	/* A container measures itself, so it has no width of its own to shrink to. */
+	/* A container measures itself, so it has no width of its own to shrink to.
+	   !important: any style of the app on a slotted element beats a ::slotted rule without it. */
 	::slotted(nldd-container[slot="footer"]) {
 		justify-self: stretch !important;
 	}

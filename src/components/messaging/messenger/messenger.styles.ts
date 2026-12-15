@@ -108,11 +108,13 @@ export const messengerStyles = css`
 		overflow-anchor: none;
 	}
 
+	/* !important: any style of the app on a slotted element beats a ::slotted rule without it. */
 	.messenger__scroller.is-scrollable ::slotted(nldd-message-list) {
 		flex-shrink: 0 !important;
 		flex-basis: auto !important;
 	}
 
+	/* !important: any style of the app on a slotted element beats a ::slotted rule without it. */
 	::slotted(nldd-message-list) {
 		min-height: 0 !important;
 		flex-grow: 1 !important;

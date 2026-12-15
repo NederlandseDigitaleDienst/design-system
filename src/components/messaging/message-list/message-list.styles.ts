@@ -91,6 +91,7 @@ export const messageListStyles = css`
 		justify-content: flex-end;
 	}
 
+	/* !important: any style of the app on a slotted element beats a ::slotted rule without it. */
 	::slotted(nldd-divider) {
 		padding-block-start: var(--_message-list-divider-padding-block-start) !important;
 	}

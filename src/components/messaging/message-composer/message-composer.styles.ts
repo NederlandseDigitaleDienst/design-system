@@ -99,6 +99,7 @@ export const messageComposerStyles = css`
 		display: none;
 	}
 
+	/* !important: any style of the app on a slotted element beats a ::slotted rule without it. */
 	.message-composer__attachments slot::slotted(*) {
 		flex-shrink: 0 !important;
 	}
