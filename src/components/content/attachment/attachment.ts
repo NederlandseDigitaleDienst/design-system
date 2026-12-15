@@ -15,8 +15,10 @@
  * sent: put them in its `attachments` slot, with `href` so a click opens the
  * file. One image on its own can be `size="lg"` there, which shows all of it.
  *
- * While a file uploads, set `loading`: the tile shows that it is busy, and a
- * screen reader hears which file. A cross on such a tile stops the upload. When
+ * While a file uploads, set `loading`: a circle turns on the tile, and a
+ * screen reader hears which file. Set `progress` to how far it is, from 0 to
+ * 100, as it comes in, and the circle fills; an app that sends the file with
+ * `XMLHttpRequest` knows it from `upload.onprogress`. A cross on such a tile stops the upload. When
  * it fails, set `invalid`: the tile is then always the wide one, so the reason
  * in `error-text` can be read, and no link. With `retryable` it gets a button to
  * try again after the reason.
@@ -38,6 +40,7 @@
  * @attr {boolean} retryable - Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only
  * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it (default: "Uploaden mislukt", and "Mislukt" with that button)
  * @attr {boolean} loading - The file is uploading
+ * @attr {number} progress - How far the upload is, from 0 to 100, with `loading`. Without it the circle turns.
  * @attr {boolean} invalid - The upload failed, or the file is not accepted
  * @attr {string} href - Where a click on the tile goes: the file itself
  * @attr {string} target - Link target, e.g. '_blank'; only with `href`. The link then says that it opens a new tab, as every link to another website says so.
@@ -101,6 +104,9 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	@property({ type: Boolean, reflect: true })
 	loading = false;
 
+	@property({ type: Number, reflect: true })
+	progress: number | null = null;
+
 	@property({ type: Boolean, reflect: true })
 	invalid = false;
 
@@ -126,6 +132,13 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	/** @internal Whether it shows the image itself, and not the tile of a file. */
 	get _showsImage(): boolean {
 		return this.src !== '' && this.src !== this._failedSrc && !this.invalid;
+	}
+
+	/** @internal `progress` from 0 to 100, or null while it is not known. */
+	get _progress(): number | null {
+		const progress = this.progress;
+		if (progress === null || progress === undefined || !Number.isFinite(Number(progress))) return null;
+		return Math.min(100, Math.max(0, Number(progress)));
 	}
 
 	/** @internal */

@@ -8,6 +8,8 @@ import '../../content/text/text.js';
 import '../../actions/button/button.js';
 import '../../content/rich-text/rich-text.js';
 import '../../layout/container/container.js';
+import '../../layout/popover/popover.js';
+import '../../actions/menu/menu.js';
 import type { NLDDMessage } from './message.js';
 
 describe('nldd-message', () => {
@@ -33,6 +35,8 @@ describe('nldd-message', () => {
 	});
 
 	const frame = (): HTMLElement => el.shadowRoot!.querySelector('.message')!;
+	/** The buttons beside the message or in its row, the button of the menu included. */
+	const buttons = (): HTMLElement[] => [...el.shadowRoot!.querySelectorAll<HTMLElement>('.message__actions nldd-icon-button, .message__actions nldd-toggle-button')];
 
 	it('renders without errors', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
@@ -85,7 +89,7 @@ describe('nldd-message', () => {
 	});
 
 	it('hides its actions while busy', async () => {
-		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy>Een<button slot="actions">Kopieer</button></nldd-message>');
+		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy actions="reply">Een</nldd-message>');
 		const actions = el.shadowRoot!.querySelector<HTMLElement>('.message__actions')!;
 		expect(getComputedStyle(actions).display).toBe('none');
 		el.busy = false;
@@ -120,10 +124,10 @@ describe('nldd-message', () => {
 
 	it('puts the actions beside the message, in each variant', async () => {
 		for (const [attributes, side] of [['', 'right'], ['variant="plain"', 'right'], ['outgoing', 'left']]) {
-			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes}>Hallo<button slot="actions">Meer</button></nldd-message>`);
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="reply" ${attributes}>Hallo</nldd-message>`);
 			await waitForUpdate(el);
 			const content = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
-			const action = el.querySelector('button')!.getBoundingClientRect();
+			const action = buttons()[0].getBoundingClientRect();
 			// Level with the bubble; the corner of a plain message has a test of its own.
 			if (!attributes.includes('plain')) expect(action.top + action.height / 2).toBeCloseTo(content.top + content.height / 2, 0);
 			if (side === 'right') expect(action.left).toBeGreaterThanOrEqual(content.right);
@@ -145,20 +149,21 @@ describe('nldd-message', () => {
 	it('puts the actions of a plain message in the corner of its surface', async () => {
 		const tokens = '--primitives-space-4: 4px; --primitives-space-6: 6px; --primitives-space-12: 12px; --semantics-list-items-indicator-inline-inset: 8px';
 		for (const [attributes, text] of [['', 'Hallo'], ['', 'Hallo<br>daar'], ['continued', 'Hallo'], ['continued', 'Hallo<br>daar']] as const) {
-			const actions = '<button slot="actions" expanded style="min-height: 10px; line-height: 24px">Meer</button>';
-			const height = async (inner: string) => {
-				el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" no-copy ${attributes} style="${tokens}">${text}${inner}</nldd-message>`);
+			const height = async (actions: string) => {
+				el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" actions="${actions}" ${attributes} style="${tokens}">${text}</nldd-message>`);
 				await waitForUpdate(el);
 				return el.getBoundingClientRect().height;
 			};
 			const without = await height('');
 			cleanup(el);
 			// They make no message taller, not even one of one line.
-			expect(await height(actions)).toBeCloseTo(without, 0);
+			expect(await height('reply')).toBeCloseTo(without, 0);
+			el._reactionsOpen = true;
+			await waitForUpdate(el);
 			const message = el.shadowRoot!.querySelector('.message')!;
 			const box = message.getBoundingClientRect();
 			const surface = getComputedStyle(message, '::before');
-			const button = el.querySelector('button')!.getBoundingClientRect();
+			const button = buttons()[0].getBoundingClientRect();
 			// The row they are in has no height, and they keep theirs.
 			expect(button.height).toBeGreaterThanOrEqual(24);
 			expect(button.top - box.top - parseFloat(surface.top)).toBeCloseTo(attributes ? 0 : 4, 0);
@@ -167,11 +172,10 @@ describe('nldd-message', () => {
 		}
 	});
 
-	it('leaves less room beside a bubble without actions, and is no wider than a line reads well', async () => {
+	it('leaves less room beside a bubble with two actions than with one, and is no wider than a line reads well', async () => {
 		const text = 'Tekst '.repeat(80);
-		const actions = '<button slot="actions" style="box-sizing: border-box; width: 32px; padding: 0">R</button>';
-		for (const [width, slotted, expected] of [[400, '', 352], [400, actions, 320], [1000, '', 640], [1000, actions, 640]] as const) {
-			const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message outgoing>${text}${slotted}</nldd-message></div>`);
+		for (const [width, actions, expected] of [[400, 'copy', 352], [400, 'reply copy', 320], [1000, 'copy', 640], [1000, 'reply copy', 640]] as const) {
+			const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message outgoing actions="${actions}">${text}</nldd-message></div>`);
 			el = pane.querySelector('nldd-message')!;
 			await waitForUpdate(el);
 			expect(el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().width).toBeCloseTo(expected, 0);
@@ -183,12 +187,12 @@ describe('nldd-message', () => {
 		const unloadTokens = loadTokens();
 		for (const text of ['Hallo', 'Hallo<br>daar']) {
 			for (const attributes of ['', 'outgoing', 'continued']) {
-				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes}>${text}<span slot="actions" style="width: 34px; height: 34px"></span></nldd-message>`);
+				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="reply" ${attributes}>${text}</nldd-message>`);
 				await waitForUpdate(el);
 				const content = el.shadowRoot!.querySelector('.message__content')!;
 				const style = getComputedStyle(content);
 				const line = content.getBoundingClientRect().top + parseFloat(style.paddingTop) + parseFloat(style.lineHeight) / 2;
-				const action = el.querySelector('span')!.getBoundingClientRect();
+				const action = buttons()[0].getBoundingClientRect();
 				expect(Math.abs(action.top + action.height / 2 - line)).toBeLessThan(0.1);
 				cleanup(el);
 			}
@@ -197,13 +201,14 @@ describe('nldd-message', () => {
 	});
 
 	it('lights up a plain message while its popup is open, and no other', async () => {
-		for (const [attributes, action, expected] of [
-			['variant="plain"', '<button slot="actions" expanded>Meer</button>', 'block'],
-			['variant="plain"', '<button slot="actions">Meer</button>', 'none'],
-			['variant="plain"', '', 'none'],
-			['', '<button slot="actions" expanded>Meer</button>', 'none'],
+		for (const [attributes, open, expected] of [
+			['variant="plain"', true, 'block'],
+			['variant="plain"', false, 'none'],
+			['variant="plain" actions=""', true, 'none'],
+			['', true, 'none'],
 		] as const) {
-			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes}>Hallo${action}</nldd-message>`);
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes}>Hallo</nldd-message>`);
+			el._reactionsOpen = open;
 			await waitForUpdate(el);
 			const { content, display } = getComputedStyle(el.shadowRoot!.querySelector('.message')!, '::before');
 			expect(content === 'none' ? 'none' : display).toBe(expected);
@@ -227,6 +232,30 @@ describe('nldd-message', () => {
 		expect(el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().height).toBeLessThan(80);
 	});
 
+	it('makes the buttons beside the message transparent, and those in the row neutral-base', async () => {
+		for (const [attributes, appearance] of [['', 'neutral-transparent'], ['show-actions', 'neutral-base']] as const) {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="react copy" ${attributes}>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const buttons = [...el.shadowRoot!.querySelectorAll('.message__actions nldd-icon-button')];
+			expect(buttons.length).toBeGreaterThan(0);
+			for (const button of buttons) expect(button.getAttribute('appearance')).toBe(appearance);
+			cleanup(el);
+		}
+	});
+
+	it('lays the reactions over the edge of a bubble, and under the text of a plain message', async () => {
+		const tokens = '--primitives-space-2: 2px; --primitives-space-4: 4px; --primitives-space-6: 6px; --primitives-space-8: 8px; --primitives-space-12: 12px';
+		for (const [attributes, overlap, side, inset] of [['', 4, 'left', 8], ['outgoing', 4, 'right', 8], ['variant="plain"', -4, 'left', 0]] as const) {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="react" reactions='[{"emoji": "👍", "count": 2}]' ${attributes} style="${tokens}">Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const content = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
+			const button = el.shadowRoot!.querySelector('.message__reactions-button nldd-button')!.getBoundingClientRect();
+			expect(content.bottom - button.top).toBeCloseTo(overlap, 0);
+			expect(Math.abs(button[side] - content[side])).toBeCloseTo(inset, 0);
+			cleanup(el);
+		}
+	});
+
 	it('puts a button in the footer at one distance, whatever the line height around it', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Anouk" style="line-height: 3">Hallo<nldd-button slot="footer" size="xs" text="👍 2"></nldd-button></nldd-message>');
 		await waitForUpdate(el);
@@ -236,17 +265,24 @@ describe('nldd-message', () => {
 		expect(button.bottom).toBeCloseTo(footer.getBoundingClientRect().bottom, 0);
 	});
 
-	it('keeps the actions in view while the menu of one is open, also in a tooltip', async () => {
-		el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo<span slot="actions"><button>Meer</button></span></nldd-message>');
+	it('keeps the actions in view while the menu is open', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="react reply edit">Hallo</nldd-message>');
 		await waitForUpdate(el);
 		const open = () => el.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions');
 		expect(open()).toBe(false);
-		el.querySelector('button')!.setAttribute('expanded', '');
-		await waitForUpdate(el);
+		await userEvent.hover(el);
+		await userEvent.click(buttons().at(-1)!);
+		await vi.waitFor(() => expect(open()).toBe(true));
+		// Also once the pointer has left, to a corner where no next message comes.
+		const corner = document.createElement('div');
+		corner.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 4px; height: 4px';
+		document.body.append(corner);
+		await userEvent.hover(corner);
+		corner.remove();
 		expect(open()).toBe(true);
-		el.querySelector('button')!.removeAttribute('expanded');
-		await waitForUpdate(el);
-		expect(open()).toBe(false);
+		el._overflow!.hide();
+		(document.activeElement as HTMLElement | null)?.blur();
+		await vi.waitFor(() => expect(open()).toBe(false));
 	});
 
 	it('makes a rich text as wide as its text in a bubble, and only there', async () => {
@@ -289,7 +325,7 @@ describe('nldd-message', () => {
 		}
 
 		it('copies the text, without the author, the footer and the actions', async () => {
-			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" datetime="2026-12-10T14:32"><nldd-text text="Kosten 2 * 3 euro"></nldd-text><button slot="actions">Meer</button><span slot="footer">Bron</span></nldd-message>');
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" datetime="2026-12-10T14:32"><nldd-text text="Kosten 2 * 3 euro"></nldd-text><nldd-menu-item slot="menu" text="Meer"></nldd-menu-item><span slot="footer">Bron</span></nldd-message>');
 			await waitForUpdate(el);
 			expect(await copy()).toEqual({ 'text/plain': 'Kosten 2 * 3 euro' });
 		});
@@ -325,11 +361,11 @@ describe('nldd-message', () => {
 			expect(button()!.getAttribute('accessible-label')).toBe('Kopieer je bericht');
 		});
 
-		it('has no button with no-copy, while busy, or where the browser does not allow it', async () => {
-			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" no-copy>Hallo</nldd-message>');
+		it('has no button without copy in actions, while busy, or where the browser does not allow it', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="">Hallo</nldd-message>');
 			await waitForUpdate(el);
 			expect(button()).toBeNull();
-			el.noCopy = false;
+			el.actions = 'copy';
 			el.busy = true;
 			await waitForUpdate(el);
 			expect(el.shadowRoot!.querySelector('.message__actions')!.checkVisibility()).toBe(false);
@@ -348,6 +384,235 @@ describe('nldd-message', () => {
 		});
 	});
 
+	describe('the actions', () => {
+		const icons = () => buttons().map((button) => button.getAttribute('icon'));
+		const press = (button: Element) => (button.shadowRoot!.querySelector('button') as HTMLElement).click();
+		/** What the menu holds once its button is pressed. */
+		function menu(): string[] {
+			el._fillMenu();
+			return [...el._overflow!.menu!.children].map((entry) => entry.localName === 'nldd-menu-divider' ? '—' : `${entry.getAttribute('text')}${entry.hasAttribute('destructive') ? ' (destructive)' : ''}`);
+		}
+		function actions(): CustomEvent<Record<string, unknown>>[] {
+			const fired: CustomEvent<Record<string, unknown>>[] = [];
+			el.addEventListener('action', (event) => fired.push(event as CustomEvent<Record<string, unknown>>));
+			return fired;
+		}
+
+		it('puts two buttons beside the message, in a fixed order, and the rest in a menu', async () => {
+			for (const [list, expected] of [
+				['copy react', ['add-emoji', 'copy']],
+				['delete copy react', ['add-emoji', 'more']],
+				['edit delete', ['more']],
+				['', []],
+			] as const) {
+				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="${list}">Hallo</nldd-message>`);
+				await waitForUpdate(el);
+				expect(icons()).toEqual(expected);
+				cleanup(el);
+			}
+		});
+
+		it('puts a row of four under the message with show-actions, a rating as two', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Assistent" actions="copy rate retry read-aloud share" show-actions>Antwoord</nldd-message>');
+			await waitForUpdate(el);
+			expect(icons()).toEqual(['copy', 'like', 'dislike', 'refresh', 'more']);
+			expect(menu()).toEqual(['Lees voor', 'Delen']);
+			const row = el.shadowRoot!.querySelector('.message__actions')!.getBoundingClientRect();
+			expect(row.top).toBeGreaterThanOrEqual(el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().bottom - 1);
+		});
+
+		it('ends the menu with the items of the app, and delete below everything', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="delete edit copy reply react"><nldd-menu-item slot="menu" text="Markeer voor later"></nldd-menu-item>Hallo</nldd-message>');
+			await waitForUpdate(el);
+			expect(menu()).toEqual(['Beantwoorden', 'Kopieer', 'Bewerken', '—', 'Markeer voor later', '—', 'Verwijderen (destructive)']);
+			// Without a rating beside it, the rating goes in the menu as two choices.
+			el.actions = 'rate';
+			el.rating = 'bad';
+			await waitForUpdate(el);
+			el._fillMenu();
+			expect([...el._overflow!.menu!.querySelectorAll('nldd-menu-item[type="checkbox"]')].map((item) => item.hasAttribute('selected'))).toEqual([false, true]);
+		});
+
+		it('names a button with whose message it is, and says less in its tooltip', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const [reply] = buttons();
+			expect(reply.getAttribute('accessible-label')).toBe('Beantwoorden, bericht van Anouk');
+			const tooltip = reply.closest('nldd-tooltip')!;
+			expect(tooltip.getAttribute('text')).toBe('Beantwoorden');
+			// Shut while the buttons are out of view, as they stand in the top layer.
+			expect(tooltip.getAttribute('timing')).toBe('never');
+			el._pointerIn = true;
+			await waitForUpdate(el);
+			expect(tooltip.getAttribute('timing')).toBe('delay');
+			el.outgoing = true;
+			await waitForUpdate(el);
+			expect(reply.getAttribute('accessible-label')).toBe('Beantwoorden, je bericht');
+		});
+
+		it('fires action with its name, and leaves what follows to the app', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const fired = actions();
+			press(buttons()[0]);
+			expect(fired.map((event) => event.detail)).toEqual([{ action: 'reply' }]);
+		});
+
+		it('keeps the rating, unless the app cancels it', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Assistent" actions="rate" show-actions>Antwoord</nldd-message>');
+			await waitForUpdate(el);
+			const fired = actions();
+			press(buttons()[0]);
+			await waitForUpdate(el);
+			expect([el.rating, fired.at(-1)!.detail]).toEqual(['good', { action: 'rate', rating: 'good' }]);
+			press(buttons()[1]);
+			await waitForUpdate(el);
+			expect(el.rating).toBe('bad');
+			el.addEventListener('action', (event) => event.preventDefault());
+			press(buttons()[1]);
+			await waitForUpdate(el);
+			expect([el.rating, buttons()[1].hasAttribute('selected')]).toEqual(['bad', true]);
+		});
+
+		it('opens its own emoji at the button, and says which one was chosen', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="react" reactions='[{"emoji": "🎉", "count": 2, "mine": true}, {"emoji": "👍", "count": 1}]'>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const fired = actions();
+			press(buttons()[0]);
+			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('.message__reactions')?.matches(':popover-open')).toBe(true));
+			const popover = el.shadowRoot!.querySelector<HTMLElement & { anchorElement: Element | null }>('.message__reactions')!;
+			expect(popover.anchorElement).toBe(buttons()[0]);
+			const emoji = [...popover.querySelectorAll('nldd-toggle-button')];
+			expect(emoji.filter((button) => button.hasAttribute('selected')).map((button) => button.getAttribute('value'))).toEqual(['🎉']);
+			press(emoji[1]);
+			await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(false));
+			expect(fired.map((event) => event.detail)).toEqual([{ action: 'react' }, { action: 'react', reaction: '❤️', selected: true }]);
+			expect(el.reactions).toEqual([{ emoji: '🎉', count: 2, mine: true }, { emoji: '👍', count: 1 }, { emoji: '❤️', count: 1, mine: true }]);
+			// Joining in counts one more; taking it back one less.
+			for (const [emoji, selected] of [['👍', true], ['🎉', false], ['❤️', false]] as const) {
+				el.showReactions();
+				await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(true));
+				const option = popover.querySelector<HTMLElement & { selected: boolean }>(`[value="${emoji}"]`)!;
+				expect(option.selected).toBe(!selected);
+				press(option);
+				await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(false));
+			}
+			expect(el.reactions).toEqual([{ emoji: '🎉', count: 1, mine: false }, { emoji: '👍', count: 2, mine: true }]);
+			el.addEventListener('action', (event) => event.preventDefault());
+			el.showReactions();
+			await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(true));
+			press(popover.querySelector('[value="😄"]')!);
+			await waitForUpdate(el);
+			expect(el.reactions).toHaveLength(2);
+		});
+
+		it('shows the reactions as one button, with the count from two on', async () => {
+			const read = async (reactions: string, attributes = 'actions="react"') => {
+				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes} reactions='${reactions}'>Hallo</nldd-message>`);
+				await waitForUpdate(el);
+				const shown = el.shadowRoot!.querySelector('.message__reactions-button > *');
+				const result = shown && [shown.localName, shown.getAttribute('text'), shown.getAttribute('accessible-label')];
+				cleanup(el);
+				return result;
+			};
+			expect(await read('[{"emoji": "🎉", "count": 2}, {"emoji": "👍", "count": 1}]')).toEqual(['nldd-button', '🎉 👍 3', '3 reacties: Feestknaller, Duim omhoog']);
+			expect(await read('[{"emoji": "👍", "count": 1}]')).toEqual(['nldd-button', '👍', '1 reactie: Duim omhoog']);
+			// An emoji outside the six reads as itself.
+			expect(await read('[{"emoji": "🚀", "count": 1}]')).toEqual(['nldd-button', '🚀', '1 reactie: 🚀']);
+			// Without `react` too: it opens who gave what.
+			expect(await read('[{"emoji": "👍", "count": 2}]', 'actions="copy"')).toEqual(['nldd-button', '👍 2', '2 reacties: Duim omhoog']);
+			for (const nothing of ['[]', 'geen json', '[{"emoji": "👍", "count": 0}]', '[{"count": 2}]']) expect(await read(nothing)).toBeNull();
+		});
+
+		it('opens who gave what from the button with the reactions, after reactions-click', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="react" reactions='[{"emoji": "🎉", "count": 2, "mine": true, "names": ["Bram"]}, {"emoji": "👍", "count": 1}]'>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const own = () => el.shadowRoot!.querySelector<HTMLElement & { anchorElement: Element | null; placement: string; smAnchored: boolean }>('.message__reactions');
+			const fired: string[] = [];
+			el.addEventListener('reactions-click', () => fired.push(String(own()?.matches(':popover-open') ?? false)));
+			const button = el.shadowRoot!.querySelector<HTMLElement>('.message__reactions-button nldd-button')!;
+			press(button);
+			await vi.waitFor(() => expect(own()?.matches(':popover-open')).toBe(true));
+			await waitForUpdate(el);
+			const popover = own()!;
+			expect(fired).toEqual(['false']);
+			expect([popover.anchorElement, popover.placement, popover.smAnchored]).toEqual([button, 'bottom-start', false]);
+			expect([button.hasAttribute('expanded'), buttons()[0].hasAttribute('expanded')]).toEqual([true, false]);
+			expect(popover.querySelector('nldd-top-title-bar')!.getAttribute('text')).toBe('Reacties');
+			// The six emoji to join in, and each emoji with who gave it and how many.
+			expect(popover.querySelectorAll('nldd-toggle-button')).toHaveLength(6);
+			const rows = [...popover.querySelectorAll('nldd-list-item')].map((row) => [...row.querySelectorAll('nldd-text-cell')].map((cell) => cell.getAttribute('text')));
+			expect(rows).toEqual([['🎉 Jij, Bram', '2'], ['👍', '1']]);
+			// Joining in updates the list, and the button of `react` opens the emoji alone.
+			press(popover.querySelector('[value="👍"]')!);
+			await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(false));
+			press(buttons()[0]);
+			await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(true));
+			await waitForUpdate(el);
+			expect([popover.placement, popover.smAnchored, popover.querySelector('nldd-list')]).toEqual(['top', true, null]);
+		});
+
+		it('leaves out what says nothing in the popover of the button with the reactions', async () => {
+			const open = async (reactions: string, actions: string) => {
+				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="${actions}" reactions='${reactions}'>Hallo</nldd-message>`);
+				await waitForUpdate(el);
+				press(el.shadowRoot!.querySelector<HTMLElement>('.message__reactions-button nldd-button')!);
+				const popover = () => el.shadowRoot!.querySelector('.message__reactions');
+				await vi.waitFor(() => expect(popover()?.matches(':popover-open')).toBe(true));
+				await waitForUpdate(el);
+				const parts = [popover()!.querySelectorAll('nldd-toggle-button').length, popover()!.querySelectorAll('nldd-list-item').length];
+				cleanup(el);
+				return parts;
+			};
+			// Only you: the emoji that are on say it already.
+			expect(await open('[{"emoji": "👍", "count": 1, "mine": true}]', 'react')).toEqual([6, 0]);
+			// No `react`: who gave what, without the emoji.
+			expect(await open('[{"emoji": "👍", "count": 1, "mine": true}]', 'copy')).toEqual([0, 1]);
+			expect(await open('[{"emoji": "👍", "count": 2, "names": ["Anouk", "Bram"]}]', 'copy edit')).toEqual([0, 1]);
+		});
+
+		it('gives the focus to the button to react when the last reaction goes', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="react" reactions='[{"emoji": "👍", "count": 1}]'>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const button = el.shadowRoot!.querySelector<HTMLElement>('.message__reactions-button nldd-button')!;
+			await waitForUpdate(button);
+			button.focus();
+			el.reactions = [];
+			await waitForUpdate(el);
+			await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(buttons()[0]));
+		});
+
+		it('opens a popover of the app instead, at the button that was pressed', async () => {
+			const page = await fixture<HTMLElement>('<div><nldd-popover id="reacties" accessible-label="Reacties"><button>Hart</button></nldd-popover><nldd-message author="Anouk" actions="react" reaction-popover="reacties">Hallo</nldd-message><nldd-message author="Bram" actions="react" reaction-popover="reacties">Hoi</nldd-message></div>');
+			const [first, second] = page.querySelectorAll<NLDDMessage>('nldd-message');
+			el = second;
+			await waitForUpdate(second);
+			const popover = page.querySelector<HTMLElement & { anchorElement: Element | null }>('#reacties')!;
+			const react = (message: NLDDMessage) => message.shadowRoot!.querySelector('.message__react-button nldd-icon-button')!;
+			for (const message of [first, second]) {
+				press(react(message));
+				await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(true));
+				expect(popover.anchorElement).toBe(react(message));
+				await vi.waitFor(() => expect(message.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions')).toBe(true));
+				popover.hidePopover();
+				await vi.waitFor(() => expect(message.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions')).toBe(false));
+			}
+			expect(el.shadowRoot!.querySelector('.message__reactions')).toBeNull();
+			cleanup(page);
+		});
+	});
+
+	it('gives a plain message without an avatar the initials of its author', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Jij" outgoing>Hallo</nldd-message>');
+		await waitForUpdate(el);
+		const avatar = el.shadowRoot!.querySelector('.message__avatar')!;
+		expect(getComputedStyle(avatar).display).toBe('block');
+		expect(avatar.querySelector('nldd-avatar')!.getAttribute('name')).toBe('Jij');
+		el.variant = 'bubble';
+		await waitForUpdate(el);
+		expect(getComputedStyle(avatar).display).toBe('none');
+	});
+
 	describe('a tap on a touch screen', () => {
 		const shown = (message = el) => message.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions');
 		async function press(target: Element, pointerType = 'touch'): Promise<void> {
@@ -355,7 +620,7 @@ describe('nldd-message', () => {
 			target.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
 			await waitForUpdate(el);
 		}
-		const markup = (attributes = '') => `<nldd-message author="Anouk" ${attributes}><p>Hallo <a href="#x">link</a></p><button slot="actions">Kopieer</button></nldd-message>`;
+		const markup = (attributes = '') => `<nldd-message author="Anouk" actions="reply" ${attributes}><p>Hallo <a href="#x">link</a></p></nldd-message>`;
 
 		it('shows the actions, and hides them again', async () => {
 			el = await fixture<NLDDMessage>(markup());
@@ -375,7 +640,7 @@ describe('nldd-message', () => {
 			await press(el.querySelector('a')!);
 			expect(shown()).toBe(false);
 			await press(el.querySelector('p')!);
-			await press(el.querySelector('button')!);
+			await press(buttons()[0].shadowRoot!.querySelector('button')!);
 			expect(shown()).toBe(true);
 		});
 
@@ -400,7 +665,7 @@ describe('nldd-message', () => {
 			await press(el.querySelector('p')!, 'mouse');
 			expect(shown()).toBe(false);
 			cleanup(el);
-			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" no-copy><p>Hallo</p></nldd-message>');
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions=""><p>Hallo</p></nldd-message>');
 			await waitForUpdate(el);
 			await press(el.querySelector('p')!);
 			expect(shown()).toBe(false);

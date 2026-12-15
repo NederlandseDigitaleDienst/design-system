@@ -5197,7 +5197,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A file or an image that goes with something else, such as a message: a small tile, beside others like it. With `src` it is a square with a preview of the image, cropped to fill it, and the file name in a tooltip. Without, it is a wide tile with the icon of the format, the name and `supporting-text`. An image the browser cannot show, such as HEIC outside Safari, gets that tile too, so you can set `src` for every image. A name that does not fit is cut before its last characters, so its end and the extension stay in view, and shows whole in a tooltip. In nldd-message-composer it is a file the user added: put the attachments in its `attachments` slot, with `dismissible`. In nldd-message it is a file that was sent: put them in its `attachments` slot, with `href` so a click opens the file. One image on its own can be `size=\"lg\"` there, which shows all of it. While a file uploads, set `loading`: the tile shows that it is busy, and a screen reader hears which file. A cross on such a tile stops the upload. When it fails, set `invalid`: the tile is then always the wide one, so the reason in `error-text` can be read, and no link. With `retryable` it gets a button to try again after the reason. Not for a list of documents to read or download: that is nldd-list, with the name in the row. And not for an image that is content of the page: that is nldd-image.",
+          "description": "A file or an image that goes with something else, such as a message: a small tile, beside others like it. With `src` it is a square with a preview of the image, cropped to fill it, and the file name in a tooltip. Without, it is a wide tile with the icon of the format, the name and `supporting-text`. An image the browser cannot show, such as HEIC outside Safari, gets that tile too, so you can set `src` for every image. A name that does not fit is cut before its last characters, so its end and the extension stay in view, and shows whole in a tooltip. In nldd-message-composer it is a file the user added: put the attachments in its `attachments` slot, with `dismissible`. In nldd-message it is a file that was sent: put them in its `attachments` slot, with `href` so a click opens the file. One image on its own can be `size=\"lg\"` there, which shows all of it. While a file uploads, set `loading`: a circle turns on the tile, and a screen reader hears which file. Set `progress` to how far it is, from 0 to 100, as it comes in, and the circle fills; an app that sends the file with `XMLHttpRequest` knows it from `upload.onprogress`. A cross on such a tile stops the upload. When it fails, set `invalid`: the tile is then always the wide one, so the reason in `error-text` can be read, and no link. With `retryable` it gets a button to try again after the reason. Not for a list of documents to read or download: that is nldd-list, with the name in the row. And not for an image that is content of the page: that is nldd-image.",
           "name": "NLDDAttachment",
           "members": [
             {
@@ -5283,6 +5283,16 @@
               },
               "default": "false",
               "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "progress",
+              "type": {
+                "text": "number | null"
+              },
+              "default": "null",
+              "attribute": "progress",
               "reflects": true
             },
             {
@@ -5437,6 +5447,15 @@
               "default": "false",
               "fieldName": "loading",
               "description": "The file is uploading"
+            },
+            {
+              "name": "progress",
+              "type": {
+                "text": "number | null"
+              },
+              "default": "null",
+              "fieldName": "progress",
+              "description": "How far the upload is, from 0 to 100, with `loading`. Without it the circle turns."
             },
             {
               "name": "invalid",
@@ -6656,7 +6675,7 @@
           "type": {
             "text": "Record<string, string[]>"
           },
-          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-filled', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Overig': [ 'sparkles', ], }"
+          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-turn-up-left', 'arrow-turn-up-right', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-filled', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Overig': [ 'sparkles', ], }"
         }
       ],
       "exports": [
@@ -53699,11 +53718,164 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/messaging/message/message.actions.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "reactionsConverter",
+          "type": {
+            "text": "object"
+          },
+          "default": "{ fromAttribute(value: string | null): MessageReaction[] { try { const list: unknown = JSON.parse(value || '[]'); return Array.isArray(list) ? list : []; } catch { return []; } }, toAttribute(value: MessageReaction[]): string { return JSON.stringify(value); }, }",
+          "description": "Reads `reactions` as JSON; anything else is no reactions."
+        },
+        {
+          "kind": "variable",
+          "name": "MESSAGE_ACTIONS",
+          "type": {
+            "text": "Record<MessageAction, { icon: string; text: Key }>"
+          },
+          "default": "{ react: { icon: 'add-emoji', text: 'components.message.to-add-emoji-action' }, reply: { icon: 'reply', text: 'components.message.to-reply-action' }, copy: { icon: 'copy', text: 'components.message.copy-action' }, rate: { icon: 'like', text: 'components.message.good-answer-label' }, retry: { icon: 'refresh', text: 'components.message.retry-action' }, 'read-aloud': { icon: 'high-volume', text: 'components.message.read-aloud-action' }, share: { icon: 'share', text: 'components.message.to-share-action' }, forward: { icon: 'arrow-turn-up-right', text: 'components.message.to-forward-action' }, edit: { icon: 'edit', text: 'components.message.to-edit-action' }, delete: { icon: 'delete', text: 'components.message.to-delete-action' }, }",
+          "description": "Every action, in the order they stand, with its icon and its text."
+        },
+        {
+          "kind": "variable",
+          "name": "ORDER",
+          "default": "Object.keys(MESSAGE_ACTIONS)"
+        },
+        {
+          "kind": "variable",
+          "name": "AS_BUTTON",
+          "default": "new Set<MessageAction>(['react', 'reply', 'copy', 'rate', 'retry'])",
+          "description": "What may stand as a button: the rest always goes in the menu."
+        },
+        {
+          "kind": "variable",
+          "name": "RATINGS",
+          "type": {
+            "text": "{ rating: MessageRating; icon: string; text: Key }[]"
+          },
+          "default": "[ { rating: 'good', icon: 'like', text: 'components.message.good-answer-label' }, { rating: 'bad', icon: 'dislike', text: 'components.message.bad-answer-label' }, ]",
+          "description": "The two buttons of `rate`."
+        },
+        {
+          "kind": "variable",
+          "name": "EMOJI",
+          "type": {
+            "text": "{ emoji: string; text: Key }[]"
+          },
+          "default": "[ { emoji: '👍', text: 'components.message.thumbs-up-label' }, { emoji: '❤️', text: 'components.message.heart-label' }, { emoji: '😄', text: 'components.message.smiling-face-label' }, { emoji: '🎉', text: 'components.message.party-popper-label' }, { emoji: '👀', text: 'components.message.eyes-label' }, { emoji: '🙏', text: 'components.message.folded-hands-label' }, ]",
+          "description": "The emoji of `react`."
+        },
+        {
+          "kind": "variable",
+          "name": "PLACES_BESIDE",
+          "type": {
+            "text": "number"
+          },
+          "default": "2",
+          "description": "Places beside the message, and in the row under it, the menu button included."
+        },
+        {
+          "kind": "variable",
+          "name": "PLACES_IN_ROW",
+          "type": {
+            "text": "number"
+          },
+          "default": "5"
+        },
+        {
+          "kind": "variable",
+          "name": "TOUCH_DURATION_MS",
+          "type": {
+            "text": "number"
+          },
+          "default": "2000",
+          "description": "How long the outcome of copying from the menu stays after a tap."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "reactionsConverter",
+          "declaration": {
+            "name": "reactionsConverter",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MESSAGE_ACTIONS",
+          "declaration": {
+            "name": "MESSAGE_ACTIONS",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ORDER",
+          "declaration": {
+            "name": "ORDER",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AS_BUTTON",
+          "declaration": {
+            "name": "AS_BUTTON",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RATINGS",
+          "declaration": {
+            "name": "RATINGS",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "EMOJI",
+          "declaration": {
+            "name": "EMOJI",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PLACES_BESIDE",
+          "declaration": {
+            "name": "PLACES_BESIDE",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PLACES_IN_ROW",
+          "declaration": {
+            "name": "PLACES_IN_ROW",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TOUCH_DURATION_MS",
+          "declaration": {
+            "name": "TOUCH_DURATION_MS",
+            "module": "src/components/messaging/message/message.actions.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/messaging/message/message.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line of the app itself, such as \"Dit bericht is verwijderd\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message goes in `actions`, beside a bubble or in the top corner of a `plain` message: one or two buttons, and a button with a menu for the rest when there is more. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. Copying is built in, as the last of the actions: no need to make a button for it. It copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field. The button says whether it worked, as that of nldd-code-viewer does. Set `no-copy` where copying makes no sense, such as on a message that was deleted. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. What belongs under the message and stays in view goes in `footer`: the reactions, the sources of an answer, or the few buttons an answer of an assistant has. Both work the same in each variant.",
+          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line of the app itself, such as \"Dit bericht is verwijderd\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message is a fixed set, so it looks and reads the same in every app. List the ones that apply in `actions`, in any order: the message draws them in its own order, each with its icon and its text. `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`. Unset it is `copy`; empty there are none. Each fires `action` with its name in `detail.action`, and what follows is up to the app. Copying and adding an emoji the message does itself. Beside a bubble, or in the top corner of a `plain` message, there are two places. `react`, `reply`, `copy` and `retry` can stand there as a button; when there are more actions, the second place is a button with a menu for the rest. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. With `show-actions` they stand in a row under the message instead, always in view, as under the answer of an assistant: four buttons, and the menu for the rest. `rate` is two buttons there, a thumb up and a thumb down that stay pressed, kept in `rating`; beside the message it is two choices in the menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu, and `delete` last, in red, under a divider. Actions of your own are nldd-menu-items in the `menu` slot: they go in the menu after the fixed ones, above `delete`. Choosing one fires its own `select`. `react` opens a popover with six emoji. Choosing one adds it to `reactions`, or takes it out, and fires `action` with `reaction` and `selected` in its detail. For a popover of your own, such as one with more emoji or with avatars, put its id in `reaction-popover`: both buttons open that one instead, and your app sets `reactions` when one is chosen. `copy` copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field. The button says whether it worked, as that of nldd-code-viewer does; from the menu, the button of the menu says so. Leave `copy` out where copying makes no sense, such as on a message that was deleted. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. The reactions others and the user gave are in `reactions`, a list of `{ emoji, count, mine, names }` in the order they were first given. The message shows them as one button, with each emoji once and, from two on, how many there are. Under a bubble it overlaps its bottom edge, so the two read as one. The button opens a popover with each emoji, how many gave it and, from `names`, who: the others, with \"Jij\" first when `mine` is set. With `react` the six emoji stand above it, so the user can join in. When the user is the only one who reacted, the six emoji say it already and the list stays out. On the `sm` breakpoint the popover with the list is a bottom sheet. What else belongs under the message and stays in view, such as the sources of an answer, goes in `footer`.",
           "name": "NLDDMessage",
           "members": [
             {
@@ -53757,13 +53929,51 @@
             },
             {
               "kind": "field",
-              "name": "noCopy",
+              "name": "reactionPopover",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "reaction-popover",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "actions",
+              "type": {
+                "text": "string"
+              },
+              "default": "'copy'",
+              "attribute": "actions",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "showActions",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "attribute": "no-copy",
+              "attribute": "show-actions",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "rating",
+              "type": {
+                "text": "MessageRating | '' | undefined"
+              },
+              "attribute": "rating",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reactions",
+              "type": {
+                "text": "MessageReaction[]"
+              },
+              "default": "[]",
+              "attribute": "reactions"
             },
             {
               "kind": "field",
@@ -53786,6 +53996,24 @@
               "reflects": true
             },
             {
+              "kind": "method",
+              "name": "showReactions",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "anchor",
+                  "optional": true,
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ]
+            },
+            {
               "kind": "field",
               "name": "translations",
               "type": {
@@ -53797,6 +54025,16 @@
                 "name": "withTranslations",
                 "module": "src/utilities/with-translations.ts"
               }
+            }
+          ],
+          "events": [
+            {
+              "name": "action",
+              "description": "An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Not for `copy`, which the message does itself."
+            },
+            {
+              "name": "reactions-click",
+              "description": "The button with the reactions was pressed, just before it opens its popover: fill one of `reaction-popover` here."
             }
           ],
           "attributes": [
@@ -53848,13 +54086,51 @@
               "description": "The message was written by an AI. Shows a label beside the author."
             },
             {
-              "name": "no-copy",
+              "name": "reaction-popover",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "reactionPopover",
+              "description": "Id of an nldd-popover of your own that `react` and the button with the reactions open, instead of that of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu."
+            },
+            {
+              "name": "actions",
+              "type": {
+                "text": "string"
+              },
+              "default": "'copy'",
+              "fieldName": "actions",
+              "description": "What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`."
+            },
+            {
+              "name": "show-actions",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "fieldName": "noCopy",
-              "description": "Leaves out the button that copies the text of the message."
+              "fieldName": "showActions",
+              "description": "Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more."
+            },
+            {
+              "name": "rating",
+              "type": {
+                "text": "MessageRating | '' | undefined"
+              },
+              "fieldName": "rating",
+              "expandedType": {
+                "text": "'' | 'bad' | 'good'"
+              },
+              "description": "How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it."
+            },
+            {
+              "name": "reactions",
+              "type": {
+                "text": "MessageReaction[]"
+              },
+              "default": "[]",
+              "fieldName": "reactions",
+              "description": "The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover."
             },
             {
               "name": "busy",
@@ -53924,24 +54200,64 @@
             },
             {
               "name": "avatar",
-              "description": "An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble."
+              "description": "An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column."
             },
             {
               "name": "attachments",
               "description": "The files and images of the message, above its text: one or more nldd-attachments"
             },
             {
-              "name": "actions",
-              "description": "What else you can do with the message than copy it, beside it: one or two nldd-icon-buttons with `size=\"sm\"`, with an nldd-menu behind `icon=\"more\"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`."
+              "name": "menu",
+              "description": "Actions of your own, as nldd-menu-items: in the menu of the message, after those of `actions` and above `delete`. Each fires its own `select`."
             },
             {
               "name": "footer",
-              "description": "What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble"
+              "description": "What stands under the message and is always in view, such as the sources of an answer. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble"
             }
           ]
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "MessageAction",
+          "declaration": {
+            "name": "MessageAction",
+            "module": "./message.actions.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MessageActionDetail",
+          "declaration": {
+            "name": "MessageActionDetail",
+            "module": "./message.actions.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MessageActionLayout",
+          "declaration": {
+            "name": "MessageActionLayout",
+            "module": "./message.actions.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MessageRating",
+          "declaration": {
+            "name": "MessageRating",
+            "module": "./message.actions.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MessageReaction",
+          "declaration": {
+            "name": "MessageReaction",
+            "module": "./message.actions.js"
+          }
+        },
         {
           "kind": "js",
           "name": "NLDDMessage",
@@ -61946,7 +62262,24 @@
                 "type": {
                   "text": "TemplateResult"
                 }
-              }
+              },
+              "parameters": [
+                {
+                  "name": "timing",
+                  "optional": true,
+                  "type": {
+                    "text": "'delay' | 'never'"
+                  }
+                },
+                {
+                  "name": "appearance",
+                  "optional": true,
+                  "type": {
+                    "text": "CopyButtonAppearance"
+                  }
+                }
+              ],
+              "description": "`timing` goes to the tooltip: `never` closes it, for a button that left\nview. `appearance` overrides the one of the options, for a host that\nshows the button in more than one place."
             }
           ]
         }
@@ -65491,11 +65824,11 @@
                 {
                   "name": "entries",
                   "type": {
-                    "text": "Element[]"
+                    "text": "Element[] | ((copy: (item: Element) => Element) => Element[])"
                   }
                 }
               ],
-              "description": "Fill the menu with entries the bar built itself."
+              "description": "Fill the menu with entries the bar built itself. Given a function, the\nentries can hold copies of items the app wrote, made with `copy`, whose\n`select` goes on to the original as with `mirror`."
             },
             {
               "kind": "method",
@@ -67362,6 +67695,16 @@
         },
         {
           "kind": "function",
+          "name": "isHandedFocus",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "description": "Whether focus is being handed to a control after a mouse or a finger, without\na ring. The user did not move there, so a tooltip on it stays shut."
+        },
+        {
+          "kind": "function",
           "name": "focusAsLastInput",
           "return": {
             "type": {
@@ -67465,6 +67808,14 @@
           "name": "returnFocus",
           "declaration": {
             "name": "returnFocus",
+            "module": "src/utilities/return-focus.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isHandedFocus",
+          "declaration": {
+            "name": "isHandedFocus",
             "module": "src/utilities/return-focus.ts"
           }
         },

@@ -1,5 +1,7 @@
-import { html, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
+import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
 import { onAncestorScroll } from './ancestor-scroll.js';
+
+type CopyButtonAppearance = 'neutral-tinted' | 'neutral-transparent' | 'neutral-base';
 
 export type CopyState = 'idle' | 'success' | 'failure';
 
@@ -9,7 +11,7 @@ interface CopyButtonOptions {
 	/** The texts of the button and of the outcome. `label` is what a screen
 	 *  reader hears for the button, when that is more than `action`. */
 	texts: () => { action: string; label?: string; success: string; failure: string };
-	appearance?: 'neutral-tinted' | 'neutral-transparent';
+	appearance?: CopyButtonAppearance;
 	placement?: 'top' | 'bottom' | 'left' | 'right';
 }
 
@@ -100,7 +102,12 @@ export class CopyButtonController implements ReactiveController {
 		this._clearAfter(LEAVE_DELAY_MS);
 	};
 
-	renderButton(): TemplateResult {
+	/**
+	 * `timing` goes to the tooltip: `never` closes it, for a button that left
+	 * view. `appearance` overrides the one of the options, for a host that
+	 * shows the button in more than one place.
+	 */
+	renderButton(timing?: 'delay' | 'never', appearance?: CopyButtonAppearance): TemplateResult {
 		const { action, label = action } = this.options.texts();
 		// The outcome is the name of the button too, for who comes back to it.
 		const outcome = this.announcement;
@@ -108,13 +115,14 @@ export class CopyButtonController implements ReactiveController {
 			<nldd-tooltip
 				text=${outcome || action}
 				placement=${this.options.placement ?? 'bottom'}
+				timing=${timing ?? nothing}
 				?open=${this._state !== 'idle'}
 				@dismiss=${this.clear}
 				@pointerenter=${() => clearTimeout(this._timer)}
 				@pointerleave=${this._handlePointerLeave}
 			>
 				<nldd-icon-button
-					appearance=${this.options.appearance ?? 'neutral-tinted'}
+					appearance=${appearance ?? this.options.appearance ?? 'neutral-tinted'}
 					size="sm"
 					icon=${this._state === 'success' ? 'check-mark' : 'copy'}
 					accessible-label=${outcome || label}

@@ -9,7 +9,11 @@
         variant="plain"
         accessible-label="Gesprek van team Uitvoering"
       >
-        <nldd-message author="Anouk de Vries">
+        <nldd-message
+          author="Anouk de Vries"
+          actions="react reply copy"
+          reactions='[{"emoji": "🎉", "count": 2, "mine": true, "names": ["Bram Jansen"]}, {"emoji": "👍", "count": 1, "names": ["Noor Bakker"]}]'
+        >
           <nldd-avatar
             slot="avatar"
             name="Anouk de Vries"
@@ -18,32 +22,12 @@
           <nldd-rich-text spacing="tight">
             <p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
           </nldd-rich-text>
-          <nldd-tooltip
-            slot="actions"
-            text="Reactie geven"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="add-emoji"
-              text="Reactie geven"
-              accessible-label="Reactie geven op het bericht van Anouk de Vries"
-              tooltip-timing="never"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-icon-button>
-          </nldd-tooltip>
-          <nldd-button
-            slot="footer"
-            appearance="neutral-base"
-            size="xs"
-            text="🎉 👍 3"
-            accessible-label="3 reacties: feestknaller, duim omhoog"
-            popovertarget="reacties"
-            popup-type="dialog"
-          ></nldd-button>
         </nldd-message>
-        <nldd-message author="Bram Jansen">
+        <nldd-message
+          author="Bram Jansen"
+          actions="react reply copy"
+          reactions='[{"emoji": "👀", "count": 1, "names": ["Anouk de Vries"]}]'
+        >
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -52,34 +36,12 @@
           <nldd-rich-text spacing="tight">
             <p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
           </nldd-rich-text>
-          <nldd-tooltip
-            slot="actions"
-            text="Reactie geven"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="add-emoji"
-              text="Reactie geven"
-              accessible-label="Reactie geven op het bericht van Bram Jansen"
-              tooltip-timing="never"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-icon-button>
-          </nldd-tooltip>
-          <nldd-button
-            slot="footer"
-            appearance="neutral-base"
-            size="xs"
-            text="👀"
-            accessible-label="1 reactie: ogen"
-            popovertarget="reacties"
-            popup-type="dialog"
-          ></nldd-button>
         </nldd-message>
         <nldd-message
           author="Jij"
           outgoing
+          actions="copy edit delete"
+          reactions='[{"emoji": "👍", "count": 2, "names": ["Anouk de Vries", "Bram Jansen"]}]'
         >
           <nldd-avatar
             slot="avatar"
@@ -89,17 +51,11 @@
           <nldd-rich-text spacing="tight">
             <p>Die doe ik morgen.</p>
           </nldd-rich-text>
-          <nldd-button
-            slot="footer"
-            appearance="neutral-base"
-            size="xs"
-            text="👍 2"
-            accessible-label="2 reacties: duim omhoog"
-            popovertarget="reacties"
-            popup-type="dialog"
-          ></nldd-button>
         </nldd-message>
-        <nldd-message author="Bram Jansen">
+        <nldd-message
+          author="Bram Jansen"
+          actions="react reply copy"
+        >
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -108,21 +64,6 @@
           <nldd-rich-text spacing="tight">
             <p>Fijn, dank je.</p>
           </nldd-rich-text>
-          <nldd-tooltip
-            slot="actions"
-            text="Reactie geven"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="add-emoji"
-              text="Reactie geven"
-              accessible-label="Reactie geven op het bericht van Bram Jansen"
-              tooltip-timing="never"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-icon-button>
-          </nldd-tooltip>
         </nldd-message>
       </nldd-message-list>
       <nldd-message-composer
@@ -134,104 +75,3 @@
     </nldd-messenger>
   </nldd-page>
 </nldd-shell>
-<nldd-popover
-  id="reacties"
-  accessible-label="Reacties"
-  width="296px"
->
-  <nldd-page
-    landmarks="region"
-    sticky-header
-  >
-    <nldd-top-title-bar
-      slot="header"
-      text="Reacties"
-      heading-level="2"
-      dismiss-text="Sluit"
-    ></nldd-top-title-bar>
-    <nldd-container padding="16">
-      <nldd-container
-        layout="grid"
-        column-count="6"
-        gap="4"
-      >
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="👍"
-          accessible-label="Duim omhoog"
-          value="👍"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="❤️"
-          accessible-label="Hart"
-          value="❤️"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="😄"
-          accessible-label="Lachend gezicht"
-          value="😄"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="🎉"
-          accessible-label="Feestknaller"
-          value="🎉"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="👀"
-          accessible-label="Ogen"
-          value="👀"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="🙏"
-          accessible-label="Gevouwen handen"
-          value="🙏"
-        ></nldd-toggle-button>
-      </nldd-container>
-      <nldd-container padding-top="8">
-        <nldd-list
-          accessible-label="Wie reageerde"
-          dividers="never"
-        >
-          <nldd-list-item size="sm">
-            <nldd-text-cell text="Bram Jansen"></nldd-text-cell>
-            <nldd-text-cell
-              text="🎉"
-              width="fit-content"
-            ></nldd-text-cell>
-          </nldd-list-item>
-          <nldd-list-item size="sm">
-            <nldd-text-cell text="Jij"></nldd-text-cell>
-            <nldd-text-cell
-              text="🎉"
-              width="fit-content"
-            ></nldd-text-cell>
-          </nldd-list-item>
-          <nldd-list-item size="sm">
-            <nldd-text-cell text="Noor Bakker"></nldd-text-cell>
-            <nldd-text-cell
-              text="👍"
-              width="fit-content"
-            ></nldd-text-cell>
-          </nldd-list-item>
-        </nldd-list>
-      </nldd-container>
-    </nldd-container>
-  </nldd-page>
-</nldd-popover>

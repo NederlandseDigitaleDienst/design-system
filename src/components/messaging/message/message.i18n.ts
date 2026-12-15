@@ -5,6 +5,13 @@ export const nlddMessageTranslations = {
 	'components.message.ai-accessible-label': 'Gemaakt met AI',
 	// What a screen reader hears for the dots while an answer is still coming in.
 	'components.message.busy-text': 'Bezig met schrijven',
+	// The actions of a message, as buttons and as items in its menu. A button
+	// says whose message it is, since every message has them: {action} is the
+	// text of the button, {author} a name.
+	'components.message.action-on-message-of-label': '{action}, bericht van {author}',
+	'components.message.action-on-own-message-label': '{action}, je bericht',
+	'components.message.to-add-emoji-action': 'Emoji toevoegen',
+	'components.message.to-reply-action': 'Beantwoorden',
 	// The button that copies the text: its tooltip, and what a screen reader
 	// hears for it, which says whose message it is. {author} is a name.
 	'components.message.copy-action': 'Kopieer',
@@ -13,6 +20,35 @@ export const nlddMessageTranslations = {
 	'components.message.copy-own-message-label': 'Kopieer je bericht',
 	'components.message.copy-success-text': 'Gekopieerd',
 	'components.message.copy-failure-text': 'Kopiëren mislukt',
+	// The two buttons that rate an answer, which stay pressed.
+	'components.message.good-answer-label': 'Goed antwoord',
+	'components.message.bad-answer-label': 'Slecht antwoord',
+	'components.message.retry-action': 'Probeer opnieuw',
+	'components.message.read-aloud-action': 'Lees voor',
+	'components.message.to-share-action': 'Delen',
+	'components.message.to-forward-action': 'Doorsturen',
+	'components.message.to-edit-action': 'Bewerken',
+	'components.message.to-delete-action': 'Verwijderen',
+	// The button with a menu for the actions that do not stand beside it.
+	'components.message.overflow-action': 'Meer acties',
+	// What a screen reader hears for the button with the reactions under a
+	// message: {count} is how many there are, {emoji} the names of the emoji.
+	'components.message.one-reaction-label': '1 reactie: {emoji}',
+	'components.message.reaction-count-label': '{count} reacties: {emoji}',
+	// The popover with the reactions: its title, the list of each emoji with
+	// how many gave it, and who: the user as "Jij", with the others.
+	'components.message.reactions-title': 'Reacties',
+	'components.message.close-action': 'Sluit',
+	'components.message.given-reactions-accessible-label': 'Gegeven reacties',
+	'components.message.you-label': 'Jij',
+	// The popover to add an emoji, and the name of each emoji in it.
+	'components.message.emoji-accessible-label': 'Emoji',
+	'components.message.thumbs-up-label': 'Duim omhoog',
+	'components.message.heart-label': 'Hart',
+	'components.message.smiling-face-label': 'Lachend gezicht',
+	'components.message.party-popper-label': 'Feestknaller',
+	'components.message.eyes-label': 'Ogen',
+	'components.message.folded-hands-label': 'Gevouwen handen',
 };
 
 export type NLDDMessageTranslations = typeof nlddMessageTranslations;

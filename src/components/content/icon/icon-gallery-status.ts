@@ -39,6 +39,8 @@
 // caret-down), which quietly moves new icons into the updated set.
 
 export const NEW_ICONS = new Set([
+	'arrow-turn-up-left',
+	'arrow-turn-up-right',
 	'business-suitcase-light',
 	'component',
 	'cookie',

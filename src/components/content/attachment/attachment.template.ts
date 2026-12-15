@@ -2,7 +2,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDAttachment } from './attachment.js';
 import '../../actions/icon-button/icon-button.js';
-import '../../status-and-feedback/activity-indicator/activity-indicator.js';
+import '../../status-and-feedback/progress-circle/progress-circle.js';
 import '../icon/icon.js';
 import '../tooltip/tooltip.js';
 import { fileFormatIcon, splitForTruncation } from '../../../utilities/file-name.js';
@@ -10,14 +10,21 @@ import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link
 import { linkRel } from '../../../utilities/link-rel.js';
 import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
 
-function renderActivityIndicator(component: NLDDAttachment): TemplateResult {
+/** How far the upload is; turning while that is not known. */
+function renderProgress(component: NLDDAttachment): TemplateResult {
+	const progress = component._progress;
 	return html`
-		<span class="attachment__activity-indicator">
-			<nldd-activity-indicator
+		<span class="attachment__progress-circle">
+			<nldd-progress-circle
 				size="32"
+				thickness="sm"
+				icon-aligned
 				text=${component._t('components.attachment.loading-text', { name: component.text })}
-				timing="instant"
-			></nldd-activity-indicator>
+				hide-text
+				value-display="none"
+				?indeterminate=${progress === null}
+				.value=${progress}
+			></nldd-progress-circle>
 		</span>
 	`;
 }
@@ -31,7 +38,7 @@ function renderImage(component: NLDDAttachment): TemplateResult {
 			draggable="false"
 			@error=${component._handleImageError}
 		>
-		${component.loading ? renderActivityIndicator(component) : nothing}
+		${component.loading ? renderProgress(component) : nothing}
 	`;
 }
 
@@ -56,7 +63,7 @@ function renderError(component: NLDDAttachment): TemplateResult {
 function renderFile(component: NLDDAttachment): TemplateResult {
 	const [start, end] = splitForTruncation(component.text);
 	return html`
-		${component.loading ? renderActivityIndicator(component) : html`
+		${component.loading ? renderProgress(component) : html`
 			<span class="attachment__icon">
 				<nldd-icon
 					icon=${fileFormatIcon(component.text)}

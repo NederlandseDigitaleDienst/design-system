@@ -453,7 +453,7 @@ websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
 
 [6. Key behavior]
 control, group, button, checkbox, radio, navigation, embedded, expandable,
-disclosure, popupType, haspopup, popovertarget, interestfor, controls,
+disclosure, popupType, haspopup, popovertarget, reactionPopover, interestfor, controls,
 selectable, reorderable, attachable, exclusive, collapsible
 
 [7. A11y]
@@ -464,7 +464,7 @@ rowHeader, currentType
 
 [8. Elements]
 showSearchButton, searchButton, noPicker, noAttachmentButton, noFilter,
-noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
+actions, showActions, noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
 noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, retryable,
 tokenControl, hideLgText, maxItems, counter
 
@@ -485,8 +485,8 @@ queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
 textEditorFor, textEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
-selected, checked, indeterminate, expanded, collapsed, open, active,
-loading, busy, complete, shrunk, valid, invalid, judging, unmet, masked,
+selected, checked, indeterminate, rating, reactions, expanded, collapsed, open, active,
+loading, progress, busy, complete, shrunk, valid, invalid, judging, unmet, masked,
 current, continued, empty, visible, hidden, copyUnavailable
 
 [13. Form]

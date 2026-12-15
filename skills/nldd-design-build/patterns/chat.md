@@ -23,11 +23,8 @@ nldd-shell
             └─ nldd-messenger            vult de pagina
                  ├─ nldd-message-list    het gesprek, met hide-authors bij één op één
                  │    ├─ nldd-divider    een dag, of "Nieuw"
-                 │    └─ nldd-message    een bericht
-                 │         ├─ nldd-attachment slot="attachments", een per bestand of foto
-                 │         ├─ nldd-tooltip    slot="actions", een per actie
-                 │         │    └─ nldd-icon-button
-                 │         └─ nldd-button     slot="footer", de reacties
+                 │    └─ nldd-message    een bericht, met actions en reactions
+                 │         └─ nldd-attachment slot="attachments", een per bestand of foto
                  └─ nldd-message-composer     slot="footer"
                       └─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand
 nldd-popover                             een voor het hele gesprek
@@ -118,6 +115,7 @@ nldd-popover                             een voor het hele gesprek
           ></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
+            actions="react copy"
           >
             <nldd-avatar
               slot="avatar"
@@ -127,21 +125,6 @@ nldd-popover                             een voor het hele gesprek
             <nldd-rich-text spacing="tight">
               <p>Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?</p>
             </nldd-rich-text>
-            <nldd-tooltip
-              slot="actions"
-              text="Reactie geven"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="add-emoji"
-                text="Reactie geven"
-                accessible-label="Reactie geven op het bericht van Anouk de Vries"
-                tooltip-timing="never"
-                popovertarget="reacties"
-                popup-type="dialog"
-              ></nldd-icon-button>
-            </nldd-tooltip>
           </nldd-message>
           <nldd-message
             author="Jij"
@@ -166,6 +149,8 @@ nldd-popover                             een voor het hele gesprek
           </nldd-message>
           <nldd-message
             author="Anouk de Vries"
+            actions="react copy"
+            reactions='[{"emoji": "👍", "count": 1, "mine": true}]'
           >
             <nldd-avatar
               slot="avatar"
@@ -175,30 +160,6 @@ nldd-popover                             een voor het hele gesprek
             <nldd-rich-text spacing="tight">
               <p>De offerte staat erbij.</p>
             </nldd-rich-text>
-            <nldd-tooltip
-              slot="actions"
-              text="Reactie geven"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="add-emoji"
-                text="Reactie geven"
-                accessible-label="Reactie geven op het bericht van Anouk de Vries"
-                tooltip-timing="never"
-                popovertarget="reacties"
-                popup-type="dialog"
-              ></nldd-icon-button>
-            </nldd-tooltip>
-            <nldd-button
-              slot="footer"
-              appearance="neutral-base"
-              size="xs"
-              text="👍"
-              accessible-label="1 reactie: duim omhoog"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-button>
           </nldd-message>
           <nldd-divider
             color="accent"
@@ -207,6 +168,7 @@ nldd-popover                             een voor het hele gesprek
           ></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
+            actions="react copy"
           >
             <nldd-avatar
               slot="avatar"
@@ -216,21 +178,6 @@ nldd-popover                             een voor het hele gesprek
             <nldd-rich-text spacing="tight">
               <p>En de foto ook. Kan team Uitvoering nu verder?</p>
             </nldd-rich-text>
-            <nldd-tooltip
-              slot="actions"
-              text="Reactie geven"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="add-emoji"
-                text="Reactie geven"
-                accessible-label="Reactie geven op het bericht van Anouk de Vries"
-                tooltip-timing="never"
-                popovertarget="reacties"
-                popup-type="dialog"
-              ></nldd-icon-button>
-            </nldd-tooltip>
           </nldd-message>
         </nldd-message-list>
         <nldd-message-composer
@@ -244,68 +191,6 @@ nldd-popover                             een voor het hele gesprek
     </nldd-page>
   </nldd-navigation-split-view>
 </nldd-shell>
-<nldd-popover
-  id="reacties"
-  accessible-label="Reacties"
-  width="296px"
-  sm-anchored
->
-  <nldd-container
-    padding="8"
-    layout="grid"
-    column-count="6"
-    gap="4"
-  >
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="👍"
-      accessible-label="Duim omhoog"
-      value="👍"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="❤️"
-      accessible-label="Hart"
-      value="❤️"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="😄"
-      accessible-label="Lachend gezicht"
-      value="😄"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="🎉"
-      accessible-label="Feestknaller"
-      value="🎉"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="👀"
-      accessible-label="Ogen"
-      value="👀"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="🙏"
-      accessible-label="Gevouwen handen"
-      value="🙏"
-    ></nldd-toggle-button>
-  </nldd-container>
-</nldd-popover>
 ```
 
 ## Waarom zo
@@ -339,7 +224,9 @@ richText.replaceChildren(...toParagraphs(event.detail.value));
 
 Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-editor) in de composer, of schrijft een assistent het antwoord, dan is de tekst Markdown. Zet die om met een Markdown-renderer, en haal de HTML daarna door een sanitizer.
 
-**Wat je met een bericht kunt, staat ernaast.** Kopiëren zit al in elk [`nldd-message`](../../nldd-design/reference.md#nldd-message), dus daar maak je geen knop voor. Opgemaakte tekst gaat mee als Markdown en met zijn opmaak. Elke andere actie is een [`nldd-icon-button`](../../nldd-design/reference.md#nldd-icon-button) met `size="sm"`, in `slot="actions"` van het bericht. Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren. Houd het met kopiëren erbij op twee of drie knoppen. Wordt het er één meer, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](../../nldd-design/reference.md#nldd-menu) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Heeft een bericht geen tekst, zet dan `no-copy`. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](../../nldd-design/reference.md#nldd-tooltip) kort.
+**Wat je met een bericht kunt, zet je in `actions`.** Een [`nldd-message`](../../nldd-design/reference.md#nldd-message) kent een vaste set: reageren, beantwoorden, kopiëren, beoordelen, opnieuw proberen, voorlezen, delen, doorsturen, bewerken en verwijderen. Noem wat er kan, in welke volgorde ook. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien en een vertaling ze overal meeneemt. Naast het bericht is plek voor twee knoppen, en de rest staat in een menu, met Verwijderen in rood onderaan. Een actie van je eigen app is een [`nldd-menu-item`](../../nldd-design/reference.md#nldd-menu) in `slot="menu"`, en staat in dat menu boven Verwijderen. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren.
+
+**Kies per bericht wat er kan.** Op je eigen bericht reageer je niet, maar je bewerkt en verwijdert het wel. Kopiëren doet het bericht zelf, met opgemaakte tekst als Markdown en met zijn opmaak. Elke andere actie geeft `action` met de naam erin, en wat er dan gebeurt, bepaal je in je app: een veld om te beantwoorden, een bevestiging voor verwijderen. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van hem als knop naast het bericht te zetten.
 
 **Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](../../nldd-design/reference.md#nldd-divider) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer. Geef allebei een `heading-level`, één onder de titel van het gesprek: een schermlezer springt dan van dag naar dag, en meteen naar wat nieuw is.
 
@@ -413,7 +300,11 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
         variant="plain"
         accessible-label="Gesprek van team Uitvoering"
       >
-        <nldd-message author="Anouk de Vries">
+        <nldd-message
+          author="Anouk de Vries"
+          actions="react reply copy"
+          reactions='[{"emoji": "🎉", "count": 2, "mine": true, "names": ["Bram Jansen"]}, {"emoji": "👍", "count": 1, "names": ["Noor Bakker"]}]'
+        >
           <nldd-avatar
             slot="avatar"
             name="Anouk de Vries"
@@ -422,32 +313,12 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
           <nldd-rich-text spacing="tight">
             <p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
           </nldd-rich-text>
-          <nldd-tooltip
-            slot="actions"
-            text="Reactie geven"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="add-emoji"
-              text="Reactie geven"
-              accessible-label="Reactie geven op het bericht van Anouk de Vries"
-              tooltip-timing="never"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-icon-button>
-          </nldd-tooltip>
-          <nldd-button
-            slot="footer"
-            appearance="neutral-base"
-            size="xs"
-            text="🎉 👍 3"
-            accessible-label="3 reacties: feestknaller, duim omhoog"
-            popovertarget="reacties"
-            popup-type="dialog"
-          ></nldd-button>
         </nldd-message>
-        <nldd-message author="Bram Jansen">
+        <nldd-message
+          author="Bram Jansen"
+          actions="react reply copy"
+          reactions='[{"emoji": "👀", "count": 1, "names": ["Anouk de Vries"]}]'
+        >
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -456,34 +327,12 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
           <nldd-rich-text spacing="tight">
             <p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
           </nldd-rich-text>
-          <nldd-tooltip
-            slot="actions"
-            text="Reactie geven"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="add-emoji"
-              text="Reactie geven"
-              accessible-label="Reactie geven op het bericht van Bram Jansen"
-              tooltip-timing="never"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-icon-button>
-          </nldd-tooltip>
-          <nldd-button
-            slot="footer"
-            appearance="neutral-base"
-            size="xs"
-            text="👀"
-            accessible-label="1 reactie: ogen"
-            popovertarget="reacties"
-            popup-type="dialog"
-          ></nldd-button>
         </nldd-message>
         <nldd-message
           author="Jij"
           outgoing
+          actions="copy edit delete"
+          reactions='[{"emoji": "👍", "count": 2, "names": ["Anouk de Vries", "Bram Jansen"]}]'
         >
           <nldd-avatar
             slot="avatar"
@@ -493,17 +342,11 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
           <nldd-rich-text spacing="tight">
             <p>Die doe ik morgen.</p>
           </nldd-rich-text>
-          <nldd-button
-            slot="footer"
-            appearance="neutral-base"
-            size="xs"
-            text="👍 2"
-            accessible-label="2 reacties: duim omhoog"
-            popovertarget="reacties"
-            popup-type="dialog"
-          ></nldd-button>
         </nldd-message>
-        <nldd-message author="Bram Jansen">
+        <nldd-message
+          author="Bram Jansen"
+          actions="react reply copy"
+        >
           <nldd-avatar
             slot="avatar"
             name="Bram Jansen"
@@ -512,21 +355,6 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
           <nldd-rich-text spacing="tight">
             <p>Fijn, dank je.</p>
           </nldd-rich-text>
-          <nldd-tooltip
-            slot="actions"
-            text="Reactie geven"
-          >
-            <nldd-icon-button
-              appearance="neutral-transparent"
-              size="sm"
-              icon="add-emoji"
-              text="Reactie geven"
-              accessible-label="Reactie geven op het bericht van Bram Jansen"
-              tooltip-timing="never"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-icon-button>
-          </nldd-tooltip>
         </nldd-message>
       </nldd-message-list>
       <nldd-message-composer
@@ -538,124 +366,23 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
     </nldd-messenger>
   </nldd-page>
 </nldd-shell>
-<nldd-popover
-  id="reacties"
-  accessible-label="Reacties"
-  width="296px"
->
-  <nldd-page
-    landmarks="region"
-    sticky-header
-  >
-    <nldd-top-title-bar
-      slot="header"
-      text="Reacties"
-      heading-level="2"
-      dismiss-text="Sluit"
-    ></nldd-top-title-bar>
-    <nldd-container padding="16">
-      <nldd-container
-        layout="grid"
-        column-count="6"
-        gap="4"
-      >
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="👍"
-          accessible-label="Duim omhoog"
-          value="👍"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="❤️"
-          accessible-label="Hart"
-          value="❤️"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="😄"
-          accessible-label="Lachend gezicht"
-          value="😄"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="🎉"
-          accessible-label="Feestknaller"
-          value="🎉"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="👀"
-          accessible-label="Ogen"
-          value="👀"
-        ></nldd-toggle-button>
-        <nldd-toggle-button
-          appearance="neutral-base"
-          size="sm"
-          width="full"
-          text="🙏"
-          accessible-label="Gevouwen handen"
-          value="🙏"
-        ></nldd-toggle-button>
-      </nldd-container>
-      <nldd-container padding-top="8">
-        <nldd-list
-          accessible-label="Wie reageerde"
-          dividers="never"
-        >
-          <nldd-list-item size="sm">
-            <nldd-text-cell text="Bram Jansen"></nldd-text-cell>
-            <nldd-text-cell
-              text="🎉"
-              width="fit-content"
-            ></nldd-text-cell>
-          </nldd-list-item>
-          <nldd-list-item size="sm">
-            <nldd-text-cell text="Jij"></nldd-text-cell>
-            <nldd-text-cell
-              text="🎉"
-              width="fit-content"
-            ></nldd-text-cell>
-          </nldd-list-item>
-          <nldd-list-item size="sm">
-            <nldd-text-cell text="Noor Bakker"></nldd-text-cell>
-            <nldd-text-cell
-              text="👍"
-              width="fit-content"
-            ></nldd-text-cell>
-          </nldd-list-item>
-        </nldd-list>
-      </nldd-container>
-    </nldd-container>
-  </nldd-page>
-</nldd-popover>
 ```
 
 **In een groep staat elk bericht onder zijn afzender.** Met `variant="plain"` op de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) staan alle berichten, ook wat later binnenkomt, aan dezelfde kant, zonder vlak. Wie wat zei, lees je dan van boven naar beneden, hoeveel mensen er ook meedoen. Je eigen berichten staan ertussen en krijgen dus ook een avatar; `outgoing` blijft erop staan. Praat je met één persoon, neem dan bubbels. Kies per gesprek, op de lijst, en wissel niet per bericht. Een gesprek met een assistent is de uitzondering, zie verderop.
 
 ## Reacties
 
-**Een reactie geef je met de emojiknop naast het bericht.** Hij opent een [`nldd-popover`](../../nldd-design/reference.md#nldd-popover) met een paar emoji, elk een [`nldd-toggle-button`](../../nldd-design/reference.md#nldd-toggle-button). Zet ze in een grid met een `column-count` en `width="full"`: niet elke browser tekent een emoji even breed, en zo blijven ze op één rij. Wat je zelf al gaf, staat aan, en nog een klik haalt het weg. Wil je geen reacties, laat de knop dan weg.
+**Een reactie geef je met `react` in `actions`.** De knop opent zes emoji, elk een aan/uit-knop. Wat je zelf al gaf, staat aan, en nog een klik haalt het weg. Het bericht houdt dat bij in `reactions` en geeft `action` met de emoji in `reaction`. Wil je geen reacties, laat `react` dan weg.
 
 **Laat reacties weg waar een duim een toezegging kan lijken.** Een duim van een behandelaar onder de vraag of een aanvraag door kan, leest een inwoner als een ja. Tussen collega's speelt dat minder.
 
-**Alle reacties samen zijn één knop onder het bericht.** Een [`nldd-button`](../../nldd-design/reference.md#nldd-button) met `appearance="neutral-base"` en `size="xs"`, in `slot="footer"`, met elke emoji één keer en daarachter het aantal reacties. Toon dat aantal vanaf twee: bij één zegt het niets. Zonder reacties is er geen knop. Haalt iemand de laatste reactie weg, dan verdwijnt de knop waar de focus op stond. Zet de focus bij het toetsenbord op de knop om te reageren, en na een klik op het bericht zelf, zodat er nergens anders een knop oplicht.
+**Alle reacties samen zijn één knop onder het bericht.** Zet ze in `reactions`, een lijst met per emoji hoeveel mensen hem gaven, of de gebruiker erbij is en wie de anderen zijn: `{ emoji, count, mine, names }`. Het bericht toont elke emoji één keer, en vanaf twee reacties het aantal. Onder een bubbel valt de knop over de rand, zodat de twee bij elkaar horen. Haalt iemand de laatste weg, dan gaat de focus naar de knop om te reageren.
 
-**Een klik op die knop laat zien wie wat gaf.** Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. De popover toont dezelfde emoji, met een [`nldd-list`](../../nldd-design/reference.md#nldd-list) van namen eronder. Meedoen kan daar dus ook. Ben jij de enige die reageerde, laat de namen dan weg: de knoppen die aan staan, zeggen het al. In een gesprek met zijn tweeën heb je de lijst dus niet nodig. Bij een eigen bericht staan er alleen de namen.
+**Een klik op die knop laat zien wie wat gaf.** Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. Het bericht opent een popover met per emoji het aantal en de namen, en met `react` de zes emoji erboven, zodat je daar ook meedoet. Ben jij de enige die reageerde, dan blijft de lijst weg: de knoppen die aan staan, zeggen het al. Op een telefoon is de popover met de lijst een bottom sheet, want een lijst die kan scrollen heeft die ruimte nodig. De zes emoji alleen blijven bij hun knop, zodat je ziet bij welk bericht je reageert.
 
-**Eén popover is genoeg voor het hele gesprek.** Elke knop wijst er met `popovertarget` naar, en krijgt `popup-type="dialog"`. Vul de popover bij de klik en zet `anchorElement` op de knop waar de klik vandaan komt.
+**Geef in `names` de anderen, niet de gebruiker.** Staat `mine` aan, dan zet het bericht "Jij" vooraan, en het houdt dat bij als de gebruiker meedoet of zijn reactie terugneemt. Zonder `names` toont de lijst alleen de aantallen. Kun je niet iedereen noemen, laat `names` dan weg: een lijst met minder namen dan het aantal klopt niet.
 
-**Op een telefoon blijven de emoji bij hun knop, en krijgen de namen een bottom sheet.** Voor zes knoppen hoeft het gesprek niet donker te worden, en zo zie je nog bij welk bericht je reageert. Zet daarvoor `sm-anchored` op de popover. Staan er namen in, haal het dan weg: een lijst die kan scrollen, heeft de ruimte van een sheet nodig. Doe dat bij dezelfde klik waarmee je hem vult, en kies daar ook de `placement`: boven de emojiknop, onder de knop met reacties, zodat het bericht zelf in beeld blijft. Geef de sheet een [`nldd-top-title-bar`](../../nldd-design/reference.md#nldd-top-title-bar) met `dismiss-text`, in een [`nldd-page`](../../nldd-design/reference.md#nldd-page) in de popover. Bij de knop, en op een groter scherm, verdwijnt die balk vanzelf.
+**Wil je meer laten zien, zoals avatars, maak dan een eigen popover.** Zet zijn id in `reaction-popover` van elk bericht: beide knoppen openen dan die. Vul hem bij `action` met `react` en bij `reactions-click`, en zet `reactions` op het bericht als iemand er een emoji kiest.
 
 **Houd de volgorde waarin de reacties gegeven zijn.** Een nieuwe komt achteraan, in de knop en in de lijst. Sorteer je op aantal, dan ziet dezelfde knop er na elke reactie anders uit.
 
@@ -682,6 +409,8 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
           variant="plain"
           author="Assistent"
           ai
+          actions="copy rate retry"
+          show-actions
         >
           <nldd-avatar
             slot="avatar"
@@ -701,34 +430,6 @@ Staat er een [`nldd-text-editor`](../../nldd-design/reference.md#nldd-text-edito
           >
             <p>Bron: <nldd-link href="#dossier-d-318">Dossier D-318</nldd-link></p>
           </nldd-text>
-          <nldd-spacer
-            slot="footer"
-            size="8"
-          ></nldd-spacer>
-          <nldd-container
-            slot="footer"
-            layout="row"
-            gap="4"
-          >
-            <nldd-icon-button
-              appearance="neutral-base"
-              size="sm"
-              icon="arrow-clockwise"
-              text="Probeer opnieuw"
-            ></nldd-icon-button>
-            <nldd-toggle-button
-              appearance="neutral-base"
-              size="sm"
-              icon="like"
-              accessible-label="Goed antwoord"
-            ></nldd-toggle-button>
-            <nldd-toggle-button
-              appearance="neutral-base"
-              size="sm"
-              icon="dislike"
-              accessible-label="Slecht antwoord"
-            ></nldd-toggle-button>
-          </nldd-container>
         </nldd-message>
       </nldd-message-list>
       <nldd-message-composer
@@ -767,12 +468,12 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Een antwoord dat binnenkomt, is `busy`.** Zet `busy` op het bericht zolang de tekst binnenkomt, en op de composer: de verstuurknop wordt dan een stopknop, die `stop` vuurt. Zolang `busy` aan staat, staan er drie puntjes onder de tekst, zodat een pauze niet als het einde leest. Haal het weg als het antwoord klaar is. Een schermlezer hoort het antwoord dan één keer, in zijn geheel, en niet elk woord. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de markdown en voeg geen HTML toe aan wat er al stond: een codeblok of lijst die nog niet af is, staat dan elke keer goed.
 
-**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen. Goed en slecht sluiten elkaar uit: zet de een aan, en je app zet de ander uit. Maak er geen radioknoppen van, want een tweede klik haalt het oordeel weer weg.
+**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Zet `show-actions` op het antwoord: de acties staan dan in een rij eronder en zijn altijd in beeld, want ze horen bij elk antwoord. Kopiëren, een oordeel met `rate` en opnieuw proberen met `retry` zijn genoeg. Zet ze erop als het antwoord klaar is. Het oordeel is een paar duimen die elkaar uitsluiten, en een tweede klik haalt het weer weg. Het bericht houdt het bij in `rating`.
 
 **Suggesties staan boven het veld en versturen meteen.** Zet ze als [`nldd-button`](../../nldd-design/reference.md#nldd-button) met `size="sm"` in een [`nldd-container`](../../nldd-design/reference.md#nldd-container) met `layout="wrap"`, in `slot="top"` van de composer. Zo blijven ze links staan en gaan ze door op de volgende regel, hoeveel het er ook zijn. Een [`nldd-button-group`](../../nldd-design/reference.md#nldd-button-group) is voor hooguit drie knoppen, en stapelt ze over de volle breedte als ze niet passen. Een klik verstuurt de vraag, want wie een suggestie kiest, wil die vraag stellen. Haal de suggesties weg zodra het gesprek begonnen is.
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het gesprek is een log met een naam, een nieuw bericht van een ander wordt één keer voorgelezen als het compleet is, de afzender van een vervolgbericht blijft hoorbaar, en de knop naar het nieuwste bericht verschijnt zodra je terugscrolt.
+Wat je gratis krijgt: het gesprek is een log met een naam, een nieuw bericht van een ander wordt één keer voorgelezen als het compleet is, de afzender van een vervolgbericht blijft hoorbaar, elke knop naast een bericht zegt bij welk bericht hij hoort, de knop met reacties noemt het aantal en de emoji, en de knop naar het nieuwste bericht verschijnt zodra je terugscrolt.
 
-Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, een `accessible-label` op elke knop naast een bericht met bij welk bericht hij hoort, een op de knop met reacties met het aantal en de namen van de emoji, en `landmarks="page"` op de pagina van het gesprek.
+Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, en `landmarks="page"` op de pagina van het gesprek.

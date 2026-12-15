@@ -18,6 +18,8 @@
           variant="plain"
           author="Assistent"
           ai
+          actions="copy rate retry"
+          show-actions
         >
           <nldd-avatar
             slot="avatar"
@@ -37,34 +39,6 @@
           >
             <p>Bron: <nldd-link href="#dossier-d-318">Dossier D-318</nldd-link></p>
           </nldd-text>
-          <nldd-spacer
-            slot="footer"
-            size="8"
-          ></nldd-spacer>
-          <nldd-container
-            slot="footer"
-            layout="row"
-            gap="4"
-          >
-            <nldd-icon-button
-              appearance="neutral-base"
-              size="sm"
-              icon="arrow-clockwise"
-              text="Probeer opnieuw"
-            ></nldd-icon-button>
-            <nldd-toggle-button
-              appearance="neutral-base"
-              size="sm"
-              icon="like"
-              accessible-label="Goed antwoord"
-            ></nldd-toggle-button>
-            <nldd-toggle-button
-              appearance="neutral-base"
-              size="sm"
-              icon="dislike"
-              accessible-label="Slecht antwoord"
-            ></nldd-toggle-button>
-          </nldd-container>
         </nldd-message>
       </nldd-message-list>
       <nldd-message-composer

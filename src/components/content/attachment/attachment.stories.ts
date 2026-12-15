@@ -33,6 +33,7 @@ export default {
 		retryable: false,
 		errorText: '',
 		loading: false,
+		progress: undefined,
 		invalid: false,
 		href: '',
 		target: '',
@@ -67,6 +68,10 @@ export default {
 		loading: {
 			description: 'Het bestand wordt geüpload',
 		},
+		progress: {
+			control: { type: 'number', min: 0, max: 100 },
+			description: 'Hoever het uploaden is, van 0 tot 100, met `loading`. Zonder waarde draait de cirkel',
+		},
 		invalid: {
 			description: 'Het uploaden is mislukt, of het bestand mag niet',
 		},
@@ -89,6 +94,7 @@ const Template = ({
 	retryable,
 	errorText,
 	loading,
+	progress,
 	invalid,
 	href,
 	target,
@@ -103,6 +109,7 @@ const Template = ({
 		?retryable=${retryable}
 		error-text=${errorText || nothing}
 		?loading=${loading}
+		progress=${progress ?? nothing}
 		?invalid=${invalid}
 		href=${href || nothing}
 		target=${target || nothing}
@@ -187,6 +194,7 @@ export const ToestandLoading = {
 				src=${IMAGE}
 				dismissible
 				loading
+				progress="40"
 				@dismiss=${action('dismiss')}
 			></nldd-attachment>
 			<nldd-attachment
@@ -198,7 +206,14 @@ export const ToestandLoading = {
 			></nldd-attachment>
 		</nldd-container>
 	`,
-	parameters: { controls: { disable: true } },
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Weet je hoever het uploaden is, zet dat dan in `progress` en de cirkel loopt vol, zoals bij de afbeelding. Zonder `progress` draait hij, zoals bij de pdf.',
+			},
+		},
+	},
 };
 
 /** Ook een afbeelding krijgt dan het brede vlak, zodat je leest wat er misging. */

@@ -66,9 +66,20 @@ describe('nldd-attachment', () => {
 		expect(dismissed.mock.calls[0][0].target).toBe(el);
 	});
 
-	it('says which file is uploading', async () => {
+	it('says which file is uploading, and fills the circle with progress', async () => {
 		el = await fixture(`<nldd-attachment text="Dak.jpg" src="${IMAGE}" loading></nldd-attachment>`);
-		expect($('nldd-activity-indicator')!.getAttribute('text')).toBe('Dak.jpg wordt geüpload');
+		type Circle = HTMLElement & { value: number | null; indeterminate: boolean; hideText: boolean; thickness: string; iconAligned: boolean };
+		const circle = () => $('nldd-progress-circle') as Circle;
+		expect([circle().getAttribute('text'), circle().hideText, circle().thickness, circle().iconAligned, circle().indeterminate]).toEqual(['Dak.jpg wordt geüpload', true, 'sm', true, true]);
+		const attachment = el as HTMLElement & { progress: number | null };
+		for (const [progress, shown] of [[40, 40], [140, 100], [-5, 0]] as const) {
+			attachment.progress = progress;
+			await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+			expect([circle().indeterminate, circle().value]).toEqual([false, shown]);
+		}
+		attachment.progress = null;
+		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+		expect(circle().indeterminate).toBe(true);
 	});
 
 	it('shows why it failed, also for an image, and can try again', async () => {

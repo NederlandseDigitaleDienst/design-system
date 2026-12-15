@@ -65,6 +65,19 @@ import '../keyboard-shortcut/keyboard-shortcut.js';
 import { carryContext } from '../../../utilities/carried-context.js';
 import { onAncestorScroll } from '../../../utilities/ancestor-scroll.js';
 import { cssTimeToMs } from '../../../utilities/css-time.js';
+import { isPointerMode } from '../../../utilities/input-modality.js';
+import { isHandedFocus } from '../../../utilities/return-focus.js';
+
+/** `node` and what it sits in, across shadow roots. */
+function* ancestors(node: Node | null): Generator<Node> {
+	for (let n = node; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) yield n;
+}
+
+/** Whether focus came from a popover, a menu or a dialog that `tooltip` is not in. */
+function cameFromOverlay(from: EventTarget | null, tooltip: Element): boolean {
+	const overlay = [...ancestors(from as Node | null)].find((n) => n instanceof HTMLElement && (n.hasAttribute('popover') || n.localName === 'dialog'));
+	return overlay !== undefined && ![...ancestors(tooltip)].includes(overlay);
+}
 
 /**
  * What can clip a trigger. Floating UI walks every ancestor, but a trigger in
@@ -338,12 +351,15 @@ export class NLDDTooltip extends LitElement {
 		this._interest.enter();
 	}
 
-	_handleFocusIn(): void {
+	_handleFocusIn(event: FocusEvent): void {
 		if (this.timing === 'never') return;
 		this._syncAriaDescribedBy();
 		// Chrome focuses a button on the press, before its click: shown for
 		// that focus, the tooltip flashed up and went again with the click.
 		if (this._pressed) return;
+		// Back from an overlay the user closed with a pointer: they just used
+		// this control. The browser hands it back itself, or the overlay does.
+		if (isPointerMode() && (isHandedFocus() || cameFromOverlay(event.relatedTarget, this))) return;
 		this._interest.focus();
 	}
 

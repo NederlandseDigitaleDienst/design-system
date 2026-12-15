@@ -136,7 +136,7 @@ export const attachmentStyles = css`
 	/* # Icon and activity indicator */
 
 	.attachment__icon,
-	.attachment__activity-indicator {
+	.attachment__progress-circle {
 		display: flex;
 		width: var(--_attachment-icon-size);
 		height: var(--_attachment-icon-size);
@@ -145,7 +145,7 @@ export const attachmentStyles = css`
 		justify-content: center;
 	}
 
-	.attachment--image .attachment__activity-indicator {
+	.attachment--image .attachment__progress-circle {
 		position: absolute;
 		inset: 0;
 		margin: auto;

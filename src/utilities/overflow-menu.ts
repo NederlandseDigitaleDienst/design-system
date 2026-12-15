@@ -115,12 +115,17 @@ export class OverflowMenu implements ReactiveController {
 		if (button instanceof HTMLElement && button.isConnected) focusAsLastInput(button);
 	}
 
-	/** Fill the menu with entries the bar built itself. */
-	replace(entries: Element[]): void {
+	/**
+	 * Fill the menu with entries the bar built itself. Given a function, the
+	 * entries can hold copies of items the app wrote, made with `copy`, whose
+	 * `select` goes on to the original as with `mirror`.
+	 */
+	replace(entries: Element[] | ((copy: (item: Element) => Element) => Element[])): void {
 		this._fill(() => {
 			this._originals.clear();
 			this._copiedAttributes.clear();
-			this._menu?.replaceChildren(...entries);
+			const built = typeof entries === 'function' ? entries((item) => this._clone(item)) : entries;
+			this._menu?.replaceChildren(...built);
 		});
 	}
 

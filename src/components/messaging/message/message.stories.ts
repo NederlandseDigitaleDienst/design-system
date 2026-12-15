@@ -5,8 +5,7 @@ import '../../content/avatar/avatar.js';
 import '../../content/text/text.js';
 import '../../content/rich-text/rich-text.js';
 import '../../actions/button/button.js';
-import '../../actions/icon-button/icon-button.js';
-import '../../layout/container/container.js';
+import '../../actions/menu/menu.js';
 import '../../layout/spacer/spacer.js';
 import '../../navigation/link/link.js';
 import { sampleImage } from '../../../sample-images.js';
@@ -34,6 +33,8 @@ export default {
 		author: 'Anouk de Vries',
 		datetime: '2026-12-10T14:32',
 		ai: false,
+		actions: 'copy',
+		showActions: false,
 		busy: false,
 		continued: false,
 	},
@@ -50,6 +51,12 @@ export default {
 		datetime: {
 			description: 'Wanneer het bericht verstuurd is, als ISO-datum en -tijd; getoond als de tijd',
 		},
+		actions: {
+			description: 'Wat je met het bericht kunt, gescheiden door spaties: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete`',
+		},
+		showActions: {
+			description: 'De acties in een rij onder het bericht, altijd in beeld, in plaats van ernaast bij hover en focus',
+		},
 	},
 };
 
@@ -59,6 +66,8 @@ const Template = ({
 	author,
 	datetime,
 	ai,
+	actions,
+	showActions,
 	busy,
 	continued,
 }: Record<string, unknown>) => html`
@@ -68,6 +77,8 @@ const Template = ({
 		author=${author || nothing}
 		datetime=${datetime || nothing}
 		?ai=${ai}
+		actions=${actions ?? nothing}
+		?show-actions=${showActions}
 		?busy=${busy}
 		?continued=${continued}
 	>
@@ -109,32 +120,24 @@ export const Varianten = {
 	},
 };
 
-export const MetActiesEnReacties = {
-	name: 'Met acties en reacties',
+export const MetActies = {
+	name: 'Met acties',
 	render: () => html`
-		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+		<nldd-message
+			author="Anouk de Vries"
+			datetime="2026-12-10T14:32"
+			actions="react reply copy edit delete"
+			reactions='[{"emoji": "🎉", "count": 2, "mine": true}, {"emoji": "👍", "count": 1}]'
+		>
 			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Dossier D-318 is compleet.</p>
 			</nldd-rich-text>
-			<nldd-icon-button
-				slot="actions"
-				appearance="neutral-transparent"
-				size="sm"
-				icon="add-emoji"
-				text="Reactie geven"
-			></nldd-icon-button>
-			<nldd-button
-				slot="footer"
-				appearance="neutral-base"
-				size="xs"
-				text="🎉 👍 3"
-				accessible-label="3 reacties: feestknaller, duim omhoog"
-			></nldd-button>
+			<nldd-menu-item slot="menu" icon="flag" text="Markeer voor later"></nldd-menu-item>
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'De knop om te kopiëren heeft elk bericht zelf; met `no-copy` laat je hem weg. Je eigen knoppen in `actions` staan ervoor. Ze staan naast het bericht en verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Reacties staan in `footer`. Wat de knoppen doen, staat in het patroon [Chat](/patronen/chat/).' } },
+		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht zijn twee plekken: de eerste actie, en een knop met een menu voor de rest. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze als één knop, die onder een bubble over de rand valt en dezelfde emoji opent. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
 	},
 };
 
@@ -170,10 +173,37 @@ export const MetBijlagen = {
 				href="#foto-van-het-dak"
 			></nldd-attachment>
 		</nldd-message>
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:41">
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-attachment
+				slot="attachments"
+				text="Voorkant.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#voorkant"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Achterkant.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#achterkant"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Dakgoot.jpg"
+				src=${sampleImage('butterfly-480.jpg')}
+				alt="Een vlinder op een bloem"
+				href="#dakgoot"
+			></nldd-attachment>
+			<nldd-rich-text spacing="tight">
+				<p>Nog drie foto's van buiten.</p>
+			</nldd-rich-text>
+		</nldd-message>
 	`,
 	parameters: {
 		controls: { disable: true },
-		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Eén foto kan met `size="lg"` in zijn geheel. Tekst hoeft niet; zonder tekst is er ook geen knop om te kopiëren.' } },
+		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Meer foto\'s staan als tegels naast elkaar en lopen door op de volgende regel. Eén foto kan met `size="lg"` in zijn geheel. Tekst hoeft niet; zonder tekst is er ook niets om te kopiëren.' } },
 	},
 };
 
@@ -185,7 +215,7 @@ export const AntwoordVanEenAssistent = {
 				<p>Welke stukken mist Aanvraag A-1042 nog?</p>
 			</nldd-rich-text>
 		</nldd-message>
-		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai>
+		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai actions="copy rate retry read-aloud share" show-actions>
 			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
@@ -197,16 +227,10 @@ export const AntwoordVanEenAssistent = {
 			<nldd-text slot="footer" size="sm" color="secondary">
 				<p>Bron: <nldd-link href="#">Dossier D-318</nldd-link></p>
 			</nldd-text>
-			<nldd-spacer slot="footer" size="8"></nldd-spacer>
-			<nldd-container slot="footer" layout="row" gap="4">
-				<nldd-icon-button appearance="neutral-base" size="sm" icon="arrow-clockwise" text="Opnieuw"></nldd-icon-button>
-				<nldd-icon-button appearance="neutral-base" size="sm" icon="hand-thumbs-up" text="Goed antwoord"></nldd-icon-button>
-				<nldd-icon-button appearance="neutral-base" size="sm" icon="hand-thumbs-down" text="Slecht antwoord"></nldd-icon-button>
-			</nldd-container>
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron en de knoppen staan in `footer`, onder het antwoord, en zijn altijd in beeld.' } },
+		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`. Met `show-actions` staan de acties in een rij onder het antwoord en zijn ze altijd in beeld: vier knoppen, en een menu voor de rest. Met `rate` zijn dat twee duimen die ingedrukt blijven; het bericht houdt de keuze bij in `rating`.' } },
 	},
 };
 

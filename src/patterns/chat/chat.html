@@ -79,6 +79,7 @@
           ></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
+            actions="react copy"
           >
             <nldd-avatar
               slot="avatar"
@@ -88,21 +89,6 @@
             <nldd-rich-text spacing="tight">
               <p>Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?</p>
             </nldd-rich-text>
-            <nldd-tooltip
-              slot="actions"
-              text="Reactie geven"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="add-emoji"
-                text="Reactie geven"
-                accessible-label="Reactie geven op het bericht van Anouk de Vries"
-                tooltip-timing="never"
-                popovertarget="reacties"
-                popup-type="dialog"
-              ></nldd-icon-button>
-            </nldd-tooltip>
           </nldd-message>
           <nldd-message
             author="Jij"
@@ -127,6 +113,8 @@
           </nldd-message>
           <nldd-message
             author="Anouk de Vries"
+            actions="react copy"
+            reactions='[{"emoji": "👍", "count": 1, "mine": true}]'
           >
             <nldd-avatar
               slot="avatar"
@@ -136,30 +124,6 @@
             <nldd-rich-text spacing="tight">
               <p>De offerte staat erbij.</p>
             </nldd-rich-text>
-            <nldd-tooltip
-              slot="actions"
-              text="Reactie geven"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="add-emoji"
-                text="Reactie geven"
-                accessible-label="Reactie geven op het bericht van Anouk de Vries"
-                tooltip-timing="never"
-                popovertarget="reacties"
-                popup-type="dialog"
-              ></nldd-icon-button>
-            </nldd-tooltip>
-            <nldd-button
-              slot="footer"
-              appearance="neutral-base"
-              size="xs"
-              text="👍"
-              accessible-label="1 reactie: duim omhoog"
-              popovertarget="reacties"
-              popup-type="dialog"
-            ></nldd-button>
           </nldd-message>
           <nldd-divider
             color="accent"
@@ -168,6 +132,7 @@
           ></nldd-divider>
           <nldd-message
             author="Anouk de Vries"
+            actions="react copy"
           >
             <nldd-avatar
               slot="avatar"
@@ -177,21 +142,6 @@
             <nldd-rich-text spacing="tight">
               <p>En de foto ook. Kan team Uitvoering nu verder?</p>
             </nldd-rich-text>
-            <nldd-tooltip
-              slot="actions"
-              text="Reactie geven"
-            >
-              <nldd-icon-button
-                appearance="neutral-transparent"
-                size="sm"
-                icon="add-emoji"
-                text="Reactie geven"
-                accessible-label="Reactie geven op het bericht van Anouk de Vries"
-                tooltip-timing="never"
-                popovertarget="reacties"
-                popup-type="dialog"
-              ></nldd-icon-button>
-            </nldd-tooltip>
           </nldd-message>
         </nldd-message-list>
         <nldd-message-composer
@@ -205,65 +155,3 @@
     </nldd-page>
   </nldd-navigation-split-view>
 </nldd-shell>
-<nldd-popover
-  id="reacties"
-  accessible-label="Reacties"
-  width="296px"
-  sm-anchored
->
-  <nldd-container
-    padding="8"
-    layout="grid"
-    column-count="6"
-    gap="4"
-  >
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="👍"
-      accessible-label="Duim omhoog"
-      value="👍"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="❤️"
-      accessible-label="Hart"
-      value="❤️"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="😄"
-      accessible-label="Lachend gezicht"
-      value="😄"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="🎉"
-      accessible-label="Feestknaller"
-      value="🎉"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="👀"
-      accessible-label="Ogen"
-      value="👀"
-    ></nldd-toggle-button>
-    <nldd-toggle-button
-      appearance="neutral-base"
-      size="sm"
-      width="full"
-      text="🙏"
-      accessible-label="Gevouwen handen"
-      value="🙏"
-    ></nldd-toggle-button>
-  </nldd-container>
-</nldd-popover>

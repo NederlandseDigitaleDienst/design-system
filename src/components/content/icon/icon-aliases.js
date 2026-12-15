@@ -33,6 +33,9 @@ export const aliases = {
 	// arrow-up-circle
 	'upgrade': 'arrow-up-circle',
 
+	// arrow-turn-up-left
+	'reply': 'arrow-turn-up-left',
+
 	// arrow-u-turn-backward
 	'undo': 'arrow-u-turn-backward',
 

@@ -17,11 +17,8 @@ nldd-shell
             └─ nldd-messenger            vult de pagina
                  ├─ nldd-message-list    het gesprek, met hide-authors bij één op één
                  │    ├─ nldd-divider    een dag, of "Nieuw"
-                 │    └─ nldd-message    een bericht
-                 │         ├─ nldd-attachment slot="attachments", een per bestand of foto
-                 │         ├─ nldd-tooltip    slot="actions", een per actie
-                 │         │    └─ nldd-icon-button
-                 │         └─ nldd-button     slot="footer", de reacties
+                 │    └─ nldd-message    een bericht, met actions en reactions
+                 │         └─ nldd-attachment slot="attachments", een per bestand of foto
                  └─ nldd-message-composer     slot="footer"
                       └─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand
 nldd-popover                             een voor het hele gesprek
@@ -63,7 +60,9 @@ richText.replaceChildren(...toParagraphs(event.detail.value));
 
 Staat er een [`nldd-text-editor`](/componenten/text-editor/) in de composer, of schrijft een assistent het antwoord, dan is de tekst Markdown. Zet die om met een Markdown-renderer, en haal de HTML daarna door een sanitizer.
 
-**Wat je met een bericht kunt, staat ernaast.** Kopiëren zit al in elk [`nldd-message`](/componenten/message/), dus daar maak je geen knop voor. Opgemaakte tekst gaat mee als Markdown en met zijn opmaak. Elke andere actie is een [`nldd-icon-button`](/componenten/icon-button/) met `size="sm"`, in `slot="actions"` van het bericht. Bij `variant="plain"` staan ze in de hoek rechtsboven. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren. Houd het met kopiëren erbij op twee of drie knoppen. Wordt het er één meer, laat dan de meestgebruikte staan en zet de rest in een [`nldd-menu`](/componenten/menu/) achter een knop met `icon="more"`. Kies per bericht wat er kan: hier geef je op je eigen bericht geen reactie, dus daar staat alleen kopiëren. Heeft een bericht geen tekst, zet dan `no-copy`. Zeg in `accessible-label` bij welk bericht de knop hoort, en houd de [`nldd-tooltip`](/componenten/tooltip/) kort.
+**Wat je met een bericht kunt, zet je in `actions`.** Een [`nldd-message`](/componenten/message/) kent een vaste set: reageren, beantwoorden, kopiëren, beoordelen, opnieuw proberen, voorlezen, delen, doorsturen, bewerken en verwijderen. Noem wat er kan, in welke volgorde ook. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien en een vertaling ze overal meeneemt. Naast het bericht is plek voor twee knoppen, en de rest staat in een menu, met Verwijderen in rood onderaan. Een actie van je eigen app is een [`nldd-menu-item`](/componenten/menu/) in `slot="menu"`, en staat in dat menu boven Verwijderen. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren.
+
+**Kies per bericht wat er kan.** Op je eigen bericht reageer je niet, maar je bewerkt en verwijdert het wel. Kopiëren doet het bericht zelf, met opgemaakte tekst als Markdown en met zijn opmaak. Elke andere actie geeft `action` met de naam erin, en wat er dan gebeurt, bepaal je in je app: een veld om te beantwoorden, een bevestiging voor verwijderen. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van hem als knop naast het bericht te zetten.
 
 **Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](/componenten/divider/) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer. Geef allebei een `heading-level`, één onder de titel van het gesprek: een schermlezer springt dan van dag naar dag, en meteen naar wat nieuw is.
 
@@ -99,17 +98,17 @@ Staat er een [`nldd-text-editor`](/componenten/text-editor/) in de composer, of 
 
 ## Reacties
 
-**Een reactie geef je met de emojiknop naast het bericht.** Hij opent een [`nldd-popover`](/componenten/popover/) met een paar emoji, elk een [`nldd-toggle-button`](/componenten/toggle-button/). Zet ze in een grid met een `column-count` en `width="full"`: niet elke browser tekent een emoji even breed, en zo blijven ze op één rij. Wat je zelf al gaf, staat aan, en nog een klik haalt het weg. Wil je geen reacties, laat de knop dan weg.
+**Een reactie geef je met `react` in `actions`.** De knop opent zes emoji, elk een aan/uit-knop. Wat je zelf al gaf, staat aan, en nog een klik haalt het weg. Het bericht houdt dat bij in `reactions` en geeft `action` met de emoji in `reaction`. Wil je geen reacties, laat `react` dan weg.
 
 **Laat reacties weg waar een duim een toezegging kan lijken.** Een duim van een behandelaar onder de vraag of een aanvraag door kan, leest een inwoner als een ja. Tussen collega's speelt dat minder.
 
-**Alle reacties samen zijn één knop onder het bericht.** Een [`nldd-button`](/componenten/button/) met `appearance="neutral-base"` en `size="xs"`, in `slot="footer"`, met elke emoji één keer en daarachter het aantal reacties. Toon dat aantal vanaf twee: bij één zegt het niets. Zonder reacties is er geen knop. Haalt iemand de laatste reactie weg, dan verdwijnt de knop waar de focus op stond. Zet de focus bij het toetsenbord op de knop om te reageren, en na een klik op het bericht zelf, zodat er nergens anders een knop oplicht.
+**Alle reacties samen zijn één knop onder het bericht.** Zet ze in `reactions`, een lijst met per emoji hoeveel mensen hem gaven, of de gebruiker erbij is en wie de anderen zijn: `{ emoji, count, mine, names }`. Het bericht toont elke emoji één keer, en vanaf twee reacties het aantal. Onder een bubbel valt de knop over de rand, zodat de twee bij elkaar horen. Haalt iemand de laatste weg, dan gaat de focus naar de knop om te reageren.
 
-**Een klik op die knop laat zien wie wat gaf.** Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. De popover toont dezelfde emoji, met een [`nldd-list`](/componenten/list/) van namen eronder. Meedoen kan daar dus ook. Ben jij de enige die reageerde, laat de namen dan weg: de knoppen die aan staan, zeggen het al. In een gesprek met zijn tweeën heb je de lijst dus niet nodig. Bij een eigen bericht staan er alleen de namen.
+**Een klik op die knop laat zien wie wat gaf.** Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. Het bericht opent een popover met per emoji het aantal en de namen, en met `react` de zes emoji erboven, zodat je daar ook meedoet. Ben jij de enige die reageerde, dan blijft de lijst weg: de knoppen die aan staan, zeggen het al. Op een telefoon is de popover met de lijst een bottom sheet, want een lijst die kan scrollen heeft die ruimte nodig. De zes emoji alleen blijven bij hun knop, zodat je ziet bij welk bericht je reageert.
 
-**Eén popover is genoeg voor het hele gesprek.** Elke knop wijst er met `popovertarget` naar, en krijgt `popup-type="dialog"`. Vul de popover bij de klik en zet `anchorElement` op de knop waar de klik vandaan komt.
+**Geef in `names` de anderen, niet de gebruiker.** Staat `mine` aan, dan zet het bericht "Jij" vooraan, en het houdt dat bij als de gebruiker meedoet of zijn reactie terugneemt. Zonder `names` toont de lijst alleen de aantallen. Kun je niet iedereen noemen, laat `names` dan weg: een lijst met minder namen dan het aantal klopt niet.
 
-**Op een telefoon blijven de emoji bij hun knop, en krijgen de namen een bottom sheet.** Voor zes knoppen hoeft het gesprek niet donker te worden, en zo zie je nog bij welk bericht je reageert. Zet daarvoor `sm-anchored` op de popover. Staan er namen in, haal het dan weg: een lijst die kan scrollen, heeft de ruimte van een sheet nodig. Doe dat bij dezelfde klik waarmee je hem vult, en kies daar ook de `placement`: boven de emojiknop, onder de knop met reacties, zodat het bericht zelf in beeld blijft. Geef de sheet een [`nldd-top-title-bar`](/componenten/top-title-bar/) met `dismiss-text`, in een [`nldd-page`](/componenten/page/) in de popover. Bij de knop, en op een groter scherm, verdwijnt die balk vanzelf.
+**Wil je meer laten zien, zoals avatars, maak dan een eigen popover.** Zet zijn id in `reaction-popover` van elk bericht: beide knoppen openen dan die. Vul hem bij `action` met `react` en bij `reactions-click`, en zet `reactions` op het bericht als iemand er een emoji kiest.
 
 **Houd de volgorde waarin de reacties gegeven zijn.** Een nieuwe komt achteraan, in de knop en in de lijst. Sorteer je op aantal, dan ziet dezelfde knop er na elke reactie anders uit.
 
@@ -125,12 +124,12 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Een antwoord dat binnenkomt, is `busy`.** Zet `busy` op het bericht zolang de tekst binnenkomt, en op de composer: de verstuurknop wordt dan een stopknop, die `stop` vuurt. Zolang `busy` aan staat, staan er drie puntjes onder de tekst, zodat een pauze niet als het einde leest. Haal het weg als het antwoord klaar is. Een schermlezer hoort het antwoord dan één keer, in zijn geheel, en niet elk woord. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de markdown en voeg geen HTML toe aan wat er al stond: een codeblok of lijst die nog niet af is, staat dan elke keer goed.
 
-**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Daaronder staan opnieuw proberen en een oordeel los naast elkaar en niet in een menu: het zijn er weinig, en ze horen bij elk antwoord. Voeg ze toe als het antwoord klaar is. Het oordeel is een paar aan/uit-knoppen. Goed en slecht sluiten elkaar uit: zet de een aan, en je app zet de ander uit. Maak er geen radioknoppen van, want een tweede klik haalt het oordeel weer weg.
+**Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat in `slot="footer"`, met een link. Zet `show-actions` op het antwoord: de acties staan dan in een rij eronder en zijn altijd in beeld, want ze horen bij elk antwoord. Kopiëren, een oordeel met `rate` en opnieuw proberen met `retry` zijn genoeg. Zet ze erop als het antwoord klaar is. Het oordeel is een paar duimen die elkaar uitsluiten, en een tweede klik haalt het weer weg. Het bericht houdt het bij in `rating`.
 
 **Suggesties staan boven het veld en versturen meteen.** Zet ze als [`nldd-button`](/componenten/button/) met `size="sm"` in een [`nldd-container`](/componenten/container/) met `layout="wrap"`, in `slot="top"` van de composer. Zo blijven ze links staan en gaan ze door op de volgende regel, hoeveel het er ook zijn. Een [`nldd-button-group`](/componenten/button-group/) is voor hooguit drie knoppen, en stapelt ze over de volle breedte als ze niet passen. Een klik verstuurt de vraag, want wie een suggestie kiest, wil die vraag stellen. Haal de suggesties weg zodra het gesprek begonnen is.
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het gesprek is een log met een naam, een nieuw bericht van een ander wordt één keer voorgelezen als het compleet is, de afzender van een vervolgbericht blijft hoorbaar, en de knop naar het nieuwste bericht verschijnt zodra je terugscrolt.
+Wat je gratis krijgt: het gesprek is een log met een naam, een nieuw bericht van een ander wordt één keer voorgelezen als het compleet is, de afzender van een vervolgbericht blijft hoorbaar, elke knop naast een bericht zegt bij welk bericht hij hoort, de knop met reacties noemt het aantal en de emoji, en de knop naar het nieuwste bericht verschijnt zodra je terugscrolt.
 
-Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, een `accessible-label` op elke knop naast een bericht met bij welk bericht hij hoort, een op de knop met reacties met het aantal en de namen van de emoji, en `landmarks="page"` op de pagina van het gesprek.
+Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, en `landmarks="page"` op de pagina van het gesprek.

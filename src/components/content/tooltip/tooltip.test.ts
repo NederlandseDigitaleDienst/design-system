@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, until } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDTooltip } from './tooltip.js';
+import { focusAsLastInput } from '../../../utilities/return-focus.js';
 import './tooltip.js';
 import { wrapUiText } from '../../../assets/styles/text-wrap.js';
 import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
@@ -531,6 +532,35 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		document.getElementById('elders')!.focus();
 		trigger.focus();
 		await until(() => isTooltipVisible(tooltip));
+	});
+
+	// After a mouse, focus back on a control the user just used is no reason to
+	// describe it: a popover they closed, a menu item they chose.
+	it('blijft dicht bij focus die na een klik terugkomt', async () => {
+		const tooltip = await fixture<NLDDTooltip>('<div><nldd-tooltip text="Emoji toevoegen"><button>Trigger</button></nldd-tooltip><div popover><button>Hart</button></div></div>');
+		el = tooltip;
+		await waitForUpdate(tooltip.querySelector('nldd-tooltip')!);
+		const trigger = tooltip.querySelector('nldd-tooltip button') as HTMLElement;
+		const popover = tooltip.querySelector<HTMLElement>('[popover]')!;
+		document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }));
+		// The overlay hands it back.
+		focusAsLastInput(trigger);
+		await waitForUpdate(tooltip.querySelector('nldd-tooltip')!);
+		expect(isTooltipVisible(tooltip.querySelector('nldd-tooltip')!)).toBe(false);
+		trigger.blur();
+		// The browser hands it back from the popover.
+		popover.showPopover();
+		popover.querySelector('button')!.focus();
+		trigger.focus();
+		popover.hidePopover();
+		await waitForUpdate(tooltip.querySelector('nldd-tooltip')!);
+		expect(isTooltipVisible(tooltip.querySelector('nldd-tooltip')!)).toBe(false);
+		trigger.blur();
+		// After the keyboard it describes the control, as on Tab.
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		focusAsLastInput(trigger);
+		await until(() => isTooltipVisible(tooltip.querySelector('nldd-tooltip')!));
 	});
 
 	it('verdwijnt bij scrollen als hover hem toonde', async () => {

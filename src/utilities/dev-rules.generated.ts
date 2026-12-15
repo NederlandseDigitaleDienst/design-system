@@ -2180,6 +2180,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
 	},
 	{
+		"id": "invalid-value-message-rating",
+		"message": "`rating` on nldd-message takes: bad, good.",
+		"context": "nldd-message[rating]:not([rating=\"\"], [rating=\"bad\"], [rating=\"good\"])"
+	},
+	{
 		"id": "invalid-value-message-list-variant",
 		"message": "`variant` on nldd-message-list takes: bubble, plain.",
 		"context": "nldd-message-list[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"

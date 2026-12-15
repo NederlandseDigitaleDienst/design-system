@@ -16,6 +16,8 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'arrow-right-in-bucket',
 		'arrow-right-out-bucket',
 		'arrow-right-to-line',
+		'arrow-turn-up-left',
+		'arrow-turn-up-right',
 		'arrow-u-turn-backward',
 		'arrow-u-turn-forward',
 		'arrow-up',

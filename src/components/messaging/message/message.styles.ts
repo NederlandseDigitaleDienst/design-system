@@ -43,6 +43,9 @@ export const messageStyles = css`
 		--_message-typing-dot-size: var(--primitives-space-8);
 		--_message-typing-dot-gap: var(--primitives-space-4);
 		--_message-typing-dot-color: var(--semantics-content-secondary-color);
+		--_message-action-row-padding-block-start: var(--primitives-space-4);
+		--_message-reactions-overlap: var(--primitives-space-4);
+		--_message-reactions-inset: var(--primitives-space-8);
 		--_message-footer-padding-block-start: var(--primitives-space-2);
 
 		@media (max-width: ${smMax}) {
@@ -257,7 +260,7 @@ export const messageStyles = css`
 		padding: var(--_message-bubble-padding-block) var(--_message-bubble-padding-inline);
 	}
 
-	.message--bubble.has-own-actions .message__content {
+	.message--bubble.has-wide-actions .message__content {
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
 	}
 
@@ -343,7 +346,8 @@ export const messageStyles = css`
 		gap: var(--_message-row-gap);
 	}
 
-	.message.has-actions:not(.is-busy) .message__actions {
+	.message.has-actions:not(.is-busy) .message__actions,
+	.message.has-action-row:not(.is-busy) .message__actions {
 		display: flex;
 	}
 
@@ -352,7 +356,7 @@ export const messageStyles = css`
 	}
 
 	/* As high as a bubble of one line, so they stand on the first line of any. */
-	.message--bubble .message__actions {
+	.message--bubble.has-actions .message__actions {
 		min-height: calc(1lh + 2 * var(--_message-bubble-padding-block));
 		align-items: center;
 		font: var(--_message-content-font);
@@ -360,30 +364,63 @@ export const messageStyles = css`
 
 	/* In the corner of the surface behind the message, on the first line of a
 	   continued one. Without a height, so one line is no taller for them. */
-	.message--plain .message__actions {
+	.message--plain.has-actions .message__actions {
 		margin-block-start: calc(var(--_message-highlight-actions-inset) - var(--_message-highlight-padding-block));
 		margin-inline-end: calc(var(--_message-highlight-actions-inset) - var(--_message-highlight-padding-inline));
 		height: 0;
 		align-items: flex-start;
 	}
 
-	.message--plain.is-continued .message__actions {
+	.message--plain.has-actions.is-continued .message__actions {
 		margin-block-start: calc(-1 * var(--_message-highlight-continued-padding-block));
 	}
 
 	/* No pointer events either: the first tap shows them, and must not press one
 	   that was not in view. */
-	.message:not(:hover, :focus-within, .shows-actions) .message__actions {
+	.message.has-actions:not(:hover, :focus-within, .shows-actions) .message__actions {
 		opacity: 0;
 		pointer-events: none;
 	}
 
 	/* A finger leaves :hover behind where it tapped. */
 	@media (any-hover: none) {
-		.message:hover:not(:focus-within, .shows-actions) .message__actions {
+		.message.has-actions:hover:not(:focus-within, .shows-actions) .message__actions {
 			opacity: 0;
 			pointer-events: none;
 		}
+	}
+
+
+	.message.has-action-row .message__actions {
+		padding-block-start: var(--_message-action-row-padding-block-start);
+	}
+
+	.message--bubble.is-outgoing.has-action-row .message__actions {
+		justify-content: flex-end;
+	}
+
+	.message__menu-items {
+		display: none;
+	}
+
+
+	/* # Reactions */
+
+	.message__reactions-button {
+		display: flex;
+		position: relative;
+		width: 100%;
+		padding-block-start: var(--_message-footer-padding-block-start);
+	}
+
+	.message--bubble .message__reactions-button {
+		margin-block-start: calc(-1 * var(--_message-reactions-overlap) - var(--_message-body-gap));
+		padding-block-start: 0;
+		padding-inline: var(--_message-reactions-inset);
+	}
+
+	.message--bubble.is-outgoing .message__reactions-button {
+		justify-content: flex-end;
 	}
 
 

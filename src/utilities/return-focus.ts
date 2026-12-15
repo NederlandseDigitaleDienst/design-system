@@ -26,6 +26,16 @@ export function returnFocus(target: HTMLElement | null | undefined, overlay: Ele
 	focusAsLastInput(target);
 }
 
+let handingBack = false;
+
+/**
+ * Whether focus is being handed to a control after a mouse or a finger, without
+ * a ring. The user did not move there, so a tooltip on it stays shut.
+ */
+export function isHandedFocus(): boolean {
+	return handingBack;
+}
+
 /**
  * Focuses `target` the way the last input asks for: with its ring after the
  * keyboard, without one after a mouse or a finger. For a component that moves
@@ -45,7 +55,12 @@ export function focusAsLastInput(target: HTMLElement): void {
 	}
 	// @ts-expect-error lib.dom lacks focusVisible; this fails once it has it.
 	const noRing: FocusOptions = { focusVisible: false };
-	target.focus(noRing);
+	handingBack = true;
+	try {
+		target.focus(noRing);
+	} finally {
+		handingBack = false;
+	}
 }
 
 /**

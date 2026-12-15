@@ -31,22 +31,47 @@
  * labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
- * What you can do with a message goes in `actions`, beside a bubble or in the
- * top corner of a `plain` message: one or two buttons, and a button with a menu
- * for the rest when there is more. They show while the pointer is over the
- * message or focus is in it, while the menu or popover of one is open, and on a
- * touch screen after a tap on the message, until a tap on it again or beside
- * it. A screen reader finds them at any time. Their room is kept, so nothing
- * shifts. A `plain` message lights up with them, as a row of an nldd-list does,
- * so you see which message they are for.
+ * What you can do with a message is a fixed set, so it looks and reads the
+ * same in every app. List the ones that apply in `actions`, in any order: the
+ * message draws them in its own order, each with its icon and its text.
+ * `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was
+ * good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`.
+ * Unset it is `copy`; empty there are none. Each fires `action` with its name
+ * in `detail.action`, and what follows is up to the app. Copying and adding
+ * an emoji the message does itself.
  *
- * Copying is built in, as the last of the actions: no need to make a button for
- * it. It copies the text, without the author and the time. Formatted text goes
+ * Beside a bubble, or in the top corner of a `plain` message, there are two
+ * places. `react`, `reply`, `copy` and `retry` can stand there as a button;
+ * when there are more actions, the second place is a button with a menu for
+ * the rest. They show while the pointer is over the message or focus is in it,
+ * while the menu or popover of one is open, and on a touch screen after a tap
+ * on the message, until a tap on it again or beside it. A screen reader finds
+ * them at any time. Their room is kept, so nothing shifts. A `plain` message
+ * lights up with them, as a row of an nldd-list does, so you see which message
+ * they are for.
+ *
+ * With `show-actions` they stand in a row under the message instead, always in
+ * view, as under the answer of an assistant: four buttons, and the menu for the
+ * rest. `rate` is two buttons there, a thumb up and a thumb down that stay
+ * pressed, kept in `rating`; beside the message it is two choices in the menu.
+ * `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu,
+ * and `delete` last, in red, under a divider. Actions of your own are
+ * nldd-menu-items in the `menu` slot: they go in the menu after the fixed
+ * ones, above `delete`. Choosing one fires its own `select`.
+ *
+ * `react` opens a popover with six emoji. Choosing one adds it to
+ * `reactions`, or takes it out, and fires `action` with `reaction` and
+ * `selected` in its detail. For a popover of your own, such as one with more
+ * emoji or with avatars, put its id in `reaction-popover`: both buttons open
+ * that one instead, and your app sets `reactions` when one is chosen.
+ *
+ * `copy` copies the text, without the author and the time. Formatted text goes
  * along twice, with its formatting for an app like Word and as Markdown for a
  * plain field. The button says whether it worked, as that of nldd-code-viewer
- * does. Set `no-copy` where copying makes no sense, such as on a message that was
- * deleted. There is no button where there is no text, and none where the browser
- * does not allow it: without https, and in an iframe of another site without
+ * does; from the menu, the button of the menu says so. Leave `copy` out where
+ * copying makes no sense, such as on a message that was deleted. There is no
+ * button where there is no text, and none where the browser does not allow
+ * it: without https, and in an iframe of another site without
  * `allow="clipboard-write"`.
  *
  * Files and images that came with the message go in `attachments`, above the
@@ -54,9 +79,17 @@
  * side and wrap. One image on its own can have `size="lg"`. The text can be left
  * out: there is then no button to copy either.
  *
- * What belongs under the message and stays in view goes in `footer`: the
- * reactions, the sources of an answer, or the few buttons an answer of an
- * assistant has. Both work the same in each variant.
+ * The reactions others and the user gave are in `reactions`, a list of
+ * `{ emoji, count, mine, names }` in the order they were first given. The
+ * message shows them as one button, with each emoji once and, from two on,
+ * how many there are. Under a bubble it overlaps its bottom edge, so the two
+ * read as one. The button opens a popover with each emoji, how many gave it
+ * and, from `names`, who: the others, with "Jij" first when `mine` is set.
+ * With `react` the six emoji stand above it, so the user can join in. When
+ * the user is the only one who reacted, the six emoji say it already and the
+ * list stays out. On the `sm` breakpoint the popover with the list is a
+ * bottom sheet. What else belongs under the message and stays in view, such
+ * as the sources of an answer, goes in `footer`.
  *
  * @element nldd-message
  * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt
@@ -67,16 +100,25 @@
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
- * @attr {boolean} no-copy - Leaves out the button that copies the text of the message.
+ * @attr {string} reaction-popover - Id of an nldd-popover of your own that `react` and the button with the reactions open, instead of that of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu.
+ * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
+ * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
+ * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
+ * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
- * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble.
+ * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column.
  * @slot attachments - The files and images of the message, above its text: one or more nldd-attachments
- * @slot actions - What else you can do with the message than copy it, beside it: one or two nldd-icon-buttons with `size="sm"`, with an nldd-menu behind `icon="more"` for the rest when there is more. Shown on hover and focus, while the menu or popover of one is open, and after a tap on the message on a touch screen. Hidden while `busy`.
- * @slot footer - What stands under the message and is always in view, such as the reactions, the sources of an answer, or buttons to rate it. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
+ * @slot menu - Actions of your own, as nldd-menu-items: in the menu of the message, after those of `actions` and above `delete`. Each fires its own `select`.
+ * @slot footer - What stands under the message and is always in view, such as the sources of an answer. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
+ *
+ * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`, or of the menu.
+ *
+ * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Not for `copy`, which the message does itself.
+ * @fires reactions-click - The button with the reactions was pressed, just before it opens its popover: fill one of `reaction-popover` here.
  */
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -85,19 +127,35 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
 import { copyToClipboard, isClipboardAvailable } from '../../../utilities/clipboard.js';
 import { CopyButtonController } from '../../../utilities/copy-button-controller.js';
+import { OverflowMenu } from '../../../utilities/overflow-menu.js';
+import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
 import { hasSlotContent, holdsContent, slottedNodes } from '../../../utilities/slot-content.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml } from '../../../utilities/plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
+import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_BESIDE, PLACES_IN_ROW, RATINGS, TOUCH_DURATION_MS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
 import { messageTemplate } from './message.template.js';
+import type { NLDDPopover } from '../../layout/popover/popover.js';
 import '../../actions/icon-button/icon-button.js';
+import '../../actions/menu/menu.js';
+import '../../actions/button/button.js';
+import '../../content/avatar/avatar.js';
+import '../../content/tag/tag.js';
 import '../../content/tooltip/tooltip.js';
+import '../../inputs/toggle-button/toggle-button.js';
+import '../../layout/container/container.js';
+import '../../layout/page/page.js';
+import '../../layout/popover/popover.js';
+import '../../lists-and-tables/list/list.js';
+import '../../lists-and-tables/list-item/list-item.js';
+import '../../lists-and-tables/cells/text-cell/text-cell.js';
+import '../../navigation/top-title-bar/top-title-bar.js';
 
 export type MessageVariant = 'bubble' | 'plain';
-
+export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
 /** What a tap in the message is for itself, and not to show the actions. */
-const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], [slot="actions"]';
+const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
 
 /** The text of a node in the flat tree: into shadow roots, through their slots. */
 function readText(node: Node): string {
@@ -133,8 +191,20 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ type: Boolean, reflect: true })
 	ai = false;
 
-	@property({ type: Boolean, reflect: true, attribute: 'no-copy' })
-	noCopy = false;
+	@property({ type: String, reflect: true, attribute: 'reaction-popover' })
+	reactionPopover = '';
+
+	@property({ type: String, reflect: true })
+	actions = 'copy';
+
+	@property({ type: Boolean, reflect: true, attribute: 'show-actions' })
+	showActions = false;
+
+	@property({ type: String, reflect: true })
+	rating?: MessageRating | '';
+
+	@property({ attribute: 'reactions', converter: reactionsConverter })
+	reactions: MessageReaction[] = [];
 
 	@property({ type: Boolean, reflect: true })
 	busy = false;
@@ -154,18 +224,33 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_hasAvatar = false;
 
-	/** @internal Whether actions are slotted. */
+	/** @internal The nldd-menu-items of the app, for the menu. */
 	@state()
-	_hasActions = false;
+	_menuItems: Element[] = [];
 
-	/** @internal Whether a menu or popover of an action is open, so the action
-	 *  stays in view while the pointer and the focus are in there. */
+	/** @internal Whether the menu is open. */
 	@state()
-	_actionsOpen = false;
+	_menuOpen = false;
+
+	/** @internal Whether the popover of `react` is open. */
+	@state()
+	_reactionsOpen = false;
+
+	/** @internal Whether the popover of `react` is drawn: only from the first time
+	 *  it can be wanted, as a long conversation would hold one per message. */
+	@state()
+	_reactionsReady = false;
 
 	/** @internal Whether a tap on a touch screen brought the actions in view. */
 	@state()
 	_tapped = false;
+
+	/** @internal Whether the button with the reactions opened the popover, and not that of `react`. */
+	@state()
+	_reactionsFromButton = false;
+
+	/** Whether the button with the reactions had the focus as the last reaction went. */
+	private _focusWasOnReactions = false;
 
 	/** @internal Whether a footer is slotted. */
 	@state()
@@ -179,6 +264,18 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_hasText = false;
 
+	/** @internal Whether a mouse or a pen is over the message. */
+	@state()
+	_pointerIn = false;
+
+	/** @internal Whether the focus is in the message. */
+	@state()
+	_focusIn = false;
+
+	/** @internal Whether the button of the menu shows the outcome of copying. */
+	@state()
+	_copiedFromMenu = false;
+
 	/** @internal The button that copies the text. */
 	_copy = new CopyButtonController(this, {
 		write: () => this._write(),
@@ -191,39 +288,80 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		appearance: 'neutral-transparent',
 	});
 
+	/** @internal The menu, made the first time there is one: a long conversation
+	 *  would hold one per message. */
+	_overflow?: OverflowMenu;
+
 	/** The rich texts whose `width` this message has set. */
 	private _fitted = new WeakSet<Element>();
-	private _actionsObserver?: MutationObserver;
 	/** The pointer of the last press: only a finger or a pen taps. */
 	private _pointerType = '';
+	/** The popover of the app that `react` opened, watched until it closes. */
+	private _watchedPopover: NLDDPopover | null = null;
+	private _copiedTimer?: ReturnType<typeof setTimeout>;
 
 	constructor() {
 		super();
 		this.addEventListener('pointerdown', this._handlePointerDown);
 		this.addEventListener('click', this._handleClick);
+		this.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') this._pointerIn = true; });
+		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
+		this.addEventListener('focusin', () => { this._focusIn = true; });
+		this.addEventListener('focusout', () => queueMicrotask(() => { this._focusIn = this.matches(':focus-within'); }));
+	}
+
+	/**
+	 * @internal Whether the actions are in view, as the styles decide. A tooltip
+	 * stands in the top layer, where their opacity does not reach it, so it is
+	 * closed when they leave.
+	 */
+	get _actionsInView(): boolean {
+		return this.showActions || this._pointerIn || this._focusIn || this._menuOpen || this._reactionsOpen || this._tapped || this._copy.state !== 'idle';
 	}
 
 	override connectedCallback(): void {
 		super.connectedCallback();
 		// Before the first slotchange, so the button to copy does not come in later.
 		if (!this.hasUpdated) this._hasText = holdsContent(slottedNodes(this));
-		// Moved in the DOM: the slotchange does not come again.
-		if (this._hasActions) this._watchActions();
+		// Moved: the menu is a new one, which the button has to open.
+		else this.requestUpdate();
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		this._actionsObserver?.disconnect();
-		this._actionsObserver = undefined;
 		this._setTapped(false);
+		this._watchPopover(null);
+		clearTimeout(this._copiedTimer);
+		this._copiedFromMenu = false;
 		// What the list said; the one it lands in next says it again.
 		this._listVariant = undefined;
 		this._hidesAuthor = false;
 	}
 
+	override willUpdate(changed: PropertyValues): void {
+		super.willUpdate(changed);
+		if (changed.has('reactions') && !this._reactions.length) {
+			this._focusWasOnReactions = Boolean(this.renderRoot.querySelector('.message__reactions-button > :focus-within'));
+		}
+		if (this._actionLayout.more && !this._overflow) {
+			this._overflow = new OverflowMenu(this, {
+				id: 'nldd-message-menu',
+				onToggle: (open) => { this._menuOpen = open; },
+			});
+		}
+	}
+
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
+		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
+		for (const button of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__reactions-button nldd-button')) {
+			button.popoverTargetElement = this._reactionTarget;
+		}
+		if (this._focusWasOnReactions) {
+			this._focusWasOnReactions = false;
+			this._handBackFocus();
+		}
 	}
 
 	/** @internal A bubble is as wide as its text, and a rich text fills what it is in. */
@@ -238,9 +376,99 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 	};
 
-	/** @internal Whether there is a button to copy: not without text, and not where a browser refuses. */
+	/** @internal Whether it can copy: not without text, and not where a browser refuses. */
 	get _canCopy(): boolean {
-		return !this.noCopy && this._hasText && isClipboardAvailable();
+		return this._hasText && isClipboardAvailable();
+	}
+
+	/** @internal The actions it has, each once, in the order they stand. */
+	get _actionList(): MessageAction[] {
+		const named = new Set((this.actions ?? '').split(/\s+/));
+		return ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
+	}
+
+	/**
+	 * @internal What stands as a button, and what goes in the menu. When the
+	 * buttons do not fit, the last place is the menu, and the buttons that no
+	 * longer fit go in it first: copy before reply, reply before react.
+	 */
+	get _actionLayout(): MessageActionLayout {
+		const list = this._actionList;
+		const places = this.showActions ? PLACES_IN_ROW : PLACES_BESIDE;
+		const width = (action: MessageAction) => (action === 'rate' && this.showActions ? 2 : 1);
+		let buttons = list.filter((action) => AS_BUTTON.has(action) && (this.showActions || action !== 'rate'));
+		const needsMenu = () => list.length > buttons.length || this._menuItems.length > 0;
+		const taken = buttons.reduce((sum, action) => sum + width(action), 0);
+		if (taken + (needsMenu() ? 1 : 0) > places) {
+			const kept: MessageAction[] = [];
+			let used = 0;
+			for (const action of buttons) {
+				if (used + width(action) > places - 1) break;
+				kept.push(action);
+				used += width(action);
+			}
+			buttons = kept;
+		}
+		return { buttons, menu: list.filter((action) => !buttons.includes(action)), more: needsMenu() };
+	}
+
+	/** @internal The reactions with an emoji and a count, as an app may hand over anything. */
+	get _reactions(): MessageReaction[] {
+		return (Array.isArray(this.reactions) ? this.reactions : [])
+			.filter((reaction) => typeof reaction?.emoji === 'string' && reaction.emoji && Number(reaction.count) > 0);
+	}
+
+	/** @internal The emoji the user gave. */
+	get _ownReactions(): string[] {
+		return this._reactions.filter((reaction) => reaction.mine).map((reaction) => reaction.emoji);
+	}
+
+	/**
+	 * @internal Whether its own popover shows who gave what: opened from the
+	 * button with the reactions, unless the emoji that are on say it already.
+	 */
+	get _showsGiven(): boolean {
+		if (!this._reactionsFromButton) return false;
+		const onlyYou = this._reactions.every((reaction) => reaction.mine && Number(reaction.count) === 1);
+		return !onlyYou || !this._actionList.includes('react');
+	}
+
+	/** @internal Who gave a reaction, the user first; empty without `names`. */
+	_namesOf(reaction: MessageReaction): string {
+		if (!Array.isArray(reaction.names)) return '';
+		const names = reaction.names.filter((name) => typeof name === 'string' && name);
+		if (reaction.mine) names.unshift(this._t('components.message.you-label'));
+		// No "and": the language of the page need not be that of the translations.
+		return names.join(', ');
+	}
+
+	/** @internal What a screen reader hears for the button with the reactions. */
+	get _reactionsLabel(): string {
+		const reactions = this._reactions;
+		const count = reactions.reduce((sum, reaction) => sum + Number(reaction.count), 0);
+		const emoji = reactions.map(({ emoji }) => {
+			const known = EMOJI.find((entry) => entry.emoji === emoji);
+			return known ? this._t(known.text) : emoji;
+		}).join(', ');
+		return count === 1
+			? this._t('components.message.one-reaction-label', { emoji })
+			: this._t('components.message.reaction-count-label', { count, emoji });
+	}
+
+	/** @internal The popover `react` opens: that of the app, or its own. */
+	get _reactionTarget(): NLDDPopover | null {
+		if (this.reactionPopover) {
+			const root = this.getRootNode() as Document | ShadowRoot;
+			return (root.getElementById?.(this.reactionPopover) as NLDDPopover | null) ?? null;
+		}
+		return this.renderRoot.querySelector<NLDDPopover>('.message__reactions');
+	}
+
+	/** @internal The name of a button, with whose message it is, as every message has it. */
+	_actionLabel(text: string): string {
+		if (this.outgoing) return this._t('components.message.action-on-own-message-label', { action: text });
+		if (!this.author) return text;
+		return this._t('components.message.action-on-message-of-label', { action: text, author: this.author });
 	}
 
 	/** Says whose message it is, since every message has this button. */
@@ -263,14 +491,212 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return copyToClipboard(toMarkdown(content), box.innerHTML);
 	}
 
-	/** An action can sit in a tooltip or a container, so it looks at any depth. */
-	private _watchActions(): void {
-		const selector = ':scope > [slot="actions"][expanded], :scope > [slot="actions"] [expanded]';
-		const read = () => { this._actionsOpen = this.querySelector(selector) !== null; };
-		this._actionsObserver ??= new MutationObserver(read);
-		this._actionsObserver.observe(this, { subtree: true, attributeFilter: ['expanded'] });
-		read();
+	/** Fires `action`, and says whether the app let it go ahead. */
+	private _emit(detail: MessageActionDetail, cancelable = false): boolean {
+		return this.dispatchEvent(new CustomEvent<MessageActionDetail>('action', {
+			bubbles: true,
+			composed: true,
+			cancelable,
+			detail,
+		}));
 	}
+
+	/** @internal A button beside the message or in the row. */
+	_handleAction = (event: Event): void => {
+		const action = (event.currentTarget as HTMLElement).dataset.action as MessageAction;
+		if (action !== 'react') this._emit({ action });
+	};
+
+	/** @internal A thumb, which the toggle button presses or releases itself. */
+	_handleRating = (event: CustomEvent<{ selected: boolean }>): void => {
+		const rating = (event.currentTarget as HTMLElement).dataset.rating as MessageRating;
+		if (!this._rate(event.detail.selected ? rating : '')) event.preventDefault();
+	};
+
+	private _rate(rating: MessageRating | ''): boolean {
+		if (!this._emit({ action: 'rate', rating }, true)) return false;
+		this.rating = rating;
+		return true;
+	}
+
+	/** @internal An emoji in the popover of the message. */
+	_handleReaction = (event: CustomEvent<{ selected: boolean; value: string }>): void => {
+		const { selected, value } = event.detail;
+		if (!this._emit({ action: 'react', reaction: value, selected }, true)) {
+			event.preventDefault();
+			return;
+		}
+		this.reactions = toggleReaction(this._reactions, value, selected);
+		this._reactionTarget?.hide();
+	};
+
+	/**
+	 * @internal Draws the popover before a press on the button of `react` can
+	 * open it, with what that button shows.
+	 */
+	_prepareReactions = (): void => {
+		this._prepareFor(false);
+	};
+
+	/** @internal The same for the button with the reactions. */
+	_prepareReactionsList = (): void => {
+		this._prepareFor(true);
+	};
+
+	private _prepareFor(fromButton: boolean): void {
+		// Open, it keeps what it shows.
+		if (!this._reactionsOpen) this._reactionsFromButton = fromButton;
+		if (!this.reactionPopover) this._reactionsReady = true;
+		else this.requestUpdate();
+	}
+
+	/** @internal Its own popover, opened or closed. */
+	_handleReactionsToggle = (event: Event): void => {
+		if (event.target !== event.currentTarget) return;
+		this._reactionsOpen = event.type === 'open';
+		if (event.type === 'close') {
+			this._reactionsFromButton = false;
+			// Opened from the button with the reactions, which went with the last one.
+			if (focusIsFree(event.currentTarget as Element)) this._handBackFocus();
+		}
+	};
+
+	/** Where the focus goes when the button that had it is gone: the way to react again. */
+	private _handBackFocus(): void {
+		const button = this.renderRoot.querySelector<HTMLElement>('.message__react-button nldd-icon-button, .message__more-button nldd-icon-button');
+		if (button) focusAsLastInput(button);
+	}
+
+	/** Follows a popover of the app while `react` has it open. */
+	private _watchPopover(popover: NLDDPopover | null): void {
+		this._watchedPopover?.removeEventListener('beforetoggle', this._handleWatchedClose);
+		this._watchedPopover = popover;
+		popover?.addEventListener('beforetoggle', this._handleWatchedClose);
+		this._reactionsOpen = popover !== null;
+	}
+
+	/** On its way closed: at once, so a button that opens it next can anchor it. */
+	private _handleWatchedClose = (event: Event): void => {
+		if ((event as ToggleEvent).newState !== 'closed') return;
+		const popover = this._watchedPopover;
+		this._watchPopover(null);
+		this._reactionsFromButton = false;
+		// The popover gives the focus back on close, to a button that may be gone.
+		popover?.addEventListener('close', () => {
+			if (focusIsFree(popover)) this._handBackFocus();
+		}, { once: true });
+		// Shared by the app, it hangs at the button that opens it next.
+		if (popover && this.renderRoot.contains(popover.anchorElement)) popover.anchorElement = null;
+	};
+
+	/**
+	 * @internal Before the button opens the popover: one the app shares between
+	 * its messages hangs at the button of another, which the button leaves.
+	 */
+	_handleReactClick = (event: Event): void => {
+		this._emit({ action: 'react' });
+		this._reactionsFromButton = false;
+		this._openReactionsAt(event.currentTarget as Element);
+	};
+
+	/** @internal The button with the reactions: the same popover, for who gave what. */
+	_handleReactionsClick = (event: Event): void => {
+		this.dispatchEvent(new CustomEvent('reactions-click', { bubbles: true, composed: true }));
+		this._reactionsFromButton = true;
+		this._openReactionsAt(event.currentTarget as Element);
+	};
+
+	private _openReactionsAt(button: Element): void {
+		// Its own popover comes on the first hover or focus; a click without either opens it here.
+		if (!this.reactionPopover && !this._reactionsReady) {
+			void this.showReactions(button);
+			return;
+		}
+		const target = this._reactionTarget;
+		if (!target) return;
+		target.anchorElement = button;
+		// The button toggles it natively, after this listener.
+		if (this.reactionPopover) {
+			target.addEventListener('toggle', (toggle) => {
+				if ((toggle as ToggleEvent).newState === 'open') this._watchPopover(target);
+			}, { once: true });
+		}
+	}
+
+	/** @internal Fills the menu just before the click opens it. */
+	_fillMenu = (): void => {
+		const { menu } = this._actionLayout;
+		this._overflow?.replace((copy) => {
+			const entries: Element[] = [];
+			for (const action of menu) {
+				if (action === 'delete') continue;
+				if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
+				else entries.push(this._menuItem(MESSAGE_ACTIONS[action].text, MESSAGE_ACTIONS[action].icon, () => this._runFromMenu(action)));
+			}
+			if (this._menuItems.length) {
+				if (entries.length) entries.push(document.createElement('nldd-menu-divider'));
+				entries.push(...this._menuItems.map(copy));
+			}
+			if (menu.includes('delete')) {
+				if (entries.length) entries.push(document.createElement('nldd-menu-divider'));
+				const item = this._menuItem(MESSAGE_ACTIONS.delete.text, MESSAGE_ACTIONS.delete.icon, () => this._runFromMenu('delete'));
+				item.setAttribute('destructive', '');
+				entries.push(item);
+			}
+			return entries;
+		});
+	};
+
+	private _menuItem(text: Key, icon: string, run: () => void, selected?: boolean): HTMLElement {
+		const item = document.createElement('nldd-menu-item');
+		item.setAttribute('text', this._t(text));
+		if (selected === undefined) item.setAttribute('icon', icon);
+		else {
+			item.setAttribute('type', 'checkbox');
+			item.toggleAttribute('selected', selected);
+		}
+		item.addEventListener('select', () => {
+			this._overflow?.handOff();
+			run();
+		});
+		return item;
+	}
+
+	private async _runFromMenu(action: MessageAction): Promise<void> {
+		if (action === 'copy') {
+			await this._copy.press();
+			this._copiedFromMenu = this._copy.state !== 'idle';
+			if (['touch', 'pen'].includes(this._pointerType)) {
+				clearTimeout(this._copiedTimer);
+				this._copiedTimer = setTimeout(this._clearCopied, TOUCH_DURATION_MS);
+			}
+			return;
+		}
+		this._emit({ action });
+		if (action !== 'react') return;
+		this._reactionsFromButton = false;
+		await this.showReactions(this._overflow?.menu?.anchorElement ?? undefined);
+	}
+
+	async showReactions(anchor?: Element): Promise<void> {
+		this._prepareFor(this._reactionsFromButton);
+		await this.updateComplete;
+		const target = this._reactionTarget;
+		const at = anchor ?? this.renderRoot.querySelector('.message__react-button nldd-icon-button');
+		// Gone from the page while it drew the popover.
+		if (!target?.isConnected || !at) return;
+		target.anchorElement = at;
+		(target as NLDDPopover & { show(): void }).show();
+		if (this.reactionPopover) this._watchPopover(target);
+	}
+
+	/** @internal The button of the menu goes back to its own icon and name. */
+	_clearCopied = (): void => {
+		if (!this._copiedFromMenu) return;
+		clearTimeout(this._copiedTimer);
+		this._copiedFromMenu = false;
+		this._copy.clear();
+	};
 
 	private _handlePointerDown = (event: PointerEvent): void => {
 		this._pointerType = event.pointerType;
@@ -278,7 +704,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** For a finger: with a keyboard, focus on an action shows them. */
 	private _handleClick = (event: Event): void => {
-		if (!['touch', 'pen'].includes(this._pointerType) || !(this._hasActions || this._canCopy)) return;
+		const layout = this._actionLayout;
+		if (!['touch', 'pen'].includes(this._pointerType) || this.showActions || !(layout.buttons.length || layout.more)) return;
 		const path = event.composedPath();
 		const inside = path.slice(0, path.indexOf(this));
 		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
@@ -328,19 +755,31 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal */
 	_handleNamedSlotChange = (event: Event): void => {
 		const slot = event.target as HTMLSlotElement;
-		const filled = slot.assignedElements().length > 0;
-		if (slot.name === 'avatar') this._hasAvatar = filled;
-		else if (slot.name === 'actions') {
-			this._hasActions = filled;
-			if (filled) this._watchActions();
-		}
-		else if (slot.name === 'footer') this._hasFooter = filled;
-		else if (slot.name === 'attachments') this._hasAttachments = filled;
+		const assigned = slot.assignedElements();
+		if (slot.name === 'avatar') this._hasAvatar = assigned.length > 0;
+		else if (slot.name === 'menu') this._menuItems = assigned.filter((item) => item.localName === 'nldd-menu-item');
+		else if (slot.name === 'footer') this._hasFooter = assigned.length > 0;
+		else if (slot.name === 'attachments') this._hasAttachments = assigned.length > 0;
 	};
 
 	override render() {
 		return messageTemplate(this);
 	}
+}
+
+/**
+ * The reactions after the user gave `emoji` or took it back: a new one goes
+ * last, and one with nobody left goes.
+ */
+function toggleReaction(reactions: MessageReaction[], emoji: string, selected: boolean): MessageReaction[] {
+	const given = reactions.find((reaction) => reaction.emoji === emoji);
+	if (selected) {
+		if (!given) return [...reactions, { emoji, count: 1, mine: true }];
+		return reactions.map((reaction) => (reaction === given && !reaction.mine ? { ...reaction, count: Number(reaction.count) + 1, mine: true } : reaction));
+	}
+	if (!given?.mine) return reactions;
+	if (Number(given.count) <= 1) return reactions.filter((reaction) => reaction !== given);
+	return reactions.map((reaction) => (reaction === given ? { ...reaction, count: Number(reaction.count) - 1, mine: false } : reaction));
 }
 
 declare global {
