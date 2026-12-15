@@ -73,8 +73,19 @@ function* ancestors(node: Node | null): Generator<Node> {
 	for (let n = node; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) yield n;
 }
 
+/**
+ * The element focus last left, inside any open shadow root. The `relatedTarget`
+ * of a focusin stops at the host of a shadow root the trigger is not in, so an
+ * overlay inside another component would read as that component.
+ */
+let focusLeft: Node | null = null;
+if (typeof document !== 'undefined') {
+	document.addEventListener('focusout', (event) => { focusLeft = (event.composedPath()[0] as Node | undefined) ?? null; }, true);
+}
+
 /** Whether focus came from a popover, a menu or a dialog that `tooltip` is not in. */
-function cameFromOverlay(from: EventTarget | null, tooltip: Element): boolean {
+function cameFromOverlay(related: EventTarget | null, tooltip: Element): boolean {
+	const from = related instanceof Node && focusLeft && [...ancestors(focusLeft)].includes(related) ? focusLeft : related;
 	const overlay = [...ancestors(from as Node | null)].find((n) => n instanceof HTMLElement && (n.hasAttribute('popover') || n.localName === 'dialog'));
 	return overlay !== undefined && ![...ancestors(tooltip)].includes(overlay);
 }

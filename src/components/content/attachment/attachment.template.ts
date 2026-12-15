@@ -48,7 +48,7 @@ function renderError(component: NLDDAttachment): TemplateResult {
 	if (!component.retryable) return html`<span class="attachment__supporting-text">${error}</span>`;
 	return html`
 		<span class="attachment__error">
-			<span class="attachment__supporting-text">${/[.!?]$/.test(error) ? error : `${error}.`}</span>
+			<span class="attachment__supporting-text">${/[.!?…]$/.test(error) ? error : `${error}.`}</span>
 			<button class="attachment__retry-button"
 				type="button"
 				aria-label=${component._t('components.attachment.retry-accessible-label', { name: component.text })}

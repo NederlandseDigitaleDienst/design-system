@@ -563,6 +563,26 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		await until(() => isTooltipVisible(tooltip.querySelector('nldd-tooltip')!));
 	});
 
+	// The relatedTarget of a focusin stops at a shadow host: the popover inside it is found anyway.
+	it('blijft dicht bij focus terug uit een popover in een ander shadow root', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><nldd-tooltip text="Emoji toevoegen"><button>Trigger</button></nldd-tooltip><span></span></div>');
+		el = wrapper;
+		const tip = wrapper.querySelector('nldd-tooltip')!;
+		await waitForUpdate(tip);
+		const trigger = tip.querySelector('button') as HTMLElement;
+		const root = wrapper.querySelector('span')!.attachShadow({ mode: 'open' });
+		root.innerHTML = '<div popover><button>Hart</button></div>';
+		const popover = root.querySelector<HTMLElement>('[popover]')!;
+		document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }));
+		popover.showPopover();
+		popover.querySelector('button')!.focus();
+		trigger.focus();
+		popover.hidePopover();
+		await waitForUpdate(tip);
+		expect(isTooltipVisible(tip)).toBe(false);
+	});
+
 	it('verdwijnt bij scrollen als hover hem toonde', async () => {
 		const tooltip = await fixture<NLDDTooltip>('<nldd-tooltip text="Test"><button>Trigger</button></nldd-tooltip>');
 		el = tooltip;

@@ -38,7 +38,7 @@
  * @attr {string} alt - What the preview shows, for a screen reader. Without it, it hears the file name.
  * @attr {boolean} dismissible - Adds a cross that fires `dismiss`. It stays in view, also without hover.
  * @attr {boolean} retryable - Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only
- * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it (default: "Uploaden mislukt", and "Mislukt" with that button)
+ * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: "Uploaden mislukt", and "Mislukt" with that button)
  * @attr {boolean} loading - The file is uploading
  * @attr {number} progress - How far the upload is, from 0 to 100, with `loading`. Without it the circle turns.
  * @attr {boolean} invalid - The upload failed, or the file is not accepted
@@ -104,7 +104,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	@property({ type: Boolean, reflect: true })
 	loading = false;
 
-	@property({ type: Number, reflect: true })
+	// Not reflected: it changes many times a second, and a value that is not a number would be written back.
+	@property({ type: Number })
 	progress: number | null = null;
 
 	@property({ type: Boolean, reflect: true })
@@ -136,9 +137,9 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	/** @internal `progress` from 0 to 100, or null while it is not known. */
 	get _progress(): number | null {
-		const progress = this.progress;
-		if (progress === null || progress === undefined || !Number.isFinite(Number(progress))) return null;
-		return Math.min(100, Math.max(0, Number(progress)));
+		if (this.progress === null || this.progress === undefined) return null;
+		const progress = Number(this.progress);
+		return Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : null;
 	}
 
 	/** @internal */
