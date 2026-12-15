@@ -259,7 +259,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.message.folded-hands-label': 'Folded hands',
 	'components.message-list.latest-action': 'Go to latest',
 	'components.message-list.loading-text': 'Loading older messages',
-	'components.messenger.read-only-text': 'You can no longer reply.',
+	'components.messenger.closed-text': 'You can no longer reply.',
 	'components.messenger.reconnecting-text': 'Connection lost. Reconnecting…',
 	'components.password-field.show-action': 'Show',
 	'components.password-field.hide-action': 'Hide',

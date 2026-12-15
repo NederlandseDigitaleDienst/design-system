@@ -46,7 +46,7 @@ export default {
 		},
 		closedText: {
 			name: 'closed-text',
-			description: 'Waarom het gesprek met `closed` hier stopt. Leeg staat er dat je niet meer kunt reageren',
+			description: 'Waarom het gesprek met `closed` hier stopt. Leeg staat er dat je niet meer kunt reageren.',
 		},
 		reconnecting: {
 			description: 'De verbinding is weg en de app herstelt hem: een regel boven het veld zegt dat, en versturen houdt de tekst in het veld',
@@ -221,6 +221,6 @@ export const AlleenLezen = {
 		</nldd-messenger>
 	`,
 	parameters: {
-		docs: { description: { story: 'Zonder iets in `footer` is het een gesprek dat je alleen kunt lezen. Waar het veld zou staan, staat dat je niet meer kunt reageren. Zet een `nldd-text` in `footer` om de reden te geven. Stopt een gesprek terwijl het open is, gebruik dan `closed`: dan houdt het veld zijn tekst.' } },
+		docs: { description: { story: 'Zonder iets in `footer` is het een gesprek dat je alleen kunt lezen, zoals berichten van de organisatie zelf. Onder de berichten staat dan niets. Kon je eerst wel reageren en nu niet meer, zet dan `closed`, met of zonder veld; zie Toestand closed.' } },
 	},
 };

@@ -25,10 +25,8 @@
  * nldd-top-title-bar above it, and the scrollbar at the edge. So it needs no
  * container around it: not in a page, and not in a card, a sheet or a window.
  * It opens at the latest message and follows new ones; see nldd-message-list.
- * With `footer` empty it is a conversation you can only read, and a line says so
- * where the field would stand. Put an nldd-text in `footer` to give the reason,
- * with `size="sm"`, `color="secondary"` and `horizontal-alignment="center"` to
- * look the same.
+ * With `footer` empty it is a conversation you can only read, and nothing stands
+ * under the messages. One that could be answered and no longer can is `closed`.
  *
  * How the messages travel is up to the app; it says what state the conversation
  * is in. While `reconnecting`, a line above the field says so, and sending keeps
@@ -51,11 +49,11 @@
  * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
  * @attr {string} closed-text - Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.")
  * @attr {boolean} reconnecting - The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field
- * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text
+ * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text. Also without a field, to say you can no longer reply
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view.
- * @slot footer - The nldd-message-composer, under the messages. Empty, a line says that you can no longer reply.
+ * @slot footer - The nldd-message-composer, under the messages. Empty, it is a conversation you can only read.
  * @slot closed - Under `closed-text` while `closed`: a button that takes the conversation up again here, such as "Hier verdergaan"
  */
 import { LitElement } from 'lit';
@@ -134,7 +132,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
 	get _statusText(): string {
-		if (this.closed) return this.closedText || this._t('components.messenger.read-only-text');
+		if (this.closed) return this.closedText || this._t('components.messenger.closed-text');
 		if (this.reconnecting) return this._t('components.messenger.reconnecting-text');
 		return '';
 	}

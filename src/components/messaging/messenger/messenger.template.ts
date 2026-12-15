@@ -39,14 +39,7 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 					<div class="messenger__field"
 						?hidden=${closed}
 					>
-						<slot name="footer">
-							<nldd-text
-								color="secondary"
-								size="sm"
-								horizontal-alignment="center"
-								text=${component._t('components.messenger.read-only-text')}
-							></nldd-text>
-						</slot>
+						<slot name="footer"></slot>
 					</div>
 				</div>
 			</div>

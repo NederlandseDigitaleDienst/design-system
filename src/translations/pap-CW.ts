@@ -237,7 +237,7 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.message.folded-hands-label': 'Man dobla',
 	'components.message-list.latest-action': 'Bai na esun di mas nobo',
 	'components.message-list.loading-text': 'Ta karga mensahenan mas bieu',
-	'components.messenger.read-only-text': 'Bo no por reakshoná mas.',
+	'components.messenger.closed-text': 'Bo no por reakshoná mas.',
 	'components.messenger.reconnecting-text': 'Konekshon a kai. Ta konektá atrobe…',
 	'components.password-field.show-action': 'Mustra',
 	'components.password-field.hide-action': 'Skonde',

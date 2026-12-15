@@ -253,20 +253,10 @@ describe('nldd-messenger', () => {
 		});
 	});
 
-	it('says you can no longer reply where the field would stand', async () => {
+	it('shows nothing under a conversation you can only read', async () => {
 		await make(markup(1, 'height="300px"', false));
-		const text = () => messenger().shadowRoot!.querySelector<HTMLElement>('slot[name="footer"] > nldd-text')!;
-		expect(text().getAttribute('text')).toBe('Je kunt niet meer reageren.');
-		expect(box(text()).height).toBeGreaterThan(0);
-		expect(box(text()).top).toBeGreaterThanOrEqual(box(list()).bottom - 1);
-
-		// Its own reason takes the place, and so does a field.
-		root.insertAdjacentHTML('beforeend', '<span slot="footer">Dit gesprek is afgesloten.</span>');
-		await frame();
-		expect(box(text()).height).toBe(0);
-		root.querySelector('[slot="footer"]')!.remove();
-		await frame();
-		expect(box(text()).height).toBeGreaterThan(0);
+		expect(messenger().shadowRoot!.querySelector('nldd-text')).toBeNull();
+		expect(messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim()).toBe('');
 	});
 
 	it('keeps the message in the field while it reconnects, and says why once', async () => {
@@ -325,8 +315,8 @@ describe('nldd-messenger', () => {
 		expect(status()).toBeNull();
 	});
 
-	it('says you can no longer reply when closed without a reason', async () => {
-		await make(markup(1, 'height="400px" closed'));
+	it('says you can no longer reply when closed without a reason, also without a field', async () => {
+		await make(markup(1, 'height="400px" closed', false));
 		expect(messenger().shadowRoot!.querySelector('[role="status"] nldd-text')!.getAttribute('text')).toBe('Je kunt niet meer reageren.');
 	});
 });
