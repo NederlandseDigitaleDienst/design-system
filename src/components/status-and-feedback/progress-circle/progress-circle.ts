@@ -23,10 +23,12 @@
  * @attr {'progress'|'distribution'} variant - Semantics for ARIA and gap behavior (default: 'progress')
  * @attr {string} color - Color. Semantic (neutral, accent, success, warning, critical) or a Rijkskleur. Default 'accent'.
  * @attr {string} size - Circle diameter in px. Matches nldd-icon sizes: 16, 20, 24, 28, 32, 40, 44, 48, 56, 64, 80, 96 (default: '28')
- * @attr {string} text - Label below the circle
- * @attr {string} accessible-label - Full override of aria-valuetext
- * @attr {string} value-text - Full override of the displayed value (inline + tooltip)
- * @attr {'percentage'|'absolute'|'fraction'} value-format - Format of the displayed value (default: 'percentage')
+ * @attr {'sm'|'md'} thickness - How thick the line is. `sm` is that of nldd-activity-indicator, a twelfth of the size, for a circle that takes the place of one; `md` grows from 3px at 16 to 8px at 96 (default: 'md')
+ * @attr {boolean} icon-aligned - Draws the ring at 5/6 of `size`, centered, with the line as thick as at `size`, so it lines up with an icon on the same grid, as nldd-activity-indicator does and `icon-aligned` on nldd-avatar
+ * @attr {string} text - The label below the circle, and the name a screen reader hears for it
+ * @attr {boolean} hide-text - Leaves the label out of view: `text` is then only the name for a screen reader
+ * @attr {string} value-text - The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes
+ * @attr {'percentage'|'absolute'|'fraction'} value-format - Format of the value: what shows, and what a screen reader hears with "voltooid" after it (default: 'percentage')
  * @attr {'inline'|'tooltip'|'none'} value-display - Where the value shows: inline below the label, in a tooltip, or hidden (default: 'tooltip')
  * @attr {boolean} indeterminate - Renders the rotating elastic arc animation
  * @attr {number} value - Single-segment shorthand (ignored when segment children exist)
@@ -46,7 +48,7 @@ import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { progressCircleStyles, progressCircleSegmentIndicatorStyles } from './progress-circle.styles.js';
-import { progressCircleTemplate, getCircumference, getStrokeWidthPx } from './progress-circle.template.js';
+import { progressCircleTemplate, getCircumference, getDrawnSize, getStrokeWidthPx } from './progress-circle.template.js';
 import { nlddProgressCircleTranslations } from './progress-circle.i18n.js';
 import '../../content/tooltip/tooltip.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -59,6 +61,7 @@ export const INDETERMINATE_TRANSITION_MS = 300;
 
 export type ProgressCircleVariant = 'progress' | 'distribution';
 export type ProgressCircleSize = '16' | '20' | '24' | '28' | '32' | '40' | '44' | '48' | '56' | '64' | '80' | '96';
+export type ProgressCircleThickness = 'sm' | 'md';
 export type ProgressCircleValueFormat = 'percentage' | 'absolute' | 'fraction';
 export type ProgressCircleValueDisplay = 'inline' | 'tooltip' | 'none';
 
@@ -112,11 +115,17 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 	@property({ reflect: true, converter: reflectNonDefault<ProgressCircleSize>('28') })
 	size: ProgressCircleSize = '28';
 
+	@property({ reflect: true, converter: reflectNonDefault<ProgressCircleThickness>('md') })
+	thickness: ProgressCircleThickness = 'md';
+
+	@property({ type: Boolean, reflect: true, attribute: 'icon-aligned' })
+	iconAligned = false;
+
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	text = '';
 
-	@property({ reflect: true, attribute: 'accessible-label', converter: reflectNonDefault<string>('') })
-	accessibleLabel = '';
+	@property({ type: Boolean, reflect: true, attribute: 'hide-text' })
+	hideText = false;
 
 	@property({ reflect: true, attribute: 'value-text', converter: reflectNonDefault<string>('') })
 	valueText = '';
@@ -231,17 +240,18 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 		return totalValuePart;
 	}
 
-	/** Verbose text used for aria-valuetext (screen readers). Includes the
-	 *  "voltooid" suffix and total-prefix for clearer announcements. */
+	/** The value a screen reader hears: as it shows, with "voltooid" after it,
+	 *  and the total after the segments. */
 	get _ariaValueText(): string {
-		if (this.accessibleLabel) return this.accessibleLabel;
+		if (this.valueText) return this.valueText;
 		if (this.indeterminate) return this._t('components.progress-circle.loading-label');
 
 		const completedSuffix = this._t('components.progress-circle.completed-suffix-lowercase-text');
 		const totalPrefix = this._t('components.progress-circle.total-prefix-text');
+		const total = this._formatValuePart(this._totalValue, Math.round(this._percentage), true);
 
 		if (!this._hasSegmentIndicators) {
-			return `${Math.round(this._percentage)}% ${completedSuffix}`;
+			return `${total} ${completedSuffix}`;
 		}
 
 		const named = this._segmentIndicators.filter(s => s.name);
@@ -250,7 +260,7 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 			.filter(s => s.value > 0)
 			.map(s => {
 				const pct = this.max > 0 ? Math.round((s.value / this.max) * 100) : 0;
-				const valuePart = this._formatValuePart(s.value, pct);
+				const valuePart = this._formatValuePart(s.value, pct, true);
 				return s.name ? `${s.name}: ${valuePart}` : valuePart;
 			});
 
@@ -258,17 +268,22 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 			return segmentIndicatorDescriptions.join(', ');
 		}
 
-		const totalPct = Math.round(this._percentage);
 		if (allNamed) {
-			return `${segmentIndicatorDescriptions.join(', ')}. ${totalPrefix} ${totalPct}% ${completedSuffix}.`;
+			return `${segmentIndicatorDescriptions.join(', ')}. ${totalPrefix} ${total} ${completedSuffix}.`;
 		}
-		return `${totalPct}% ${completedSuffix}`;
+		return `${total} ${completedSuffix}`;
 	}
 
-	private _formatValuePart(value: number, pct: number): string {
+	/** A value as `value-format` shows it; `spoken` puts a fraction in words: "2 van 3". */
+	/** @internal True when the label shows: there is one, and it is not only for a screen reader. */
+	get _showsText(): boolean {
+		return !!this.text && !this.hideText;
+	}
+
+	private _formatValuePart(value: number, pct: number, spoken = false): string {
 		switch (this.valueFormat) {
 			case 'absolute': return `${value}`;
-			case 'fraction': return `${value} / ${this.max}`;
+			case 'fraction': return spoken ? this._t('components.progress-circle.fraction-text', { value, max: this.max }) : `${value} / ${this.max}`;
 			case 'percentage':
 			default: return `${pct}%`;
 		}
@@ -406,16 +421,17 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 		// `--semantics-tracks-line-cap: butt`, needs a 2px gap. Single-segment
 		// progress (just `value`, no children) has no neighbors so no gap.
 		const sizeInPixels = Number(this.size) || 28;
-		const strokeWidthPx = getStrokeWidthPx(sizeInPixels);
+		const drawnSize = getDrawnSize(sizeInPixels, this.iconAligned);
+		const strokeWidthPx = getStrokeWidthPx(sizeInPixels, this.thickness);
 		const isMultiSegmentIndicator = sourceSegmentIndicators.length > 1 || this.variant === 'distribution';
 		const extendsPastEnd = isMultiSegmentIndicator && this.variant !== 'distribution' && this._capExtendsPastEnd();
 		const visibleGapPx = isMultiSegmentIndicator ? (extendsPastEnd ? 1 : 2) : 0;
 		const capCompensationPx = extendsPastEnd && isMultiSegmentIndicator ? strokeWidthPx : 0;
-		const gapLength = (visibleGapPx + capCompensationPx) * (100 / sizeInPixels);
+		const gapLength = (visibleGapPx + capCompensationPx) * (100 / drawnSize);
 
 		// Circumference depends on radius, which depends on size (so the stroke
 		// stays inside the viewBox). Compute once per build.
-		const circumference = getCircumference(sizeInPixels);
+		const circumference = getCircumference(sizeInPixels, this.thickness, drawnSize);
 
 		const total = this._totalValue;
 		// Both modes measure against max so a partial total fills only part

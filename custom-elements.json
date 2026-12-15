@@ -58820,12 +58820,12 @@
             },
             {
               "kind": "field",
-              "name": "size",
+              "name": "thickness",
               "type": {
-                "text": "ProgressBarSize"
+                "text": "ProgressBarThickness"
               },
               "default": "'md'",
-              "attribute": "size",
+              "attribute": "thickness",
               "reflects": true
             },
             {
@@ -58840,12 +58840,12 @@
             },
             {
               "kind": "field",
-              "name": "accessibleLabel",
+              "name": "hideText",
               "type": {
-                "text": "string"
+                "text": "boolean"
               },
-              "default": "''",
-              "attribute": "accessible-label",
+              "default": "false",
+              "attribute": "hide-text",
               "reflects": true
             },
             {
@@ -58948,16 +58948,16 @@
               "description": "Color for the single-segment shorthand (default: 'accent')"
             },
             {
-              "name": "size",
+              "name": "thickness",
               "type": {
-                "text": "ProgressBarSize"
+                "text": "ProgressBarThickness"
               },
               "default": "'md'",
-              "fieldName": "size",
+              "fieldName": "thickness",
               "expandedType": {
                 "text": "'lg' | 'md' | 'sm'"
               },
-              "description": "Height of the bar (default: 'md')"
+              "description": "How thick the bar is: 4, 8 or 16px (default: 'md')"
             },
             {
               "name": "text",
@@ -58966,16 +58966,16 @@
               },
               "default": "''",
               "fieldName": "text",
-              "description": "Label above the bar (left)"
+              "description": "The label above the bar, and the name a screen reader hears for it"
             },
             {
-              "name": "accessible-label",
+              "name": "hide-text",
               "type": {
-                "text": "string"
+                "text": "boolean"
               },
-              "default": "''",
-              "fieldName": "accessibleLabel",
-              "description": "Full override of aria-valuetext"
+              "default": "false",
+              "fieldName": "hideText",
+              "description": "Leaves the label out of view: `text` is then only the name for a screen reader"
             },
             {
               "name": "value-text",
@@ -58984,7 +58984,7 @@
               },
               "default": "''",
               "fieldName": "valueText",
-              "description": "Full override of the displayed value"
+              "description": "The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as \"2 van 3 stappen\""
             },
             {
               "name": "value-format",
@@ -58996,7 +58996,7 @@
               "expandedType": {
                 "text": "'absolute' | 'fraction' | 'percentage'"
               },
-              "description": "Format for the displayed value (default: 'percentage')"
+              "description": "Format of the value: what shows, and what a screen reader hears with \"voltooid\" after it (default: 'percentage')"
             },
             {
               "name": "value-display",
@@ -59250,6 +59250,26 @@
             },
             {
               "kind": "field",
+              "name": "thickness",
+              "type": {
+                "text": "ProgressCircleThickness"
+              },
+              "default": "'md'",
+              "attribute": "thickness",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "iconAligned",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "icon-aligned",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "text",
               "type": {
                 "text": "string"
@@ -59260,12 +59280,12 @@
             },
             {
               "kind": "field",
-              "name": "accessibleLabel",
+              "name": "hideText",
               "type": {
-                "text": "string"
+                "text": "boolean"
               },
-              "default": "''",
-              "attribute": "accessible-label",
+              "default": "false",
+              "attribute": "hide-text",
               "reflects": true
             },
             {
@@ -59380,22 +59400,43 @@
               "description": "Circle diameter in px. Matches nldd-icon sizes: 16, 20, 24, 28, 32, 40, 44, 48, 56, 64, 80, 96 (default: '28')"
             },
             {
+              "name": "thickness",
+              "type": {
+                "text": "ProgressCircleThickness"
+              },
+              "default": "'md'",
+              "fieldName": "thickness",
+              "expandedType": {
+                "text": "'md' | 'sm'"
+              },
+              "description": "How thick the line is. `sm` is that of nldd-activity-indicator, a twelfth of the size, for a circle that takes the place of one; `md` grows from 3px at 16 to 8px at 96 (default: 'md')"
+            },
+            {
+              "name": "icon-aligned",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "iconAligned",
+              "description": "Draws the ring at 5/6 of `size`, centered, with the line as thick as at `size`, so it lines up with an icon on the same grid, as nldd-activity-indicator does and `icon-aligned` on nldd-avatar"
+            },
+            {
               "name": "text",
               "type": {
                 "text": "string"
               },
               "default": "''",
               "fieldName": "text",
-              "description": "Label below the circle"
+              "description": "The label below the circle, and the name a screen reader hears for it"
             },
             {
-              "name": "accessible-label",
+              "name": "hide-text",
               "type": {
-                "text": "string"
+                "text": "boolean"
               },
-              "default": "''",
-              "fieldName": "accessibleLabel",
-              "description": "Full override of aria-valuetext"
+              "default": "false",
+              "fieldName": "hideText",
+              "description": "Leaves the label out of view: `text` is then only the name for a screen reader"
             },
             {
               "name": "value-text",
@@ -59404,7 +59445,7 @@
               },
               "default": "''",
               "fieldName": "valueText",
-              "description": "Full override of the displayed value (inline + tooltip)"
+              "description": "The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes"
             },
             {
               "name": "value-format",
@@ -59416,7 +59457,7 @@
               "expandedType": {
                 "text": "'absolute' | 'fraction' | 'percentage'"
               },
-              "description": "Format of the displayed value (default: 'percentage')"
+              "description": "Format of the value: what shows, and what a screen reader hears with \"voltooid\" after it (default: 'percentage')"
             },
             {
               "name": "value-display",

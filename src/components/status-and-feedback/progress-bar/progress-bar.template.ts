@@ -64,10 +64,14 @@ export function progressBarTemplate(component: NLDDProgressBar, onSlotChange: ()
 	// Safari can't resolve IDREFs scoped to a shadow root, so we duplicate
 	// the string into aria-label for cross-browser screen-reader support.
 	const ariaLabel = component.text || component._t('components.progress-bar.accessible-label');
+	// The caption repeats the name and the value of the bar below, so a
+	// screen reader hears them once.
 	return html`
 		${hasCaption ? html`
-			<div class="progress-bar__caption">
-				<span class="progress-bar__text">${component.text}</span>
+			<div class="progress-bar__caption"
+				aria-hidden="true"
+			>
+				<span class="progress-bar__text">${component._showsText ? component.text : nothing}</span>
 				${component.valueDisplay === 'inline' && component._displayValue ? html`<span class="progress-bar__supporting-text">${component._displayValue}</span>` : nothing}
 			</div>
 		` : nothing}

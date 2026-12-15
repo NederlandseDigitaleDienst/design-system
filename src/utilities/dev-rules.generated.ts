@@ -812,9 +812,19 @@ export const devRules: DevRule[] = [
 		"context": "nldd-popover:is([width=\"auto\"], [width=\"fit-content\"], [width=\"min-content\"], [width=\"max-content\"], [width^=\"fit-content(\"])"
 	},
 	{
+		"id": "progress-accessible-label-no-effect",
+		"message": "`accessible-label` is gone from nldd-progress-bar and nldd-progress-circle. A screen reader hears the value as it shows: put a value of your own in `value-text`, and the name in `text`, with `hide-text` to keep it out of view.",
+		"context": "nldd-progress-bar[accessible-label], nldd-progress-circle[accessible-label]"
+	},
+	{
 		"id": "progress-bar-segments-invalid",
 		"message": "The sum of the segment values exceeds `max`. Segments are normalized proportionally.",
 		"context": "nldd-progress-bar:state(exceeds-max)"
+	},
+	{
+		"id": "progress-bar-size-renamed",
+		"message": "The `size` attribute is now `thickness`, as on nldd-progress-circle. Rename it here and on every other nldd-progress-bar.",
+		"context": "nldd-progress-bar[size]"
 	},
 	{
 		"id": "radio-button-color-renamed",
@@ -2405,9 +2415,9 @@ export const devRules: DevRule[] = [
 		"context": "nldd-progress-bar[color]:not([color=\"accent\"], [color=\"bruin\"], [color=\"critical\"], [color=\"donkerblauw\"], [color=\"donkerbruin\"], [color=\"donkergeel\"], [color=\"donkergroen\"], [color=\"geel\"], [color=\"groen\"], [color=\"hemelblauw\"], [color=\"lichtblauw\"], [color=\"lintblauw\"], [color=\"mintgroen\"], [color=\"mosgroen\"], [color=\"neutral\"], [color=\"oranje\"], [color=\"paars\"], [color=\"robijnrood\"], [color=\"rood\"], [color=\"roze\"], [color=\"success\"], [color=\"violet\"], [color=\"warning\"])"
 	},
 	{
-		"id": "invalid-value-progress-bar-size",
-		"message": "`size` on nldd-progress-bar takes: lg, md, sm.",
-		"context": "nldd-progress-bar[size]:not([size=\"lg\"], [size=\"md\"], [size=\"sm\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
+		"id": "invalid-value-progress-bar-thickness",
+		"message": "`thickness` on nldd-progress-bar takes: lg, md, sm.",
+		"context": "nldd-progress-bar[thickness]:not([thickness=\"lg\"], [thickness=\"md\"], [thickness=\"sm\"])"
 	},
 	{
 		"id": "invalid-value-progress-bar-value-format",
@@ -2438,6 +2448,11 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-progress-circle-size",
 		"message": "`size` on nldd-progress-circle takes: 16, 20, 24, 28, 32, 40, 44, 48, 56, 64, 80, 96.",
 		"context": "nldd-progress-circle[size]:not([size=\"16\"], [size=\"20\"], [size=\"24\"], [size=\"28\"], [size=\"32\"], [size=\"40\"], [size=\"44\"], [size=\"48\"], [size=\"56\"], [size=\"64\"], [size=\"80\"], [size=\"96\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
+	},
+	{
+		"id": "invalid-value-progress-circle-thickness",
+		"message": "`thickness` on nldd-progress-circle takes: md, sm.",
+		"context": "nldd-progress-circle[thickness]:not([thickness=\"md\"], [thickness=\"sm\"])"
 	},
 	{
 		"id": "invalid-value-progress-circle-value-format",

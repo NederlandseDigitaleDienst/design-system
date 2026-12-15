@@ -413,7 +413,7 @@ Per component: pak alleen de keys die je gebruikt en zet ze in deze volgorde. De
 [1. Visueel dominant]
 variant, appearance, destructive, color, customColor, iconColor,
 background, mainBackground, scheme, level, status, spinButtons, size, smSize, mdSize,
-lgSize, smCustomSize, mdCustomSize, lgCustomSize, weight, lineHeight,
+lgSize, smCustomSize, mdCustomSize, lgCustomSize, thickness, weight, lineHeight,
 shape, corner, tile, compact, minor, pulse, line, dividers, dividerStart,
 dividerEnd, noRibbon, layout, mainPosition, labelAlignment, formLabelAlignment,
 columns, smColumns, mdColumns, lgColumns, columnCount, smColumnCount, mdColumnCount, lgColumnCount,

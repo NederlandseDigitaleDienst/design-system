@@ -5197,7 +5197,9 @@ Exports both NLDDProgressBar and NLDDProgressBarSegmentIndicator. A progress bar
 
 **Rules** (`nldd lint`)
 
+- `progress-accessible-label-no-effect`: `accessible-label` is gone from nldd-progress-bar and nldd-progress-circle. A screen reader hears the value as it shows: put a value of your own in `value-text`, and the name in `text`, with `hide-text` to keep it out of view.
 - `progress-bar-segments-invalid`: The sum of the segment values exceeds `max`. Segments are normalized proportionally.
+- `progress-bar-size-renamed`: The `size` attribute is now `thickness`, as on nldd-progress-circle. Rename it here and on every other nldd-progress-bar.
 
 **Attributes**
 
@@ -5205,11 +5207,11 @@ Exports both NLDDProgressBar and NLDDProgressBarSegmentIndicator. A progress bar
 | --- | --- | --- |
 | `variant` | `'progress'\|'distribution'` | Semantics for ARIA and visualization (default: 'progress') |
 | `color` | `string` | Color for the single-segment shorthand (default: 'accent') |
-| `size` | `'sm'\|'md'\|'lg'` | Height of the bar (default: 'md') |
-| `text` | `string` | Label above the bar (left) |
-| `accessible-label` | `string` | Full override of aria-valuetext |
-| `value-text` | `string` | Full override of the displayed value |
-| `value-format` | `'percentage'\|'absolute'\|'fraction'` | Format for the displayed value (default: 'percentage') |
+| `thickness` | `'sm'\|'md'\|'lg'` | How thick the bar is: 4, 8 or 16px (default: 'md') |
+| `text` | `string` | The label above the bar, and the name a screen reader hears for it |
+| `hide-text` | `boolean` | Leaves the label out of view: `text` is then only the name for a screen reader |
+| `value-text` | `string` | The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as "2 van 3 stappen" |
+| `value-format` | `'percentage'\|'absolute'\|'fraction'` | Format of the value: what shows, and what a screen reader hears with "voltooid" after it (default: 'percentage') |
 | `value-display` | `'inline'\|'tooltip'\|'none'` | Where the value shows: inline in the caption, in a tooltip on the bar, or hidden (default: 'inline'). Inline, the value stays on one line, at the end of the last line of the text, and the text breaks beside it, a word of at least 12 letters by syllable |
 | `indeterminate` | `boolean` | Shows a sliding indicator animation (only without segments) |
 | `value` | `number` | Single-segment shorthand (ignored when segment children are present) |
@@ -5241,6 +5243,10 @@ Exports both NLDDProgressCircle and NLDDProgressCircleSegmentIndicator. A circul
 
 **Related:** `<nldd-progress-bar>`, `<nldd-activity-indicator>`.
 
+**Rules** (`nldd lint`)
+
+- `progress-accessible-label-no-effect`: `accessible-label` is gone from nldd-progress-bar and nldd-progress-circle. A screen reader hears the value as it shows: put a value of your own in `value-text`, and the name in `text`, with `hide-text` to keep it out of view.
+
 **Attributes**
 
 | Attribute | Type | Description |
@@ -5248,10 +5254,12 @@ Exports both NLDDProgressCircle and NLDDProgressCircleSegmentIndicator. A circul
 | `variant` | `'progress'\|'distribution'` | Semantics for ARIA and gap behavior (default: 'progress') |
 | `color` | `string` | Color. Semantic (neutral, accent, success, warning, critical) or a Rijkskleur. Default 'accent'. |
 | `size` | `string` | Circle diameter in px. Matches nldd-icon sizes: 16, 20, 24, 28, 32, 40, 44, 48, 56, 64, 80, 96 (default: '28') |
-| `text` | `string` | Label below the circle |
-| `accessible-label` | `string` | Full override of aria-valuetext |
-| `value-text` | `string` | Full override of the displayed value (inline + tooltip) |
-| `value-format` | `'percentage'\|'absolute'\|'fraction'` | Format of the displayed value (default: 'percentage') |
+| `thickness` | `'sm'\|'md'` | How thick the line is. `sm` is that of nldd-activity-indicator, a twelfth of the size, for a circle that takes the place of one; `md` grows from 3px at 16 to 8px at 96 (default: 'md') |
+| `icon-aligned` | `boolean` | Draws the ring at 5/6 of `size`, centered, with the line as thick as at `size`, so it lines up with an icon on the same grid, as nldd-activity-indicator does and `icon-aligned` on nldd-avatar |
+| `text` | `string` | The label below the circle, and the name a screen reader hears for it |
+| `hide-text` | `boolean` | Leaves the label out of view: `text` is then only the name for a screen reader |
+| `value-text` | `string` | The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes |
+| `value-format` | `'percentage'\|'absolute'\|'fraction'` | Format of the value: what shows, and what a screen reader hears with "voltooid" after it (default: 'percentage') |
 | `value-display` | `'inline'\|'tooltip'\|'none'` | Where the value shows: inline below the label, in a tooltip, or hidden (default: 'tooltip') |
 | `indeterminate` | `boolean` | Renders the rotating elastic arc animation |
 | `value` | `number` | Single-segment shorthand (ignored when segment children exist) |

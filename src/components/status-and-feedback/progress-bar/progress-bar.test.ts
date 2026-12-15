@@ -29,13 +29,13 @@ describe('nldd-progress-bar', () => {
 		expect(el.shadowRoot).not.toBeNull();
 	});
 
-	it('defaults to variant="progress", max=100, size="md", color="accent"', async () => {
+	it('defaults to variant="progress", max=100, thickness="md", color="accent"', async () => {
 		el = await fixture<NLDDProgressBar>('<nldd-progress-bar></nldd-progress-bar>');
 		await waitForUpdate(el);
 		const bar = el as unknown as NLDDProgressBar;
 		expect(bar.variant).toBe('progress');
 		expect(bar.max).toBe(100);
-		expect(bar.size).toBe('md');
+		expect(bar.thickness).toBe('md');
 		expect(bar.color).toBe('accent');
 	});
 
@@ -131,11 +131,45 @@ describe('nldd-progress-bar', () => {
 		expect(track.getAttribute('aria-valuetext')).toBe('Aan het laden');
 	});
 
-	it('accessible-label overrides aria-valuetext', async () => {
-		el = await fixture('<nldd-progress-bar value="60" accessible-label="Custom label"></nldd-progress-bar>');
+	it('says the value as it shows: value-text as written, a fraction in words', async () => {
+		const spoken = async (attributes: string) => {
+			el = await fixture(`<nldd-progress-bar value="2" max="3" ${attributes}></nldd-progress-bar>`);
+			await waitForUpdate(el);
+			const text = el.shadowRoot!.querySelector('.progress-bar__track')!.getAttribute('aria-valuetext');
+			cleanup(el);
+			return text;
+		};
+		expect(await spoken('value-text="2 van 3 stappen"')).toBe('2 van 3 stappen');
+		expect(await spoken('value-text="2 van 3 stappen" value-display="none"')).toBe('2 van 3 stappen');
+		expect(await spoken('value-format="fraction"')).toBe('2 van 3 voltooid');
+		expect(await spoken('value-format="absolute"')).toBe('2 voltooid');
+		expect(await spoken('')).toBe('67% voltooid');
+	});
+
+	it('names the bar with text, also when hide-text keeps it out of view, and says it once', async () => {
+		el = await fixture('<nldd-progress-bar value="60" text="Offerte.pdf wordt geüpload" hide-text></nldd-progress-bar>');
 		await waitForUpdate(el);
 		const track = el.shadowRoot!.querySelector('.progress-bar__track')!;
-		expect(track.getAttribute('aria-valuetext')).toBe('Custom label');
+		expect(track.getAttribute('aria-label')).toBe('Offerte.pdf wordt geüpload');
+		const caption = el.shadowRoot!.querySelector('.progress-bar__caption')!;
+		expect([caption.getAttribute('aria-hidden'), caption.textContent!.includes('Offerte'), caption.textContent!.trim()]).toEqual(['true', false, '60%']);
+		el.setAttribute('value-display', 'none');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.progress-bar__caption')).toBeNull();
+		el.removeAttribute('hide-text');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.progress-bar__text')!.textContent).toBe('Offerte.pdf wordt geüpload');
+	});
+
+	it('is 4, 8 or 16px thick', async () => {
+		const removeTokens = loadTokens();
+		for (const [thickness, height] of [['sm', 4], ['', 8], ['lg', 16]] as const) {
+			el = await fixture(`<nldd-progress-bar value="60" ${thickness ? `thickness="${thickness}"` : ''}></nldd-progress-bar>`);
+			await waitForUpdate(el);
+			expect(getComputedStyle(el.shadowRoot!.querySelector('.progress-bar__track')!).height).toBe(`${height}px`);
+			cleanup(el);
+		}
+		removeTokens();
 	});
 
 

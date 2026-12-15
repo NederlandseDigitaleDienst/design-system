@@ -18,6 +18,11 @@ here; consult the commit history if you need that level of detail.
 - **Two patterns for messages.** *Chat* puts the conversations in a sidebar and the conversation in an `nldd-messenger` that fills the page, with a button to react beside each message. Reactions are one button under the message that opens who gave what, with the emoji to join in. There is a version as a block on a contact page, a version with a team, and a version with an assistant has the question as a bubble, the answer plain with `ai`, `busy` while it comes in, sources, buttons and suggestions. *Bericht sturen* puts a field under the messages on a page about something else, such as an application, with a version with formatting.
 - **New icon: `microphone-filled`** (alias `microphone-on-filled`), the filled pair of `microphone`, for a toggle that is on, such as dictation as the `selected-icon` of an `nldd-toggle-button`.
 
+### Breaking
+
+- **`size` on `nldd-progress-bar` is now `thickness`**, as on `nldd-progress-circle`, where `size` is the diameter and `thickness` the line. The values stay `sm`, `md` and `lg`. `nldd lint` reports `size` as `progress-bar-size-renamed`, and `--fix` renames it.
+- **`accessible-label` is gone from `nldd-progress-bar` and `nldd-progress-circle`.** It did not name the bar, as it does on every other component: it replaced the value a screen reader hears, while the value in view stayed the same. A screen reader now hears the value as it shows, so `value-text` sets both, and `text` with `hide-text` gives a name without a label in view. `nldd lint` reports `accessible-label` on either as `progress-accessible-label-no-effect`.
+
 ### Added
 
 - **`width="fit-content"` on `nldd-rich-text` makes it as wide as the text in it**, and no wider than its parent, for a surface that follows its text such as a bubble. With a component in it that measures itself, such as an `nldd-table` or `nldd-list`, it keeps the full width.
@@ -30,6 +35,8 @@ here; consult the commit history if you need that level of detail.
 - **`enter-sends` on `nldd-text-editor` makes Enter fire `send` instead of starting a new line**, for an editor that is a message field. Shift+Enter starts the line and continues a list or a quote. Enter stays a new line in a code block, chooses in an open typeahead list, and is a new line on a touch screen. `nldd-message-composer` sets it on the editor in it.
 - **`tooltip-placement` on `nldd-icon-button` passes `placement` to its tooltip**, for a button with something below it that the tooltip would cover. The button to the latest message in `nldd-message-list` shows its tooltip above it.
 - **A design guideline on AI: say on every answer that an AI wrote it**, not only the first, and give an assistant no human name or face. The AI Act (article 50) asks for it too.
+- **`hide-text` on `nldd-progress-bar` and `nldd-progress-circle` keeps the label out of view**, and `text` stays the name a screen reader hears, as on `nldd-activity-indicator` with `show-text` left off. The label stays in view by default, as before.
+- **`thickness="sm"` on `nldd-progress-circle` draws the line as thin as that of `nldd-activity-indicator`**, a twelfth of the size, for a circle that takes the place of one, such as on a file that uploads. `md` stays the default and grows from 3px at 16 to 8px at 96. `icon-aligned` draws the ring at 5/6 of its size, as the indicator and an `icon-aligned` `nldd-avatar` sit, so it lines up with an icon on the same grid.
 - **On macOS a keyboard shortcut shows Return, Tab, Escape, Delete and the arrows as symbols** (↩ ⇥ ⎋ ⌫ ↑ ↓ ← →), as a macOS menu does and as the modifiers already did: `Cmd+Enter` reads ⌘↩, also in the tooltip of the send button of `nldd-message-composer`. A screen reader hears the name, such as Return. On Windows and Linux the keys stay as written.
 
 ### Changed
@@ -42,6 +49,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **A screen reader hears the value of `nldd-progress-bar` and `nldd-progress-circle` as it shows, and the label once.** With `value-text="350 GB van 500 GB"` it heard "70% voltooid", and with `value-format="fraction"` it heard a percentage too; a fraction now reads "2 van 3 voltooid". The label and the value in view were read a second time beside the bar.
 - **`nldd-code-viewer` and `nldd-text-editor` leave out their copy button in an iframe that may not copy.** Chromium refuses that in an iframe of another site, and the button could only say "Kopiëren mislukt". Set `allow="clipboard-write"` on the iframe to have the button there.
 - **`--context-scroll-mode` set on `nldd-shell` now overrides the mode the shell derives.** It was documented, but the shell wrote its own value over it. Set `nested` to let the page scroll instead of the document, in a media query when it differs by width.
 - **Turning bold off again in an empty `nldd-text-editor` with `syntax="hidden"` no longer flashes a line across it.** The empty marks `****` also read as a divider, and that showed while the toolbar button was pressed.
