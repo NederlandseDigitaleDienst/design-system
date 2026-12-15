@@ -3,6 +3,7 @@ import './messenger.js';
 import '../message/message.js';
 import '../message-list/message-list.js';
 import '../message-composer/message-composer.js';
+import '../../actions/button/button.js';
 import '../../content/avatar/avatar.js';
 import '../../content/rich-text/rich-text.js';
 import '../../layout/divider/divider.js';
@@ -28,6 +29,9 @@ export default {
 	args: {
 		appearance: undefined,
 		height: '480px',
+		closedText: '',
+		reconnecting: false,
+		closed: false,
 	},
 	argTypes: {
 		appearance: {
@@ -39,6 +43,16 @@ export default {
 		height: {
 			description: 'Hoogte van het blok als CSS-lengte, tot 80% van het scherm. Met `full` neemt hij de ruimte die over is; direct in een `nldd-page` doet hij dat vanzelf',
 			table: { defaultValue: { summary: '(auto)' } },
+		},
+		closedText: {
+			name: 'closed-text',
+			description: 'Waarom het gesprek met `closed` hier stopt. Leeg staat er dat je niet meer kunt reageren',
+		},
+		reconnecting: {
+			description: 'De verbinding is weg en de app herstelt hem: een regel boven het veld zegt dat, en versturen houdt de tekst in het veld',
+		},
+		closed: {
+			description: 'Het gesprek gaat ergens anders verder of is beëindigd: het veld maakt plaats voor de reden, en houdt zijn tekst',
 		},
 	},
 };
@@ -83,10 +97,13 @@ const composer = html`
 	></nldd-message-composer>
 `;
 
-const Template = ({ appearance, height }: Record<string, unknown>) => html`
+const Template = ({ appearance, height, closedText, reconnecting, closed }: Record<string, unknown>) => html`
 	<nldd-messenger
 		appearance=${appearance || nothing}
 		height=${height || nothing}
+		closed-text=${closedText || nothing}
+		?reconnecting=${reconnecting}
+		?closed=${closed}
 	>
 		<nldd-message-list accessible-label="Gesprek met Anouk de Vries">${messages}</nldd-message-list>
 		${composer}
@@ -101,6 +118,38 @@ export const BoxTinted = {
 	args: { appearance: 'box-tinted', height: '480px' },
 	parameters: {
 		docs: { description: { story: 'Een grijs vlak, voor een gesprek dat op een witte pagina moet opvallen. De bubbels van een ander zijn dan wit.' } },
+	},
+};
+
+export const ToestandReconnecting = {
+	name: 'Toestand reconnecting',
+	render: Template,
+	args: { reconnecting: true },
+	parameters: {
+		docs: { description: { story: 'Terwijl de app de verbinding herstelt, zegt een regel boven het veld waarom versturen even niet gaat. De tekst blijft in het veld staan, en de `send` van het veld komt nergens aan, ook niet bij een listener op het veld zelf zoals `hx-trigger="send"`. Is de verbinding terug, dan verstuurt Enter het alsnog.' } },
+	},
+};
+
+export const ToestandClosed = {
+	name: 'Toestand closed',
+	render: () => html`
+		<nldd-messenger
+			height="480px"
+			closed-text="Je bent in een ander tabblad verdergegaan."
+			closed
+		>
+			<nldd-message-list accessible-label="Gesprek met Anouk de Vries">${messages}</nldd-message-list>
+			${composer}
+			<nldd-button
+				slot="closed"
+				size="sm"
+				text="Hier verdergaan"
+				@click=${(event: Event) => (event.currentTarget as Element).closest('nldd-messenger')!.removeAttribute('closed')}
+			></nldd-button>
+		</nldd-messenger>
+	`,
+	parameters: {
+		docs: { description: { story: 'Gaat het gesprek ergens anders verder, of heeft de ander het beëindigd, dan maakt het veld plaats voor de reden in `closed-text`. Een knop in `closed` pakt het hier weer op. Het veld houdt wat erin stond, en komt daarmee terug zodra `closed` weg is.' } },
 	},
 };
 
@@ -172,6 +221,6 @@ export const AlleenLezen = {
 		</nldd-messenger>
 	`,
 	parameters: {
-		docs: { description: { story: 'Zonder iets in `footer` is het een gesprek dat je alleen kunt lezen, bijvoorbeeld omdat het is afgesloten. Waar het veld zou staan, staat dat je niet meer kunt reageren. Zet een `nldd-text` in `footer` om de reden te geven.' } },
+		docs: { description: { story: 'Zonder iets in `footer` is het een gesprek dat je alleen kunt lezen. Waar het veld zou staan, staat dat je niet meer kunt reageren. Zet een `nldd-text` in `footer` om de reden te geven. Stopt een gesprek terwijl het open is, gebruik dan `closed`: dan houdt het veld zijn tekst.' } },
 	},
 };

@@ -238,6 +238,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.message-list.latest-action': 'Bai na esun di mas nobo',
 	'components.message-list.loading-text': 'Ta carga mensahenan mas bieuw',
 	'components.messenger.read-only-text': 'Bo no por reacciona mas.',
+	'components.messenger.reconnecting-text': 'Conexion a cay. Ta conecta atrobe…',
 	'components.password-field.show-action': 'Mustra',
 	'components.password-field.hide-action': 'Sconde',
 	'components.password-field.show-accessible-label': 'Mustra contraseña',

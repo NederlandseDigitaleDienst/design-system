@@ -19,6 +19,7 @@ export const messengerStyles = css`
 		--_messenger-border-width: var(--semantics-surfaces-highlight-border-width);
 		--_messenger-border-color: var(--semantics-surfaces-base-highlight-border-color);
 		--_messenger-footer-padding-bottom: var(--primitives-space-16);
+		--_messenger-status-padding-bottom: var(--primitives-space-8);
 
 		display: flex;
 		width: 100%;
@@ -121,8 +122,25 @@ export const messengerStyles = css`
 	}
 
 	.messenger__footer {
+		display: flex;
 		flex-shrink: 0;
 		padding: 0 var(--_messenger-inline-padding) var(--_messenger-footer-padding-bottom);
+		flex-direction: column;
+	}
+
+	/* Always there, so the line is heard when it comes. */
+	.messenger__status.has-text {
+		padding-bottom: var(--_messenger-status-padding-bottom);
+	}
+
+	.messenger__closed {
+		display: flex;
+		justify-content: center;
+	}
+
+	.messenger__closed[hidden],
+	.messenger__field[hidden] {
+		display: none;
 	}
 
 

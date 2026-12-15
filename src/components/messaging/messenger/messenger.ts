@@ -30,6 +30,16 @@
  * with `size="sm"`, `color="secondary"` and `horizontal-alignment="center"` to
  * look the same.
  *
+ * How the messages travel is up to the app; it says what state the conversation
+ * is in. While `reconnecting`, a line above the field says so, and sending keeps
+ * the text in the field: the `send` of the composer does not reach anything,
+ * not even a listener on the composer itself, such as `hx-trigger="send"`. Once
+ * the connection is back, the user sends it again. A `closed` conversation goes
+ * on elsewhere or has ended, such as in another tab or by the other side: the
+ * field makes way for the reason in `closed-text`, and a button in `closed` can
+ * take it up again here. The field keeps what it held, and comes back with it
+ * when `closed` goes. A screen reader hears either line once.
+ *
  * With `attachable` on the composer, a file can be dropped anywhere on the
  * messenger: the composer takes it.
  *
@@ -39,10 +49,14 @@
  *
  * @attr {'simple'|'box-base'|'box-tinted'} appearance - Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block.
  * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
+ * @attr {string} closed-text - Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.")
+ * @attr {boolean} reconnecting - The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field
+ * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view.
  * @slot footer - The nldd-message-composer, under the messages. Empty, a line says that you can no longer reply.
+ * @slot closed - Under `closed-text` while `closed`: a button that takes the conversation up again here, such as "Hier verdergaan"
  */
 import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
@@ -74,6 +88,15 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	@property({ type: String, reflect: true })
 	height?: string;
 
+	@property({ type: String, attribute: 'closed-text' })
+	closedText = '';
+
+	@property({ type: Boolean, reflect: true })
+	reconnecting = false;
+
+	@property({ type: Boolean, reflect: true })
+	closed = false;
+
 	/** @internal Whether it stands straight in an nldd-page. */
 	@state()
 	_inPage = false;
@@ -94,6 +117,27 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	private _resize: ResizeObserver | null = null;
 	private _lowScreen = matchMedia(LOW_SCREEN);
+
+	constructor() {
+		super();
+		// Before any listener on the composer, htmx's included: the message stays in the field.
+		this.addEventListener('send', this._handleSend, { capture: true });
+	}
+
+	private _handleSend = (event: Event): void => {
+		if (!this.reconnecting && !this.closed) return;
+		const footer = this.querySelector(':scope > [slot="footer"]');
+		if (!footer || !(event.target instanceof Node) || !footer.contains(event.target)) return;
+		event.preventDefault();
+		event.stopPropagation();
+	};
+
+	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
+	get _statusText(): string {
+		if (this.closed) return this.closedText || this._t('components.messenger.read-only-text');
+		if (this.reconnecting) return this._t('components.messenger.reconnecting-text');
+		return '';
+	}
 
 
 	override connectedCallback(): void {
@@ -146,7 +190,20 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (this._isLow) this._list?._handleScroll?.();
 	};
 
+	override willUpdate(changed: PropertyValues): void {
+		// Focus in the field that goes out of view goes to what takes it up again.
+		if (changed.has('closed') && this.closed && this.querySelector(':scope > [slot="footer"]')?.matches(':focus-within')) {
+			this._focusAfterClose = true;
+		}
+	}
+
+	private _focusAfterClose = false;
+
 	override updated(changed: PropertyValues): void {
+		if (this._focusAfterClose) {
+			this._focusAfterClose = false;
+			this.querySelector<HTMLElement>(':scope > [slot="closed"]')?.focus();
+		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);
 		// The surface under the messages can be another one now.

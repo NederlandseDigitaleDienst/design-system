@@ -268,4 +268,65 @@ describe('nldd-messenger', () => {
 		await frame();
 		expect(box(text()).height).toBeGreaterThan(0);
 	});
+
+	it('keeps the message in the field while it reconnects, and says why once', async () => {
+		await make(markup(1, 'height="400px"'));
+		const composer = messenger().querySelector('nldd-message-composer')!;
+		const status = () => messenger().shadowRoot!.querySelector('[role="status"]')!;
+		const sent: string[] = [];
+		// As htmx listens: on the composer itself.
+		composer.addEventListener('send', (event) => sent.push((event as CustomEvent).detail.value));
+		expect(status().textContent!.trim()).toBe('');
+
+		messenger().reconnecting = true;
+		await waitForUpdate(messenger());
+		expect(status().querySelector('nldd-text')!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+		composer.value = 'Hallo';
+		await waitForUpdate(composer);
+		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
+		await waitForUpdate(composer);
+		expect(sent).toEqual([]);
+		expect(composer.value).toBe('Hallo');
+
+		messenger().reconnecting = false;
+		await waitForUpdate(messenger());
+		expect(status().querySelector('nldd-text')).toBeNull();
+		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
+		await waitForUpdate(composer);
+		expect(sent).toEqual(['Hallo']);
+	});
+
+	it('makes way for the reason when closed, and keeps the text for when it opens again', async () => {
+		await make(markup(1, 'height="400px"'));
+		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');
+		const composer = messenger().querySelector('nldd-message-composer')!;
+		const button = messenger().querySelector<HTMLElement>('[slot="closed"]')!;
+		const status = () => messenger().shadowRoot!.querySelector('[role="status"] nldd-text');
+		composer.value = 'Half af';
+		await waitForUpdate(composer);
+		expect(box(button).height).toBe(0);
+		composer.focus();
+
+		messenger().closedText = 'Je bent in een ander tabblad verdergegaan.';
+		messenger().closed = true;
+		await waitForUpdate(messenger());
+		await frame();
+		expect(status()!.getAttribute('text')).toBe('Je bent in een ander tabblad verdergegaan.');
+		expect(box(composer).height).toBe(0);
+		expect(box(button).height).toBeGreaterThan(0);
+		// The field went out of view: focus goes to what takes it up again.
+		expect(document.activeElement).toBe(button);
+
+		messenger().closed = false;
+		await waitForUpdate(messenger());
+		await frame();
+		expect(box(composer).height).toBeGreaterThan(0);
+		expect(composer.value).toBe('Half af');
+		expect(status()).toBeNull();
+	});
+
+	it('says you can no longer reply when closed without a reason', async () => {
+		await make(markup(1, 'height="400px" closed'));
+		expect(messenger().shadowRoot!.querySelector('[role="status"] nldd-text')!.getAttribute('text')).toBe('Je kunt niet meer reageren.');
+	});
 });

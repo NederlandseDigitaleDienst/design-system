@@ -5,7 +5,7 @@ import type { NLDDMessenger } from './messenger.js';
 import '../../content/text/text.js';
 
 export function messengerTemplate(component: NLDDMessenger): TemplateResult {
-	const { height, _fills: fills, _shownAppearance: appearance } = component;
+	const { height, closed, _fills: fills, _shownAppearance: appearance, _statusText: status } = component;
 	const modifiers = {
 		'messenger--box': appearance !== 'simple',
 		'messenger--box-tinted': appearance === 'box-tinted',
@@ -19,14 +19,35 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 			>
 				<slot></slot>
 				<div class="messenger__footer">
-					<slot name="footer">
-						<nldd-text
-							color="secondary"
-							size="sm"
-							horizontal-alignment="center"
-							text=${component._t('components.messenger.read-only-text')}
-						></nldd-text>
-					</slot>
+					<div class="messenger__status ${classMap({ 'has-text': Boolean(status) })}"
+						role="status"
+					>
+						${status ? html`
+							<nldd-text
+								color="secondary"
+								size="sm"
+								horizontal-alignment="center"
+								text=${status}
+							></nldd-text>
+						` : nothing}
+					</div>
+					<div class="messenger__closed"
+						?hidden=${!closed}
+					>
+						<slot name="closed"></slot>
+					</div>
+					<div class="messenger__field"
+						?hidden=${closed}
+					>
+						<slot name="footer">
+							<nldd-text
+								color="secondary"
+								size="sm"
+								horizontal-alignment="center"
+								text=${component._t('components.messenger.read-only-text')}
+							></nldd-text>
+						</slot>
+					</div>
 				</div>
 			</div>
 		</div>

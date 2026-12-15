@@ -469,7 +469,7 @@ noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, retryabl
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
-showText, hideText, hideAuthors, overflowText, menuText, tooltipText, emptyText,
+showText, hideText, hideAuthors, overflowText, menuText, tooltipText, emptyText, closedText,
 emptySupportingText, loadingText, errorText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 
@@ -485,7 +485,7 @@ queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
 richTextEditorFor, richTextEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
-selected, checked, indeterminate, rating, reactions, expanded, collapsed, open, active,
+selected, checked, indeterminate, rating, reactions, expanded, collapsed, open, active, reconnecting, closed,
 loading, progress, busy, complete, shrunk, valid, invalid, judging, unmet, masked,
 current, continued, empty, visible, hidden, copyUnavailable
 
