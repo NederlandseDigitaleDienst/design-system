@@ -39,6 +39,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { NLDDToolbarItem, type Size, type SizingElement } from './toolbar-item.js';
 import { NLDDToolbarTitle } from './toolbar-title.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
+import '../menu/menu.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 import { LayoutPass, sharedResizeObserver, type SharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { runSteps, type Steps } from './toolbar.steps.js';

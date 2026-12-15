@@ -138,19 +138,26 @@ import { messageStyles } from './message.styles.js';
 import { messageTemplate } from './message.template.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import '../../actions/icon-button/icon-button.js';
-import '../../actions/menu/menu.js';
-import '../../actions/button/button.js';
-import '../../content/avatar/avatar.js';
 import '../../content/tag/tag.js';
 import '../../content/tooltip/tooltip.js';
-import '../../inputs/toggle-button/toggle-button.js';
-import '../../layout/container/container.js';
-import '../../layout/page/page.js';
-import '../../layout/popover/popover.js';
-import '../../lists-and-tables/list/list.js';
-import '../../lists-and-tables/list-item/list-item.js';
-import '../../lists-and-tables/cells/text-cell/text-cell.js';
-import '../../navigation/top-title-bar/top-title-bar.js';
+
+/**
+ * The menu, the reactions and their popover load once a message asks for them:
+ * a conversation with only copy draws none of them. The tags stand in the
+ * template before that and upgrade when the module comes in, which is before
+ * the actions show on hover or focus.
+ */
+let parts: Promise<unknown> | undefined;
+let partsLoaded = false;
+function loadParts(): Promise<unknown> {
+	return parts ??= import('./message.parts.js').then(() => { partsLoaded = true; });
+}
+
+/** The avatar with initials, for a plain message without one of its own. */
+let avatar: Promise<unknown> | undefined;
+function loadAvatar(): Promise<unknown> {
+	return avatar ??= import('../../content/avatar/avatar.js');
+}
 
 export type MessageVariant = 'bubble' | 'plain';
 export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
@@ -343,6 +350,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('reactions') && !this._reactions.length) {
 			this._focusWasOnReactions = Boolean(this.renderRoot.querySelector('.message__reactions-button > :focus-within'));
 		}
+		if (!partsLoaded && this._needsParts) void loadParts().then(() => this.requestUpdate());
+		if (this._shownVariant === 'plain' && !customElements.get('nldd-avatar')) void loadAvatar();
 		if (this._actionLayout.more && !this._overflow) {
 			this._overflow = new OverflowMenu(this, {
 				id: 'nldd-message-menu',
@@ -410,6 +419,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			buttons = kept;
 		}
 		return { buttons, menu: list.filter((action) => !buttons.includes(action)), more: needsMenu() };
+	}
+
+	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
+	get _needsParts(): boolean {
+		return this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
 	}
 
 	/** @internal The reactions with an emoji and a count, as an app may hand over anything. */
@@ -679,6 +693,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	async showReactions(anchor?: Element): Promise<void> {
+		await loadParts();
 		this._prepareFor(this._reactionsFromButton);
 		await this.updateComplete;
 		const target = this._reactionTarget;

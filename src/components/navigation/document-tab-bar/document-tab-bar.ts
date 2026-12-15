@@ -64,6 +64,7 @@ import { FramePass } from '../../../utilities/frame-pass.js';
 import { nlddDocumentTabBarTranslations } from './document-tab-bar.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
+import '../../actions/menu/menu.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
 
 // Pointer movement threshold in px before drag mode activates.

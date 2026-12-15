@@ -1,6 +1,5 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import type { NLDDMenu } from '../components/actions/menu/menu.js';
-import '../components/actions/menu/menu.js';
 import { focusAsLastInput } from './return-focus.js';
 
 /** What the overflow menu needs from the bar it belongs to. */
@@ -18,7 +17,8 @@ export interface OverflowMenuOptions {
 /**
  * The "more" menu of a bar that hides what does not fit: nldd-toolbar,
  * nldd-menu-bar and nldd-document-tab-bar. Each bar decides for itself what
- * fits; this is the menu that lists the rest.
+ * fits; this is the menu that lists the rest. The bar imports nldd-menu
+ * itself, so one that seldom has a menu, such as nldd-message, can load it later.
  *
  * It lives in the bar's shadow root, not in document.body. It is a popover,
  * so the top layer gets it past any clipping anyway, and a menu in the body
