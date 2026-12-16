@@ -1813,6 +1813,7 @@ A file picker that reads as one control. Empty, the whole tinted surface is one 
 | `size` | `'md'\|'sm'` | 'md' (default) \| 'sm'. Set automatically by nldd-form-field. |
 | `resize` | `'none'\|'vertical'\|'auto'` | 'none' \| 'vertical' \| 'auto' (default). 'auto' grows with content (native field-sizing), no manual handle. |
 | `rows` | `number` | Initial visible rows (minimum height). Default: 3. |
+| `max-rows` | `number` | Most visible rows: past them the text scrolls inside the field, and fades at the edge where more text waits. For a field that must not grow with its text, such as a comment under a list. Default: 0, no limit (the field grows and the page scrolls). |
 | `width` | `string` | Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container. |
 | `placeholder` | `string` | Placeholder text |
 | `accessible-label` | `string` | Accessible label forwarded to the inner textarea. Set automatically by nldd-form-field. |

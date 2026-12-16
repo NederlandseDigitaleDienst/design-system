@@ -8,6 +8,7 @@
  * @attr {'md'|'sm'} size - 'md' (default) | 'sm'. Set automatically by nldd-form-field.
  * @attr {'none'|'vertical'|'auto'} resize - 'none' | 'vertical' | 'auto' (default). 'auto' grows with content (native field-sizing), no manual handle.
  * @attr {number} rows - Initial visible rows (minimum height). Default: 3.
+ * @attr {number} max-rows - Most visible rows: past them the text scrolls inside the field, and fades at the edge where more text waits. For a field that must not grow with its text, such as a comment under a list. Default: 0, no limit (the field grows and the page scrolls).
  * @attr {string} width - Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container.
  * @attr {string} placeholder - Placeholder text
  * @attr {string} accessible-label - Accessible label forwarded to the inner textarea. Set automatically by nldd-form-field.
@@ -86,6 +87,9 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	@property({ type: Number })
 	rows = 3;
+
+	@property({ attribute: 'max-rows', reflect: true, converter: reflectNonDefault<number>(0) })
+	maxRows = 0;
 
 	/** Optional fixed width (any CSS length). When unset, the field stretches to fill its container. */
 	@property({ reflect: true, converter: reflectNonDefault('') })
@@ -226,6 +230,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 			// ignores the rows attribute and lets it shrink to one line).
 			this.style.setProperty('--_multi-line-text-field-rows', String(this.rows));
 		}
+		if (changed.has('maxRows')) this.style.setProperty('--_multi-line-text-field-max-rows', String(this.maxRows));
 		if (changed.has('resize') && this.resize === 'auto' && this._textarea) {
 			// Manual resize sets inline width/height on the textarea, which would
 			// override field-sizing: content. Clear them when switching to auto.

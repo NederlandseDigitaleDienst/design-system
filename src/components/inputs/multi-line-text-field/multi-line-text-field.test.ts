@@ -143,6 +143,23 @@ describe('nldd-multi-line-text-field', () => {
 		expect(el.style.getPropertyValue('--_multi-line-text-field-rows')).toBe('3');
 	});
 
+	it('exposes max-rows to CSS and reflects it', async () => {
+		el = await fixture('<nldd-multi-line-text-field rows="2" max-rows="4"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(el.getAttribute('max-rows')).toBe('4');
+		expect(el.style.getPropertyValue('--_multi-line-text-field-max-rows')).toBe('4');
+		(el as any).maxRows = 6;
+		await waitForUpdate(el);
+		expect(el.getAttribute('max-rows')).toBe('6');
+		expect(el.style.getPropertyValue('--_multi-line-text-field-max-rows')).toBe('6');
+	});
+
+	it('keeps max-rows off the attribute while it is 0', async () => {
+		el = await fixture('<nldd-multi-line-text-field></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(el.hasAttribute('max-rows')).toBe(false);
+	});
+
 	it('updates --_multi-line-text-field-rows when rows changes at runtime', async () => {
 		el = await fixture('<nldd-multi-line-text-field resize="auto" rows="2"></nldd-multi-line-text-field>');
 		await waitForUpdate(el);

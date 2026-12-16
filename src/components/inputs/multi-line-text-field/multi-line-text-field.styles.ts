@@ -21,6 +21,7 @@ export const multiLineTextFieldStyles = css`
 		--_multi-line-text-field-icon-area-size: calc(var(--_multi-line-text-field-min-height) - var(--semantics-input-fields-border-width) * 2);
 		--_multi-line-text-field-validation-icon-size: var(--semantics-input-fields-md-validation-icon-size);
 		--_multi-line-text-field-rows: 3;
+		--_multi-line-text-field-max-rows: 0;
 		--_multi-line-text-field-end-padding: calc((var(--_multi-line-text-field-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
 		--_multi-line-text-field-counter-min-height: var(--semantics-controls-sm-min-size);
 		--_multi-line-text-field-counter-inline-padding: calc(var(--_multi-line-text-field-inline-padding) - var(--_multi-line-text-field-end-padding));
@@ -126,6 +127,11 @@ export const multiLineTextFieldStyles = css`
 	:host([resize="none"]) .multi-line-text-field__input {
 		resize: none;
 		field-sizing: fixed;
+	}
+
+	:host([max-rows]) .multi-line-text-field__input {
+		overflow-y: auto;
+		max-height: calc(var(--_multi-line-text-field-min-height) - var(--semantics-input-fields-border-width) * 2 + (var(--_multi-line-text-field-max-rows) - 1) * 1lh);
 	}
 
 	${scrollFade('.multi-line-text-field__input', { grip: ':host([resize="vertical"]) .multi-line-text-field__input' })}

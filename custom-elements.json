@@ -19072,6 +19072,16 @@
             },
             {
               "kind": "field",
+              "name": "maxRows",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "attribute": "max-rows",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "width",
               "type": {
                 "text": "string"
@@ -19721,6 +19731,15 @@
               "default": "3",
               "fieldName": "rows",
               "description": "Initial visible rows (minimum height). Default: 3."
+            },
+            {
+              "name": "max-rows",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "fieldName": "maxRows",
+              "description": "Most visible rows: past them the text scrolls inside the field, and fades at the edge where more text waits. For a field that must not grow with its text, such as a comment under a list. Default: 0, no limit (the field grows and the page scrolls)."
             },
             {
               "name": "width",
