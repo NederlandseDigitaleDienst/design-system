@@ -4,6 +4,7 @@ import '../../actions/button/button.js';
 import '../../content/identity/identity.js';
 import '../../content/text/text.js';
 import '../../layout/container/container.js';
+import '../../inputs/toggle-button/toggle-button.js';
 import '../../content/avatar/avatar.js';
 
 /**
@@ -21,8 +22,8 @@ export default {
 	argTypes: {
 		variant: {
 			control: 'select',
-			options: ['menu', 'listbox', 'navigation'],
-			description: 'Wat het menu is. `menu` is een menu met acties. `listbox` is de popup van een combobox, met opties. `navigation` is een submenu in de sitenavigatie: een lijst links, zie de story "Variant navigation". Het beeld blijft gelijk; de rollen en een deel van het toetsenbord veranderen.',
+			options: ['menu', 'listbox', 'navigation', 'popover'],
+			description: 'Wat het menu is. `menu` is een menu met acties. `listbox` is de popup van een combobox, met opties. `navigation` is een submenu in de sitenavigatie: een lijst links, zie de story "Variant navigation". `popover` houdt eigen inhoud in plaats van items, zie de story "Variant popover". Het beeld blijft gelijk; de rollen en een deel van het toetsenbord veranderen.',
 			table: { defaultValue: { summary: 'menu' } },
 		},
 	},
@@ -137,6 +138,104 @@ export const VariantNavigation = {
 			</nldd-menu>
 		</nldd-button>
 	`,
+};
+
+/**
+ * Een submenu met eigen inhoud in plaats van items.
+ */
+export const VariantPopover = {
+	name: 'Variant popover',
+	render: () => {
+		const close = (event: Event) => (event.currentTarget as Element).closest<HTMLElement & { close(): void }>('nldd-menu')?.close();
+		return html`
+			<nldd-button
+				expandable
+				text="Bericht"
+			>
+				<nldd-menu slot="popup">
+					<nldd-menu-item
+						text="Emoji toevoegen"
+						icon="add-emoji"
+					>
+						<nldd-menu
+							variant="popover"
+							accessible-label="Emoji"
+						>
+							<nldd-container
+								layout="grid"
+								column-count="6"
+								gap="4"
+							>
+						<nldd-toggle-button
+							appearance="neutral-base"
+							size="sm"
+							width="full"
+							text="👍"
+							accessible-label="Duim omhoog"
+							@change=${close}
+						></nldd-toggle-button>
+						<nldd-toggle-button
+							appearance="neutral-base"
+							size="sm"
+							width="full"
+							text="❤️"
+							accessible-label="Hart"
+							@change=${close}
+						></nldd-toggle-button>
+						<nldd-toggle-button
+							appearance="neutral-base"
+							size="sm"
+							width="full"
+							text="😄"
+							accessible-label="Lachend gezicht"
+							@change=${close}
+						></nldd-toggle-button>
+						<nldd-toggle-button
+							appearance="neutral-base"
+							size="sm"
+							width="full"
+							text="🎉"
+							accessible-label="Feestknaller"
+							@change=${close}
+						></nldd-toggle-button>
+						<nldd-toggle-button
+							appearance="neutral-base"
+							size="sm"
+							width="full"
+							text="😮"
+							accessible-label="Verbaasd gezicht"
+							@change=${close}
+						></nldd-toggle-button>
+						<nldd-toggle-button
+							appearance="neutral-base"
+							size="sm"
+							width="full"
+							text="👀"
+							accessible-label="Ogen"
+							@change=${close}
+						></nldd-toggle-button>
+							</nldd-container>
+						</nldd-menu>
+					</nldd-menu-item>
+					<nldd-menu-item
+						text="Beantwoord"
+						icon="reply"
+					></nldd-menu-item>
+					<nldd-menu-item
+						text="Kopieer"
+						icon="copy"
+					></nldd-menu-item>
+				</nldd-menu>
+			</nldd-button>
+		`;
+	},
+	parameters: {
+		docs: {
+			description: {
+				story: 'Met `variant="popover"` houdt een submenu eigen inhoud, zoals een rij knoppen, in plaats van items. Voor een schermlezer is het een dialoog, en het item zegt `aria-haspopup="dialog"`. Verder werkt het als elk submenu: naast het menu, en op een telefoon schuift het in met een terugknop. De pijltjes en letters zijn van de inhoud; Escape gaat een niveau terug. Roep `close()` aan als er iets gekozen is: dat sluit het hele menu.',
+			},
+		},
+	},
 };
 
 /**

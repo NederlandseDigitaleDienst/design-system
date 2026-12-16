@@ -177,12 +177,12 @@ function renderReactionsButton(component: NLDDMessage): TemplateResult | typeof 
 	`;
 }
 
-/** The six emoji of `react`. */
-function renderEmoji(component: NLDDMessage): TemplateResult {
+/** The six emoji of `react`; in a menu, which has padding of its own, without. */
+export function renderEmoji(component: NLDDMessage, padded = true): TemplateResult {
 	const own = component._ownReactions;
 	return html`
 		<nldd-container
-			padding="8"
+			padding=${padded ? '8' : nothing}
 			layout="grid"
 			column-count="6"
 			gap="4"
@@ -227,45 +227,50 @@ function renderGiven(component: NLDDMessage): TemplateResult {
 }
 
 /**
- * The popover of the message, drawn the first time it can be wanted. From
- * `react` the six emoji beside the button; from the button with the reactions
- * also who gave what, under it, and on a phone as a sheet.
+ * The overlays of the message, drawn the first time they can be wanted: the
+ * six emoji of `react` beside its button, and who gave what under the button
+ * with the reactions, with the emoji above it to join in, on a phone as a sheet.
  */
 function renderReactions(component: NLDDMessage): TemplateResult | typeof nothing {
 	if (!component._reactionsReady || component.reactionPopover) return nothing;
 	const canReact = component._actionList.includes('react');
-	const given = component._showsGiven;
 	const title = component._t('components.message.reactions-title');
 	return html`
+		${canReact ? html`
+			<nldd-menu class="message__emoji"
+				variant="popover"
+				placement="top"
+				accessible-label=${component._t('components.message.emoji-accessible-label')}
+				@toggle=${component._handleEmojiToggle}
+			>
+				${renderEmoji(component, false)}
+			</nldd-menu>
+		` : nothing}
 		<nldd-popover class="message__reactions"
-			accessible-label=${given ? title : component._t('components.message.emoji-accessible-label')}
+			accessible-label=${title}
 			width="296px"
-			placement=${given ? 'bottom-start' : 'top'}
-			?sm-anchored=${!given}
 			@open=${component._handleReactionsToggle}
 			@close=${component._handleReactionsToggle}
 		>
-			${given ? html`
-				<nldd-page
-					landmarks="region"
-					sticky-header
+			<nldd-page
+				landmarks="region"
+				sticky-header
+			>
+				<nldd-top-title-bar
+					slot="header"
+					text=${title}
+					heading-level="2"
+					dismiss-text=${component._t('components.message.close-action')}
+				></nldd-top-title-bar>
+				${canReact ? renderEmoji(component) : nothing}
+				<nldd-container
+					padding-inline="16"
+					padding-top="8"
+					padding-bottom="16"
 				>
-					<nldd-top-title-bar
-						slot="header"
-						text=${title}
-						heading-level="2"
-						dismiss-text=${component._t('components.message.close-action')}
-					></nldd-top-title-bar>
-					${canReact ? renderEmoji(component) : nothing}
-					<nldd-container
-						padding-inline="16"
-						padding-top="8"
-						padding-bottom="16"
-					>
-						${renderGiven(component)}
-					</nldd-container>
-				</nldd-page>
-			` : renderEmoji(component)}
+					${renderGiven(component)}
+				</nldd-container>
+			</nldd-page>
 		</nldd-popover>
 	`;
 }

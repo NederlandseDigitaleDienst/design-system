@@ -3188,7 +3188,7 @@
           "slots": [
             {
               "name": "",
-              "description": "nldd-menu-item and nldd-menu-divider elements."
+              "description": "nldd-menu-item and nldd-menu-divider elements; with `variant=\"popover\"` content of your own."
             },
             {
               "name": "header",
@@ -3314,6 +3314,17 @@
             },
             {
               "kind": "method",
+              "name": "close",
+              "privacy": "public",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes the menu and every menu it hangs in or opens: the whole stack, as\na chosen item does. For a choice in a `popover`, which has no items to\nclose it."
+            },
+            {
+              "kind": "method",
               "name": "filter",
               "privacy": "public",
               "return": {
@@ -3428,12 +3439,12 @@
               "type": {
                 "text": "MenuVariant"
               },
-              "description": "What the menu is (default 'menu'). `menu` is a menu of actions: `role=\"menu\"` with menu items, for things you do. `listbox` is the popup of a combobox: `role=\"listbox\"` with options, focus stays in the field. `navigation` is a submenu in a site navigation: a list of links (`role=\"list\"`, each item a list item around a real link), because a screen reader treats a menu as an application and reads a list of links as what it is. Every item takes an `href`. Tab reaches each link, the arrow keys, Home and End move between them, Escape closes and returns focus to the trigger, and the menu closes when focus leaves it. The trigger says `aria-expanded` and promises no menu. Checkbox and radio items, shortcuts and `filter()` belong to actions and warn in development here. A submenu of a navigation menu is a navigation menu too. The variant sets `role=\"listitem\"` on its items and groups, and takes it off again when it changes back, also where you had set that role yourself.",
+              "description": "What the menu is (default 'menu'). `menu` is a menu of actions: `role=\"menu\"` with menu items, for things you do. `listbox` is the popup of a combobox: `role=\"listbox\"` with options, focus stays in the field. `navigation` is a submenu in a site navigation: a list of links (`role=\"list\"`, each item a list item around a real link), because a screen reader treats a menu as an application and reads a list of links as what it is. Every item takes an `href`. Tab reaches each link, the arrow keys, Home and End move between them, Escape closes and returns focus to the trigger, and the menu closes when focus leaves it. The trigger says `aria-expanded` and promises no menu. Checkbox and radio items, shortcuts and `filter()` belong to actions and warn in development here. A submenu of a navigation menu is a navigation menu too. The variant sets `role=\"listitem\"` on its items and groups, and takes it off again when it changes back, also where you had set that role yourself. `popover` holds content of your own instead of items, such as a row of buttons: `role=\"dialog\"`, named like a menu, and its opener says `aria-haspopup=\"dialog\"`. Otherwise it works as a menu: as a submenu it opens beside its item on md and up and slides in with a back button on sm, and on its own it stays beside its control on sm too. The arrow keys and the letters are the content's; Escape goes back a level, and Tab moves through the content. It keeps its padding; call `close()` when a choice in it is made.",
               "name": "variant",
               "default": "'menu'",
               "fieldName": "variant",
               "expandedType": {
-                "text": "'listbox' | 'menu' | 'navigation'"
+                "text": "'listbox' | 'menu' | 'navigation' | 'popover'"
               }
             },
             {
@@ -3458,7 +3469,7 @@
               "type": {
                 "text": "Placement"
               },
-              "description": "Side of the anchor it opens on, and how it lines up there (default: 'bottom-start')",
+              "description": "Side of the anchor it opens on, and how it lines up there (default: 'bottom-start'). On sm a menu with submenus opens on the side with the most room instead, so the levels that slide in stay in one place; a menu without keeps its side, and flips when it does not fit.",
               "name": "placement",
               "default": "'bottom-start'",
               "fieldName": "placement",
@@ -47239,7 +47250,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A non-modal floating panel anchored to a trigger element. Built on the native Popover API (popover=\"auto\") with Floating UI for positioning. The browser handles opening, toggling and light dismiss; this component only handles positioning and focus. The recommended use is through popovertarget, so the browser owns the toggle. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment also positions the popover against itself, so the popover needs no `anchor`: <nldd-button popovertarget=\"info-popover\">Info</nldd-button> <nldd-popover id=\"info-popover\" accessible-label=\"Info\"> <nldd-container> <p>Content of the popover.</p> </nldd-container> </nldd-popover> To open it from your own state instead, bind `open` together with the close event: the popover clears `open` itself on light dismiss, Escape or a click on its anchor. It needs that anchor to open against. For a custom focus target inside the popover, put `autofocus` on the child you want. Without it the popover host itself takes focus. Content taller than the room the window leaves scrolls in the popover, with a fade at the edge where more content waits: at the bottom while you can scroll down, at the top once you have scrolled. On md and up the popover closes with Escape or a click outside it, and that click goes on to what it lands on, as with any native popover: the page has no backdrop and stays in use, so a click on another control does what it says in one go. It needs no close button of its own. Content that does, because a stray click must not close it (a form, a few steps, work you would lose), is more than a popover holds: use an nldd-sheet. nldd-just-in-time-education is the exception, a manual popover that stays until it is dismissed. In the `interest` slot of an nldd-button or nldd-icon-button, or named by `interestfor` on those or on an nldd-link, the popover describes that control instead: it opens when the pointer rests on the control, when the control gets keyboard focus, and on a long press on touch, and the control keeps its own click. Focus stays on the control, the control gets no expanded state, and the popover's content is read as its description. It holds information only, no link or button. In the slot it needs no `accessible-label`; one that `interestfor` names keeps its label, which is left out while it describes. On sm the popover is a bottom sheet with a dimmed backdrop, which closes with Escape or a tap outside it, and slides down as it goes. It is a manual popover there and closes itself, so a close request from the system, such as the back gesture on Android, leaves it open; a `popover` you set yourself is kept. That tap stops at the backdrop, as on every native sheet: the dimming says the page is out of play. Where that is not enough, give its content a title bar of its own, as in a sheet: an nldd-page with an nldd-top-title-bar and a `dismiss-text`. The popover catches the dismiss of that bar and closes. It draws no bar itself. A popover with little in it, such as a row of buttons, is better off beside its trigger on sm too: `sm-anchored` keeps it there, as an nldd-menu stays. It then works as on md and up, without a backdrop. Keep the bottom sheet for a list that scrolls, a field or anything with a title. One popover can be both: set the attribute when you fill it, before it opens. On md and up that title bar is hidden: anchored beside its trigger, the popover closes with Escape or a click outside it and needs no bar to say what it is. This holds for an nldd-top-title-bar anywhere in the popover, also in the header of an nldd-page, and on sm with `sm-anchored`. Set `md-title-bar` to keep it there too. An nldd-sheet always shows its bar.",
+          "description": "A non-modal floating panel anchored to a trigger element. Built on the native Popover API (popover=\"auto\") with Floating UI for positioning. The browser handles opening, toggling and light dismiss; this component only handles positioning and focus. The recommended use is through popovertarget, so the browser owns the toggle. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment also positions the popover against itself, so the popover needs no `anchor`: <nldd-button popovertarget=\"info-popover\">Info</nldd-button> <nldd-popover id=\"info-popover\" accessible-label=\"Info\"> <nldd-container> <p>Content of the popover.</p> </nldd-container> </nldd-popover> To open it from your own state instead, bind `open` together with the close event: the popover clears `open` itself on light dismiss, Escape or a click on its anchor. It needs that anchor to open against. For a custom focus target inside the popover, put `autofocus` on the child you want. Without it the popover host itself takes focus. Content taller than the room the window leaves scrolls in the popover, with a fade at the edge where more content waits: at the bottom while you can scroll down, at the top once you have scrolled. On md and up the popover closes with Escape or a click outside it, and that click goes on to what it lands on, as with any native popover: the page has no backdrop and stays in use, so a click on another control does what it says in one go. It needs no close button of its own. Content that does, because a stray click must not close it (a form, a few steps, work you would lose), is more than a popover holds: use an nldd-sheet. nldd-just-in-time-education is the exception, a manual popover that stays until it is dismissed. In the `interest` slot of an nldd-button or nldd-icon-button, or named by `interestfor` on those or on an nldd-link, the popover describes that control instead: it opens when the pointer rests on the control, when the control gets keyboard focus, and on a long press on touch, and the control keeps its own click. Focus stays on the control, the control gets no expanded state, and the popover's content is read as its description. It holds information only, no link or button. In the slot it needs no `accessible-label`; one that `interestfor` names keeps its label, which is left out while it describes. On sm the popover is a bottom sheet with a dimmed backdrop, which closes with Escape or a tap outside it, and slides down as it goes. It is a manual popover there and closes itself, so a close request from the system, such as the back gesture on Android, leaves it open; a `popover` you set yourself is kept. That tap stops at the backdrop, as on every native sheet: the dimming says the page is out of play. Where that is not enough, give its content a title bar of its own, as in a sheet: an nldd-page with an nldd-top-title-bar and a `dismiss-text`. The popover catches the dismiss of that bar and closes. It draws no bar itself. On md and up that title bar is hidden: anchored beside its trigger, the popover closes with Escape or a click outside it and needs no bar to say what it is. This holds for an nldd-top-title-bar anywhere in the popover, also in the header of an nldd-page. Set `md-title-bar` to keep it there too. An nldd-sheet always shows its bar.",
           "name": "NLDDPopover",
           "members": [
             {
@@ -47279,16 +47290,6 @@
               },
               "default": "'bottom-start'",
               "attribute": "placement",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "smAnchored",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Takes effect at once, so a click handler can set it on the popover that\nsame click opens.",
-              "attribute": "sm-anchored",
               "reflects": true
             },
             {
@@ -47445,7 +47446,7 @@
               },
               "default": "false",
               "fieldName": "smFullHeight",
-              "description": "On an sm viewport (where the popover renders as a bottom sheet) fills the whole available height instead of shrinking to its content. No effect on md and up (anchored mode). Opt-in for content-heavy cases such as search results or long detail views; content-sized is the default, following the Apple and Material convention. No effect with `sm-anchored`."
+              "description": "On an sm viewport (where the popover renders as a bottom sheet) fills the whole available height instead of shrinking to its content. No effect on md and up (anchored mode). Opt-in for content-heavy cases such as search results or long detail views; content-sized is the default, following the Apple and Material convention."
             },
             {
               "name": "centered",
@@ -47469,21 +47470,13 @@
               "description": "Side of the anchor it opens on, and how it lines up there (default: 'bottom-start')"
             },
             {
-              "name": "sm-anchored",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "On an sm viewport keeps the popover beside its anchor instead of making it a bottom sheet, also when `centered` or an edge such as `top` places it on md and up. For a popover with little in it, such as a row of buttons. Set it before the popover opens.",
-              "fieldName": "smAnchored"
-            },
-            {
               "name": "top",
               "type": {
                 "text": "string | undefined"
               },
               "default": "undefined",
               "fieldName": "top",
-              "description": "CSS top position. When set (on its own, or together with other edge attributes or `centered`) Floating UI's anchor positioning is skipped and the popover stands free on the screen. The `anchor` is still needed for the ARIA link on the trigger. No effect on sm, where the popover is a bottom sheet, or beside its anchor with `sm-anchored`."
+              "description": "CSS top position. When set (on its own, or together with other edge attributes or `centered`) Floating UI's anchor positioning is skipped and the popover stands free on the screen. The `anchor` is still needed for the ARIA link on the trigger. No effect on sm, where the bottom sheet wins."
             },
             {
               "name": "right",
@@ -47528,7 +47521,7 @@
               },
               "default": "false",
               "fieldName": "mdTitleBar",
-              "description": "Keeps an nldd-top-title-bar in the popover on md and up, and on sm with `sm-anchored`, where it is hidden by default. For a bar whose dismiss button does what nothing else in the popover does."
+              "description": "Keeps an nldd-top-title-bar in the popover on md and up, where it is hidden by default. For a bar whose dismiss button does what nothing else in the popover does."
             },
             {
               "name": "anchor",
@@ -53884,7 +53877,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line of the app itself, such as \"Dit bericht is verwijderd\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message is a fixed set, so it looks and reads the same in every app. List the ones that apply in `actions`, in any order: the message draws them in its own order, each with its icon and its text. `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`. Unset it is `copy`; empty there are none. Each fires `action` with its name in `detail.action`, and what follows is up to the app. Copying and adding an emoji the message does itself. Beside a bubble, or in the top corner of a `plain` message, there are two places. `react`, `reply`, `copy` and `retry` can stand there as a button; when there are more actions, the second place is a button with a menu for the rest. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. With `show-actions` they stand in a row under the message instead, always in view, as under the answer of an assistant: four buttons, and the menu for the rest. `rate` is two buttons there, a thumb up and a thumb down that stay pressed, kept in `rating`; beside the message it is two choices in the menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu, and `delete` last, in red, under a divider. Actions of your own are nldd-menu-items in the `menu` slot: they go in the menu after the fixed ones, above `delete`. Choosing one fires its own `select`. `react` opens a popover with six emoji. Choosing one adds it to `reactions`, or takes it out, and fires `action` with `reaction` and `selected` in its detail. For a popover of your own, such as one with more emoji or with avatars, put its id in `reaction-popover`: both buttons open that one instead, and your app sets `reactions` when one is chosen. `copy` copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field. The button says whether it worked, as that of nldd-code-viewer does; from the menu, the button of the menu says so. Leave `copy` out where copying makes no sense, such as on a message that was deleted. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. The reactions others and the user gave are in `reactions`, a list of `{ emoji, count, mine, names }` in the order they were first given. The message shows them as one button, with each emoji once and, from two on, how many there are. Under a bubble it overlaps its bottom edge, so the two read as one. The button opens a popover with each emoji, how many gave it and, from `names`, who: the others, with \"Jij\" first when `mine` is set. With `react` the six emoji stand above it, so the user can join in. When the user is the only one who reacted, the six emoji say it already and the list stays out. On the `sm` breakpoint the popover with the list is a bottom sheet. What else belongs under the message and stays in view, such as the sources of an answer, goes in `footer`.",
+          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line of the app itself, such as \"Dit bericht is verwijderd\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message is a fixed set, so it looks and reads the same in every app. List the ones that apply in `actions`, in any order: the message draws them in its own order, each with its icon and its text. `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`. Unset it is `copy`; empty there are none. Each fires `action` with its name in `detail.action`, and what follows is up to the app. Copying and adding an emoji the message does itself. Beside a bubble, or in the top corner of a `plain` message, there are two places. `react`, `reply`, `copy` and `retry` can stand there as a button; when there are more actions, the second place is a button with a menu for the rest. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. With `show-actions` they stand in a row under the message instead, always in view, as under the answer of an assistant: four buttons, and the menu for the rest. `rate` is two buttons there, a thumb up and a thumb down that stay pressed, kept in `rating`; beside the message it is two choices in the menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu, and `delete` last, in red, under a divider. Actions of your own are nldd-menu-items in the `menu` slot: they go in the menu after the fixed ones, above `delete`. Choosing one fires its own `select`. `react` opens six emoji beside its button, or as a submenu when it is in the menu: an nldd-menu with `variant=\"popover\"`. Choosing one adds it to `reactions`, or takes it out, and fires `action` with `reaction` and `selected` in its detail. For a popover of your own, such as one with more emoji or with avatars, put its id in `reaction-popover`: both buttons open that one instead, and your app sets `reactions` when one is chosen. `copy` copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field. The button says whether it worked, as that of nldd-code-viewer does; from the menu, the button of the menu says so. Leave `copy` out where copying makes no sense, such as on a message that was deleted. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. The reactions others and the user gave are in `reactions`, a list of `{ emoji, count, mine, names }` in the order they were first given. The message shows them as one button, with each emoji once and, from two on, how many there are. Under a bubble it overlaps its bottom edge, so the two read as one. The button opens a popover with each emoji, how many gave it and, from `names`, who: the others, with \"Jij\" first when `mine` is set. With `react` the six emoji stand above it, so the user can join in. When the user is the only one who reacted, the six emoji say it already and the list stays out. On the `sm` breakpoint the popover with the list is a bottom sheet. What else belongs under the message and stays in view, such as the sources of an answer, goes in `footer`.",
           "name": "NLDDMessage",
           "members": [
             {
@@ -68869,6 +68862,24 @@
             }
           ],
           "description": "The element Tab would reach after `anchor` in the page, walking the flat\ntree the way the browser builds the tab order, with `skip` and everything in\nit left out. For a control in the top layer, such as a menu that lives in\n`<body>` while it shows: Tab past its last item should go on from the\ncontrol that opened it, not from the end of the document.\n\nPositive tabindex values are not ordered first; the components use none."
+        },
+        {
+          "kind": "function",
+          "name": "tabbablesIn",
+          "return": {
+            "type": {
+              "text": "HTMLElement[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "root",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "The elements Tab reaches inside `root`, in order, walking the flat tree:\nfor a popup whose content is the app's own, which moves focus in and out of\nit without items of its own to count."
         }
       ],
       "exports": [
@@ -68877,6 +68888,14 @@
           "name": "nextTabbableAfter",
           "declaration": {
             "name": "nextTabbableAfter",
+            "module": "src/utilities/tab-order.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "tabbablesIn",
+          "declaration": {
+            "name": "tabbablesIn",
             "module": "src/utilities/tab-order.ts"
           }
         }

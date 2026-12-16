@@ -6,7 +6,7 @@ import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
-/* Beside its anchor: on md and up, and on sm with `sm-anchored`. */
+/* Beside its anchor: on md and up. */
 const anchored = css`
 	--context-title-bar-display: none;
 
@@ -65,13 +65,6 @@ export const popoverStyles = css`
 		}
 	}
 
-	:host([sm-anchored]) {
-		@media (max-width: ${smMax}) {
-			${anchored}
-			transform: none;
-			transition: none;
-		}
-	}
 
 	/* A column, as in nldd-sheet, so a page inside shrinks to the height limit
 	   and scrolls itself, keeping a sticky header in view. Only while open:
@@ -120,17 +113,13 @@ export const popoverStyles = css`
 		}
 	}
 
-	:host([sm-anchored]:popover-open:not([positioned])) {
-		visibility: hidden;
-	}
-
 	:host(:focus-visible:not(.is-pointer-focus)) {
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
 		box-shadow: var(--semantics-focus-ring-box-shadow), var(--semantics-overlays-box-shadow);
 	}
 
-	:host(:popover-open:not([sm-anchored])) {
+	:host(:popover-open) {
 		@media (max-width: ${smMax}) {
 			transform: translateY(0);
 
@@ -140,19 +129,19 @@ export const popoverStyles = css`
 		}
 	}
 
-	:host(:popover-open[data-closing]:not([sm-anchored])) {
+	:host(:popover-open[data-closing]) {
 		@media (max-width: ${smMax}) {
 			transform: translateY(100%);
 		}
 	}
 
-	:host(:not([sm-anchored]))::backdrop {
+	:host::backdrop {
 		@media (max-width: ${smMax}) {
 			background-color: var(--semantics-overlays-backdrop-color);
 		}
 	}
 
-	:host([sm-full-height]:not([sm-anchored])) {
+	:host([sm-full-height]) {
 		@media (max-width: ${smMax}) {
 			height: calc(100dvh - var(--semantics-sheets-bottom-top-inset));
 		}

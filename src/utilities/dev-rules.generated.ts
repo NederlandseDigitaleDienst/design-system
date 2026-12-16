@@ -2161,8 +2161,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "invalid-value-menu-variant",
-		"message": "`variant` on nldd-menu takes: listbox, menu, navigation.",
-		"context": "nldd-menu[variant]:not([variant=\"listbox\"], [variant=\"menu\"], [variant=\"navigation\"])"
+		"message": "`variant` on nldd-menu takes: listbox, menu, navigation, popover.",
+		"context": "nldd-menu[variant]:not([variant=\"listbox\"], [variant=\"menu\"], [variant=\"navigation\"], [variant=\"popover\"])"
 	},
 	{
 		"id": "invalid-value-menu-placement",

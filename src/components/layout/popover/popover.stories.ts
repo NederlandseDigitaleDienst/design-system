@@ -51,7 +51,6 @@ export default {
 		smFullHeight: false,
 		centered: false,
 		placement: 'bottom-start',
-		smAnchored: false,
 		top: '',
 		right: '',
 		bottom: '',
@@ -87,12 +86,6 @@ export default {
 			description: 'Plaats ten opzichte van het anker.',
 			table: { defaultValue: { summary: 'bottom-start' } },
 		},
-		smAnchored: {
-			name: 'sm-anchored',
-			control: 'boolean',
-			description: 'Op sm bij zijn anker blijven in plaats van een bottom sheet te worden. Voor een popover met weinig erin, zoals een rij knoppen.',
-			table: { defaultValue: { summary: false } },
-		},
 		top: {
 			control: 'text',
 			description: 'Afstand tot de bovenrand van het scherm. Met een rand of `centered` staat de popover los van zijn anker.',
@@ -123,7 +116,7 @@ export default {
 	},
 };
 
-const Template = ({ width, smFullHeight, centered, placement, smAnchored, top, right, bottom, left, accessibleLabel, open }: Record<string, any>) => {
+const Template = ({ width, smFullHeight, centered, placement, top, right, bottom, left, accessibleLabel, open }: Record<string, any>) => {
 	const [, updateArgs] = useArgs();
 	return html`
 		<nldd-button
@@ -136,7 +129,6 @@ const Template = ({ width, smFullHeight, centered, placement, smAnchored, top, r
 			id="popover-default"
 			?centered=${centered}
 			placement=${placement}
-			?sm-anchored=${smAnchored}
 			top=${top || nothing}
 			right=${right || nothing}
 			bottom=${bottom || nothing}
@@ -195,57 +187,6 @@ export const MetFormulier = {
 	parameters: { controls: { disable: true } },
 };
 /* eslint-enable lit-a11y/no-autofocus */
-
-export const OpSmBijZijnAnker = {
-	name: 'Op sm bij zijn anker',
-	render: () => html`
-		<nldd-icon-button
-			icon="add-emoji"
-			text="Reageren"
-			popovertarget="popover-sm-anchored"
-			popup-type="dialog"
-		></nldd-icon-button>
-		<nldd-popover
-			width="152px"
-			id="popover-sm-anchored"
-			sm-anchored
-			accessible-label="Reacties"
-		>
-			<nldd-container
-				padding="8"
-				layout="grid"
-				column-count="3"
-				gap="4"
-			>
-				<nldd-toggle-button
-					appearance="neutral-base"
-					size="sm"
-					width="full"
-					text="👍"
-					accessible-label="Duim omhoog"
-				></nldd-toggle-button>
-				<nldd-toggle-button
-					appearance="neutral-base"
-					size="sm"
-					width="full"
-					text="❤️"
-					accessible-label="Hart"
-				></nldd-toggle-button>
-				<nldd-toggle-button
-					appearance="neutral-base"
-					size="sm"
-					width="full"
-					text="🎉"
-					accessible-label="Feestknaller"
-				></nldd-toggle-button>
-			</nldd-container>
-		</nldd-popover>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: { description: { story: 'Op een telefoon wordt een popover een bottom sheet. Staat er weinig in, zoals deze knoppen, laat hem dan met `sm-anchored` bij zijn knop. Houd de sheet voor een lijst die scrolt, een veld of iets met een titel.' } },
-	},
-};
 
 export const Plaatsingen = {
 	render: () => html`

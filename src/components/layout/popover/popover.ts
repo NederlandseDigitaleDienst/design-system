@@ -54,17 +54,10 @@
  * with an nldd-top-title-bar and a `dismiss-text`. The popover catches the
  * dismiss of that bar and closes. It draws no bar itself.
  *
- * A popover with little in it, such as a row of buttons, is better off beside
- * its trigger on sm too: `sm-anchored` keeps it there, as an nldd-menu stays. It
- * then works as on md and up, without a backdrop. Keep the bottom sheet for a
- * list that scrolls, a field or anything with a title. One popover can be both:
- * set the attribute when you fill it, before it opens.
- *
  * On md and up that title bar is hidden: anchored beside its trigger, the
  * popover closes with Escape or a click outside it and needs no bar to say
  * what it is. This holds for an nldd-top-title-bar anywhere in the popover,
- * also in the header of an nldd-page, and on sm with `sm-anchored`. Set
- * `md-title-bar` to keep it there too.
+ * also in the header of an nldd-page. Set `md-title-bar` to keep it there too.
  * An nldd-sheet always shows its bar.
  *
  * @element nldd-popover
@@ -72,17 +65,16 @@
  * @related nldd-sheet, nldd-modal-dialog, nldd-window, nldd-tooltip, nldd-menu
  *
  * @attr {string} width - Width as a CSS length (default: 320px). A content-based size (`fit-content`, `min-content`, `max-content`, `auto`) is refused: the popover is an inline-size container so slotted components can adapt to it, and its width cannot then come from that same content. Such a value is ignored, with a warning in DEV.
- * @attr {boolean} sm-full-height - On an sm viewport (where the popover renders as a bottom sheet) fills the whole available height instead of shrinking to its content. No effect on md and up (anchored mode). Opt-in for content-heavy cases such as search results or long detail views; content-sized is the default, following the Apple and Material convention. No effect with `sm-anchored`.
+ * @attr {boolean} sm-full-height - On an sm viewport (where the popover renders as a bottom sheet) fills the whole available height instead of shrinking to its content. No effect on md and up (anchored mode). Opt-in for content-heavy cases such as search results or long detail views; content-sized is the default, following the Apple and Material convention.
  * @attr {boolean} centered - Centers both axes on the viewport. Overridable per axis: `centered top="0"` is centered horizontally, aligned to the top. Mirrors CSS `place-items: center` with `align-items`/`justify-items` overrides.
  * @attr {'top'|'top-start'|'top-end'|'bottom'|'bottom-start'|'bottom-end'|'left'|'left-start'|'left-end'|'right'|'right-start'|'right-end'} placement - Side of the anchor it opens on, and how it lines up there (default: 'bottom-start')
- * @attr {boolean} sm-anchored - On an sm viewport keeps the popover beside its anchor instead of making it a bottom sheet, also when `centered` or an edge such as `top` places it on md and up. For a popover with little in it, such as a row of buttons. Set it before the popover opens.
- * @attr {string} top - CSS top position. When set (on its own, or together with other edge attributes or `centered`) Floating UI's anchor positioning is skipped and the popover stands free on the screen. The `anchor` is still needed for the ARIA link on the trigger. No effect on sm, where the popover is a bottom sheet, or beside its anchor with `sm-anchored`.
+ * @attr {string} top - CSS top position. When set (on its own, or together with other edge attributes or `centered`) Floating UI's anchor positioning is skipped and the popover stands free on the screen. The `anchor` is still needed for the ARIA link on the trigger. No effect on sm, where the bottom sheet wins.
  * @attr {string} right - CSS right position. See `top` for the semantics.
  * @attr {string} bottom - CSS bottom position. See `top` for the semantics.
  * @attr {string} left - CSS left position. See `top` for the semantics.
  * @attr {string} accessible-label - (required) Accessible name (aria-label). Falls back to the i18n default ('Popover') when unset. Always give a unique, describing name.
  * @attr {string} role - ARIA role (default: 'dialog'). For informational content (a tooltip callout, a rich-text help panel) without a dialog interaction pattern, set `role="region"`. For menu-style triggers, `role="menu"` plus `aria-haspopup="menu"` on the anchor. The popover never overwrites a role that was set explicitly.
- * @attr {boolean} md-title-bar - Keeps an nldd-top-title-bar in the popover on md and up, and on sm with `sm-anchored`, where it is hidden by default. For a bar whose dismiss button does what nothing else in the popover does.
+ * @attr {boolean} md-title-bar - Keeps an nldd-top-title-bar in the popover on md and up, where it is hidden by default. For a bar whose dismiss button does what nothing else in the popover does.
  * @attr {string} anchor - ID of the trigger element, used for positioning
  * @attr {boolean} open - Whether the popover is open. Set it to open or close the popover, as an alternative to show() and hide(); opening needs an anchor, and without one it stays unset. The popover clears it itself when it closes another way (Escape, a click outside), so bind it together with the close event.
  * @attr {object} translations - Override translation keys; unset keys fall back to the Dutch default.
@@ -131,20 +123,6 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 	@property({ reflect: true, converter: reflectNonDefault<Placement>('bottom-start') })
 	placement: Placement = 'bottom-start';
-
-	/** Takes effect at once, so a click handler can set it on the popover that
-	 *  same click opens. */
-	@property({ type: Boolean, reflect: true, attribute: 'sm-anchored' })
-	get smAnchored(): boolean {
-		return this._smAnchored;
-	}
-
-	set smAnchored(value: boolean) {
-		this._smAnchored = value;
-		this._syncMode();
-	}
-
-	private _smAnchored = false;
 
 	// Default `undefined` (not '') so Lit doesn't reflect an empty value:
 	// `<nldd-popover>` would otherwise carry `top="" left="" right="" bottom=""`
@@ -321,7 +299,6 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 			if (!this.bottom) this.style.removeProperty('bottom');
 			if (this._isOpen) this.reposition();
 		}
-		if (changed.has('smAnchored') && this._isOpen) this.reposition();
 	}
 
 	get _resolvedAccessibleLabel(): string {
@@ -467,8 +444,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// per axis). An explicit edge attribute (top/left/right/bottom) overrides
 		// that axis, so `centered top="0"` is centered horizontally and aligned to
 		// the top. Mirrors CSS `place-items: center` with overrides.
-		const isSmAnchored = this.smAnchored && (this._smQuery?.matches ?? false);
-		const hasOverride = !isSmAnchored && (this.top || this.left || this.right || this.bottom || this.centered);
+		const hasOverride = this.top || this.left || this.right || this.bottom || this.centered;
 		if (hasOverride) {
 			const yCenter = this.centered && !this.top && !this.bottom;
 			const xCenter = this.centered && !this.left && !this.right;
@@ -501,10 +477,6 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// off screen. Floating UI positions purely via left/top, so there is never
 		// a transform to preserve here.
 		this.style.removeProperty('transform');
-		if (isSmAnchored) {
-			this.style.removeProperty('right');
-			this.style.removeProperty('bottom');
-		}
 
 		const anchorEl = this._getAnchorEl();
 		if (!anchorEl) return;
@@ -601,7 +573,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 	/** Whether it is a bottom sheet here, and not beside its anchor. */
 	private get _isSheet(): boolean {
-		return (this._smQuery?.matches ?? false) && !this.smAnchored;
+		return this._smQuery?.matches ?? false;
 	}
 
 	private get _isManual(): boolean {

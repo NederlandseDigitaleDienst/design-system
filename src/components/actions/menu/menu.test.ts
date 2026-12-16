@@ -4265,3 +4265,128 @@ describe('nldd-menu – gesture marker and the document listener', () => {
 		expect(menu._collapsedByPointerGesture).toBe(true);
 	});
 });
+
+describe('nldd-menu variant="popover"', () => {
+	const NLDDMenuCtor = customElements.get('nldd-menu') as CustomElementConstructor;
+	let el: HTMLElement;
+	let drillInSpy: ReturnType<typeof vi.spyOn>;
+
+	beforeEach(() => {
+		drillInSpy = vi.spyOn(NLDDMenuCtor.prototype as unknown as { _drillInMode: boolean }, '_drillInMode', 'get');
+		drillInSpy.mockReturnValue(false);
+	});
+
+	afterEach(() => {
+		drillInSpy.mockRestore();
+		if (el) cleanup(el);
+		document.querySelectorAll('nldd-menu').forEach((menu) => menu.remove());
+	});
+
+	async function render(): Promise<{ root: HTMLElement; item: HTMLElement; submenu: HTMLElement & { close(): void }; buttons: HTMLButtonElement[] }> {
+		el = await fixture<HTMLElement>(`
+			<div>
+				<button id="popover-variant-anchor">Meer</button>
+				<nldd-menu anchor="popover-variant-anchor">
+					<nldd-menu-item text="Emoji toevoegen">
+						<nldd-menu variant="popover">
+							<button>👍</button>
+							<button>❤️</button>
+						</nldd-menu>
+					</nldd-menu-item>
+					<nldd-menu-item text="Kopieer"></nldd-menu-item>
+				</nldd-menu>
+			</div>
+		`);
+		const root = el.querySelector<HTMLElement>(':scope > nldd-menu')!;
+		await waitForUpdate(root);
+		const item = root.querySelector<HTMLElement>(':scope > nldd-menu-item')!;
+		const submenu = item.querySelector<HTMLElement & { close(): void }>(':scope > nldd-menu')!;
+		await waitForUpdate(submenu);
+		return { root, item, submenu, buttons: [...submenu.querySelectorAll('button')] };
+	}
+
+	async function openChain(root: HTMLElement, item: HTMLElement, submenu: HTMLElement): Promise<void> {
+		root.showPopover();
+		await waitForUpdate(root);
+		item.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu, item }, bubbles: true }));
+		await waitForUpdate(root);
+		await until(() => submenu.matches(':popover-open'));
+	}
+
+	it('is a dialog for a screen reader, and its item says so', async () => {
+		const { item, submenu } = await render();
+		await waitForUpdate(item);
+		expect(submenu.shadowRoot!.querySelector('[role="dialog"]')).not.toBeNull();
+		expect(submenu.shadowRoot!.querySelector('[role="menu"]')).toBeNull();
+		expect(item.shadowRoot!.querySelector('button')!.getAttribute('aria-haspopup')).toBe('dialog');
+		// Content of your own, not items: no empty state.
+		expect(submenu.shadowRoot!.querySelector('[role="status"]')?.textContent?.trim() ?? '').toBe('');
+	});
+
+	it('leaves the arrow keys to its content, and goes back a level on Escape', async () => {
+		const { root, item, submenu, buttons } = await render();
+		await openChain(root, item, submenu);
+		const itemFocus = vi.spyOn(item, 'focus');
+		buttons[0].focus();
+		buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, composed: true }));
+		buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, composed: true }));
+		expect([itemFocus.mock.calls.length, submenu.matches(':popover-open'), document.activeElement]).toEqual([0, true, buttons[0]]);
+		buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+		expect([itemFocus.mock.calls.length, submenu.matches(':popover-open'), root.matches(':popover-open')]).toEqual([1, false, true]);
+	});
+
+	it('slides back to the menu on Escape when it slid in', async () => {
+		drillInSpy.mockReturnValue(true);
+		const { root, item, submenu, buttons } = await render();
+		await openChain(root, item, submenu);
+		expect(root.matches(':popover-open')).toBe(false);
+		buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+		await until(() => root.matches(':popover-open'));
+		expect([submenu.matches(':popover-open'), root.matches(':popover-open')]).toEqual([false, true]);
+	});
+
+	it('closes the whole stack with close()', async () => {
+		const { root, item, submenu } = await render();
+		await openChain(root, item, submenu);
+		submenu.close();
+		await until(() => !root.matches(':popover-open'));
+		expect([root.matches(':popover-open'), submenu.matches(':popover-open')]).toEqual([false, false]);
+	});
+
+	it('keeps its side on a phone, as every menu without submenus does', async () => {
+		drillInSpy.mockReturnValue(true);
+		const cases = [
+			['variant="popover"', '<button>👍</button>', true],
+			['', '<nldd-menu-item text="Kopieer"></nldd-menu-item>', true],
+			// With a submenu it takes the roomiest side, below, so the levels stay in one place.
+			['', '<nldd-menu-item text="Exporteer"><nldd-menu><nldd-menu-item text="Als PDF"></nldd-menu-item></nldd-menu></nldd-menu-item>', false],
+		] as const;
+		for (const [attributes, content, above] of cases) {
+			el = await fixture<HTMLElement>(`
+				<div>
+					<button id="side-anchor" style="position: fixed; top: 40%;">Open</button>
+					<nldd-menu anchor="side-anchor" placement="top" ${attributes}>${content}</nldd-menu>
+				</div>
+			`);
+			const menu = el.querySelector<HTMLElement>(':scope > nldd-menu')!;
+			const anchor = el.querySelector<HTMLElement>('#side-anchor')!;
+			await waitForUpdate(menu);
+			menu.showPopover();
+			// Placed by Floating UI a few frames after it opens.
+			await new Promise((resolve) => setTimeout(resolve, 200));
+			expect([attributes, content.slice(0, 30), menu.getBoundingClientRect().bottom <= anchor.getBoundingClientRect().top]).toEqual([attributes, content.slice(0, 30), above]);
+			cleanup(el);
+		}
+	});
+
+	it('gives the focus to its first control on ArrowRight from its item', async () => {
+		const { root, item, buttons } = await render();
+		root.showPopover();
+		await waitForUpdate(root);
+		const focus = vi.spyOn(buttons[0], 'focus');
+		item.setAttribute('data-focused', '');
+		root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+		await until(() => focus.mock.calls.length > 0);
+		expect(focus).toHaveBeenCalled();
+	});
+});

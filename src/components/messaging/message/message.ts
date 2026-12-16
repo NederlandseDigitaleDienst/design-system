@@ -59,7 +59,8 @@
  * nldd-menu-items in the `menu` slot: they go in the menu after the fixed
  * ones, above `delete`. Choosing one fires its own `select`.
  *
- * `react` opens a popover with six emoji. Choosing one adds it to
+ * `react` opens six emoji beside its button, or as a submenu when it is in
+ * the menu: an nldd-menu with `variant="popover"`. Choosing one adds it to
  * `reactions`, or takes it out, and fires `action` with `reaction` and
  * `selected` in its detail. For a popover of your own, such as one with more
  * emoji or with avatars, put its id in `reaction-popover`: both buttons open
@@ -137,8 +138,10 @@ import { toPlainHtml } from '../../../utilities/plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
 import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_BESIDE, PLACES_IN_ROW, RATINGS, TOUCH_DURATION_MS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
-import { messageTemplate } from './message.template.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
+import type { NLDDMenu } from '../../actions/menu/menu.js';
+import { render } from 'lit';
+import { messageTemplate, renderEmoji } from './message.template.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/tag/tag.js';
 import '../../content/tooltip/tooltip.js';
@@ -373,9 +376,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super.updated(changed);
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
-		for (const button of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__reactions-button nldd-button')) {
-			button.popoverTargetElement = this._reactionTarget;
-		}
+		const react = this.renderRoot.querySelector<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button');
+		if (react) react.popoverTargetElement = this._emojiTarget;
+		const given = this.renderRoot.querySelector<HTMLElement & { popoverTargetElement: Element | null }>('.message__reactions-button nldd-button');
+		if (given) given.popoverTargetElement = this._listTarget;
 		if (this._focusWasOnReactions) {
 			this._focusWasOnReactions = false;
 			this._handBackFocus();
@@ -451,7 +455,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * button with the reactions, unless the emoji that are on say it already.
 	 */
 	get _showsGiven(): boolean {
-		if (!this._reactionsFromButton) return false;
 		const onlyYou = this._reactions.every((reaction) => reaction.mine && Number(reaction.count) === 1);
 		return !onlyYou || !this._actionList.includes('react');
 	}
@@ -478,13 +481,27 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			: this._t('components.message.reaction-count-label', { count, emoji });
 	}
 
-	/** @internal The popover `react` opens: that of the app, or its own. */
+	/** The popover of the app, by its id in `reaction-popover`. */
+	private get _appPopover(): NLDDPopover | null {
+		const root = this.getRootNode() as Document | ShadowRoot;
+		return (root.getElementById?.(this.reactionPopover) as NLDDPopover | null) ?? null;
+	}
+
+	/** @internal Who gave what: the popover of the app, or its own. */
 	get _reactionTarget(): NLDDPopover | null {
-		if (this.reactionPopover) {
-			const root = this.getRootNode() as Document | ShadowRoot;
-			return (root.getElementById?.(this.reactionPopover) as NLDDPopover | null) ?? null;
-		}
+		if (this.reactionPopover) return this._appPopover;
 		return this.renderRoot.querySelector<NLDDPopover>('.message__reactions');
+	}
+
+	/** @internal What `react` opens: the popover of the app, or its own six emoji. */
+	get _emojiTarget(): NLDDPopover | NLDDMenu | null {
+		if (this.reactionPopover) return this._appPopover;
+		return this.renderRoot.querySelector<NLDDMenu>('.message__emoji');
+	}
+
+	/** What the button with the reactions opens: the emoji when only you reacted. */
+	private get _listTarget(): NLDDPopover | NLDDMenu | null {
+		return this._showsGiven ? this._reactionTarget : this._emojiTarget;
 	}
 
 	/** @internal The name of a button, with whose message it is, as every message has it. */
@@ -550,7 +567,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return;
 		}
 		this.reactions = toggleReaction(this._reactions, value, selected);
-		this._reactionTarget?.hide();
+		const button = event.currentTarget as Element;
+		const menu = button.closest<NLDDMenu>('nldd-menu');
+		if (menu) menu.close();
+		else button.closest<NLDDPopover>('nldd-popover')?.hide();
 	};
 
 	/**
@@ -582,6 +602,19 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			// Opened from the button with the reactions, which went with the last one.
 			if (focusIsFree(event.currentTarget as Element)) this._handBackFocus();
 		}
+	};
+
+	/** @internal Its own six emoji, opened or closed. */
+	_handleEmojiToggle = (event: Event): void => {
+		if (event.target !== event.currentTarget) return;
+		const menu = event.currentTarget as Element;
+		this._reactionsOpen = (event as ToggleEvent).newState === 'open';
+		if (this._reactionsOpen) return;
+		this._reactionsFromButton = false;
+		// After the menu gave the focus back, to a button that may be gone.
+		queueMicrotask(() => {
+			if (focusIsFree(menu)) this._handBackFocus();
+		});
 	};
 
 	/** Where the focus goes when the button that had it is gone: the way to react again. */
@@ -619,29 +652,28 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	_handleReactClick = (event: Event): void => {
 		this._emit({ action: 'react' });
 		this._reactionsFromButton = false;
-		this._openReactionsAt(event.currentTarget as Element);
+		this._openReactionsAt(event.currentTarget as Element, this._emojiTarget);
 	};
 
 	/** @internal The button with the reactions: the same popover, for who gave what. */
 	_handleReactionsClick = (event: Event): void => {
 		this.dispatchEvent(new CustomEvent('reactions-click', { bubbles: true, composed: true }));
 		this._reactionsFromButton = true;
-		this._openReactionsAt(event.currentTarget as Element);
+		this._openReactionsAt(event.currentTarget as Element, this._listTarget);
 	};
 
-	private _openReactionsAt(button: Element): void {
+	private _openReactionsAt(button: Element, target: NLDDPopover | NLDDMenu | null): void {
 		// Its own popover comes on the first hover or focus; a click without either opens it here.
 		if (!this.reactionPopover && !this._reactionsReady) {
-			void this.showReactions(button);
+			void this._showAt(button);
 			return;
 		}
-		const target = this._reactionTarget;
 		if (!target) return;
 		target.anchorElement = button;
 		// The button toggles it natively, after this listener.
 		if (this.reactionPopover) {
 			target.addEventListener('toggle', (toggle) => {
-				if ((toggle as ToggleEvent).newState === 'open') this._watchPopover(target);
+				if ((toggle as ToggleEvent).newState === 'open') this._watchPopover(target as NLDDPopover);
 			}, { once: true });
 		}
 	}
@@ -653,7 +685,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			const entries: Element[] = [];
 			for (const action of menu) {
 				if (action === 'delete') continue;
-				if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
+				if (action === 'react' && !this.reactionPopover) entries.push(this._emojiItem());
+				else if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
 				else entries.push(this._menuItem(MESSAGE_ACTIONS[action].text, MESSAGE_ACTIONS[action].icon, () => this._runFromMenu(action)));
 			}
 			if (this._menuItems.length) {
@@ -669,6 +702,22 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return entries;
 		});
 	};
+
+	/** `react` in the menu: the six emoji as a submenu of their own. */
+	private _emojiItem(): HTMLElement {
+		const { icon, text } = MESSAGE_ACTIONS.react;
+		const item = document.createElement('nldd-menu-item');
+		item.setAttribute('text', this._t(text));
+		item.setAttribute('icon', icon);
+		const submenu = document.createElement('nldd-menu');
+		submenu.setAttribute('variant', 'popover');
+		render(renderEmoji(this, false), submenu);
+		submenu.addEventListener('toggle', (event) => {
+			if ((event as ToggleEvent).newState === 'open') this._emit({ action: 'react' });
+		});
+		item.append(submenu);
+		return item;
+	}
 
 	private _menuItem(text: Key, icon: string, run: () => void, selected?: boolean): HTMLElement {
 		const item = document.createElement('nldd-menu-item');
@@ -702,16 +751,22 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	async showReactions(anchor?: Element): Promise<void> {
+		this._reactionsFromButton = false;
+		await this._showAt(anchor ?? this.renderRoot.querySelector('.message__react-button nldd-icon-button') ?? undefined);
+	}
+
+	/** Opens what the button opens that was pressed before the popover was drawn. */
+	private async _showAt(anchor?: Element): Promise<void> {
 		await loadParts();
 		this._prepareFor(this._reactionsFromButton);
 		await this.updateComplete;
-		const target = this._reactionTarget;
-		const at = anchor ?? this.renderRoot.querySelector('.message__react-button nldd-icon-button');
+		const target = this._reactionsFromButton ? this._listTarget : this._emojiTarget;
 		// Gone from the page while it drew the popover.
-		if (!target?.isConnected || !at) return;
-		target.anchorElement = at;
-		(target as NLDDPopover & { show(): void }).show();
-		if (this.reactionPopover) this._watchPopover(target);
+		if (!target?.isConnected || !anchor) return;
+		target.anchorElement = anchor;
+		if (target.localName === 'nldd-menu') (target as NLDDMenu).showPopover();
+		else (target as NLDDPopover).show();
+		if (this.reactionPopover) this._watchPopover(target as NLDDPopover);
 	}
 
 	/** @internal The button of the menu goes back to its own icon and name. */

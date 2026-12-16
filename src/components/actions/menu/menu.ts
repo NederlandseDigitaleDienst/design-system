@@ -19,7 +19,7 @@ import { SubmenuLevel } from './menu.chain.js';
 import { SafeTriangleController, rectContainsPoint, type Point } from './menu.safe-triangle.js';
 import { NLDDMenuGroup } from './menu-group.js';
 import { NLDDMenuDivider } from './menu-divider.js';
-import { nextTabbableAfter } from '../../../utilities/tab-order.js';
+import { nextTabbableAfter, tabbablesIn } from '../../../utilities/tab-order.js';
 import { setState } from '../../../utilities/element-state.js';
 import '../../../utilities/custom-element.js';
 
@@ -89,10 +89,10 @@ const HOVER_OPEN_MAX_MS = 150;
  * @keywords context menu, dropdown menu
  * @related nldd-popover, nldd-split-button, nldd-dropdown
  *
- * @attr {'menu'|'listbox'|'navigation'} variant - What the menu is (default 'menu'). `menu` is a menu of actions: `role="menu"` with menu items, for things you do. `listbox` is the popup of a combobox: `role="listbox"` with options, focus stays in the field. `navigation` is a submenu in a site navigation: a list of links (`role="list"`, each item a list item around a real link), because a screen reader treats a menu as an application and reads a list of links as what it is. Every item takes an `href`. Tab reaches each link, the arrow keys, Home and End move between them, Escape closes and returns focus to the trigger, and the menu closes when focus leaves it. The trigger says `aria-expanded` and promises no menu. Checkbox and radio items, shortcuts and `filter()` belong to actions and warn in development here. A submenu of a navigation menu is a navigation menu too. The variant sets `role="listitem"` on its items and groups, and takes it off again when it changes back, also where you had set that role yourself.
+ * @attr {'menu'|'listbox'|'navigation'|'popover'} variant - What the menu is (default 'menu'). `menu` is a menu of actions: `role="menu"` with menu items, for things you do. `listbox` is the popup of a combobox: `role="listbox"` with options, focus stays in the field. `navigation` is a submenu in a site navigation: a list of links (`role="list"`, each item a list item around a real link), because a screen reader treats a menu as an application and reads a list of links as what it is. Every item takes an `href`. Tab reaches each link, the arrow keys, Home and End move between them, Escape closes and returns focus to the trigger, and the menu closes when focus leaves it. The trigger says `aria-expanded` and promises no menu. Checkbox and radio items, shortcuts and `filter()` belong to actions and warn in development here. A submenu of a navigation menu is a navigation menu too. The variant sets `role="listitem"` on its items and groups, and takes it off again when it changes back, also where you had set that role yourself. `popover` holds content of your own instead of items, such as a row of buttons: `role="dialog"`, named like a menu, and its opener says `aria-haspopup="dialog"`. Otherwise it works as a menu: as a submenu it opens beside its item on md and up and slides in with a back button on sm, and on its own it stays beside its control on sm too. The arrow keys and the letters are the content's; Escape goes back a level, and Tab moves through the content. It keeps its padding; call `close()` when a choice in it is made.
  * @attr {boolean} no-blink - Closes the menu at once after a choice, without the blink. For a menu whose choice shows at once next to it, such as a token that writes the value it holds: the blink would confirm what is already in view, while the anchor changes under it. A submenu follows the menu it opens from.
  * @attr {string} width - Explicit width, pinned exactly. Without it the menu sizes to its content between a minimum and a viewport-aware maximum (min(100vw - inset, 640px)).
- * @attr {'top'|'top-start'|'top-end'|'bottom'|'bottom-start'|'bottom-end'|'left'|'left-start'|'left-end'|'right'|'right-start'|'right-end'} placement - Side of the anchor it opens on, and how it lines up there (default: 'bottom-start')
+ * @attr {'top'|'top-start'|'top-end'|'bottom'|'bottom-start'|'bottom-end'|'left'|'left-start'|'left-end'|'right'|'right-start'|'right-end'} placement - Side of the anchor it opens on, and how it lines up there (default: 'bottom-start'). On sm a menu with submenus opens on the side with the most room instead, so the levels that slide in stay in one place; a menu without keeps its side, and flips when it does not fit.
  * @attr {string} accessible-label - Name of the menu or listbox for assistive technology, on the element that has the role. Without it the menu takes the name of its anchor (the `accessible-label`, `aria-label`, `text` or text of the button or field it hangs off), and a submenu the text of the item that opens it, so a listbox under a search field is "Zoeken" rather than nameless (WCAG 4.1.2). The list of an nldd-combo-box or nldd-token-field takes the name of the field.
  * @attr {number} max-items - Maximum number of visible items before scrolling. Sets --_menu-max-items internally. Default: 0 (no limit).
  * @attr {string} empty-text - Text of the default empty-state dialog. Falls back to Dutch i18n "Geen opties beschikbaar".
@@ -101,7 +101,7 @@ const HOVER_OPEN_MAX_MS = 150;
  * @attr {Function} filterFn - Custom filter function (query, item) => boolean.
  * @attr {object} translations - Override one or more translation keys.
  *
- * @slot - nldd-menu-item and nldd-menu-divider elements.
+ * @slot - nldd-menu-item and nldd-menu-divider elements; with `variant="popover"` content of your own.
  * @slot header - Free content shown above the items, outside `role="menu"` (so it may hold non-menuitem content such as an avatar + name, buttons or links, reached with Tab and skipped by arrow navigation). The region is unpadded; control spacing with your own content (e.g. an `nldd-container`). Root-only: never rendered in a submenu. Example: an account identity header (nldd-identity).
  * @slot footer - Free content shown below the items, outside `role="menu"` (same rules as `header`; also unpadded and root-only). Example: a short note or a link.
  * @slot empty - Shown when no items are visible. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely.
@@ -516,7 +516,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _syncAnchorPopupState(isOpen: boolean): void {
 		// A navigation menu is a disclosure: the trigger says expanded or not,
 		// and promises no menu.
-		const popupType = this.variant === 'navigation' ? '' : this.variant === 'listbox' ? 'listbox' : 'menu';
+		const popupType = this.variant === 'navigation' ? '' : this.variant === 'listbox' ? 'listbox' : this.variant === 'popover' ? 'dialog' : 'menu';
 		this._triggerAria.sync(this._getAnchorEl(), { open: isOpen, popupType });
 	}
 
@@ -1184,7 +1184,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const shown = Array.from(
 			this.querySelectorAll('nldd-menu-item:not([hidden])'),
 		).filter(item => item.closest('nldd-menu') === this);
-		this._isEmpty = shown.length === 0;
+		this._isEmpty = shown.length === 0 && this.variant !== 'popover';
 	}
 
 	/** True when the named slot has non-whitespace content. assignedNodes (not
@@ -1265,6 +1265,22 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	}
 
 	// — Public API ————————————————————————————————————————————————————————————
+
+	/**
+	 * Closes the menu and every menu it hangs in or opens: the whole stack, as
+	 * a chosen item does. For a choice in a `popover`, which has no items to
+	 * close it.
+	 */
+	public close(): void {
+		this._collapseChain();
+	}
+
+	/** @internal Focus to where the menu starts: its first item, or the first
+	 *  control of a popover. */
+	_focusStart(): void {
+		const first = this.variant === 'popover' ? tabbablesIn(this)[0] : this._getVisibleItems()[0];
+		first?.focus();
+	}
 
 	/**
 	 * Filter items based on a query string.
@@ -1441,7 +1457,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		// freezing) keeps it following the anchor on scroll and re-picking
 		// the roomiest side after a close + reopen. Cascade keeps `flip`
 		// (submenus open beside the opener, content-fit matters there).
-		const drillIn = this._drillInMode;
+		// A menu without submenus has no stack to keep still: it keeps its side.
+		const drillIn = this._drillInMode && (this._isSubmenu || this.querySelector('nldd-menu') !== null);
 		const effectivePlacement = drillIn
 			? this._resolveDrillInPlacement(anchorEl)
 			: this.placement;
@@ -1485,6 +1502,13 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	};
 
 	private _handleKeydown = (event: KeyboardEvent): void => {
+		// A key in a popover submenu is the popover's: the menu around it leaves it.
+		const inner = event.composedPath().find((node): node is NLDDMenu => node instanceof NLDDMenu);
+		if (inner && inner !== this && inner.variant === 'popover') return;
+		if (this.variant === 'popover') {
+			this._handlePopoverKeydown(event);
+			return;
+		}
 		if (event.key === 'Tab' && this._tabOut(event)) return;
 		// Only a navigation menu closes on a Tab out; see _handleFocusOut.
 		if (event.key === 'Tab' && this.variant === 'navigation') {
@@ -1543,7 +1567,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 					focused._handleClick();
 					// Focus the first item in the submenu once it's open.
 					requestAnimationFrame(() => {
-						this._activeSubmenu?._getVisibleItems()[0]?.focus();
+						this._activeSubmenu?._focusStart();
 					});
 				}
 				break;
@@ -1597,6 +1621,30 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			}
 		}
 	};
+
+	/** The keys of a popover: Escape and Tab. The rest belong to its content. */
+	private _handlePopoverKeydown(event: KeyboardEvent): void {
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			event.stopPropagation();
+			(this as HTMLElement).hidePopover();
+			const focusTarget = this._isSubmenu ? this._parentItem : (this._getAnchorEl() as HTMLElement | null);
+			focusTarget?.focus();
+			return;
+		}
+		if (event.key !== 'Tab' || this._isSubmenu) return;
+		const anchor = this._getAnchorEl() as HTMLElement | null;
+		if (!anchor || !(this as HTMLElement).matches(':popover-open')) return;
+		const tabbables = tabbablesIn(this);
+		const active = tabbables.findIndex((el) => el.matches(':focus-within') || el === document.activeElement);
+		const atEdge = event.shiftKey ? active <= 0 : active === tabbables.length - 1 || tabbables.length === 0;
+		if (!atEdge) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, this);
+		(this as HTMLElement).hidePopover();
+		(next ?? anchor).focus();
+	}
 
 	/**
 	 * Tab past the last item, or Shift+Tab before the first, of a menu that
@@ -1809,7 +1857,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			this._scrollToSelected();
 			const keyboard = isKeyboardMode();
 			const items = this._getVisibleItems();
-			if (keyboard && items.length > 0) {
+			const first = this.variant === 'popover' ? tabbablesIn(this)[0] : undefined;
+			if (keyboard && first) {
+				first.focus({ preventScroll: true });
+			} else if (keyboard && items.length > 0) {
 				const start = items.find(item => item.hasAttribute('selected')) ?? items[0];
 				this._setHighlight(start);
 				start.focus({ preventScroll: true });
