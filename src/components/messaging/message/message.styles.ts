@@ -21,6 +21,7 @@ export const messageStyles = css`
 		--_message-highlight-background-color: var(--semantics-list-items-is-hovered-background-color);
 		--_message-highlight-actions-inset: var(--primitives-space-4);
 		--_message-avatar-size: var(--primitives-space-32);
+		--_message-avatar-z-index: 1;
 		--_message-body-gap: var(--primitives-space-2);
 		--_message-header-gap: var(--primitives-space-8);
 		--_message-author-font: var(--primitives-font-body-sm-semi-bold-tight);
@@ -159,6 +160,12 @@ export const messageStyles = css`
 		display: block;
 	}
 
+	/* The bubble tucks under it. */
+	.message--bubble.has-avatar:not(.is-outgoing) .message__avatar {
+		position: relative;
+		z-index: var(--_message-avatar-z-index);
+	}
+
 	.message.is-continued .message__avatar {
 		visibility: hidden;
 		height: 0;
@@ -209,7 +216,7 @@ export const messageStyles = css`
 		${visuallyHidden}
 	}
 
-	.message__ai-tag {
+	.message__tag {
 		display: inline-flex;
 		align-self: center;
 	}
@@ -262,6 +269,12 @@ export const messageStyles = css`
 
 	.message--bubble.has-wide-actions .message__content {
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
+	}
+
+	/* Its text lines up with the name, and the bubble runs under the avatar. */
+	.message--bubble.has-avatar:not(.is-outgoing) .message__content,
+	.message--bubble.has-avatar:not(.is-outgoing) .message__reactions-button {
+		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
 	}
 
 

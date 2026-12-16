@@ -31,6 +31,7 @@ export default {
 		variant: undefined,
 		outgoing: false,
 		author: 'Anouk de Vries',
+		authorRole: '',
 		datetime: '2026-12-10T14:32',
 		ai: false,
 		actions: 'copy',
@@ -48,6 +49,10 @@ export default {
 		outgoing: {
 			description: 'Een bericht dat de gebruiker stuurde: als bubble aan de eindkant, in de accentkleur',
 		},
+		authorRole: {
+			name: 'author-role',
+			description: 'De rol van de auteur, zoals Beheerder of Medewerker: een tag naast de naam',
+		},
 		datetime: {
 			description: 'Wanneer het bericht verstuurd is, als ISO-datum en -tijd; getoond als de tijd',
 		},
@@ -64,6 +69,7 @@ const Template = ({
 	variant,
 	outgoing,
 	author,
+	authorRole,
 	datetime,
 	ai,
 	actions,
@@ -75,6 +81,7 @@ const Template = ({
 		variant=${variant || nothing}
 		?outgoing=${outgoing}
 		author=${author || nothing}
+		author-role=${authorRole || nothing}
 		datetime=${datetime || nothing}
 		?ai=${ai}
 		actions=${actions ?? nothing}
@@ -108,7 +115,7 @@ export const Varianten = {
 				<p>Ja, graag. Dan kan team Uitvoering verder.</p>
 			</nldd-rich-text>
 		</nldd-message>
-		<nldd-message variant="plain" author="Bram Jansen" datetime="2026-12-10T14:35">
+		<nldd-message variant="plain" author="Bram Jansen" author-role="Beheerder" datetime="2026-12-10T14:35">
 			<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Ik pak hem morgen op.</p>
@@ -116,7 +123,7 @@ export const Varianten = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubble die je zelf stuurde (`outgoing`) aan de eindkant, in de accentkleur en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd.' } },
+		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubble die je zelf stuurde (`outgoing`) aan de eindkant, in de accentkleur en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd. Met `author-role` staat de rol van de auteur als tag naast de naam.' } },
 	},
 };
 

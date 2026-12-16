@@ -72,6 +72,16 @@ describe('nldd-message', () => {
 		expect(tag.getAttribute('accessible-label')).toBe('Gemaakt met AI');
 	});
 
+	it('shows the role of the author as a tag after the one of ai, and reads it with the name', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Bram" author-role="Beheerder" ai datetime="2026-12-10T14:32">Hallo</nldd-message>');
+		const tags = [...el.shadowRoot!.querySelectorAll('nldd-tag')];
+		expect(tags.map((tag) => tag.getAttribute('text'))).toEqual(['AI', 'Beheerder']);
+		expect(tags[1].hasAttribute('accessible-label')).toBe(false);
+		// In the header, which names the article.
+		const header = el.shadowRoot!.getElementById(el.shadowRoot!.querySelector('article')!.getAttribute('aria-labelledby')!)!;
+		expect(header.contains(tags[1])).toBe(true);
+	});
+
 	it('is busy while the answer comes in, with dots until it is done', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy></nldd-message>');
 		const article = el.shadowRoot!.querySelector('article')!;

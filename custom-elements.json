@@ -53899,6 +53899,16 @@
             },
             {
               "kind": "field",
+              "name": "authorRole",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "author-role",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "datetime",
               "type": {
                 "text": "string"
@@ -54056,6 +54066,15 @@
               "default": "''",
               "fieldName": "author",
               "description": "Who wrote the message. Shown above it, and the start of what a screen reader hears for it."
+            },
+            {
+              "name": "author-role",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "authorRole",
+              "description": "The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it."
             },
             {
               "name": "datetime",

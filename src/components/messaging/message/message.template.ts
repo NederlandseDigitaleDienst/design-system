@@ -16,12 +16,21 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 		>
 			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
 			${component.ai ? html`
-				<span class="message__ai-tag">
+				<span class="message__tag">
 					<nldd-tag
 						size="sm"
 						color="neutral"
 						text=${component._t('components.message.ai-label')}
 						accessible-label=${component._t('components.message.ai-accessible-label')}
+					></nldd-tag>
+				</span>
+			` : nothing}
+			${component.authorRole ? html`
+				<span class="message__tag">
+					<nldd-tag
+						size="sm"
+						color="neutral"
+						text=${component.authorRole}
 					></nldd-tag>
 				</span>
 			` : nothing}

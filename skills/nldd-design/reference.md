@@ -4368,6 +4368,7 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 | `variant` | `'bubble'\|'plain'` | `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one. |
 | `outgoing` | `boolean` | A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar. |
 | `author` | `string` | Who wrote the message. Shown above it, and the start of what a screen reader hears for it. |
+| `author-role` | `string` | The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it. |
 | `datetime` | `string` | When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page. |
 | `ai` | `boolean` | The message was written by an AI. Shows a label beside the author. |
 | `reaction-popover` | `string` | Id of an nldd-popover of your own that `react` and the button with the reactions open, instead of that of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu. |
