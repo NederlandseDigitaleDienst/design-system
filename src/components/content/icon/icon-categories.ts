@@ -174,6 +174,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'languages',
 		'at',
 		'envelope',
+		'phone-horn',
 		'link',
 		'link-badge-lock',
 		'message-rectangle-text',
@@ -395,7 +396,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 	],
 	'Software en ontwikkeling': [
 		'component',
-		'app',
+		'app-window',
 		'puzzle-piece',
 		'puzzle-piece-badge-plus',
 		'puzzle-piece-filled',

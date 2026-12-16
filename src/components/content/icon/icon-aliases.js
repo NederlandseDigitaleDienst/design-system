@@ -5,6 +5,9 @@ export const aliases = {
 	'building': 'apartment-building',
 	'company': 'apartment-building',
 
+	// app-window
+	'app': 'app-window',
+
 	// arrow-2-counter-clockwise
 	'sync': 'arrow-2-counter-clockwise',
 
@@ -603,6 +606,9 @@ export const aliases = {
 	'contact-card': 'person-text-rectangle',
 	'profile': 'person-text-rectangle',
 	'identity-card': 'person-text-rectangle',
+
+	// phone-horn
+	'phone': 'phone-horn',
 
 	// plus
 	'add': 'plus',
