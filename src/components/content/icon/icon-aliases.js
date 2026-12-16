@@ -39,6 +39,9 @@ export const aliases = {
 	// arrow-turn-up-left
 	'reply': 'arrow-turn-up-left',
 
+	// arrow-turn-up-right
+	'forward-message': 'arrow-turn-up-right',
+
 	// arrow-u-turn-backward
 	'undo': 'arrow-u-turn-backward',
 
