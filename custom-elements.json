@@ -5213,6 +5213,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "background",
+              "type": {
+                "text": "AttachmentBackground"
+              },
+              "default": "'tinted'",
+              "attribute": "background",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "size",
               "type": {
                 "text": "AttachmentSize"
@@ -5374,6 +5384,18 @@
             }
           ],
           "attributes": [
+            {
+              "name": "background",
+              "type": {
+                "text": "AttachmentBackground"
+              },
+              "default": "'tinted'",
+              "fieldName": "background",
+              "expandedType": {
+                "text": "'base' | 'tinted'"
+              },
+              "description": "Surface of the tile, with the border that goes with it: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it, after the surface the tile stands on."
+            },
             {
               "name": "size",
               "type": {
@@ -18009,155 +18031,6 @@
           "declaration": {
             "name": "NLDDDropdown",
             "module": "src/components/inputs/dropdown/dropdown.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/inputs/file-field/file-field.truncate.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "truncateMiddle",
-          "return": {
-            "type": {
-              "text": "{ text: string; truncated: boolean }"
-            }
-          },
-          "parameters": [
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "measure",
-              "type": {
-                "text": "(text: string) => number"
-              }
-            }
-          ],
-          "description": "The name as it fits `width`, measured with `measure`: whole when it fits,\notherwise as many characters as fit, half from the start and half from the\nend, around an ellipsis and before the extension."
-        },
-        {
-          "kind": "function",
-          "name": "truncateMiddleToFit",
-          "return": {
-            "type": {
-              "text": "{ text: string; truncated: boolean }"
-            }
-          },
-          "parameters": [
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "fits",
-              "type": {
-                "text": "(text: string) => boolean"
-              }
-            },
-            {
-              "name": "{ keepExtension = true }",
-              "default": "{}",
-              "type": {
-                "text": "{ keepExtension?: boolean }"
-              }
-            }
-          ],
-          "description": "The name as it fits where `fits` says, cut as `truncateMiddle` cuts it. With\n`keepExtension` off, as for a folder, a dot in the name is no extension."
-        },
-        {
-          "kind": "function",
-          "name": "lineFitter",
-          "return": {
-            "type": {
-              "text": "{ fits: (text: string) => boolean; done: () => void }"
-            }
-          },
-          "parameters": [
-            {
-              "name": "container",
-              "type": {
-                "text": "Element"
-              }
-            },
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "lines",
-              "type": {
-                "text": "number"
-              }
-            }
-          ],
-          "description": "Tells whether text fits in `lines` lines of `width`, wrapped the way the\nfield shows a name on more lines: with `wrapFileName` and the places to\nbreak of `fileNameBreaks`, so the measure and the name break alike. Call\n`done` after."
-        },
-        {
-          "kind": "function",
-          "name": "textMeasurer",
-          "return": {
-            "type": {
-              "text": "{ measure: (text: string) => number; done: () => void }"
-            }
-          },
-          "parameters": [
-            {
-              "name": "container",
-              "type": {
-                "text": "Element"
-              }
-            }
-          ],
-          "description": "Measures text the way `container` renders it, with a hidden span in it.\nCanvas text metrics drift from the page by a character or two (kerning,\nfont features), which shows as a second, CSS ellipsis. Call `done` after."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "truncateMiddle",
-          "declaration": {
-            "name": "truncateMiddle",
-            "module": "src/components/inputs/file-field/file-field.truncate.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "truncateMiddleToFit",
-          "declaration": {
-            "name": "truncateMiddleToFit",
-            "module": "src/components/inputs/file-field/file-field.truncate.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "lineFitter",
-          "declaration": {
-            "name": "lineFitter",
-            "module": "src/components/inputs/file-field/file-field.truncate.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "textMeasurer",
-          "declaration": {
-            "name": "textMeasurer",
-            "module": "src/components/inputs/file-field/file-field.truncate.ts"
           }
         }
       ]
@@ -53779,15 +53652,6 @@
             "text": "number"
           },
           "default": "5"
-        },
-        {
-          "kind": "variable",
-          "name": "TOUCH_DURATION_MS",
-          "type": {
-            "text": "number"
-          },
-          "default": "2000",
-          "description": "How long the outcome of copying from the menu stays after a tap."
         }
       ],
       "exports": [
@@ -53854,14 +53718,6 @@
             "name": "PLACES_IN_ROW",
             "module": "src/components/messaging/message/message.actions.ts"
           }
-        },
-        {
-          "kind": "js",
-          "name": "TOUCH_DURATION_MS",
-          "declaration": {
-            "name": "TOUCH_DURATION_MS",
-            "module": "src/components/messaging/message/message.actions.ts"
-          }
         }
       ]
     },
@@ -53877,7 +53733,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line of the app itself, such as \"Dit bericht is verwijderd\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message is a fixed set, so it looks and reads the same in every app. List the ones that apply in `actions`, in any order: the message draws them in its own order, each with its icon and its text. `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`. Unset it is `copy`; empty there are none. Each fires `action` with its name in `detail.action`, and what follows is up to the app. Copying and adding an emoji the message does itself. Beside a bubble, or in the top corner of a `plain` message, there are two places. `react`, `reply`, `copy` and `retry` can stand there as a button; when there are more actions, the second place is a button with a menu for the rest. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. With `show-actions` they stand in a row under the message instead, always in view, as under the answer of an assistant: four buttons, and the menu for the rest. `rate` is two buttons there, a thumb up and a thumb down that stay pressed, kept in `rating`; beside the message it is two choices in the menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu, and `delete` last, in red, under a divider. Actions of your own are nldd-menu-items in the `menu` slot: they go in the menu after the fixed ones, above `delete`. Choosing one fires its own `select`. `react` opens six emoji beside its button, or as a submenu when it is in the menu: an nldd-menu with `variant=\"popover\"`. Choosing one adds it to `reactions`, or takes it out, and fires `action` with `reaction` and `selected` in its detail. For a popover of your own, such as one with more emoji or with avatars, put its id in `reaction-popover`: both buttons open that one instead, and your app sets `reactions` when one is chosen. `copy` copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field. The button says whether it worked, as that of nldd-code-viewer does; from the menu, the button of the menu says so. Leave `copy` out where copying makes no sense, such as on a message that was deleted. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. The reactions others and the user gave are in `reactions`, a list of `{ emoji, count, mine, names }` in the order they were first given. The message shows them as one button, with each emoji once and, from two on, how many there are. Under a bubble it overlaps its bottom edge, so the two read as one. The button opens a popover with each emoji, how many gave it and, from `names`, who: the others, with \"Jij\" first when `mine` is set. With `react` the six emoji stand above it, so the user can join in. When the user is the only one who reacted, the six emoji say it already and the list stays out. On the `sm` breakpoint the popover with the list is a bottom sheet. What else belongs under the message and stays in view, such as the sources of an answer, goes in `footer`.",
+          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line of the app itself, such as \"Dit bericht is verwijderd\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in the accent tint, without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. What you can do with a message is a fixed set, so it looks and reads the same in every app. List the ones that apply in `actions`, in any order: the message draws them in its own order, each with its icon and its text. `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`. Unset it is `copy`; empty there are none. Each fires `action` with its name in `detail.action`, and what follows is up to the app. Copying, adding an emoji and reading aloud the message does itself. It reads with the voice of the browser, in the language of the message, one message at a time; the item then stops it. Cancel `action` to read with a voice of your own. Beside a bubble, or in the top corner of a `plain` message, there are two places. `react`, `reply`, `copy` and `retry` can stand there as a button; when there are more actions, the second place is a button with a menu for the rest. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Their room is kept, so nothing shifts. A `plain` message lights up with them, as a row of an nldd-list does, so you see which message they are for. With `show-actions` they stand in a row under the message instead, always in view, as under the answer of an assistant: four buttons, and the menu for the rest. `rate` is two buttons there, a thumb up and a thumb down that stay pressed, kept in `rating`; beside the message it is two choices in the menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu, and `delete` last, in red, under a divider. Actions of your own are nldd-menu-items in the `menu` slot: they go in the menu after the fixed ones, above `delete`. Choosing one fires its own `select`. `react` opens six emoji beside its button, or as a submenu when it is in the menu: an nldd-menu with `variant=\"popover\"`. Choosing one adds it to `reactions`, or takes it out, and fires `action` with `reaction` and `selected` in its detail. For a popover of your own, such as one with more emoji or with avatars, put its id in `reaction-popover`: both buttons open that one instead, and your app sets `reactions` when one is chosen. `copy` copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field. The button says whether it worked, as that of nldd-code-viewer does; from the menu, the button of the menu says so. Leave `copy` out where copying makes no sense, such as on a message that was deleted. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. The reactions others and the user gave are in `reactions`, a list of `{ emoji, count, mine, names }` in the order they were first given. The message shows them as one button, with each emoji once and, from two on, how many there are. Under a bubble it overlaps its bottom edge, so the two read as one. The button opens a popover with each emoji, how many gave it and, from `names`, who: the others, with \"Jij\" first when `mine` is set. With `react` the six emoji stand above it, so the user can join in. When the user is the only one who reacted, the six emoji say it already and the list stays out. On the `sm` breakpoint the popover with the list is a bottom sheet. What else belongs under the message and stays in view, such as the sources of an answer, goes in `footer`.",
           "name": "NLDDMessage",
           "members": [
             {
@@ -54042,7 +53898,7 @@
           "events": [
             {
               "name": "action",
-              "description": "An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Not for `copy`, which the message does itself."
+              "description": "An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading."
             },
             {
               "name": "reactions-click",
@@ -54303,7 +54159,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A conversation and the field under it, in one frame: an nldd-message-list that scrolls, and an nldd-message-composer in `footer` that stays in view. Only the messages scroll. The page around them stays where it is when the conversation opens and when a message comes in, and the field stands still while Safari lets the messages bounce past their end. Where it stands says how it behaves. Straight in an nldd-page it is what the page is about: it takes the room the page has left and shows no frame. The nldd-top-title-bar goes in the header of that page, which keeps the title, the back button and the landmarks. Anywhere else, such as a section of a contact page, it is a block with a border, 640px high and never more than 80% of the screen, so there is page left to scroll by on a phone. `height` and `appearance` change either of the two: `height=\"full\"` for an element of your own between the page and the messenger, `appearance=\"simple\"` in an nldd-card, which has a frame already. On a low screen, such as a phone in landscape or a page zoomed in far, there is no room for both. The messages and the field then scroll as one, so you can see what you type. So does a block lower than 240px. The messages and the field always stand 16px from its sides, in line with an nldd-top-title-bar above it, and the scrollbar at the edge. So it needs no container around it: not in a page, and not in a card, a sheet or a window. It opens at the latest message and follows new ones; see nldd-message-list. With `footer` empty it is a conversation you can only read, and nothing stands under the messages. One that could be answered and no longer can is `closed`. How the messages travel is up to the app; it says what state the conversation is in. While `reconnecting`, a line above the field says so, and sending keeps the text in the field: the `send` of the composer does not reach anything, not even a listener on the composer itself, such as `hx-trigger=\"send\"`. Once the connection is back, the user sends it again. A `closed` conversation goes on elsewhere or has ended, such as in another tab or by the other side: the field makes way for the reason in `closed-text`, and a button in `closed` can take it up again here. The field keeps what it held, and comes back with it when `closed` goes. A screen reader hears either line once. With `attachable` on the composer, a file can be dropped anywhere on the messenger: the composer takes it.",
+          "description": "A conversation and the field under it, in one frame: an nldd-message-list that scrolls, and an nldd-message-composer in `footer` that stays in view. Only the messages scroll. The page around them stays where it is when the conversation opens and when a message comes in, and the field stands still while Safari lets the messages bounce past their end. Where it stands says how it behaves. Straight in an nldd-page it is what the page is about: it takes the room the page has left and shows no frame. The nldd-top-title-bar goes in the header of that page, which keeps the title, the back button and the landmarks. Anywhere else, such as a section of a contact page, it is a block with a border, 640px high and never more than 80% of the screen, so there is page left to scroll by on a phone. `height` and `appearance` change either of the two: `height=\"full\"` for an element of your own between the page and the messenger, `appearance=\"simple\"` in an nldd-card, which has a frame already. On a low screen, such as a phone in landscape or a page zoomed in far, there is no room for both. The messages and the field then scroll as one, so you can see what you type. So does a block lower than 240px. The messages and the field always stand 16px from its sides, in line with an nldd-top-title-bar above it, and the scrollbar at the edge. So it needs no container around it: not in a page, and not in a card, a sheet or a window. It opens at the latest message and follows new ones; see nldd-message-list. With `footer` empty it is a conversation you can only read, and nothing stands under the messages. One that could be answered and no longer can is `closed`. How the messages travel is up to the app; it says what state the conversation is in. While `reconnecting`, a line above the field says so, and sending keeps the text in the field: the `send` of the composer does not reach anything, not even a listener on the composer itself, such as `hx-trigger=\"send\"`. Once the connection is back, the user sends it again. A `closed` conversation goes on elsewhere or has ended, such as in another tab or by the other side: the field makes way for the reason in `closed-text`, and a button in `closed` can take it up again here. The field keeps what it held, and comes back with it when `closed` goes, with the focus if it was on that button. A screen reader hears either line once, and again when the user sends while it holds. With `attachable` on the composer, a file can be dropped anywhere on the messenger: the composer takes it.",
           "name": "NLDDMessenger",
           "members": [
             {
@@ -62213,6 +62069,24 @@
       "path": "src/utilities/copy-button-controller.ts",
       "declarations": [
         {
+          "kind": "variable",
+          "name": "COPY_LEAVE_DELAY_MS",
+          "type": {
+            "text": "number"
+          },
+          "default": "300",
+          "description": "Time to cross from the button onto the tooltip without losing it."
+        },
+        {
+          "kind": "variable",
+          "name": "COPY_TOUCH_DURATION_MS",
+          "type": {
+            "text": "number"
+          },
+          "default": "2000",
+          "description": "How long the outcome of copying stays after a tap: on touch nothing ever\nleaves the button, so the focus would hold it until the next tap elsewhere.\nAlso for copying without this controller, from a menu or a code block."
+        },
+        {
           "kind": "class",
           "description": "A button that copies, and says whether that worked: a check mark and a\ntooltip on the button, and the words for a screen reader. Used by\nnldd-code-viewer and nldd-message, which import nldd-icon-button and\nnldd-tooltip, and put `renderButton()` and, in an element with\n`role=\"status\"`, `announcement` in their template.\n\nThe outcome stays while the pointer or the focus is on the button (WCAG\n1.4.13): a timer took it away before a screen magnifier user had found it.\nLeaving the button, Escape, a scroll or a resize clears it: the page moves\nunder it, and the button may leave the screen.",
           "name": "CopyButtonController",
@@ -62366,6 +62240,22 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "COPY_LEAVE_DELAY_MS",
+          "declaration": {
+            "name": "COPY_LEAVE_DELAY_MS",
+            "module": "src/utilities/copy-button-controller.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "COPY_TOUCH_DURATION_MS",
+          "declaration": {
+            "name": "COPY_TOUCH_DURATION_MS",
+            "module": "src/utilities/copy-button-controller.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "CopyButtonController",
@@ -63634,6 +63524,36 @@
             }
           ],
           "description": "The same in an element of your own, such as a probe that measures the name."
+        },
+        {
+          "kind": "function",
+          "name": "lineFitter",
+          "return": {
+            "type": {
+              "text": "{ fits: (text: string) => boolean; done: () => void }"
+            }
+          },
+          "parameters": [
+            {
+              "name": "container",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "lines",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Tells whether text fits in `lines` lines of `width`, wrapped the way a name on\nmore lines is: with `wrapFileName` and the places to break of\n`fileNameBreaks`, so the measure and the name break alike. Call `done` after."
         }
       ],
       "exports": [
@@ -63658,6 +63578,14 @@
           "name": "setFileNameBreaks",
           "declaration": {
             "name": "setFileNameBreaks",
+            "module": "src/utilities/file-name-breaks.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "lineFitter",
+          "declaration": {
+            "name": "lineFitter",
             "module": "src/utilities/file-name-breaks.ts"
           }
         }
@@ -63687,24 +63615,6 @@
         },
         {
           "kind": "function",
-          "name": "splitForTruncation",
-          "return": {
-            "type": {
-              "text": "[string, string]"
-            }
-          },
-          "parameters": [
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "description": "The split of the first render, done by CSS: a start that is cut short when it\ndoes not fit, and an end, the last characters and the extension, that stays."
-        },
-        {
-          "kind": "function",
           "name": "fileFormatIcon",
           "return": {
             "type": {
@@ -63728,14 +63638,6 @@
           "name": "splitName",
           "declaration": {
             "name": "splitName",
-            "module": "src/utilities/file-name.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "splitForTruncation",
-          "declaration": {
-            "name": "splitForTruncation",
             "module": "src/utilities/file-name.ts"
           }
         },
@@ -69063,6 +68965,83 @@
           "declaration": {
             "name": "translate",
             "module": "src/utilities/translations.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/truncate-middle.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "splitForTruncation",
+          "return": {
+            "type": {
+              "text": "[string, string]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "end",
+              "default": "''"
+            }
+          ],
+          "description": "The split for CSS: a start that is cut short when it does not fit, and an\nend, the last characters and `end`, that stays."
+        },
+        {
+          "kind": "function",
+          "name": "truncateMiddleToFit",
+          "return": {
+            "type": {
+              "text": "{ text: string; truncated: boolean }"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "fits",
+              "type": {
+                "text": "(text: string) => boolean"
+              }
+            },
+            {
+              "name": "{ end = '' }",
+              "default": "{}",
+              "type": {
+                "text": "{ end?: string }"
+              }
+            }
+          ],
+          "description": "The text as it fits where `fits` says: whole when it fits, otherwise cut as\n`splitForTruncation` lets CSS cut it, with the start shortened and the end in\nview."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "splitForTruncation",
+          "declaration": {
+            "name": "splitForTruncation",
+            "module": "src/utilities/truncate-middle.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "truncateMiddleToFit",
+          "declaration": {
+            "name": "truncateMiddleToFit",
+            "module": "src/utilities/truncate-middle.ts"
           }
         }
       ]

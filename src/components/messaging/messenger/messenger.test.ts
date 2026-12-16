@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './messenger.js';
@@ -259,10 +259,11 @@ describe('nldd-messenger', () => {
 		expect(messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim()).toBe('');
 	});
 
-	it('keeps the message in the field while it reconnects, and says why once', async () => {
+	it('keeps the message in the field while it reconnects, and says why again when you send', async () => {
 		await make(markup(1, 'height="400px"'));
 		const composer = messenger().querySelector('nldd-message-composer')!;
-		const status = () => messenger().shadowRoot!.querySelector('[role="status"]')!;
+		const status = () => messenger().shadowRoot!.querySelector('.messenger__status')!;
+		const heard = () => messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
 		const sent: string[] = [];
 		// As htmx listens: on the composer itself.
 		composer.addEventListener('send', (event) => sent.push((event as CustomEvent).detail.value));
@@ -271,12 +272,20 @@ describe('nldd-messenger', () => {
 		messenger().reconnecting = true;
 		await waitForUpdate(messenger());
 		expect(status().querySelector('nldd-text')!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+		// The line is seen; a hidden live region says it, as the line would twice.
+		expect(status().querySelector('nldd-text')!.getAttribute('aria-hidden')).toBe('true');
+		expect(heard()).toBe('Verbinding verbroken. Opnieuw verbinden…');
 		composer.value = 'Hallo';
 		await waitForUpdate(composer);
 		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
 		await waitForUpdate(composer);
 		expect(sent).toEqual([]);
 		expect(composer.value).toBe('Hallo');
+		// Held: out of the live region and back in, so it is heard again.
+		await waitForUpdate(messenger());
+		expect(heard()).toBe('');
+		expect(status().querySelector('nldd-text')!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+		await vi.waitFor(() => expect(heard()).toBe('Verbinding verbroken. Opnieuw verbinden…'));
 
 		messenger().reconnecting = false;
 		await waitForUpdate(messenger());
@@ -291,7 +300,7 @@ describe('nldd-messenger', () => {
 		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');
 		const composer = messenger().querySelector('nldd-message-composer')!;
 		const button = messenger().querySelector<HTMLElement>('[slot="closed"]')!;
-		const status = () => messenger().shadowRoot!.querySelector('[role="status"] nldd-text');
+		const status = () => messenger().shadowRoot!.querySelector('.messenger__status nldd-text');
 		composer.value = 'Half af';
 		await waitForUpdate(composer);
 		expect(box(button).height).toBe(0);
@@ -313,10 +322,19 @@ describe('nldd-messenger', () => {
 		expect(box(composer).height).toBeGreaterThan(0);
 		expect(composer.value).toBe('Half af');
 		expect(status()).toBeNull();
+		// And back to the field, also when the app takes the button away with it.
+		expect(document.activeElement).toBe(composer);
+		messenger().closed = true;
+		await waitForUpdate(messenger());
+		expect(document.activeElement).toBe(button);
+		button.remove();
+		messenger().closed = false;
+		await waitForUpdate(messenger());
+		expect(document.activeElement).toBe(composer);
 	});
 
 	it('says you can no longer reply when closed without a reason, also without a field', async () => {
 		await make(markup(1, 'height="400px" closed', false));
-		expect(messenger().shadowRoot!.querySelector('[role="status"] nldd-text')!.getAttribute('text')).toBe('Je kunt niet meer reageren.');
+		expect(messenger().shadowRoot!.querySelector('.messenger__status nldd-text')!.getAttribute('text')).toBe('Je kunt niet meer reageren.');
 	});
 });

@@ -14,12 +14,12 @@ export const messageStyles = css`
 		--_message-group-gap: var(--primitives-space-12);
 		--_message-continued-gap: var(--primitives-space-4);
 		--_message-column-gap: var(--primitives-space-8);
-		--_message-highlight-padding-block: var(--primitives-space-6);
-		--_message-highlight-continued-padding-block: var(--primitives-space-4);
-		--_message-highlight-padding-inline: var(--semantics-list-items-indicator-inline-inset);
-		--_message-highlight-corner-radius: var(--primitives-corner-radius-md);
-		--_message-highlight-background-color: var(--semantics-list-items-is-hovered-background-color);
-		--_message-highlight-actions-inset: var(--primitives-space-4);
+		--_message-indicator-block-inset: var(--primitives-space-6);
+		--_message-indicator-continued-block-inset: var(--primitives-space-4);
+		--_message-indicator-inline-inset: var(--semantics-list-items-indicator-inline-inset);
+		--_message-indicator-corner-radius: var(--primitives-corner-radius-md);
+		--_message-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
+		--_message-indicator-actions-inset: var(--primitives-space-4);
 		--_message-avatar-size: var(--primitives-space-32);
 		--_message-avatar-z-index: 1;
 		--_message-body-gap: var(--primitives-space-2);
@@ -28,7 +28,7 @@ export const messageStyles = css`
 		--_message-author-color: var(--semantics-content-color);
 		--_message-time-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-time-color: var(--semantics-content-secondary-color);
-		--_message-row-gap: var(--primitives-space-4);
+		--_message-main-gap: var(--primitives-space-4);
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-content-color: var(--semantics-content-color);
 		--_message-bubble-max-width: var(--primitives-area-640);
@@ -37,13 +37,12 @@ export const messageStyles = css`
 		--_message-bubble-corner-radius: var(--primitives-corner-radius-xl);
 		--_message-bubble-background-color: var(--context-message-bubble-background-color, var(--semantics-surfaces-tinted-background-color));
 		--_message-bubble-outgoing-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
-		--_message-bubble-attachment-background-color: var(--context-message-bubble-attachment-background-color, var(--semantics-surfaces-base-background-color));
 		--_message-bubble-padding-block: var(--primitives-space-6);
 		--_message-bubble-padding-inline: var(--primitives-space-12);
 		--_message-attachments-gap: var(--primitives-space-8);
-		--_message-typing-dot-size: var(--primitives-space-8);
-		--_message-typing-dot-gap: var(--primitives-space-4);
-		--_message-typing-dot-color: var(--semantics-content-secondary-color);
+		--_message-typing-indicator-dot-size: var(--primitives-space-6);
+		--_message-typing-indicator-gap: var(--primitives-space-3);
+		--_message-typing-indicator-dot-color: var(--semantics-content-secondary-color);
 		--_message-action-row-padding-block-start: var(--primitives-space-4);
 		--_message-reactions-overlap: var(--primitives-space-4);
 		--_message-reactions-inset: var(--primitives-space-8);
@@ -101,19 +100,19 @@ export const messageStyles = css`
 		content: '';
 		display: none;
 		position: absolute;
-		inset-block: calc(var(--_message-group-gap) - var(--_message-highlight-padding-block)) calc(-1 * var(--_message-highlight-padding-block));
-		inset-inline: calc(-1 * var(--_message-highlight-padding-inline));
+		inset-block: calc(var(--_message-group-gap) - var(--_message-indicator-block-inset)) calc(-1 * var(--_message-indicator-block-inset));
+		inset-inline: calc(-1 * var(--_message-indicator-inline-inset));
 		z-index: -1;
-		border-radius: var(--_message-highlight-corner-radius);
-		background-color: var(--_message-highlight-background-color);
+		border-radius: var(--_message-indicator-corner-radius);
+		background-color: var(--_message-indicator-background-color);
 	}
 
 	.message--plain.has-actions.is-continued:not(.is-busy)::before {
-		inset-block: calc(var(--_message-continued-gap) - var(--_message-highlight-continued-padding-block)) calc(-1 * var(--_message-highlight-continued-padding-block));
+		inset-block: calc(var(--_message-continued-gap) - var(--_message-indicator-continued-block-inset)) calc(-1 * var(--_message-indicator-continued-block-inset));
 	}
 
 	.message--plain.has-actions.is-highlighted:not(.is-busy) {
-		--context-background-color: var(--_message-highlight-background-color);
+		--context-background-color: var(--_message-indicator-background-color);
 	}
 
 	.message--plain.has-actions.is-highlighted:not(.is-busy)::before {
@@ -122,7 +121,7 @@ export const messageStyles = css`
 
 	@media (any-hover: hover) {
 		.message--plain.has-actions:not(.is-busy):hover {
-			--context-background-color: var(--_message-highlight-background-color);
+			--context-background-color: var(--_message-indicator-background-color);
 		}
 
 		.message--plain.has-actions:not(.is-busy):hover::before {
@@ -132,10 +131,9 @@ export const messageStyles = css`
 
 	.message--bubble.is-outgoing {
 		--_message-bubble-background-color: var(--_message-bubble-outgoing-background-color);
-		--_message-bubble-attachment-background-color: var(--semantics-surfaces-base-background-color);
 	}
 
-	.message.has-avatar:not(.message--bubble.is-outgoing) {
+	.message.has-avatar {
 		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr);
 	}
 
@@ -156,12 +154,12 @@ export const messageStyles = css`
 		height: var(--_message-avatar-size);
 	}
 
-	.message.has-avatar:not(.message--bubble.is-outgoing) .message__avatar {
+	.message.has-avatar .message__avatar {
 		display: block;
 	}
 
 	/* The bubble tucks under it. */
-	.message--bubble.has-avatar:not(.is-outgoing) .message__avatar {
+	.message--bubble.has-avatar .message__avatar {
 		position: relative;
 		z-index: var(--_message-avatar-z-index);
 	}
@@ -228,16 +226,16 @@ export const messageStyles = css`
 	}
 
 
-	/* # Row */
+	/* # Main */
 
-	.message__row {
+	.message__main {
 		display: flex;
 		width: 100%;
-		gap: var(--_message-row-gap);
+		gap: var(--_message-main-gap);
 		align-items: flex-start;
 	}
 
-	.message--bubble.is-outgoing .message__row {
+	.message--bubble.is-outgoing .message__main {
 		flex-direction: row-reverse;
 	}
 
@@ -259,7 +257,6 @@ export const messageStyles = css`
 
 	.message--bubble .message__content {
 		--context-background-color: var(--_message-bubble-background-color);
-		--context-attachment-background-color: var(--_message-bubble-attachment-background-color);
 		${surfaceContent}
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-free-width));
 		border-radius: var(--_message-bubble-corner-radius);
@@ -272,8 +269,8 @@ export const messageStyles = css`
 	}
 
 	/* Its text lines up with the name, and the bubble runs under the avatar. */
-	.message--bubble.has-avatar:not(.is-outgoing) .message__content,
-	.message--bubble.has-avatar:not(.is-outgoing) .message__reactions-button {
+	.message--bubble.has-avatar .message__content,
+	.message--bubble.has-avatar .message__reactions-button {
 		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
 	}
 
@@ -305,42 +302,42 @@ export const messageStyles = css`
 	}
 
 
-	/* # Typing */
+	/* # Typing indicator */
 
-	.message__typing {
+	.message__typing-indicator {
 		display: flex;
 		min-height: 1lh;
-		gap: var(--_message-typing-dot-gap);
+		gap: var(--_message-typing-indicator-gap);
 		align-items: center;
 	}
 
-	.message__typing-dot {
-		width: var(--_message-typing-dot-size);
-		height: var(--_message-typing-dot-size);
+	.message__typing-indicator-dot {
+		width: var(--_message-typing-indicator-dot-size);
+		height: var(--_message-typing-indicator-dot-size);
 		border-radius: var(--primitives-corner-radius-full);
-		background-color: var(--_message-typing-dot-color);
-		animation: message-typing 1.2s ease-in-out infinite;
+		background-color: var(--_message-typing-indicator-dot-color);
+		animation: message-typing-indicator 1.2s ease-in-out infinite;
 	}
 
-	.message__typing-dot:nth-child(2) {
+	.message__typing-indicator-dot:nth-child(2) {
 		animation-delay: 0.2s;
 	}
 
-	.message__typing-dot:nth-child(3) {
+	.message__typing-indicator-dot:nth-child(3) {
 		animation-delay: 0.4s;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.message__typing-dot {
+		.message__typing-indicator-dot {
 			animation: none;
 		}
 	}
 
-	.message__typing-text {
+	.message__typing-indicator-text {
 		${visuallyHidden}
 	}
 
-	@keyframes message-typing {
+	@keyframes message-typing-indicator {
 		0%, 60%, 100% {
 			opacity: 0.3;
 		}
@@ -356,7 +353,7 @@ export const messageStyles = css`
 	.message__actions {
 		display: none;
 		flex-shrink: 0;
-		gap: var(--_message-row-gap);
+		gap: var(--_message-main-gap);
 	}
 
 	.message.has-actions:not(.is-busy) .message__actions,
@@ -378,14 +375,14 @@ export const messageStyles = css`
 	/* In the corner of the surface behind the message, on the first line of a
 	   continued one. Without a height, so one line is no taller for them. */
 	.message--plain.has-actions .message__actions {
-		margin-block-start: calc(var(--_message-highlight-actions-inset) - var(--_message-highlight-padding-block));
-		margin-inline-end: calc(var(--_message-highlight-actions-inset) - var(--_message-highlight-padding-inline));
+		margin-block-start: calc(var(--_message-indicator-actions-inset) - var(--_message-indicator-block-inset));
+		margin-inline-end: calc(var(--_message-indicator-actions-inset) - var(--_message-indicator-inline-inset));
 		height: 0;
 		align-items: flex-start;
 	}
 
 	.message--plain.has-actions.is-continued .message__actions {
-		margin-block-start: calc(-1 * var(--_message-highlight-continued-padding-block));
+		margin-block-start: calc(-1 * var(--_message-indicator-continued-block-inset));
 	}
 
 	/* No pointer events either: the first tap shows them, and must not press one
@@ -468,7 +465,7 @@ export const messageStyles = css`
 			border: 1px solid CanvasText;
 		}
 
-		.message__typing-dot {
+		.message__typing-indicator-dot {
 			background-color: CanvasText;
 		}
 	}

@@ -15,7 +15,7 @@ import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text
 
 const textarea = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('textarea')!;
 const frame = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer')!;
-const actionButton = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer__action-button nldd-icon-button') as HTMLElement & { text: string };
+const primaryButton = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer__primary-button nldd-icon-button') as HTMLElement & { text: string };
 
 function type(el: NLDDMessageComposer, text: string): void {
 	const input = textarea(el);
@@ -89,13 +89,13 @@ describe('nldd-message-composer', () => {
 		el.addEventListener('send', sent);
 		type(el, '   ');
 		pressEnter(textarea(el));
-		actionButton(el).click();
+		primaryButton(el).click();
 		expect(sent).not.toHaveBeenCalled();
 	});
 
 	it('shows the send button once there is text, and hides it again when the field is empty', async () => {
 		el = await fixture('<nldd-message-composer></nldd-message-composer>');
-		const shown = () => getComputedStyle(el.shadowRoot!.querySelector('.message-composer__action-button')!).display !== 'none';
+		const shown = () => getComputedStyle(el.shadowRoot!.querySelector('.message-composer__primary-button')!).display !== 'none';
 		expect(frame(el).classList.contains('is-empty')).toBe(true);
 		expect(shown()).toBe(false);
 		type(el, '   ');
@@ -117,7 +117,7 @@ describe('nldd-message-composer', () => {
 			</nldd-message-composer>
 		`);
 		await waitForUpdate(el);
-		const button = () => getComputedStyle(el.shadowRoot!.querySelector('.message-composer__action-button')!).display;
+		const button = () => getComputedStyle(el.shadowRoot!.querySelector('.message-composer__primary-button')!).display;
 		expect(getComputedStyle(el.shadowRoot!.querySelector('.message-composer__end')!).display).not.toBe('none');
 		expect(button()).toBe('none');
 		type(el, 'Hallo');
@@ -128,7 +128,7 @@ describe('nldd-message-composer', () => {
 	it('shows the stop button while busy, also with an empty field', async () => {
 		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
 		expect(frame(el).classList.contains('is-empty')).toBe(false);
-		expect(actionButton(el).text).toBe('Stop');
+		expect(primaryButton(el).text).toBe('Stop');
 	});
 
 	it('sends with the send button', async () => {
@@ -137,7 +137,7 @@ describe('nldd-message-composer', () => {
 		el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
 		type(el, 'Hallo');
 		await el.updateComplete;
-		actionButton(el).click();
+		primaryButton(el).click();
 		expect(sent).toHaveBeenCalledWith('Hallo');
 	});
 
@@ -176,15 +176,15 @@ describe('nldd-message-composer', () => {
 		el.addEventListener('stop', stopped);
 		type(el, 'Nog een vraag');
 		await el.updateComplete;
-		expect(actionButton(el).text).toBe('Stop');
+		expect(primaryButton(el).text).toBe('Stop');
 		pressEnter(textarea(el));
 		expect(sent).not.toHaveBeenCalled();
 		expect(el.value).toBe('Nog een vraag');
-		actionButton(el).click();
+		primaryButton(el).click();
 		expect(stopped).toHaveBeenCalledOnce();
 		el.busy = false;
 		await el.updateComplete;
-		expect(actionButton(el).text).toBe('Verstuur');
+		expect(primaryButton(el).text).toBe('Verstuur');
 	});
 
 	it('submits its form with the text before emptying the field', async () => {
@@ -227,7 +227,7 @@ describe('nldd-message-composer', () => {
 			type(el, 'Hallo '.repeat(20));
 			await settle();
 			expect(stacked()).toBe(true);
-			expect(part('input').width).toBeCloseTo(part('row').width, 0);
+			expect(part('input').width).toBeCloseTo(part('main').width, 0);
 			expect(part('start').top).toBeGreaterThanOrEqual(part('input').bottom - 1);
 			type(el, 'Hallo');
 			await settle();

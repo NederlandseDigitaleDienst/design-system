@@ -293,13 +293,14 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-continued': component.continued,
 		'is-busy': component.busy,
 		'has-header': Boolean(component.author || component.ai || time),
-		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor,
+		// Shown: your own bubble has none, as its side says whose it is.
+		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !(component.outgoing && !plain),
 		'hides-author': hidesAuthor,
 		'has-actions': hasActions && !row,
 		'has-action-row': hasActions && row,
 		'has-wide-actions': !row && layout.buttons.length + (layout.more ? 1 : 0) > 1,
 		'is-highlighted': opened,
-		'shows-actions': opened || component._copy.state !== 'idle',
+		'shows-actions': opened || component._copy.state !== 'idle' || component._speaking,
 		'has-focus': component._focusIn,
 		'has-footer': component._hasFooter,
 		'has-attachments': component._hasAttachments,
@@ -322,18 +323,18 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 			</div>
 			<div class="message__body">
 				${renderHeader(component, time)}
-				<div class="message__row">
+				<div class="message__main">
 					<div class="message__content">
 						<div class="message__attachments">
 							<slot name="attachments" @slotchange=${component._handleNamedSlotChange}></slot>
 						</div>
 						<slot @slotchange=${component._handleSlotChange}></slot>
 						${component.busy ? html`
-							<span class="message__typing">
-								<span class="message__typing-dot"></span>
-								<span class="message__typing-dot"></span>
-								<span class="message__typing-dot"></span>
-								<span class="message__typing-text">
+							<span class="message__typing-indicator">
+								<span class="message__typing-indicator-dot"></span>
+								<span class="message__typing-indicator-dot"></span>
+								<span class="message__typing-indicator-dot"></span>
+								<span class="message__typing-indicator-text">
 									${component._t('components.message.busy-text')}
 								</span>
 							</span>

@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import { action } from 'storybook/actions';
 import './attachment.js';
 import '../../layout/container/container.js';
+import '../../layout/box/box.js';
 import { sampleImage } from '../../../sample-images.js';
 
 const IMAGE = sampleImage('butterfly-480.jpg');
@@ -24,6 +25,7 @@ export default {
 		status: { type: 'beta' },
 	},
 	args: {
+		background: 'tinted',
 		size: 'md',
 		text: 'Offerte dakisolatie.pdf',
 		supportingText: '240 kB',
@@ -39,6 +41,9 @@ export default {
 		target: '',
 	},
 	argTypes: {
+		background: {
+			description: 'Het vlak van de tegel, met de rand die erbij hoort: `tinted` op een base vlak, `base` op een tinted vlak. In een `nldd-message` zet het bericht dit zelf.',
+		},
 		size: {
 			description: 'Grootte van een afbeelding: een vierkant vlak (`md`) of de hele afbeelding (`lg`). Op een bestand doet het niets.',
 		},
@@ -85,6 +90,7 @@ export default {
 };
 
 const Template = ({
+	background,
 	size,
 	text,
 	supportingText,
@@ -100,6 +106,7 @@ const Template = ({
 	target,
 }: Record<string, any>) => html`
 	<nldd-attachment
+		background=${background || nothing}
 		size=${size || nothing}
 		text=${text}
 		supporting-text=${supportingText || nothing}
@@ -120,6 +127,19 @@ const Template = ({
 
 export const Standaard = {
 	render: Template,
+};
+
+/** Op een tinted vlak, zoals de bubble van een bericht, is de tegel base. */
+export const AchtergrondBase = {
+	name: 'Achtergrond base',
+	render: (args: Record<string, any>) => html`
+		<nldd-box background="tinted">
+			<nldd-container padding="16">
+				${Template(args)}
+			</nldd-container>
+		</nldd-box>
+	`,
+	args: { background: 'base' },
 };
 
 /** De preview is bijgesneden tot een vierkant. Wijs hem aan voor de bestandsnaam. */

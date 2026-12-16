@@ -99,9 +99,9 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			>
 				<slot name="attachments" @slotchange=${component._handleAttachmentsSlotChange}></slot>
 			</div>
-			<div class="message-composer__row">
-				<div class="message-composer__measure">
-					<span class="message-composer__measure-text">${component._editor ? '' : component.value.trimEnd()}</span>
+			<div class="message-composer__main">
+				<div class="message-composer__single-line-room-measure">
+					<span class="message-composer__single-line-text-measure">${component._editor ? '' : component.value.trimEnd()}</span>
 				</div>
 				<div class="message-composer__start"
 					?hidden=${!hasStart}
@@ -127,7 +127,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				</div>
 				<div class="message-composer__end">
 					<slot name="end" @slotchange=${component._handleEndSlotChange}></slot>
-					<span class="message-composer__action-button">
+					<span class="message-composer__primary-button">
 						${renderAction(component)}
 					</span>
 				</div>

@@ -4,12 +4,10 @@ import './popover.js';
 import '../container/container.js';
 import '../../actions/button/button.js';
 import '../../actions/button-group/button-group.js';
-import '../../actions/icon-button/icon-button.js';
 import '../../forms/form/form.js';
 import '../../forms/form-field/form-field.js';
 import '../../forms/form-actions/form-actions.js';
 import '../../inputs/text-field/text-field.js';
-import '../../inputs/toggle-button/toggle-button.js';
 import '../../content/rich-text/rich-text.js';
 import '../../content/text/text.js';
 

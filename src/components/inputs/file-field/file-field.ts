@@ -134,7 +134,9 @@ import {
 	type DragState,
 	type DropRejection,
 } from '../../../utilities/file-drop.js';
-import { lineFitter, textMeasurer, truncateMiddle, truncateMiddleToFit } from './file-field.truncate.js';
+import { truncateMiddleToFit } from '../../../utilities/truncate-middle.js';
+import { lineFitter } from '../../../utilities/file-name-breaks.js';
+import { splitName } from '../../../utilities/file-name.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
@@ -451,11 +453,11 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 		this._fitName();
 	}
 
-	/** Cuts the chosen name in the middle to the room it has: one line, or in a
-	 *  control as many lines as its texts reserve anyway, so a name never makes
-	 *  the field taller. A folder keeps its count whole and gives up its name.
-	 *  Without a width (a hidden field), it falls back to the CSS cut of the
-	 *  first render. */
+	/** Fits the chosen name to the room it has, its start giving way and its end
+	 *  in view. On one line CSS cuts it; in a control with more lines, as many as
+	 *  its texts reserve anyway, so a name never makes the field taller, it is
+	 *  measured. A folder keeps its count whole and gives up its name. Without a
+	 *  width (a hidden field), it falls back to the CSS cut. */
 	private _fitName(): void {
 		const root = this.shadowRoot;
 		const value = root?.querySelector<HTMLElement>('.file-field__value');
@@ -494,33 +496,29 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 				: this._valueLabel();
 			const at = text.indexOf(folder);
 			const [before, after] = at < 0 ? ['', ''] : [text.slice(0, at), text.slice(at + folder.length)];
-			const { text: fitted, truncated } = this._cutToLines(value, width, lines, folder, (name) => before + name + after, false);
+			const { text: fitted, truncated } = this._cutToLines(value, width, lines, folder, (name) => before + name + after, '');
 			this._fittedFolder = fitted;
 			this._nameTruncated = truncated;
 			return;
 		}
 		const name = this._files[0].name;
 		if (lines === 1) {
-			const { measure, done } = textMeasurer(label);
-			try {
-				const { text, truncated } = truncateMiddle(name, width, measure);
-				this._fittedName = text;
-				this._nameTruncated = truncated;
-			} finally {
-				done();
-			}
+			// CSS cuts the start of the name, so only whether it did is measured.
+			const start = label.querySelector<HTMLElement>('.file-field__name-start');
+			this._fittedName = null;
+			this._nameTruncated = start ? start.scrollWidth > start.clientWidth : false;
 			return;
 		}
-		const { text, truncated } = this._cutToLines(value, width, lines, name);
+		const { text, truncated } = this._cutToLines(value, width, lines, name, undefined, splitName(name)[1]);
 		this._fittedName = text;
 		this._nameTruncated = truncated;
 	}
 
 	/** `name` cut in the middle until `shown(name)` fits on `lines` lines. */
-	private _cutToLines(value: HTMLElement, width: number, lines: number, name: string, shown = (text: string) => text, keepExtension = true): { text: string; truncated: boolean } {
+	private _cutToLines(value: HTMLElement, width: number, lines: number, name: string, shown = (text: string) => text, end = ''): { text: string; truncated: boolean } {
 		const { fits, done } = lineFitter(value, width, lines);
 		try {
-			return truncateMiddleToFit(name, (text) => fits(shown(text)), { keepExtension });
+			return truncateMiddleToFit(name, (text) => fits(shown(text)), { end });
 		} finally {
 			done();
 		}

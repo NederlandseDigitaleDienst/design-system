@@ -6,18 +6,6 @@ import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
-/* Beside its anchor: on md and up. */
-const anchored = css`
-	--context-title-bar-display: none;
-
-	position: absolute;
-	inset: unset;
-	border-radius: var(--semantics-overlays-corner-radius);
-	width: var(--_popover-default-width);
-	max-width: calc(100vw - var(--semantics-overlays-inset) * 2);
-	max-height: var(--_popover-max-height);
-`;
-
 export const popoverStyles = css`
 	:host {
 		box-sizing: border-box;
@@ -61,10 +49,16 @@ export const popoverStyles = css`
 		}
 
 		@media (min-width: ${mdMin}) {
-			${anchored}
+			--context-title-bar-display: none;
+
+			position: absolute;
+			inset: unset;
+			border-radius: var(--semantics-overlays-corner-radius);
+			width: var(--_popover-default-width);
+			max-width: calc(100vw - var(--semantics-overlays-inset) * 2);
+			max-height: var(--_popover-max-height);
 		}
 	}
-
 
 	/* A column, as in nldd-sheet, so a page inside shrinks to the height limit
 	   and scrolls itself, keeping a sticky header in view. Only while open:
@@ -102,9 +96,9 @@ export const popoverStyles = css`
 		display: none;
 	}
 
-	/* Beside its anchor: hide the popover between opening and being placed by Floating UI,
+	/* Desktop only: hide the popover between opening and being placed by Floating UI,
 	   so it never flashes at the popover's default position. visibility (not display)
-	   keeps it laid out so its size can be measured. The bottom sheet is CSS-animated
+	   keeps it laid out so its size can be measured. The sm bottom-sheet is CSS-animated
 	   and positioned, so it is excluded. The positioned attribute is set once
 	   reposition() finishes and cleared on every re-open. */
 	@media (min-width: ${mdMin}) {

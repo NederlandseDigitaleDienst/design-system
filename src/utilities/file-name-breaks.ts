@@ -1,4 +1,5 @@
 import { html, type TemplateResult } from 'lit';
+import { wrapFileName } from '../assets/styles/text-wrap.js';
 
 /**
  * Places a file name may break that the browser does not offer: before a dot,
@@ -27,4 +28,21 @@ export function fileNameBreaks(name: string): TemplateResult {
 /** The same in an element of your own, such as a probe that measures the name. */
 export function setFileNameBreaks(el: Element, name: string): void {
 	el.replaceChildren(...fileNameParts(name).flatMap((part, i) => (i ? [document.createElement('wbr'), part] : [part])));
+}
+
+/** Tells whether text fits in `lines` lines of `width`, wrapped the way a name on
+ *  more lines is: with `wrapFileName` and the places to break of
+ *  `fileNameBreaks`, so the measure and the name break alike. Call `done` after. */
+export function lineFitter(container: Element, width: number, lines: number): { fits: (text: string) => boolean; done: () => void } {
+	const probe = document.createElement('span');
+	probe.style.cssText = `position: absolute; visibility: hidden; display: block; width: ${width}px; white-space: normal; ${wrapFileName.cssText}`;
+	container.append(probe);
+	const lineHeight = parseFloat(getComputedStyle(probe).lineHeight);
+	return {
+		fits: (text) => {
+			setFileNameBreaks(probe, text);
+			return probe.getBoundingClientRect().height <= lines * lineHeight + 0.5;
+		},
+		done: () => probe.remove(),
+	};
 }

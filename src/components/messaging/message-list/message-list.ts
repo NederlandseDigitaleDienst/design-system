@@ -151,7 +151,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	override updated(changed: PropertyValues): void {
-		if (changed.has('variant') || changed.has('hideAuthors')) this._group();
+		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('_onTinted')) this._group();
 		if (changed.get('loading') && !this.loading) this._askForOlder();
 	}
 
@@ -340,6 +340,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			}
 			child._listVariant = this.variant;
 			child._hidesAuthor = this.hideAuthors;
+			child._listOnTinted = this._onTinted;
 			const continued = previous !== null && this._continues(previous, child);
 			if (child.continued !== continued) child.continued = continued;
 			previous = child;

@@ -4,20 +4,6 @@ export function splitName(name: string): [string, string] {
 	return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
 }
 
-/** Characters of the name kept in view before the extension in the first
- *  render, before anything is measured. */
-const NAME_END_LENGTH = 8;
-
-/** The split of the first render, done by CSS: a start that is cut short when it
- *  does not fit, and an end, the last characters and the extension, that stays. */
-export function splitForTruncation(name: string): [string, string] {
-	const [base, extension] = splitName(name);
-	let cut = Math.max(0, base.length - NAME_END_LENGTH);
-	// A space goes with the start, so it does not show beside the ellipsis.
-	while (cut < base.length && base[cut] === ' ') cut += 1;
-	return [base.slice(0, cut), base.slice(cut) + extension];
-}
-
 /** Format icons by extension; a format without one gets the plain file. */
 const FORMAT_ICONS: Record<string, string> = {
 	pdf: 'file-pdf',

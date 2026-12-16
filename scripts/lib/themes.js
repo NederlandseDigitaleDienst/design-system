@@ -729,9 +729,9 @@ function accentTextTokens(name, button) {
  */
 export const STATUS_TINT_IN_DARK = new Set([
 	'--components-card-is-hovered-background-color',
-	'--components-card-is-hovered-border-color',
+	'--components-card-is-hovered-highlight-border-color',
 	'--components-card-is-active-background-color',
-	'--components-card-is-active-border-color',
+	'--components-card-is-active-highlight-border-color',
 	'--components-rich-text-editor-drag-ghost-background-color',
 ]);
 

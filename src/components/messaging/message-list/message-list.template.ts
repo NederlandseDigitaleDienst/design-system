@@ -15,7 +15,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 				@scroll=${component._handleScroll}
 			>
 				${component.loading ? html`
-					<div class="message-list__loading">
+					<div class="message-list__older-items-loading-indicator">
 						<nldd-activity-indicator
 							size="24"
 							text=${component._t('components.message-list.loading-text')}
@@ -35,7 +35,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 						appearance="neutral-tinted"
 						size="sm"
 						icon="arrow-down"
-						text=${component._t('components.message-list.latest-action')}
+						text=${component._t('components.message-list.go-to-latest-action')}
 						tooltip-placement="top"
 						@click=${() => component.scrollToLatest()}
 					></nldd-icon-button>

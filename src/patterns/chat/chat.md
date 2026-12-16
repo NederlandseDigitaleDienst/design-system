@@ -62,7 +62,7 @@ Staat er een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) in de com
 
 **Wat je met een bericht kunt, zet je in `actions`.** Een [`nldd-message`](/componenten/message/) kent een vaste set: reageren, beantwoorden, kopiëren, beoordelen, opnieuw proberen, voorlezen, delen, doorsturen, bewerken en verwijderen. Noem wat er kan, in welke volgorde ook. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien en een vertaling ze overal meeneemt. Naast het bericht is plek voor twee knoppen, en de rest staat in een menu, met Verwijderen in rood onderaan. Een actie van je eigen app is een [`nldd-menu-item`](/componenten/menu/) in `slot="menu"`, en staat in dat menu boven Verwijderen. De knoppen verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Ingedrukt houden doet daar wat het altijd doet: tekst selecteren.
 
-**Kies per bericht wat er kan.** Op je eigen bericht reageer je niet, maar je bewerkt en verwijdert het wel. Kopiëren doet het bericht zelf, met opgemaakte tekst als Markdown en met zijn opmaak. Elke andere actie geeft `action` met de naam erin, en wat er dan gebeurt, bepaal je in je app: een veld om te beantwoorden, een bevestiging voor verwijderen. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van hem als knop naast het bericht te zetten.
+**Kies per bericht wat er kan.** Op je eigen bericht reageer je niet, maar je bewerkt en verwijdert het wel. Kopiëren doet het bericht zelf, met opgemaakte tekst als Markdown en met zijn opmaak. Voorlezen ook, met de stem van de browser; wil je een eigen stem, annuleer dan `action`. Elke andere actie geeft `action` met de naam erin, en wat er dan gebeurt, bepaal je in je app. Hoe dat eruitziet bij beantwoorden, bewerken en verwijderen, staat bij [een team](#met-een-team). Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van hem als knop naast het bericht te zetten.
 
 **Een dag en "Nieuw" zijn scheidingslijnen.** Een [`nldd-divider`](/componenten/divider/) met de dag als `text`, en een met `color="accent"` boven het eerste bericht dat de lezer nog niet zag. De lijst begint daarna een nieuwe reeks, dus het eerste bericht erna toont zijn afzender weer. Geef allebei een `heading-level`, één onder de titel van het gesprek: een schermlezer springt dan van dag naar dag, en meteen naar wat nieuw is.
 
@@ -96,6 +96,12 @@ Staat er een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) in de com
 
 **In een groep staat elk bericht onder zijn afzender.** Met `variant="plain"` op de [`nldd-message-list`](/componenten/message-list/) staan alle berichten, ook wat later binnenkomt, aan dezelfde kant, zonder vlak. Wie wat zei, lees je dan van boven naar beneden, hoeveel mensen er ook meedoen. Je eigen berichten staan ertussen en krijgen dus ook een avatar; `outgoing` blijft erop staan. Praat je met één persoon, neem dan bubbels. Kies per gesprek, op de lijst, en wissel niet per bericht. Een gesprek met een assistent is de uitzondering, zie verderop.
 
+**Wat je beantwoordt of bewerkt, staat boven het veld.** Zet een rij in `slot="top"` van de composer, met wat je doet en een kruisje dat het stopt: "Antwoord op Bram Jansen" met zijn tekst eronder, of "Bericht bewerken". Zo zie je bij het typen waar het over gaat, en verdwijnt het niet uit beeld als je verder scrolt. Stuur je het antwoord, dan staat het bericht waarop je reageert als citaat boven je tekst, in een [`nldd-box`](/componenten/box/).
+
+**Bewerken gebeurt in het veld, niet in het bericht.** Zet de tekst in `value` van de composer. De verstuurknop bewaart dan, en het kruisje laat het bericht zoals het was. Zet "Bewerkt" in `slot="footer"` van het bericht, zodat wie het al las, weet dat het veranderd is.
+
+**Vraag of je een bericht echt wilt verwijderen.** Wie het al las, mist het daarna, en het kan niet terug. Volg [onomkeerbare actie](/patronen/irreversible-action/): een [`nldd-modal-dialog`](/componenten/modal-dialog/) met `variant="alert"`, met eerst de knop die het bericht houdt. Laat op de plek van het bericht een [`nldd-text`](/componenten/text/) staan met "Dit bericht is verwijderd", met de avatar en zonder `actions` en `reactions`. Zo klopt een antwoord dat ernaar verwijst nog, en ziet iedereen dat er iets was. Geef de focus daarna aan dat bericht, want de knop die het menu opende, is weg.
+
 ## Reacties
 
 **Een reactie geef je met `react` in `actions`.** De knop opent zes emoji, elk een aan/uit-knop. Wat je zelf al gaf, staat aan, en nog een klik haalt het weg. Het bericht houdt dat bij in `reactions` en geeft `action` met de emoji in `reaction`. Wil je geen reacties, laat `react` dan weg.
@@ -128,8 +134,34 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Suggesties staan boven het veld en versturen meteen.** Zet ze als [`nldd-button`](/componenten/button/) met `size="sm"` in een [`nldd-container`](/componenten/container/) met `layout="wrap"`, in `slot="top"` van de composer. Zo blijven ze links staan en gaan ze door op de volgende regel, hoeveel het er ook zijn. Een [`nldd-button-group`](/componenten/button-group/) is voor hooguit drie knoppen, en stapelt ze over de volle breedte als ze niet passen. Een klik verstuurt de vraag, want wie een suggestie kiest, wil die vraag stellen. Haal de suggesties weg zodra het gesprek begonnen is.
 
+## Verbinding
+
+**Zeg het als de verbinding wegvalt, en houd vast wat iemand verstuurt.** Zet `reconnecting` op de [`nldd-messenger`](/componenten/messenger/) zodra de verbinding wegvalt, en haal het weg als hij terug is. Boven het veld staat dan dat het gesprek opnieuw verbindt. Verstuurt iemand intussen iets, dan blijft de tekst in het veld staan en hoort een schermlezer die regel nog een keer. Je app krijgt dan geen `send`, dus er gaat niets verloren en er komt niets dubbel aan. Is de verbinding terug, dan verstuurt de gebruiker het opnieuw.
+
+**Een gesprek dat elders verdergaat of afgelopen is, is `closed`.** Het veld maakt plaats voor de reden in `closed-text`, zoals "Je bent in een ander tabblad verdergegaan." Kan het gesprek hier weer verder, zet dan een knop in `slot="closed"`, en haal `closed` weg als dat gelukt is. Stond de focus in het veld, dan gaat hij naar die knop, en daarna weer terug naar het veld. Wat in het veld stond, blijft bewaard.
+
+```html
+<nldd-messenger
+  closed
+  closed-text="Je bent in een ander tabblad verdergegaan."
+>
+  <nldd-message-list accessible-label="Gesprek met Mijn Dienst"></nldd-message-list>
+  <nldd-message-composer
+    slot="footer"
+    name="bericht"
+    accessible-label="Bericht aan Mijn Dienst"
+    placeholder="Bericht"
+  ></nldd-message-composer>
+  <nldd-button
+    slot="closed"
+    size="sm"
+    text="Hier verdergaan"
+  ></nldd-button>
+</nldd-messenger>
+```
+
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het gesprek is een log met een naam, een nieuw bericht van een ander wordt één keer voorgelezen als het compleet is, de afzender van een vervolgbericht blijft hoorbaar, elke knop naast een bericht zegt bij welk bericht hij hoort, de knop met reacties noemt het aantal en de emoji, en de knop naar het nieuwste bericht verschijnt zodra je terugscrolt.
+Wat je gratis krijgt: het gesprek is een log met een naam, een nieuw bericht van een ander wordt één keer voorgelezen als het compleet is, de afzender van een vervolgbericht blijft hoorbaar, elke knop naast een bericht zegt bij welk bericht hij hoort, de knop met reacties noemt het aantal en de emoji, de knop naar het nieuwste bericht verschijnt zodra je terugscrolt, en wie verstuurt zonder verbinding, hoort opnieuw waarom het niet lukt.
 
 Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, en `landmarks="page"` op de pagina van het gesprek.

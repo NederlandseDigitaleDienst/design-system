@@ -37,8 +37,10 @@
  * `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was
  * good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`.
  * Unset it is `copy`; empty there are none. Each fires `action` with its name
- * in `detail.action`, and what follows is up to the app. Copying and adding
- * an emoji the message does itself.
+ * in `detail.action`, and what follows is up to the app. Copying, adding an
+ * emoji and reading aloud the message does itself. It reads with the voice of
+ * the browser, in the language of the message, one message at a time; the
+ * item then stops it. Cancel `action` to read with a voice of your own.
  *
  * Beside a bubble, or in the top corner of a `plain` message, there are two
  * places. `react`, `reply`, `copy` and `retry` can stand there as a button;
@@ -119,7 +121,7 @@
  *
  * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`, or of the menu.
  *
- * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Not for `copy`, which the message does itself.
+ * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
  * @fires reactions-click - The button with the reactions was pressed, just before it opens its popover: fill one of `reaction-popover` here.
  */
 import { LitElement, type PropertyValues } from 'lit';
@@ -128,15 +130,15 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
 import { copyToClipboard, isClipboardAvailable } from '../../../utilities/clipboard.js';
-import { CopyButtonController } from '../../../utilities/copy-button-controller.js';
+import { COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/copy-button-controller.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
-import { hasSlotContent, holdsContent, slottedNodes } from '../../../utilities/slot-content.js';
+import { slottedNodes } from '../../../utilities/slot-content.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml } from '../../../utilities/plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
-import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_BESIDE, PLACES_IN_ROW, RATINGS, TOUCH_DURATION_MS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
+import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_BESIDE, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
@@ -168,6 +170,20 @@ export type MessageVariant = 'bubble' | 'plain';
 export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
 /** What a tap in the message is for itself, and not to show the actions. */
 const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
+
+/** What shows without text of its own: an element with a `text`, such as an
+ *  nldd-text, and media. */
+const SHOWN = '[text]:not([text=""]), img, picture, svg, video, canvas';
+
+/**
+ * Whether the text of a message has something to read or see. An element alone
+ * is not enough: an empty nldd-rich-text, as a framework renders it before the
+ * text comes in, would get a button to copy nothing.
+ */
+function holdsText(nodes: readonly Node[]): boolean {
+	return nodes.some((node) => (node.textContent ?? '').trim() !== ''
+		|| (node instanceof Element && (node.matches(SHOWN) || node.querySelector(SHOWN) !== null)));
+}
 
 /** The text of a node in the flat tree: into shadow roots, through their slots. */
 function readText(node: Node): string {
@@ -235,6 +251,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_hidesAuthor = false;
 
+	/** @internal Set by an nldd-message-list that stands on the tinted surface. */
+	@state()
+	_listOnTinted = false;
+
+	/** The nldd-attachments in `attachments`, which get the surface they stand on. */
+	private _tiles: Element[] = [];
+
 	/** @internal Whether an avatar is slotted. */
 	@state()
 	_hasAvatar = false;
@@ -291,6 +314,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_focusIn = false;
 
+	/** @internal Whether the browser reads this message aloud. */
+	@state()
+	_speaking = false;
+
+	private _utterance: SpeechSynthesisUtterance | null = null;
+
 	/** @internal Whether the button of the menu shows the outcome of copying. */
 	@state()
 	_copiedFromMenu = false;
@@ -335,25 +364,38 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * closed when they leave.
 	 */
 	get _actionsInView(): boolean {
-		return this.showActions || this._pointerIn || this._focusIn || this._menuOpen || this._reactionsOpen || this._tapped || this._copy.state !== 'idle';
+		return this.showActions || this._pointerIn || this._focusIn || this._menuOpen || this._reactionsOpen || this._tapped || this._copy.state !== 'idle' || this._speaking;
 	}
+
+	/** Text can come into an element that is there already, without a slotchange. */
+	private _textObserver: MutationObserver | null = null;
 
 	override connectedCallback(): void {
 		super.connectedCallback();
 		// Before the first slotchange, so the button to copy does not come in later.
-		if (!this.hasUpdated) this._hasText = holdsContent(slottedNodes(this));
+		this._readText();
+		this._textObserver = new MutationObserver(this._readText);
+		this._textObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['text'] });
 		// Moved: the menu is a new one, which the button has to open.
-		else this.requestUpdate();
+		if (this.hasUpdated) this.requestUpdate();
 	}
+
+	private _readText = (): void => {
+		this._hasText = holdsText(slottedNodes(this));
+	};
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
+		this._textObserver?.disconnect();
+		this._textObserver = null;
 		this._setTapped(false);
 		this._watchPopover(null);
 		clearTimeout(this._copiedTimer);
 		this._copiedFromMenu = false;
+		if (this._speaking) this._stopReading();
 		// What the list said; the one it lands in next says it again.
 		this._listVariant = undefined;
+		this._listOnTinted = false;
 		this._hidesAuthor = false;
 	}
 
@@ -375,6 +417,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
+		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
 		const react = this.renderRoot.querySelector<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button');
 		if (react) react.popoverTargetElement = this._emojiTarget;
@@ -529,6 +572,39 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const box = document.createElement('div');
 		box.append(content.cloneNode(true));
 		return copyToClipboard(toMarkdown(content), box.innerHTML);
+	}
+
+	/**
+	 * Reads the text with the voice of the browser, in the language of the
+	 * message. One message at a time: the browser has one queue, so a new
+	 * reading stops the one before. Without that voice the app does it.
+	 */
+	private _readAloud(): void {
+		const synthesis = 'speechSynthesis' in window ? window.speechSynthesis : null;
+		if (!this._emit({ action: 'read-aloud' }, true) || !synthesis) return;
+		const box = document.createElement('div');
+		box.append(toPlainHtml(this._content));
+		const text = (box.textContent ?? '').replace(/\s+/g, ' ').trim();
+		if (!text) return;
+		synthesis.cancel();
+		const utterance = new SpeechSynthesisUtterance(text);
+		utterance.lang = this.closest<HTMLElement>('[lang]')?.lang || document.documentElement.lang;
+		const done = () => {
+			if (this._utterance !== utterance) return;
+			this._utterance = null;
+			this._speaking = false;
+		};
+		utterance.addEventListener('end', done);
+		utterance.addEventListener('error', done);
+		this._utterance = utterance;
+		this._speaking = true;
+		synthesis.speak(utterance);
+	}
+
+	private _stopReading(): void {
+		this._utterance = null;
+		this._speaking = false;
+		if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 	}
 
 	/** Fires `action`, and says whether the app let it go ahead. */
@@ -687,6 +763,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 				if (action === 'delete') continue;
 				if (action === 'react' && !this.reactionPopover) entries.push(this._emojiItem());
 				else if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
+				else if (action === 'read-aloud' && this._speaking) entries.push(this._menuItem('components.message.stop-reading-aloud-action', 'stop', () => this._stopReading()));
 				else entries.push(this._menuItem(MESSAGE_ACTIONS[action].text, MESSAGE_ACTIONS[action].icon, () => this._runFromMenu(action)));
 			}
 			if (this._menuItems.length) {
@@ -740,8 +817,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._copiedFromMenu = this._copy.state !== 'idle';
 			if (['touch', 'pen'].includes(this._pointerType)) {
 				clearTimeout(this._copiedTimer);
-				this._copiedTimer = setTimeout(this._clearCopied, TOUCH_DURATION_MS);
+				this._copiedTimer = setTimeout(this._clearCopied, COPY_TOUCH_DURATION_MS);
 			}
+			return;
+		}
+		if (action === 'read-aloud') {
+			this._readAloud();
 			return;
 		}
 		this._emit({ action });
@@ -826,8 +907,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/** @internal */
-	_handleSlotChange = (event: Event): void => {
-		this._hasText = hasSlotContent(event.target as HTMLSlotElement);
+	_handleSlotChange = (): void => {
+		this._readText();
 		this._fitRichText();
 	};
 
@@ -838,8 +919,20 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (slot.name === 'avatar') this._hasAvatar = assigned.length > 0;
 		else if (slot.name === 'menu') this._menuItems = assigned.filter((item) => item.localName === 'nldd-menu-item');
 		else if (slot.name === 'footer') this._hasFooter = assigned.length > 0;
-		else if (slot.name === 'attachments') this._hasAttachments = assigned.length > 0;
+		else if (slot.name === 'attachments') {
+			this._hasAttachments = assigned.length > 0;
+			this._tiles = assigned.filter((item) => item.localName === 'nldd-attachment');
+			this._paintTiles();
+		}
 	};
+
+	/** A tile stands out from the surface under it: base in a bubble, tinted on
+	 *  the page, and the other way round when the list itself is tinted, which
+	 *  makes the bubble of someone else base. */
+	private _paintTiles(): void {
+		const onBase = this._shownVariant === 'bubble' ? !this.outgoing && this._listOnTinted : !this._listOnTinted;
+		for (const tile of this._tiles) tile.setAttribute('background', onBase ? 'tinted' : 'base');
+	}
 
 	override render() {
 		return messageTemplate(this);

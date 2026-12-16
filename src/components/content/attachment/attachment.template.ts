@@ -5,7 +5,8 @@ import '../../actions/icon-button/icon-button.js';
 import '../../status-and-feedback/progress-circle/progress-circle.js';
 import '../icon/icon.js';
 import '../tooltip/tooltip.js';
-import { fileFormatIcon, splitForTruncation } from '../../../utilities/file-name.js';
+import { fileFormatIcon, splitName } from '../../../utilities/file-name.js';
+import { splitForTruncation } from '../../../utilities/truncate-middle.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
@@ -45,10 +46,10 @@ function renderImage(component: NLDDAttachment): TemplateResult {
 /** Why it failed, and the button to try again, as one line: "Mislukt. Probeer opnieuw". */
 function renderError(component: NLDDAttachment): TemplateResult {
 	const error = component._shownError;
-	if (!component.retryable) return html`<span class="attachment__supporting-text">${error}</span>`;
+	if (!component.retryable) return html`<span class="attachment__error-text">${error}</span>`;
 	return html`
 		<span class="attachment__error">
-			<span class="attachment__supporting-text">${/[.!?…]$/.test(error) ? error : `${error}.`}</span>
+			<span class="attachment__error-text">${/[.!?…]$/.test(error) ? error : `${error}.`}</span>
 			<button class="attachment__retry-button"
 				type="button"
 				aria-label=${component._t('components.attachment.retry-accessible-label', { name: component.text })}
@@ -61,7 +62,7 @@ function renderError(component: NLDDAttachment): TemplateResult {
 }
 
 function renderFile(component: NLDDAttachment): TemplateResult {
-	const [start, end] = splitForTruncation(component.text);
+	const [start, end] = splitForTruncation(component.text, splitName(component.text)[1]);
 	return html`
 		${component.loading ? renderProgress(component) : html`
 			<span class="attachment__icon">
@@ -72,11 +73,11 @@ function renderFile(component: NLDDAttachment): TemplateResult {
 			</span>
 		`}
 		<span class="attachment__text">
-			<span class="attachment__accessible-name">${component.text}</span>
-			<span class="attachment__name"
+			<span class="attachment__accessible-file-name">${component.text}</span>
+			<span class="attachment__file-name"
 				aria-hidden="true"
 			>
-				<span class="attachment__name-start">${start}</span><span class="attachment__name-end">${end}</span>
+				<span class="attachment__file-name-start">${start}</span><span class="attachment__file-name-end">${end}</span>
 			</span>
 			${component.invalid ? renderError(component) : component.supportingText ? html`<span class="attachment__supporting-text">${component.supportingText}</span>` : nothing}
 		</span>

@@ -19,19 +19,23 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 			>
 				<slot></slot>
 				<div class="messenger__footer">
-					<div class="messenger__status ${classMap({ 'has-text': Boolean(status) })}"
-						role="status"
-					>
+					<div class="messenger__status ${classMap({ 'has-text': Boolean(status) })}">
 						${status ? html`
 							<nldd-text
 								color="secondary"
 								size="sm"
 								horizontal-alignment="center"
 								text=${status}
+								aria-hidden="true"
 							></nldd-text>
 						` : nothing}
+						<span class="messenger__announcement"
+							role="status"
+						>
+							${component._repeating ? '' : status}
+						</span>
 					</div>
-					<div class="messenger__closed"
+					<div class="messenger__closed-notice"
 						?hidden=${!closed}
 					>
 						<slot name="closed"></slot>

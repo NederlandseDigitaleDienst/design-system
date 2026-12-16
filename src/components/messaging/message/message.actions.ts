@@ -74,9 +74,6 @@ export const EMOJI: { emoji: string; text: Key }[] = [
 export const PLACES_BESIDE = 2;
 export const PLACES_IN_ROW = 5;
 
-/** How long the outcome of copying from the menu stays after a tap. */
-export const TOUCH_DURATION_MS = 2000;
-
 /** What stands as a button, and what goes in the menu. */
 export interface MessageActionLayout {
 	buttons: MessageAction[];

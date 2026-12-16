@@ -93,6 +93,53 @@ describe('patroon: chat', () => {
 		expect(people).toEqual([...template.querySelectorAll('nldd-popover nldd-list-item')].map((row) => [...row.querySelectorAll('nldd-text-cell')].map((cell) => cell.getAttribute('text'))));
 	});
 
+	it('beantwoordt, bewerkt en verwijdert, met wat het veld doet erboven', async () => {
+		root = MetEenTeam.render();
+		document.body.append(root);
+		await waitForUpdate(root.querySelector('nldd-message')!);
+		const [, bram, own] = root.querySelectorAll<HTMLElement>('nldd-message');
+		const composer = root.querySelector<HTMLElement & { value: string }>('nldd-message-composer')!;
+		const dialog = root.querySelector<HTMLElement & { open: boolean }>('nldd-modal-dialog')!;
+		const act = (message: HTMLElement, action: string) => message.dispatchEvent(new CustomEvent('action', { bubbles: true, composed: true, detail: { action } }));
+		const bar = () => [...composer.querySelectorAll(':scope > [slot="top"] nldd-text')].map((line) => line.getAttribute('text'));
+		const send = (value: string) => composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
+		const shown = () => vi.waitFor(() => expect(dialog.shadowRoot!.querySelector('dialog')!.open).toBe(true));
+
+		act(bram, 'reply');
+		expect(bar()).toEqual(['Antwoord op Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		send('Ik pak hem op.');
+		expect(bar()).toEqual([]);
+		const reply = [...root.querySelectorAll('nldd-message')].at(-1)!;
+		expect([...reply.querySelectorAll(':scope > nldd-box nldd-text')].map((line) => line.getAttribute('text'))).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		expect(reply.getAttribute('actions')).toBe(own.getAttribute('actions'));
+
+		act(own, 'edit');
+		expect(bar()).toEqual(['Bericht bewerken']);
+		expect(composer.value).toBe('Die doe ik morgen.');
+		// The cross leaves the message as it was.
+		composer.querySelector<HTMLElement>(':scope > [slot="top"] nldd-icon-button')!.click();
+		expect([bar(), composer.value]).toEqual([[], '']);
+		act(own, 'edit');
+		send('Die doe ik vandaag.');
+		expect(own.querySelector(':scope > nldd-rich-text')!.textContent).toBe('Die doe ik vandaag.');
+		expect(own.querySelector(':scope > [slot="footer"]')!.getAttribute('text')).toBe('Bewerkt');
+
+		// Keeping it changes nothing; deleting leaves a line in its place.
+		act(own, 'delete');
+		await shown();
+		const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
+		dialog.querySelector<HTMLElement>('nldd-button[appearance="primary"]')!.click();
+		await closed;
+		expect(own.querySelector(':scope > nldd-rich-text')).not.toBeNull();
+		act(own, 'delete');
+		await shown();
+		dialog.querySelector<HTMLElement>('nldd-button[appearance="destructive"]')!.click();
+		expect(dialog.open).toBe(false);
+		expect([...own.children].map((child) => child.getAttribute('slot') ?? child.getAttribute('text'))).toEqual(['avatar', 'Dit bericht is verwijderd']);
+		expect([own.getAttribute('actions'), own.hasAttribute('reactions')]).toEqual(['', false]);
+		await vi.waitFor(() => expect(document.activeElement).toBe(own));
+	});
+
 	it('zegt bij elke knop naast een bericht bij welk bericht hij hoort', async () => {
 		for (const html of [markup, team]) {
 			await render(html);

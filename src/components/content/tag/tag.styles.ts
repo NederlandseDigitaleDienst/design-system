@@ -18,8 +18,8 @@ export const tagStyles = css`
 		--_tag-block-padding: var(--primitives-space-3);
 		--_tag-gap: var(--primitives-space-3);
 		--_tag-content-color: var(--semantics-categories-neutral-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-neutral-tinted-highlight-border-color);
-		--_tag-border-width: var(--primitives-border-width-thin);
+		--_tag-highlight-border-color: var(--semantics-categories-neutral-tinted-highlight-border-color);
+		--_tag-highlight-border-width: var(--primitives-border-width-thin);
 		--_tag-font: var(--primitives-font-body-sm-medium-flat);
 		--_tag-icon-size: var(--primitives-space-16);
 		--_tag-icon-offset-correction: var(--primitives-space-1);
@@ -45,25 +45,25 @@ export const tagStyles = css`
 	:host([color="accent"]) {
 		--_tag-background-color: var(--semantics-categories-accent-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-accent-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-accent-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-accent-tinted-highlight-border-color);
 	}
 
 	:host([color="success"]) {
 		--_tag-background-color: var(--semantics-categories-success-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-success-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-success-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-success-tinted-highlight-border-color);
 	}
 
 	:host([color="warning"]) {
 		--_tag-background-color: var(--semantics-categories-warning-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-warning-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-warning-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-warning-tinted-highlight-border-color);
 	}
 
 	:host([color="critical"]) {
 		--_tag-background-color: var(--semantics-categories-critical-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-critical-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-critical-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-critical-tinted-highlight-border-color);
 	}
 
 	/* ### Rijkskleuren */
@@ -71,109 +71,109 @@ export const tagStyles = css`
 	:host([color="lintblauw"]) {
 		--_tag-background-color: var(--semantics-categories-lintblauw-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-lintblauw-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-lintblauw-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-lintblauw-tinted-highlight-border-color);
 	}
 
 	:host([color="donkerblauw"]) {
 		--_tag-background-color: var(--semantics-categories-donkerblauw-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-donkerblauw-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-donkerblauw-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-donkerblauw-tinted-highlight-border-color);
 	}
 
 	:host([color="hemelblauw"]) {
 		--_tag-background-color: var(--semantics-categories-hemelblauw-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-hemelblauw-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-hemelblauw-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-hemelblauw-tinted-highlight-border-color);
 	}
 
 	:host([color="lichtblauw"]) {
 		--_tag-background-color: var(--semantics-categories-lichtblauw-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-lichtblauw-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-lichtblauw-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-lichtblauw-tinted-highlight-border-color);
 	}
 
 	:host([color="paars"]) {
 		--_tag-background-color: var(--semantics-categories-paars-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-paars-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-paars-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-paars-tinted-highlight-border-color);
 	}
 
 	:host([color="violet"]) {
 		--_tag-background-color: var(--semantics-categories-violet-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-violet-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-violet-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-violet-tinted-highlight-border-color);
 	}
 
 	:host([color="robijnrood"]) {
 		--_tag-background-color: var(--semantics-categories-robijnrood-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-robijnrood-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-robijnrood-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-robijnrood-tinted-highlight-border-color);
 	}
 
 	:host([color="roze"]) {
 		--_tag-background-color: var(--semantics-categories-roze-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-roze-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-roze-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-roze-tinted-highlight-border-color);
 	}
 
 	:host([color="rood"]) {
 		--_tag-background-color: var(--semantics-categories-rood-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-rood-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-rood-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-rood-tinted-highlight-border-color);
 	}
 
 	:host([color="oranje"]) {
 		--_tag-background-color: var(--semantics-categories-oranje-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-oranje-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-oranje-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-oranje-tinted-highlight-border-color);
 	}
 
 	:host([color="donkergeel"]) {
 		--_tag-background-color: var(--semantics-categories-donkergeel-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-donkergeel-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-donkergeel-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-donkergeel-tinted-highlight-border-color);
 	}
 
 	:host([color="geel"]) {
 		--_tag-background-color: var(--semantics-categories-geel-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-geel-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-geel-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-geel-tinted-highlight-border-color);
 	}
 
 	:host([color="donkerbruin"]) {
 		--_tag-background-color: var(--semantics-categories-donkerbruin-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-donkerbruin-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-donkerbruin-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-donkerbruin-tinted-highlight-border-color);
 	}
 
 	:host([color="bruin"]) {
 		--_tag-background-color: var(--semantics-categories-bruin-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-bruin-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-bruin-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-bruin-tinted-highlight-border-color);
 	}
 
 	:host([color="donkergroen"]) {
 		--_tag-background-color: var(--semantics-categories-donkergroen-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-donkergroen-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-donkergroen-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-donkergroen-tinted-highlight-border-color);
 	}
 
 	:host([color="groen"]) {
 		--_tag-background-color: var(--semantics-categories-groen-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-groen-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-groen-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-groen-tinted-highlight-border-color);
 	}
 
 	:host([color="mosgroen"]) {
 		--_tag-background-color: var(--semantics-categories-mosgroen-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-mosgroen-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-mosgroen-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-mosgroen-tinted-highlight-border-color);
 	}
 
 	:host([color="mintgroen"]) {
 		--_tag-background-color: var(--semantics-categories-mintgroen-tinted-background-color);
 		--_tag-content-color: var(--semantics-categories-mintgroen-tinted-content-color);
-		--_tag-border-color: var(--semantics-categories-mintgroen-tinted-highlight-border-color);
+		--_tag-highlight-border-color: var(--semantics-categories-mintgroen-tinted-highlight-border-color);
 	}
 
 	:host([hidden]) {
@@ -189,7 +189,7 @@ export const tagStyles = css`
 		border-radius: var(--_tag-corner-radius);
 		/* Inset box-shadow rather than a border so the outline never adds to
 		   the tag's size or shifts the text. */
-		box-shadow: inset 0 0 0 var(--_tag-border-width) var(--_tag-border-color);
+		box-shadow: inset 0 0 0 var(--_tag-highlight-border-width) var(--_tag-highlight-border-color);
 		background-color: var(--_tag-background-color);
 		max-width: 100%;
 		min-height: var(--_tag-min-height);

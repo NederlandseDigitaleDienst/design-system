@@ -31,6 +31,7 @@
  * @keywords bijlage, bestand, file, image, afbeelding, upload, thumbnail, chat
  * @related nldd-message-composer, nldd-message, nldd-file-field, nldd-image
  *
+ * @attr {'base'|'tinted'} background - Surface of the tile, with the border that goes with it: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it, after the surface the tile stands on.
  * @attr {'md'|'lg'} size - Size of an image: 'md' is a square tile (default), 'lg' shows the whole image, up to 320 by 240 pixels. No effect on a file.
  * @attr {string} text - The file name, with its extension: the icon of the format follows from it
  * @attr {string} supporting-text - A second line under the name of a file, such as its size
@@ -63,6 +64,7 @@ import { attachmentStyles } from './attachment.styles.js';
 import { attachmentTemplate } from './attachment.template.js';
 
 export type AttachmentSize = 'md' | 'lg';
+export type AttachmentBackground = 'base' | 'tinted';
 
 /** Every name that may be cut short, in one pass: a message can have many. */
 const nameObserver = sharedResizeObserver<NLDDAttachment>((attachments) => {
@@ -76,6 +78,9 @@ const nameObserver = sharedResizeObserver<NLDDAttachment>((attachments) => {
 export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentTranslations) {
 
 	static override styles = attachmentStyles;
+
+	@property({ type: String, converter: reflectNonDefault('tinted'), reflect: true })
+	background: AttachmentBackground = 'tinted';
 
 	@property({ type: String, converter: reflectNonDefault('md'), reflect: true })
 	size: AttachmentSize = 'md';
@@ -170,7 +175,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	/** Follows the start of the name, which gives way first. It is only there for
 	 *  a file. Observing reports once, so a new name is measured by it as well. */
 	private _watchName(again = false): void {
-		const name = this.shadowRoot?.querySelector('.attachment__name-start') ?? null;
+		const name = this.shadowRoot?.querySelector('.attachment__file-name-start') ?? null;
 		if (name === this._observedName && !again) return;
 		if (this._observedName) nameObserver.unobserve(this._observedName, this);
 		this._observedName = name;
@@ -179,7 +184,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	/** @internal */
 	_measureCut(): boolean {
-		const name = this.shadowRoot?.querySelector('.attachment__name-start');
+		const name = this.shadowRoot?.querySelector('.attachment__file-name-start');
 		return name ? name.scrollWidth > name.clientWidth : false;
 	}
 

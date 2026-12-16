@@ -25,6 +25,7 @@ export const nlddMessageTranslations = {
 	'components.message.bad-answer-label': 'Slecht antwoord',
 	'components.message.retry-action': 'Probeer opnieuw',
 	'components.message.read-aloud-action': 'Lees voor',
+	'components.message.stop-reading-aloud-action': 'Stop met voorlezen',
 	'components.message.to-share-action': 'Delen',
 	'components.message.to-forward-action': 'Doorsturen',
 	'components.message.to-edit-action': 'Bewerken',

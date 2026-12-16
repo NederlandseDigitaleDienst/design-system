@@ -576,16 +576,14 @@ describe('nldd-file-field', () => {
 		const shown = (el: NLDDFileField) => el.shadowRoot!.querySelector('.file-field__name')!.textContent!.trim();
 		const tooltip = (el: NLDDFileField) => el.shadowRoot!.querySelector('nldd-tooltip')!;
 
-		it('is cut in the middle to the width it has, with the whole name in a tooltip', async () => {
-			el = await fixture<NLDDFileField>('<nldd-file-field style="width: 400px"></nldd-file-field>');
+		it('is cut to the lines it has, its start giving way and its end in view, with the whole name in a tooltip', async () => {
+			el = await fixture<NLDDFileField>('<nldd-file-field style="width: 260px"></nldd-file-field>');
 			await waitForUpdate(el);
 			choose(el, txt(long));
 			await vi.waitFor(() => expect(shown(el)).toContain('…'));
 			const [start, end] = shown(el).split('…');
 			expect(long.startsWith(start)).toBe(true);
-			expect(long.endsWith(end)).toBe(true);
-			expect(end.endsWith('.png')).toBe(true);
-			expect(Math.abs(start.length - (end.length - 4))).toBeLessThanOrEqual(2);
+			expect(end).toBe('bijlagen.png');
 			expect(tooltip(el).getAttribute('text')).toBe(long);
 			expect(tooltip(el).getAttribute('timing')).toBe('delay');
 			expect(fullName(el)).toBe(long);
@@ -618,8 +616,20 @@ describe('nldd-file-field', () => {
 			expect(shown(el).replace('…', '')).not.toMatch(/\s/);
 		});
 
+		it('leaves a cut on one line to CSS, with the same end in view', async () => {
+			el = await fixture<NLDDFileField>('<nldd-file-field variant="area" style="width: 320px"></nldd-file-field>');
+			await waitForUpdate(el);
+			choose(el, txt(long));
+			await vi.waitFor(() => expect(tooltip(el).getAttribute('timing')).toBe('delay'));
+			const root = el.shadowRoot!;
+			expect(root.querySelector('.file-field__name-end')!.textContent).toBe('bijlagen.png');
+			const start = root.querySelector<HTMLElement>('.file-field__name-start')!;
+			expect(start.scrollWidth).toBeGreaterThan(start.clientWidth);
+			expect(el._fittedName).toBeNull();
+		});
+
 		it('falls back to the CSS cut while it has no width, instead of keeping an old one', async () => {
-			el = await fixture<NLDDFileField>('<nldd-file-field style="width: 400px"></nldd-file-field>');
+			el = await fixture<NLDDFileField>('<nldd-file-field style="width: 260px"></nldd-file-field>');
 			await waitForUpdate(el);
 			choose(el, txt(long));
 			await vi.waitFor(() => expect(shown(el)).toContain('…'));

@@ -207,9 +207,9 @@
 	/* ## Card */
 
 	--components-card-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-accent-100));
-	--components-card-is-hovered-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
+	--components-card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
 	--components-card-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
-	--components-card-is-active-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
+	--components-card-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
 
 
 	/* ## Date picker */

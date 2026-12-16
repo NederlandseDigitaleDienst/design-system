@@ -46,13 +46,8 @@ export const dividerStyles = css`
 		margin: 0;
 		border: none;
 		background-color: var(--_divider-line-color);
-		width: 100%;
-		height: var(--_divider-line-thickness);
-	}
-
-	.divider > .divider__line {
-		width: auto;
 		min-width: var(--_divider-line-min-width);
+		height: var(--_divider-line-thickness);
 		flex-grow: 1;
 	}
 

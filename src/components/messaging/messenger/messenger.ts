@@ -36,7 +36,8 @@
  * on elsewhere or has ended, such as in another tab or by the other side: the
  * field makes way for the reason in `closed-text`, and a button in `closed` can
  * take it up again here. The field keeps what it held, and comes back with it
- * when `closed` goes. A screen reader hears either line once.
+ * when `closed` goes, with the focus if it was on that button. A screen reader
+ * hears either line once, and again when the user sends while it holds.
  *
  * With `attachable` on the composer, a file can be dropped anywhere on the
  * messenger: the composer takes it.
@@ -65,12 +66,16 @@ import { nlddMessengerTranslations } from './messenger.i18n.js';
 import { messengerStyles } from './messenger.styles.js';
 import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
+import { focusAsLastInput } from '../../../utilities/return-focus.js';
 
 /** A screen this low has no room for the messages and the field apart: every phone
  *  in landscape. In rem, as the breakpoints are. */
 const LOW_SCREEN = '(max-height: 30rem)';
 /** The same for a messenger that is this low on a higher screen. */
 const LOW = 240;
+/** How long the status is out of its live region before it comes back: long
+ *  enough for a screen reader to take the second time as a new announcement. */
+const REPEAT_DELAY_MS = 100;
 
 export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
 
@@ -120,7 +125,16 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		super();
 		// Before any listener on the composer, htmx's included: the message stays in the field.
 		this.addEventListener('send', this._handleSend, { capture: true });
+		this.addEventListener('focusin', this._handleFocusIn);
 	}
+
+	/** Whether focus was last on what takes the conversation up again: an app
+	 *  may take that button away as `closed` goes, with the focus on it. */
+	private _focusWasInClosed = false;
+
+	private _handleFocusIn = (event: FocusEvent): void => {
+		this._focusWasInClosed = event.target instanceof Element && Boolean(event.target.closest('[slot="closed"]'));
+	};
 
 	private _handleSend = (event: Event): void => {
 		if (!this.reconnecting && !this.closed) return;
@@ -128,7 +142,24 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (!footer || !(event.target instanceof Node) || !footer.contains(event.target)) return;
 		event.preventDefault();
 		event.stopPropagation();
+		this._repeatStatus();
 	};
+
+	/** @internal Whether the status is out of the live region for a moment. */
+	@state()
+	_repeating = false;
+
+	private _repeatTimer = 0;
+
+	/** The user sent while it cannot: the line was heard once already, so it is
+	 *  taken out of the live region and put back, and heard again. */
+	private _repeatStatus(): void {
+		window.clearTimeout(this._repeatTimer);
+		this._repeating = true;
+		this._repeatTimer = window.setTimeout(() => {
+			this._repeating = false;
+		}, REPEAT_DELAY_MS);
+	}
 
 	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
 	get _statusText(): string {
@@ -155,6 +186,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._lowScreen.removeEventListener('change', this._handleResize);
 		this._resize?.disconnect();
 		this._resize = null;
+		window.clearTimeout(this._repeatTimer);
+		this._repeating = false;
 	}
 
 	private get _list(): NLDDMessageList | null {
@@ -189,18 +222,23 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	};
 
 	override willUpdate(changed: PropertyValues): void {
-		// Focus in the field that goes out of view goes to what takes it up again.
-		if (changed.has('closed') && this.closed && this.querySelector(':scope > [slot="footer"]')?.matches(':focus-within')) {
-			this._focusAfterClose = true;
+		if (!changed.has('closed')) return;
+		// Focus in what goes out of view goes to what takes its place: the button
+		// that takes the conversation up again, and back to the field.
+		const leaving = this.closed ? 'footer' : 'closed';
+		const lost = !this.closed && this._focusWasInClosed && (!document.activeElement || document.activeElement === document.body);
+		if (lost || this.querySelector(`:scope > [slot="${leaving}"]`)?.matches(':focus-within')) {
+			this._focusTo = this.closed ? 'closed' : 'footer';
 		}
 	}
 
-	private _focusAfterClose = false;
+	private _focusTo: 'closed' | 'footer' | null = null;
 
 	override updated(changed: PropertyValues): void {
-		if (this._focusAfterClose) {
-			this._focusAfterClose = false;
-			this.querySelector<HTMLElement>(':scope > [slot="closed"]')?.focus();
+		if (this._focusTo) {
+			const target = this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`);
+			this._focusTo = null;
+			if (target) focusAsLastInput(target);
 		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);

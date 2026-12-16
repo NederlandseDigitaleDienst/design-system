@@ -16,11 +16,12 @@ interface CopyButtonOptions {
 }
 
 /** Time to cross from the button onto the tooltip without losing it. */
-const LEAVE_DELAY_MS = 300;
+export const COPY_LEAVE_DELAY_MS = 300;
 
-/** How long the outcome of a tap stays: on touch nothing ever leaves the
- *  button, so the focus would hold it until the next tap elsewhere. */
-const TOUCH_DURATION_MS = 2000;
+/** How long the outcome of copying stays after a tap: on touch nothing ever
+ *  leaves the button, so the focus would hold it until the next tap elsewhere.
+ *  Also for copying without this controller, from a menu or a code block. */
+export const COPY_TOUCH_DURATION_MS = 2000;
 
 /**
  * A button that copies, and says whether that worked: a check mark and a
@@ -80,7 +81,7 @@ export class CopyButtonController implements ReactiveController {
 		clearTimeout(this._timer);
 		if (!this.host.isConnected) return;
 		this._setState(outcome);
-		if (this._pointerType && this._pointerType !== 'mouse') this._clearAfter(TOUCH_DURATION_MS);
+		if (this._pointerType && this._pointerType !== 'mouse') this._clearAfter(COPY_TOUCH_DURATION_MS);
 	};
 
 	private _clearAfter(delay: number): void {
@@ -107,7 +108,7 @@ export class CopyButtonController implements ReactiveController {
 		// With focus on the button the outcome stays: a tap and a click both
 		// focus it, and on touch the pointer leaves right after the tap.
 		if (this._state === 'idle' || this._button?.matches(':focus-within')) return;
-		this._clearAfter(LEAVE_DELAY_MS);
+		this._clearAfter(COPY_LEAVE_DELAY_MS);
 	};
 
 	/**

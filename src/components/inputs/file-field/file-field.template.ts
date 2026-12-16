@@ -8,7 +8,8 @@ import '../../content/tooltip/tooltip.js';
 import '../../actions/menu/menu.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 import type { DropRejection } from '../../../utilities/file-drop.js';
-import { fileFormatIcon, splitForTruncation } from '../../../utilities/file-name.js';
+import { fileFormatIcon, splitName } from '../../../utilities/file-name.js';
+import { splitForTruncation } from '../../../utilities/truncate-middle.js';
 import { fileNameBreaks } from '../../../utilities/file-name-breaks.js';
 
 function fileIcon(component: NLDDFileField): string {
@@ -249,12 +250,12 @@ function renderEmpty(component: NLDDFileField): TemplateResult {
 	`;
 }
 
-/** A name as it fits: cut in the middle once measured, on one line or on the
- *  lines the field has, before that cut by CSS with its end in view. A screen
- *  reader reads the whole name either way, and a name that is cut short shows
- *  whole in a tooltip. */
+/** A name as it fits, its start giving way and its end in view: cut by CSS on
+ *  one line, and once measured on the lines the field has. A screen reader
+ *  reads the whole name either way, and a name that is cut short shows whole
+ *  in a tooltip. */
 function renderName(component: NLDDFileField, name: string): TemplateResult {
-	const [start, end] = splitForTruncation(name);
+	const [start, end] = splitForTruncation(name, splitName(name)[1]);
 	const shown = component._fittedName === null
 		? html`<span class="file-field__name-start">${start}</span>${end
 			? html`<span class="file-field__name-end">${end}</span>`

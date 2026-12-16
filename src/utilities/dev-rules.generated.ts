@@ -1415,6 +1415,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-admonition[variant]:not([variant=\"accent\"], [variant=\"critical\"], [variant=\"neutral\"], [variant=\"success\"], [variant=\"warning\"])"
 	},
 	{
+		"id": "invalid-value-attachment-background",
+		"message": "`background` on nldd-attachment takes: base, tinted.",
+		"context": "nldd-attachment[background]:not([background=\"base\"], [background=\"tinted\"])"
+	},
+	{
 		"id": "invalid-value-attachment-size",
 		"message": "`size` on nldd-attachment takes: lg, md.",
 		"context": "nldd-attachment[size]:not([size=\"lg\"], [size=\"md\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"

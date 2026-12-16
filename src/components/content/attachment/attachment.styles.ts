@@ -8,10 +8,14 @@ export const attachmentStyles = css`
 
 	:host {
 		--_attachment-corner-radius: var(--semantics-controls-md-corner-radius);
-		--_attachment-background-color: var(--context-attachment-background-color, var(--semantics-surfaces-tinted-background-color));
+		--_attachment-background-color: var(--semantics-surfaces-tinted-background-color);
+		--_attachment-base-background-color: var(--semantics-surfaces-base-background-color);
+		--_attachment-is-invalid-background-color: var(--semantics-surfaces-critical-tinted-background-color);
 		--_attachment-size: var(--primitives-space-64);
-		--_attachment-border-width: var(--semantics-surfaces-highlight-border-width);
-		--_attachment-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
+		--_attachment-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
+		--_attachment-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
+		--_attachment-base-highlight-border-color: var(--semantics-surfaces-base-highlight-border-color);
+		--_attachment-is-invalid-highlight-border-color: var(--semantics-content-critical-color);
 		--_attachment-file-width: var(--primitives-area-240);
 		--_attachment-file-padding-inline: var(--primitives-space-12);
 		--_attachment-file-gap: var(--primitives-space-6);
@@ -19,14 +23,17 @@ export const attachmentStyles = css`
 		--_attachment-image-lg-max-height: var(--primitives-area-240);
 		--_attachment-loading-opacity: var(--primitives-opacity-40);
 		--_attachment-icon-size: var(--primitives-space-32);
-		--_attachment-name-font: var(--primitives-font-body-sm-medium-tight);
-		--_attachment-name-color: var(--semantics-content-color);
+		--_attachment-file-name-font: var(--primitives-font-body-sm-medium-tight);
+		--_attachment-file-name-color: var(--semantics-content-color);
 		--_attachment-supporting-text-font: var(--primitives-font-body-xs-regular-tight);
 		--_attachment-supporting-text-color: var(--semantics-content-secondary-color);
+		--_attachment-error-text-font: var(--primitives-font-body-xs-regular-tight);
+		--_attachment-error-text-color: var(--semantics-content-critical-color);
+		--_attachment-error-gap: var(--primitives-space-4);
 		--_attachment-retry-button-corner-radius: var(--primitives-corner-radius-xs);
-		--_attachment-retry-button-color: var(--semantics-content-critical-color);
+		--_attachment-retry-button-content-color: var(--semantics-content-critical-color);
 		--_attachment-retry-button-target-inset: calc(-1 * var(--primitives-space-4));
-		--_attachment-retry-button-is-hovered-color: var(--semantics-buttons-critical-transparent-is-hovered-content-color);
+		--_attachment-retry-button-is-hovered-content-color: var(--semantics-buttons-critical-transparent-is-hovered-content-color);
 		--_attachment-dismiss-button-inset: var(--primitives-space-4);
 		--_attachment-dismiss-button-size: var(--semantics-controls-xs-min-size);
 
@@ -35,6 +42,11 @@ export const attachmentStyles = css`
 		width: fit-content;
 		max-width: 100%;
 		-webkit-tap-highlight-color: transparent;
+	}
+
+	:host([background="base"]) {
+		--_attachment-background-color: var(--_attachment-base-background-color);
+		--_attachment-highlight-border-color: var(--_attachment-base-highlight-border-color);
 	}
 
 	:host([hidden]) {
@@ -54,9 +66,8 @@ export const attachmentStyles = css`
 	}
 
 	.attachment.is-invalid {
-		--_attachment-background-color: var(--semantics-surfaces-critical-tinted-background-color);
-		--_attachment-border-color: var(--semantics-content-critical-color);
-		--_attachment-supporting-text-color: var(--semantics-content-critical-color);
+		--_attachment-background-color: var(--_attachment-is-invalid-background-color);
+		--_attachment-highlight-border-color: var(--_attachment-is-invalid-highlight-border-color);
 	}
 
 
@@ -71,8 +82,8 @@ export const attachmentStyles = css`
 		max-width: 100%;
 		height: var(--_attachment-size);
 		align-items: center;
-		color: var(--_attachment-name-color);
-		--context-content-color: var(--_attachment-name-color);
+		color: var(--_attachment-file-name-color);
+		--context-content-color: var(--_attachment-file-name-color);
 		text-decoration: none;
 	}
 
@@ -81,7 +92,7 @@ export const attachmentStyles = css`
 		content: '';
 		position: absolute;
 		inset: 0;
-		border: var(--_attachment-border-width) solid var(--_attachment-border-color);
+		border: var(--_attachment-highlight-border-width) solid var(--_attachment-highlight-border-color);
 		border-radius: inherit;
 		pointer-events: none;
 	}
@@ -161,52 +172,59 @@ export const attachmentStyles = css`
 		flex-grow: 1;
 	}
 
-	.attachment__accessible-name,
+	.attachment__accessible-file-name,
 	.attachment__link-hint,
 	.attachment__status {
 		${visuallyHidden}
 	}
 
-	.attachment__name {
+	.attachment__file-name {
 		display: flex;
 		overflow: hidden;
-		font: var(--_attachment-name-font);
+		font: var(--_attachment-file-name-font);
 		white-space: pre;
 	}
 
 	/* Only the name stands beside the cross; the line under it passes below. */
-	.attachment--file.is-dismissible .attachment__name {
+	.attachment--file.is-dismissible .attachment__file-name {
 		margin-inline-end: calc(var(--_attachment-dismiss-button-size) + 2 * var(--_attachment-dismiss-button-inset) - var(--_attachment-file-padding-inline));
 	}
 
-	.attachment__name-start {
+	.attachment__file-name-start {
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 
-	.attachment__name-end {
+	.attachment__file-name-end {
 		flex-shrink: 0;
 	}
 
-	.attachment__supporting-text {
+	.attachment__supporting-text,
+	.attachment__error-text {
+		min-width: 0;
 		overflow: hidden;
-		color: var(--_attachment-supporting-text-color);
-		--context-content-color: var(--_attachment-supporting-text-color);
-		font: var(--_attachment-supporting-text-font);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.attachment__error {
-		display: flex;
-		gap: 0.25em;
-		align-items: baseline;
+	.attachment__supporting-text {
+		color: var(--_attachment-supporting-text-color);
+		--context-content-color: var(--_attachment-supporting-text-color);
 		font: var(--_attachment-supporting-text-font);
 	}
 
-	.attachment__error .attachment__supporting-text {
-		min-width: 0;
+	.attachment__error-text {
+		color: var(--_attachment-error-text-color);
+		--context-content-color: var(--_attachment-error-text-color);
+		font: var(--_attachment-error-text-font);
+	}
+
+	.attachment__error {
+		display: flex;
+		gap: var(--_attachment-error-gap);
+		align-items: baseline;
+		font: var(--_attachment-error-text-font);
 	}
 
 	.attachment__retry-button {
@@ -217,8 +235,8 @@ export const attachmentStyles = css`
 		background: none;
 		padding: 0;
 		flex-shrink: 0;
-		color: var(--_attachment-retry-button-color);
-		--context-content-color: var(--_attachment-retry-button-color);
+		color: var(--_attachment-retry-button-content-color);
+		--context-content-color: var(--_attachment-retry-button-content-color);
 		font: inherit;
 		text-decoration: underline;
 		text-underline-offset: 0.15em;
@@ -235,8 +253,8 @@ export const attachmentStyles = css`
 
 	@media (any-hover: hover) {
 		.attachment__retry-button:hover {
-			color: var(--_attachment-retry-button-is-hovered-color);
-			--context-content-color: var(--_attachment-retry-button-is-hovered-color);
+			color: var(--_attachment-retry-button-is-hovered-content-color);
+			--context-content-color: var(--_attachment-retry-button-is-hovered-content-color);
 		}
 	}
 
@@ -246,13 +264,13 @@ export const attachmentStyles = css`
 		box-shadow: var(--semantics-focus-ring-box-shadow);
 	}
 
-	a.attachment__main .attachment__name {
+	a.attachment__main .attachment__file-name {
 		text-decoration: underline;
 		text-decoration-color: transparent;
 	}
 
 	@media (any-hover: hover) {
-		a.attachment__main:hover .attachment__name {
+		a.attachment__main:hover .attachment__file-name {
 			text-decoration-color: currentColor;
 		}
 	}

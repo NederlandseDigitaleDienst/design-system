@@ -73,5 +73,21 @@
         placeholder="Bericht"
       ></nldd-message-composer>
     </nldd-messenger>
+    <nldd-modal-dialog
+      variant="alert"
+      text="Verwijder je bericht?"
+      supporting-text="Iedereen in het gesprek ziet dat er een bericht verwijderd is. Dit kan niet ongedaan worden gemaakt."
+    >
+      <nldd-button
+        slot="actions"
+        appearance="primary"
+        text="Behoud bericht"
+      ></nldd-button>
+      <nldd-button
+        slot="actions"
+        appearance="destructive"
+        text="Verwijder bericht"
+      ></nldd-button>
+    </nldd-modal-dialog>
   </nldd-page>
 </nldd-shell>

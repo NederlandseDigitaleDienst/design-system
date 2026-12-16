@@ -2,6 +2,7 @@ import { EditorState, Facet, StateField, type Extension, type Range } from '@cod
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
 import { isClipboardAvailable } from '../../../utilities/clipboard.js';
+import { COPY_LEAVE_DELAY_MS, COPY_TOUCH_DURATION_MS } from '../../../utilities/copy-button-controller.js';
 import { treeAdvanced } from './rich-text-editor.syntax.js';
 
 /* A copy button on the opening line of every code block, at its right edge,
@@ -28,11 +29,6 @@ export interface CodeCopyLabels {
 export const codeCopyLabels = Facet.define<CodeCopyLabels, CodeCopyLabels>({
 	combine: (values) => values[0] ?? { copy: () => 'Kopieer', success: () => 'Gekopieerd', failure: () => 'Kopiëren mislukt' },
 });
-
-/** How long the outcome stays after the pointer leaves the button. */
-const COPY_LEAVE_DELAY_MS = 300;
-/** How long the outcome stays after a tap: a finger leaves no pointer behind. */
-const COPY_TOUCH_DURATION_MS = 2000;
 
 /** The code of the block whose opening line starts at `lineFrom`. */
 function codeOf(state: EditorState, lineFrom: number): string {

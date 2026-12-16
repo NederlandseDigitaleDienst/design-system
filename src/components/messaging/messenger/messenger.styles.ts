@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { surfaceContent } from '../../../assets/styles/shadow-resets.js';
+import { surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 
 export const messengerStyles = css`
 	:host {
@@ -15,9 +15,9 @@ export const messengerStyles = css`
 		--_messenger-max-height: 80svh;
 		--_messenger-background-color: var(--semantics-surfaces-base-background-color);
 		--_messenger-corner-radius: var(--semantics-surfaces-corner-radius);
-		--_messenger-border-z-index: 1;
-		--_messenger-border-width: var(--semantics-surfaces-highlight-border-width);
-		--_messenger-border-color: var(--semantics-surfaces-base-highlight-border-color);
+		--_messenger-highlight-border-z-index: 1;
+		--_messenger-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
+		--_messenger-highlight-border-color: var(--semantics-surfaces-base-highlight-border-color);
 		--_messenger-footer-padding-bottom: var(--primitives-space-16);
 		--_messenger-status-padding-bottom: var(--primitives-space-8);
 
@@ -69,16 +69,16 @@ export const messengerStyles = css`
 
 	.messenger--box-tinted {
 		--_messenger-background-color: var(--semantics-surfaces-tinted-background-color);
-		--_messenger-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
+		--_messenger-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
 	}
 
 	.messenger--box::after {
 		position: absolute;
 		inset: 0;
-		z-index: var(--_messenger-border-z-index);
+		z-index: var(--_messenger-highlight-border-z-index);
 		border-radius: inherit;
-		outline: var(--_messenger-border-width) solid var(--_messenger-border-color);
-		outline-offset: calc(-1 * var(--_messenger-border-width));
+		outline: var(--_messenger-highlight-border-width) solid var(--_messenger-highlight-border-color);
+		outline-offset: calc(-1 * var(--_messenger-highlight-border-width));
 		pointer-events: none;
 		content: '';
 	}
@@ -135,12 +135,16 @@ export const messengerStyles = css`
 		padding-bottom: var(--_messenger-status-padding-bottom);
 	}
 
-	.messenger__closed {
+	.messenger__announcement {
+		${visuallyHidden}
+	}
+
+	.messenger__closed-notice {
 		display: flex;
 		justify-content: center;
 	}
 
-	.messenger__closed[hidden],
+	.messenger__closed-notice[hidden],
 	.messenger__field[hidden] {
 		display: none;
 	}

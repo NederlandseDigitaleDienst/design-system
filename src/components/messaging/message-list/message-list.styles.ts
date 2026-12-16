@@ -41,7 +41,6 @@ export const messageListStyles = css`
 	/* A bubble has the tinted surface, and would not show on it. */
 	.message-list.is-on-tinted {
 		--context-message-bubble-background-color: var(--semantics-surfaces-base-background-color);
-		--context-message-bubble-attachment-background-color: var(--semantics-surfaces-tinted-background-color);
 	}
 
 	/* Wider than the list by its own padding, so it does not cut off the surface
@@ -96,7 +95,7 @@ export const messageListStyles = css`
 		padding-block-start: var(--_message-list-divider-padding-block-start) !important;
 	}
 
-	.message-list__loading {
+	.message-list__older-items-loading-indicator {
 		display: flex;
 		justify-content: center;
 	}

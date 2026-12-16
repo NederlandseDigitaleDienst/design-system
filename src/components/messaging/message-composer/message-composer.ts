@@ -304,7 +304,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The send and the stop button take each other's place, focus and all. */
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
-		if (changed.has('busy') && this.shadowRoot?.activeElement?.closest('.message-composer__action-button')) this.focus();
+		if (changed.has('busy') && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -476,7 +476,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Follows what decides whether the text fits on one line: the room, the
 	 *  controls beside it, and the text itself, which a font that loads changes. */
 	private _watchSize(): void {
-		for (const part of ['measure', 'measure-text', 'start', 'end', 'attachments']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+		for (const part of ['single-line-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
 	}
 
 	/** @internal Whether the text does not fit on the line between the controls.
@@ -486,8 +486,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (this._editor || !this.value) return false;
 		if (this.value.includes('\n')) return true;
 		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
-		const room = width('measure');
-		return room > 0 && width('measure-text') > room - width('start') - width('end');
+		const room = width('single-line-room-measure');
+		return room > 0 && width('single-line-text-measure') > room - width('start') - width('end');
 	}
 
 	/** @internal Both scroll, and both can have less in them than before. */
@@ -569,7 +569,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal A press on the frame around the text, not on a control, puts the caret in the text. */
 	_handleFramePointerDown = (event: PointerEvent): void => {
 		const target = event.composedPath()[0] as Element;
-		if (!(target instanceof Element) || !target.matches('.message-composer, .message-composer__row, .message-composer__input-area')) return;
+		if (!(target instanceof Element) || !target.matches('.message-composer, .message-composer__main, .message-composer__input-area')) return;
 		event.preventDefault();
 		this.focus();
 	};

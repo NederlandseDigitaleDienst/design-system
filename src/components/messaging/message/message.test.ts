@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
@@ -86,15 +86,15 @@ describe('nldd-message', () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy></nldd-message>');
 		const article = el.shadowRoot!.querySelector('article')!;
 		expect(article.getAttribute('aria-busy')).toBe('true');
-		expect(el.shadowRoot!.querySelector('.message__typing')).not.toBeNull();
+		expect(el.shadowRoot!.querySelector('.message__typing-indicator')).not.toBeNull();
 		// Under the text, so a pause does not read as the end.
 		el.innerHTML = 'Een <span>antwoord</span>';
 		await waitForUpdate(el);
-		const dots = el.shadowRoot!.querySelector('.message__typing')!;
+		const dots = el.shadowRoot!.querySelector('.message__typing-indicator')!;
 		expect(dots.getBoundingClientRect().top).toBeGreaterThanOrEqual(el.querySelector('span')!.getBoundingClientRect().bottom - 1);
 		el.busy = false;
 		await el.updateComplete;
-		expect(el.shadowRoot!.querySelector('.message__typing')).toBeNull();
+		expect(el.shadowRoot!.querySelector('.message__typing-indicator')).toBeNull();
 		expect(article.hasAttribute('aria-busy')).toBe(false);
 	});
 
@@ -344,6 +344,20 @@ describe('nldd-message', () => {
 
 	describe('copying', () => {
 		const button = () => el.shadowRoot!.querySelector('.message__copy-button nldd-icon-button');
+
+		it('has nothing to copy until there is text, also when it comes into an element that is there', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="copy"><nldd-rich-text spacing="tight"><p> </p></nldd-rich-text></nldd-message>');
+			await waitForUpdate(el);
+			expect(button()).toBeNull();
+			el.querySelector('p')!.textContent = 'Hallo';
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+			// A line of the app has its text in an attribute.
+			el.replaceChildren(Object.assign(document.createElement('nldd-text'), { text: 'Dit bericht is verwijderd' }));
+			await waitForUpdate(el);
+			expect(button()).not.toBeNull();
+			el.firstElementChild!.removeAttribute('text');
+			await vi.waitFor(() => expect(button()).toBeNull());
+		});
 		/** Presses the button, and gives what went to the clipboard. */
 		async function copy(): Promise<Record<string, string>> {
 			const copied: Record<string, string> = {};
@@ -494,6 +508,68 @@ describe('nldd-message', () => {
 			const fired = actions();
 			press(buttons()[0]);
 			expect(fired.map((event) => event.detail)).toEqual([{ action: 'reply' }]);
+		});
+
+		describe('reading aloud', () => {
+			/** The voice of the browser, without sound: one queue, which a cancel empties. */
+			let spoken: SpeechSynthesisUtterance[];
+			beforeEach(() => {
+				spoken = [];
+				vi.spyOn(window.speechSynthesis, 'speak').mockImplementation((utterance) => {
+					spoken.push(utterance);
+				});
+				vi.spyOn(window.speechSynthesis, 'cancel').mockImplementation(() => {
+					spoken.splice(0).forEach((utterance) => utterance.dispatchEvent(new Event('end')));
+				});
+			});
+			afterEach(() => vi.restoreAllMocks());
+
+			const choose = (message: NLDDMessage, text: string) => {
+				message._fillMenu();
+				const item = [...message._overflow!.menu!.children].find((entry) => entry.getAttribute('text') === text)!;
+				item.dispatchEvent(new CustomEvent('select'));
+			};
+
+			it('reads the text in the language of the message, and stops when chosen again', async () => {
+				el = await fixture<NLDDMessage>('<div lang="en"><nldd-message author="Assistant" actions="read-aloud">An <strong>answer</strong>\n  in two parts.</nldd-message></div>');
+				const message = el.querySelector('nldd-message') as NLDDMessage;
+				await waitForUpdate(message);
+				choose(message, 'Lees voor');
+				expect(spoken.map(({ text, lang }) => [text, lang])).toEqual([['An answer in two parts.', 'en']]);
+				await waitForUpdate(message);
+				expect(message.shadowRoot!.querySelector('.message')!.classList.contains('shows-actions')).toBe(true);
+				choose(message, 'Stop met voorlezen');
+				await waitForUpdate(message);
+				expect(spoken).toEqual([]);
+				expect(message._speaking).toBe(false);
+				message._fillMenu();
+				expect(message._overflow!.menu!.querySelector('nldd-menu-item')!.getAttribute('text')).toBe('Lees voor');
+			});
+
+			it('reads one message at a time', async () => {
+				el = await fixture<NLDDMessage>('<div><nldd-message actions="read-aloud">Eerste</nldd-message><nldd-message actions="read-aloud">Tweede</nldd-message></div>');
+				const [first, second] = el.querySelectorAll('nldd-message');
+				await waitForUpdate(second);
+				choose(first, 'Lees voor');
+				choose(second, 'Lees voor');
+				expect(first._speaking).toBe(false);
+				expect(second._speaking).toBe(true);
+				expect(spoken.map(({ text }) => text)).toEqual(['Tweede']);
+			});
+
+			it('leaves it to the app when it cancels action, and stops when the message goes', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message actions="read-aloud">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				const fired = actions();
+				el.addEventListener('action', (event) => event.preventDefault(), { once: true });
+				choose(el, 'Lees voor');
+				expect(fired.map((event) => event.detail)).toEqual([{ action: 'read-aloud' }]);
+				expect(spoken).toEqual([]);
+				choose(el, 'Lees voor');
+				expect(spoken).toHaveLength(1);
+				el.remove();
+				expect(spoken).toEqual([]);
+			});
 		});
 
 		it('keeps the rating, unless the app cancels it', async () => {
@@ -727,6 +803,29 @@ describe('nldd-message', () => {
 		expect(attachment.width).toBe(240);
 		expect(bubble.width).toBeCloseTo(240 + 24, 0);
 		expect(bubble.bottom - attachment.bottom).toBeGreaterThan(20);
+	});
+
+	it('gives its tiles the other surface than the one they stand on', async () => {
+		el = await fixture('<nldd-message author="Anouk"><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment>Hoi</nldd-message>');
+		const tile = el.querySelector('nldd-attachment')!;
+		const cases: [Record<string, unknown>, string][] = [
+			[{}, 'base'],
+			[{ outgoing: true }, 'base'],
+			[{ variant: 'plain' }, 'tinted'],
+			[{ _listOnTinted: true }, 'tinted'],
+			[{ _listOnTinted: true, outgoing: true }, 'base'],
+			[{ _listOnTinted: true, variant: 'plain' }, 'base'],
+		];
+		for (const [props, expected] of cases) {
+			Object.assign(el, { outgoing: false, variant: undefined, _listOnTinted: false }, props);
+			await waitForUpdate(el);
+			expect(tile.getAttribute('background'), JSON.stringify(props)).toBe(expected);
+		}
+		const added = document.createElement('nldd-attachment');
+		added.slot = 'attachments';
+		el.append(added);
+		await waitForUpdate(el);
+		expect(added.getAttribute('background')).toBe('base');
 	});
 
 	it('has nothing to copy while there is no text', async () => {

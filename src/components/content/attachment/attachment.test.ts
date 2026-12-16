@@ -19,10 +19,24 @@ describe('nldd-attachment', () => {
 		expect(el.shadowRoot).not.toBeNull();
 	});
 
+	it('pairs its border with its surface', async () => {
+		await loadTokens();
+		el = await fixture('<nldd-attachment text="Offerte.pdf"></nldd-attachment>');
+		const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+		const local = (name: string) => getComputedStyle(el).getPropertyValue(name).trim();
+		expect(local('--_attachment-background-color')).toBe(token('--semantics-surfaces-tinted-background-color'));
+		expect(local('--_attachment-highlight-border-color')).toBe(token('--semantics-surfaces-tinted-highlight-border-color'));
+		el.background = 'base';
+		await waitForUpdate(el);
+		expect(el.getAttribute('background')).toBe('base');
+		expect(local('--_attachment-background-color')).toBe(token('--semantics-surfaces-base-background-color'));
+		expect(local('--_attachment-highlight-border-color')).toBe(token('--semantics-surfaces-base-highlight-border-color'));
+	});
+
 	it('shows a file with the icon of its format, its name and its size', async () => {
 		el = await fixture('<nldd-attachment text="Offerte.pdf" supporting-text="240 kB"></nldd-attachment>');
 		expect($('nldd-icon')!.getAttribute('icon')).toBe('file-pdf');
-		expect($('.attachment__accessible-name')!.textContent).toBe('Offerte.pdf');
+		expect($('.attachment__accessible-file-name')!.textContent).toBe('Offerte.pdf');
 		expect($('.attachment__supporting-text')!.textContent).toBe('240 kB');
 		expect($('img')).toBeNull();
 	});
@@ -90,12 +104,12 @@ describe('nldd-attachment', () => {
 		el.invalid = true;
 		await el.updateComplete;
 		expect($('img')).toBeNull();
-		expect($('.attachment__supporting-text')!.textContent).toBe('Mislukt.');
+		expect($('.attachment__error-text')!.textContent).toBe('Mislukt.');
 		expect($('.attachment__status')).toBe(status);
 		expect(status.textContent!.trim()).toBe('Dak.jpg: Mislukt');
 		el.errorText = 'Groter dan 10 MB';
 		await el.updateComplete;
-		expect($('.attachment__supporting-text')!.textContent).toBe('Groter dan 10 MB.');
+		expect($('.attachment__error-text')!.textContent).toBe('Groter dan 10 MB.');
 		const retried = vi.fn();
 		el.addEventListener('retry', retried);
 		const button = $('.attachment__retry-button')!;
@@ -106,7 +120,7 @@ describe('nldd-attachment', () => {
 		el.retryable = false;
 		el.errorText = '';
 		await el.updateComplete;
-		expect($('.attachment__supporting-text')!.textContent).toBe('Uploaden mislukt');
+		expect($('.attachment__error-text')!.textContent).toBe('Uploaden mislukt');
 		expect($('.attachment__retry-button')).toBeNull();
 	});
 
@@ -139,7 +153,7 @@ describe('nldd-attachment', () => {
 		expect(timing()).toBe('never');
 		el.text = 'Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf';
 		await vi.waitFor(() => expect(timing()).toBe('delay'));
-		expect($('.attachment__name-end')!.textContent).toBe('versie 3.pdf');
+		expect($('.attachment__file-name-end')!.textContent).toBe('versie 3.pdf');
 	});
 
 	it('focuses the link, or else the cross', async () => {
