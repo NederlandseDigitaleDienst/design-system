@@ -208,7 +208,6 @@ function renderGiven(component: NLDDMessage): TemplateResult {
 	return html`
 		<nldd-list
 			accessible-label=${component._t('components.message.given-reactions-accessible-label')}
-			dividers="never"
 		>
 			${component._reactions.map((reaction) => {
 				const names = component._namesOf(reaction);
@@ -258,7 +257,11 @@ function renderReactions(component: NLDDMessage): TemplateResult | typeof nothin
 						dismiss-text=${component._t('components.message.close-action')}
 					></nldd-top-title-bar>
 					${canReact ? renderEmoji(component) : nothing}
-					<nldd-container padding="8">
+					<nldd-container
+						padding-inline="16"
+						padding-top="8"
+						padding-bottom="16"
+					>
 						${renderGiven(component)}
 					</nldd-container>
 				</nldd-page>
