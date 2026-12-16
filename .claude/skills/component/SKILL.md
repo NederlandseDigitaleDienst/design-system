@@ -463,7 +463,7 @@ primarySidebarAccessibleLabel, decorative, role, landmarks, list,
 rowHeader, currentType
 
 [8. Elements]
-showSearchButton, searchButton, noPicker, noAttachmentButton, noFilter,
+showSearchButton, searchButton, noPicker, noFilter,
 actions, showActions, noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
 noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, retryable,
 tokenControl, hideLgText, maxItems, counter

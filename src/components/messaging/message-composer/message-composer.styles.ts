@@ -173,6 +173,7 @@ export const messageComposerStyles = css`
 	.message-composer__start slot::slotted(*),
 	.message-composer__end slot::slotted(*),
 	.message-composer__attach-button,
+	.message-composer__attach-button slot::slotted(*),
 	.message-composer__action-button {
 		--context-control-corner-radius: var(--_message-composer-nested-control-corner-radius);
 	}

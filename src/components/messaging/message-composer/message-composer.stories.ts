@@ -35,7 +35,6 @@ export default {
 		placeholder: 'Schrijf een bericht',
 		attachable: false,
 		accessibleLabel: 'Bericht',
-		noAttachmentButton: false,
 		busy: false,
 		name: '',
 		value: '',
@@ -52,7 +51,6 @@ const Template = ({
 	placeholder,
 	attachable,
 	accessibleLabel,
-	noAttachmentButton,
 	busy,
 	name,
 	value,
@@ -63,7 +61,6 @@ const Template = ({
 		placeholder=${placeholder || nothing}
 		?attachable=${attachable}
 		accessible-label=${accessibleLabel || nothing}
-		?no-attachment-button=${noAttachmentButton}
 		?busy=${busy}
 		name=${name || nothing}
 		.value=${value as string}
@@ -85,13 +82,12 @@ export const MetKnoppen = {
 			placeholder="Schrijf een bericht"
 			attachable
 			accessible-label="Bericht"
-			no-attachment-button
 			@attach=${attach}
 			@dismiss=${dismiss}
 			@send=${log}
 		>
 			<nldd-icon-button
-				slot="start"
+				slot="attachment-action"
 				appearance="neutral-transparent"
 				icon="plus"
 				text="Toevoegen"
@@ -126,7 +122,7 @@ export const MetKnoppen = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Knoppen in `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder. De plus is een eigen knop met een menu: `no-attachment-button` haalt de paperclip van `attachable` weg, en "Bestand toevoegen" roept `showAttachmentPicker()` aan.',
+				story: 'Knoppen in `attachment-action`, `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder. De plus is een eigen knop met een menu in `attachment-action`: hij komt op de plek van de paperclip van `attachable`, en "Bestand toevoegen" roept `showAttachmentPicker()` aan.',
 			},
 		},
 	},

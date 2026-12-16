@@ -597,12 +597,28 @@ describe('nldd-message-composer', () => {
 			expect(input.files).toHaveLength(0);
 		});
 
-		it('leaves the paperclip out with no-attachment-button, and still opens the picker', async () => {
-			el = await fixture('<nldd-message-composer attachable no-attachment-button></nldd-message-composer>');
-			expect(el.shadowRoot!.querySelector('.message-composer__attach-button')).toBeNull();
+		it('puts a control in attachment-action in place of the paperclip, sized, and still opens the picker', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-icon-button slot="attachment-action" icon="plus" text="Toevoegen"></nldd-icon-button></nldd-message-composer>');
+			await waitForUpdate(el);
+			const slot = el.shadowRoot!.querySelector<HTMLSlotElement>('.message-composer__attach-button slot[name="attachment-action"]')!;
+			const plus = el.querySelector('nldd-icon-button')!;
+			expect(slot.assignedElements()).toEqual([plus]);
+			expect(plus.getAttribute('size')).toBe('sm');
+			expect(el.shadowRoot!.querySelector('.message-composer__start')!.hasAttribute('hidden')).toBe(false);
 			const opened = vi.spyOn(el.shadowRoot!.querySelector<HTMLInputElement>('input[type="file"]')!, 'click').mockImplementation(() => {});
 			el.showAttachmentPicker();
 			expect(opened).toHaveBeenCalledOnce();
+		});
+
+		it('shows the paperclip without a control in attachment-action, and neither without attachable', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const paperclip = el.shadowRoot!.querySelector<HTMLElement>('slot[name="attachment-action"] nldd-icon-button')!;
+			expect(paperclip.getAttribute('icon')).toBe('paperclip');
+			expect(paperclip.checkVisibility()).toBe(true);
+			cleanup(el);
+			el = await fixture('<nldd-message-composer><nldd-icon-button slot="attachment-action" icon="plus" text="Toevoegen"></nldd-icon-button></nldd-message-composer>');
+			expect(el.shadowRoot!.querySelector('slot[name="attachment-action"]')).toBeNull();
+			expect(el.querySelector('nldd-icon-button')!.checkVisibility()).toBe(false);
 		});
 
 		it('takes a drop anywhere on the messenger, and shows where', async () => {

@@ -70,7 +70,7 @@ Staat er een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) in de com
 
 **Elk bestand en elke foto is een [`nldd-attachment`](/componenten/attachment/).** Met `src` toont hij een preview, en anders het icoon van het formaat met de naam en de grootte. Zet `src` bij elke afbeelding: kan de browser hem niet tonen, dan komt het vlak van een bestand ervoor in de plaats. Voeg je in het voorbeeld een bestand toe, dan zie je het hele verloop.
 
-**Zet `attachable` op de composer.** Je kunt dan bestanden kiezen met de paperclip, ze op het gesprek slepen en ze plakken, zoals een screenshot. Alle drie geven ze `attach`, met de bestanden in `detail.files`. Controleer daar het type en de grootte van elk bestand: `accept` geldt alleen voor het kiezen. Wil je een plus met een menu, zet dan `no-attachment-button`, en roep `showAttachmentPicker()` aan vanuit je menu.
+**Zet `attachable` op de composer.** Je kunt dan bestanden kiezen met de paperclip, ze op het gesprek slepen en ze plakken, zoals een screenshot. Alle drie geven ze `attach`, met de bestanden in `detail.files`. Controleer daar het type en de grootte van elk bestand: `accept` geldt alleen voor het kiezen. Wil je een plus met een menu, zet die dan in het slot `attachment-action`, en roep `showAttachmentPicker()` aan vanuit je menu. Hij komt op de plek van de paperclip.
 
 **Wat iemand toevoegt, staat boven de tekst.** Zet elke bijlage met `dismissible` in `slot="attachments"` van de composer. Passen ze niet naast elkaar, dan scrollt de rij opzij, zodat het veld laag blijft. Haal een bijlage weg bij `dismiss`. Ook zonder tekst kan het bericht dan weg, en is `value` leeg. De composer bewaart de bestanden niet: stuur ze zelf mee, en haal ze na het versturen uit de composer.
 

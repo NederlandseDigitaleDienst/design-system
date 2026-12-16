@@ -41,8 +41,8 @@ function renderAttachButton(component: NLDDMessageComposer): TemplateResult {
 			@input=${component._stopNativeEvent}
 			@change=${component._handleFilesPicked}
 		>
-		${component.noAttachmentButton ? nothing : html`
-			<span class="message-composer__attach-button">
+		<span class="message-composer__attach-button">
+			<slot name="attachment-action" @slotchange=${component._handleAttachmentActionSlotChange}>
 				<nldd-icon-button
 					appearance="neutral-transparent"
 					size="sm"
@@ -51,8 +51,8 @@ function renderAttachButton(component: NLDDMessageComposer): TemplateResult {
 					?disabled=${component.disabled}
 					@click=${component.showAttachmentPicker}
 				></nldd-icon-button>
-			</span>
-		`}
+			</slot>
+		</span>
 	`;
 }
 
@@ -73,7 +73,7 @@ function renderDropArea(component: NLDDMessageComposer): TemplateResult {
 }
 
 export function messageComposerTemplate(component: NLDDMessageComposer): TemplateResult {
-	const hasStart = component._hasStart || (component.attachable && !component.noAttachmentButton);
+	const hasStart = component._hasStart || component.attachable;
 	// Without a messenger around it, only the composer itself takes the file.
 	const dropArea = component._dropping ? renderDropArea(component) : nothing;
 	const states = {

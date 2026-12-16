@@ -39,9 +39,9 @@
  * with the files, and the composer does nothing else with them: show each as an
  * nldd-attachment and upload it. Check the type and the size there, for every
  * file: `accept` only filters the file picker, as on a native input, and what is
- * dropped or pasted can be anything. A dropped folder is left out. For a button
- * of your own, such as a plus with a menu, set `no-attachment-button` and call
- * `showAttachmentPicker()` from it.
+ * dropped or pasted can be anything. A dropped folder is left out. A control of
+ * your own in `attachment-action`, such as a plus with a menu, takes the place
+ * of the paperclip: call `showAttachmentPicker()` from it.
  *
  * Files and images the user adds go in `attachments`, each an nldd-attachment
  * with `dismissible`. They stand in one row above the text, which scrolls
@@ -77,7 +77,6 @@
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-rich-text-editor in it
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
- * @attr {boolean} no-attachment-button - Leaves out the paperclip of `attachable`, for a button of your own in `start` that calls `showAttachmentPicker()`. Dropping and pasting stay.
  * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
  * @attr {string} value - The text, with its line breaks. With an nldd-rich-text-editor in it, the editor's markdown.
@@ -90,6 +89,7 @@
  * @slot - An nldd-rich-text-editor, in place of the plain textarea
  * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to or edit, suggestions
  * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
+ * @slot attachment-action - With `attachable`, a control in place of the paperclip, such as a plus with a menu that calls `showAttachmentPicker()`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets its `size`. Without `attachable` it is not shown.
  * @slot start - Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
@@ -150,8 +150,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	static isTextEntry = true;
 
 
-	/** @internal The `start` and `end` slots: their size and their disabled state. */
-	_buttons = new FieldButtonController(this, ['start', 'end']);
+	/** @internal The controls in `attachment-action`, `start` and `end`: their size and their disabled state. */
+	_buttons = new FieldButtonController(this, ['attachment-action', 'start', 'end']);
 
 
 	@property({ type: String })
@@ -163,8 +163,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: String, attribute: 'accessible-label' })
 	accessibleLabel = '';
 
-	@property({ type: Boolean, attribute: 'no-attachment-button', reflect: true })
-	noAttachmentButton = false;
 
 	@property({ type: Boolean, reflect: true })
 	busy = false;
@@ -500,6 +498,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal */
 	_handleStartSlotChange = (event: Event): void => {
 		this._hasStart = (event.target as HTMLSlotElement).assignedElements().length > 0;
+		this._buttons.handleSlotChange();
+	};
+
+	/** @internal */
+	_handleAttachmentActionSlotChange = (): void => {
 		this._buttons.handleSlotChange();
 	};
 
