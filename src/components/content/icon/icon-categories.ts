@@ -419,6 +419,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 	'Infrastructuur en hardware': [
 		'laptop',
 		'laptop-mobile',
+		'mobile',
 		'cpu',
 		'cylinder-split',
 		'cylinder-split-badge-lock',
