@@ -22,7 +22,12 @@ function sample(attribute: Attribute): string {
 // page first, with every attribute, and only then loads the components.
 it('upgrades every component that is already in the page', async () => {
 	const errors: string[] = [];
-	const onError = (event: ErrorEvent) => errors.push(event.message);
+	// Every component side by side, with made-up values, resizes its
+	// neighbours: Chromium then reports a ResizeObserver loop. That is no error
+	// of the upgrade, and alone none of them gives one.
+	const onError = (event: ErrorEvent) => {
+		if (!event.message.startsWith('ResizeObserver loop')) errors.push(event.message);
+	};
 	const onRejection = (event: PromiseRejectionEvent) => {
 		errors.push(String(event.reason));
 		event.preventDefault();
