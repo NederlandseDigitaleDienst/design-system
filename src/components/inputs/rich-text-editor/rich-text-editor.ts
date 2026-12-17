@@ -238,6 +238,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { tasks } from './rich-text-editor.tasks.js';
 import { codeCopy } from './rich-text-editor.code-copy.js';
 import { setState } from '../../../utilities/element-state.js';
+import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { ToolbarBinding, StuckToolbar } from './rich-text-editor.toolbar.js';
 
 /** One change for `applyChanges()`: the text from `from` to `to` becomes
@@ -388,6 +389,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	/** Runs the commands of the controls with `rich-text-editor-command` and sets
 	 *  their state. */
 	private _toolbar = new ToolbarBinding(this, () => this.view?.focus());
+
+	private _fade = new ScrollFadeController(this, () => this.view?.scrollDOM ?? null);
 	private _stuck = new StuckToolbar(this, () => this._container ?? null);
 
 	/** @internal Whether the toolbar slot is filled; empty, it is hidden and takes no room. */
@@ -503,6 +506,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			this._syntaxCompartment.of(this.syntax === 'hidden' ? [hiddenSyntax(), linkBadgeTooltip.of(true)] : []),
 			EditorView.updateListener.of((u) => {
 				if (u.docChanged || u.selectionSet) this._emitState();
+				// Only with max-rows does the text scroll inside the editor, with the fade.
+				if (u.docChanged && this.maxRows) this._fade.release();
 			}),
 			EditorView.domEventHandlers({
 				// Triple-click selects the whole paragraph (the doc line), like macOS.

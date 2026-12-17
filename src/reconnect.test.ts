@@ -22,6 +22,7 @@ import './components/messaging/message-list/message-list.js';
 import './components/messaging/messenger/messenger.js';
 import './components/messaging/message/message.js';
 import './components/inputs/rich-text-editor/rich-text-editor.js';
+import './components/inputs/multi-line-text-field/multi-line-text-field.js';
 import './components/actions/toolbar/toolbar.js';
 import './components/layout/container/container.js';
 import './components/layout/page/page.js';
@@ -142,6 +143,8 @@ const CASES: Record<string, string> = {
 	'nldd-kanban': '<nldd-kanban><nldd-kanban-column heading="Een"><div>A</div></nldd-kanban-column><nldd-kanban-column heading="Twee"></nldd-kanban-column></nldd-kanban>',
 	'nldd-attachment': '<nldd-attachment text="offerte.pdf" supporting-text="240 kB"></nldd-attachment>',
 	'nldd-code-viewer': '<nldd-code-viewer language="js">const a = 1;</nldd-code-viewer>',
+	'nldd-multi-line-text-field': '<nldd-multi-line-text-field max-rows="3"></nldd-multi-line-text-field>',
+	'nldd-rich-text-editor': '<nldd-rich-text-editor max-rows="3"></nldd-rich-text-editor>',
 };
 
 /** Every element in the subtree, through shadow roots. */

@@ -1,4 +1,5 @@
-import { css, unsafeCSS } from 'lit';
+import { css, unsafeCSS, type ReactiveController, type ReactiveControllerHost } from 'lit';
+import { sharedResizeObserver } from '../../utilities/layout-pass.js';
 
 // Registered once for the document, so the mask stops can animate; a
 // registration in a shadow root's stylesheet would not count. The names carry
@@ -79,4 +80,64 @@ export function scrollFade(scroller: string, { grip, axis = 'block' }: { grip?: 
 			to { --_scroll-fade-end: 0px; }
 		}
 	`;
+}
+
+/**
+ * Takes the fade of `scrollFade` away from a scroller that has nothing left to
+ * scroll. A browser keeps the last state of a scroll-driven animation when its
+ * timeline ends, so content that shrinks until it fits stays faded at the edge
+ * it was scrolled to. An animation that starts without a timeline has no effect,
+ * and takes it up by itself once there is something to scroll again.
+ *
+ * Call it when the content or the size may have changed. It looks two frames
+ * later: a timeline learns of a new layout only in the frame after it.
+ */
+export function releaseScrollFade(scroller: HTMLElement): void {
+	requestAnimationFrame(() => requestAnimationFrame(() => {
+		if (scroller.scrollWidth > scroller.clientWidth || scroller.scrollHeight > scroller.clientHeight) return;
+		const held = scroller.getAnimations().some((animation) => animation.currentTime !== null && animation.timeline?.currentTime === null);
+		if (!held) return;
+		scroller.style.animation = 'none';
+		// Read, so the browser drops the animation before it gets a new one.
+		void getComputedStyle(scroller).animationName;
+		scroller.style.removeProperty('animation');
+	}));
+}
+
+const fadeObserver = sharedResizeObserver<ScrollFadeController>((controllers) => {
+	for (const controller of controllers) controller.release();
+});
+
+/**
+ * Calls `releaseScrollFade` for a host with one scroller: when the scroller
+ * changes size, and on `release()`, which the host calls when its content
+ * changed. `scroller` returns the element, or null before it is rendered.
+ */
+export class ScrollFadeController implements ReactiveController {
+	private _scroller: HTMLElement | null = null;
+
+	constructor(host: ReactiveControllerHost, private readonly _find: () => HTMLElement | null) {
+		host.addController(this);
+	}
+
+	hostConnected(): void {
+		// Moved in the DOM: no update comes, so observe again here.
+		if (this._scroller) fadeObserver.observe(this._scroller, this);
+	}
+
+	hostUpdated(): void {
+		const scroller = this._find();
+		if (scroller === this._scroller) return;
+		if (this._scroller) fadeObserver.unobserve(this._scroller, this);
+		this._scroller = scroller;
+		if (scroller) fadeObserver.observe(scroller, this);
+	}
+
+	hostDisconnected(): void {
+		fadeObserver.unobserveAll(this);
+	}
+
+	release(): void {
+		if (this._scroller) releaseScrollFade(this._scroller);
+	}
 }

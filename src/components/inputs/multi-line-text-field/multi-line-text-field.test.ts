@@ -336,6 +336,18 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 		expect(mask().maskImage).toContain('linear-gradient');
 		expect(mask().maskImage).not.toContain('), linear-gradient');
 	});
+
+	it('shows no fade once the text fits again', async () => {
+		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-start');
+		(el as any).value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n');
+		await waitForUpdate(el);
+		textarea.scrollTop = textarea.scrollHeight;
+		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+		(el as any).value = 'Kort';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+	});
 });
 
 describe('nldd-multi-line-text-field – counter', () => {

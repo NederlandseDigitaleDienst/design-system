@@ -107,7 +107,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { releaseScrollFade } from '../../../utilities/release-scroll-fade.js';
+import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';

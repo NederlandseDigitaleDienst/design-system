@@ -45,6 +45,7 @@ import { multiLineTextFieldTemplate } from './multi-line-text-field.template.js'
 import type { Keyboard, EnterKey } from '../text-field/text-field.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
+import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 
 export type ResizeMode = 'none' | 'vertical' | 'auto';
 
@@ -155,6 +156,8 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	@query('.multi-line-text-field__input')
 	private _textarea!: HTMLTextAreaElement;
 
+	private _fade = new ScrollFadeController(this, () => this._textarea);
+
 	/** Waits for a pause in typing before the count is read. */
 	private _announceTimer = 0;
 	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
@@ -208,6 +211,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('value')) {
+			this._fade.release();
 			// A value the app sets is not read, so the count read last no longer holds.
 			if (!this._valueFromInput) {
 				clearTimeout(this._announceTimer);

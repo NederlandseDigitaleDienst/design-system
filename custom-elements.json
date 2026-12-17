@@ -67353,40 +67353,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/release-scroll-fade.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "releaseScrollFade",
-          "return": {
-            "type": {
-              "text": "void"
-            }
-          },
-          "parameters": [
-            {
-              "name": "scroller",
-              "type": {
-                "text": "HTMLElement"
-              }
-            }
-          ],
-          "description": "Takes the fade of `scrollFade` away from a scroller that has nothing left to\nscroll. A browser keeps the last state of a scroll-driven animation when its\ntimeline ends, so content that shrinks until it fits stays faded at the edge\nit was scrolled to. An animation that starts without a timeline has no effect,\nand takes it up by itself once there is something to scroll again.\n\nCall it when the content or the size may have changed. It looks in the next\nframe, since a timeline only learns of the change there."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "releaseScrollFade",
-          "declaration": {
-            "name": "releaseScrollFade",
-            "module": "src/utilities/release-scroll-fade.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/utilities/render-marked.ts",
       "declarations": [
         {
