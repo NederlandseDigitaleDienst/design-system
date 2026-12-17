@@ -8,12 +8,14 @@ export const attachmentStyles = css`
 
 	:host {
 		--_attachment-corner-radius: var(--semantics-controls-md-corner-radius);
-		--_attachment-background-color: var(--semantics-surfaces-tinted-background-color);
+		--_attachment-background-color: var(--_attachment-tinted-background-color);
+		--_attachment-tinted-background-color: var(--semantics-surfaces-tinted-background-color);
 		--_attachment-base-background-color: var(--semantics-surfaces-base-background-color);
 		--_attachment-is-invalid-background-color: var(--semantics-surfaces-critical-tinted-background-color);
 		--_attachment-size: var(--primitives-space-64);
 		--_attachment-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
-		--_attachment-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
+		--_attachment-highlight-border-color: var(--_attachment-tinted-highlight-border-color);
+		--_attachment-tinted-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
 		--_attachment-base-highlight-border-color: var(--semantics-surfaces-base-highlight-border-color);
 		--_attachment-is-invalid-highlight-border-color: var(--semantics-content-critical-color);
 		--_attachment-file-width: var(--primitives-area-240);
