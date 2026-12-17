@@ -8,9 +8,8 @@ import '../../content/tooltip/tooltip.js';
 import '../../actions/menu/menu.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 import type { DropRejection } from '../../../utilities/file-drop.js';
-import { fileFormatIcon, splitName } from '../../../utilities/file-name.js';
+import { fileFormatIcon, splitName, fileNameBreaks } from '../../../utilities/file-name.js';
 import { splitForTruncation } from '../../../utilities/truncate-middle.js';
-import { fileNameBreaks } from '../../../utilities/file-name-breaks.js';
 
 function fileIcon(component: NLDDFileField): string {
 	const files = component.files;

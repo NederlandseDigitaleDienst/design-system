@@ -60841,6 +60841,176 @@
             }
           ],
           "description": "Copies `text`, and with `html` the same content with its formatting: an app\nlike Word takes that, and a plain field takes the text. Call it right in the\nevent handler, since a browser allows it only right after the press."
+        },
+        {
+          "kind": "variable",
+          "name": "COPY_LEAVE_DELAY_MS",
+          "type": {
+            "text": "number"
+          },
+          "default": "300",
+          "description": "Time to cross from the button onto the tooltip without losing it."
+        },
+        {
+          "kind": "variable",
+          "name": "COPY_TOUCH_DURATION_MS",
+          "type": {
+            "text": "number"
+          },
+          "default": "2000",
+          "description": "How long the outcome of copying stays after a tap: on touch nothing ever\nleaves the button, so the focus would hold it until the next tap elsewhere.\nAlso for copying without this controller, from a menu or a code block."
+        },
+        {
+          "kind": "class",
+          "description": "A button that copies, and says whether that worked: a check mark and a\ntooltip on the button, and the words for a screen reader. Used by\nnldd-code-viewer and nldd-message, which import nldd-icon-button and\nnldd-tooltip, and put `renderButton()` and, in an element with\n`role=\"status\"`, `announcement` in their template.\n\nThe outcome stays while the pointer or the focus is on the button (WCAG\n1.4.13): a timer took it away before a screen magnifier user had found it.\nLeaving the button, Escape, a scroll or a resize clears it: the page moves\nunder it, and the button may leave the screen.",
+          "name": "CopyButtonController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_state",
+              "type": {
+                "text": "CopyState"
+              },
+              "privacy": "private",
+              "default": "'idle'"
+            },
+            {
+              "kind": "field",
+              "name": "_timer",
+              "type": {
+                "text": "ReturnType<typeof setTimeout> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_stopScroll",
+              "type": {
+                "text": "() => void | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_pointerType",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The pointer of the last press on the button, '' for a keyboard."
+            },
+            {
+              "kind": "field",
+              "name": "_button",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "state",
+              "type": {
+                "text": "CopyState"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "description": "What a screen reader hears. Empty when idle, so the next one is heard too.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "clear"
+            },
+            {
+              "kind": "field",
+              "name": "press"
+            },
+            {
+              "kind": "method",
+              "name": "_clearAfter",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "delay",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_setState",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "CopyState"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "_handlePointerLeave",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderButton",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "timing",
+                  "optional": true,
+                  "type": {
+                    "text": "'delay' | 'never'"
+                  }
+                },
+                {
+                  "name": "appearance",
+                  "optional": true,
+                  "type": {
+                    "text": "CopyButtonAppearance"
+                  }
+                }
+              ],
+              "description": "`timing` goes to the tooltip: `never` closes it, for a button that left\nview. `appearance` overrides the one of the options, for a host that\nshows the button in more than one place."
+            }
+          ]
         }
       ],
       "exports": [
@@ -60857,6 +61027,30 @@
           "name": "copyToClipboard",
           "declaration": {
             "name": "copyToClipboard",
+            "module": "src/utilities/clipboard.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "COPY_LEAVE_DELAY_MS",
+          "declaration": {
+            "name": "COPY_LEAVE_DELAY_MS",
+            "module": "src/utilities/clipboard.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "COPY_TOUCH_DURATION_MS",
+          "declaration": {
+            "name": "COPY_TOUCH_DURATION_MS",
+            "module": "src/utilities/clipboard.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CopyButtonController",
+          "declaration": {
+            "name": "CopyButtonController",
             "module": "src/utilities/clipboard.ts"
           }
         }
@@ -62066,208 +62260,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/copy-button-controller.ts",
-      "declarations": [
-        {
-          "kind": "variable",
-          "name": "COPY_LEAVE_DELAY_MS",
-          "type": {
-            "text": "number"
-          },
-          "default": "300",
-          "description": "Time to cross from the button onto the tooltip without losing it."
-        },
-        {
-          "kind": "variable",
-          "name": "COPY_TOUCH_DURATION_MS",
-          "type": {
-            "text": "number"
-          },
-          "default": "2000",
-          "description": "How long the outcome of copying stays after a tap: on touch nothing ever\nleaves the button, so the focus would hold it until the next tap elsewhere.\nAlso for copying without this controller, from a menu or a code block."
-        },
-        {
-          "kind": "class",
-          "description": "A button that copies, and says whether that worked: a check mark and a\ntooltip on the button, and the words for a screen reader. Used by\nnldd-code-viewer and nldd-message, which import nldd-icon-button and\nnldd-tooltip, and put `renderButton()` and, in an element with\n`role=\"status\"`, `announcement` in their template.\n\nThe outcome stays while the pointer or the focus is on the button (WCAG\n1.4.13): a timer took it away before a screen magnifier user had found it.\nLeaving the button, Escape, a scroll or a resize clears it: the page moves\nunder it, and the button may leave the screen.",
-          "name": "CopyButtonController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "_state",
-              "type": {
-                "text": "CopyState"
-              },
-              "privacy": "private",
-              "default": "'idle'"
-            },
-            {
-              "kind": "field",
-              "name": "_timer",
-              "type": {
-                "text": "ReturnType<typeof setTimeout> | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "_stopScroll",
-              "type": {
-                "text": "() => void | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "_pointerType",
-              "type": {
-                "text": "string"
-              },
-              "privacy": "private",
-              "default": "''",
-              "description": "The pointer of the last press on the button, '' for a keyboard."
-            },
-            {
-              "kind": "field",
-              "name": "_button",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "state",
-              "type": {
-                "text": "CopyState"
-              },
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "announcement",
-              "type": {
-                "text": "string"
-              },
-              "description": "What a screen reader hears. Empty when idle, so the next one is heard too.",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "clear"
-            },
-            {
-              "kind": "field",
-              "name": "press"
-            },
-            {
-              "kind": "method",
-              "name": "_clearAfter",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "delay",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "_setState",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "state",
-                  "type": {
-                    "text": "CopyState"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "field",
-              "name": "_handlePointerLeave",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "renderButton",
-              "return": {
-                "type": {
-                  "text": "TemplateResult"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "timing",
-                  "optional": true,
-                  "type": {
-                    "text": "'delay' | 'never'"
-                  }
-                },
-                {
-                  "name": "appearance",
-                  "optional": true,
-                  "type": {
-                    "text": "CopyButtonAppearance"
-                  }
-                }
-              ],
-              "description": "`timing` goes to the tooltip: `never` closes it, for a button that left\nview. `appearance` overrides the one of the options, for a host that\nshows the button in more than one place."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "COPY_LEAVE_DELAY_MS",
-          "declaration": {
-            "name": "COPY_LEAVE_DELAY_MS",
-            "module": "src/utilities/copy-button-controller.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "COPY_TOUCH_DURATION_MS",
-          "declaration": {
-            "name": "COPY_TOUCH_DURATION_MS",
-            "module": "src/utilities/copy-button-controller.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CopyButtonController",
-          "declaration": {
-            "name": "CopyButtonController",
-            "module": "src/utilities/copy-button-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/utilities/css-time.ts",
       "declarations": [
         {
@@ -63133,83 +63125,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/file-drag-and-drop.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "fileDragAndDropAvailable",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "description": "Whether files can be dragged onto the page on this device, so a hint for it is worth showing."
-        },
-        {
-          "kind": "class",
-          "description": "Renders the host again when dragging files becomes available or unavailable,\nsuch as when a trackpad is attached to a tablet, so a drop hint in its\naccessible name follows the visible one. Pass `onChange` for work that a\nrender does not redo.",
-          "name": "FileDragAndDropAvailabilityController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "_query",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "_onChange",
-              "type": {
-                "text": "() => void"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "_handleChange",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "fileDragAndDropAvailable",
-          "declaration": {
-            "name": "fileDragAndDropAvailable",
-            "module": "src/utilities/file-drag-and-drop.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "FileDragAndDropAvailabilityController",
-          "declaration": {
-            "name": "FileDragAndDropAvailabilityController",
-            "module": "src/utilities/file-drag-and-drop.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/utilities/file-drop.ts",
       "declarations": [
         {
@@ -63384,6 +63299,59 @@
               }
             }
           ]
+        },
+        {
+          "kind": "function",
+          "name": "fileDragAndDropAvailable",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "description": "Whether files can be dragged onto the page on this device, so a hint for it is worth showing."
+        },
+        {
+          "kind": "class",
+          "description": "Renders the host again when dragging files becomes available or unavailable,\nsuch as when a trackpad is attached to a tablet, so a drop hint in its\naccessible name follows the visible one. Pass `onChange` for work that a\nrender does not redo.",
+          "name": "FileDragAndDropAvailabilityController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_query",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_onChange",
+              "type": {
+                "text": "() => void"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_handleChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ]
         }
       ],
       "exports": [
@@ -63458,13 +63426,65 @@
             "name": "unwatchDrags",
             "module": "src/utilities/file-drop.ts"
           }
+        },
+        {
+          "kind": "js",
+          "name": "fileDragAndDropAvailable",
+          "declaration": {
+            "name": "fileDragAndDropAvailable",
+            "module": "src/utilities/file-drop.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "FileDragAndDropAvailabilityController",
+          "declaration": {
+            "name": "FileDragAndDropAvailabilityController",
+            "module": "src/utilities/file-drop.ts"
+          }
         }
       ]
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/file-name-breaks.ts",
+      "path": "src/utilities/file-name.ts",
       "declarations": [
+        {
+          "kind": "function",
+          "name": "splitName",
+          "return": {
+            "type": {
+              "text": "[string, string]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Splits a name at its last dot. A leading dot (\".env\") is no extension."
+        },
+        {
+          "kind": "function",
+          "name": "fileFormatIcon",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The icon of the format a file name ends in, or the plain file."
+        },
         {
           "kind": "function",
           "name": "fileNameParts",
@@ -63559,82 +63579,6 @@
       "exports": [
         {
           "kind": "js",
-          "name": "fileNameParts",
-          "declaration": {
-            "name": "fileNameParts",
-            "module": "src/utilities/file-name-breaks.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "fileNameBreaks",
-          "declaration": {
-            "name": "fileNameBreaks",
-            "module": "src/utilities/file-name-breaks.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "setFileNameBreaks",
-          "declaration": {
-            "name": "setFileNameBreaks",
-            "module": "src/utilities/file-name-breaks.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "lineFitter",
-          "declaration": {
-            "name": "lineFitter",
-            "module": "src/utilities/file-name-breaks.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/file-name.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "splitName",
-          "return": {
-            "type": {
-              "text": "[string, string]"
-            }
-          },
-          "parameters": [
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "description": "Splits a name at its last dot. A leading dot (\".env\") is no extension."
-        },
-        {
-          "kind": "function",
-          "name": "fileFormatIcon",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "description": "The icon of the format a file name ends in, or the plain file."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
           "name": "splitName",
           "declaration": {
             "name": "splitName",
@@ -63646,6 +63590,38 @@
           "name": "fileFormatIcon",
           "declaration": {
             "name": "fileFormatIcon",
+            "module": "src/utilities/file-name.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "fileNameParts",
+          "declaration": {
+            "name": "fileNameParts",
+            "module": "src/utilities/file-name.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "fileNameBreaks",
+          "declaration": {
+            "name": "fileNameBreaks",
+            "module": "src/utilities/file-name.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "setFileNameBreaks",
+          "declaration": {
+            "name": "setFileNameBreaks",
+            "module": "src/utilities/file-name.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "lineFitter",
+          "declaration": {
+            "name": "lineFitter",
             "module": "src/utilities/file-name.ts"
           }
         }
@@ -64192,85 +64168,6 @@
           "declaration": {
             "name": "FormAssociated",
             "module": "src/utilities/form-associated-mixin.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/frame-pass.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "Work for many hosts at the next animation frame, in one callback.\n\nA host that asks for its own frame gets its own callback, and the browser\nruns the microtasks between two callbacks: a Lit render of the host before\nlands between them, so each host reads a layout that the one before it has\njust changed. One frame for all of them lets `run` read for every host\nfirst and write after, so the page lays out once.\n\nLike LayoutPass (layout-pass.ts), but at the frame the hosts asked for,\nfor work that waited a frame before it was shared. A hidden tab runs no\nframes, so the pass waits until the tab shows again.",
-          "name": "FramePass",
-          "members": [
-            {
-              "kind": "field",
-              "name": "_pending",
-              "privacy": "private",
-              "default": "new Set<T>()"
-            },
-            {
-              "kind": "field",
-              "name": "_frame",
-              "type": {
-                "text": "number | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "method",
-              "name": "schedule",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "host",
-                  "type": {
-                    "text": "T"
-                  }
-                }
-              ],
-              "description": "Adds a host to the next frame."
-            },
-            {
-              "kind": "method",
-              "name": "cancel",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "host",
-                  "type": {
-                    "text": "T"
-                  }
-                }
-              ],
-              "description": "Takes a host out of the next frame, when it left the page."
-            },
-            {
-              "kind": "field",
-              "name": "_flush",
-              "privacy": "private"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "FramePass",
-          "declaration": {
-            "name": "FramePass",
-            "module": "src/utilities/frame-pass.ts"
           }
         }
       ]
@@ -65084,6 +64981,69 @@
               "description": "gets the hosts with a target that changed size, each once,\nand only those still in the page.\nLike any ResizeObserver, a target is reported once when it is observed,\nalso for a host that joins a target another host already observes: the\nhosts that were there get that report too."
             }
           ]
+        },
+        {
+          "kind": "class",
+          "description": "Work for many hosts at the next animation frame, in one callback.\n\nA host that asks for its own frame gets its own callback, and the browser\nruns the microtasks between two callbacks: a Lit render of the host before\nlands between them, so each host reads a layout that the one before it has\njust changed. One frame for all of them lets `run` read for every host\nfirst and write after, so the page lays out once.\n\nLike LayoutPass above, but at the frame the hosts asked for,\nfor work that waited a frame before it was shared. A hidden tab runs no\nframes, so the pass waits until the tab shows again.",
+          "name": "FramePass",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_pending",
+              "privacy": "private",
+              "default": "new Set<T>()"
+            },
+            {
+              "kind": "field",
+              "name": "_frame",
+              "type": {
+                "text": "number | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "schedule",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "host",
+                  "type": {
+                    "text": "T"
+                  }
+                }
+              ],
+              "description": "Adds a host to the next frame."
+            },
+            {
+              "kind": "method",
+              "name": "cancel",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "host",
+                  "type": {
+                    "text": "T"
+                  }
+                }
+              ],
+              "description": "Takes a host out of the next frame, when it left the page."
+            },
+            {
+              "kind": "field",
+              "name": "_flush",
+              "privacy": "private"
+            }
+          ]
         }
       ],
       "exports": [
@@ -65100,6 +65060,14 @@
           "name": "sharedResizeObserver",
           "declaration": {
             "name": "sharedResizeObserver",
+            "module": "src/utilities/layout-pass.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "FramePass",
+          "declaration": {
+            "name": "FramePass",
             "module": "src/utilities/layout-pass.ts"
           }
         }
@@ -68510,47 +68478,7 @@
               "name": "onChange"
             }
           ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "hasSlotContent",
-          "declaration": {
-            "name": "hasSlotContent",
-            "module": "src/utilities/slot-content.ts"
-          }
         },
-        {
-          "kind": "js",
-          "name": "holdsContent",
-          "declaration": {
-            "name": "holdsContent",
-            "module": "src/utilities/slot-content.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "slottedNodes",
-          "declaration": {
-            "name": "slottedNodes",
-            "module": "src/utilities/slot-content.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "SlotContent",
-          "declaration": {
-            "name": "SlotContent",
-            "module": "src/utilities/slot-content.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/slotted-block.ts",
-      "declarations": [
         {
           "kind": "function",
           "name": "holdsLooseText",
@@ -68610,10 +68538,42 @@
       "exports": [
         {
           "kind": "js",
+          "name": "hasSlotContent",
+          "declaration": {
+            "name": "hasSlotContent",
+            "module": "src/utilities/slot-content.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "holdsContent",
+          "declaration": {
+            "name": "holdsContent",
+            "module": "src/utilities/slot-content.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "slottedNodes",
+          "declaration": {
+            "name": "slottedNodes",
+            "module": "src/utilities/slot-content.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SlotContent",
+          "declaration": {
+            "name": "SlotContent",
+            "module": "src/utilities/slot-content.ts"
+          }
+        },
+        {
+          "kind": "js",
           "name": "holdsLooseText",
           "declaration": {
             "name": "holdsLooseText",
-            "module": "src/utilities/slotted-block.ts"
+            "module": "src/utilities/slot-content.ts"
           }
         },
         {
@@ -68621,7 +68581,7 @@
           "name": "LooseText",
           "declaration": {
             "name": "LooseText",
-            "module": "src/utilities/slotted-block.ts"
+            "module": "src/utilities/slot-content.ts"
           }
         }
       ]

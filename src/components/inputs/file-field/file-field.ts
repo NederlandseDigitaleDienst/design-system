@@ -135,12 +135,11 @@ import {
 	type DropRejection,
 } from '../../../utilities/file-drop.js';
 import { truncateMiddleToFit } from '../../../utilities/truncate-middle.js';
-import { lineFitter } from '../../../utilities/file-name-breaks.js';
-import { splitName } from '../../../utilities/file-name.js';
+import { lineFitter, splitName } from '../../../utilities/file-name.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
-import { fileDragAndDropAvailable, FileDragAndDropAvailabilityController } from '../../../utilities/file-drag-and-drop.js';
+import { fileDragAndDropAvailable, FileDragAndDropAvailabilityController } from '../../../utilities/file-drop.js';
 
 /** How long the message of a refused drop stays in the field. */
 const REJECTION_MS = 4000;

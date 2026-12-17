@@ -51,7 +51,7 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { sharedResizeObserver, type SharedResizeObserver } from '../../../utilities/layout-pass.js';
+import { sharedResizeObserver, type SharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
 import { setState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { tabBarStyles, tabBarItemStyles } from './tab-bar.styles.js';
@@ -60,7 +60,6 @@ import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { nlddTabBarTranslations } from './tab-bar.i18n.js';
 import { afterParse } from '../../../utilities/after-parse.js';
-import { FramePass } from '../../../utilities/frame-pass.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/menu/menu.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';

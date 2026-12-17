@@ -76,8 +76,7 @@ import '../tooltip/tooltip.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
-import { copyToClipboard, isClipboardAvailable } from '../../../utilities/clipboard.js';
-import { CopyButtonController } from '../../../utilities/copy-button-controller.js';
+import { copyToClipboard, isClipboardAvailable, CopyButtonController } from '../../../utilities/clipboard.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 
 /** Every viewer measures whether it overflows, then they all mark it: one

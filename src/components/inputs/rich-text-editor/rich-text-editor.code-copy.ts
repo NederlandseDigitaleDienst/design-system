@@ -1,8 +1,7 @@
 import { EditorState, Facet, StateField, type Extension, type Range } from '@codemirror/state';
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
-import { isClipboardAvailable } from '../../../utilities/clipboard.js';
-import { COPY_LEAVE_DELAY_MS, COPY_TOUCH_DURATION_MS } from '../../../utilities/copy-button-controller.js';
+import { isClipboardAvailable, COPY_LEAVE_DELAY_MS, COPY_TOUCH_DURATION_MS } from '../../../utilities/clipboard.js';
 import { treeAdvanced } from './rich-text-editor.syntax.js';
 
 /* A copy button on the opening line of every code block, at its right edge,
