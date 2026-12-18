@@ -40,7 +40,7 @@ export const COMPONENT_ORDER = {
 		['list', 'list-item', 'list-item-segment', 'table'],
 		['cell', 'text-cell', 'title-cell', 'description-cell', 'icon-cell', 'step-cell', 'reorder-handle-cell', 'spacer-cell'],
 	],
-	Messaging: [['messenger', 'message-list', 'message', 'message-composer']],
+	Messaging: [['messenger', 'message-list', 'message', 'message-quote', 'message-composer']],
 	Navigation: [
 		['top-navigation-bar', 'top-title-bar', 'menu-bar', 'menu-bar-item'],
 		['tab-bar', 'document-tab-bar'],
