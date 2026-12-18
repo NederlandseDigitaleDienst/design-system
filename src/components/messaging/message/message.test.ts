@@ -10,7 +10,9 @@ import '../../content/rich-text/rich-text.js';
 import '../../layout/container/container.js';
 import '../../layout/popover/popover.js';
 import '../../actions/menu/menu.js';
+import '../../inputs/rich-text-editor/rich-text-editor.js';
 import type { NLDDMessage } from './message.js';
+import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
 describe('nldd-message', () => {
 	let el: NLDDMessage;
@@ -51,6 +53,98 @@ describe('nldd-message', () => {
 		const header = el.shadowRoot!.getElementById(article.getAttribute('aria-labelledby')!)!;
 		expect(header.textContent!.replace(/\s+/g, ' ').trim()).toBe('Anouk 14:32');
 		expect(header.querySelector('time')!.getAttribute('datetime')).toBe('2026-12-10T14:32');
+	});
+
+	describe('the time of a bubble', () => {
+		const time = () => el.shadowRoot!.querySelector<HTMLElement>('.message__bubble-time')!;
+		const content = () => el.shadowRoot!.querySelector<HTMLElement>('.message__content')!;
+		const lastLine = () => {
+			const range = document.createRange();
+			range.selectNodeContents(el.querySelector('p')!.lastChild!);
+			const rects = [...range.getClientRects()];
+			return rects[rects.length - 1];
+		};
+
+		it('stands in the bubble, not above it, and still names the message', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
+			await waitForUpdate(el);
+			expect(time().checkVisibility()).toBe(true);
+			expect(time().getAttribute('aria-hidden')).toBe('true');
+			const box = content().getBoundingClientRect();
+			const own = time().getBoundingClientRect();
+			expect(own.top).toBeGreaterThanOrEqual(box.top);
+			expect(own.bottom).toBeLessThanOrEqual(box.bottom);
+			// The header still has it, for the name of the article, out of view.
+			expect(el.shadowRoot!.querySelector('.message__header .message__time')!.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+		});
+
+		it('stands on the last line, at its end, where it fits', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
+			await waitForUpdate(el);
+			const line = lastLine();
+			const own = time().getBoundingClientRect();
+			expect(el._timeFits).toBe(true);
+			expect(own.left).toBeGreaterThanOrEqual(line.right);
+			expect(own.top).toBeLessThan(line.bottom);
+			expect(own.bottom).toBeLessThanOrEqual(content().getBoundingClientRect().bottom);
+			// It makes the bubble no lower than its text alone.
+			const height = content().getBoundingClientRect().height;
+			el.removeAttribute('datetime');
+			await waitForUpdate(el);
+			expect(content().getBoundingClientRect().height).toBeCloseTo(height, 0);
+		});
+
+		it('goes on a line of its own under a last line that is full', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 300px"><p style="margin: 0">${'Een lange regel tekst die de bubbel vult. '.repeat(4)}</p></nldd-message>`);
+			await waitForUpdate(el);
+			const line = lastLine();
+			el.querySelector('p')!.textContent += ' woord'.repeat(40);
+			await waitForUpdate(el);
+			const own = time().getBoundingClientRect();
+			expect(el._timeFits).toBe(false);
+			expect(own.top).toBeGreaterThanOrEqual(lastLine().bottom - 1);
+			expect(line).toBeTruthy();
+		});
+
+		it('measures again when the conversation gets narrower', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 800px"><p style="margin: 0">Ja, graag. Dan kan team Uitvoering verder.</p></nldd-message>');
+			await waitForUpdate(el);
+			expect(el._timeFits).toBe(true);
+			el.style.width = '200px';
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			await waitForUpdate(el);
+			const own = time().getBoundingClientRect();
+			expect(own.left).toBeGreaterThanOrEqual(lastLine().right - 1);
+			expect(content().getBoundingClientRect().width).toBeLessThanOrEqual(200);
+		});
+
+		it('says "Bewerkt" before it when edited, and names the message with it', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" edited><p style="margin: 0">Hallo</p></nldd-message>');
+			await waitForUpdate(el);
+			expect(time().textContent!.replace(/\s+/g, ' ').trim()).toBe('Bewerkt 14:32');
+			expect(el._timeFits).toBe(true);
+			const header = el.shadowRoot!.getElementById(el.shadowRoot!.querySelector('article')!.getAttribute('aria-labelledby')!)!;
+			expect(header.textContent!.replace(/\s+/g, ' ').trim()).toBe('Anouk Bewerkt 14:32');
+			// Without a time, it still says so.
+			el.removeAttribute('datetime');
+			await waitForUpdate(el);
+			expect(time().textContent!.trim()).toBe('Bewerkt');
+		});
+
+		it('says "Bewerkt" in the header of a plain message, before the time', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message lang="nl" variant="plain" author="Anouk" datetime="2026-12-10T14:32" edited>Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const edited = el.shadowRoot!.querySelector('.message__header .message__edited')!;
+			expect(edited.checkVisibility()).toBe(true);
+			expect(edited.compareDocumentPosition(el.shadowRoot!.querySelector('.message__time')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		});
+
+		it('is not in a plain message, which has it in its header', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Anouk" datetime="2026-12-10T14:32">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('.message__bubble-time')).toBeNull();
+			expect(el.shadowRoot!.querySelector('.message__header .message__time')!.checkVisibility()).toBe(true);
+		});
 	});
 
 	it('writes the time in the language of the page', async () => {
@@ -132,14 +226,13 @@ describe('nldd-message', () => {
 		expect(header.getBoundingClientRect().width).toBeLessThanOrEqual(1);
 	});
 
-	it('puts the actions beside the message, in each variant', async () => {
-		for (const [attributes, side] of [['', 'right'], ['variant="plain"', 'right'], ['outgoing', 'left']]) {
+	it('puts the actions beside a bubble, on the side away from its own', async () => {
+		for (const [attributes, side] of [['', 'right'], ['outgoing', 'left']]) {
 			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="reply" ${attributes}>Hallo</nldd-message>`);
 			await waitForUpdate(el);
 			const content = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
 			const action = buttons()[0].getBoundingClientRect();
-			// Level with the bubble; the corner of a plain message has a test of its own.
-			if (!attributes.includes('plain')) expect(action.top + action.height / 2).toBeCloseTo(content.top + content.height / 2, 0);
+			expect(action.top + action.height / 2).toBeCloseTo(content.top + content.height / 2, 0);
 			if (side === 'right') expect(action.left).toBeGreaterThanOrEqual(content.right);
 			else expect(action.right).toBeLessThanOrEqual(content.left);
 			cleanup(el);
@@ -159,22 +252,26 @@ describe('nldd-message', () => {
 	it('puts the actions of a plain message in the corner of its surface', async () => {
 		const tokens = '--primitives-space-4: 4px; --primitives-space-6: 6px; --primitives-space-12: 12px; --semantics-list-items-indicator-inline-inset: 8px';
 		for (const [attributes, text] of [['', 'Hallo'], ['', 'Hallo<br>daar'], ['continued', 'Hallo'], ['continued', 'Hallo<br>daar']] as const) {
-			const height = async (actions: string) => {
+			const measure = async (actions: string) => {
 				el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" actions="${actions}" ${attributes} style="${tokens}">${text}</nldd-message>`);
 				await waitForUpdate(el);
-				return el.getBoundingClientRect().height;
+				return [el.getBoundingClientRect().height, el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().width];
 			};
-			const without = await height('');
+			const without = await measure('');
 			cleanup(el);
-			// They make no message taller, not even one of one line.
-			expect(await height('reply')).toBeCloseTo(without, 0);
+			// They make no message taller, not even one of one line, and its text
+			// keeps its width: they stand over it, on a fade of the surface.
+			const [height, width] = await measure('reply copy');
+			expect(height).toBeCloseTo(without[0], 0);
+			expect(width).toBeCloseTo(without[1], 0);
+			expect(getComputedStyle(el.shadowRoot!.querySelector('.message__actions')!, '::before').boxShadow).not.toBe('none');
 			el._reactionsOpen = true;
 			await waitForUpdate(el);
 			const message = el.shadowRoot!.querySelector('.message')!;
 			const box = message.getBoundingClientRect();
 			const surface = getComputedStyle(message, '::before');
-			const button = buttons()[0].getBoundingClientRect();
-			// The row they are in has no height, and they keep theirs.
+			const button = buttons().at(-1)!.getBoundingClientRect();
+			// Over the text, they keep their own height.
 			expect(button.height).toBeGreaterThanOrEqual(24);
 			expect(button.top - box.top - parseFloat(surface.top)).toBeCloseTo(attributes ? 0 : 4, 0);
 			expect(box.right - parseFloat(surface.right) - button.right).toBeCloseTo(4, 0);
@@ -184,7 +281,7 @@ describe('nldd-message', () => {
 
 	it('leaves less room beside a bubble with two actions than with one, and is no wider than a line reads well', async () => {
 		const text = 'Tekst '.repeat(80);
-		for (const [width, actions, expected] of [[400, 'copy', 352], [400, 'reply copy', 320], [1000, 'copy', 640], [1000, 'reply copy', 640]] as const) {
+		for (const [width, actions, expected] of [[400, 'copy', 352], [400, 'react copy', 320], [400, 'react reply copy', 320], [400, 'reply copy', 352], [1000, 'copy', 640], [1000, 'react copy', 640]] as const) {
 			const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message outgoing actions="${actions}">${text}</nldd-message></div>`);
 			el = pane.querySelector('nldd-message')!;
 			await waitForUpdate(el);
@@ -226,8 +323,8 @@ describe('nldd-message', () => {
 		}
 	});
 
-	it('makes the avatar 24px on a narrow pane and 32px on a wider one', async () => {
-		for (const [width, size] of [[400, 24], [800, 32]]) {
+	it('makes the avatar 32px on a narrow pane and a wide one alike', async () => {
+		for (const [width, size] of [[400, 32], [800, 32]]) {
 			const pane = await fixture<HTMLElement>(`<div style="container: layout-container / inline-size; width: ${width}px; --primitives-space-24: 24px; --primitives-space-32: 32px"><nldd-message author="Anouk"><span slot="avatar">A</span>Hallo</nldd-message></div>`);
 			const message = pane.querySelector('nldd-message')!;
 			await waitForUpdate(message);
@@ -377,7 +474,7 @@ describe('nldd-message', () => {
 		}
 
 		it('copies the text, without the author, the footer and the actions', async () => {
-			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" datetime="2026-12-10T14:32"><nldd-text text="Kosten 2 * 3 euro"></nldd-text><nldd-menu-item slot="menu" text="Meer"></nldd-menu-item><span slot="footer">Bron</span></nldd-message>');
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" datetime="2026-12-10T14:32"><nldd-text text="Kosten 2 * 3 euro"></nldd-text><span slot="footer">Bron</span></nldd-message>');
 			await waitForUpdate(el);
 			expect(await copy()).toEqual({ 'text/plain': 'Kosten 2 * 3 euro' });
 		});
@@ -450,10 +547,13 @@ describe('nldd-message', () => {
 			return fired;
 		}
 
-		it('puts two buttons beside the message, in a fixed order, and the rest in a menu', async () => {
+		it('puts react beside the message and a menu with the rest, or the one other action', async () => {
 			for (const [list, expected] of [
+				['copy', ['copy']],
+				['react', ['add-emoji']],
 				['copy react', ['add-emoji', 'copy']],
 				['delete copy react', ['add-emoji', 'more']],
+				['reply copy', ['more']],
 				['edit delete', ['more']],
 				['', []],
 			] as const) {
@@ -462,6 +562,13 @@ describe('nldd-message', () => {
 				expect(icons()).toEqual(expected);
 				cleanup(el);
 			}
+		});
+
+		it('lines the row up with a bubble that runs under the avatar', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="copy reply" show-actions><span slot="avatar">AV</span>Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const bubble = el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect();
+			expect(buttons()[0].getBoundingClientRect().left).toBeCloseTo(bubble.left, 0);
 		});
 
 		it('puts a row of four under the message with show-actions, a rating as two', async () => {
@@ -991,6 +1098,53 @@ describe('nldd-message', () => {
 			await open();
 			el.shadowRoot!.querySelector<HTMLElement>('.message__editor-actions nldd-button:first-child')!.click();
 			expect([events, el.editing]).toEqual([['cancel', 'cancel'], false]);
+		});
+
+		describe('in an editor of the app', () => {
+			const withEditor = `<nldd-message author="Jij" outgoing actions="copy edit"><nldd-rich-text spacing="tight"><p>Die doe ik <strong>morgen</strong>.</p></nldd-rich-text><nldd-rich-text-editor slot="editor"></nldd-rich-text-editor></nldd-message>`;
+			const editor = () => el.querySelector<NLDDRichTextEditor>('nldd-rich-text-editor')!;
+			const begin = async () => {
+				el.editing = true;
+				await customElements.whenDefined('nldd-rich-text-editor');
+				await vi.waitFor(() => expect(editor().matches(':focus-within')).toBe(true));
+			};
+
+			it('is hidden until editing, then takes the place of the plain field, with the text as markdown', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				expect(editor().checkVisibility()).toBe(false);
+				await begin();
+				expect(editor().checkVisibility()).toBe(true);
+				expect(el.shadowRoot!.querySelector('nldd-multi-line-text-field')).toBeNull();
+				expect(editor().value).toBe('Die doe ik **morgen**.');
+				expect(editor().enterSends).toBe(true);
+				expect(editor().accessibleLabel).toBe('Bericht bewerken');
+			});
+
+			it('saves on send, which goes no further than the message', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				await begin();
+				const saved: string[] = [];
+				let sent = 0;
+				el.addEventListener('edit-save', (event) => saved.push((event as CustomEvent<{ value: string }>).detail.value));
+				el.addEventListener('send', () => sent++);
+				editor().value = 'Die doe ik *vandaag*.';
+				editor().dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, detail: { value: editor().value } }));
+				expect([saved, sent]).toEqual([['Die doe ik *vandaag*.'], 0]);
+				await waitForUpdate(el);
+				expect(el.editing).toBe(false);
+				expect(editor().checkVisibility()).toBe(false);
+			});
+
+			it('cancels with Escape, unless the editor took it', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				await begin();
+				const taken = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true });
+				taken.preventDefault();
+				editor().dispatchEvent(taken);
+				expect(el.editing).toBe(true);
+				editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+				expect(el.editing).toBe(false);
+			});
 		});
 
 		it('gives up the surface of a bubble, and the line of invalid', async () => {

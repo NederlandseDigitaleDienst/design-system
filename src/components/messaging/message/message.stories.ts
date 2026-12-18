@@ -8,6 +8,10 @@ import '../../actions/button/button.js';
 import '../../actions/menu/menu.js';
 import '../../layout/spacer/spacer.js';
 import '../../navigation/link/link.js';
+import '../../inputs/rich-text-editor/rich-text-editor.js';
+import '../../actions/toolbar/toolbar.js';
+import '../../inputs/segmented-control/segmented-control.js';
+import { fromMarkdown } from '../../../patterns/message-text.js';
 import { sampleImage } from '../../../sample-images.js';
 
 /**
@@ -308,5 +312,43 @@ export const ToestandEditing = {
 	`,
 	parameters: {
 		docs: { description: { story: 'Met `editing` wordt het bericht een veld met zijn tekst, op zijn eigen plek, met "Bewaar" en "Annuleer" eronder. Enter bewaart en vuurt `edit-save` met de tekst, Escape annuleert. Een bubbel geeft zijn vlak op, zodat het veld de breedte heeft. Bewerk het tweede bericht via zijn menu.' } },
+	},
+};
+
+/** What the app does with an editor: the saved markdown as the text of the message. */
+const saveMarkdown = (event: Event) => {
+	const message = event.currentTarget as HTMLElement;
+	message.querySelector(':scope > nldd-rich-text')!.replaceWith(fromMarkdown((event as CustomEvent<{ value: string }>).detail.value));
+};
+
+export const MetEenEditor = {
+	name: 'Met een editor',
+	render: () => html`
+		<nldd-message variant="plain" author="Jij" actions="copy edit delete" editing @action=${startEditing} @edit-save=${saveMarkdown}>
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik <strong>morgen</strong>.</p>
+			</nldd-rich-text>
+			<nldd-rich-text-editor slot="editor">
+				<nldd-toolbar
+					slot="toolbar"
+					size="sm"
+					accessible-label="Opmaak"
+				>
+					<nldd-toolbar-item slot="start">
+						<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
+							<nldd-segmented-control-item rich-text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
+							<nldd-segmented-control-item rich-text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
+						</nldd-segmented-control>
+						<nldd-menu-group slot="overflow" text="Nadruk">
+							<nldd-menu-item type="checkbox" rich-text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
+							<nldd-menu-item type="checkbox" rich-text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
+						</nldd-menu-group>
+					</nldd-toolbar-item>
+				</nldd-toolbar>
+			</nldd-rich-text-editor>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet dan dezelfde editor in `editor`, met dezelfde knoppenbalk. Het bericht zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Zolang het bericht niet `editing` is, zie je de editor niet.' } },
 	},
 };

@@ -5,6 +5,8 @@ export const nlddMessageTranslations = {
 	'components.message.ai-accessible-label': 'Gemaakt met AI',
 	// What a screen reader hears for the dots while an answer is still coming in.
 	'components.message.busy-label': 'Bezig met schrijven',
+	// Before the time of a message that was changed after it was sent.
+	'components.message.edited-label': 'Bewerkt',
 	// Under a message that did not arrive, with the two buttons beside it.
 	'components.message.not-sent-error-text': 'Niet verstuurd',
 	'components.message.delete-action': 'Verwijder',

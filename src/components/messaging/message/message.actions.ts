@@ -70,8 +70,7 @@ export const EMOJI: { emoji: string; text: Key }[] = [
 	{ emoji: '🙏', text: 'components.message.emoji-folded-hands-label' },
 ];
 
-/** Places beside the message, and in the row under it, the menu button included. */
-export const PLACES_BESIDE = 2;
+/** Places in the row under the message, the menu button included. */
 export const PLACES_IN_ROW = 5;
 
 /** What stands as a button, and what goes in the menu. */

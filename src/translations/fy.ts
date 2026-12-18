@@ -209,6 +209,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Makke mei AI',
 	'components.message.busy-label': 'Dwaande mei skriuwen',
+	'components.message.edited-label': 'Bewurke',
 	'components.message.not-sent-error-text': 'Net ferstjoerd',
 	'components.message.delete-action': 'Smyt fuort',
 	'components.message.editor-accessible-label': 'Berjocht bewurkje',

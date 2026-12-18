@@ -1,5 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
 import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout } from './message.actions.js';
 import '../../content/tag/tag.js';
@@ -34,6 +35,7 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 					></nldd-tag>
 				</span>
 			` : nothing}
+			${component.edited ? html`<span class="message__edited">${component._t('components.message.edited-label')}</span>` : nothing}
 			${time ? html`<time class="message__time" datetime=${component.datetime}>${time}</time>` : nothing}
 		</div>
 	`;
@@ -164,14 +166,21 @@ function renderEditor(component: NLDDMessage): TemplateResult {
 	return html`
 		<div class="message__editor">
 			<div class="message__editor-field">
-				<nldd-multi-line-text-field
-					rows="1"
-					max-rows="10"
-					accessible-label=${component._t('components.message.editor-accessible-label')}
-					.value=${component._draft}
-					@input=${component._handleEditInput}
-					@keydown=${component._handleEditKeydown}
-				></nldd-multi-line-text-field>
+				${component._editor ? html`
+					<slot name="editor"
+						@keydown=${component._handleEditKeydown}
+						@send=${component._handleEditorSend}
+					></slot>
+				` : html`
+					<nldd-multi-line-text-field
+						rows="1"
+						max-rows="10"
+						accessible-label=${component._t('components.message.editor-accessible-label')}
+						.value=${component._draft}
+						@input=${component._handleEditInput}
+						@keydown=${component._handleEditKeydown}
+					></nldd-multi-line-text-field>
+				`}
 			</div>
 			<div class="message__editor-actions">
 				<nldd-button
@@ -388,7 +397,10 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-busy': component.busy,
 		'is-invalid': component.invalid,
 		'is-editing': component.editing,
-		'has-header': Boolean(component.author || component.ai || time),
+		// A bubble has its time in it, and a header only for who wrote it.
+		'has-header': Boolean(component.author || component.ai || (plain && (time || component.edited))),
+		'has-time': Boolean(time || component.edited),
+		'has-inline-time': component._timeFits,
 		// Shown: your own bubble has none, as its side says whose it is.
 		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !(component.outgoing && !plain),
 		'hides-author': hidesAuthor,
@@ -422,7 +434,9 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 			<div class="message__body">
 				${renderHeader(component, time)}
 				<div class="message__main">
-					<div class="message__content">
+					<div class="message__content"
+						style=${styleMap({ '--_message-bubble-time-room': component._timeFits ? `${component._timeRoom}px` : null })}
+					>
 						<div class="message__quote">
 							<slot name="quote" @slotchange=${component._handleNamedSlotChange}></slot>
 						</div>
@@ -432,6 +446,14 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						<slot class="message__text"
 							@slotchange=${component._handleSlotChange}
 						></slot>
+						${(time || component.edited) && !plain ? html`
+							<span class="message__bubble-time"
+								aria-hidden="true"
+							>
+								${component.edited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
+								${time ? html`<time datetime=${component.datetime}>${time}</time>` : nothing}
+							</span>
+						` : nothing}
 						${component.editing ? renderEditor(component) : nothing}
 						${component.busy ? html`
 							<span class="message__typing-indicator">
@@ -445,6 +467,11 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						` : nothing}
 					</div>
 					${plain || row || !hasActions ? nothing : renderActions(component, layout)}
+					${(time || component.edited) && !plain ? html`
+						<span class="message__bubble-width"
+							aria-hidden="true"
+						></span>
+					` : nothing}
 				</div>
 				${component.editing ? nothing : renderReactionsButton(component)}
 				${renderError(component)}

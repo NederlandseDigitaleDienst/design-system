@@ -1,9 +1,5 @@
-import { css, unsafeCSS } from 'lit';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { css } from 'lit';
 import { inheritedTextReset, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
-
-const smMax = unsafeCSS(queryBreakpoints.smMax);
-const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
 export const messageStyles = css`
 
@@ -20,6 +16,9 @@ export const messageStyles = css`
 		--_message-plain-indicator-corner-radius: var(--primitives-corner-radius-md);
 		--_message-plain-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
 		--_message-plain-indicator-actions-inset: var(--primitives-space-4);
+		--_message-plain-actions-z-index: 1;
+		--_message-plain-actions-fade-size: var(--primitives-space-16);
+		--_message-plain-actions-fade-spread: var(--primitives-space-4);
 		--_message-editor-gap: var(--primitives-space-8);
 		--_message-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
@@ -45,6 +44,14 @@ export const messageStyles = css`
 		--_message-bubble-padding-inline: var(--primitives-space-12);
 		--_message-quote-margin-block-end: var(--primitives-space-8);
 		--_message-bubble-quote-margin-block-end: var(--primitives-space-4);
+		--_message-bubble-time-room: 0px;
+		--_message-bubble-time-gap: var(--primitives-space-8);
+		--_message-bubble-time-column-gap: var(--primitives-space-4);
+		--_message-bubble-time-margin-block-start: calc(-1 * var(--primitives-space-2));
+		--_message-bubble-time-margin-block-end: calc(-1 * var(--primitives-space-2));
+		--_message-bubble-time-margin-inline-end: calc(-1 * var(--primitives-space-4));
+		--_message-bubble-time-media-margin-block-start: var(--primitives-space-4);
+		--_message-bubble-time-font: var(--primitives-font-body-xs-regular-tight);
 		--_message-attachments-gap: var(--primitives-space-8);
 		--_message-typing-indicator-dot-size: var(--primitives-space-6);
 		--_message-typing-indicator-gap: var(--primitives-space-3);
@@ -60,22 +67,6 @@ export const messageStyles = css`
 		--_message-error-icon-size: var(--primitives-space-16);
 		--_message-error-text-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-error-text-color: var(--semantics-content-critical-color);
-
-		@media (max-width: ${smMax}) {
-			--_message-avatar-size: var(--primitives-space-24);
-		}
-
-		@media (min-width: ${mdMin}) {
-			--_message-avatar-size: var(--primitives-space-32);
-		}
-
-		@container layout-container (max-width: ${smMax}) {
-			--_message-avatar-size: var(--primitives-space-24);
-		}
-
-		@container layout-container (min-width: ${mdMin}) {
-			--_message-avatar-size: var(--primitives-space-32);
-		}
 
 		${inheritedTextReset}
 		display: block;
@@ -159,14 +150,6 @@ export const messageStyles = css`
 
 	.message.has-avatar {
 		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr);
-	}
-
-	.message--plain.has-actions:not(.is-busy) {
-		grid-template-columns: minmax(0, 1fr) auto;
-	}
-
-	.message--plain.has-avatar.has-actions:not(.is-busy) {
-		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr) auto;
 	}
 
 
@@ -276,10 +259,16 @@ export const messageStyles = css`
 		align-self: center;
 	}
 
-	.message__time {
+	.message__time,
+	.message__edited {
 		color: var(--_message-time-color);
 		--context-content-color: var(--_message-time-color);
 		font: var(--_message-time-font);
+	}
+
+	/* In the bubble instead; here they still name the message. */
+	.message--bubble :is(.message__time, .message__edited) {
+		${visuallyHidden}
 	}
 
 
@@ -323,6 +312,68 @@ export const messageStyles = css`
 
 	.message--bubble.has-wide-actions .message__content {
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
+	}
+
+	/* Wide enough for the last line and the time beside it. */
+	.message--bubble.has-inline-time .message__content {
+		min-width: calc(var(--_message-bubble-time-room) + 2 * var(--_message-bubble-padding-inline));
+	}
+
+
+	/* ## Time in a bubble */
+
+	/* As wide as a bubble can be, for the message to measure whether the time
+	   fits on its last line. */
+	.message--bubble.has-time .message__main {
+		position: relative;
+	}
+
+	.message__bubble-width {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		visibility: hidden;
+		pointer-events: none;
+		width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-free-width));
+		height: 0;
+	}
+
+	.message--bubble.has-wide-actions .message__bubble-width {
+		width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
+	}
+
+	.message__bubble-time {
+		display: none;
+	}
+
+	.message--bubble.has-time:not(.is-busy, .is-editing) .message__bubble-time {
+		display: flex;
+		margin-inline: auto var(--_message-bubble-time-margin-inline-end);
+		width: fit-content;
+		padding-inline-start: var(--_message-bubble-time-gap);
+		column-gap: var(--_message-bubble-time-column-gap);
+		color: var(--_message-time-color);
+		--context-content-color: var(--_message-time-color);
+		font: var(--_message-bubble-time-font);
+		white-space: nowrap;
+	}
+
+	/* Under the text, close to it, and to the bottom of the bubble: the space
+	   under its last line and under its own small line is enough. */
+	.message--bubble.has-text .message__bubble-time {
+		margin-block: var(--_message-bubble-time-margin-block-start) var(--_message-bubble-time-margin-block-end);
+	}
+
+	/* Under a quote or the tiles, at a distance from them, and as close to the
+	   bottom of the bubble as under text. */
+	.message--bubble:is(.has-quote, .has-attachments):not(.has-text) .message__bubble-time {
+		margin-block: var(--_message-bubble-time-media-margin-block-start) var(--_message-bubble-time-margin-block-end);
+	}
+
+	/* On the last line where it fits, as near the bottom of the bubble as on a
+	   line of its own, without making the bubble any lower. */
+	.message--bubble.has-inline-time .message__bubble-time {
+		margin-block: calc(-1lh - var(--_message-bubble-time-margin-block-end)) var(--_message-bubble-time-margin-block-end);
 	}
 
 	/* Its text lines up with the name, and the bubble runs under the avatar. */
@@ -407,6 +458,11 @@ export const messageStyles = css`
 		padding-block-end: var(--_message-bubble-padding-inline);
 	}
 
+	/* Under them the time ends the bubble, as under a line of text. */
+	.message--bubble.has-time:is(.has-quote, .has-attachments):not(.has-text, .is-busy, .is-editing) .message__content {
+		padding-block-end: var(--_message-bubble-padding-block);
+	}
+
 
 	/* # Typing indicator */
 
@@ -479,16 +535,35 @@ export const messageStyles = css`
 	}
 
 	/* In the corner of the surface behind the message, on the first line of a
-	   continued one. Without a height, so one line is no taller for them. */
+	   continued one. Over the text, not beside it: the text keeps its width,
+	   and the buttons are there only while you act on the message. */
 	.message--plain.has-actions .message__actions {
-		margin-block-start: calc(var(--_message-plain-indicator-actions-inset) - var(--_message-plain-indicator-block-inset));
-		margin-inline-end: calc(var(--_message-plain-indicator-actions-inset) - var(--_message-plain-indicator-inline-inset));
-		height: 0;
-		align-items: flex-start;
+		position: absolute;
+		inset-block-start: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset) + var(--_message-plain-indicator-actions-inset));
+		inset-inline-end: calc(var(--_message-plain-indicator-actions-inset) - var(--_message-plain-indicator-inline-inset));
+		z-index: var(--_message-plain-actions-z-index);
 	}
 
 	.message--plain.has-actions.is-continued .message__actions {
-		margin-block-start: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
+		inset-block-start: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset));
+	}
+
+	/* The surface lies behind the buttons and fades out around them, so a line
+	   runs out under the row instead of into it. Cut off at the edges of the
+	   surface, so it does not spill over the message above. */
+	.message--plain.has-actions .message__actions::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		box-shadow: 0 0 var(--_message-plain-actions-fade-size) var(--_message-plain-actions-fade-spread) var(--context-background-color);
+		background-color: var(--context-background-color);
+		pointer-events: none;
+		clip-path: inset(calc(-1 * var(--_message-plain-indicator-actions-inset)) calc(-1 * var(--_message-plain-indicator-actions-inset)) calc(-2 * var(--_message-plain-actions-fade-size)) calc(-2 * var(--_message-plain-actions-fade-size)));
+	}
+
+	.message--plain.has-actions .message__actions:dir(rtl)::before {
+		clip-path: inset(calc(-1 * var(--_message-plain-indicator-actions-inset)) calc(-2 * var(--_message-plain-actions-fade-size)) calc(-2 * var(--_message-plain-actions-fade-size)) calc(-1 * var(--_message-plain-indicator-actions-inset)));
 	}
 
 	/* No pointer events either: the first tap shows them, and must not press one
@@ -513,6 +588,11 @@ export const messageStyles = css`
 
 	.message--bubble.is-outgoing.has-action-row .message__actions {
 		justify-content: flex-end;
+	}
+
+	/* Lined up with the bubble, which runs under the avatar. */
+	.message--bubble.has-avatar.has-action-row .message__actions {
+		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
 	}
 
 	.message__menu-items {

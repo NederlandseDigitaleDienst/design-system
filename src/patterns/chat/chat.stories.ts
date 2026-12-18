@@ -164,14 +164,7 @@ function wireActions(root: HTMLElement): void {
 		const unsent = message.hasAttribute('invalid');
 		message.removeAttribute('invalid');
 		if (unsent) toLatest(list, message);
-		if (!unsent && !message.querySelector(':scope > [slot="footer"]')) {
-			const edited = document.createElement('nldd-text');
-			edited.setAttribute('slot', 'footer');
-			edited.setAttribute('size', 'xs');
-			edited.setAttribute('color', 'secondary');
-			edited.setAttribute('text', 'Bewerkt');
-			message.append(edited);
-		}
+		if (!unsent) message.setAttribute('edited', '');
 	});
 
 	composer.addEventListener('send', (event) => {

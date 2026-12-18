@@ -131,7 +131,7 @@ describe('patroon: chat', () => {
 		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Die doe ik vandaag.' } }));
 		expect(own.querySelector(':scope > nldd-rich-text')!.textContent).toBe('Die doe ik vandaag.');
 		expect(composer.value).toBe('Half geschreven');
-		expect(own.querySelector(':scope > [slot="footer"]')!.getAttribute('text')).toBe('Bewerkt');
+		expect(own.hasAttribute('edited')).toBe(true);
 
 		// Keeping it changes nothing; deleting leaves a line in its place.
 		act(own, 'delete');
@@ -172,7 +172,7 @@ describe('patroon: chat', () => {
 		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Korter' } }));
 		expect(own.hasAttribute('invalid')).toBe(false);
 		expect(own.textContent).toContain('Korter');
-		expect(own.querySelector(':scope > [slot="footer"]')).toBeNull();
+		expect(own.hasAttribute('edited')).toBe(false);
 		expect(isLatest()).toBe(true);
 
 		own.setAttribute('invalid', '');
@@ -187,8 +187,9 @@ describe('patroon: chat', () => {
 			for (const message of root.querySelectorAll<HTMLElement>('nldd-message:not([busy])')) {
 				await waitForUpdate(message);
 				const actions = [...message.shadowRoot!.querySelectorAll('.message__actions nldd-icon-button')];
-				// Others get an emoji; you can only change your own.
-				expect(actions[0]?.getAttribute('icon')).toBe(message.hasAttribute('outgoing') ? 'copy' : 'add-emoji');
+				// Others get an emoji; you do not react to your own.
+				if (message.hasAttribute('outgoing')) expect(actions[0]?.getAttribute('icon')).not.toBe('add-emoji');
+				else expect(actions[0]?.getAttribute('icon')).toBe('add-emoji');
 				const whose = message.hasAttribute('outgoing') ? 'je bericht' : message.getAttribute('author')!;
 				for (const action of actions) expect(action.getAttribute('accessible-label')).toContain(whose);
 			}

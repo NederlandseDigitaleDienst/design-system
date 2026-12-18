@@ -211,6 +211,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Haci cu AI',
 	'components.message.busy-label': 'Ta skirbiendo',
+	'components.message.edited-label': 'Editá',
 	'components.message.not-sent-error-text': 'No a wordo manda',
 	'components.message.delete-action': 'Kita',
 	'components.message.editor-accessible-label': 'Edita mensahe',

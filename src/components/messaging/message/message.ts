@@ -60,7 +60,11 @@
  * as the user typed it: put the new text in the message there. The message then
  * takes `editing` away itself, unless you cancel the event, for instance when
  * saving failed. Cancelling fires `edit-cancel`, as does saving the same text.
- * Empty text is not saved: delete the message instead. While it is `editing`,
+ * Empty text is not saved: delete the message instead. Writes your composer
+ * with an nldd-rich-text-editor, put the same editor in `editor`, with the same
+ * toolbar: the message fills it with the text, as markdown, and uses it in
+ * place of its plain field, so a message is edited as it was written. While it
+ * is `editing`,
  * its actions, its reactions, its footer and the line of `invalid` step aside,
  * and a bubble gives up its surface, so the field has the width it can get.
  * Focus goes back to the message afterwards, so Tab goes on from there.
@@ -76,15 +80,16 @@
  * the browser, in the language of the message, one message at a time; the
  * item then stops it. Cancel `action` to read with a voice of your own.
  *
- * Beside a bubble, or in the top corner of a `plain` message, there are two
- * places. `react`, `reply`, `copy` and `retry` can stand there as a button;
- * when there are more actions, the second place is a button with a menu for
- * the rest. They show while the pointer is over the message or focus is in it,
+ * Beside a bubble, or in the top corner of a `plain` message, `react` stands
+ * as a button, as people react most, and the rest goes in a menu. A menu of
+ * one is no choice, so one other action that can be a button (`reply`, `copy`
+ * or `retry`) stands beside it instead. They show while the pointer is over the message or focus is in it,
  * while the menu or popover of one is open, and on a touch screen after a tap
  * on the message, until a tap on it again or beside it. A screen reader finds
- * them at any time. Their room is kept, so nothing shifts. A `plain` message
- * lights up with them, as a row of an nldd-list does, so you see which message
- * they are for.
+ * them at any time. Beside a bubble their room is kept, so nothing shifts. In
+ * a `plain` message they stand over the end of its first line, on its surface,
+ * which fades out around them: its text keeps its width. The message lights up with them, as a row of an nldd-list does, so
+ * you see which message they are for.
  *
  * With `show-actions` they stand in a row under the message instead, always in
  * view, as under the answer of an assistant: four buttons, and the menu for the
@@ -139,7 +144,7 @@
  * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar.
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
- * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page.
+ * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
  * @attr {string} reaction-popover - Id of an nldd-popover of your own that `react` and the button with the reactions open, instead of that of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
@@ -149,15 +154,17 @@
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
- * @attr {boolean} editing - The message is a field with its text, with "Annuleer" and "Bewaar" under it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
+ * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
+ * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
- * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column.
+ * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, on every screen. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column.
  * @slot quote - The message this one replies to, above its attachments and text: an nldd-message-quote. The message sets its `background`.
  * @slot attachments - The files and images of the message, above its text: one or more nldd-attachments
  * @slot menu - Actions of your own, as nldd-menu-items: in the menu of the message, after those of `actions` and above `delete`. Each fires its own `select`.
+ * @slot editor - The field to edit the message in while `editing`, in place of the plain one: an nldd-rich-text-editor, as in your nldd-message-composer. The message fills it with the text and makes Enter save. Hidden while not editing
  * @slot footer - What stands under the message and is always in view, such as the sources of an answer. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  *
  * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`, or of the menu.
@@ -182,10 +189,11 @@ import { styleState } from '../../../utilities/element-state.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml } from '../../../utilities/plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
-import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_BESIDE, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
+import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
+import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 import { render } from 'lit';
 import { messageTemplate, renderEmoji } from './message.template.js';
 import '../../actions/icon-button/icon-button.js';
@@ -249,6 +257,29 @@ function readText(node: Node): string {
 	return children.map(readText).join(' ');
 }
 
+/**
+ * The boxes of the last line of text in these nodes, also of text an element
+ * keeps in its shadow root, such as an nldd-text with `text`. Only the text
+ * counts, not the box it is in: that grows with the bubble.
+ */
+function lastLineRects(nodes: Node[]): DOMRect[] {
+	const rects: DOMRect[] = [];
+	const range = document.createRange();
+	const collect = (root: Node): void => {
+		if (root.nodeType === Node.TEXT_NODE) {
+			range.selectNodeContents(root);
+			for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
+			return;
+		}
+		if (root instanceof Element && root.shadowRoot) collect(root.shadowRoot);
+		for (const child of root.childNodes) collect(child);
+	};
+	for (const node of nodes) collect(node);
+	if (!rects.length) return [];
+	const bottom = Math.max(...rects.map((rect) => rect.bottom));
+	return rects.filter((rect) => rect.bottom > bottom - rect.height / 2);
+}
+
 @customElement('nldd-message')
 export class NLDDMessage extends withTranslations(LitElement, nlddMessageTranslations) {
 
@@ -301,6 +332,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	editing = false;
 
 	@property({ type: Boolean, reflect: true })
+	edited = false;
+
+	@property({ type: Boolean, reflect: true })
 	continued = false;
 
 	/** @internal The `variant` of the nldd-message-list around it, which sets this. */
@@ -349,22 +383,49 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** Whether focus was in the field when editing ended, to bring it back. */
 	private _returnFocus = false;
 
+	/** @internal The editor of the app in `editor`, used while editing in place of the plain field. */
+	@state()
+	_editor: NLDDRichTextEditor | null = null;
+
 	private get _editField(): (HTMLElement & { value: string; updateComplete: Promise<boolean> }) | null {
-		return this.renderRoot.querySelector('.message__editor-field nldd-multi-line-text-field');
+		return this._editor ?? this.renderRoot.querySelector('.message__editor-field nldd-multi-line-text-field');
 	}
 
 	/** Puts the caret at the end of the text, as it would be after typing it. */
 	private async _focusEditor(): Promise<void> {
-		await customElements.whenDefined('nldd-multi-line-text-field');
+		const editor = this._editor;
+		await customElements.whenDefined(editor ? 'nldd-rich-text-editor' : 'nldd-multi-line-text-field');
 		await this.updateComplete;
 		const field = this._editField;
 		if (!field || !this.editing) return;
 		await field.updateComplete;
+		if (editor) {
+			editor.focusAtEnd();
+			return;
+		}
 		const textarea = field.shadowRoot?.querySelector('textarea');
 		if (!textarea) return;
 		textarea.focus();
 		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 	}
+
+	/** Fills the editor of the app with the text, and lets Enter save. */
+	private _startEditor(): void {
+		const editor = this.querySelector<NLDDRichTextEditor>(':scope > nldd-rich-text-editor[slot="editor"]');
+		this._editor = editor;
+		if (!editor) return;
+		editor.enterSends = true;
+		if (!editor.hasAttribute('rows')) editor.rows = 1;
+		if (!editor.hasAttribute('max-rows')) editor.maxRows = 10;
+		if (!editor.hasAttribute('accessible-label')) editor.accessibleLabel = this._t('components.message.editor-accessible-label');
+		editor.value = this._original;
+	}
+
+	/** @internal The editor asks to send: here that is saving, and goes no further. */
+	_handleEditorSend = (event: Event): void => {
+		event.stopPropagation();
+		this._saveEdit();
+	};
 
 	private _endEditing(): void {
 		this._returnFocus = Boolean(this.renderRoot.querySelector('.message__editor:focus-within'));
@@ -378,6 +439,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal */
 	_handleEditKeydown = (event: KeyboardEvent): void => {
+		// Taken already, such as by the list of an editor's typeahead.
+		if (event.defaultPrevented) return;
 		if (event.key === 'Escape') {
 			// The edit stops, not the sheet or dialog around the conversation.
 			event.preventDefault();
@@ -385,6 +448,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._cancelEdit();
 			return;
 		}
+		// An editor of the app knows when Enter sends, and says so with `send`.
+		if (this._editor) return;
 		if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return;
 		if (!shortcutsAvailable()) return;
 		event.preventDefault();
@@ -539,6 +604,57 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** Text can come into an element that is there already, without a slotchange. */
 	private _textObserver: MutationObserver | null = null;
 
+	/** @internal Whether the time of a bubble fits on its last line. */
+	@state()
+	_timeFits = false;
+
+	/** @internal How wide the last line is with the time beside it, in px. */
+	@state()
+	_timeRoom = 0;
+
+	/** How wide a bubble can be changes with the width of the conversation. */
+	private _widthObserver: ResizeObserver | null = null;
+	private _observedWidth: Element | null = null;
+
+	/**
+	 * @internal Measures whether the time of a bubble fits beside its last line,
+	 * as in a chat app: then it stands there, at the bottom, and otherwise on a
+	 * line of its own. CSS cannot tell, as the text is in the light DOM.
+	 */
+	_measureTime = (): void => {
+		const content = this.renderRoot.querySelector<HTMLElement>('.message__content');
+		const time = this.renderRoot.querySelector<HTMLElement>('.message__bubble-time');
+		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
+		let room = 0;
+		let fits = false;
+		if (content && time && probe && this._hasText && time.offsetWidth) {
+			const style = getComputedStyle(content);
+			const rtl = style.direction === 'rtl';
+			const box = content.getBoundingClientRect();
+			const start = rtl ? box.right - parseFloat(style.paddingRight) : box.left + parseFloat(style.paddingLeft);
+			const line = lastLineRects(slottedNodes(this));
+			if (line.length) {
+				const reach = rtl ? start - Math.min(...line.map((rect) => rect.left)) : Math.max(...line.map((rect) => rect.right)) - start;
+				// It stands out past the padding by its negative end margin.
+				const width = time.getBoundingClientRect().width + parseFloat(getComputedStyle(time).marginInlineEnd);
+				const free = probe.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+				room = Math.ceil(reach + width);
+				fits = room <= free;
+			}
+		}
+		if (this._timeFits !== fits) this._timeFits = fits;
+		if (this._timeRoom !== room) this._timeRoom = room;
+	};
+
+	private _watchWidth(): void {
+		const probe = this.renderRoot.querySelector('.message__bubble-width');
+		if (probe === this._observedWidth) return;
+		this._widthObserver ??= new ResizeObserver(() => this._measureTime());
+		if (this._observedWidth) this._widthObserver.unobserve(this._observedWidth);
+		if (probe) this._widthObserver.observe(probe);
+		this._observedWidth = probe;
+	}
+
 	/** `hidden` is no property of the message, but a `busy` one opens and
 	 *  closes with it. */
 	private _hiddenObserver: MutationObserver | null = null;
@@ -626,6 +742,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	private _readText = (): void => {
 		this._hasText = holdsText(slottedNodes(this));
+		if (this.hasUpdated) this._measureTime();
 	};
 
 	override disconnectedCallback(): void {
@@ -639,6 +756,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this._lingering) this._setLingering(false);
 		this._textObserver?.disconnect();
 		this._textObserver = null;
+		this._widthObserver?.disconnect();
+		this._widthObserver = null;
+		this._observedWidth = null;
 		this._setTapped(false);
 		this._watchPopover(null);
 		clearTimeout(this._copiedTimer);
@@ -658,6 +778,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('editing') && this.editing) {
 			this._original = toMarkdown(toPlainHtml(this._content));
 			this._draft = this._original;
+			this._startEditor();
 		}
 		if (!partsLoaded && this._needsParts) void loadParts().then(() => this.requestUpdate());
 		if (this._shownVariant === 'plain' && !customElements.get('nldd-avatar')) void loadAvatar();
@@ -671,6 +792,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
+		this._watchWidth();
+		this._measureTime();
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
 		if (changed.has('editing') && this.editing) void this._focusEditor();
@@ -715,13 +838,24 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/**
-	 * @internal What stands as a button, and what goes in the menu. When the
-	 * buttons do not fit, the last place is the menu, and the buttons that no
-	 * longer fit go in it first: copy before reply, reply before react.
+	 * @internal What stands as a button, and what goes in the menu. Beside the
+	 * message one action stands as a button on its own; of more, `react` does,
+	 * as people react most, and the rest goes in the menu. A menu of one is no
+	 * choice: that one stands as a button too. In the row,
+	 * when the buttons do not fit, the last place is the menu, and the buttons
+	 * that no longer fit go in it first: copy before reply, reply before react.
 	 */
 	get _actionLayout(): MessageActionLayout {
 		const list = this._actionList;
-		const places = this.showActions ? PLACES_IN_ROW : PLACES_BESIDE;
+		if (!this.showActions) {
+			const button = (action: MessageAction) => AS_BUTTON.has(action) && action !== 'rate';
+			const beside: MessageAction[] = list.filter((action) => action === 'react');
+			const rest = list.filter((action) => action !== 'react');
+			if (rest.length === 1 && !this._menuItems.length && button(rest[0])) beside.push(rest[0]);
+			const menu = list.filter((action) => !beside.includes(action));
+			return { buttons: beside, menu, more: menu.length > 0 || this._menuItems.length > 0 };
+		}
+		const places = PLACES_IN_ROW;
 		const width = (action: MessageAction) => (action === 'rate' && this.showActions ? 2 : 1);
 		let buttons = list.filter((action) => AS_BUTTON.has(action) && (this.showActions || action !== 'rate'));
 		const needsMenu = () => list.length > buttons.length || this._menuItems.length > 0;
