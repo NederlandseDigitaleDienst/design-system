@@ -278,6 +278,25 @@ describe('nldd-message-composer', () => {
 			expect(stacked()).toBe(true);
 		});
 
+		it('gives scrolling text the full width with no other controls, so the scrollbar stands at the edge', async () => {
+			const pane = await fixture<HTMLElement>('<div style="width: 300px"><nldd-message-composer></nldd-message-composer></div>');
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+			type(el, 'Hallo '.repeat(200));
+			await settle();
+			await settle();
+			expect(stacked()).toBe(true);
+			expect(part('input').width).toBeCloseTo(part('main').width, 0);
+			expect(part('end').top).toBeGreaterThanOrEqual(part('input').bottom - 1);
+			// Wider, it may fit without scrolling: it stays, until one line.
+			type(el, 'Hallo '.repeat(150));
+			await settle();
+			expect(stacked()).toBe(true);
+			type(el, 'Hallo');
+			await settle();
+			expect(stacked()).toBe(false);
+		});
+
 		it('follows the width it gets', async () => {
 			await make(600);
 			type(el, 'Hallo '.repeat(8));
@@ -730,6 +749,122 @@ describe('nldd-message-composer', () => {
 			await new Promise((resolve) => setTimeout(resolve, 100));
 			expect(added).toEqual([['notitie.txt'], ['notitie.txt']]);
 			expect(el.value).toBe('');
+		});
+	});
+
+	describe('maxlength', () => {
+		const counter = (composer: NLDDMessageComposer) => composer.shadowRoot!.querySelector('.message-composer__counter');
+		const announcer = (composer: NLDDMessageComposer) => composer.shadowRoot!.querySelector('.message-composer__announcer')!;
+
+		it('shows the count from 80% of the limit on', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+			type(el, 'abcdefg');
+			await waitForUpdate(el);
+			expect(counter(el)).toBeNull();
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			expect(counter(el)!.textContent!.trim()).toBe('Nog 2 tekens');
+			expect(counter(el)!.getAttribute('aria-hidden')).toBe('true');
+			expect(counter(el)!.querySelector('nldd-icon')!.getAttribute('icon')).toBe('info');
+		});
+
+		it('lets you type past it, in red, with how many are too many', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			expect(el.value).toBe('abcdefgh');
+			expect(textarea(el).hasAttribute('maxlength')).toBe(false);
+			expect(counter(el)!.textContent!.trim()).toBe('3 tekens te veel');
+			expect(counter(el)!.classList.contains('is-over')).toBe(true);
+			expect(counter(el)!.querySelector('nldd-icon')!.getAttribute('icon')).toBe('error');
+			expect(frame(el).classList.contains('is-invalid')).toBe(true);
+			expect(textarea(el).getAttribute('aria-invalid')).toBe('true');
+		});
+
+		it('reads the limit with the field', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="200"></nldd-message-composer>');
+			const ids = textarea(el).getAttribute('aria-describedby')!.split(' ');
+			expect(ids.map((id) => el.shadowRoot!.getElementById(id)!.textContent!.trim())).toEqual(['Maximaal 200 tekens']);
+		});
+
+		it('sends nothing past it, keeps focus in the field and says the limit', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			primaryButton(el).click();
+			expect(sent).not.toHaveBeenCalled();
+			expect(el.value).toBe('abcdefgh');
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+			await vi.waitFor(() => expect(announcer(el).textContent).toBe('Gebruik maximaal 5 tekens'));
+		});
+
+		it('reads the count when typing pauses near the limit', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+				type(el, 'abcdefghi');
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await vi.waitFor(() => expect(announcer(el).textContent).toBe('Nog 1 teken'));
+		});
+
+		it('passes the state on to an editor in it', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="3"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			el.value = 'abcdef';
+			await waitForUpdate(el);
+			expect(editor.invalid).toBe(true);
+			el.value = 'ab';
+			await waitForUpdate(el);
+			expect(editor.invalid).toBe(false);
+		});
+	});
+
+	describe('invalid', () => {
+		it('puts the count under the error, both at the start', async () => {
+			el = await fixture<NLDDMessageComposer>('<div style="width: 600px"><nldd-message-composer maxlength="5" invalid error-text="Dit woord mag niet"></nldd-message-composer></div>');
+			el = el.querySelector('nldd-message-composer')! as NLDDMessageComposer;
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			const box = frame(el).getBoundingClientRect();
+			const error = el.shadowRoot!.querySelector('.message-composer__error')!.getBoundingClientRect();
+			const count = el.shadowRoot!.querySelector('.message-composer__counter')!.getBoundingClientRect();
+			expect(Math.round(error.left)).toBe(Math.round(box.left));
+			expect(Math.round(count.left)).toBe(Math.round(box.left));
+			expect(count.top).toBeGreaterThanOrEqual(error.bottom);
+		});
+
+		it('turns the border red and describes the field with error-text', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid error-text="Dit woord mag niet"></nldd-message-composer>');
+			expect(frame(el).classList.contains('is-invalid')).toBe(true);
+			expect(textarea(el).getAttribute('aria-invalid')).toBe('true');
+			const error = el.shadowRoot!.getElementById(textarea(el).getAttribute('aria-describedby')!)!;
+			expect(error.textContent!.trim()).toBe('Dit woord mag niet');
+		});
+
+		it('shows no line without error-text', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid></nldd-message-composer>');
+			expect((el.shadowRoot!.querySelector('.message-composer__validation') as HTMLElement).hidden).toBe(true);
+			expect(textarea(el).hasAttribute('aria-describedby')).toBe(false);
+		});
+
+		it('sends nothing while invalid, and says why', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid error-text="Dit woord mag niet"></nldd-message-composer>');
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			type(el, 'Hallo');
+			await waitForUpdate(el);
+			pressEnter(textarea(el));
+			expect(sent).not.toHaveBeenCalled();
+			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent).toBe('Dit woord mag niet'));
+			el.invalid = false;
+			await waitForUpdate(el);
+			pressEnter(textarea(el));
+			expect(sent).toHaveBeenCalledOnce();
 		});
 	});
 });

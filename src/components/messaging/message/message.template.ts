@@ -154,9 +154,63 @@ function renderActions(component: NLDDMessage, layout: MessageActionLayout): Tem
  * All reactions as one button: each emoji once, in the order it was first
  * given, and from two reactions on how many there are.
  */
+/**
+ * Under a message that did not arrive: what went wrong, and two buttons. The
+ * line in view is hidden from a screen reader, which hears it once from the
+ * status beside it, as the messenger does with its line. The status is always
+ * there, so it is heard when the line comes.
+ */
+function renderError(component: NLDDMessage): TemplateResult {
+	const text = component._errorText;
+	const retry = component._t('components.message.retry-action');
+	const remove = component._t('components.message.delete-action');
+	return html`
+		<div class="message__error">
+			${component.invalid ? html`
+				<div class="message__error-content">
+					<span class="message__error-icon">
+						<nldd-icon
+							icon="error"
+							color="critical"
+						></nldd-icon>
+					</span>
+					<span class="message__error-text"
+						aria-hidden="true"
+					>
+						${text}
+					</span>
+				</div>
+				<div class="message__error-actions">
+					<nldd-button
+						appearance="neutral-base"
+						size="xs"
+						text=${retry}
+						accessible-label=${component._actionLabel(retry)}
+						data-action="retry"
+						@click=${component._handleAction}
+					></nldd-button>
+					<nldd-button
+						appearance="destructive"
+						size="xs"
+						text=${remove}
+						accessible-label=${component._actionLabel(remove)}
+						data-action="delete"
+						@click=${component._handleAction}
+					></nldd-button>
+				</div>
+			` : nothing}
+		</div>
+		<span class="message__error-announcer"
+			role="status"
+		>
+			${component.invalid ? text : ''}
+		</span>
+	`;
+}
+
 function renderReactionsButton(component: NLDDMessage): TemplateResult | typeof nothing {
 	const reactions = component._reactions;
-	if (!reactions.length) return nothing;
+	if (!reactions.length || component.invalid) return nothing;
 	const count = reactions.reduce((sum, reaction) => sum + Number(reaction.count), 0);
 	const text = [...reactions.map(({ emoji }) => emoji), ...(count > 1 ? [count] : [])].join(' ');
 	const label = component._reactionsLabel;
@@ -292,6 +346,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-outgoing': component.outgoing,
 		'is-continued': component.continued,
 		'is-busy': component.busy,
+		'is-invalid': component.invalid,
 		'has-header': Boolean(component.author || component.ai || time),
 		// Shown: your own bubble has none, as its side says whose it is.
 		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !(component.outgoing && !plain),
@@ -347,6 +402,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 					${plain || row ? nothing : renderActions(component, layout)}
 				</div>
 				${renderReactionsButton(component)}
+				${renderError(component)}
 				<div class="message__footer">
 					<slot name="footer" @slotchange=${component._handleNamedSlotChange}></slot>
 				</div>

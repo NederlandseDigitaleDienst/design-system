@@ -36,7 +36,9 @@ export default {
 		ai: false,
 		actions: 'copy',
 		showActions: false,
+		errorText: '',
 		busy: false,
+		invalid: false,
 		continued: false,
 	},
 	argTypes: {
@@ -257,5 +259,25 @@ export const ToestandBusy = {
 	`,
 	parameters: {
 		docs: { description: { story: 'Met `busy` komt het antwoord nog binnen. Er staan drie puntjes, onder de tekst die er al is, tot het klaar is. Een schermlezer wacht op de tekst, en hoort het antwoord pas als het klaar is.' } },
+	},
+};
+
+export const ToestandInvalid = {
+	name: 'Toestand invalid',
+	render: () => html`
+		<nldd-message outgoing author="Jij" actions="copy reply" invalid>
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik morgen.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-spacer size="24"></nldd-spacer>
+		<nldd-message variant="plain" author="Jij" actions="copy reply" invalid error-text="Niet verstuurd: het bericht is te lang">
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik morgen.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Met `invalid` kwam het bericht niet aan. Het blijft staan, met "Niet verstuurd" eronder, of de reden uit `error-text`, en knoppen om het opnieuw te proberen of te verwijderen. De andere acties en de reacties zijn weg tot het aankomt.' } },
 	},
 };

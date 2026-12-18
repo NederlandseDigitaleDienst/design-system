@@ -35,9 +35,12 @@ export default {
 		placeholder: 'Schrijf een bericht',
 		attachable: false,
 		accessibleLabel: 'Bericht',
+		errorText: '',
 		busy: false,
+		invalid: false,
 		name: '',
 		value: '',
+		maxlength: undefined,
 		accept: '',
 		disabled: false,
 	},
@@ -51,9 +54,12 @@ const Template = ({
 	placeholder,
 	attachable,
 	accessibleLabel,
+	errorText,
 	busy,
+	invalid,
 	name,
 	value,
+	maxlength,
 	accept,
 	disabled,
 }: Record<string, unknown>) => html`
@@ -61,9 +67,12 @@ const Template = ({
 		placeholder=${placeholder || nothing}
 		?attachable=${attachable}
 		accessible-label=${accessibleLabel || nothing}
+		error-text=${errorText || nothing}
 		?busy=${busy}
+		?invalid=${invalid}
 		name=${name || nothing}
 		.value=${value as string}
+		maxlength=${maxlength ?? nothing}
 		accept=${accept || nothing}
 		?disabled=${disabled}
 		@send=${log}
@@ -303,6 +312,50 @@ export const ToestandBusy = {
 		docs: {
 			description: {
 				story: 'Terwijl een antwoord binnenkomt, van een assistent of een proces, wordt de verstuurknop een stopknop. Enter verstuurt dan niets, maar je kunt verder schrijven. Hier zet de stopknop `busy` uit.',
+			},
+		},
+	},
+};
+
+export const MetMaxlength = {
+	name: 'Met maxlength',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			maxlength="60"
+			.value=${'Ik stuur de offerte voor de dakisolatie morgen op, samen met'}
+			@send=${log}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `maxlength` verschijnt de telling onder het veld vanaf 80% van de grens. Je kunt verder typen, zodat je niets kwijtraakt bij plakken. Voorbij de grens wordt de telling en de rand rood en verstuurt de knop niets.',
+			},
+		},
+	},
+};
+
+export const ToestandInvalid = {
+	name: 'Toestand invalid',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			invalid
+			error-text="Haal het burgerservicenummer uit je bericht"
+			.value=${'Mijn nummer is 123456789'}
+			@send=${log}
+			@input=${(event: Event) => (event.currentTarget as HTMLElement).removeAttribute('invalid')}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `invalid` haalt de tekst een controle van de app niet. De rand wordt rood en `error-text` staat onder het veld. De knop verstuurt niets tot de app `invalid` weghaalt, hier zodra je de tekst aanpast.',
 			},
 		},
 	},

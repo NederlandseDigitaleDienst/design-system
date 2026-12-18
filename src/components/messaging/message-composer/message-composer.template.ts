@@ -72,18 +72,78 @@ function renderDropArea(component: NLDDMessageComposer): TemplateResult {
 	`;
 }
 
+/** The icon before a line under the field: an error, or the count before the
+ *  limit, so the text stays where it is when the count becomes an error. */
+function renderValidationIcon(error = true): TemplateResult {
+	return html`
+		<span class="message-composer__validation-icon">
+			<nldd-icon
+				icon=${error ? 'error' : 'info'}
+				color=${error ? 'critical' : 'secondary'}
+			></nldd-icon>
+		</span>
+	`;
+}
+
+/**
+ * Under the field: what is wrong with the text, and under that the count near
+ * the limit, an error once past it. The count is hidden from
+ * a screen reader, which hears the limit with the field and the count when
+ * typing pauses near it.
+ */
+function renderValidation(component: NLDDMessageComposer): TemplateResult {
+	const error = component.invalid && component.errorText;
+	const over = component._tooLong;
+	const states = { 'is-over': over };
+	return html`
+		<div class="message-composer__validation"
+			?hidden=${!error && !component._showsCount}
+		>
+			${error ? html`
+				<div class="message-composer__error">
+					${renderValidationIcon()}
+					<span class="message-composer__error-text"
+						id="error"
+					>
+						${component.errorText}
+					</span>
+				</div>
+			` : nothing}
+			${component._showsCount ? html`
+				<div class="message-composer__counter ${classMap(states)}"
+					aria-hidden="true"
+				>
+					${renderValidationIcon(over)}
+					<span class="message-composer__counter-text">
+						${component._counterText}
+					</span>
+				</div>
+			` : nothing}
+		</div>
+		${component._counting ? html`
+			<span class="message-composer__maximum"
+				id="maximum"
+			>
+				${component._t('components.message-composer.maximum-text', { max: component.maxlength! })}
+			</span>
+		` : nothing}
+	`;
+}
+
 export function messageComposerTemplate(component: NLDDMessageComposer): TemplateResult {
 	const hasStart = component._hasStart || component.attachable;
 	// Without a messenger around it, only the composer itself takes the file.
 	const dropArea = component._dropping ? renderDropArea(component) : nothing;
 	const states = {
 		'has-editor': component._editor !== null,
-		'is-stacked': component._editor !== null || (component._wraps && (hasStart || component._hasEnd)),
+		'is-stacked': component._editor !== null || (component._wraps && (hasStart || component._hasEnd || component._scrolled)),
 		'has-toolbar': component._hasToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
 		'is-empty': !component._canSend && !component.busy,
+		'is-invalid': component.invalid || component._tooLong,
 	};
+	const described = [component._counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : ''].filter(Boolean).join(' ');
 	return html`
 		<div class="message-composer ${classMap(states)}"
 			@pointerdown=${component._handleFramePointerDown}
@@ -125,6 +185,8 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								placeholder=${component.placeholder || nothing}
 								?disabled=${component.disabled}
 								aria-label=${component.accessibleLabel || nothing}
+								aria-invalid=${component.invalid || component._tooLong ? 'true' : nothing}
+								aria-describedby=${described || nothing}
 								@input=${component._handleInput}
 								@keydown=${component._handleKeydown}
 							></textarea>
@@ -139,6 +201,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			</div>
 			${component._dropZone === component ? dropArea : nothing}
 		</div>
+		${renderValidation(component)}
 		${component._dropZone === component ? nothing : dropArea}
 	`;
 }

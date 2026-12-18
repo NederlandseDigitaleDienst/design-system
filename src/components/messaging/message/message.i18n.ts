@@ -5,6 +5,9 @@ export const nlddMessageTranslations = {
 	'components.message.ai-accessible-label': 'Gemaakt met AI',
 	// What a screen reader hears for the dots while an answer is still coming in.
 	'components.message.busy-label': 'Bezig met schrijven',
+	// Under a message that did not arrive, with the two buttons beside it.
+	'components.message.not-sent-error-text': 'Niet verstuurd',
+	'components.message.delete-action': 'Verwijder',
 	// The actions of a message, as buttons and as items in its menu. A button
 	// says whose message it is, since every message has them: {action} is the
 	// text of the button, {author} a name.

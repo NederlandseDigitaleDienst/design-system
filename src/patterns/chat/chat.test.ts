@@ -141,6 +141,24 @@ describe('patroon: chat', () => {
 		await vi.waitFor(() => expect(document.activeElement).toBe(own));
 	});
 
+	it('verstuurt een bericht dat niet aankwam opnieuw, of haalt het weg zonder te vragen', async () => {
+		root = MetEenTeam.render();
+		document.body.append(root);
+		await waitForUpdate(root.querySelector('nldd-message')!);
+		const own = root.querySelector<HTMLElement>('nldd-message[outgoing]')!;
+		const dialog = root.querySelector<HTMLElement & { open: boolean }>('nldd-modal-dialog')!;
+		const act = (action: string) => own.dispatchEvent(new CustomEvent('action', { bubbles: true, composed: true, detail: { action } }));
+
+		own.setAttribute('invalid', '');
+		act('retry');
+		expect(own.hasAttribute('invalid')).toBe(false);
+
+		own.setAttribute('invalid', '');
+		act('delete');
+		expect(own.isConnected).toBe(false);
+		expect(dialog.open).toBe(false);
+	});
+
 	it('zegt bij elke knop naast een bericht bij welk bericht hij hoort', async () => {
 		for (const html of [markup, team]) {
 			await render(html);

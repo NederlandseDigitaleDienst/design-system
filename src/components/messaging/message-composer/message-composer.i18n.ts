@@ -10,6 +10,16 @@ export const nlddMessageComposerTranslations = {
 	// Read by a screen reader when the user adds an attachment or removes one.
 	'components.message-composer.attachment-added-text': '{name} toegevoegd',
 	'components.message-composer.attachment-removed-text': '{name} verwijderd',
+	// With `maxlength`: the count under the field near the limit, and what a
+	// screen reader hears when typing pauses there.
+	'components.message-composer.remaining-one-text': 'Nog 1 teken',
+	'components.message-composer.remaining-text': 'Nog {count} tekens',
+	'components.message-composer.over-one-text': '1 teken te veel',
+	'components.message-composer.over-text': '{count} tekens te veel',
+	// Read with the field, so the limit is known before typing, and when sending
+	// past it.
+	'components.message-composer.maximum-text': 'Maximaal {max} tekens',
+	'components.message-composer.too-long-error-text': 'Gebruik maximaal {max} tekens',
 };
 
 export type NLDDMessageComposerTranslations = typeof nlddMessageComposerTranslations;

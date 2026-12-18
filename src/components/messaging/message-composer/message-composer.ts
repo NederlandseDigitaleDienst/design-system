@@ -8,7 +8,8 @@
  * between the controls; text that does not fit there gets the full width, with
  * the controls in a row under it, until it fits on one line again. With no
  * controls in `start` and `end` the text stays beside the send button, which
- * stands at the last line.
+ * stands at the last line, until it scrolls: then it gets the full width too,
+ * with the button under it, so the scrollbar stands at the edge.
  *
  * Put an nldd-rich-text-editor in it for formatting, mentions and a toolbar: the
  * composer makes it `embedded`, gives it `enter-sends`, one row to start from
@@ -56,6 +57,19 @@
  * that stands there after an `attach`, and one that goes after its `dismiss`.
  * A draft you put back and the attachments you clear after sending stay quiet.
  *
+ * `maxlength` is the most characters a message may have. You can type and
+ * paste past it, so nothing is lost: the count shows under the field from 80%
+ * of the limit on, turns red past it with how many are too many, and a screen
+ * reader hears it when typing pauses. Past the limit the press sends nothing
+ * and puts focus in the field, and a screen reader hears the limit. With an
+ * nldd-rich-text-editor in it, the count is of its markdown.
+ *
+ * `invalid` is for a check of the app itself, such as a word that is not
+ * allowed. The border turns red and `error-text`, when set, stands under the
+ * field and describes it. The press sends nothing while it is `invalid`; take
+ * it away when the text changes. A message the server did not take is not the
+ * field's: it stands in the list, `invalid` on its nldd-message.
+ *
  * `busy` is for an answer that is still coming in, from an assistant or a
  * process. The send button becomes a stop button that fires `stop`, and Enter
  * sends nothing, but you can keep writing. Clear `busy` when the answer is in:
@@ -80,9 +94,12 @@
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-rich-text-editor in it
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
+ * @attr {string} error-text - What is wrong with the text, under the field while `invalid`, and its description
  * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
+ * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
  * @attr {string} value - The text, with its line breaks. With an nldd-rich-text-editor in it, the editor's markdown.
+ * @attr {number} maxlength - Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent.
  * @attr {string} accept - The file types the picker of `attachable` offers, as on a native file input (e.g. 'image/*,.pdf')
  * @attr {boolean} disabled - Disabled state, also of the editor and the controls in `start` and `end`
  * @attr {object} translations - Override the texts of the buttons and of the drop area. Unset keys fall back to Dutch.
@@ -104,7 +121,7 @@
 import { LitElement, type PropertyValues, type ReactiveController } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
+import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
 import { carriesFiles, looseFiles, unwatchDrags, watchDrags, type DragState } from '../../../utilities/file-drop.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
@@ -117,6 +134,11 @@ import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
+/** From this share of `maxlength` on, the count shows and a pause reads it. */
+const COUNT_FROM = 0.8;
+/** How long typing has to pause before the count is read. */
+const COUNT_DELAY_MS = 1000;
+
 export interface MessageComposerSendDetail {
 	value: string;
 }
@@ -128,7 +150,13 @@ export interface MessageComposerAttachDetail {
 /* Read for all of them before any writes: a page can have more than one. */
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	const wraps = composers.map((composer) => composer._textWraps());
-	composers.forEach((composer, index) => { composer._wraps = wraps[index]; });
+	const scrolls = composers.map((composer) => composer._textScrolls());
+	composers.forEach((composer, index) => {
+		composer._wraps = wraps[index];
+		// Stays stacked once it scrolled: wider, the text may fit again, and it
+		// would go back and forth.
+		composer._scrolled = wraps[index] && (composer._scrolled || scrolls[index]);
+	});
 	for (const composer of composers) composer._releaseFades();
 });
 
@@ -166,15 +194,24 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: String, attribute: 'accessible-label' })
 	accessibleLabel = '';
 
+	@property({ type: String, attribute: 'error-text' })
+	errorText = '';
+
 
 	@property({ type: Boolean, reflect: true })
 	busy = false;
+
+	@property({ type: Boolean, reflect: true })
+	invalid = false;
 
 	@property({ type: String })
 	name = '';
 
 	@property({ type: String })
 	value = '';
+
+	@property({ type: Number })
+	maxlength?: number;
 
 	@property({ type: String })
 	accept = '';
@@ -221,6 +258,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_wraps = false;
 
+	/** @internal The text scrolled beside the send button, so it has the full
+	 *  width, with the button under it, until it fits on one line again. */
+	@state()
+	_scrolled = false;
+
 	@query('.message-composer__file-input')
 	private _fileInput?: HTMLInputElement;
 
@@ -253,11 +295,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Pending write to the live region; a newer announcement replaces it. */
 	private _announceFrame = 0;
 
+	/** Reads the count once typing pauses near the limit. */
+	private _countTimer = 0;
+
 	/** Takes the value of the editor after each of its updates: typed, or set
 	 *  on the editor by the app, which fires no event. */
 	private _editorValue: ReactiveController = {
 		hostUpdated: () => {
-			if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
+			if (!this._editor || this._editor.value === this.value) return;
+			this.value = this._editor.value;
+			this._scheduleCount();
 		},
 	};
 
@@ -305,6 +352,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
 		cancelAnimationFrame(this._announceFrame);
+		clearTimeout(this._countTimer);
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
@@ -339,6 +387,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			if (this.placeholder) editor.placeholder = this.placeholder;
 		}
 		if (changed.has('_editor') || changed.has('disabled')) editor.disabled = this.disabled;
+		if (changed.has('_editor') || changed.has('invalid') || changed.has('value') || changed.has('maxlength')) editor.invalid = this.invalid || this._tooLong;
 	}
 
 	/** @internal */
@@ -488,8 +537,14 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			...added.filter(name).map((attachment) => this._t('components.message-composer.attachment-added-text', { name: name(attachment) })),
 			...removed.filter(name).map((attachment) => this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })),
 		].join(', ');
+		if (message) this._announce(message);
+	}
+
+	/** Writes to the live region. Clears it first and writes on a double rAF,
+	 *  so the same text is read again. */
+	private _announce(message: string): void {
 		const region = this.shadowRoot?.querySelector<HTMLElement>('.message-composer__announcer');
-		if (!message || !region) return;
+		if (!region) return;
 		cancelAnimationFrame(this._announceFrame);
 		region.textContent = '';
 		this._announceFrame = requestAnimationFrame(() => {
@@ -498,6 +553,57 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 				region.textContent = message;
 			});
 		});
+	}
+
+	/** @internal Whether there is a limit to count against. */
+	get _counting(): boolean {
+		return typeof this.maxlength === 'number' && this.maxlength >= 0;
+	}
+
+	/** @internal Characters left; below zero, how many are too many. Counted
+	 *  in UTF-16 code units, as `maxlength` on a native field counts them. */
+	get _remaining(): number {
+		return (this.maxlength ?? 0) - this.value.length;
+	}
+
+	/** @internal Whether the count shows: from 80% of the limit on. */
+	get _showsCount(): boolean {
+		return this._counting && this.value.length >= this.maxlength! * COUNT_FROM;
+	}
+
+	/** @internal Past the limit. */
+	get _tooLong(): boolean {
+		return this._counting && this._remaining < 0;
+	}
+
+	/** @internal The count in words: what is left, or what is too many. */
+	get _counterText(): string {
+		const remaining = this._remaining;
+		if (remaining >= 0) {
+			return remaining === 1
+				? this._t('components.message-composer.remaining-one-text')
+				: this._t('components.message-composer.remaining-text', { count: remaining });
+		}
+		return remaining === -1
+			? this._t('components.message-composer.over-one-text')
+			: this._t('components.message-composer.over-text', { count: -remaining });
+	}
+
+	/** Past the limit the form gets no value it would refuse. */
+	override ownValidity(): OwnValidity | null {
+		if (!this._tooLong) return null;
+		return {
+			flags: { tooLong: true },
+			message: this._t('components.message-composer.too-long-error-text', { max: this.maxlength! }),
+		};
+	}
+
+	/** Reads the count once typing pauses near the limit: not on every key,
+	 *  which would be a stream of numbers. */
+	private _scheduleCount(): void {
+		clearTimeout(this._countTimer);
+		if (!this._showsCount) return;
+		this._countTimer = window.setTimeout(() => this._announce(this._counterText), COUNT_DELAY_MS);
 	}
 
 	/** The app removes the attachment, now or later, and focus goes with it. Only
@@ -538,6 +644,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
 		const room = width('single-line-total-room-measure');
 		return room > 0 && width('single-line-text-measure') > room - width('start') - width('end');
+	}
+
+	/** @internal Whether the textarea has more text than it shows. */
+	_textScrolls(): boolean {
+		const textarea = this._textarea;
+		return Boolean(textarea) && textarea!.scrollHeight > textarea!.clientHeight + 1;
 	}
 
 	/** @internal Both scroll, and both can have less in them than before. */
@@ -606,6 +718,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		event.stopPropagation();
 		this.value = (event.target as HTMLTextAreaElement).value;
 		this.emitFormEvent('input', { value: this.value });
+		this._scheduleCount();
 	};
 
 	/** @internal Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
@@ -642,6 +755,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const value = this.value;
 		if (!this._canSend) {
 			this.focus();
+			return;
+		}
+		// The button stays: a disabled one would not say why.
+		if (this._tooLong || this.invalid) {
+			this.focus();
+			const reason = this._tooLong
+				? this._t('components.message-composer.too-long-error-text', { max: this.maxlength! })
+				: this.errorText;
+			if (reason) this._announce(reason);
 			return;
 		}
 		const send = new CustomEvent<MessageComposerSendDetail>('send', {

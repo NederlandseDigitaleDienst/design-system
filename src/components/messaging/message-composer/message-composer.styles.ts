@@ -32,6 +32,15 @@ export const messageComposerStyles = css`
 		--_message-composer-drop-area-gap: var(--primitives-space-8);
 		--_message-composer-drop-area-content-color: var(--semantics-content-color);
 		--_message-composer-drop-icon-size: var(--primitives-space-24);
+		--_message-composer-is-invalid-border-color: var(--semantics-input-fields-is-invalid-border-color);
+		--_message-composer-validation-padding-block-start: var(--primitives-space-4);
+		--_message-composer-validation-gap: var(--primitives-space-4);
+		--_message-composer-validation-font: var(--primitives-font-body-sm-regular-tight);
+		--_message-composer-validation-line-gap: var(--primitives-space-4);
+		--_message-composer-validation-icon-size: var(--primitives-space-16);
+		--_message-composer-error-text-color: var(--semantics-content-critical-color);
+		--_message-composer-counter-color: var(--semantics-content-secondary-color);
+		--_message-composer-counter-is-over-color: var(--semantics-content-critical-color);
 
 		${inheritedTextReset}
 		display: block;
@@ -56,6 +65,10 @@ export const messageComposerStyles = css`
 		border: var(--semantics-input-fields-border);
 		border-radius: var(--_message-composer-corner-radius);
 		background-color: var(--_message-composer-background-color);
+	}
+
+	.message-composer.is-invalid {
+		border-color: var(--_message-composer-is-invalid-border-color);
 	}
 
 	:host([disabled]) .message-composer {
@@ -299,9 +312,57 @@ export const messageComposerStyles = css`
 	}
 
 
+	/* # Validation */
+
+	.message-composer__validation {
+		display: flex;
+		padding-block-start: var(--_message-composer-validation-padding-block-start);
+		flex-direction: column;
+		gap: var(--_message-composer-validation-gap);
+		align-items: flex-start;
+		font: var(--_message-composer-validation-font);
+	}
+
+	.message-composer__validation[hidden] {
+		display: none;
+	}
+
+	.message-composer__error,
+	.message-composer__counter {
+		display: flex;
+		max-width: 100%;
+		gap: var(--_message-composer-validation-line-gap);
+		align-items: center;
+	}
+
+	.message-composer__validation-icon {
+		display: flex;
+		width: var(--_message-composer-validation-icon-size);
+		height: var(--_message-composer-validation-icon-size);
+		flex-shrink: 0;
+	}
+
+	.message-composer__error-text {
+		--context-content-color: var(--_message-composer-error-text-color);
+		color: var(--_message-composer-error-text-color);
+	}
+
+	.message-composer__counter {
+		--context-content-color: var(--_message-composer-counter-color);
+		color: var(--_message-composer-counter-color);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.message-composer__counter.is-over {
+		--context-content-color: var(--_message-composer-counter-is-over-color);
+		color: var(--_message-composer-counter-is-over-color);
+	}
+
+
 	/* # Announcer */
 
-	.message-composer__announcer {
+	.message-composer__announcer,
+	.message-composer__maximum {
 		${visuallyHidden}
 	}
 
@@ -311,6 +372,10 @@ export const messageComposerStyles = css`
 	@media (forced-colors: active) {
 		.message-composer {
 			border-color: CanvasText;
+		}
+
+		.message-composer.is-invalid {
+			border-style: dashed;
 		}
 
 		.message-composer__drop-area {

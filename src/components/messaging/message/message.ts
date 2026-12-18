@@ -27,7 +27,16 @@
  * `busy` is for an answer that is still coming in, or a person who is typing.
  * The message says so to assistive software, which then waits for the text, and
  * shows three dots, under the text once there is some, so a pause does not read
- * as the end. Actions are hidden until it is done. `ai`
+ * as the end. Actions are hidden until it is done.
+ *
+ * `invalid` is for a message of the user that did not arrive. It stays where
+ * it is, with a line under it in the color of an error, `error-text` (by
+ * default "Niet verstuurd"), and two buttons beside it: "Probeer opnieuw"
+ * fires `action` with `retry` and "Verwijder" with `delete`. Send it again
+ * and take `invalid` away when it arrives, or take the message away. Its other
+ * actions and its reactions are hidden while it is `invalid`, and a screen
+ * reader hears the line once. Trying again by itself, and how often, is up to
+ * the app. `ai`
  * labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
@@ -110,9 +119,11 @@
  * @attr {string} reaction-popover - Id of an nldd-popover of your own that `react` and the button with the reactions open, instead of that of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
  * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
+ * @attr {string} error-text - What the line under an `invalid` message says, such as why it did not arrive (default: "Niet verstuurd")
  * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
+ * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry` and `delete`. Its other actions and its reactions are hidden.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -234,6 +245,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ type: Boolean, reflect: true, attribute: 'show-actions' })
 	showActions = false;
 
+	@property({ type: String, attribute: 'error-text' })
+	errorText = '';
+
 	@property({ type: String, reflect: true })
 	rating?: MessageRating | '';
 
@@ -242,6 +256,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	@property({ type: Boolean, reflect: true })
 	busy = false;
+
+	@property({ type: Boolean, reflect: true })
+	invalid = false;
 
 	@property({ type: Boolean, reflect: true })
 	continued = false;
@@ -458,6 +475,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The actions it has, each once, in the order they stand. */
 	get _actionList(): MessageAction[] {
+		if (this.invalid) return [];
 		const named = new Set((this.actions ?? '').split(/\s+/));
 		return ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
 	}
@@ -489,7 +507,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
 	get _needsParts(): boolean {
-		return this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
+		return this.invalid || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
 	}
 
 	/** @internal The reactions with an emoji and a count, as an app may hand over anything. */
@@ -632,6 +650,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const action = (event.currentTarget as HTMLElement).dataset.action as MessageAction;
 		if (action !== 'react') this._emit({ action });
 	};
+
+	/** @internal What the line under an `invalid` message says. */
+	get _errorText(): string {
+		return this.errorText || this._t('components.message.not-sent-error-text');
+	}
 
 	/** @internal A thumb, which the toggle button presses or releases itself. */
 	_handleRating = (event: CustomEvent<{ selected: boolean }>): void => {

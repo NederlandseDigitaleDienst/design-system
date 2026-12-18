@@ -169,6 +169,13 @@ function wireActions(root: HTMLElement): void {
 			start(smallLine('Bericht bewerken'), 'Annuleer bewerken');
 			editing = message;
 			composer.value = textOf(message);
+		} else if (action === 'retry' && message.hasAttribute('invalid')) {
+			// Sent again; here it arrives.
+			message.removeAttribute('invalid');
+		} else if (action === 'delete' && message.hasAttribute('invalid')) {
+			// Nobody read it, so there is nothing to confirm.
+			message.remove();
+			composer.focus();
 		} else if (action === 'delete') {
 			deleting = message;
 			dialog.open = true;

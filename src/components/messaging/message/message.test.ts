@@ -841,4 +841,71 @@ describe('nldd-message', () => {
 		el = await fixture('<nldd-message author="Anouk"><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment><nldd-attachment slot="attachments" text="dak.jpg" alt="Een dak"></nldd-attachment>Zie de bijlagen</nldd-message>');
 		expect((el as unknown as { _spokenText: string })._spokenText).toBe('offerte.pdf. Een dak. Zie de bijlagen');
 	});
+
+	describe('a message that did not arrive', () => {
+		const line = () => el.shadowRoot!.querySelector<HTMLElement>('.message__error')!;
+		const status = () => el.shadowRoot!.querySelector<HTMLElement>('.message__error-announcer')!;
+		const errorButtons = () => [...line().querySelectorAll<HTMLElement & { text: string; accessibleLabel: string }>('nldd-button')];
+
+		it('shows nothing until it is invalid', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing>Die doe ik morgen.</nldd-message>');
+			expect(getComputedStyle(line()).display).toBe('none');
+			expect(status().textContent!.trim()).toBe('');
+		});
+
+		it('says it was not sent, with a button to try again and one to delete', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing invalid>Die doe ik morgen.</nldd-message>');
+			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
+			expect(getComputedStyle(line()).display).toBe('flex');
+			expect(line().querySelector('.message__error-text')!.textContent!.trim()).toBe('Niet verstuurd');
+			expect(errorButtons().map((button) => button.getAttribute('text'))).toEqual(['Probeer opnieuw', 'Verwijder']);
+			expect(errorButtons().map((button) => button.getAttribute('accessible-label'))).toEqual(['Probeer opnieuw, je bericht', 'Verwijder, je bericht']);
+		});
+
+		it('says why with error-text', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing invalid error-text="Te lang">Die doe ik morgen.</nldd-message>');
+			expect(line().querySelector('.message__error-text')!.textContent!.trim()).toBe('Te lang');
+		});
+
+		it('lets a screen reader hear the line once, from a status that is always there', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing>Die doe ik morgen.</nldd-message>');
+			const region = status();
+			expect(region.getAttribute('role')).toBe('status');
+			el.invalid = true;
+			await waitForUpdate(el);
+			expect(status()).toBe(region);
+			expect(region.textContent!.trim()).toBe('Niet verstuurd');
+			expect(line().querySelector('.message__error-text')!.getAttribute('aria-hidden')).toBe('true');
+		});
+
+		it('fires action with retry and with delete', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing invalid>Die doe ik morgen.</nldd-message>');
+			const fired: string[] = [];
+			el.addEventListener('action', (event) => fired.push((event as CustomEvent<{ action: string }>).detail.action));
+			for (const button of errorButtons()) button.click();
+			expect(fired).toEqual(['retry', 'delete']);
+		});
+
+		it('hides its other actions and its reactions', async () => {
+			el = await fixture(`<nldd-message author="Jij" outgoing actions="copy reply" reactions='[{"emoji":"👍","count":1}]'>Die doe ik morgen.</nldd-message>`);
+			await vi.waitFor(() => expect(buttons().length).toBeGreaterThan(0));
+			expect(el.shadowRoot!.querySelector('.message__reactions-button')).not.toBeNull();
+			el.invalid = true;
+			await waitForUpdate(el);
+			expect(buttons()).toEqual([]);
+			expect(el.shadowRoot!.querySelector('.message__reactions-button')).toBeNull();
+			el.invalid = false;
+			await waitForUpdate(el);
+			expect(buttons().length).toBeGreaterThan(0);
+		});
+
+		it('puts the line on the end side under your own bubble', async () => {
+			el = await fixture('<div style="width: 600px"><nldd-message author="Jij" outgoing invalid>Die doe ik morgen.</nldd-message></div>');
+			el = el.querySelector('nldd-message')! as NLDDMessage;
+			await waitForUpdate(el);
+			const row = line().getBoundingClientRect();
+			const host = el.getBoundingClientRect();
+			expect(Math.round(host.right - row.right)).toBe(0);
+		});
+	});
 });
