@@ -95,15 +95,12 @@ describe('nldd-message', () => {
 		});
 
 		it('goes on a line of its own under a last line that is full', async () => {
-			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 300px"><p style="margin: 0">${'Een lange regel tekst die de bubbel vult. '.repeat(4)}</p></nldd-message>`);
-			await waitForUpdate(el);
-			const line = lastLine();
-			el.querySelector('p')!.textContent += ' woord'.repeat(40);
+			// Justified to the end, the last line is full in any font.
+			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 300px"><p style="margin: 0; text-align-last: justify">${'Een lange regel tekst die de bubbel vult. '.repeat(4)}</p></nldd-message>`);
 			await waitForUpdate(el);
 			const own = time().getBoundingClientRect();
 			expect(el._timeFits).toBe(false);
 			expect(own.top).toBeGreaterThanOrEqual(lastLine().bottom - 1);
-			expect(line).toBeTruthy();
 		});
 
 		it('measures again when the conversation gets narrower', async () => {
