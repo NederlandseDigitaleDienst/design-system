@@ -20,6 +20,9 @@ export const messageStyles = css`
 		--_message-plain-indicator-corner-radius: var(--primitives-corner-radius-md);
 		--_message-plain-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
 		--_message-plain-indicator-actions-inset: var(--primitives-space-4);
+		--_message-focus-ring-outline: var(--semantics-focus-ring-outline);
+		--_message-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
+		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
 		--_message-avatar-size: var(--primitives-space-32);
 		--_message-avatar-z-index: 1;
 		--_message-body-gap: var(--primitives-space-2);
@@ -156,6 +159,39 @@ export const messageStyles = css`
 
 	.message--plain.has-avatar.has-actions:not(.is-busy) {
 		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr) auto;
+	}
+
+
+	/* # Pointed at */
+
+	.message:focus {
+		outline: none;
+	}
+
+	.message--bubble:is(.is-pointed, :focus-visible) .message__content {
+		outline: var(--_message-focus-ring-outline);
+		outline-offset: var(--_message-focus-ring-outline-offset);
+		box-shadow: var(--_message-focus-ring-box-shadow);
+	}
+
+	.message--plain:is(.is-pointed, :focus-visible) {
+		position: relative;
+	}
+
+	.message--plain:is(.is-pointed, :focus-visible)::after {
+		content: '';
+		position: absolute;
+		inset-block: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset)) calc(-1 * var(--_message-plain-indicator-block-inset));
+		inset-inline: calc(-1 * var(--_message-plain-indicator-inline-inset));
+		outline: var(--_message-focus-ring-outline);
+		outline-offset: var(--_message-focus-ring-outline-offset);
+		border-radius: var(--_message-plain-indicator-corner-radius);
+		box-shadow: var(--_message-focus-ring-box-shadow);
+		pointer-events: none;
+	}
+
+	.message--plain.is-continued:is(.is-pointed, :focus-visible)::after {
+		inset-block: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset)) calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
 
@@ -296,6 +332,11 @@ export const messageStyles = css`
 
 	.message.has-quote .message__quote {
 		display: block;
+	}
+
+	.message--plain .message__quote ::slotted(nldd-message-quote) {
+		width: fit-content;
+		max-width: 100%;
 	}
 
 	.message.has-quote:is(.has-attachments, .has-text) .message__quote {

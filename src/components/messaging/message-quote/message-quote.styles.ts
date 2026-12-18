@@ -11,10 +11,8 @@ export const messageQuoteStyles = css`
 		--_message-quote-background-color: var(--_message-quote-tinted-background-color);
 		--_message-quote-tinted-background-color: var(--semantics-surfaces-tinted-background-color);
 		--_message-quote-base-background-color: var(--semantics-surfaces-base-background-color);
-		--_message-quote-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
-		--_message-quote-highlight-border-color: var(--_message-quote-tinted-highlight-border-color);
-		--_message-quote-tinted-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
-		--_message-quote-base-highlight-border-color: var(--semantics-surfaces-base-highlight-border-color);
+		--_message-quote-edge-width: var(--primitives-border-width-regular);
+		--_message-quote-edge-color: var(--semantics-blockquotes-border-color);
 		--_message-quote-padding-block: var(--primitives-space-8);
 		--_message-quote-padding-inline: var(--primitives-space-12);
 		--_message-quote-author-font: var(--primitives-font-body-sm-semi-bold-tight);
@@ -22,6 +20,9 @@ export const messageQuoteStyles = css`
 		--_message-quote-text-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-quote-text-color: var(--semantics-content-secondary-color);
 		--_message-quote-text-lines: 2;
+		--_message-quote-focus-ring-outline: var(--semantics-focus-ring-outline);
+		--_message-quote-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
+		--_message-quote-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
 
 		${inheritedTextReset}
 		display: block;
@@ -30,7 +31,6 @@ export const messageQuoteStyles = css`
 
 	:host([background="base"]) {
 		--_message-quote-background-color: var(--_message-quote-base-background-color);
-		--_message-quote-highlight-border-color: var(--_message-quote-base-highlight-border-color);
 	}
 
 	:host([hidden]) {
@@ -45,11 +45,33 @@ export const messageQuoteStyles = css`
 		${surfaceContent}
 		display: flex;
 		margin: 0;
-		border: var(--_message-quote-highlight-border-width) solid var(--_message-quote-highlight-border-color);
 		border-radius: var(--_message-quote-corner-radius);
+		/* A shadow, not a border: it follows the rounded corners. */
+		box-shadow: inset var(--_message-quote-edge-width) 0 0 0 var(--_message-quote-edge-color);
 		background-color: var(--_message-quote-background-color);
 		padding: var(--_message-quote-padding-block) var(--_message-quote-padding-inline);
 		flex-direction: column;
+	}
+
+
+	:host(:dir(rtl)) .message-quote {
+		box-shadow: inset calc(-1 * var(--_message-quote-edge-width)) 0 0 0 var(--_message-quote-edge-color);
+	}
+
+
+	a.message-quote {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	a.message-quote:focus-visible {
+		outline: var(--_message-quote-focus-ring-outline);
+		outline-offset: var(--_message-quote-focus-ring-outline-offset);
+		box-shadow: var(--_message-quote-focus-ring-box-shadow), inset var(--_message-quote-edge-width) 0 0 0 var(--_message-quote-edge-color);
+	}
+
+	:host(:dir(rtl)) a.message-quote:focus-visible {
+		box-shadow: var(--_message-quote-focus-ring-box-shadow), inset calc(-1 * var(--_message-quote-edge-width)) 0 0 0 var(--_message-quote-edge-color);
 	}
 
 
@@ -68,6 +90,17 @@ export const messageQuoteStyles = css`
 		white-space: nowrap;
 	}
 
+	a.message-quote .message-quote__author {
+		text-decoration: underline;
+		text-decoration-color: transparent;
+	}
+
+	@media (any-hover: hover) {
+		a.message-quote:hover .message-quote__author {
+			text-decoration-color: currentColor;
+		}
+	}
+
 	.message-quote__text {
 		--context-content-color: var(--_message-quote-text-color);
 		display: -webkit-box;
@@ -84,7 +117,8 @@ export const messageQuoteStyles = css`
 
 	@media (forced-colors: active) {
 		.message-quote {
-			border-color: CanvasText;
+			border: 1px solid CanvasText;
+			border-inline-start-width: var(--_message-quote-edge-width);
 		}
 	}
 `;

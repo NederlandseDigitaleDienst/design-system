@@ -2,7 +2,7 @@
  * Nederlandse Digitale Dienst Message Quote Component (Lit + TypeScript)
  *
  * The message a reply is to: its author and the start of its text, on a small
- * surface of its own. It stands above the reply in the `quote` slot of an
+ * surface of its own with an edge on the start side, as a blockquote has. It stands above the reply in the `quote` slot of an
  * nldd-message, and above the text while you write it, in the `top` slot of
  * an nldd-message-composer, so what you see while writing is what the reply
  * shows.
@@ -14,12 +14,18 @@
  * In an nldd-message, the message sets `background` after the surface the
  * quote stands on, as it does for its attachments.
  *
+ * With `href` it is a link to that message. Give each nldd-message an `id`
+ * and the quote `href="#"` and that id: in an nldd-message-list a click goes
+ * to the message there, also when it still has to load. See
+ * nldd-message-list. Above the field of a composer it needs none.
+ *
  * @element nldd-message-quote
  * @keywords citaat, antwoord, reply
  * @related nldd-message, nldd-message-composer
- * @attr {'base'|'tinted'} background - Surface of the quote, with the border that goes with it: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it.
+ * @attr {'base'|'tinted'} background - Surface of the quote: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it.
  * @attr {string} text - The text of the message that is quoted, as plain text: cut off after two lines
  * @attr {string} author - Who wrote that message
+ * @attr {string} href - Link to the message that is quoted, such as `#message-42`: an nldd-message-list goes to it
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  */
 
@@ -46,6 +52,9 @@ export class NLDDMessageQuote extends withTranslations(LitElement, nlddMessageQu
 
 	@property({ type: String })
 	author = '';
+
+	@property({ type: String })
+	href?: string;
 
 	override render() {
 		return messageQuoteTemplate(this);

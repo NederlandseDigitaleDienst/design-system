@@ -194,6 +194,8 @@ function loadAvatar(): Promise<unknown> {
 
 /** How long a `busy` message stays after it gets `hidden`. */
 const LINGER_MS = 3000;
+/** How long a message shows a ring after an nldd-message-list went to it. */
+const POINT_MS = 2000;
 /** How long a `busy` message takes to open or close. */
 const RESIZE_MS = 200;
 
@@ -291,6 +293,29 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Set by an nldd-message-list that stands on the tinted surface. */
 	@state()
 	_listOnTinted = false;
+
+	/** @internal Ringed for a moment after an nldd-message-list went to it. */
+	@state()
+	_pointed = false;
+
+	private _pointTimer = 0;
+
+	/** @internal Called by an nldd-message-list that goes to this message from
+	 *  a quote: it takes the focus, so Tab goes on to its actions, and shows a
+	 *  ring for a moment, whatever the user clicked or tapped with. */
+	_point(): void {
+		const article = this.renderRoot.querySelector<HTMLElement>('.message');
+		if (!article) return;
+		// Only while it has the focus: a tap on the message would focus it too.
+		article.tabIndex = -1;
+		article.addEventListener('blur', () => article.removeAttribute('tabindex'), { once: true });
+		focusAsLastInput(article, { preventScroll: true });
+		this._pointed = true;
+		clearTimeout(this._pointTimer);
+		this._pointTimer = window.setTimeout(() => {
+			this._pointed = false;
+		}, POINT_MS);
+	}
 
 	/** @internal Set by an nldd-messenger that cannot send, as it reconnects or
 	 *  is closed: trying again is not offered then. */
@@ -512,6 +537,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super.disconnectedCallback();
 		this._hiddenObserver?.disconnect();
 		this._hiddenObserver = null;
+		clearTimeout(this._pointTimer);
+		this._pointed = false;
 		clearTimeout(this._lingerTimer);
 		this._resizing?.cancel();
 		if (this._lingering) this._setLingering(false);

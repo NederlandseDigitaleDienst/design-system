@@ -3,6 +3,7 @@ import { fixture, cleanup } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message-list.js';
 import '../message/message.js';
+import '../message-quote/message-quote.js';
 import '../../layout/divider/divider.js';
 import type { NLDDMessageList } from './message-list.js';
 import type { NLDDMessage } from '../message/message.js';
@@ -358,5 +359,64 @@ describe('nldd-message-list', () => {
 		el.loading = true;
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector('nldd-activity-indicator')!.getAttribute('text')).toBe('Oudere berichten laden');
+	});
+
+	describe('a quote that links to a message', () => {
+		const quoted = (id: string) => `<nldd-message id="${id}" author="Anouk">Wie pakt het op?</nldd-message>`;
+		const reply = (id: string) => `<nldd-message author="Bram" outgoing><nldd-message-quote slot="quote" author="Anouk" text="Wie pakt het op?" href="#${id}"></nldd-message-quote>Ik.</nldd-message>`;
+		const link = () => messages().at(-1)!.querySelector('nldd-message-quote')!.shadowRoot!.querySelector('a')!;
+		const deepActive = (): Element | null => {
+			let active: Element | null = document.activeElement;
+			while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+			return active;
+		};
+
+		it('scrolls to it, puts the focus on it and rings it for a moment', async () => {
+			await make([quoted('vraag'), ...Array.from({ length: 12 }, (_, i) => message('Anouk', `Bericht ${i}`)), reply('vraag')].join(''));
+			const target = messages()[0];
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			expect(atEnd()).toBe(true);
+			vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+			try {
+				link().click();
+				await target.updateComplete;
+				const article = target.shadowRoot!.querySelector('.message')!;
+				expect(article.classList.contains('is-pointed')).toBe(true);
+				expect(deepActive()).toBe(article);
+				vi.advanceTimersByTime(2000);
+				await target.updateComplete;
+				expect(article.classList.contains('is-pointed')).toBe(false);
+			} finally {
+				vi.useRealTimers();
+			}
+			await vi.waitFor(() => expect(target.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller().getBoundingClientRect().top - 1));
+			expect(atEnd()).toBe(false);
+			// Only while it has the focus.
+			(document.activeElement as HTMLElement).blur();
+			expect(target.shadowRoot!.querySelector('.message')!.hasAttribute('tabindex')).toBe(false);
+		});
+
+		it('leaves a click that opens the link elsewhere to the browser', async () => {
+			await make([quoted('vraag'), reply('vraag')].join(''));
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			const click = new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, metaKey: true });
+			link().addEventListener('click', (event) => event.preventDefault(), { once: true });
+			link().dispatchEvent(click);
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('asks for older messages until the one it links to is there', async () => {
+			await make(reply('vraag'));
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => asked.push((event as CustomEvent).detail));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			expect(asked).toEqual([{ id: 'vraag' }]);
+			el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder'));
+			await vi.waitFor(() => expect(asked).toEqual([{ id: 'vraag' }, { id: 'vraag' }]));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await vi.waitFor(() => expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(true));
+			expect(asked.length).toBe(2);
+		});
 	});
 });

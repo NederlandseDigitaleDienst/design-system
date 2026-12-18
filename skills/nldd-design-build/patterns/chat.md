@@ -315,6 +315,7 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
           </nldd-rich-text>
         </nldd-message>
         <nldd-message
+          id="bericht-2"
           author="Bram Jansen"
           actions="react reply copy"
           reactions='[{"emoji": "👀", "count": 1, "names": ["Anouk de Vries"]}]'
@@ -339,6 +340,12 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
             name="Sanne Visser"
             decorative
           ></nldd-avatar>
+          <nldd-message-quote
+            slot="quote"
+            text="Mooi. Wie pakt Aanvraag A-1043 op?"
+            author="Bram Jansen"
+            href="#bericht-2"
+          ></nldd-message-quote>
           <nldd-rich-text spacing="tight">
             <p>Die doe ik morgen.</p>
           </nldd-rich-text>
@@ -397,6 +404,8 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
 **In een groep staat elk bericht onder zijn afzender.** Met `variant="plain"` op de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) staan alle berichten, ook wat later binnenkomt, aan dezelfde kant, zonder vlak. Wie wat zei, lees je dan van boven naar beneden, hoeveel mensen er ook meedoen. Je eigen berichten staan ertussen en krijgen dus ook een avatar; `outgoing` blijft erop staan. Praat je met één persoon, neem dan bubbels. Kies per gesprek, op de lijst, en wissel niet per bericht. Een gesprek met een assistent is de uitzondering, zie verderop.
 
 **Wat je beantwoordt of bewerkt, staat boven het veld.** Zet een rij in `slot="top"` van de composer, met wat je doet en een kruisje dat het stopt. Bij een antwoord is dat een [`nldd-message-quote`](../../nldd-design/reference.md#nldd-message-quote) met de naam en de tekst van het bericht, bij bewerken de regel "Bericht bewerken". Zo zie je bij het typen waar het over gaat, en verdwijnt het niet uit beeld als je verder scrolt. Stuur je het antwoord, dan zet je hetzelfde citaat in `slot="quote"` van je bericht: wat je zag terwijl je schreef, staat dan boven je antwoord.
+
+**Een antwoord linkt naar het bericht waar het op reageert.** Geef elk bericht een `id` en de [`nldd-message-quote`](../../nldd-design/reference.md#nldd-message-quote) in het antwoord `href="#"` met dat id. Een klik op de quote gaat naar dat bericht en wijst het even aan, en de focus gaat erheen, zodat Tab verdergaat naar de acties ervan. Staat het bericht er nog niet, dan vraagt de lijst met `load-more` om oudere berichten, met het id in `detail.id`, tot het er is. De quote boven het veld heeft geen link nodig.
 
 **Bewerken gebeurt in het veld, niet in het bericht.** Zet de tekst in `value` van de composer. De verstuurknop bewaart dan, en het kruisje laat het bericht zoals het was. Zet "Bewerkt" in `slot="footer"` van het bericht, zodat wie het al las, weet dat het veranderd is.
 

@@ -213,6 +213,9 @@ function wireActions(root: HTMLElement): void {
 		if (replyTo) {
 			const quote = quoteOf(replyTo);
 			quote.setAttribute('slot', 'quote');
+			// A link to the message it replies to; your app has an id for each.
+			replyTo.id ||= `bericht-${[...list.children].indexOf(replyTo) + 1}`;
+			quote.setAttribute('href', `#${replyTo.id}`);
 			message.prepend(quote);
 		}
 		stop();

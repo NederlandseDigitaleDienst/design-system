@@ -16,6 +16,14 @@
  * older messages before the first one, with `loading` on while they come, and
  * the messages you were reading stay in place.
  *
+ * A reply links to the message it replies to: give each message an `id` and
+ * the nldd-message-quote in the reply `href="#"` and that id. A click on the
+ * quote scrolls to the message, puts the focus on it, so Tab goes on to its
+ * actions, and rings it for a moment. Is it not there yet, the list fires
+ * `load-more` with its id in `detail.id`, and again as each batch of older
+ * messages comes in, until it is there. `goToMessage()` does the same from
+ * your own code, such as for a search result.
+ *
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
  * aside, so a run of messages reads as one. An nldd-divider with a `text`
@@ -49,9 +57,10 @@
  *
  * @slot - nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start
  *
- * @fires load-more - When the user scrolls near the oldest message, or the messages do not fill the list: put older ones before the first
+ * @fires load-more - When the user scrolls near the oldest message, or the messages do not fill the list: put older ones before the first. While it looks for a message a quote links to, `detail.id` is its id
  *
  * @method scrollToLatest - Scrolls to the latest message
+ * @method goToMessage - Scrolls to the message with this id, puts the focus on it and rings it for a moment; asks for older messages until it is there
  */
 import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
@@ -139,6 +148,63 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _asked = false;
 	private _askTimer = 0;
 	private _toAnnounce: NLDDMessage[] = [];
+	/** The message a quote links to that has not loaded yet, and the first
+	 *  message there was when it was asked for. */
+	private _seeking: string | null = null;
+	private _seekFrom: Element | null = null;
+
+	constructor() {
+		super();
+		this.addEventListener('click', this._handleClick);
+	}
+
+	/** A quote that links to a message in the list. Any other link, and a click
+	 *  that opens one elsewhere, goes as the browser takes it. */
+	private _handleClick = (event: MouseEvent): void => {
+		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		const path = event.composedPath();
+		const link = path.find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+		if (!link || !path.some((node) => node instanceof Element && node.localName === 'nldd-message-quote')) return;
+		const href = link.getAttribute('href') ?? '';
+		if (!href.startsWith('#') || href.length < 2) return;
+		event.preventDefault();
+		this.goToMessage(decodeURIComponent(href.slice(1)));
+	};
+
+	private _messageById(id: string): NLDDMessage | null {
+		return this.querySelector<NLDDMessage>(`:scope > nldd-message#${CSS.escape(id)}`);
+	}
+
+	/** Scrolls to the message with this id, puts the focus on it and rings it
+	 *  for a moment. Asks for older messages until it is there. */
+	goToMessage(id: string): void {
+		const message = this._messageById(id);
+		if (!message) {
+			this._seeking = id;
+			this._seekFrom = this.firstElementChild;
+			this._asked = true;
+			this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id } }));
+			return;
+		}
+		this._seeking = null;
+		this._seekFrom = null;
+		const scroller = this._active();
+		const height = message.getBoundingClientRect().height;
+		const top = Math.max(0, this._offsetOf(message, scroller) - Math.max(0, scroller.clientHeight - height) / 2);
+		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		scroller.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+		message._point();
+	}
+
+	/** Older messages came while it looks for one: there now, or ask again. */
+	private _seek(): void {
+		const id = this._seeking;
+		if (!id || this.firstElementChild === this._seekFrom) return;
+		// Once the place of the reader is kept, so the scroll starts from there.
+		requestAnimationFrame(() => {
+			if (this._seeking === id) this.goToMessage(id);
+		});
+	}
 
 	override connectedCallback(): void {
 		super.connectedCallback();
@@ -297,6 +363,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		}
 		this._announce(complete);
 		if (regroup) this._group();
+		if (added.size) this._seek();
 	};
 
 	/** Sorts what came in: what has only new elements after it is new itself, and

@@ -3,6 +3,7 @@ import './message-quote.js';
 import '../../layout/box/box.js';
 import '../../layout/container/container.js';
 import '../message/message.js';
+import '../../content/avatar/avatar.js';
 import '../../content/rich-text/rich-text.js';
 
 /**
@@ -78,9 +79,28 @@ export const LangeTekst = {
 	},
 };
 
-/** In `slot="quote"` staat het boven de tekst van het antwoord. */
+/** In `slot="quote"` staat het boven de tekst van het antwoord: in een bubbel
+ *  op het vlak van de bubbel, en in een `plain` bericht onder de naam en de tijd. */
 export const InEenBericht = {
 	render: () => html`
+		<nldd-message
+			author="Bram Jansen"
+			variant="plain"
+		>
+			<nldd-avatar
+				slot="avatar"
+				name="Bram Jansen"
+				decorative
+			></nldd-avatar>
+			<nldd-message-quote
+				slot="quote"
+				text="Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet."
+				author="Anouk de Vries"
+			></nldd-message-quote>
+			<nldd-rich-text spacing="tight">
+				<p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
+			</nldd-rich-text>
+		</nldd-message>
 		<nldd-message
 			author="Jij"
 			outgoing

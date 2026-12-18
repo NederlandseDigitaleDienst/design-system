@@ -368,6 +368,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-highlighted': opened,
 		'shows-actions': opened || component._copy.state !== 'idle' || component._speaking,
 		'has-focus': component._focusIn,
+		'is-pointed': component._pointed,
 		'has-footer': component._hasFooter,
 		'has-quote': component._hasQuote,
 		'has-attachments': component._hasAttachments,

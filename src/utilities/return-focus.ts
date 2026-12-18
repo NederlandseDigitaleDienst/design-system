@@ -40,12 +40,14 @@ export function isHandedFocus(): boolean {
  * Focuses `target` the way the last input asks for: with its ring after the
  * keyboard, without one after a mouse or a finger. For a component that moves
  * focus itself once its own overlay has closed, where `returnFocus` would leave
- * it where the browser put it.
+ * it where the browser put it. `options` go to `focus()`, such as
+ * `preventScroll` for a target that is scrolled to smoothly.
  */
-export function focusAsLastInput(target: HTMLElement): void {
+export function focusAsLastInput(target: HTMLElement, options?: FocusOptions): void {
 	// A text field keeps its ring, as it does on any click.
 	if (!isPointerMode() || isTextEntry(target)) {
-		target.focus();
+		if (options) target.focus(options);
+		else target.focus();
 		return;
 	}
 	const active = deepActiveElement();
@@ -54,7 +56,7 @@ export function focusAsLastInput(target: HTMLElement): void {
 		active.blur();
 	}
 	// @ts-expect-error lib.dom lacks focusVisible; this fails once it has it.
-	const noRing: FocusOptions = { focusVisible: false };
+	const noRing: FocusOptions = { ...options, focusVisible: false };
 	handingBack = true;
 	try {
 		target.focus(noRing);

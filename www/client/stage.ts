@@ -195,7 +195,8 @@ function siteIsDark(): boolean {
 	return matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-/** Stops an example from taking the reader away from the page it is on. */
+/** Stops an example from taking the reader away from the page it is on. A
+ *  link to a place in the example, such as a quote to its message, stays. */
 export function keepInPlace(root: HTMLElement): void {
 	root.addEventListener(
 		'click',
@@ -203,7 +204,10 @@ export function keepInPlace(root: HTMLElement): void {
 			const link = event
 				.composedPath()
 				.find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement && node.hasAttribute('href'));
-			if (link) event.preventDefault();
+			const href = link?.getAttribute('href') ?? '';
+			// Not `#` alone, which many examples have for a link that goes nowhere.
+			const inExample = href.length > 1 && href.startsWith('#') && root.querySelector(`#${CSS.escape(href.slice(1))}`);
+			if (link && !inExample) event.preventDefault();
 		},
 		true,
 	);
