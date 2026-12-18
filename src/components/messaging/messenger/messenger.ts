@@ -32,12 +32,17 @@
  * is in. While `reconnecting`, a line above the field says so, and sending keeps
  * the text in the field: the `send` of the composer does not reach anything,
  * not even a listener on the composer itself, such as `hx-trigger="send"`. Once
- * the connection is back, the user sends it again. A `closed` conversation goes
+ * the connection is back, the user sends it again. "Probeer opnieuw" under a
+ * message that did not arrive is not there meanwhile, and comes back with the
+ * connection; a click right as it goes is held as sending is, and its `action`
+ * with `retry` does not reach anything. Editing and deleting it go on, as they
+ * need no connection. A `closed` conversation goes
  * on elsewhere or has ended, such as in another tab or by the other side: the
  * field makes way for the reason in `closed-text`, and a button in `closed` can
  * take it up again here. The field keeps what it held, and comes back with it
  * when `closed` goes, with the focus if it was on that button. A screen reader
- * hears either line once, and again when the user sends while it holds.
+ * hears either line once, and again when the user sends or tries again while
+ * it holds.
  *
  * With `attachable` on the composer, a file can be dropped anywhere on the
  * messenger: the composer takes it.
@@ -66,6 +71,7 @@ import { nlddMessengerTranslations } from './messenger.i18n.js';
 import { messengerStyles } from './messenger.styles.js';
 import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
+import type { NLDDMessage } from '../message/message.js';
 import { focusAsLastInput } from '../../../utilities/return-focus.js';
 
 /** A screen this low has no room for the messages and the field apart: every phone
@@ -125,6 +131,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		super();
 		// Before any listener on the composer, htmx's included: the message stays in the field.
 		this.addEventListener('send', this._handleSend, { capture: true });
+		this.addEventListener('action', this._handleAction, { capture: true });
 		this.addEventListener('focusin', this._handleFocusIn);
 	}
 
@@ -140,6 +147,18 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (!this.reconnecting && !this.closed) return;
 		const footer = this.querySelector(':scope > [slot="footer"]');
 		if (!footer || !(event.target instanceof Node) || !footer.contains(event.target)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		this._repeatStatus();
+	};
+
+	/** Trying a message again is sending it: held as `send` is, before any
+	 *  listener on the message. */
+	private _handleAction = (event: Event): void => {
+		if (!this.reconnecting && !this.closed) return;
+		if ((event as CustomEvent<{ action?: string }>).detail?.action !== 'retry') return;
+		const message = event.target instanceof Element ? event.target.closest('nldd-message') : null;
+		if (!message || !this.contains(message)) return;
 		event.preventDefault();
 		event.stopPropagation();
 		this._repeatStatus();
@@ -242,6 +261,10 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);
+		if (changed.has('reconnecting') || changed.has('closed')) {
+			const held = this.reconnecting || this.closed;
+			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = held;
+		}
 		// The surface under the messages can be another one now.
 		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface?.();
 	}

@@ -182,14 +182,16 @@ function renderError(component: NLDDMessage): TemplateResult {
 					</span>
 				</div>
 				<div class="message__error-actions">
-					<nldd-button
-						appearance="neutral-base"
-						size="xs"
-						text=${retry}
-						accessible-label=${component._actionLabel(retry)}
-						data-action="retry"
-						@click=${component._handleAction}
-					></nldd-button>
+					${component._held ? nothing : html`
+						<nldd-button
+							appearance="neutral-base"
+							size="xs"
+							text=${retry}
+							accessible-label=${component._actionLabel(retry)}
+							data-action="retry"
+							@click=${component._handleAction}
+						></nldd-button>
+					`}
 					<nldd-button
 						appearance="neutral-base"
 						size="xs"

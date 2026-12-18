@@ -295,6 +295,55 @@ describe('nldd-messenger', () => {
 		expect(sent).toEqual(['Hallo']);
 	});
 
+	it('offers no trying again while it reconnects, and holds a click right as it goes', async () => {
+		await make(markup(0, 'height="400px"').replace('</nldd-message-list>', `${message('Hallo', 'outgoing invalid')}${message('Wie pakt het op?', 'actions="retry"')}</nldd-message-list>`));
+		const [unsent, answer] = messenger().querySelectorAll('nldd-message');
+		const heard = () => messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
+		const actions: string[] = [];
+		// As an app listens: on the message itself.
+		for (const each of [unsent, answer]) each.addEventListener('action', (event) => actions.push((event as CustomEvent).detail.action));
+		const act = (el: Element, action: string) => el.dispatchEvent(new CustomEvent('action', { bubbles: true, composed: true, cancelable: true, detail: { action } }));
+
+		const retry = () => unsent.shadowRoot!.querySelector('nldd-button[data-action="retry"]');
+		await waitForUpdate(unsent);
+		expect(retry()).not.toBeNull();
+		messenger().reconnecting = true;
+		await waitForUpdate(messenger());
+		await waitForUpdate(unsent);
+		// The line above the field says why; it comes back with the connection.
+		expect(retry()).toBeNull();
+		// A click right as the connection goes.
+		act(unsent, 'retry');
+		act(answer, 'retry');
+		expect(actions).toEqual([]);
+		await waitForUpdate(messenger());
+		expect(heard()).toBe('');
+		await vi.waitFor(() => expect(heard()).toBe('Verbinding verbroken. Opnieuw verbinden…'));
+		// No connection needed.
+		act(unsent, 'edit');
+		act(unsent, 'delete');
+		expect(actions).toEqual(['edit', 'delete']);
+
+		messenger().reconnecting = false;
+		messenger().closed = true;
+		await waitForUpdate(messenger());
+		act(unsent, 'retry');
+		expect(actions).toEqual(['edit', 'delete']);
+
+		// A message that comes in meanwhile knows too.
+		messenger().querySelector('nldd-message-list')!.insertAdjacentHTML('beforeend', message('Nieuw', 'outgoing invalid'));
+		const fresh = [...messenger().querySelectorAll('nldd-message')].at(-1)!;
+		await waitForUpdate(fresh);
+		expect(fresh.shadowRoot!.querySelector('nldd-button[data-action="retry"]')).toBeNull();
+
+		messenger().closed = false;
+		await waitForUpdate(messenger());
+		await waitForUpdate(unsent);
+		expect(retry()).not.toBeNull();
+		act(unsent, 'retry');
+		expect(actions).toEqual(['edit', 'delete', 'retry']);
+	});
+
 	it('makes way for the reason when closed, and keeps the text for when it opens again', async () => {
 		await make(markup(1, 'height="400px"'));
 		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');

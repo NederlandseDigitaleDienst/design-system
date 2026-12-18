@@ -150,10 +150,16 @@ describe('patroon: chat', () => {
 		const own = root.querySelector<HTMLElement>('nldd-message[outgoing]')!;
 		const dialog = root.querySelector<HTMLElement & { open: boolean }>('nldd-modal-dialog')!;
 		const act = (action: string) => own.dispatchEvent(new CustomEvent('action', { bubbles: true, composed: true, detail: { action } }));
+		const list = root.querySelector('nldd-message-list')!;
+		// Last but for someone who is typing: where it arrives for the others too.
+		const isLatest = () => list.lastElementChild!.previousElementSibling === own;
 
 		own.setAttribute('invalid', '');
+		expect(isLatest()).toBe(false);
 		act('retry');
 		expect(own.hasAttribute('invalid')).toBe(false);
+		expect(isLatest()).toBe(true);
+		list.insertBefore(own, list.firstElementChild);
 
 		own.setAttribute('invalid', '');
 		act('edit');
@@ -162,6 +168,7 @@ describe('patroon: chat', () => {
 		expect(own.hasAttribute('invalid')).toBe(false);
 		expect(own.textContent).toContain('Korter');
 		expect(own.querySelector(':scope > [slot="footer"]')).toBeNull();
+		expect(isLatest()).toBe(true);
 
 		own.setAttribute('invalid', '');
 		act('delete');

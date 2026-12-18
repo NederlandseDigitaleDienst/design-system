@@ -25,6 +25,12 @@ function focusQuietly(element: HTMLElement): void {
 }
 
 /** Adds what the user sent to the list, as a message of their own. */
+/** Puts a message of the user last: where it arrives for the others too. Before
+ *  someone who is typing, as their message comes after it. */
+function toLatest(list: Element, message: Element): void {
+	list.insertBefore(message, list.querySelector(':scope > nldd-message[busy]:not([outgoing])'));
+}
+
 function addOwn(list: Element, value: string, attachTo?: (message: Element) => void): HTMLElement {
 	const message = document.createElement('nldd-message');
 	message.setAttribute('author', 'Jij');
@@ -37,8 +43,7 @@ function addOwn(list: Element, value: string, attachTo?: (message: Element) => v
 	const avatar = own?.querySelector(':scope > [slot="avatar"]');
 	if (avatar) message.append(avatar.cloneNode(true));
 	if (own?.hasAttribute('actions')) message.setAttribute('actions', own.getAttribute('actions')!);
-	// Before someone who is typing: their message comes after it.
-	list.insertBefore(message, list.querySelector(':scope > nldd-message[busy]:not([outgoing])'));
+	toLatest(list, message);
 	return message;
 }
 
@@ -171,8 +176,9 @@ function wireActions(root: HTMLElement): void {
 			editing = message;
 			composer.value = textOf(message);
 		} else if (action === 'retry' && message.hasAttribute('invalid')) {
-			// Sent again; here it arrives.
+			// Sent again, so it comes after what was said meanwhile; here it arrives.
 			message.removeAttribute('invalid');
+			toLatest(list, message);
 		} else if (action === 'delete' && message.hasAttribute('invalid')) {
 			// Nobody read it, so there is nothing to confirm.
 			message.remove();
@@ -190,6 +196,7 @@ function wireActions(root: HTMLElement): void {
 			// One that never arrived is sent now, and was not edited for anyone.
 			const unsent = editing.hasAttribute('invalid');
 			editing.removeAttribute('invalid');
+			if (unsent) toLatest(list, editing);
 			if (!unsent && !editing.querySelector(':scope > [slot="footer"]')) {
 				const edited = document.createElement('nldd-text');
 				edited.setAttribute('slot', 'footer');

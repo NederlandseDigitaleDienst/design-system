@@ -40,7 +40,7 @@
  * `invalid` is for a message of the user that did not arrive. It stays where
  * it is, with a line under it in the color of an error, `error-text` (by
  * default "Niet verstuurd"), and buttons under it: "Probeer opnieuw" fires
- * `action` with `retry`, "Bewerken" with `edit` and "Verwijder" with `delete`.
+ * `action` with `retry` (not while an nldd-messenger around it reconnects), "Bewerken" with `edit` and "Verwijder" with `delete`.
  * Handle all three: send it again and take `invalid` away when it arrives, put
  * its text back in the field, or take the message away. Editing is there
  * whatever its `actions` say, as nobody read it yet, and deleting and typing
@@ -292,6 +292,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_listOnTinted = false;
 
+	/** @internal Set by an nldd-messenger that cannot send, as it reconnects or
+	 *  is closed: trying again is not offered then. */
+	@state()
+	_held = false;
+
 	/** The nldd-attachments in `attachments`, and the nldd-message-quote in
 	 *  `quote`, which get the surface they stand on. */
 	private _tiles: Element[] = [];
@@ -488,6 +493,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	override connectedCallback(): void {
 		super.connectedCallback();
 		if (this.busy && !this.hidden) void this._open();
+		this._held = Boolean(this.closest('nldd-messenger[reconnecting], nldd-messenger[closed]'));
 		this._hiddenObserver = new MutationObserver(this._handleHidden);
 		this._hiddenObserver.observe(this, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 		// Before the first slotchange, so the button to copy does not come in later.
