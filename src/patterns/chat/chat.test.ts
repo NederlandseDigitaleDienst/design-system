@@ -103,28 +103,34 @@ describe('patroon: chat', () => {
 		const composer = root.querySelector<HTMLElement & { value: string }>('nldd-message-composer')!;
 		const dialog = root.querySelector<HTMLElement & { open: boolean }>('nldd-modal-dialog')!;
 		const act = (message: HTMLElement, action: string) => message.dispatchEvent(new CustomEvent('action', { bubbles: true, composed: true, detail: { action } }));
-		const bar = () => [...composer.querySelectorAll(':scope > [slot="top"] :is(nldd-text, nldd-message-quote)')].flatMap((line) => ['author', 'text'].map((name) => line.getAttribute(name)).filter(Boolean));
+		const bar = () => [...composer.querySelectorAll(':scope > nldd-message-quote[slot="top"], :scope > [slot="top"] nldd-text')].flatMap((line) => ['author', 'text'].map((name) => line.getAttribute(name)).filter(Boolean));
 		const send = (value: string) => composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
 		const shown = () => vi.waitFor(() => expect(dialog.shadowRoot!.querySelector('dialog')!.open).toBe(true));
 
 		act(bram, 'reply');
 		expect(bar()).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		// The cross is in the quote, and stops the reply.
+		const above = composer.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(':scope > nldd-message-quote[slot="top"]')!;
+		await above.updateComplete;
+		above.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.click();
+		expect(bar()).toEqual([]);
+		act(bram, 'reply');
 		send('Ik pak hem op.');
 		expect(bar()).toEqual([]);
 		const reply = [...root.querySelectorAll('nldd-message:not([busy])')].at(-1)!;
 		const quote = reply.querySelector(':scope > nldd-message-quote[slot="quote"]')!;
 		expect([quote.getAttribute('author'), quote.getAttribute('text')]).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		expect(quote.hasAttribute('dismissible')).toBe(false);
 		expect(reply.getAttribute('actions')).toBe(own.getAttribute('actions'));
 
+		// Edited in its own place: a draft in the field stays.
+		composer.value = 'Half geschreven';
 		act(own, 'edit');
-		expect(bar()).toEqual(['Bericht bewerken']);
-		expect(composer.value).toBe('Die doe ik morgen.');
-		// The cross leaves the message as it was.
-		composer.querySelector<HTMLElement>(':scope > [slot="top"] nldd-icon-button')!.click();
-		expect([bar(), composer.value]).toEqual([[], '']);
-		act(own, 'edit');
-		send('Die doe ik vandaag.');
+		expect(own.hasAttribute('editing')).toBe(true);
+		expect([bar(), composer.value]).toEqual([[], 'Half geschreven']);
+		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Die doe ik vandaag.' } }));
 		expect(own.querySelector(':scope > nldd-rich-text')!.textContent).toBe('Die doe ik vandaag.');
+		expect(composer.value).toBe('Half geschreven');
 		expect(own.querySelector(':scope > [slot="footer"]')!.getAttribute('text')).toBe('Bewerkt');
 
 		// Keeping it changes nothing; deleting leaves a line in its place.
@@ -163,8 +169,7 @@ describe('patroon: chat', () => {
 
 		own.setAttribute('invalid', '');
 		act('edit');
-		const composer = root.querySelector<HTMLElement & { value: string }>('nldd-message-composer')!;
-		composer.dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Korter' } }));
+		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Korter' } }));
 		expect(own.hasAttribute('invalid')).toBe(false);
 		expect(own.textContent).toContain('Korter');
 		expect(own.querySelector(':scope > [slot="footer"]')).toBeNull();

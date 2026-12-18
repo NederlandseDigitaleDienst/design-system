@@ -81,8 +81,9 @@
  * them to fit inside the border and disables them with itself. Those in `end`
  * stand against the right edge while the field is empty, and move over for the
  * send button when it comes. What else belongs to the message you are writing,
- * such as the message you reply to or the one you are editing, or suggestions
- * for what to ask, goes in `top`.
+ * such as the message you reply to, or suggestions for what to ask, goes in
+ * `top`. A message you edit is edited in its own place: see `editing` on
+ * nldd-message.
  *
  * Name it with `accessible-label`: a placeholder is no name, and a message
  * field usually has no visible label.
@@ -107,7 +108,7 @@
  * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
  *
  * @slot - An nldd-rich-text-editor, in place of the plain textarea
- * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to or edit, suggestions
+ * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to, suggestions
  * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
  * @slot attachment-action - With `attachable`, a control in place of the paperclip, such as a plus with a menu that calls `showAttachmentPicker()`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets its `size`. Without `attachable` it is not shown.
  * @slot start - Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.

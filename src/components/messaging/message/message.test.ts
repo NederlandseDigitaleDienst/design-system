@@ -918,6 +918,91 @@ describe('nldd-message', () => {
 		});
 	});
 
+	describe('editing', () => {
+		const html = (extra = '') => `<nldd-message author="Jij" outgoing actions="copy edit" ${extra}><nldd-rich-text spacing="tight"><p>Die doe ik <strong>morgen</strong>.</p></nldd-rich-text><nldd-text slot="footer" text="Bewerkt"></nldd-text></nldd-message>`;
+		const field = () => el.shadowRoot!.querySelector<HTMLElement & { value: string; updateComplete: Promise<boolean> }>('nldd-multi-line-text-field')!;
+		const textarea = () => field().shadowRoot!.querySelector('textarea')!;
+		const shown = (selector: string) => {
+			const node = el.shadowRoot!.querySelector(selector);
+			return Boolean(node) && getComputedStyle(node!).display !== 'none';
+		};
+		const open = async () => {
+			el.editing = true;
+			// The field comes with the parts the message loads when it needs them.
+			await customElements.whenDefined('nldd-multi-line-text-field');
+			await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(field()));
+			await field().updateComplete;
+		};
+
+		it('turns into a field with its text, as typed, with the caret at the end', async () => {
+			el = await fixture<NLDDMessage>(html());
+			await open();
+			expect(field().value).toBe('Die doe ik **morgen**.');
+			expect(textarea().selectionStart).toBe(textarea().value.length);
+			expect(shown('.message__text')).toBe(false);
+			expect(shown('.message__footer')).toBe(false);
+			expect(el.shadowRoot!.querySelector('.message__actions, .message__hover-actions')).toBeNull();
+			const buttons = [...el.shadowRoot!.querySelectorAll('.message__editor-actions nldd-button')].map((button) => button.getAttribute('text'));
+			expect(buttons).toEqual(['Bewaar', 'Annuleer']);
+		});
+
+		it('saves with Enter, fires edit-save with the text and stops editing, focus on the message', async () => {
+			el = await fixture<NLDDMessage>(html());
+			await open();
+			const saved: string[] = [];
+			el.addEventListener('edit-save', (event) => saved.push((event as CustomEvent<{ value: string }>).detail.value));
+			textarea().value = 'Die doe ik vandaag.';
+			textarea().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			textarea().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true }));
+			expect(saved).toEqual(['Die doe ik vandaag.']);
+			await waitForUpdate(el);
+			expect(el.editing).toBe(false);
+			expect(el.hasAttribute('editing')).toBe(false);
+			expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('.message'));
+		});
+
+		it('stays editing when edit-save is cancelled, and saves no empty text', async () => {
+			el = await fixture<NLDDMessage>(html());
+			await open();
+			let fired = 0;
+			el.addEventListener('edit-save', (event) => { fired++; event.preventDefault(); });
+			textarea().value = 'Anders';
+			textarea().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			el.shadowRoot!.querySelector<HTMLElement>('.message__editor-actions nldd-button:first-child')!.click();
+			expect([fired, el.editing]).toEqual([1, true]);
+			textarea().value = '  ';
+			textarea().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			el.shadowRoot!.querySelector<HTMLElement>('.message__editor-actions nldd-button:first-child')!.click();
+			expect([fired, el.editing]).toEqual([1, true]);
+		});
+
+		it('cancels with Escape, and when the text did not change, without closing what is around it', async () => {
+			el = await fixture<NLDDMessage>(html());
+			await open();
+			const events: string[] = [];
+			el.addEventListener('edit-save', () => events.push('save'));
+			el.addEventListener('edit-cancel', () => events.push('cancel'));
+			let outside = 0;
+			document.addEventListener('keydown', () => outside++, { once: true });
+			textarea().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+			expect([events, el.editing, outside]).toEqual([['cancel'], false, 0]);
+			document.removeEventListener('keydown', () => outside++);
+			await waitForUpdate(el);
+			await open();
+			el.shadowRoot!.querySelector<HTMLElement>('.message__editor-actions nldd-button:first-child')!.click();
+			expect([events, el.editing]).toEqual([['cancel', 'cancel'], false]);
+		});
+
+		it('gives up the surface of a bubble, and the line of invalid', async () => {
+			el = await fixture<NLDDMessage>(html('invalid'));
+			await open();
+			const content = getComputedStyle(el.shadowRoot!.querySelector('.message__content')!);
+			expect(content.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+			expect(shown('.message__error')).toBe(false);
+			expect(el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().width).toBe(el.shadowRoot!.querySelector('.message__main')!.getBoundingClientRect().width);
+		});
+	});
+
 	describe('someone who is typing', () => {
 		const shown = () => getComputedStyle(el).display !== 'none';
 

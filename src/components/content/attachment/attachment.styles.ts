@@ -12,6 +12,10 @@ export const attachmentStyles = css`
 		--_attachment-tinted-background-color: var(--semantics-surfaces-tinted-background-color);
 		--_attachment-base-background-color: var(--semantics-surfaces-base-background-color);
 		--_attachment-is-invalid-background-color: var(--semantics-surfaces-critical-tinted-background-color);
+		--_attachment-is-hovered-background-color: var(--_attachment-tinted-is-hovered-background-color);
+		--_attachment-tinted-is-hovered-background-color: var(--semantics-surfaces-tinted-is-hovered-background-color);
+		--_attachment-base-is-hovered-background-color: var(--semantics-surfaces-base-is-hovered-background-color);
+		--_attachment-is-invalid-is-hovered-background-color: var(--semantics-surfaces-critical-tinted-is-hovered-background-color);
 		--_attachment-size: var(--primitives-space-64);
 		--_attachment-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
 		--_attachment-highlight-border-color: var(--_attachment-tinted-highlight-border-color);
@@ -36,6 +40,7 @@ export const attachmentStyles = css`
 		--_attachment-retry-button-content-color: var(--semantics-content-critical-color);
 		--_attachment-retry-button-target-inset: calc(-1 * var(--primitives-space-4));
 		--_attachment-retry-button-is-hovered-content-color: var(--semantics-buttons-critical-transparent-is-hovered-content-color);
+		--_attachment-main-link-cursor: var(--semantics-controls-link-cursor);
 		--_attachment-dismiss-button-inset: var(--primitives-space-4);
 		--_attachment-dismiss-button-size: var(--semantics-controls-xs-min-size);
 
@@ -48,6 +53,7 @@ export const attachmentStyles = css`
 
 	:host([background="base"]) {
 		--_attachment-background-color: var(--_attachment-base-background-color);
+		--_attachment-is-hovered-background-color: var(--_attachment-base-is-hovered-background-color);
 		--_attachment-highlight-border-color: var(--_attachment-base-highlight-border-color);
 	}
 
@@ -69,6 +75,7 @@ export const attachmentStyles = css`
 
 	.attachment.is-invalid {
 		--_attachment-background-color: var(--_attachment-is-invalid-background-color);
+		--_attachment-is-hovered-background-color: var(--_attachment-is-invalid-is-hovered-background-color);
 		--_attachment-highlight-border-color: var(--_attachment-is-invalid-highlight-border-color);
 	}
 
@@ -266,14 +273,14 @@ export const attachmentStyles = css`
 		box-shadow: var(--semantics-focus-ring-box-shadow);
 	}
 
-	a.attachment__main .attachment__file-name {
-		text-decoration: underline;
-		text-decoration-color: transparent;
+	a.attachment__main {
+		cursor: var(--_attachment-main-link-cursor);
 	}
 
 	@media (any-hover: hover) {
-		a.attachment__main:hover .attachment__file-name {
-			text-decoration-color: currentColor;
+		a.attachment__main:hover {
+			--context-background-color: var(--_attachment-is-hovered-background-color);
+			background-color: var(--_attachment-is-hovered-background-color);
 		}
 	}
 

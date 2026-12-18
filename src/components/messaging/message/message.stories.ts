@@ -281,3 +281,32 @@ export const ToestandInvalid = {
 		docs: { description: { story: 'Met `invalid` kwam het bericht niet aan. Het blijft staan, met "Niet verstuurd" eronder, of de reden uit `error-text`, en knoppen om het opnieuw te proberen, te bewerken of te verwijderen. Bewerken kan altijd, ook als `actions` geen `edit` heeft, want niemand heeft het bericht gelezen. De andere acties en de reacties zijn weg tot het aankomt.' } },
 	},
 };
+
+/** What the app does: edit on `edit`, and put the saved text in the message. */
+const startEditing = (event: Event) => {
+	if ((event as CustomEvent<{ action: string }>).detail.action === 'edit') (event.currentTarget as HTMLElement).setAttribute('editing', '');
+};
+const saveEdit = (event: Event) => {
+	const paragraph = (event.currentTarget as HTMLElement).querySelector('nldd-rich-text p');
+	if (paragraph) paragraph.textContent = (event as CustomEvent<{ value: string }>).detail.value;
+};
+
+export const ToestandEditing = {
+	name: 'Toestand editing',
+	render: () => html`
+		<nldd-message outgoing author="Jij" actions="copy edit delete" editing @action=${startEditing} @edit-save=${saveEdit}>
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik morgen.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-spacer size="24"></nldd-spacer>
+		<nldd-message variant="plain" author="Jij" actions="copy edit delete" @action=${startEditing} @edit-save=${saveEdit}>
+			<nldd-rich-text spacing="tight">
+				<p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Met `editing` wordt het bericht een veld met zijn tekst, op zijn eigen plek, met "Bewaar" en "Annuleer" eronder. Enter bewaart en vuurt `edit-save` met de tekst, Escape annuleert. Een bubbel geeft zijn vlak op, zodat het veld de breedte heeft. Bewerk het tweede bericht via zijn menu.' } },
+	},
+};

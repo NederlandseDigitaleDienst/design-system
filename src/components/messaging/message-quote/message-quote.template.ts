@@ -1,4 +1,5 @@
 import { html, nothing, type TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMessageQuote } from './message-quote.js';
 
 function renderContent(component: NLDDMessageQuote): TemplateResult {
@@ -19,16 +20,39 @@ function renderContent(component: NLDDMessageQuote): TemplateResult {
 	`;
 }
 
+function renderDismissButton(component: NLDDMessageQuote): TemplateResult | typeof nothing {
+	if (!component.dismissible) return nothing;
+	const text = component.author
+		? component._t('components.message-quote.cancel-reply-to-action', { author: component.author })
+		: component._t('components.message-quote.cancel-reply-action');
+	return html`
+		<div class="message-quote__dismiss-button">
+			<nldd-icon-button
+				appearance="neutral-base"
+				size="xs"
+				text=${text}
+				icon="dismiss-small"
+				tooltip-timing="never"
+				@click=${component._handleDismiss}
+			></nldd-icon-button>
+		</div>
+	`;
+}
+
 export function messageQuoteTemplate(component: NLDDMessageQuote): TemplateResult {
-	return component.href ? html`
-		<a class="message-quote"
-			href=${component.href}
-		>
-			${renderContent(component)}
-		</a>
-	` : html`
-		<blockquote class="message-quote">
-			${renderContent(component)}
-		</blockquote>
+	const states = { 'is-dismissible': component.dismissible };
+	return html`
+		${component.href ? html`
+			<a class="message-quote ${classMap(states)}"
+				href=${component.href}
+			>
+				${renderContent(component)}
+			</a>
+		` : html`
+			<blockquote class="message-quote ${classMap(states)}">
+				${renderContent(component)}
+			</blockquote>
+		`}
+		${renderDismissButton(component)}
 	`;
 }

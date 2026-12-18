@@ -76,6 +76,24 @@ describe('nldd-message-quote', () => {
 		expect(link.textContent!.replace(/\s+/g, ' ').trim()).toBe('Antwoord op Bram Jansen Bram Jansen Mooi.');
 	});
 
+	it('has a cross with dismissible, that fires dismiss and names the reply it stops', async () => {
+		el = await fixture('<nldd-message-quote author="Bram Jansen" text="Mooi."></nldd-message-quote>');
+		expect(el.shadowRoot!.querySelector('nldd-icon-button')).toBeNull();
+		el.setAttribute('dismissible', '');
+		await waitForUpdate(el);
+		const button = el.shadowRoot!.querySelector('nldd-icon-button')!;
+		expect(button.getAttribute('text')).toBe('Annuleer antwoord op Bram Jansen');
+		// Not in the quote itself, which can be a link.
+		expect(el.shadowRoot!.querySelector('.message-quote')!.contains(button)).toBe(false);
+		let fired = 0;
+		document.addEventListener('dismiss', () => fired++, { once: true });
+		(button as HTMLElement).click();
+		expect(fired).toBe(1);
+		el.removeAttribute('author');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('nldd-icon-button')!.getAttribute('text')).toBe('Annuleer antwoord');
+	});
+
 	describe('in een nldd-message', () => {
 		const message = (attributes: string) => fixture(`
 			<nldd-message author="Bram Jansen" ${attributes}>

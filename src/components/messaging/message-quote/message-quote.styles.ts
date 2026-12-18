@@ -11,6 +11,9 @@ export const messageQuoteStyles = css`
 		--_message-quote-background-color: var(--_message-quote-tinted-background-color);
 		--_message-quote-tinted-background-color: var(--semantics-surfaces-tinted-background-color);
 		--_message-quote-base-background-color: var(--semantics-surfaces-base-background-color);
+		--_message-quote-is-hovered-background-color: var(--_message-quote-tinted-is-hovered-background-color);
+		--_message-quote-tinted-is-hovered-background-color: var(--semantics-surfaces-tinted-is-hovered-background-color);
+		--_message-quote-base-is-hovered-background-color: var(--semantics-surfaces-base-is-hovered-background-color);
 		--_message-quote-edge-width: var(--primitives-border-width-regular);
 		--_message-quote-edge-color: var(--semantics-blockquotes-border-color);
 		--_message-quote-padding-block: var(--primitives-space-8);
@@ -23,14 +26,19 @@ export const messageQuoteStyles = css`
 		--_message-quote-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-quote-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
 		--_message-quote-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
+		--_message-quote-link-cursor: var(--semantics-controls-link-cursor);
+		--_message-quote-dismiss-button-inset: var(--primitives-space-4);
+		--_message-quote-dismiss-button-size: var(--semantics-controls-xs-min-size);
 
 		${inheritedTextReset}
 		display: block;
+		position: relative;
 		min-width: 0;
 	}
 
 	:host([background="base"]) {
 		--_message-quote-background-color: var(--_message-quote-base-background-color);
+		--_message-quote-is-hovered-background-color: var(--_message-quote-base-is-hovered-background-color);
 	}
 
 	:host([hidden]) {
@@ -54,14 +62,26 @@ export const messageQuoteStyles = css`
 	}
 
 
+	.message-quote.is-dismissible {
+		padding-inline-end: calc(var(--_message-quote-dismiss-button-size) + 2 * var(--_message-quote-dismiss-button-inset));
+	}
+
 	:host(:dir(rtl)) .message-quote {
 		box-shadow: inset calc(-1 * var(--_message-quote-edge-width)) 0 0 0 var(--_message-quote-edge-color);
 	}
 
 
 	a.message-quote {
+		cursor: var(--_message-quote-link-cursor);
 		color: inherit;
 		text-decoration: none;
+	}
+
+	@media (any-hover: hover) {
+		a.message-quote:hover {
+			--context-background-color: var(--_message-quote-is-hovered-background-color);
+			background-color: var(--_message-quote-is-hovered-background-color);
+		}
 	}
 
 	a.message-quote:focus-visible {
@@ -90,17 +110,6 @@ export const messageQuoteStyles = css`
 		white-space: nowrap;
 	}
 
-	a.message-quote .message-quote__author {
-		text-decoration: underline;
-		text-decoration-color: transparent;
-	}
-
-	@media (any-hover: hover) {
-		a.message-quote:hover .message-quote__author {
-			text-decoration-color: currentColor;
-		}
-	}
-
 	.message-quote__text {
 		--context-content-color: var(--_message-quote-text-color);
 		display: -webkit-box;
@@ -110,6 +119,16 @@ export const messageQuoteStyles = css`
 		color: var(--_message-quote-text-color);
 		font: var(--_message-quote-text-font);
 		overflow-wrap: anywhere;
+	}
+
+
+	/* # Dismiss button */
+
+	.message-quote__dismiss-button {
+		display: flex;
+		position: absolute;
+		inset-block-start: var(--_message-quote-dismiss-button-inset);
+		inset-inline-end: var(--_message-quote-dismiss-button-inset);
 	}
 
 

@@ -89,17 +89,9 @@ export const Standaard = patternStory(markup, (root) => {
 
 export const OpEenPagina = patternStory(contact, wireSend, 720);
 
-/** The text of a message, as it reads: for a quote, and to edit it. */
+/** The text of a message, as it reads: for a quote. */
 function textOf(message: Element): string {
 	return [...message.querySelectorAll(':scope > nldd-rich-text > p')].map((paragraph) => paragraph.textContent).join('\n\n');
-}
-
-/** A line in small type, such as what the composer is busy with. */
-function smallLine(text: string): HTMLElement {
-	const line = document.createElement('nldd-text');
-	line.setAttribute('size', 'sm');
-	line.setAttribute('text', text);
-	return line;
 }
 
 /** The message a reply is to: its author and its text, as plain text. */
@@ -111,33 +103,8 @@ function quoteOf(message: Element): HTMLElement {
 }
 
 /**
- * What the composer is busy with, above the text: the quote of the message you
- * reply to, or a line that says you edit, with a button that stops it. In
- * `slot="top"`, so it goes with the field.
- */
-function contextBar(content: HTMLElement, cancelText: string, cancel: () => void): HTMLElement {
-	const bar = document.createElement('nldd-container');
-	bar.setAttribute('slot', 'top');
-	bar.setAttribute('layout', 'row');
-	bar.setAttribute('vertical-alignment', 'center');
-	const lines = document.createElement('nldd-container');
-	lines.setAttribute('grow', '');
-	lines.append(content);
-	const spacer = document.createElement('nldd-spacer');
-	spacer.setAttribute('size', '8');
-	const button = document.createElement('nldd-icon-button');
-	button.setAttribute('icon', 'close');
-	button.setAttribute('appearance', 'neutral-transparent');
-	button.setAttribute('size', 'sm');
-	button.setAttribute('text', cancelText);
-	button.addEventListener('click', cancel);
-	bar.append(lines, spacer, button);
-	return bar;
-}
-
-/**
  * The actions the app does itself: reply with the message quoted above the
- * field, edit your own in the field, and delete it after a confirmation. What
+ * field, edit your own in its place, and delete it after a confirmation. What
  * remains of a deleted message is a line that says so, in its place.
  */
 function wireActions(root: HTMLElement): void {
@@ -146,21 +113,20 @@ function wireActions(root: HTMLElement): void {
 	const dialog = root.querySelector<HTMLElement & { open: boolean }>('nldd-modal-dialog')!;
 	const attachTo = wireAttachments(composer);
 	let replyTo: Element | null = null;
-	let editing: Element | null = null;
 	let deleting: Element | null = null;
 
 	const stop = () => {
 		composer.querySelector(':scope > [slot="top"]')?.remove();
-		if (editing) composer.value = '';
 		replyTo = null;
-		editing = null;
 	};
-	const start = (content: HTMLElement, cancelText: string) => {
+	const cancel = () => {
 		stop();
-		composer.append(contextBar(content, cancelText, () => {
-			stop();
-			composer.focus();
-		}));
+		composer.focus();
+	};
+	const start = (top: HTMLElement) => {
+		stop();
+		top.setAttribute('slot', 'top');
+		composer.append(top);
 		composer.focus();
 	};
 
@@ -168,13 +134,14 @@ function wireActions(root: HTMLElement): void {
 		const message = event.target as HTMLElement;
 		const { action } = (event as CustomEvent<{ action: string }>).detail;
 		if (action === 'reply') {
-			start(quoteOf(message), `Annuleer antwoord op ${message.getAttribute('author')}`);
+			const quote = quoteOf(message);
+			quote.setAttribute('dismissible', '');
+			quote.addEventListener('dismiss', cancel);
+			start(quote);
 			replyTo = message;
 		} else if (action === 'edit') {
-			// The text itself is in the field.
-			start(smallLine('Bericht bewerken'), 'Annuleer bewerken');
-			editing = message;
-			composer.value = textOf(message);
+			// In its own place: what you were writing stays in the field.
+			message.setAttribute('editing', '');
 		} else if (action === 'retry' && message.hasAttribute('invalid')) {
 			// Sent again, so it comes after what was said meanwhile; here it arrives.
 			message.removeAttribute('invalid');
@@ -189,26 +156,26 @@ function wireActions(root: HTMLElement): void {
 		}
 	});
 
+	list.addEventListener('edit-save', (event) => {
+		const message = event.target as HTMLElement;
+		const { value } = (event as CustomEvent<{ value: string }>).detail;
+		message.querySelector(':scope > nldd-rich-text')!.replaceWith(fromTyped(value));
+		// One that never arrived is sent now, and was not edited for anyone.
+		const unsent = message.hasAttribute('invalid');
+		message.removeAttribute('invalid');
+		if (unsent) toLatest(list, message);
+		if (!unsent && !message.querySelector(':scope > [slot="footer"]')) {
+			const edited = document.createElement('nldd-text');
+			edited.setAttribute('slot', 'footer');
+			edited.setAttribute('size', 'xs');
+			edited.setAttribute('color', 'secondary');
+			edited.setAttribute('text', 'Bewerkt');
+			message.append(edited);
+		}
+	});
+
 	composer.addEventListener('send', (event) => {
 		const { value } = (event as CustomEvent<{ value: string }>).detail;
-		if (editing) {
-			editing.querySelector(':scope > nldd-rich-text')!.replaceWith(fromTyped(value));
-			// One that never arrived is sent now, and was not edited for anyone.
-			const unsent = editing.hasAttribute('invalid');
-			editing.removeAttribute('invalid');
-			if (unsent) toLatest(list, editing);
-			if (!unsent && !editing.querySelector(':scope > [slot="footer"]')) {
-				const edited = document.createElement('nldd-text');
-				edited.setAttribute('slot', 'footer');
-				edited.setAttribute('size', 'xs');
-				edited.setAttribute('color', 'secondary');
-				edited.setAttribute('text', 'Bewerkt');
-				editing.append(edited);
-			}
-			editing = null;
-			stop();
-			return;
-		}
 		const message = addOwn(list, value, attachTo);
 		if (replyTo) {
 			const quote = quoteOf(replyTo);
@@ -231,7 +198,7 @@ function wireActions(root: HTMLElement): void {
 				deleting.append(gone);
 				deleting.setAttribute('actions', '');
 				deleting.removeAttribute('reactions');
-				if (deleting === editing) stop();
+				deleting.removeAttribute('editing');
 				// The button that opened the menu is gone with the actions.
 				const deleted = deleting as HTMLElement;
 				dialog.addEventListener('close', () => focusQuietly(deleted), { once: true });

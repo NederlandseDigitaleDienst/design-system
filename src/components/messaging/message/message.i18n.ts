@@ -8,6 +8,10 @@ export const nlddMessageTranslations = {
 	// Under a message that did not arrive, with the two buttons beside it.
 	'components.message.not-sent-error-text': 'Niet verstuurd',
 	'components.message.delete-action': 'Verwijder',
+	// The field a message turns into with `editing`, and the two buttons under it.
+	'components.message.editor-accessible-label': 'Bericht bewerken',
+	'components.message.cancel-edit-action': 'Annuleer',
+	'components.message.save-edit-action': 'Bewaar',
 	// The actions of a message, as buttons and as items in its menu. A button
 	// says whose message it is, since every message has them: {action} is the
 	// text of the button, {author} a name.

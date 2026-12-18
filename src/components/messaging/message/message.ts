@@ -41,8 +41,8 @@
  * it is, with a line under it in the color of an error, `error-text` (by
  * default "Niet verstuurd"), and buttons under it: "Probeer opnieuw" fires
  * `action` with `retry` (not while an nldd-messenger around it reconnects), "Bewerken" with `edit` and "Verwijder" with `delete`.
- * Handle all three: send it again and take `invalid` away when it arrives, put
- * its text back in the field, or take the message away. Editing is there
+ * Handle all three: send it again and take `invalid` away when it arrives, set
+ * `editing` on it, or take the message away. Editing is there
  * whatever its `actions` say, as nobody read it yet, and deleting and typing
  * it again would come to the same. Its other
  * actions and its reactions are hidden while it is `invalid`, and a screen
@@ -50,6 +50,20 @@
  * the app. `ai`
  * labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
+ *
+ * `editing` turns the message into a field with its text, in its own place,
+ * as in Slack and Mattermost: you see what you edit among what was said around
+ * it, and what you were writing in the composer stays there. Set it on `edit`.
+ * The field grows with the text up to ten lines, with "Annuleer" and "Bewaar"
+ * under it. Enter saves and Shift+Enter starts a new line, as in the composer,
+ * and Escape cancels. Saving fires `edit-save` with the text in `detail.value`,
+ * as the user typed it: put the new text in the message there. The message then
+ * takes `editing` away itself, unless you cancel the event, for instance when
+ * saving failed. Cancelling fires `edit-cancel`, as does saving the same text.
+ * Empty text is not saved: delete the message instead. While it is `editing`,
+ * its actions, its reactions, its footer and the line of `invalid` step aside,
+ * and a bubble gives up its surface, so the field has the width it can get.
+ * Focus goes back to the message afterwards, so Tab goes on from there.
  *
  * What you can do with a message is a fixed set, so it looks and reads the
  * same in every app. List the ones that apply in `actions`, in any order: the
@@ -135,6 +149,7 @@
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
+ * @attr {boolean} editing - The message is a field with its text, with "Annuleer" and "Bewaar" under it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -148,6 +163,8 @@
  * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`, or of the menu.
  *
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
+ * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`.
+ * @fires edit-cancel - While `editing`, the user cancelled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
  * @fires reactions-click - The button with the reactions was pressed, just before it opens its popover: fill one of `reaction-popover` here.
  */
 import { LitElement, type PropertyValues } from 'lit';
@@ -159,6 +176,7 @@ import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButt
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
+import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { slottedNodes } from '../../../utilities/slot-content.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
@@ -280,6 +298,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	invalid = false;
 
 	@property({ type: Boolean, reflect: true })
+	editing = false;
+
+	@property({ type: Boolean, reflect: true })
 	continued = false;
 
 	/** @internal The `variant` of the nldd-message-list around it, which sets this. */
@@ -304,18 +325,92 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  a quote: it takes the focus, so Tab goes on to its actions, and shows a
 	 *  ring for a moment, whatever the user clicked or tapped with. */
 	_point(): void {
-		const article = this.renderRoot.querySelector<HTMLElement>('.message');
-		if (!article) return;
-		// Only while it has the focus: a tap on the message would focus it too.
-		article.tabIndex = -1;
-		article.addEventListener('blur', () => article.removeAttribute('tabindex'), { once: true });
-		focusAsLastInput(article, { preventScroll: true });
+		this._focusSelf();
 		this._pointed = true;
 		clearTimeout(this._pointTimer);
 		this._pointTimer = window.setTimeout(() => {
 			this._pointed = false;
 		}, POINT_MS);
 	}
+
+	/** Puts the focus on the message itself, so Tab goes on to its actions. */
+	private _focusSelf(): void {
+		const article = this.renderRoot.querySelector<HTMLElement>('.message');
+		if (!article) return;
+		// Only while it has the focus: a tap on the message would focus it too.
+		article.tabIndex = -1;
+		article.addEventListener('blur', () => article.removeAttribute('tabindex'), { once: true });
+		focusAsLastInput(article, { preventScroll: true });
+	}
+
+	/** @internal The text in the field while `editing`, and what it started as. */
+	_draft = '';
+	private _original = '';
+	/** Whether focus was in the field when editing ended, to bring it back. */
+	private _returnFocus = false;
+
+	private get _editField(): (HTMLElement & { value: string; updateComplete: Promise<boolean> }) | null {
+		return this.renderRoot.querySelector('.message__editor-field nldd-multi-line-text-field');
+	}
+
+	/** Puts the caret at the end of the text, as it would be after typing it. */
+	private async _focusEditor(): Promise<void> {
+		await customElements.whenDefined('nldd-multi-line-text-field');
+		await this.updateComplete;
+		const field = this._editField;
+		if (!field || !this.editing) return;
+		await field.updateComplete;
+		const textarea = field.shadowRoot?.querySelector('textarea');
+		if (!textarea) return;
+		textarea.focus();
+		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+	}
+
+	private _endEditing(): void {
+		this._returnFocus = Boolean(this.renderRoot.querySelector('.message__editor:focus-within'));
+		this.editing = false;
+	}
+
+	/** @internal */
+	_handleEditInput = (event: Event): void => {
+		this._draft = (event.currentTarget as HTMLElement & { value: string }).value;
+	};
+
+	/** @internal */
+	_handleEditKeydown = (event: KeyboardEvent): void => {
+		if (event.key === 'Escape') {
+			// The edit stops, not the sheet or dialog around the conversation.
+			event.preventDefault();
+			event.stopPropagation();
+			this._cancelEdit();
+			return;
+		}
+		if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return;
+		if (!shortcutsAvailable()) return;
+		event.preventDefault();
+		this._saveEdit();
+	};
+
+	/** @internal */
+	_saveEdit = (): void => {
+		const value = this._editField?.value ?? this._draft;
+		if (!value.trim()) {
+			void this._focusEditor();
+			return;
+		}
+		if (value === this._original) {
+			this._cancelEdit();
+			return;
+		}
+		const saved = this.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value } }));
+		if (saved) this._endEditing();
+	};
+
+	/** @internal */
+	_cancelEdit = (): void => {
+		this.dispatchEvent(new CustomEvent('edit-cancel', { bubbles: true, composed: true }));
+		this._endEditing();
+	};
 
 	/** @internal Set by an nldd-messenger that cannot send, as it reconnects or
 	 *  is closed: trying again is not offered then. */
@@ -560,6 +655,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('reactions') && !this._reactions.length) {
 			this._focusWasOnReactions = Boolean(this.renderRoot.querySelector('.message__reactions-button > :focus-within'));
 		}
+		if (changed.has('editing') && this.editing) {
+			this._original = toMarkdown(toPlainHtml(this._content));
+			this._draft = this._original;
+		}
 		if (!partsLoaded && this._needsParts) void loadParts().then(() => this.requestUpdate());
 		if (this._shownVariant === 'plain' && !customElements.get('nldd-avatar')) void loadAvatar();
 		if (this._actionLayout.more && !this._overflow) {
@@ -573,6 +672,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
+		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
+		if (changed.has('editing') && this.editing) void this._focusEditor();
+		if (changed.has('editing') && !this.editing && this._returnFocus) {
+			this._returnFocus = false;
+			this._focusSelf();
+		}
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
 		const react = this.renderRoot.querySelector<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button');
@@ -636,7 +741,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
 	get _needsParts(): boolean {
-		return this.invalid || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
+		return this.invalid || this.editing || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
 	}
 
 	/** @internal The reactions with an emoji and a count, as an app may hand over anything. */
@@ -950,7 +1055,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		item.setAttribute('icon', icon);
 		const submenu = document.createElement('nldd-menu');
 		submenu.setAttribute('variant', 'popover');
-		render(renderEmoji(this, false), submenu);
+		render(renderEmoji(this), submenu);
 		submenu.addEventListener('toggle', (event) => {
 			if ((event as ToggleEvent).newState === 'open') this._emit({ action: 'react' });
 		});

@@ -28,6 +28,7 @@ export default {
 		background: 'tinted',
 		text: 'Mooi. Wie pakt Aanvraag A-1043 op?',
 		author: 'Bram Jansen',
+		dismissible: false,
 	},
 	argTypes: {
 		background: {
@@ -39,6 +40,9 @@ export default {
 		author: {
 			description: 'Wie dat bericht schreef',
 		},
+		dismissible: {
+			description: 'Een kruisje dat `dismiss` vuurt, voor het citaat boven het veld van een `nldd-message-composer`: het stopt het antwoord.',
+		},
 	},
 };
 
@@ -46,11 +50,13 @@ const Template = ({
 	background,
 	text,
 	author,
+	dismissible,
 }: Record<string, unknown>) => html`
 	<nldd-message-quote
 		background=${background === 'tinted' ? nothing : background}
 		text=${text || nothing}
 		author=${author || nothing}
+		?dismissible=${dismissible}
 	></nldd-message-quote>
 `;
 
@@ -77,6 +83,13 @@ export const LangeTekst = {
 	args: {
 		text: 'Ik heb de offerte voor de dakisolatie bekeken en de bedragen kloppen. Alleen de planning schuift een week op, want de aannemer kan pas later beginnen. Kun jij de aanvrager laten weten dat het besluit daardoor later komt?',
 	},
+};
+
+/** Boven het veld van een `nldd-message-composer` heeft het `dismissible`: een
+ *  kruisje in het citaat, dat het antwoord stopt. */
+export const Dismissible = {
+	render: Template,
+	args: { dismissible: true },
 };
 
 /** In `slot="quote"` staat het boven de tekst van het antwoord: in een bubbel

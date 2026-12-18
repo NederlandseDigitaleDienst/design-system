@@ -160,6 +160,37 @@ function renderActions(component: NLDDMessage, layout: MessageActionLayout): Tem
  * status beside it, as the messenger does with its line. The status is always
  * there, so it is heard when the line comes.
  */
+function renderEditor(component: NLDDMessage): TemplateResult {
+	return html`
+		<div class="message__editor">
+			<div class="message__editor-field">
+				<nldd-multi-line-text-field
+					rows="1"
+					max-rows="10"
+					accessible-label=${component._t('components.message.editor-accessible-label')}
+					.value=${component._draft}
+					@input=${component._handleEditInput}
+					@keydown=${component._handleEditKeydown}
+				></nldd-multi-line-text-field>
+			</div>
+			<div class="message__editor-actions">
+				<nldd-button
+					appearance="accent-filled"
+					size="sm"
+					text=${component._t('components.message.save-edit-action')}
+					@click=${component._saveEdit}
+				></nldd-button>
+				<nldd-button
+					appearance="neutral-tinted"
+					size="sm"
+					text=${component._t('components.message.cancel-edit-action')}
+					@click=${component._cancelEdit}
+				></nldd-button>
+			</div>
+		</div>
+	`;
+}
+
 function renderError(component: NLDDMessage): TemplateResult {
 	const text = component._errorText;
 	const retry = component._t('components.message.retry-action');
@@ -242,12 +273,11 @@ function renderReactionsButton(component: NLDDMessage): TemplateResult | typeof 
 	`;
 }
 
-/** The six emoji of `react`; in a menu, which has padding of its own, without. */
-export function renderEmoji(component: NLDDMessage, padded = true): TemplateResult {
+/** The six emoji of `react`, without padding: the menu and the popover around them have it. */
+export function renderEmoji(component: NLDDMessage): TemplateResult {
 	const own = component._ownReactions;
 	return html`
 		<nldd-container
-			padding=${padded ? '8' : nothing}
 			layout="grid"
 			column-count="6"
 			gap="4"
@@ -308,7 +338,7 @@ function renderReactions(component: NLDDMessage): TemplateResult | typeof nothin
 				accessible-label=${component._t('components.message.emoji-accessible-label')}
 				@toggle=${component._handleEmojiToggle}
 			>
-				${renderEmoji(component, false)}
+				${renderEmoji(component)}
 			</nldd-menu>
 		` : nothing}
 		<nldd-popover class="message__reactions"
@@ -327,13 +357,11 @@ function renderReactions(component: NLDDMessage): TemplateResult | typeof nothin
 					heading-level="2"
 					dismiss-text=${component._t('components.message.close-action')}
 				></nldd-top-title-bar>
-				${canReact ? renderEmoji(component) : nothing}
-				<nldd-container
-					padding-inline="16"
-					padding-top="8"
-					padding-bottom="16"
-				>
-					${renderGiven(component)}
+				<nldd-container padding="8">
+					${canReact ? renderEmoji(component) : nothing}
+					<nldd-container padding="8">
+						${renderGiven(component)}
+					</nldd-container>
 				</nldd-container>
 			</nldd-page>
 		</nldd-popover>
@@ -350,7 +378,8 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 	// Plain, nothing but the name and the avatar says who wrote it.
 	const hidesAuthor = component._hidesAuthor && !plain;
 	const layout = component._actionLayout;
-	const hasActions = layout.buttons.length > 0 || layout.more;
+	// While editing, the field and its two buttons are all there is to do.
+	const hasActions = !component.editing && (layout.buttons.length > 0 || layout.more);
 	const row = component.showActions;
 	const opened = component._menuOpen || component._reactionsOpen || component._tapped;
 	const states = {
@@ -358,6 +387,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-continued': component.continued,
 		'is-busy': component.busy,
 		'is-invalid': component.invalid,
+		'is-editing': component.editing,
 		'has-header': Boolean(component.author || component.ai || time),
 		// Shown: your own bubble has none, as its side says whose it is.
 		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !(component.outgoing && !plain),
@@ -399,7 +429,10 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						<div class="message__attachments">
 							<slot name="attachments" @slotchange=${component._handleNamedSlotChange}></slot>
 						</div>
-						<slot @slotchange=${component._handleSlotChange}></slot>
+						<slot class="message__text"
+							@slotchange=${component._handleSlotChange}
+						></slot>
+						${component.editing ? renderEditor(component) : nothing}
 						${component.busy ? html`
 							<span class="message__typing-indicator">
 								<span class="message__typing-indicator-dot"></span>
@@ -411,16 +444,16 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 							</span>
 						` : nothing}
 					</div>
-					${plain || row ? nothing : renderActions(component, layout)}
+					${plain || row || !hasActions ? nothing : renderActions(component, layout)}
 				</div>
-				${renderReactionsButton(component)}
+				${component.editing ? nothing : renderReactionsButton(component)}
 				${renderError(component)}
 				<div class="message__footer">
 					<slot name="footer" @slotchange=${component._handleNamedSlotChange}></slot>
 				</div>
-				${row ? renderActions(component, layout) : nothing}
+				${row && hasActions ? renderActions(component, layout) : nothing}
 			</div>
-			${plain && !row ? renderActions(component, layout) : nothing}
+			${plain && !row && hasActions ? renderActions(component, layout) : nothing}
 			<div class="message__menu-items">
 				<slot name="menu" @slotchange=${component._handleNamedSlotChange}></slot>
 			</div>

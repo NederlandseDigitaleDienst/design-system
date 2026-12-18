@@ -20,6 +20,7 @@ export const messageStyles = css`
 		--_message-plain-indicator-corner-radius: var(--primitives-corner-radius-md);
 		--_message-plain-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
 		--_message-plain-indicator-actions-inset: var(--primitives-space-4);
+		--_message-editor-gap: var(--primitives-space-8);
 		--_message-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
 		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
@@ -86,6 +87,13 @@ export const messageStyles = css`
 
 	:host([hidden]:state(lingering)) {
 		display: block;
+	}
+
+	/* Its ring lies over the hover surface of the message after it. */
+	:host(:focus-within),
+	:host(:state(pointed)) {
+		position: relative;
+		z-index: 1;
 	}
 
 
@@ -324,6 +332,34 @@ export const messageStyles = css`
 	}
 
 
+	/* # Editor */
+
+	.message.is-editing .message__text {
+		display: none;
+	}
+
+	/* The field is the surface now, at the width it can get. */
+	.message--bubble.is-editing .message__content {
+		--context-background-color: inherit;
+		margin-inline-start: 0;
+		background-color: transparent;
+		width: 100%;
+		max-width: none;
+		padding: 0;
+	}
+
+	.message__editor {
+		display: flex;
+		flex-direction: column;
+		gap: var(--_message-editor-gap);
+	}
+
+	.message__editor-actions {
+		display: flex;
+		gap: var(--_message-editor-gap);
+	}
+
+
 	/* # Attachments */
 
 	.message__quote {
@@ -518,6 +554,10 @@ export const messageStyles = css`
 		align-items: flex-start;
 	}
 
+	.message.is-editing .message__error {
+		display: none;
+	}
+
 	.message--bubble.is-invalid .message__error {
 		padding-block-start: var(--_message-error-bubble-padding-block-start);
 	}
@@ -565,6 +605,10 @@ export const messageStyles = css`
 		width: 100%;
 		padding-block-start: var(--_message-footer-padding-block-start);
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.message.is-editing .message__footer {
+		display: none;
 	}
 
 	.message--bubble.is-outgoing .message__footer {

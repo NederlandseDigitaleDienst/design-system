@@ -19,14 +19,21 @@
  * to the message there, also when it still has to load. See
  * nldd-message-list. Above the field of a composer it needs none.
  *
+ * Above the field it has `dismissible`: a cross in the quote, that fires
+ * `dismiss`. Remove the quote then, and with it the reply: the cross stands
+ * in what it stops.
+ *
  * @element nldd-message-quote
  * @keywords citaat, antwoord, reply
  * @related nldd-message, nldd-message-composer
  * @attr {'base'|'tinted'} background - Surface of the quote: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it.
  * @attr {string} text - The text of the message that is quoted, as plain text: cut off after two lines
  * @attr {string} author - Who wrote that message
+ * @attr {boolean} dismissible - Adds a cross that fires `dismiss`, for the quote above the field of an nldd-message-composer: it stops the reply
  * @attr {string} href - Link to the message that is quoted, such as `#message-42`: an nldd-message-list goes to it
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
+ *
+ * @fires dismiss - When the user presses the cross. It bubbles. Remove the quote yourself, and stop the reply.
  */
 
 import { LitElement } from 'lit';
@@ -37,6 +44,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { nlddMessageQuoteTranslations } from './message-quote.i18n.js';
 import { messageQuoteStyles } from './message-quote.styles.js';
 import { messageQuoteTemplate } from './message-quote.template.js';
+import '../../actions/icon-button/icon-button.js';
 
 export type MessageQuoteBackground = 'base' | 'tinted';
 
@@ -53,8 +61,16 @@ export class NLDDMessageQuote extends withTranslations(LitElement, nlddMessageQu
 	@property({ type: String })
 	author = '';
 
+	@property({ type: Boolean, reflect: true })
+	dismissible = false;
+
 	@property({ type: String })
 	href?: string;
+
+	/** @internal */
+	_handleDismiss = (): void => {
+		this.dispatchEvent(new CustomEvent('dismiss', { bubbles: true, composed: true }));
+	};
 
 	override render() {
 		return messageQuoteTemplate(this);
