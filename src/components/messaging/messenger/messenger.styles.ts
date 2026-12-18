@@ -135,7 +135,7 @@ export const messengerStyles = css`
 		padding-bottom: var(--_messenger-status-padding-bottom);
 	}
 
-	.messenger__announcement {
+	.messenger__announcer {
 		${visuallyHidden}
 	}
 

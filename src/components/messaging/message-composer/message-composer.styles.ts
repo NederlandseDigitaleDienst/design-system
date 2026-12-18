@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { inheritedTextReset, surfaceContent } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 import { scrollFade } from '../../../assets/styles/scroll-fade.js';
 
 export const messageComposerStyles = css`
@@ -124,7 +124,7 @@ export const messageComposerStyles = css`
 
 	/* The text on one line, with the padding it has between the controls, to see
 	   whether it fits there. */
-	.message-composer__single-line-room-measure {
+	.message-composer__single-line-total-room-measure {
 		position: absolute;
 		inset-inline: 0;
 		visibility: hidden;
@@ -296,6 +296,13 @@ export const messageComposerStyles = css`
 		width: var(--_message-composer-drop-icon-size);
 		height: var(--_message-composer-drop-icon-size);
 		flex-shrink: 0;
+	}
+
+
+	/* # Announcer */
+
+	.message-composer__announcer {
+		${visuallyHidden}
 	}
 
 

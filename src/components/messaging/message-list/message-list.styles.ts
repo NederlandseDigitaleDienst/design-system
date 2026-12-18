@@ -104,7 +104,7 @@ export const messageListStyles = css`
 	/* # Latest button */
 
 	/* Sticky for a low nldd-messenger, which scrolls the whole list. */
-	.message-list__latest {
+	.message-list__latest-button-anchor {
 		position: sticky;
 		inset-block-end: 0;
 		height: 0;

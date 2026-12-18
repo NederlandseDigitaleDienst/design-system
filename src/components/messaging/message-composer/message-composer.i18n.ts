@@ -7,6 +7,9 @@ export const nlddMessageComposerTranslations = {
 	'components.message-composer.to-add-file-action': 'Bestand toevoegen',
 	// Over the conversation, while you drag a file over it.
 	'components.message-composer.drop-here-text': 'Zet hier neer om toe te voegen',
+	// Read by a screen reader when the user adds an attachment or removes one.
+	'components.message-composer.attachment-added-text': '{name} toegevoegd',
+	'components.message-composer.attachment-removed-text': '{name} verwijderd',
 };
 
 export type NLDDMessageComposerTranslations = typeof nlddMessageComposerTranslations;

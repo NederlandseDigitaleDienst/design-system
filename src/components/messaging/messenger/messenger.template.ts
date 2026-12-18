@@ -29,7 +29,7 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 								aria-hidden="true"
 							></nldd-text>
 						` : nothing}
-						<span class="messenger__announcement"
+						<span class="messenger__announcer"
 							role="status"
 						>
 							${component._repeating ? '' : status}

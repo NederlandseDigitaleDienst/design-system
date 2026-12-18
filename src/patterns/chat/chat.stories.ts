@@ -88,46 +88,37 @@ function textOf(message: Element): string {
 	return [...message.querySelectorAll(':scope > nldd-rich-text > p')].map((paragraph) => paragraph.textContent).join('\n\n');
 }
 
-/** A name or title, and under it the text it is about, in small type. */
-function quoteLines(title: string, text: string | null): HTMLElement {
-	const lines = document.createElement('nldd-container');
-	for (const [content, color] of [[title, 'content'], [text, 'secondary']]) {
-		if (!content) continue;
-		const line = document.createElement('nldd-text');
-		line.setAttribute('size', 'sm');
-		line.setAttribute('color', color!);
-		line.setAttribute('text', content);
-		lines.append(line);
-	}
-	return lines;
+/** A line in small type, such as what the composer is busy with. */
+function smallLine(text: string): HTMLElement {
+	const line = document.createElement('nldd-text');
+	line.setAttribute('size', 'sm');
+	line.setAttribute('text', text);
+	return line;
+}
+
+/** The message a reply is to: its author and its text, as plain text. */
+function quoteOf(message: Element): HTMLElement {
+	const quote = document.createElement('nldd-message-quote');
+	quote.setAttribute('author', message.getAttribute('author')!);
+	quote.setAttribute('text', textOf(message));
+	return quote;
 }
 
 /**
- * The message a reply is to, above the text of the reply: a tinted box with
- * the name and the text. On a bubble, which is tinted itself, it is `base`.
+ * What the composer is busy with, above the text: the quote of the message you
+ * reply to, or a line that says you edit, with a button that stops it. In
+ * `slot="top"`, so it goes with the field.
  */
-function quoteOf(message: Element): HTMLElement[] {
-	const box = document.createElement('nldd-box');
-	const inset = quoteLines(message.getAttribute('author')!, textOf(message));
-	inset.setAttribute('padding', '8');
-	box.append(inset);
-	const spacer = document.createElement('nldd-spacer');
-	spacer.setAttribute('size', '4');
-	return [box, spacer];
-}
-
-/**
- * What the composer is busy with, above the text: the message you reply to or
- * edit, with a button that stops it. In `slot="top"`, so it goes with the field.
- */
-function contextBar(title: string, text: string | null, cancelText: string, cancel: () => void): HTMLElement {
+function contextBar(content: HTMLElement, cancelText: string, cancel: () => void): HTMLElement {
 	const bar = document.createElement('nldd-container');
 	bar.setAttribute('slot', 'top');
 	bar.setAttribute('layout', 'row');
 	bar.setAttribute('vertical-alignment', 'center');
-	const lines = quoteLines(title, text);
+	const lines = document.createElement('nldd-container');
+	lines.setAttribute('grow', '');
+	lines.append(content);
 	const spacer = document.createElement('nldd-spacer');
-	spacer.setAttribute('size', 'flexible');
+	spacer.setAttribute('size', '8');
 	const button = document.createElement('nldd-icon-button');
 	button.setAttribute('icon', 'close');
 	button.setAttribute('appearance', 'neutral-transparent');
@@ -158,9 +149,9 @@ function wireActions(root: HTMLElement): void {
 		replyTo = null;
 		editing = null;
 	};
-	const start = (title: string, text: string | null, cancelText: string) => {
+	const start = (content: HTMLElement, cancelText: string) => {
 		stop();
-		composer.append(contextBar(title, text, cancelText, () => {
+		composer.append(contextBar(content, cancelText, () => {
 			stop();
 			composer.focus();
 		}));
@@ -171,11 +162,11 @@ function wireActions(root: HTMLElement): void {
 		const message = event.target as HTMLElement;
 		const { action } = (event as CustomEvent<{ action: string }>).detail;
 		if (action === 'reply') {
-			start(`Antwoord op ${message.getAttribute('author')}`, textOf(message), 'Annuleer antwoord');
+			start(quoteOf(message), `Annuleer antwoord op ${message.getAttribute('author')}`);
 			replyTo = message;
 		} else if (action === 'edit') {
 			// The text itself is in the field.
-			start('Bericht bewerken', null, 'Annuleer bewerken');
+			start(smallLine('Bericht bewerken'), 'Annuleer bewerken');
 			editing = message;
 			composer.value = textOf(message);
 		} else if (action === 'delete') {
@@ -201,7 +192,11 @@ function wireActions(root: HTMLElement): void {
 			return;
 		}
 		const message = addOwn(list, value, attachTo);
-		if (replyTo) message.querySelector(':scope > nldd-rich-text')?.before(...quoteOf(replyTo));
+		if (replyTo) {
+			const quote = quoteOf(replyTo);
+			quote.setAttribute('slot', 'quote');
+			message.prepend(quote);
+		}
 		stop();
 	});
 

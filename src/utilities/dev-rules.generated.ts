@@ -2205,6 +2205,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message-list[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
 	},
 	{
+		"id": "invalid-value-message-quote-background",
+		"message": "`background` on nldd-message-quote takes: base, tinted.",
+		"context": "nldd-message-quote[background]:not([background=\"base\"], [background=\"tinted\"])"
+	},
+	{
 		"id": "invalid-value-messenger-appearance",
 		"message": "`appearance` on nldd-messenger takes: box-base, box-tinted, simple.",
 		"context": "nldd-messenger[appearance]:not([appearance=\"box-base\"], [appearance=\"box-tinted\"], [appearance=\"simple\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"

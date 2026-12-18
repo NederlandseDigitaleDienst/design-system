@@ -427,6 +427,10 @@
       "types": "./dist/components/messaging/message/message.d.ts",
       "default": "./dist/components/messaging/message/message.js"
     },
+    "./message-quote": {
+      "types": "./dist/components/messaging/message-quote/message-quote.d.ts",
+      "default": "./dist/components/messaging/message-quote/message-quote.js"
+    },
     "./message-composer": {
       "types": "./dist/components/messaging/message-composer/message-composer.d.ts",
       "default": "./dist/components/messaging/message-composer/message-composer.js"

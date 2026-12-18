@@ -20,7 +20,7 @@ function renderProgress(component: NLDDAttachment): TemplateResult {
 				size="32"
 				thickness="sm"
 				icon-aligned
-				text=${component._t('components.attachment.loading-text', { name: component.text })}
+				text=${component._t('components.attachment.loading-label', { name: component.text })}
 				hide-text
 				value-display="none"
 				?indeterminate=${progress === null}

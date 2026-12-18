@@ -51,7 +51,10 @@
  * without text, with an empty `value`. The composer does not keep the files:
  * send them along and remove the attachments yourself, and cancel `send` while
  * one is still `loading`. When a keyboard user removes one, focus goes to the
- * next attachment, or to the field after the last one.
+ * next attachment, or to the field after the last one. A screen reader hears
+ * the name of each attachment the user adds or removes, from its `text`: one
+ * that stands there after an `attach`, and one that goes after its `dismiss`.
+ * A draft you put back and the attachments you clear after sending stay quiet.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
  * process. The send button becomes a stop button that fires `stop`, and Enter
@@ -236,6 +239,20 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** An attachment a keyboard user dismissed, and what stood around it. */
 	private _dismissed: { attachment: Element; neighbors: HTMLElement[] } | null = null;
 
+	/** The attachments the last sync saw, to tell which came and which went. */
+	private _knownAttachments: HTMLElement[] = [];
+
+	/** How many files the user added that have no attachment yet. Only those
+	 *  are announced: not the ones of a draft the app puts back. */
+	private _awaitedAttachments = 0;
+
+	/** Attachments the user dismissed, announced once the app removes them, and
+	 *  not the ones the app clears after sending. */
+	private _dismissedAttachments = new WeakSet<Element>();
+
+	/** Pending write to the live region; a newer announcement replaces it. */
+	private _announceFrame = 0;
+
 	/** Takes the value of the editor after each of its updates: typed, or set
 	 *  on the editor by the app, which fires no event. */
 	private _editorValue: ReactiveController = {
@@ -287,6 +304,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._editorObserver = null;
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
+		cancelAnimationFrame(this._announceFrame);
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
@@ -410,6 +428,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _attach(files: File[]): void {
 		if (!files.length) return;
+		this._awaitedAttachments = files.length;
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them.
@@ -443,12 +462,42 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _watchAttachments(): void {
 		this._attachmentsObserver?.disconnect();
 		const sync = (): void => {
-			this._hasAttachments = this._attachments.length > 0;
+			const attachments = this._attachments;
+			this._hasAttachments = attachments.length > 0;
+			this._announceAttachments(attachments);
 			this._focusAfterDismiss();
 		};
 		this._attachmentsObserver = new MutationObserver(sync);
 		this._attachmentsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
+		this._knownAttachments = this._attachments;
 		sync();
+	}
+
+	/** Tells a screen reader which attachments the user added or removed: one
+	 *  added by a drop or a paste shows nowhere near the focus, and one removed
+	 *  leaves no trace. Clears the region first and writes on a double rAF, so
+	 *  the same text is read again. */
+	private _announceAttachments(attachments: HTMLElement[]): void {
+		const before = this._knownAttachments;
+		this._knownAttachments = attachments;
+		const added = attachments.filter((attachment) => !before.includes(attachment)).slice(0, this._awaitedAttachments);
+		this._awaitedAttachments -= added.length;
+		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
+		const name = (attachment: Element): string => attachment.getAttribute('text') ?? '';
+		const message = [
+			...added.filter(name).map((attachment) => this._t('components.message-composer.attachment-added-text', { name: name(attachment) })),
+			...removed.filter(name).map((attachment) => this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })),
+		].join(', ');
+		const region = this.shadowRoot?.querySelector<HTMLElement>('.message-composer__announcer');
+		if (!message || !region) return;
+		cancelAnimationFrame(this._announceFrame);
+		region.textContent = '';
+		this._announceFrame = requestAnimationFrame(() => {
+			this._announceFrame = requestAnimationFrame(() => {
+				this._announceFrame = 0;
+				region.textContent = message;
+			});
+		});
 	}
 
 	/** The app removes the attachment, now or later, and focus goes with it. Only
@@ -457,6 +506,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const attachments = this._attachments;
 		const index = attachments.indexOf(event.target as HTMLElement);
 		if (index < 0) return;
+		this._dismissedAttachments.add(attachments[index]);
 		let focused = document.activeElement;
 		while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
 		this._dismissed = focused?.matches(':focus-visible')
@@ -476,7 +526,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Follows what decides whether the text fits on one line: the room, the
 	 *  controls beside it, and the text itself, which a font that loads changes. */
 	private _watchSize(): void {
-		for (const part of ['single-line-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+		for (const part of ['single-line-total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
 	}
 
 	/** @internal Whether the text does not fit on the line between the controls.
@@ -486,7 +536,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (this._editor || !this.value) return false;
 		if (this.value.includes('\n')) return true;
 		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
-		const room = width('single-line-room-measure');
+		const room = width('single-line-total-room-measure');
 		return room > 0 && width('single-line-text-measure') > room - width('start') - width('end');
 	}
 

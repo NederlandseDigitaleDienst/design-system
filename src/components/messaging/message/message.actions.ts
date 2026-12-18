@@ -62,12 +62,12 @@ export const RATINGS: { rating: MessageRating; icon: string; text: Key }[] = [
 
 /** The emoji of `react`. */
 export const EMOJI: { emoji: string; text: Key }[] = [
-	{ emoji: '👍', text: 'components.message.thumbs-up-label' },
-	{ emoji: '❤️', text: 'components.message.heart-label' },
-	{ emoji: '😄', text: 'components.message.smiling-face-label' },
-	{ emoji: '🎉', text: 'components.message.party-popper-label' },
-	{ emoji: '👀', text: 'components.message.eyes-label' },
-	{ emoji: '🙏', text: 'components.message.folded-hands-label' },
+	{ emoji: '👍', text: 'components.message.emoji-thumbs-up-label' },
+	{ emoji: '❤️', text: 'components.message.emoji-heart-label' },
+	{ emoji: '😄', text: 'components.message.emoji-smiling-face-label' },
+	{ emoji: '🎉', text: 'components.message.emoji-party-popper-label' },
+	{ emoji: '👀', text: 'components.message.emoji-eyes-label' },
+	{ emoji: '🙏', text: 'components.message.emoji-folded-hands-label' },
 ];
 
 /** Places beside the message, and in the row under it, the menu button included. */

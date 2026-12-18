@@ -303,6 +303,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'shows-actions': opened || component._copy.state !== 'idle' || component._speaking,
 		'has-focus': component._focusIn,
 		'has-footer': component._hasFooter,
+		'has-quote': component._hasQuote,
 		'has-attachments': component._hasAttachments,
 		'has-text': component._hasText || component.busy,
 	};
@@ -325,6 +326,9 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				${renderHeader(component, time)}
 				<div class="message__main">
 					<div class="message__content">
+						<div class="message__quote">
+							<slot name="quote" @slotchange=${component._handleNamedSlotChange}></slot>
+						</div>
 						<div class="message__attachments">
 							<slot name="attachments" @slotchange=${component._handleNamedSlotChange}></slot>
 						</div>
@@ -335,7 +339,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 								<span class="message__typing-indicator-dot"></span>
 								<span class="message__typing-indicator-dot"></span>
 								<span class="message__typing-indicator-text">
-									${component._t('components.message.busy-text')}
+									${component._t('components.message.busy-label')}
 								</span>
 							</span>
 						` : nothing}

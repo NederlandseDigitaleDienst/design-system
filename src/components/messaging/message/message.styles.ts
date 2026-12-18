@@ -14,12 +14,12 @@ export const messageStyles = css`
 		--_message-group-gap: var(--primitives-space-12);
 		--_message-continued-gap: var(--primitives-space-4);
 		--_message-column-gap: var(--primitives-space-8);
-		--_message-indicator-block-inset: var(--primitives-space-6);
-		--_message-indicator-continued-block-inset: var(--primitives-space-4);
-		--_message-indicator-inline-inset: var(--semantics-list-items-indicator-inline-inset);
-		--_message-indicator-corner-radius: var(--primitives-corner-radius-md);
-		--_message-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
-		--_message-indicator-actions-inset: var(--primitives-space-4);
+		--_message-plain-indicator-block-inset: var(--primitives-space-6);
+		--_message-plain-indicator-continued-block-inset: var(--primitives-space-4);
+		--_message-plain-indicator-inline-inset: var(--semantics-list-items-indicator-inline-inset);
+		--_message-plain-indicator-corner-radius: var(--primitives-corner-radius-md);
+		--_message-plain-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
+		--_message-plain-indicator-actions-inset: var(--primitives-space-4);
 		--_message-avatar-size: var(--primitives-space-32);
 		--_message-avatar-z-index: 1;
 		--_message-body-gap: var(--primitives-space-2);
@@ -39,6 +39,7 @@ export const messageStyles = css`
 		--_message-bubble-outgoing-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
 		--_message-bubble-padding-block: var(--primitives-space-6);
 		--_message-bubble-padding-inline: var(--primitives-space-12);
+		--_message-quote-margin-block-end: var(--primitives-space-8);
 		--_message-attachments-gap: var(--primitives-space-8);
 		--_message-typing-indicator-dot-size: var(--primitives-space-6);
 		--_message-typing-indicator-gap: var(--primitives-space-3);
@@ -100,19 +101,19 @@ export const messageStyles = css`
 		content: '';
 		display: none;
 		position: absolute;
-		inset-block: calc(var(--_message-group-gap) - var(--_message-indicator-block-inset)) calc(-1 * var(--_message-indicator-block-inset));
-		inset-inline: calc(-1 * var(--_message-indicator-inline-inset));
+		inset-block: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset)) calc(-1 * var(--_message-plain-indicator-block-inset));
+		inset-inline: calc(-1 * var(--_message-plain-indicator-inline-inset));
 		z-index: -1;
-		border-radius: var(--_message-indicator-corner-radius);
-		background-color: var(--_message-indicator-background-color);
+		border-radius: var(--_message-plain-indicator-corner-radius);
+		background-color: var(--_message-plain-indicator-background-color);
 	}
 
 	.message--plain.has-actions.is-continued:not(.is-busy)::before {
-		inset-block: calc(var(--_message-continued-gap) - var(--_message-indicator-continued-block-inset)) calc(-1 * var(--_message-indicator-continued-block-inset));
+		inset-block: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset)) calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
 	.message--plain.has-actions.is-highlighted:not(.is-busy) {
-		--context-background-color: var(--_message-indicator-background-color);
+		--context-background-color: var(--_message-plain-indicator-background-color);
 	}
 
 	.message--plain.has-actions.is-highlighted:not(.is-busy)::before {
@@ -121,7 +122,7 @@ export const messageStyles = css`
 
 	@media (any-hover: hover) {
 		.message--plain.has-actions:not(.is-busy):hover {
-			--context-background-color: var(--_message-indicator-background-color);
+			--context-background-color: var(--_message-plain-indicator-background-color);
 		}
 
 		.message--plain.has-actions:not(.is-busy):hover::before {
@@ -277,6 +278,18 @@ export const messageStyles = css`
 
 	/* # Attachments */
 
+	.message__quote {
+		display: none;
+	}
+
+	.message.has-quote .message__quote {
+		display: block;
+	}
+
+	.message.has-quote:is(.has-attachments, .has-text) .message__quote {
+		margin-block-end: var(--_message-quote-margin-block-end);
+	}
+
 	.message__attachments {
 		display: none;
 	}
@@ -375,14 +388,14 @@ export const messageStyles = css`
 	/* In the corner of the surface behind the message, on the first line of a
 	   continued one. Without a height, so one line is no taller for them. */
 	.message--plain.has-actions .message__actions {
-		margin-block-start: calc(var(--_message-indicator-actions-inset) - var(--_message-indicator-block-inset));
-		margin-inline-end: calc(var(--_message-indicator-actions-inset) - var(--_message-indicator-inline-inset));
+		margin-block-start: calc(var(--_message-plain-indicator-actions-inset) - var(--_message-plain-indicator-block-inset));
+		margin-inline-end: calc(var(--_message-plain-indicator-actions-inset) - var(--_message-plain-indicator-inline-inset));
 		height: 0;
 		align-items: flex-start;
 	}
 
 	.message--plain.has-actions.is-continued .message__actions {
-		margin-block-start: calc(-1 * var(--_message-indicator-continued-block-inset));
+		margin-block-start: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
 	/* No pointer events either: the first tap shows them, and must not press one

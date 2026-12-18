@@ -661,6 +661,53 @@ describe('nldd-message-composer', () => {
 			expect(added).toEqual([]);
 		});
 
+		describe('announces', () => {
+			const announced = () => el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent;
+			const show = (file: File) => {
+				const attachment = document.createElement('nldd-attachment');
+				attachment.slot = 'attachments';
+				attachment.setAttribute('text', file.name);
+				attachment.setAttribute('dismissible', '');
+				el.append(attachment);
+				return attachment;
+			};
+
+			it('an attachment the user added', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				el.addEventListener('attach', (event) => (event as CustomEvent<{ files: File[] }>).detail.files.forEach(show));
+				paste(textarea(el), carrying([pdf()]));
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf toegevoegd'));
+			});
+
+			it('nothing for attachments the app puts there itself, such as a draft', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				show(pdf());
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+				expect(announced()).toBe('');
+			});
+
+			it('an attachment the user removed, once the app removes it', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				const attachment = show(pdf());
+				await waitForUpdate(el);
+				el.addEventListener('dismiss', (event) => (event.target as Element).remove());
+				await (attachment as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+				attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!.click();
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf verwijderd'));
+			});
+
+			it('nothing for attachments the app clears after sending', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				el.addEventListener('attach', (event) => (event as CustomEvent<{ files: File[] }>).detail.files.forEach(show));
+				paste(textarea(el), carrying([pdf()]));
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf toegevoegd'));
+				el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent = '';
+				el.querySelector('nldd-attachment')!.remove();
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+				expect(announced()).toBe('');
+			});
+		});
+
 		it('takes a pasted file, and leaves text with a picture of itself to the field', async () => {
 			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
 			const added = listen();

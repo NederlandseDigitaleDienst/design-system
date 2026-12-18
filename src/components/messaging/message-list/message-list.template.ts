@@ -18,7 +18,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 					<div class="message-list__older-items-loading-indicator">
 						<nldd-activity-indicator
 							size="24"
-							text=${component._t('components.message-list.loading-text')}
+							text=${component._t('components.message-list.loading-label')}
 							timing="instant"
 						></nldd-activity-indicator>
 					</div>
@@ -27,7 +27,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 					<slot></slot>
 				</div>
 			</div>
-			<div class="message-list__latest">
+			<div class="message-list__latest-button-anchor">
 				<div class="message-list__latest-button"
 					?hidden=${component._atEnd}
 				>

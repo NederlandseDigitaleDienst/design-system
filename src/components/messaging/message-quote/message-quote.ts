@@ -1,0 +1,59 @@
+/**
+ * Nederlandse Digitale Dienst Message Quote Component (Lit + TypeScript)
+ *
+ * The message a reply is to: its author and the start of its text, on a small
+ * surface of its own. It stands above the reply in the `quote` slot of an
+ * nldd-message, and above the text while you write it, in the `top` slot of
+ * an nldd-message-composer, so what you see while writing is what the reply
+ * shows.
+ *
+ * The text is plain text, without the formatting of the message: a quote is
+ * there to recognize the message, not to read it again. It is cut off after
+ * two lines; a screen reader hears it whole, after "Antwoord op" and the name.
+ *
+ * In an nldd-message, the message sets `background` after the surface the
+ * quote stands on, as it does for its attachments.
+ *
+ * @element nldd-message-quote
+ * @keywords citaat, antwoord, reply
+ * @related nldd-message, nldd-message-composer
+ * @attr {'base'|'tinted'} background - Surface of the quote, with the border that goes with it: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it.
+ * @attr {string} text - The text of the message that is quoted, as plain text: cut off after two lines
+ * @attr {string} author - Who wrote that message
+ * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
+ */
+
+import { LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../../utilities/custom-element.js';
+import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { withTranslations } from '../../../utilities/with-translations.js';
+import { nlddMessageQuoteTranslations } from './message-quote.i18n.js';
+import { messageQuoteStyles } from './message-quote.styles.js';
+import { messageQuoteTemplate } from './message-quote.template.js';
+
+export type MessageQuoteBackground = 'base' | 'tinted';
+
+@customElement('nldd-message-quote')
+export class NLDDMessageQuote extends withTranslations(LitElement, nlddMessageQuoteTranslations) {
+	static override styles = messageQuoteStyles;
+
+	@property({ type: String, converter: reflectNonDefault('tinted'), reflect: true })
+	background: MessageQuoteBackground = 'tinted';
+
+	@property({ type: String })
+	text = '';
+
+	@property({ type: String })
+	author = '';
+
+	override render() {
+		return messageQuoteTemplate(this);
+	}
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'nldd-message-quote': NLDDMessageQuote;
+	}
+}

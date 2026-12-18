@@ -4,7 +4,7 @@ import type { NLDDMessageComposer } from './message-composer.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
 
-function renderAction(component: NLDDMessageComposer): TemplateResult {
+function renderPrimaryButton(component: NLDDMessageComposer): TemplateResult {
 	if (component.busy) {
 		return html`
 			<nldd-icon-button
@@ -99,8 +99,13 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			>
 				<slot name="attachments" @slotchange=${component._handleAttachmentsSlotChange}></slot>
 			</div>
+			<div class="message-composer__announcer"
+				role="status"
+				aria-live="polite"
+				aria-atomic="true"
+			></div>
 			<div class="message-composer__main">
-				<div class="message-composer__single-line-room-measure">
+				<div class="message-composer__single-line-total-room-measure">
 					<span class="message-composer__single-line-text-measure">${component._editor ? '' : component.value.trimEnd()}</span>
 				</div>
 				<div class="message-composer__start"
@@ -128,7 +133,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				<div class="message-composer__end">
 					<slot name="end" @slotchange=${component._handleEndSlotChange}></slot>
 					<span class="message-composer__primary-button">
-						${renderAction(component)}
+						${renderPrimaryButton(component)}
 					</span>
 				</div>
 			</div>

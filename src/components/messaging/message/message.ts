@@ -77,6 +77,9 @@
  * it: without https, and in an iframe of another site without
  * `allow="clipboard-write"`.
  *
+ * A reply shows the message it replies to in `quote`, above everything else
+ * in it: an nldd-message-quote with the author and the text of that message.
+ *
  * Files and images that came with the message go in `attachments`, above the
  * text, each an nldd-attachment with `href` to open it. Several stand side by
  * side and wrap. One image on its own can have `size="lg"`. The text can be left
@@ -115,6 +118,7 @@
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
  * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, and 24px at the `sm` breakpoint. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column.
+ * @slot quote - The message this one replies to, above its attachments and text: an nldd-message-quote. The message sets its `background`.
  * @slot attachments - The files and images of the message, above its text: one or more nldd-attachments
  * @slot menu - Actions of your own, as nldd-menu-items: in the menu of the message, after those of `actions` and above `delete`. Each fires its own `select`.
  * @slot footer - What stands under the message and is always in view, such as the sources of an answer. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
@@ -254,8 +258,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_listOnTinted = false;
 
-	/** The nldd-attachments in `attachments`, which get the surface they stand on. */
+	/** The nldd-attachments in `attachments`, and the nldd-message-quote in
+	 *  `quote`, which get the surface they stand on. */
 	private _tiles: Element[] = [];
+
+	private _quotes: Element[] = [];
 
 	/** @internal Whether an avatar is slotted. */
 	@state()
@@ -292,6 +299,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Whether a footer is slotted. */
 	@state()
 	_hasFooter = false;
+
+	/** @internal Whether a quote is slotted. */
+	@state()
+	_hasQuote = false;
 
 	/** @internal Whether attachments are slotted. */
 	@state()
@@ -519,8 +530,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return known ? this._t(known.text) : emoji;
 		}).join(', ');
 		return count === 1
-			? this._t('components.message.one-reaction-label', { emoji })
-			: this._t('components.message.reaction-count-label', { count, emoji });
+			? this._t('components.message.one-reaction-accessible-label', { emoji })
+			: this._t('components.message.reaction-count-accessible-label', { count, emoji });
 	}
 
 	/** The popover of the app, by its id in `reaction-popover`. */
@@ -548,16 +559,16 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The name of a button, with whose message it is, as every message has it. */
 	_actionLabel(text: string): string {
-		if (this.outgoing) return this._t('components.message.action-on-own-message-label', { action: text });
+		if (this.outgoing) return this._t('components.message.action-on-own-message-accessible-label', { action: text });
 		if (!this.author) return text;
-		return this._t('components.message.action-on-message-of-label', { action: text, author: this.author });
+		return this._t('components.message.action-on-message-of-accessible-label', { action: text, author: this.author });
 	}
 
 	/** Says whose message it is, since every message has this button. */
 	private get _copyLabel(): string {
-		if (this.outgoing) return this._t('components.message.copy-own-message-label');
-		if (!this.author) return this._t('components.message.copy-message-label');
-		return this._t('components.message.copy-message-of-label', { author: this.author });
+		if (this.outgoing) return this._t('components.message.copy-own-message-accessible-label');
+		if (!this.author) return this._t('components.message.copy-message-accessible-label');
+		return this._t('components.message.copy-message-of-accessible-label', { author: this.author });
 	}
 
 	private get _content(): Node[] {
@@ -918,7 +929,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (slot.name === 'avatar') this._hasAvatar = assigned.length > 0;
 		else if (slot.name === 'menu') this._menuItems = assigned.filter((item) => item.localName === 'nldd-menu-item');
 		else if (slot.name === 'footer') this._hasFooter = assigned.length > 0;
-		else if (slot.name === 'attachments') {
+		else if (slot.name === 'quote') {
+			this._hasQuote = assigned.length > 0;
+			this._quotes = assigned.filter((item) => item.localName === 'nldd-message-quote');
+			this._paintTiles();
+		} else if (slot.name === 'attachments') {
 			this._hasAttachments = assigned.length > 0;
 			this._tiles = assigned.filter((item) => item.localName === 'nldd-attachment');
 			this._paintTiles();
@@ -930,7 +945,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  makes the bubble of someone else base. */
 	private _paintTiles(): void {
 		const onBase = this._shownVariant === 'bubble' ? !this.outgoing && this._listOnTinted : !this._listOnTinted;
-		for (const tile of this._tiles) tile.setAttribute('background', onBase ? 'tinted' : 'base');
+		for (const tile of [...this._quotes, ...this._tiles]) tile.setAttribute('background', onBase ? 'tinted' : 'base');
 	}
 
 	override render() {

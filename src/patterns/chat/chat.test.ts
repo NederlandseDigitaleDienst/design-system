@@ -101,16 +101,17 @@ describe('patroon: chat', () => {
 		const composer = root.querySelector<HTMLElement & { value: string }>('nldd-message-composer')!;
 		const dialog = root.querySelector<HTMLElement & { open: boolean }>('nldd-modal-dialog')!;
 		const act = (message: HTMLElement, action: string) => message.dispatchEvent(new CustomEvent('action', { bubbles: true, composed: true, detail: { action } }));
-		const bar = () => [...composer.querySelectorAll(':scope > [slot="top"] nldd-text')].map((line) => line.getAttribute('text'));
+		const bar = () => [...composer.querySelectorAll(':scope > [slot="top"] :is(nldd-text, nldd-message-quote)')].flatMap((line) => ['author', 'text'].map((name) => line.getAttribute(name)).filter(Boolean));
 		const send = (value: string) => composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
 		const shown = () => vi.waitFor(() => expect(dialog.shadowRoot!.querySelector('dialog')!.open).toBe(true));
 
 		act(bram, 'reply');
-		expect(bar()).toEqual(['Antwoord op Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		expect(bar()).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
 		send('Ik pak hem op.');
 		expect(bar()).toEqual([]);
 		const reply = [...root.querySelectorAll('nldd-message')].at(-1)!;
-		expect([...reply.querySelectorAll(':scope > nldd-box nldd-text')].map((line) => line.getAttribute('text'))).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		const quote = reply.querySelector(':scope > nldd-message-quote[slot="quote"]')!;
+		expect([quote.getAttribute('author'), quote.getAttribute('text')]).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
 		expect(reply.getAttribute('actions')).toBe(own.getAttribute('actions'));
 
 		act(own, 'edit');
