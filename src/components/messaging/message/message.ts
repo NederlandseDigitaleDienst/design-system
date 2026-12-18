@@ -154,8 +154,9 @@
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
- * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
+ * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
  * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
+ * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `invalid` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -333,6 +334,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	@property({ type: Boolean, reflect: true })
 	edited = false;
+
+	@property({ type: Boolean, reflect: true })
+	deleted = false;
 
 	@property({ type: Boolean, reflect: true })
 	continued = false;
@@ -627,12 +631,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
 		let room = 0;
 		let fits = false;
-		if (content && time && probe && this._hasText && time.offsetWidth) {
+		const deleted = this.renderRoot.querySelector('.message__deleted');
+		if (content && time && probe && (this._hasText || deleted) && time.offsetWidth) {
 			const style = getComputedStyle(content);
 			const rtl = style.direction === 'rtl';
 			const box = content.getBoundingClientRect();
 			const start = rtl ? box.right - parseFloat(style.paddingRight) : box.left + parseFloat(style.paddingLeft);
-			const line = lastLineRects(slottedNodes(this));
+			const line = lastLineRects(deleted ? [deleted] : slottedNodes(this));
 			if (line.length) {
 				const reach = rtl ? start - Math.min(...line.map((rect) => rect.left)) : Math.max(...line.map((rect) => rect.right)) - start;
 				// It stands out past the padding by its negative end margin.
@@ -775,6 +780,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('reactions') && !this._reactions.length) {
 			this._focusWasOnReactions = Boolean(this.renderRoot.querySelector('.message__reactions-button > :focus-within'));
 		}
+		// Nothing is left to edit.
+		if (this.deleted && this.editing) this.editing = false;
 		if (changed.has('editing') && this.editing) {
 			this._original = toMarkdown(toPlainHtml(this._content));
 			this._draft = this._original;
@@ -796,7 +803,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._measureTime();
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
-		if (changed.has('editing') && this.editing) void this._focusEditor();
+		// Only when it turns on: one that loads editing takes no focus from the page.
+		if (changed.get('editing') === false && this.editing) void this._focusEditor();
 		if (changed.has('editing') && !this.editing && this._returnFocus) {
 			this._returnFocus = false;
 			this._focusSelf();
@@ -832,7 +840,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The actions it has, each once, in the order they stand. */
 	get _actionList(): MessageAction[] {
-		if (this.invalid) return [];
+		if (this._isInvalid || this.deleted) return [];
 		const named = new Set((this.actions ?? '').split(/\s+/));
 		return ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
 	}
@@ -875,11 +883,22 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
 	get _needsParts(): boolean {
-		return this.invalid || this.editing || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
+		return this._isInvalid || this.editing || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
+	}
+
+	/** @internal Whether it shows that it did not arrive: a deleted message does not. */
+	get _isInvalid(): boolean {
+		return this.invalid && !this.deleted;
+	}
+
+	/** @internal Whether it says "Bewerkt": a deleted message does not. */
+	get _isEdited(): boolean {
+		return this.edited && !this.deleted;
 	}
 
 	/** @internal The reactions with an emoji and a count, as an app may hand over anything. */
 	get _reactions(): MessageReaction[] {
+		if (this.deleted) return [];
 		return (Array.isArray(this.reactions) ? this.reactions : [])
 			.filter((reaction) => typeof reaction?.emoji === 'string' && reaction.emoji && Number(reaction.count) > 0);
 	}

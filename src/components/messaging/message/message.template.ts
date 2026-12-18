@@ -35,7 +35,7 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 					></nldd-tag>
 				</span>
 			` : nothing}
-			${component.edited ? html`<span class="message__edited">${component._t('components.message.edited-label')}</span>` : nothing}
+			${component._isEdited ? html`<span class="message__edited">${component._t('components.message.edited-label')}</span>` : nothing}
 			${time ? html`<time class="message__time" datetime=${component.datetime}>${time}</time>` : nothing}
 		</div>
 	`;
@@ -254,14 +254,14 @@ function renderError(component: NLDDMessage): TemplateResult {
 		<span class="message__error-announcer"
 			role="status"
 		>
-			${component.invalid ? text : ''}
+			${component._isInvalid ? text : ''}
 		</span>
 	`;
 }
 
 function renderReactionsButton(component: NLDDMessage): TemplateResult | typeof nothing {
 	const reactions = component._reactions;
-	if (!reactions.length || component.invalid) return nothing;
+	if (!reactions.length || component._isInvalid) return nothing;
 	const count = reactions.reduce((sum, reaction) => sum + Number(reaction.count), 0);
 	const text = [...reactions.map(({ emoji }) => emoji), ...(count > 1 ? [count] : [])].join(' ');
 	const label = component._reactionsLabel;
@@ -395,11 +395,12 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-outgoing': component.outgoing,
 		'is-continued': component.continued,
 		'is-busy': component.busy,
-		'is-invalid': component.invalid,
+		'is-invalid': component._isInvalid,
 		'is-editing': component.editing,
+		'is-deleted': component.deleted,
 		// A bubble has its time in it, and a header only for who wrote it.
-		'has-header': Boolean(component.author || component.ai || (plain && (time || component.edited))),
-		'has-time': Boolean(time || component.edited),
+		'has-header': Boolean(component.author || component.ai || (plain && (time || component._isEdited))),
+		'has-time': Boolean(time || component._isEdited),
 		'has-inline-time': component._timeFits,
 		// Shown: your own bubble has none, as its side says whose it is.
 		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !(component.outgoing && !plain),
@@ -411,10 +412,10 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'shows-actions': opened || component._copy.state !== 'idle' || component._speaking,
 		'has-focus': component._focusIn,
 		'is-pointed': component._pointed,
-		'has-footer': component._hasFooter,
-		'has-quote': component._hasQuote,
-		'has-attachments': component._hasAttachments,
-		'has-text': component._hasText || component.busy,
+		'has-footer': component._hasFooter && !component.deleted,
+		'has-quote': component._hasQuote && !component.deleted,
+		'has-attachments': component._hasAttachments && !component.deleted,
+		'has-text': component._hasText || component.busy || component.deleted,
 	};
 	return html`
 		<article class="message ${classMap({ ...modifiers, ...states })}"
@@ -446,11 +447,16 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						<slot class="message__text"
 							@slotchange=${component._handleSlotChange}
 						></slot>
-						${(time || component.edited) && !plain ? html`
+						${component.deleted ? html`
+							<span class="message__deleted">
+								${component._t('components.message.deleted-text')}
+							</span>
+						` : nothing}
+						${(time || component._isEdited) && !plain ? html`
 							<span class="message__bubble-time"
 								aria-hidden="true"
 							>
-								${component.edited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
+								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
 								${time ? html`<time datetime=${component.datetime}>${time}</time>` : nothing}
 							</span>
 						` : nothing}
@@ -467,7 +473,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						` : nothing}
 					</div>
 					${plain || row || !hasActions ? nothing : renderActions(component, layout)}
-					${(time || component.edited) && !plain ? html`
+					${(time || component._isEdited) && !plain ? html`
 						<span class="message__bubble-width"
 							aria-hidden="true"
 						></span>

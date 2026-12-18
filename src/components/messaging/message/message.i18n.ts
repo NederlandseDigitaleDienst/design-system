@@ -7,6 +7,8 @@ export const nlddMessageTranslations = {
 	'components.message.busy-label': 'Bezig met schrijven',
 	// Before the time of a message that was changed after it was sent.
 	'components.message.edited-label': 'Bewerkt',
+	// In place of the text of a message that was deleted.
+	'components.message.deleted-text': 'Dit bericht is verwijderd',
 	// Under a message that did not arrive, with the two buttons beside it.
 	'components.message.not-sent-error-text': 'Niet verstuurd',
 	'components.message.delete-action': 'Verwijder',

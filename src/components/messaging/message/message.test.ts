@@ -144,6 +144,37 @@ describe('nldd-message', () => {
 		});
 	});
 
+	describe('deleted', () => {
+		it('says so in place of its text, with its author and time, and shows nothing else', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" actions="react reply copy" edited invalid reactions='[{"emoji":"👍","count":2}]' deleted>
+				<nldd-avatar slot="avatar" name="Anouk"></nldd-avatar>
+				<span slot="quote">Een quote</span>
+				<span slot="footer">Bron</span>
+				<p style="margin: 0">Geheim</p>
+			</nldd-message>`);
+			await waitForUpdate(el);
+			const shadow = el.shadowRoot!;
+			expect(shadow.querySelector('.message__deleted')!.textContent!.trim()).toBe('Dit bericht is verwijderd');
+			expect(el.querySelector('p')!.checkVisibility()).toBe(false);
+			for (const part of ['.message__quote', '.message__footer', '.message__error', '.message__actions', '.message__reactions-button']) {
+				expect(shadow.querySelector<HTMLElement>(part)?.checkVisibility() ?? false, part).toBe(false);
+			}
+			expect(shadow.querySelector('.message__edited')).toBeNull();
+			expect(shadow.querySelector('.message__bubble-time')!.textContent!.trim()).toBe('14:32');
+			const header = shadow.getElementById(shadow.querySelector('article')!.getAttribute('aria-labelledby')!)!;
+			expect(header.textContent!.replace(/\s+/g, ' ').trim()).toBe('Anouk 14:32');
+		});
+
+		it('stops editing, and puts its time beside the line where it fits', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" datetime="2026-12-10T14:32" editing><p>Hallo</p></nldd-message>');
+			await waitForUpdate(el);
+			el.toggleAttribute('deleted', true);
+			await waitForUpdate(el);
+			expect(el.editing).toBe(false);
+			expect(el._timeFits).toBe(true);
+		});
+	});
+
 	it('writes the time in the language of the page', async () => {
 		el = await fixture<NLDDMessage>('<div lang="en-US"><nldd-message author="Anouk" datetime="2026-12-10T14:32">Hi</nldd-message></div>').then((wrap) => wrap.querySelector('nldd-message')!);
 		await el.updateComplete;
@@ -1048,6 +1079,18 @@ describe('nldd-message', () => {
 			expect(el.shadowRoot!.querySelector('.message__actions, .message__hover-actions')).toBeNull();
 			const buttons = [...el.shadowRoot!.querySelectorAll('.message__editor-actions nldd-button')].map((button) => button.getAttribute('text'));
 			expect(buttons).toEqual(['Bewaar', 'Annuleer']);
+		});
+
+		it('takes the focus when editing turns on, not when it loads editing', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing editing><p>Hallo</p></nldd-message>');
+			await waitForUpdate(el);
+			await customElements.whenDefined('nldd-multi-line-text-field');
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(el.matches(':focus-within')).toBe(false);
+			el.editing = false;
+			await waitForUpdate(el);
+			el.editing = true;
+			await vi.waitFor(() => expect(el.matches(':focus-within')).toBe(true));
 		});
 
 		it('saves with Enter, fires edit-save with the text and stops editing, focus on the message', async () => {

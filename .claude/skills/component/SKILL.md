@@ -486,7 +486,7 @@ richTextEditorFor, richTextEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
 selected, checked, indeterminate, rating, reactions, expanded, collapsed, open, active, reconnecting, closed,
-loading, progress, busy, complete, shrunk, valid, invalid, editing, edited, judging, unmet, masked,
+loading, progress, busy, complete, shrunk, valid, invalid, editing, edited, deleted, judging, unmet, masked,
 current, continued, empty, visible, hidden, copyUnavailable
 
 [13. Form]

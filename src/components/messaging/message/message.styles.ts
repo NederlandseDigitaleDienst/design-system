@@ -31,6 +31,7 @@ export const messageStyles = css`
 		--_message-author-color: var(--semantics-content-color);
 		--_message-time-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-time-color: var(--semantics-content-secondary-color);
+		--_message-deleted-color: var(--semantics-content-secondary-color);
 		--_message-main-gap: var(--primitives-space-4);
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-content-color: var(--semantics-content-color);
@@ -380,6 +381,18 @@ export const messageStyles = css`
 	.message--bubble.has-avatar .message__content,
 	.message--bubble.has-avatar .message__reactions-button {
 		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
+	}
+
+
+	/* # Deleted */
+
+	.message.is-deleted .message__text {
+		display: none;
+	}
+
+	.message__deleted {
+		color: var(--_message-deleted-color);
+		--context-content-color: var(--_message-deleted-color);
 	}
 
 
