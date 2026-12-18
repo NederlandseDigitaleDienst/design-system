@@ -8,8 +8,9 @@
  * and put `plain` nldd-message elements in the page.
  *
  * It opens at the latest message and stays there while new ones come in or
- * an answer grows, as long as you are there. Scroll up to read back and it
- * leaves you where you are, also when something above grows, such as an image
+ * an answer grows, as long as you are there: while some of the latest message
+ * is in view, or a quarter of the height for a long one. Scroll up further to
+ * read back and it leaves you where you are, also when something above grows, such as an image
  * that loads, with a button to go back to the latest. A message you send
  * yourself (`outgoing`) always takes you to the latest. Near the top it fires
  * `load-more`, and so it does while the messages do not fill it yet: put the
@@ -75,8 +76,11 @@ import type { MessageVariant, NLDDMessage } from '../message/message.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
 const CONTINUE_WITHIN = 5 * 60 * 1000;
-/** How close to the end counts as being at the latest message. */
+/** How close to the end counts as being at the latest message, at least. */
 const AT_END = 4;
+/** Of the height in view, how much a long latest message may take of the
+ *  distance that still counts as being at it: past that you read back. */
+const AT_LONG_END = 0.25;
 /** How close to the start asks for older messages. */
 const NEAR_START = 200;
 /** How long nothing changes size before the list looks whether it is full: a
@@ -319,6 +323,22 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._asked = near;
 	}
 
+	/**
+	 * How far from the end the view may be and still be at the latest message:
+	 * while some of it is in view, so a small scroll brings no button. A long
+	 * one, such as an answer that is still coming, counts up to a quarter of
+	 * the height in view, so scrolling back to read stops following it.
+	 */
+	private _endDistance(scroller: HTMLElement): number {
+		let latest = this.lastElementChild;
+		while (latest && !latest.getBoundingClientRect().height) latest = latest.previousElementSibling;
+		if (!latest) return AT_END;
+		// To the end of the messages: what stands below them, such as the field
+		// on a low screen, covers the view.
+		const below = this._items.getBoundingClientRect().bottom - latest.getBoundingClientRect().top;
+		return Math.max(AT_END, Math.min(below, scroller.clientHeight * AT_LONG_END));
+	}
+
 	/** @internal Also called by an nldd-messenger that scrolls the messages. */
 	_handleScroll = (): void => {
 		const scroller = this._active();
@@ -326,7 +346,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// With a message or a line more than last time it is the content that
 		// moved, and `_handleResize` follows it later in this frame.
 		const settled = range === this._range;
-		if (range - scroller.scrollTop < AT_END) this._atEnd = true;
+		if (range - scroller.scrollTop < this._endDistance(scroller)) this._atEnd = true;
 		else if (settled) this._atEnd = false;
 		this._range = range;
 		if (settled) this._rememberPlace();

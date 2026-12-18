@@ -108,10 +108,9 @@ describe('nldd-message-list', () => {
 			`<nldd-message author="Anouk" datetime="2026-12-10T14:00">${avatar}Een</nldd-message>`,
 			`<nldd-message author="Anouk" variant="plain">${avatar}Twee</nldd-message>`,
 		].join(''));
-		const shows = (message: NLDDMessage) => ['author', 'avatar', 'time'].filter((part) => {
-			const box = message.shadowRoot!.querySelector(`.message__${part}`)?.getBoundingClientRect();
-			return box && box.width > 1;
-		});
+		// A bubble has its time in it, and in its header only for its name.
+		const shows = (message: NLDDMessage) => ['author', 'avatar', 'time'].filter((part) => [...message.shadowRoot!.querySelectorAll(part === 'time' ? '.message__time, .message__bubble-time' : `.message__${part}`)]
+			.some((element) => element.getBoundingClientRect().width > 1));
 		const set = async (on: boolean) => {
 			el.hideAuthors = on;
 			await frame();
@@ -220,6 +219,34 @@ describe('nldd-message-list', () => {
 		el.scrollToLatest();
 		await new Promise((resolve) => setTimeout(resolve, 600));
 		expect(atEnd()).toBe(true);
+	});
+
+	it('stays at the latest message while some of it is in view, and follows what comes in', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const latest = messages().at(-1)!.getBoundingClientRect().height;
+		const scrollUp = async (by: number) => {
+			scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - by;
+			scroller().dispatchEvent(new Event('scroll'));
+			await el.updateComplete;
+		};
+		await scrollUp(latest / 2);
+		expect(button.hidden).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(atEnd()).toBe(true);
+		await scrollUp(messages().at(-1)!.getBoundingClientRect().height + 20);
+		expect(button.hidden).toBe(false);
+	});
+
+	it('stops following a long latest message after a quarter of the height in view', async () => {
+		await make(`${message('Anouk', 'Bericht')}<nldd-message author="Bram"><p style="height: 600px; margin: 0">Een lang antwoord</p></nldd-message>`);
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		expect(messages().at(-1)!.getBoundingClientRect().height).toBeGreaterThan(300);
+		scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		expect(button.hidden).toBe(false);
 	});
 
 	it('asks for older messages near the top, and keeps the view when they come', async () => {
