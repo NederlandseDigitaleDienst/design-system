@@ -1,0 +1,115 @@
+/**
+ * Nederlandse Digitale Dienst Message List Marker Component (Lit + TypeScript)
+ *
+ * A point in the timeline of an nldd-message-list, between its messages: a
+ * moment, where the new messages start, or something that happened, such as
+ * someone who was added. The list starts a new run after it, so the message
+ * after it shows its author again.
+ *
+ * `moment` is a line with a moment in the conversation, and writes it itself
+ * from `datetime`, in the language of the page. A date alone is the day:
+ * "Vandaag", "Gisteren", or the date, with the year when it is not this year.
+ * A date and time adds the time: "Vandaag 14:32". Use the day for the first
+ * message of a day, and the day and time where the conversation picks up
+ * again after a pause, as a chat app does. `new` is a line in the accent color
+ * with "Nieuw", above the first message the reader has not seen. Give both a
+ * `heading-level`, one below the title of the conversation, so a screen reader
+ * can jump from moment to moment, and to what is new.
+ *
+ * `event` is small text without a line, centered, for what happened in the
+ * conversation: "Bram is toegevoegd". It is no heading. With `datetime` its
+ * time follows it.
+ *
+ * `text` replaces what the marker writes itself.
+ *
+ * @element nldd-message-list-marker
+ * @keywords dag, datum, nieuw, ongelezen, gebeurtenis, scheiding, divider
+ * @related nldd-message-list, nldd-message
+ *
+ * @attr {'moment'|'new'|'event'} variant - What it marks: `moment` (the default), a line with the day, or the day and time, of `datetime`; `new`, a line in the accent color with "Nieuw" above the first unread message; `event`, centered text without a line for what happened, such as someone who was added
+ * @attr {string} text - What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `event`.
+ * @attr {number} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. An `event` is no heading.
+ * @attr {string} datetime - For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time: it writes "Vandaag", "Gisteren" or the date. For `event`, when it happened: its time follows the text.
+ * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
+ */
+
+import { LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
+import { langOf } from '../../../utilities/carried-context.js';
+import { customElement } from '../../../utilities/custom-element.js';
+import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { withTranslations } from '../../../utilities/with-translations.js';
+import { nlddMessageListMarkerTranslations } from './message-list-marker.i18n.js';
+import { messageListMarkerStyles } from './message-list-marker.styles.js';
+import { messageListMarkerTemplate } from './message-list-marker.template.js';
+
+export type MessageListMarkerVariant = 'moment' | 'new' | 'event';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** A date alone is a day where you are, not midnight in UTC. */
+function parse(value: string): Date | null {
+	const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+	const date = day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(value);
+	return Number.isNaN(date.getTime()) ? null : date;
+}
+
+const startOfDay = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+@customElement('nldd-message-list-marker')
+export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMessageListMarkerTranslations) {
+	static override styles = messageListMarkerStyles;
+
+	@property({ type: String, converter: reflectNonDefault('moment'), reflect: true })
+	variant: MessageListMarkerVariant = 'moment';
+
+	@property({ type: String })
+	text = '';
+
+	@property({ type: Number, attribute: 'heading-level' })
+	headingLevel?: number;
+
+	@property({ type: String })
+	datetime = '';
+
+	/** @internal What it says: `text`, or what it writes itself. */
+	get _text(): string {
+		if (this.text) return this.text;
+		if (this.variant === 'new') return this._t('components.message-list-marker.new-label');
+		if (this.variant === 'moment') return this._moment;
+		return '';
+	}
+
+	/** @internal The day of `datetime`, and its time when it has one, as the language of the page writes it. */
+	get _moment(): string {
+		const date = parse(this.datetime);
+		if (!date) return '';
+		const lang = langOf(this) ?? 'nl-NL';
+		const clock = this.datetime.includes('T') ? { hour: '2-digit', minute: '2-digit' } as const : {};
+		const time = 'hour' in clock ? new Intl.DateTimeFormat(lang, clock).format(date) : '';
+		const now = new Date();
+		const ago = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
+		if (ago === 0) return time ? this._t('components.message-list-marker.today-time-label', { time }) : this._t('components.message-list-marker.today-label');
+		if (ago === 1) return time ? this._t('components.message-list-marker.yesterday-time-label', { time }) : this._t('components.message-list-marker.yesterday-label');
+		const year = date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const };
+		return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', ...year, ...clock }).format(date);
+	}
+
+	/** @internal The time of an `event`, as the language of the page writes it. */
+	get _time(): string {
+		if (this.variant !== 'event' || !this.datetime.includes('T')) return '';
+		const date = parse(this.datetime);
+		if (!date) return '';
+		return new Intl.DateTimeFormat(langOf(this) ?? 'nl-NL', { hour: '2-digit', minute: '2-digit' }).format(date);
+	}
+
+	override render() {
+		return messageListMarkerTemplate(this);
+	}
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'nldd-message-list-marker': NLDDMessageListMarker;
+	}
+}

@@ -2990,11 +2990,11 @@ A simple layout primitive: pick a layout mode, give it a gap, optionally align c
 
 ### `<nldd-divider>`
 
-A rule that visually separates sections of content. With `text` the rule carries a label in its middle that says what starts there, or what the two sides are to each other: "Nieuw" or the day in an nldd-message-list, "of" between two ways to sign in. A label that names what comes after it, such as a day, is a heading: give it a `heading-level`, one below the title of the conversation, and a screen reader can jump to it. "of" names nothing, and stays text. Use an nldd-title for the heading of a section of a page.
+A rule that visually separates sections of content. With `text` the rule carries a label in its middle that says what starts there, or what the two sides are to each other: "Afgerond" above what is done, "of" between two ways to sign in. Between the messages of an nldd-message-list, a day or "Nieuw" is an nldd-message-list-marker. A label that names what comes after it, such as "Afgerond", is a heading: give it a `heading-level`, one below the heading above it, and a screen reader can jump to it. "of" names nothing, and stays text. Use an nldd-title for the heading of a section of a page.
 
-**Keywords:** separator, hr, scheidingslijn, label, datum, nieuw, of.
+**Keywords:** separator, hr, scheidingslijn, label, nieuw, of.
 
-**Related:** `<nldd-spacer>`, `<nldd-message-list>`.
+**Related:** `<nldd-spacer>`, `<nldd-message-list-marker>`.
 
 **Attributes**
 
@@ -4380,8 +4380,9 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 | `reactions` | `object` | The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover. |
 | `busy` | `boolean` | The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden. |
 | `invalid` | `boolean` | The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden. |
-| `editing` | `boolean` | The message is a field with its text, with "Bewaar" and "Annuleer" under it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away. |
+| `editing` | `boolean` | The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away. |
 | `edited` | `boolean` | The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time. |
+| `deleted` | `boolean` | The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `invalid` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it. |
 | `continued` | `boolean` | Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. |
 | `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
 
@@ -4453,11 +4454,11 @@ The field you write a message in, as in a chat: text, a send button, and room fo
 
 ### `<nldd-message-list>`
 
-A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it needs a height from you. For messages that scroll with the page, such as the comments under a document, leave the list out and put `plain` nldd-message elements in the page. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there: while some of the latest message is in view, or a quarter of the height for a long one. Scroll up further to read back and it leaves you where you are, also when something above grows, such as an image that loads, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`, and so it does while the messages do not fill it yet: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A reply links to the message it replies to: give each message an `id` and the nldd-message-quote in the reply `href="#"` and that id. A click on the quote scrolls to the message, puts the focus on it, so Tab goes on to its actions, and rings it for a moment. Is it not there yet, the list fires `load-more` with its id in `detail.id`, and again as each batch of older messages comes in, until it is there. `goToMessage()` does the same from your own code, such as for a search result. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-divider with a `text` between them, with the day or "Nieuw", starts a new run. Give it a `heading-level`, one below the title of the conversation, so a screen reader can jump from day to day, and to what is new. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.
+A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it needs a height from you. For messages that scroll with the page, such as the comments under a document, leave the list out and put `plain` nldd-message elements in the page. It opens at the latest message and stays there while new ones come in or an answer grows, as long as you are there: while some of the latest message is in view, or a quarter of the height for a long one. Scroll up further to read back and it leaves you where you are, also when something above grows, such as an image that loads, with a button to go back to the latest. A message you send yourself (`outgoing`) always takes you to the latest. Near the top it fires `load-more`, and so it does while the messages do not fill it yet: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. A reply links to the message it replies to: give each message an `id` and the nldd-message-quote in the reply `href="#"` and that id. A click on the quote scrolls to the message, puts the focus on it, so Tab goes on to its actions, and rings it for a moment. Is it not there yet, the list fires `load-more` with its id in `detail.id`, and again as each batch of older messages comes in, until it is there. `goToMessage()` does the same from your own code, such as for a search result. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-message-list-marker between them starts a new run: a moment, "Nieuw" above the first message the reader has not seen, or something that happened, such as someone who was added. See nldd-message-list-marker. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Name the conversation with `accessible-label`.
 
 **Keywords:** chat, gesprek, conversation, berichten, messages, log.
 
-**Related:** `<nldd-messenger>`, `<nldd-message>`, `<nldd-message-composer>`, `<nldd-divider>`.
+**Related:** `<nldd-messenger>`, `<nldd-message>`, `<nldd-message-list-marker>`, `<nldd-message-composer>`.
 
 **Attributes**
 
@@ -4473,13 +4474,31 @@ A conversation: nldd-message elements from old to new. Put it in an nldd-messeng
 
 | Slot | Description |
 | --- | --- |
-| _(default)_ | nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start |
+| _(default)_ | nldd-message elements, oldest first, with an nldd-message-list-marker between them for a moment, where the new messages start, or something that happened |
 
 **Events**
 
 | Event | Description |
 | --- | --- |
 | `load-more` | When the user scrolls near the oldest message, or the messages do not fill the list: put older ones before the first. While it looks for a message a quote links to, `detail.id` is its id |
+
+### `<nldd-message-list-marker>`
+
+A point in the timeline of an nldd-message-list, between its messages: a moment, where the new messages start, or something that happened, such as someone who was added. The list starts a new run after it, so the message after it shows its author again. `moment` is a line with a moment in the conversation, and writes it itself from `datetime`, in the language of the page. A date alone is the day: "Vandaag", "Gisteren", or the date, with the year when it is not this year. A date and time adds the time: "Vandaag 14:32". Use the day for the first message of a day, and the day and time where the conversation picks up again after a pause, as a chat app does. `new` is a line in the accent color with "Nieuw", above the first message the reader has not seen. Give both a `heading-level`, one below the title of the conversation, so a screen reader can jump from moment to moment, and to what is new. `event` is small text without a line, centered, for what happened in the conversation: "Bram is toegevoegd". It is no heading. With `datetime` its time follows it. `text` replaces what the marker writes itself.
+
+**Keywords:** dag, datum, nieuw, ongelezen, gebeurtenis, scheiding, divider.
+
+**Related:** `<nldd-message-list>`, `<nldd-message>`.
+
+**Attributes**
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `variant` | `'moment'\|'new'\|'event'` | What it marks: `moment` (the default), a line with the day, or the day and time, of `datetime`; `new`, a line in the accent color with "Nieuw" above the first unread message; `event`, centered text without a line for what happened, such as someone who was added |
+| `text` | `string` | What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `event`. |
+| `heading-level` | `number` | Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. An `event` is no heading. |
+| `datetime` | `string` | For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time: it writes "Vandaag", "Gisteren" or the date. For `event`, when it happened: its time follows the text. |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
 
 ### `<nldd-message-quote>`
 

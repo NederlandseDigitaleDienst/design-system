@@ -1,6 +1,6 @@
 import { html, nothing } from 'lit';
 import './message-list.js';
-import '../../layout/divider/divider.js';
+import '../message-list-marker/message-list-marker.js';
 import '../message/message.js';
 import '../../content/avatar/avatar.js';
 import '../../content/rich-text/rich-text.js';
@@ -61,14 +61,14 @@ const Template = ({ variant, accessibleLabel, hideAuthors, loading }: Record<str
 		?hide-authors=${hideAuthors}
 		?loading=${loading}
 	>
-		<nldd-divider text="Gisteren" heading-level="2"></nldd-divider>
+		<nldd-message-list-marker text="Gisteren" heading-level="2"></nldd-message-list-marker>
 		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', '2026-12-09T16:02')}
 		${anouk('Welke stukken heb je nog van mij nodig?', '2026-12-09T16:02')}
 		${own('De offerte van de dakisolatie en een foto van het dak.', '2026-12-09T16:10')}
 		${own('Een foto met je telefoon is goed genoeg.', '2026-12-09T16:10')}
-		<nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
+		<nldd-message-list-marker text="Vandaag" heading-level="2"></nldd-message-list-marker>
 		${anouk('De offerte staat erbij.', '2026-12-10T09:14')}
-		<nldd-divider color="accent" text="Nieuw" heading-level="2"></nldd-divider>
+		<nldd-message-list-marker variant="new" heading-level="2"></nldd-message-list-marker>
 		${anouk('En de foto ook. Kan team Uitvoering nu verder?', '2026-12-10T14:32')}
 	</nldd-message-list>
 `;

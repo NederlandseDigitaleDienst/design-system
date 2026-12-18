@@ -2205,6 +2205,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message-list[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
 	},
 	{
+		"id": "invalid-value-message-list-marker-variant",
+		"message": "`variant` on nldd-message-list-marker takes: event, moment, new.",
+		"context": "nldd-message-list-marker[variant]:not([variant=\"event\"], [variant=\"moment\"], [variant=\"new\"])"
+	},
+	{
 		"id": "invalid-value-message-quote-background",
 		"message": "`background` on nldd-message-quote takes: base, tinted.",
 		"context": "nldd-message-quote[background]:not([background=\"base\"], [background=\"tinted\"])"

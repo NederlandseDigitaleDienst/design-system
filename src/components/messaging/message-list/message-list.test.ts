@@ -4,7 +4,7 @@ import { loadTokens } from '../../../test-tokens.js';
 import './message-list.js';
 import '../message/message.js';
 import '../message-quote/message-quote.js';
-import '../../layout/divider/divider.js';
+import '../message-list-marker/message-list-marker.js';
 import type { NLDDMessageList } from './message-list.js';
 import type { NLDDMessage } from '../message/message.js';
 
@@ -65,12 +65,12 @@ describe('nldd-message-list', () => {
 		expect(messages()[2].continued).toBe(false);
 	});
 
-	it('starts a new run after a divider, or after five minutes', async () => {
+	it('starts a new run after a marker, or after five minutes', async () => {
 		await make([
 			message('Anouk', 'Een', 'datetime="2026-12-10T14:00"'),
 			message('Anouk', 'Twee', 'datetime="2026-12-10T14:04"'),
 			message('Anouk', 'Drie', 'datetime="2026-12-10T14:20"'),
-			'<nldd-divider text="Nieuw" color="accent"></nldd-divider>',
+			'<nldd-message-list-marker variant="new"></nldd-message-list-marker>',
 			message('Anouk', 'Vier', 'datetime="2026-12-10T14:21"'),
 		].join(''));
 		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);

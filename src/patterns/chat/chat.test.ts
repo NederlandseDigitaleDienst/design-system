@@ -31,7 +31,7 @@ describe('patroon: chat', () => {
 			expect(list.getAttribute('accessible-label')).toBeTruthy();
 			expect(composer.getAttribute('accessible-label')).toBeTruthy();
 			const field = composer.getBoundingClientRect();
-			const first = list.querySelector('nldd-divider, nldd-message')!.getBoundingClientRect();
+			const first = list.querySelector('nldd-message-list-marker, nldd-message')!.getBoundingClientRect();
 			expect(first.left).toBeCloseTo(field.left, 0);
 			expect(first.right).toBeCloseTo(field.right, 0);
 			// The conversation is the page, or a block in a page about more.
@@ -58,8 +58,8 @@ describe('patroon: chat', () => {
 
 	it('maakt van een dag en "Nieuw" een kop onder de titel van het gesprek', async () => {
 		await render(markup);
-		const headings = [...root.querySelectorAll('nldd-message-list nldd-divider')]
-			.map((divider) => divider.shadowRoot!.querySelector('h2')?.textContent);
+		const headings = [...root.querySelectorAll('nldd-message-list nldd-message-list-marker')]
+			.map((marker) => marker.shadowRoot!.querySelector('h2')?.textContent);
 		expect(headings).toEqual(['Vandaag', 'Nieuw']);
 	});
 
@@ -144,8 +144,11 @@ describe('patroon: chat', () => {
 		await shown();
 		dialog.querySelector<HTMLElement>('nldd-button[appearance="destructive"]')!.click();
 		expect(dialog.open).toBe(false);
-		expect([...own.children].map((child) => child.getAttribute('slot') ?? child.getAttribute('text'))).toEqual(['avatar', 'Dit bericht is verwijderd']);
-		expect([own.getAttribute('actions'), own.hasAttribute('reactions')]).toEqual(['', false]);
+		expect([...own.children].map((child) => child.getAttribute('slot'))).toEqual(['avatar']);
+		expect(own.hasAttribute('deleted')).toBe(true);
+		await waitForUpdate(own);
+		expect(own.shadowRoot!.querySelector('.message__deleted')!.textContent!.trim()).toBe('Dit bericht is verwijderd');
+		expect(own.shadowRoot!.querySelector('.message__actions nldd-icon-button')).toBeNull();
 		await vi.waitFor(() => expect(document.activeElement).toBe(own));
 	});
 

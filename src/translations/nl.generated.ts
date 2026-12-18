@@ -46,6 +46,7 @@ import { nlddListItemTranslations } from '../components/lists-and-tables/list-it
 import { nlddListTranslations } from '../components/lists-and-tables/list/list.i18n.js';
 import { nlddTableTranslations } from '../components/lists-and-tables/table/table.i18n.js';
 import { nlddMessageComposerTranslations } from '../components/messaging/message-composer/message-composer.i18n.js';
+import { nlddMessageListMarkerTranslations } from '../components/messaging/message-list-marker/message-list-marker.i18n.js';
 import { nlddMessageListTranslations } from '../components/messaging/message-list/message-list.i18n.js';
 import { nlddMessageQuoteTranslations } from '../components/messaging/message-quote/message-quote.i18n.js';
 import { nlddMessageTranslations } from '../components/messaging/message/message.i18n.js';
@@ -114,6 +115,7 @@ export const nl = {
 	...nlddListTranslations,
 	...nlddTableTranslations,
 	...nlddMessageComposerTranslations,
+	...nlddMessageListMarkerTranslations,
 	...nlddMessageListTranslations,
 	...nlddMessageQuoteTranslations,
 	...nlddMessageTranslations,

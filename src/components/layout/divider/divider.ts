@@ -3,17 +3,18 @@
  *
  * A rule that visually separates sections of content. With `text` the rule
  * carries a label in its middle that says what starts there, or what the two
- * sides are to each other: "Nieuw" or the day in an nldd-message-list, "of"
- * between two ways to sign in.
+ * sides are to each other: "Afgerond" above what is done, "of" between two
+ * ways to sign in. Between the messages of an nldd-message-list, a day or
+ * "Nieuw" is an nldd-message-list-marker.
  *
- * A label that names what comes after it, such as a day, is a heading: give it
- * a `heading-level`, one below the title of the conversation, and a screen
+ * A label that names what comes after it, such as "Afgerond", is a heading:
+ * give it a `heading-level`, one below the heading above it, and a screen
  * reader can jump to it. "of" names nothing, and stays text. Use an nldd-title
  * for the heading of a section of a page.
  *
  * @element nldd-divider
- * @keywords separator, hr, scheidingslijn, label, datum, nieuw, of
- * @related nldd-spacer, nldd-message-list
+ * @keywords separator, hr, scheidingslijn, label, nieuw, of
+ * @related nldd-spacer, nldd-message-list-marker
  *
  * @attr {'neutral'|'accent'} color - Color of the rule and its label: 'neutral' (the default), or 'accent' for a place that asks for attention, such as where the new messages start
  * @attr {string} text - Label in the middle of the rule

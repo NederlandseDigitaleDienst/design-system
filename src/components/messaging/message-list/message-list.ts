@@ -27,10 +27,10 @@
  *
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
- * aside, so a run of messages reads as one. An nldd-divider with a `text`
- * between them, with the day or "Nieuw", starts a new run. Give it a
- * `heading-level`, one below the title of the conversation, so a screen reader
- * can jump from day to day, and to what is new.
+ * aside, so a run of messages reads as one. An nldd-message-list-marker
+ * between them starts a new run: a moment, "Nieuw" above the first message the
+ * reader has not seen, or something that happened, such as someone who was
+ * added. See nldd-message-list-marker.
  *
  * `variant` says how all its messages look, also those that come in later. A
  * message with a `variant` of its own wins from it: between the bubbles of the
@@ -48,7 +48,7 @@
  *
  * @element nldd-message-list
  * @keywords chat, gesprek, conversation, berichten, messages, log
- * @related nldd-messenger, nldd-message, nldd-message-composer, nldd-divider
+ * @related nldd-messenger, nldd-message, nldd-message-list-marker, nldd-message-composer
  *
  * @attr {'bubble'|'plain'} variant - How the messages look: `bubble` (the default) on a surface of their own, or `plain` without one, under the name and the time, as in a group. A message with a `variant` of its own wins from it.
  * @attr {string} accessible-label - The name of the conversation, such as who it is with
@@ -56,7 +56,7 @@
  * @attr {boolean} loading - Older messages are loading: shows an indicator above the first message
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
- * @slot - nldd-message elements, oldest first, with an nldd-divider between them for a day or where the new messages start
+ * @slot - nldd-message elements, oldest first, with an nldd-message-list-marker between them for a moment, where the new messages start, or something that happened
  *
  * @fires load-more - When the user scrolls near the oldest message, or the messages do not fill the list: put older ones before the first. While it looks for a message a quote links to, `detail.id` is its id
  *

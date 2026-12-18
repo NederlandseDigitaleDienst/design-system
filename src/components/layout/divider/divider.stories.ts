@@ -59,7 +59,7 @@ export const KleurAccent = {
 	render: Template,
 	args: { color: 'accent', text: 'Nieuw', headingLevel: 2 },
 	parameters: {
-		docs: { description: { story: 'Voor een plek die aandacht vraagt, zoals waar de nieuwe berichten beginnen in een `nldd-message-list`.' } },
+		docs: { description: { story: 'Voor een plek die aandacht vraagt, zoals waar iets nieuws begint. Tussen de berichten van een `nldd-message-list` is dat een `nldd-message-list-marker`.' } },
 	},
 };
 

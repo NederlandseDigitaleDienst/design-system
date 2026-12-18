@@ -12,7 +12,6 @@ export const messageListStyles = css`
 		--_message-list-padding-block: var(--primitives-space-16);
 		--_message-list-focus-ring-z-index: 1;
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
-		--_message-list-divider-padding-block-start: var(--primitives-space-12);
 		--_message-list-latest-button-inset: var(--primitives-space-24);
 		--_message-list-latest-button-shadow: var(--semantics-overlays-box-shadow);
 
@@ -88,11 +87,6 @@ export const messageListStyles = css`
 		flex-direction: column;
 		flex-grow: 1;
 		justify-content: flex-end;
-	}
-
-	/* !important: any style of the app on a slotted element beats a ::slotted rule without it. */
-	::slotted(nldd-divider) {
-		padding-block-start: var(--_message-list-divider-padding-block-start) !important;
 	}
 
 	.message-list__older-items-loading-indicator {

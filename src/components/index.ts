@@ -145,6 +145,7 @@ export { NLDDStepCell } from './lists-and-tables/cells/step-cell/step-cell.js';
 
 export { NLDDMessenger } from './messaging/messenger/messenger.js';
 export { NLDDMessageList } from './messaging/message-list/message-list.js';
+export { NLDDMessageListMarker } from './messaging/message-list-marker/message-list-marker.js';
 export { NLDDMessage } from './messaging/message/message.js';
 export { NLDDMessageQuote } from './messaging/message-quote/message-quote.js';
 export { NLDDMessageComposer } from './messaging/message-composer/message-composer.js';

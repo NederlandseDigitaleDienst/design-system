@@ -6,7 +6,7 @@ import '../message-composer/message-composer.js';
 import '../../actions/button/button.js';
 import '../../content/avatar/avatar.js';
 import '../../content/rich-text/rich-text.js';
-import '../../layout/divider/divider.js';
+import '../message-list-marker/message-list-marker.js';
 import '../../layout/page/page.js';
 import '../../navigation/top-title-bar/top-title-bar.js';
 import { fromTyped } from '../../../patterns/message-text.js';
@@ -68,7 +68,7 @@ const send = (event: CustomEvent<{ value: string }>): void => {
 };
 
 const messages = html`
-	<nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
+	<nldd-message-list-marker text="Vandaag" heading-level="2"></nldd-message-list-marker>
 	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 		<nldd-rich-text spacing="tight">
@@ -158,7 +158,7 @@ export const ZonderBubbels = {
 	render: () => html`
 		<nldd-messenger height="480px">
 			<nldd-message-list variant="plain" accessible-label="Gesprek van team Uitvoering">
-				<nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
+				<nldd-message-list-marker text="Vandaag" heading-level="2"></nldd-message-list-marker>
 				<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
 					<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">

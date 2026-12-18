@@ -184,14 +184,9 @@ function wireActions(root: HTMLElement): void {
 	dialog.querySelectorAll('nldd-button').forEach((button) => {
 		button.addEventListener('click', () => {
 			if (deleting && button.getAttribute('appearance') === 'destructive') {
-				const gone = document.createElement('nldd-text');
-				gone.setAttribute('color', 'secondary');
-				gone.setAttribute('text', 'Dit bericht is verwijderd');
+				// The message says it was deleted; the text goes, so no one finds it.
 				deleting.querySelectorAll(':scope > :not([slot="avatar"])').forEach((child) => child.remove());
-				deleting.append(gone);
-				deleting.setAttribute('actions', '');
-				deleting.removeAttribute('reactions');
-				deleting.removeAttribute('editing');
+				deleting.setAttribute('deleted', '');
 				// The button that opened the menu is gone with the actions.
 				const deleted = deleting as HTMLElement;
 				dialog.addEventListener('close', () => focusQuietly(deleted), { once: true });

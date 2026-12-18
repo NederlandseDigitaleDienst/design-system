@@ -69,6 +69,7 @@ export const loaders: Record<string, () => Promise<unknown>> = {
 	'nldd-message': () => import('../components/messaging/message/message.js'),
 	'nldd-message-composer': () => import('../components/messaging/message-composer/message-composer.js'),
 	'nldd-message-list': () => import('../components/messaging/message-list/message-list.js'),
+	'nldd-message-list-marker': () => import('../components/messaging/message-list-marker/message-list-marker.js'),
 	'nldd-message-quote': () => import('../components/messaging/message-quote/message-quote.js'),
 	'nldd-messenger': () => import('../components/messaging/messenger/messenger.js'),
 	'nldd-modal-dialog': () => import('../components/status-and-feedback/modal-dialog/modal-dialog.js'),
