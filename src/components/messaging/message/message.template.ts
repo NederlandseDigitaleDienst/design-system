@@ -163,6 +163,7 @@ function renderActions(component: NLDDMessage, layout: MessageActionLayout): Tem
 function renderError(component: NLDDMessage): TemplateResult {
 	const text = component._errorText;
 	const retry = component._t('components.message.retry-action');
+	const edit = component._t('components.message.to-edit-action');
 	const remove = component._t('components.message.delete-action');
 	return html`
 		<div class="message__error">
@@ -187,6 +188,14 @@ function renderError(component: NLDDMessage): TemplateResult {
 						text=${retry}
 						accessible-label=${component._actionLabel(retry)}
 						data-action="retry"
+						@click=${component._handleAction}
+					></nldd-button>
+					<nldd-button
+						appearance="neutral-base"
+						size="xs"
+						text=${edit}
+						accessible-label=${component._actionLabel(edit)}
+						data-action="edit"
 						@click=${component._handleAction}
 					></nldd-button>
 					<nldd-button

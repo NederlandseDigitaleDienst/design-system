@@ -74,7 +74,7 @@ const NEAR_START = 200;
  *  message is low until its text is drawn. */
 const AT_REST = 100;
 /** The attributes of a message that change how it groups or what is heard. */
-const WATCHED = ['author', 'outgoing', 'datetime', 'variant', 'busy'];
+const WATCHED = ['author', 'outgoing', 'datetime', 'variant', 'busy', 'hidden'];
 
 /** Where an element of the conversation stood in the scroller. */
 interface Place {
@@ -341,6 +341,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			child._listVariant = this.variant;
 			child._hidesAuthor = this.hideAuthors;
 			child._listOnTinted = this._onTinted;
+			// One that is hidden, such as someone who stopped typing, is not there
+			// to follow, and keeps how it looked while it closes.
+			if (child.hidden) continue;
 			const continued = previous !== null && this._continues(previous, child);
 			if (child.continued !== continued) child.continued = continued;
 			previous = child;

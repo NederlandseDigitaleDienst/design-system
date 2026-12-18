@@ -68,8 +68,10 @@ describe('patroon: chat', () => {
 		document.body.append(root);
 		await waitForUpdate(root.querySelector('nldd-message')!);
 		root.querySelector('nldd-message-composer')!.dispatchEvent(new CustomEvent('send', { detail: { value: 'Is gelukt.' } }));
-		const messages = [...root.querySelectorAll<HTMLElement>('nldd-message')];
+		// Someone who is typing stays last.
+		const messages = [...root.querySelectorAll<HTMLElement>('nldd-message:not([busy])')];
 		expect(messages.at(-1)!.querySelector('nldd-rich-text')!.innerHTML).toBe('<p>Is gelukt.</p>');
+		expect(root.querySelector('nldd-message-list')!.lastElementChild!.hasAttribute('busy')).toBe(true);
 		await waitForUpdate(messages.at(-1)!);
 		for (const message of messages) {
 			expect(message.shadowRoot!.querySelector('.message--plain')).not.toBeNull();
@@ -109,7 +111,7 @@ describe('patroon: chat', () => {
 		expect(bar()).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
 		send('Ik pak hem op.');
 		expect(bar()).toEqual([]);
-		const reply = [...root.querySelectorAll('nldd-message')].at(-1)!;
+		const reply = [...root.querySelectorAll('nldd-message:not([busy])')].at(-1)!;
 		const quote = reply.querySelector(':scope > nldd-message-quote[slot="quote"]')!;
 		expect([quote.getAttribute('author'), quote.getAttribute('text')]).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
 		expect(reply.getAttribute('actions')).toBe(own.getAttribute('actions'));
@@ -154,6 +156,14 @@ describe('patroon: chat', () => {
 		expect(own.hasAttribute('invalid')).toBe(false);
 
 		own.setAttribute('invalid', '');
+		act('edit');
+		const composer = root.querySelector<HTMLElement & { value: string }>('nldd-message-composer')!;
+		composer.dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Korter' } }));
+		expect(own.hasAttribute('invalid')).toBe(false);
+		expect(own.textContent).toContain('Korter');
+		expect(own.querySelector(':scope > [slot="footer"]')).toBeNull();
+
+		own.setAttribute('invalid', '');
 		act('delete');
 		expect(own.isConnected).toBe(false);
 		expect(dialog.open).toBe(false);
@@ -162,7 +172,7 @@ describe('patroon: chat', () => {
 	it('zegt bij elke knop naast een bericht bij welk bericht hij hoort', async () => {
 		for (const html of [markup, team]) {
 			await render(html);
-			for (const message of root.querySelectorAll('nldd-message')) {
+			for (const message of root.querySelectorAll<HTMLElement>('nldd-message:not([busy])')) {
 				await waitForUpdate(message);
 				const actions = [...message.shadowRoot!.querySelectorAll('.message__actions nldd-icon-button')];
 				// Others get an emoji; you can only change your own.

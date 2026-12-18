@@ -29,11 +29,22 @@
  * shows three dots, under the text once there is some, so a pause does not read
  * as the end. Actions are hidden until it is done.
  *
+ * For a person who is typing, put a message with `busy`, their `author` and no
+ * text where their message will come, and set `hidden` on it when they stop:
+ * it opens as it comes and closes again, so the conversation slides instead
+ * of jumping. It stays three seconds before it closes, so a pause to think does
+ * not make it come and go; typing again in that time keeps it. When the
+ * message comes, put the text in it and take `busy` away: it becomes the
+ * message, and nothing moves. Taken out of the page, it goes at once.
+ *
  * `invalid` is for a message of the user that did not arrive. It stays where
  * it is, with a line under it in the color of an error, `error-text` (by
- * default "Niet verstuurd"), and two buttons beside it: "Probeer opnieuw"
- * fires `action` with `retry` and "Verwijder" with `delete`. Send it again
- * and take `invalid` away when it arrives, or take the message away. Its other
+ * default "Niet verstuurd"), and buttons under it: "Probeer opnieuw" fires
+ * `action` with `retry`, "Bewerken" with `edit` and "Verwijder" with `delete`.
+ * Handle all three: send it again and take `invalid` away when it arrives, put
+ * its text back in the field, or take the message away. Editing is there
+ * whatever its `actions` say, as nobody read it yet, and deleting and typing
+ * it again would come to the same. Its other
  * actions and its reactions are hidden while it is `invalid`, and a screen
  * reader hears the line once. Trying again by itself, and how often, is up to
  * the app. `ai`
@@ -123,7 +134,7 @@
  * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
- * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry` and `delete`. Its other actions and its reactions are hidden.
+ * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -149,6 +160,7 @@ import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { slottedNodes } from '../../../utilities/slot-content.js';
+import { styleState } from '../../../utilities/element-state.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml } from '../../../utilities/plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
@@ -179,6 +191,11 @@ let avatar: Promise<unknown> | undefined;
 function loadAvatar(): Promise<unknown> {
 	return avatar ??= import('../../content/avatar/avatar.js');
 }
+
+/** How long a `busy` message stays after it gets `hidden`. */
+const LINGER_MS = 3000;
+/** How long a `busy` message takes to open or close. */
+const RESIZE_MS = 200;
 
 export type MessageVariant = 'bubble' | 'plain';
 export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
@@ -397,8 +414,82 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** Text can come into an element that is there already, without a slotchange. */
 	private _textObserver: MutationObserver | null = null;
 
+	/** `hidden` is no property of the message, but a `busy` one opens and
+	 *  closes with it. */
+	private _hiddenObserver: MutationObserver | null = null;
+
+	private _handleHidden = (records: MutationRecord[]): void => {
+		const [{ oldValue }] = records;
+		if ((oldValue === null) !== this.hidden) return;
+		this._toggleShown(!this.hidden);
+	};
+
+	/** Shown while it is `hidden`, before it closes. */
+	private _lingering = false;
+	private _lingerTimer = 0;
+	private _resizing?: Animation;
+
+	private _setLingering(on: boolean): void {
+		this._lingering = on;
+		styleState(this, 'lingering', on);
+	}
+
+	private _toggleShown(shown: boolean): void {
+		clearTimeout(this._lingerTimer);
+		if (shown) {
+			// Typing again while it stays: it never went.
+			if (this._lingering) {
+				this._resizing?.cancel();
+				this._setLingering(false);
+			} else if (this.busy && this.isConnected) {
+				void this._open();
+			}
+			return;
+		}
+		if (!this.busy || !this.isConnected) return;
+		this._setLingering(true);
+		this._lingerTimer = window.setTimeout(() => this._close(), LINGER_MS);
+	}
+
+	private get _still(): boolean {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	/** Grows from nothing, once it has rendered. The list follows the height. */
+	private async _open(): Promise<void> {
+		await this.updateComplete;
+		if (this._still || this.hidden || !this.isConnected) return;
+		const height = this.getBoundingClientRect().height;
+		this._resizing?.cancel();
+		this._resizing = this.animate(
+			[{ height: '0px', overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }],
+			{ duration: RESIZE_MS, easing: 'ease-out' },
+		);
+	}
+
+	private _close(): void {
+		if (this._still) {
+			this._setLingering(false);
+			return;
+		}
+		const height = this.getBoundingClientRect().height;
+		this._resizing?.cancel();
+		const closing = this.animate(
+			[{ height: `${height}px`, overflow: 'clip' }, { height: '0px', overflow: 'clip' }],
+			{ duration: RESIZE_MS, easing: 'ease-in', fill: 'forwards' },
+		);
+		this._resizing = closing;
+		closing.onfinish = () => {
+			this._setLingering(false);
+			closing.cancel();
+		};
+	}
+
 	override connectedCallback(): void {
 		super.connectedCallback();
+		if (this.busy && !this.hidden) void this._open();
+		this._hiddenObserver = new MutationObserver(this._handleHidden);
+		this._hiddenObserver.observe(this, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 		// Before the first slotchange, so the button to copy does not come in later.
 		this._readText();
 		this._textObserver = new MutationObserver(this._readText);
@@ -413,6 +504,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
+		this._hiddenObserver?.disconnect();
+		this._hiddenObserver = null;
+		clearTimeout(this._lingerTimer);
+		this._resizing?.cancel();
+		if (this._lingering) this._setLingering(false);
 		this._textObserver?.disconnect();
 		this._textObserver = null;
 		this._setTapped(false);

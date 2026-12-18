@@ -9,6 +9,11 @@
  * for the light-DOM components styled from a plain .css file, where the rule
  * is `nldd-form[hidden]`.
  *
+ * One rule may keep a hidden host in view: one that names `[hidden]` and a
+ * `:state()` the component sets itself, such as nldd-message that stays a
+ * moment before it closes. The component takes the state away again, so
+ * `hidden` still wins in the end.
+ *
  * Shared so validate-host-styles.js can be tested without its file walking
  * and process.exit.
  */
@@ -42,6 +47,7 @@ export function selectorTarget(part) {
 			key: ':host',
 			specificity: 1 + classLevelCount(argument),
 			hidden: argument === '[hidden]',
+			lingers: argument.includes('[hidden]') && argument.includes(':state('),
 		};
 	}
 	const element = part.match(ELEMENT);
@@ -128,7 +134,7 @@ export function hiddenAttributeViolations(cssText) {
 	const byTarget = Map.groupBy(collectDisplayRules(cssText), (rule) => rule.key);
 
 	for (const [key, rules] of byTarget) {
-		const shown = rules.filter((rule) => !rule.hidden && rule.value !== 'none');
+		const shown = rules.filter((rule) => !rule.hidden && !rule.lingers && rule.value !== 'none');
 		if (shown.length === 0) continue;
 
 		const hiddenRule = rules.findLast((rule) => rule.hidden && rule.value === 'none');

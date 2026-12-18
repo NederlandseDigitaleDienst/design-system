@@ -40,6 +40,7 @@ export const messageStyles = css`
 		--_message-bubble-padding-block: var(--primitives-space-6);
 		--_message-bubble-padding-inline: var(--primitives-space-12);
 		--_message-quote-margin-block-end: var(--primitives-space-8);
+		--_message-bubble-quote-margin-block-end: var(--primitives-space-4);
 		--_message-attachments-gap: var(--primitives-space-8);
 		--_message-typing-indicator-dot-size: var(--primitives-space-6);
 		--_message-typing-indicator-gap: var(--primitives-space-3);
@@ -78,6 +79,10 @@ export const messageStyles = css`
 
 	:host([hidden]) {
 		display: none;
+	}
+
+	:host([hidden]:state(lingering)) {
+		display: block;
 	}
 
 
@@ -297,6 +302,10 @@ export const messageStyles = css`
 		margin-block-end: var(--_message-quote-margin-block-end);
 	}
 
+	.message--bubble.has-quote:is(.has-attachments, .has-text) .message__quote {
+		margin-block-end: var(--_message-bubble-quote-margin-block-end);
+	}
+
 	.message__attachments {
 		display: none;
 	}
@@ -312,12 +321,12 @@ export const messageStyles = css`
 		margin-block-end: var(--_message-attachments-gap);
 	}
 
-	/* Evenly round the tiles: without text there is no line to make room for. */
-	.message--bubble.has-attachments .message__content {
+	/* Evenly round a quote or the tiles: without text there is no line to make room for. */
+	.message--bubble:is(.has-quote, .has-attachments) .message__content {
 		padding-block: var(--_message-bubble-padding-inline) var(--_message-bubble-padding-block);
 	}
 
-	.message--bubble.has-attachments:not(.has-text) .message__content {
+	.message--bubble:is(.has-quote, .has-attachments):not(.has-text) .message__content {
 		padding-block-end: var(--_message-bubble-padding-inline);
 	}
 

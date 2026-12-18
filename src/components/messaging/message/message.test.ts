@@ -853,13 +853,22 @@ describe('nldd-message', () => {
 			expect(status().textContent!.trim()).toBe('');
 		});
 
-		it('says it was not sent, with a button to try again and one to delete', async () => {
+		it('says it was not sent, with buttons to try again, edit and delete', async () => {
 			el = await fixture('<nldd-message author="Jij" outgoing invalid>Die doe ik morgen.</nldd-message>');
 			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
 			expect(getComputedStyle(line()).display).toBe('flex');
 			expect(line().querySelector('.message__error-text')!.textContent!.trim()).toBe('Niet verstuurd');
-			expect(errorButtons().map((button) => button.getAttribute('text'))).toEqual(['Probeer opnieuw', 'Verwijder']);
-			expect(errorButtons().map((button) => button.getAttribute('accessible-label'))).toEqual(['Probeer opnieuw, je bericht', 'Verwijder, je bericht']);
+			expect(errorButtons().map((button) => button.getAttribute('text'))).toEqual(['Probeer opnieuw', 'Bewerken', 'Verwijder']);
+			expect(errorButtons().map((button) => button.getAttribute('accessible-label'))).toEqual(['Probeer opnieuw, je bericht', 'Bewerken, je bericht', 'Verwijder, je bericht']);
+		});
+
+		it('offers to edit it, whatever its actions say', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing invalid actions="copy">Die doe ik morgen.</nldd-message>');
+			expect(errorButtons().map((button) => button.getAttribute('text'))).toEqual(['Probeer opnieuw', 'Bewerken', 'Verwijder']);
+			const fired: string[] = [];
+			el.addEventListener('action', (event) => fired.push((event as CustomEvent<{ action: string }>).detail.action));
+			errorButtons()[1].click();
+			expect(fired).toEqual(['edit']);
 		});
 
 		it('says why with error-text', async () => {
@@ -883,7 +892,7 @@ describe('nldd-message', () => {
 			const fired: string[] = [];
 			el.addEventListener('action', (event) => fired.push((event as CustomEvent<{ action: string }>).detail.action));
 			for (const button of errorButtons()) button.click();
-			expect(fired).toEqual(['retry', 'delete']);
+			expect(fired).toEqual(['retry', 'edit', 'delete']);
 		});
 
 		it('hides its other actions and its reactions', async () => {
@@ -906,6 +915,67 @@ describe('nldd-message', () => {
 			const row = line().getBoundingClientRect();
 			const host = el.getBoundingClientRect();
 			expect(Math.round(host.right - row.right)).toBe(0);
+		});
+	});
+
+	describe('someone who is typing', () => {
+		const shown = () => getComputedStyle(el).display !== 'none';
+
+		it('opens as it comes', async () => {
+			el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+			expect(el.getAnimations().length).toBe(1);
+		});
+
+		it('stays three seconds after it gets hidden, then closes', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+				el.getAnimations().forEach((animation) => animation.finish());
+				el.hidden = true;
+				// The message hears it in a microtask, before anything is drawn.
+				await vi.advanceTimersByTimeAsync(0);
+				expect(shown()).toBe(true);
+				await vi.advanceTimersByTimeAsync(2900);
+				expect(shown()).toBe(true);
+				await vi.advanceTimersByTimeAsync(200);
+			} finally {
+				vi.useRealTimers();
+			}
+			const [closing] = el.getAnimations();
+			closing.finish();
+			await vi.waitFor(() => expect(shown()).toBe(false));
+		});
+
+		it('stays as it is when typing starts again in that time', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+				el.getAnimations().forEach((animation) => animation.finish());
+				el.hidden = true;
+				await vi.advanceTimersByTimeAsync(1000);
+				el.hidden = false;
+				await vi.advanceTimersByTimeAsync(5000);
+			} finally {
+				vi.useRealTimers();
+			}
+			expect(shown()).toBe(true);
+			expect(el.getAnimations()).toEqual([]);
+		});
+
+		it('hides at once when it is not busy', async () => {
+			el = await fixture('<nldd-message author="Anouk">Hallo</nldd-message>');
+			el.hidden = true;
+			expect(shown()).toBe(false);
+		});
+
+		it('does not move with reduced motion', async () => {
+			const media = vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
+			try {
+				el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+				expect(el.getAnimations()).toEqual([]);
+			} finally {
+				media.mockRestore();
+			}
 		});
 	});
 });

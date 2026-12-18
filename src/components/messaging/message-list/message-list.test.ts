@@ -52,6 +52,18 @@ describe('nldd-message-list', () => {
 		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
 	});
 
+	it('skips a hidden message, such as someone who stopped typing', async () => {
+		await make([
+			message('Anouk', 'Een'),
+			'<nldd-message author="Bram" busy hidden></nldd-message>',
+			message('Anouk', 'Twee'),
+		].join(''));
+		expect(messages()[2].continued).toBe(true);
+		messages()[1].hidden = false;
+		await frame();
+		expect(messages()[2].continued).toBe(false);
+	});
+
 	it('starts a new run after a divider, or after five minutes', async () => {
 		await make([
 			message('Anouk', 'Een', 'datetime="2026-12-10T14:00"'),
@@ -121,7 +133,19 @@ describe('nldd-message-list', () => {
 		expect(shows(bubble)).toEqual(['author', 'avatar', 'time']);
 	});
 
-	it('follows a new message when a scroll comes in before it could', async () => {
+	it('stays at the latest message while someone who is typing opens', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" busy></nldd-message>');
+		const typing = messages().at(-1)!;
+		await typing.updateComplete;
+		await frame();
+		expect(typing.getAnimations().length).toBe(1);
+		await Promise.all(typing.getAnimations().map((animation) => animation.finished));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+		it('follows a new message when a scroll comes in before it could', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		expect(atEnd()).toBe(true);
 		el.insertAdjacentHTML('beforeend', message('Anouk', 'Nieuw'));

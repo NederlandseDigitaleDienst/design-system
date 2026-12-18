@@ -278,6 +278,6 @@ export const ToestandInvalid = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Met `invalid` kwam het bericht niet aan. Het blijft staan, met "Niet verstuurd" eronder, of de reden uit `error-text`, en knoppen om het opnieuw te proberen of te verwijderen. De andere acties en de reacties zijn weg tot het aankomt.' } },
+		docs: { description: { story: 'Met `invalid` kwam het bericht niet aan. Het blijft staan, met "Niet verstuurd" eronder, of de reden uit `error-text`, en knoppen om het opnieuw te proberen, te bewerken of te verwijderen. Bewerken kan altijd, ook als `actions` geen `edit` heeft, want niemand heeft het bericht gelezen. De andere acties en de reacties zijn weg tot het aankomt.' } },
 	},
 };

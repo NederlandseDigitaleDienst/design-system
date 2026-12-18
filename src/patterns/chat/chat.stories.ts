@@ -37,7 +37,8 @@ function addOwn(list: Element, value: string, attachTo?: (message: Element) => v
 	const avatar = own?.querySelector(':scope > [slot="avatar"]');
 	if (avatar) message.append(avatar.cloneNode(true));
 	if (own?.hasAttribute('actions')) message.setAttribute('actions', own.getAttribute('actions')!);
-	list.append(message);
+	// Before someone who is typing: their message comes after it.
+	list.insertBefore(message, list.querySelector(':scope > nldd-message[busy]:not([outgoing])'));
 	return message;
 }
 
@@ -186,7 +187,10 @@ function wireActions(root: HTMLElement): void {
 		const { value } = (event as CustomEvent<{ value: string }>).detail;
 		if (editing) {
 			editing.querySelector(':scope > nldd-rich-text')!.replaceWith(fromTyped(value));
-			if (!editing.querySelector(':scope > [slot="footer"]')) {
+			// One that never arrived is sent now, and was not edited for anyone.
+			const unsent = editing.hasAttribute('invalid');
+			editing.removeAttribute('invalid');
+			if (!unsent && !editing.querySelector(':scope > [slot="footer"]')) {
 				const edited = document.createElement('nldd-text');
 				edited.setAttribute('slot', 'footer');
 				edited.setAttribute('size', 'xs');
