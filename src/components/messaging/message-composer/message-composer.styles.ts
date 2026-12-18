@@ -36,8 +36,6 @@ export const messageComposerStyles = css`
 		--_message-composer-validation-padding-block-start: var(--primitives-space-4);
 		--_message-composer-validation-gap: var(--primitives-space-4);
 		--_message-composer-validation-font: var(--primitives-font-body-sm-regular-tight);
-		--_message-composer-validation-line-gap: var(--primitives-space-4);
-		--_message-composer-validation-icon-size: var(--primitives-space-16);
 		--_message-composer-error-text-color: var(--semantics-content-critical-color);
 		--_message-composer-counter-color: var(--semantics-content-secondary-color);
 		--_message-composer-counter-is-over-color: var(--semantics-content-critical-color);
@@ -327,22 +325,7 @@ export const messageComposerStyles = css`
 		display: none;
 	}
 
-	.message-composer__error,
-	.message-composer__counter {
-		display: flex;
-		max-width: 100%;
-		gap: var(--_message-composer-validation-line-gap);
-		align-items: center;
-	}
-
-	.message-composer__validation-icon {
-		display: flex;
-		width: var(--_message-composer-validation-icon-size);
-		height: var(--_message-composer-validation-icon-size);
-		flex-shrink: 0;
-	}
-
-	.message-composer__error-text {
+	.message-composer__error {
 		--context-content-color: var(--_message-composer-error-text-color);
 		color: var(--_message-composer-error-text-color);
 	}

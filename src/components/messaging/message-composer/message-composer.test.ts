@@ -765,7 +765,6 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(el);
 			expect(counter(el)!.textContent!.trim()).toBe('Nog 2 tekens');
 			expect(counter(el)!.getAttribute('aria-hidden')).toBe('true');
-			expect(counter(el)!.querySelector('nldd-icon')!.getAttribute('icon')).toBe('info');
 		});
 
 		it('lets you type past it, in red, with how many are too many', async () => {
@@ -776,7 +775,8 @@ describe('nldd-message-composer', () => {
 			expect(textarea(el).hasAttribute('maxlength')).toBe(false);
 			expect(counter(el)!.textContent!.trim()).toBe('3 tekens te veel');
 			expect(counter(el)!.classList.contains('is-over')).toBe(true);
-			expect(counter(el)!.querySelector('nldd-icon')!.getAttribute('icon')).toBe('error');
+			// As under any field: the text says it, without an icon.
+			expect(el.shadowRoot!.querySelector('.message-composer__validation nldd-icon')).toBeNull();
 			expect(frame(el).classList.contains('is-invalid')).toBe(true);
 			expect(textarea(el).getAttribute('aria-invalid')).toBe('true');
 		});

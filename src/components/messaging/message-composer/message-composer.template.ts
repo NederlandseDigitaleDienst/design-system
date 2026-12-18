@@ -72,19 +72,6 @@ function renderDropArea(component: NLDDMessageComposer): TemplateResult {
 	`;
 }
 
-/** The icon before a line under the field: an error, or the count before the
- *  limit, so the text stays where it is when the count becomes an error. */
-function renderValidationIcon(error = true): TemplateResult {
-	return html`
-		<span class="message-composer__validation-icon">
-			<nldd-icon
-				icon=${error ? 'error' : 'info'}
-				color=${error ? 'critical' : 'secondary'}
-			></nldd-icon>
-		</span>
-	`;
-}
-
 /**
  * Under the field: what is wrong with the text, and under that the count near
  * the limit, an error once past it. The count is hidden from
@@ -100,23 +87,17 @@ function renderValidation(component: NLDDMessageComposer): TemplateResult {
 			?hidden=${!error && !component._showsCount}
 		>
 			${error ? html`
-				<div class="message-composer__error">
-					${renderValidationIcon()}
-					<span class="message-composer__error-text"
-						id="error"
-					>
-						${component.errorText}
-					</span>
+				<div class="message-composer__error"
+					id="error"
+				>
+					${component.errorText}
 				</div>
 			` : nothing}
 			${component._showsCount ? html`
 				<div class="message-composer__counter ${classMap(states)}"
 					aria-hidden="true"
 				>
-					${renderValidationIcon(over)}
-					<span class="message-composer__counter-text">
-						${component._counterText}
-					</span>
+					${component._counterText}
 				</div>
 			` : nothing}
 		</div>
