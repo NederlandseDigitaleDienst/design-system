@@ -45,8 +45,9 @@
  * `closed-text`, and a button in `closed` can take it up again here. Focus in
  * the field goes to that button, or to the messages without one. The field
  * keeps what it held, and comes back with it when `closed` goes, with the
- * focus if it was on that button. A screen reader hears either line once, and
- * again when the user sends or tries again while it holds.
+ * focus if it was on that button. "Probeer opnieuw" is not there meanwhile
+ * either, and comes back when `closed` goes. A screen reader hears either
+ * line once, and again when the user sends or tries again while it holds.
  *
  * With `attachable` on the composer, a file can be dropped anywhere on the
  * messenger: the composer takes it. Not while it is `closed`, as the field

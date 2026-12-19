@@ -199,8 +199,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._seekFrom = null;
 	};
 
-	/** Only on the scroller itself: a space in a field to edit a message, or an
-	 *  arrow in a menu of emoji, scrolls nothing. */
 	/** A scroll key the reader presses, unless what has focus takes it: a
 	 *  field, a menu that moves through its items, a button that Space presses. */
 	private _handleKeydown = (event: KeyboardEvent): void => {
@@ -490,7 +488,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// that stands alone it is older, and the view stays where it is.
 		if (!children.some((child) => !added.has(child) && isMessage(child) && !child.busy)) {
 			const last = children.findLastIndex((child) => !added.has(child));
-			if (last < 0) this._atEnd = true;
+			const own = children.slice(last + 1).some((child) => added.has(child) && isMessage(child) && child.outgoing);
+			if (last < 0 || own) this._atEnd = true;
 			else if (children.slice(0, last).some((child) => added.has(child))) this._asked = false;
 			return [];
 		}
