@@ -9528,8 +9528,8 @@
               "default": "{}",
               "attribute": "translations",
               "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
               }
             },
             {
@@ -9619,8 +9619,8 @@
               "default": "{}",
               "fieldName": "translations",
               "inheritedFrom": {
-                "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "name": "NLDDFormFieldBase",
+                "module": "src/components/forms/form-field/form-field-base.ts"
               },
               "description": "Override translation keys, the ones of nldd-form-field (the text of the optional badge); unset keys fall back to Dutch"
             },
