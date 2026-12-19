@@ -53474,7 +53474,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A point in the timeline of an nldd-message-list, between its messages: a moment, where the new messages start, or something that happened, such as someone who was added. The list starts a new run after it, so the message after it shows its author again. `moment` is a line with a moment in the conversation, and writes it itself from `datetime`, in the language of the page. A date alone is the day: \"Vandaag\", \"Gisteren\", or the date, with the year when it is not this year. A date and time adds the time: \"Vandaag 14:32\". Use the day for the first message of a day, and the day and time where the conversation picks up again after a pause, as a chat app does. `new` is a line in the accent color with \"Nieuw\", above the first message the reader has not seen. Give both a `heading-level`, one below the title of the conversation, so a screen reader can jump from moment to moment, and to what is new. `event` is small text without a line, centered, for what happened in the conversation: \"Bram is toegevoegd\". It is no heading. With `datetime` its time follows it. `text` replaces what the marker writes itself.",
+          "description": "A point in the timeline of an nldd-message-list, between its messages: a moment, where the new messages start, or something that happened, such as someone who was added. The list starts a new run after it, so the message after it shows its author again. `moment` is a moment in the conversation, and writes it itself from `datetime`, in the language of the page. A date alone is the day: \"Vandaag\", \"Gisteren\", or the date, with the year when it is not this year, on a line. A date and time adds the time, \"Vandaag 14:32\", centered without a line: it comes more often, and lines would crowd the conversation. Use the day for the first message of a day, and the day and time where the conversation picks up again after a pause, as a chat app does. `new` is a line in the accent color with \"Nieuw\", above the first message the reader has not seen. Give both a `heading-level`, one below the title of the conversation, so a screen reader can jump from moment to moment, and to what is new. `event` is small text without a line, centered, for what happened in the conversation: \"Bram is toegevoegd\". It is no heading. With `datetime` its time follows it. `text` replaces what the marker writes itself.",
           "name": "NLDDMessageListMarker",
           "members": [
             {
@@ -53538,7 +53538,7 @@
               "expandedType": {
                 "text": "'event' | 'moment' | 'new'"
               },
-              "description": "What it marks: `moment` (the default), a line with the day, or the day and time, of `datetime`; `new`, a line in the accent color with \"Nieuw\" above the first unread message; `event`, centered text without a line for what happened, such as someone who was added"
+              "description": "What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with \"Nieuw\" above the first unread message; `event`, centered text without a line for what happened, such as someone who was added"
             },
             {
               "name": "text",

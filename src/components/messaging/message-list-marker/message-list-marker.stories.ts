@@ -73,8 +73,9 @@ const anouk = (text: string, datetime: string) => html`
 `;
 
 /**
- * Een `moment` is een lijn met de dag, of met de dag en de tijd als het
- * gesprek na een pauze verdergaat. Een `new` is een lijn in de accentkleur met
+ * Een `moment` is de dag op een lijn. Met de tijd erbij, als het gesprek na
+ * een pauze verdergaat, staat hij zonder lijn in het midden: zo'n moment komt
+ * vaker, en lijnen zouden het gesprek te druk maken. Een `new` is een lijn in de accentkleur met
  * "Nieuw", boven het eerste bericht dat de lezer nog niet zag. Allebei zijn ze
  * een kop met `heading-level`, zodat een schermlezer van moment naar moment
  * springt.

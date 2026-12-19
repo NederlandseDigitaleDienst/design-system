@@ -6,12 +6,13 @@
  * someone who was added. The list starts a new run after it, so the message
  * after it shows its author again.
  *
- * `moment` is a line with a moment in the conversation, and writes it itself
- * from `datetime`, in the language of the page. A date alone is the day:
- * "Vandaag", "Gisteren", or the date, with the year when it is not this year.
- * A date and time adds the time: "Vandaag 14:32". Use the day for the first
- * message of a day, and the day and time where the conversation picks up
- * again after a pause, as a chat app does. `new` is a line in the accent color
+ * `moment` is a moment in the conversation, and writes it itself from
+ * `datetime`, in the language of the page. A date alone is the day:
+ * "Vandaag", "Gisteren", or the date, with the year when it is not this year,
+ * on a line. A date and time adds the time, "Vandaag 14:32", centered without
+ * a line: it comes more often, and lines would crowd the conversation. Use the
+ * day for the first message of a day, and the day and time where the
+ * conversation picks up again after a pause, as a chat app does. `new` is a line in the accent color
  * with "Nieuw", above the first message the reader has not seen. Give both a
  * `heading-level`, one below the title of the conversation, so a screen reader
  * can jump from moment to moment, and to what is new.
@@ -26,7 +27,7 @@
  * @keywords dag, datum, nieuw, ongelezen, gebeurtenis, scheiding, divider
  * @related nldd-message-list, nldd-message
  *
- * @attr {'moment'|'new'|'event'} variant - What it marks: `moment` (the default), a line with the day, or the day and time, of `datetime`; `new`, a line in the accent color with "Nieuw" above the first unread message; `event`, centered text without a line for what happened, such as someone who was added
+ * @attr {'moment'|'new'|'event'} variant - What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with "Nieuw" above the first unread message; `event`, centered text without a line for what happened, such as someone who was added
  * @attr {string} text - What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `event`.
  * @attr {number} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. An `event` is no heading.
  * @attr {string} datetime - For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time: it writes "Vandaag", "Gisteren" or the date. For `event`, when it happened: its time follows the text.
@@ -93,6 +94,12 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		if (ago === 1) return time ? this._t('components.message-list-marker.yesterday-time-label', { time }) : this._t('components.message-list-marker.yesterday-label');
 		const year = date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const };
 		return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', ...year, ...clock }).format(date);
+	}
+
+	/** @internal Whether it draws a line: for a day and for `new`, not for a moment with a time. */
+	get _hasLine(): boolean {
+		if (this.variant === 'new') return true;
+		return this.variant === 'moment' && !this.datetime.includes('T');
 	}
 
 	/** @internal The time of an `event`, as the language of the page writes it. */

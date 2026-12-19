@@ -43,6 +43,10 @@ export const messageListMarkerStyles = css`
 		align-items: center;
 	}
 
+	.message-list-marker:not(.has-line) {
+		justify-content: center;
+	}
+
 	.message-list-marker--event {
 		flex-wrap: wrap;
 		column-gap: var(--_message-list-marker-event-column-gap);

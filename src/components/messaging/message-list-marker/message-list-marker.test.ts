@@ -83,6 +83,15 @@ describe('nldd-message-list-marker', () => {
 			expect(shadow.querySelector('h2')!.textContent!.trim()).toBe('Vandaag');
 			expect(shadow.querySelectorAll('.message-list-marker__line')).toHaveLength(2);
 		});
+
+		it('stands centered without a line with a time, as it comes more often, and stays a heading', async () => {
+			const shadow = await make(`datetime="${daysAgo(0)}T14:32" heading-level="2"`);
+			expect(shadow.querySelector('h2')!.textContent!.trim()).toBe('Vandaag 14:32');
+			expect(shadow.querySelector('.message-list-marker__line')).toBeNull();
+			const text = shadow.querySelector('h2')!.getBoundingClientRect();
+			const box = el.getBoundingClientRect();
+			expect(Math.abs((text.left - box.left) - (box.right - text.right))).toBeLessThan(1);
+		});
 	});
 
 	describe('new', () => {

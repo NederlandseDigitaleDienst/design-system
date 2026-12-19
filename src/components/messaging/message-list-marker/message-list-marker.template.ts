@@ -1,4 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { NLDDMessageListMarker } from './message-list-marker.js';
 
@@ -34,13 +35,18 @@ function renderText(component: NLDDMessageListMarker): TemplateResult {
 
 export function messageListMarkerTemplate(component: NLDDMessageListMarker): TemplateResult {
 	if (component.variant === 'event') return renderEvent(component);
+	const line = component._hasLine ? html`<span class="message-list-marker__line"></span>` : nothing;
+	const modifiers = {
+		'message-list-marker--new': component.variant === 'new',
+		'message-list-marker--moment': component.variant !== 'new',
+	};
 	// No separator role: its children are presentational, so a screen reader
 	// would lose the moment.
 	return html`
-		<div class="message-list-marker message-list-marker--${component.variant === 'new' ? 'new' : 'moment'}">
-			<span class="message-list-marker__line"></span>
+		<div class="message-list-marker ${classMap({ ...modifiers, 'has-line': component._hasLine })}">
+			${line}
 			${renderText(component)}
-			<span class="message-list-marker__line"></span>
+			${line}
 		</div>
 	`;
 }
