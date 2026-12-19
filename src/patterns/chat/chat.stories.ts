@@ -136,10 +136,6 @@ function wireActions(root: HTMLElement): void {
 		composer.querySelector(':scope > [slot="top"]')?.remove();
 		replyTo = null;
 	};
-	const cancel = () => {
-		stop();
-		composer.focus();
-	};
 	const start = (top: HTMLElement) => {
 		stop();
 		top.setAttribute('slot', 'top');
@@ -153,7 +149,8 @@ function wireActions(root: HTMLElement): void {
 		if (action === 'reply') {
 			const quote = quoteOf(message);
 			quote.setAttribute('dismissible', '');
-			quote.addEventListener('dismiss', cancel);
+			// The composer puts the focus back in the field after a keyboard dismiss.
+			quote.addEventListener('dismiss', stop);
 			start(quote);
 			replyTo = message;
 		} else if (action === 'edit') {
