@@ -41,14 +41,14 @@
  * `unsent` is for a message of the user that did not arrive. It stays where
  * it is, with a line under it in the color of an error, `error-text` (by
  * default "Niet verstuurd"), and buttons under it: "Probeer opnieuw" fires
- * `action` with `retry` (not while an nldd-messenger around it reconnects),
- * "Bewerken" with `edit` and "Verwijder" with `delete`. Handle all three:
- * send it again and take `unsent` away when it arrives, set `editing` on it,
- * or take the message away. Editing is there whatever its `actions` say, as
- * nobody read it yet, and deleting and typing it again would come to the
- * same. Its other actions and its reactions are hidden while it is
- * `unsent`, and a screen reader hears the line once. Trying again by
- * itself, and how often, is up to the app.
+ * `action` with `retry` (not while an nldd-messenger around it reconnects or
+ * is `closed`), "Bewerken" with `edit` and "Verwijder" with `delete`. Handle
+ * all three: send it again and take `unsent` away when it arrives, set
+ * `editing` on it, or take the message away. Editing is there whatever its
+ * `actions` say, as nobody read it yet, and deleting and typing it again
+ * would come to the same. Its other actions and its reactions are hidden
+ * while it is `unsent`, and a screen reader hears the line once. Trying
+ * again by itself, and how often, is up to the app.
  *
  * `ai` labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
@@ -114,10 +114,10 @@
  * along twice, with its formatting for an app like Word and as Markdown for a
  * plain field. The button says whether it worked, as that of nldd-code-viewer
  * does; from the menu, the button of the menu says so. Leave `copy` out where
- * copying makes no sense, such as on a message that was deleted. There is no
- * button where there is no text, and none where the browser does not allow
- * it: without https, and in an iframe of another site without
- * `allow="clipboard-write"`.
+ * copying makes no sense, such as on a fixed line of the app itself in an
+ * nldd-text. There is no button where there is no text, and none where the
+ * browser does not allow it: without https, and in an iframe of another site
+ * without `allow="clipboard-write"`.
  *
  * A reply shows the message it replies to in `quote`, above everything else
  * in it: an nldd-message-quote with the author and the text of that message.
@@ -190,6 +190,7 @@ import { langOf } from '../../../utilities/carried-context.js';
 import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/clipboard.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
+import { deepActiveElement } from '../../../utilities/deep-active-element.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { slottedNodes } from '../../../utilities/slot-content.js';
@@ -234,6 +235,13 @@ const RESIZE_MS = 200;
 
 export type MessageVariant = 'bubble' | 'plain';
 export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
+/** What has the focus in a message, and whether that is its retry or a
+ *  button of its reactions, which hand it on to a button nearby. */
+interface FocusInMessage {
+	element: Element;
+	on: 'retry' | 'reaction' | null;
+}
+
 /** What a tap in the message is for itself, and not to show the actions. */
 const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
 
@@ -390,33 +398,59 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal The text in the field while `editing`, and what it started as. */
 	_draft = '';
 	private _original = '';
-	/** Whether focus was in the field when editing ended, to bring it back. */
-	private _returnFocus = false;
 
-	/** Where the focus goes after an update that takes away the control that
-	 *  has it: the message itself, or "Bewerken" beside a retry that went. */
-	private _refocus: 'self' | 'edit' | null = null;
+	/** What had the focus in the message as an update began, while it was in
+	 *  view. */
+	private _focused: FocusInMessage | null = null;
 
 	/**
-	 * Where the focus has to go when this update takes away what holds it: the
-	 * actions and everything but the avatar when it is `deleted`, the row of
-	 * `unsent` when that goes, and its retry when an nldd-messenger holds it.
-	 * Read before the render, while the control is still there.
+	 * What has the focus, when it is in this message: in its shadow root, the
+	 * popovers there and what is in them included, or in what it holds but the
+	 * avatar. Read from the active element, as `:focus-within` does not reach
+	 * the host from a popover in the top layer in Chromium.
 	 */
-	private _focusAfter(changed: PropertyValues): 'self' | 'edit' | null {
-		if (!this.hasUpdated || !this.matches(':focus-within')) return null;
-		const active = this.shadowRoot?.activeElement ?? null;
-		const article = this.renderRoot.querySelector('.message');
-		if (changed.has('deleted') && this.deleted) {
-			const inShadow = active !== null && active !== article && (Boolean(article?.contains(active)) || active === this._emojiMenu.value);
-			const inSlots = this.querySelector(':scope > :not([slot="avatar"]):focus-within') !== null;
-			if (inShadow || inSlots) return 'self';
+	private _focusInside(): FocusInMessage | null {
+		const element = deepActiveElement();
+		for (let node: Node | null = element; node && element; node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null)) {
+			if (node === this.shadowRoot) {
+				const part = this.shadowRoot.activeElement as HTMLElement | null;
+				return { element, on: part?.dataset.action === 'retry' ? 'retry' : part?.closest('.message__reactions') ? 'reaction' : null };
+			}
+			if (node.parentNode === this) return (node as Element).matches('[slot="avatar"]') ? null : { element, on: null };
 		}
-		const row = active?.closest('.message__error-actions');
-		if (!row) return null;
-		if (changed.get('unsent') === true && !this._isUnsent) return 'self';
-		if (changed.has('_held') && this._held && (active as HTMLElement).dataset.action === 'retry') return 'edit';
 		return null;
+	}
+
+	/**
+	 * Puts the focus back in the message when the update took away or hid what
+	 * had it, such as when it is `deleted` or `busy`, or `unsent` goes: on
+	 * "Bewerken" for a retry that an nldd-messenger holds, on the way to react
+	 * for a reaction that went, and on the message itself for the rest, so Tab
+	 * goes on from there.
+	 */
+	private _restoreFocus(changed: PropertyValues): void {
+		const focused = this._focused;
+		this._focused = null;
+		if (!focused || (focused.element.isConnected && focused.element.checkVisibility())) return;
+		// The field takes it.
+		if (changed.get('editing') === false && this.editing) return;
+		const edit = focused.on === 'retry' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
+		if (edit) focusAsLastInput(edit);
+		else if (focused.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
+	}
+
+	/**
+	 * A popup closes with the button it hangs at, such as when the message is
+	 * deleted or busy: open, it would keep the message lit up and offer what it
+	 * no longer does. A button taken out lets go of its popup, which then has
+	 * no anchor.
+	 */
+	private _closeOrphans(): void {
+		for (const popup of [this._overflow?.menu, this._emojiMenu.value, this._watchedPopover]) {
+			if (!popup?.matches(':popover-open') || popup.anchorElement?.checkVisibility()) continue;
+			if (popup.localName === 'nldd-popover') (popup as NLDDPopover).hide();
+			else popup.hidePopover();
+		}
 	}
 
 	/** @internal The editor of the app in `editor`, used while editing in place of the plain field. */
@@ -445,10 +479,17 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 	}
 
-	/** Fills the editor of the app with the text, and lets Enter save. */
+	/**
+	 * Puts the text in the field as Markdown. The editor of the app reads it as
+	 * Markdown too, so there a text without markup gets its backslashes, and
+	 * `1. Ja` stays a line of text; the plain field shows it as it is. Lets
+	 * Enter save in the editor.
+	 */
 	private _startEditor(): void {
 		const editor = this.querySelector<NLDDRichTextEditor>(':scope > nldd-rich-text-editor[slot="editor"]');
 		this._editor = editor;
+		this._original = toMarkdown(toPlainHtml(this._content), { escape: Boolean(editor) });
+		this._draft = this._original;
 		if (!editor) return;
 		editor.enterSends = true;
 		if (!editor.hasAttribute('rows')) editor.rows = 1;
@@ -464,7 +505,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	};
 
 	private _endEditing(): void {
-		this._returnFocus = Boolean(this.renderRoot.querySelector('.message__editor:focus-within'));
 		this.editing = false;
 	}
 
@@ -552,9 +592,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Whether the button at the end of the reactions opened the emoji, and not that of `react`. */
 	@state()
 	_reactionsFromRow = false;
-
-	/** The button of a reaction that had the focus before the reactions changed. */
-	private _focusedReaction: Element | null = null;
 
 	/** @internal Whether a footer is slotted. */
 	@state()
@@ -810,17 +847,19 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
-		if (changed.has('reactions')) {
-			this._focusedReaction = this.renderRoot.querySelector('.message__reactions > nldd-toggle-button:focus-within');
-		}
-		// Before `editing` goes below: deleted, focus in the field goes too.
-		this._refocus = this._focusAfter(changed) ?? this._refocus;
+		// Before the render, while what has it is still there.
+		const focused = this.hasUpdated ? this._focusInside() : null;
+		this._focused = focused?.element.checkVisibility() ? focused : null;
 		// Nothing is left to edit.
 		if (this.deleted && this.editing) this.editing = false;
-		if (changed.has('editing') && this.editing) {
-			this._original = toMarkdown(toPlainHtml(this._content));
-			this._draft = this._original;
-			this._startEditor();
+		if (changed.has('editing') && this.editing) this._startEditor();
+		// The render takes its own emoji away with `react`, and a popover taken
+		// out fires no `toggle`.
+		const emoji = this._emojiMenu.value;
+		if (emoji?.matches(':popover-open') && (this.reactionPopover || !this._canReact)) {
+			emoji.hidePopover();
+			this._reactionsOpen = false;
+			this._reactionsFromRow = false;
 		}
 		if (!partsLoaded && this._needsParts) void loadParts().then(() => this.requestUpdate());
 		if (this._shownVariant === 'plain' && !customElements.get('nldd-avatar')) void loadAvatar();
@@ -840,24 +879,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
 		// Only when it turns on: one that loads editing takes no focus from the page.
 		if (changed.get('editing') === false && this.editing) void this._focusEditor();
-		if (changed.has('editing') && !this.editing && this._returnFocus) {
-			this._returnFocus = false;
-			this._focusSelf();
-		}
-		if (this._refocus) {
-			const edit = this._refocus === 'edit' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
-			this._refocus = null;
-			if (edit) focusAsLastInput(edit);
-			else this._focusSelf();
-		}
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
 		for (const react of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__add-reaction-button nldd-icon-button')) {
 			react.popoverTargetElement = this._emojiTarget;
 		}
-		// Its reaction went: it was the last of that emoji.
-		if (this._focusedReaction && !this._focusedReaction.isConnected) this._handBackFocus();
-		this._focusedReaction = null;
+		this._closeOrphans();
+		this._restoreFocus(changed);
 	}
 
 	/** @internal A bubble is as wide as its text, and a rich text fills what it is in. */
@@ -1134,11 +1162,15 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		});
 	};
 
-	/** Where the focus goes when the button that had it is gone: the way to react again. */
-	private _handBackFocus(): void {
-		const button = this.renderRoot.querySelector<HTMLElement>('.message__add-reaction-button nldd-icon-button')
-			?? this.renderRoot.querySelector<HTMLElement>('.message__react-button nldd-icon-button, .message__more-button nldd-icon-button');
+	/** Where the focus goes when the button that had it is gone: the way to
+	 *  react again. Says whether there was one in view. */
+	private _handBackFocus(): boolean {
+		const button = [
+			...this.renderRoot.querySelectorAll<HTMLElement>('.message__add-reaction-button nldd-icon-button'),
+			...this.renderRoot.querySelectorAll<HTMLElement>('.message__react-button nldd-icon-button, .message__more-button nldd-icon-button'),
+		].find((candidate) => candidate.checkVisibility());
 		if (button) focusAsLastInput(button);
+		return Boolean(button);
 	}
 
 	/** Follows a popover of the app while `react` has it open. */
@@ -1197,9 +1229,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			const entries: Element[] = [];
 			for (const action of menu) {
 				if (action === 'delete') continue;
-				if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
-				else if (action === 'read-aloud' && this._speaking) entries.push(this._menuItem('components.message.stop-reading-aloud-action', 'stop', () => this._stopReading()));
-				else entries.push(this._menuItem(MESSAGE_ACTIONS[action].text, MESSAGE_ACTIONS[action].icon, () => this._runFromMenu(action)));
+				if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(action, text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
+				else if (action === 'read-aloud' && this._speaking) entries.push(this._menuItem(action, 'components.message.stop-reading-aloud-action', 'stop', () => this._stopReading()));
+				else entries.push(this._menuItem(action, MESSAGE_ACTIONS[action].text, MESSAGE_ACTIONS[action].icon, () => this._runFromMenu(action)));
 			}
 			if (this._menuItems.length) {
 				if (entries.length) entries.push(document.createElement('nldd-menu-divider'));
@@ -1207,7 +1239,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			}
 			if (menu.includes('delete')) {
 				if (entries.length) entries.push(document.createElement('nldd-menu-divider'));
-				const item = this._menuItem(MESSAGE_ACTIONS.delete.text, MESSAGE_ACTIONS.delete.icon, () => this._runFromMenu('delete'));
+				const item = this._menuItem('delete', MESSAGE_ACTIONS.delete.text, MESSAGE_ACTIONS.delete.icon, () => this._runFromMenu('delete'));
 				item.setAttribute('destructive', '');
 				entries.push(item);
 			}
@@ -1215,7 +1247,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		});
 	};
 
-	private _menuItem(text: Key, icon: string, run: () => void, selected?: boolean): HTMLElement {
+	/** An entry of the menu for `action`, which does nothing once the message no
+	 *  longer offers it, such as after it was deleted. */
+	private _menuItem(action: MessageAction, text: Key, icon: string, run: () => void, selected?: boolean): HTMLElement {
 		const item = document.createElement('nldd-menu-item');
 		item.setAttribute('text', this._t(text));
 		if (selected === undefined) item.setAttribute('icon', icon);
@@ -1224,6 +1258,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			item.toggleAttribute('selected', selected);
 		}
 		item.addEventListener('select', () => {
+			if (!this._actionLayout.menu.includes(action)) return;
 			this._overflow?.handOff();
 			run();
 		});

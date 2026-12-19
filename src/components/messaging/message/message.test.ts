@@ -953,6 +953,89 @@ describe('nldd-message', () => {
 			await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(buttons()[0]));
 		});
 
+		describe('when what has the focus goes', () => {
+			const more = () => el.shadowRoot!.querySelector<HTMLElement>('.message__more-button nldd-icon-button')!;
+			const emojiMenu = () => el.shadowRoot!.querySelector<HTMLElement>('nldd-menu[accessible-label="Emoji"]');
+
+			it('puts the focus on itself when it is deleted with the focus on an emoji, and lights up no more', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="react copy">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				press(buttons()[0]);
+				await vi.waitFor(() => expect(emojiMenu()?.matches(':popover-open')).toBe(true));
+				const emoji = emojiMenu()!.querySelector<HTMLElement>('nldd-toggle-button')!;
+				emoji.focus();
+				expect(el.shadowRoot!.activeElement).toBe(emoji);
+				await waitForUpdate(el);
+				expect(frame().classList.contains('is-highlighted')).toBe(true);
+				el.deleted = true;
+				await waitForUpdate(el);
+				expect(emojiMenu()).toBeNull();
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+				expect([el._reactionsOpen, frame().classList.contains('is-highlighted'), frame().classList.contains('shows-actions')]).toEqual([false, false, false]);
+			});
+
+			it('closes its emoji when react goes from its actions', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="react copy">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				press(buttons()[0]);
+				await vi.waitFor(() => expect(emojiMenu()?.matches(':popover-open')).toBe(true));
+				const menu = emojiMenu()!;
+				el.actions = 'copy';
+				await waitForUpdate(el);
+				expect([menu.isConnected, menu.matches(':popover-open')]).toEqual([false, false]);
+				expect([el._reactionsOpen, frame().classList.contains('is-highlighted')]).toEqual([false, false]);
+			});
+
+			it('closes the menu opened by keyboard when it is deleted, and puts the focus on itself', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply delete">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				const fired = actions();
+				more().focus();
+				await userEvent.keyboard('{Enter}');
+				const menu = el._overflow!.menu!;
+				await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(true));
+				await vi.waitFor(() => expect(menu.contains(el.shadowRoot!.activeElement)).toBe(true));
+				const entries = [...menu.querySelectorAll<HTMLElement>('nldd-menu-item')];
+				el.deleted = true;
+				await waitForUpdate(el);
+				expect(menu.matches(':popover-open')).toBe(false);
+				await vi.waitFor(() => expect(el._menuOpen).toBe(false));
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+				for (const entry of entries) entry.dispatchEvent(new CustomEvent('select'));
+				expect(fired).toEqual([]);
+			});
+
+			it('puts the focus on itself when unsent takes away the button that has it', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing actions="copy">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				buttons()[0].focus();
+				expect(el.matches(':focus-within')).toBe(true);
+				el.unsent = true;
+				await waitForUpdate(el);
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+			});
+
+			it('puts the focus on itself when busy hides the button of the menu, and closes the menu', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Assistent" actions="reply share" show-actions>Antwoord</nldd-message>');
+				await waitForUpdate(el);
+				more().focus();
+				el.busy = true;
+				await waitForUpdate(el);
+				expect(more().checkVisibility()).toBe(false);
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+				el.busy = false;
+				await waitForUpdate(el);
+				more().focus();
+				await userEvent.keyboard('{Enter}');
+				const menu = el._overflow!.menu!;
+				await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(true));
+				el.busy = true;
+				await waitForUpdate(el);
+				expect(menu.matches(':popover-open')).toBe(false);
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+			});
+		});
+
 		it('opens a popover of the app instead, at the button that was pressed', async () => {
 			const page = await fixture<HTMLElement>('<div><nldd-popover id="reacties" accessible-label="Reacties"><button>Hart</button></nldd-popover><nldd-message author="Anouk" actions="react" reaction-popover="reacties">Hallo</nldd-message><nldd-message author="Bram" actions="react" reaction-popover="reacties">Hoi</nldd-message></div>');
 			const [first, second] = page.querySelectorAll<NLDDMessage>('nldd-message');
@@ -1322,6 +1405,26 @@ describe('nldd-message', () => {
 				expect(editor().value).toBe('Die doe ik **morgen**.');
 				expect(editor().enterSends).toBe(true);
 				expect(editor().accessibleLabel).toBe('Bericht bewerken');
+			});
+
+			it('gives the editor a text without markup with its backslashes, and the plain field without', async () => {
+				const plain = '<nldd-message author="Jij" outgoing actions="copy edit"><nldd-rich-text spacing="tight"><p>1. Ja</p></nldd-rich-text>';
+				el = await fixture<NLDDMessage>(`${plain}<nldd-rich-text-editor slot="editor"></nldd-rich-text-editor></nldd-message>`);
+				await begin();
+				expect(editor().value).toBe('1\\. Ja');
+				// Unchanged, it is no edit.
+				const events: string[] = [];
+				el.addEventListener('edit-save', () => events.push('save'));
+				el.addEventListener('edit-cancel', () => events.push('cancel'));
+				editor().dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, detail: { value: editor().value } }));
+				expect(events).toEqual(['cancel']);
+				cleanup(el);
+				el = await fixture<NLDDMessage>(`${plain}</nldd-message>`);
+				el.editing = true;
+				await customElements.whenDefined('nldd-multi-line-text-field');
+				await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(field()));
+				await field().updateComplete;
+				expect(field().value).toBe('1. Ja');
 			});
 
 			it('saves on send, which goes no further than the message', async () => {

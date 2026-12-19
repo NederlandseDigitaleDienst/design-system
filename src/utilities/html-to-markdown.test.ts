@@ -80,4 +80,24 @@ describe('toMarkdown', () => {
 	it('gives a line of only dashes as it is when there is no markup', () => {
 		expect(convert('<p>Kop<br>---</p>')).toBe('Kop\n---');
 	});
+
+	it('escapes text without markup too with escape, so it reads back as the same text', () => {
+		const escaped = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			return toMarkdown(template.content, { escape: true });
+		};
+		const text = (markdown: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = marked.parse(markdown, { async: false });
+			return template.content.textContent!.trim();
+		};
+		for (const line of ['1. Ja', '- Ja', '# 3 punten', '**niet vet**', '&gt; geen citaat', '[1]: https://voorbeeld.nl']) {
+			const markdown = escaped(`<p>${line}</p>`);
+			expect(marked.parse(markdown, { async: false }), line).toMatch(/^<p>/);
+			expect(text(markdown), line).toBe(line.replace('&gt;', '>'));
+		}
+		expect(escaped('<p>Een<br>Twee</p>')).toBe('Een\\\nTwee');
+		expect(escaped('<p>2 * 3 en aantal_dagen</p>')).toBe('2 * 3 en aantal_dagen');
+	});
 });

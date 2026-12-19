@@ -186,11 +186,18 @@ function blocks(parent: Node, escape: boolean): string[] {
 	return out.filter(Boolean);
 }
 
+export interface ToMarkdownOptions {
+	/** Escape text without markup too, for a field that reads it as Markdown. */
+	escape?: boolean;
+}
+
 /**
  * The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.
  * HTML without any markup, only paragraphs and line breaks, comes out as the
- * plain text it is, so nothing in it gets a backslash.
+ * plain text it is, so nothing in it gets a backslash: for the clipboard or a
+ * plain field. Where the text is read as Markdown again, as in an
+ * nldd-rich-text-editor, pass `escape`, so `1. Ja` does not become a list.
  */
-export function toMarkdown(root: ParentNode & Node): string {
-	return blocks(root, hasMarkup(root)).join('\n\n');
+export function toMarkdown(root: ParentNode & Node, { escape = false }: ToMarkdownOptions = {}): string {
+	return blocks(root, escape || hasMarkup(root)).join('\n\n');
 }
