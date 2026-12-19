@@ -145,7 +145,7 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
-		it('follows a new message when a scroll comes in before it could', async () => {
+	it('follows a new message when a scroll comes in before it could', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		expect(atEnd()).toBe(true);
 		el.insertAdjacentHTML('beforeend', message('Anouk', 'Nieuw'));
@@ -155,6 +155,16 @@ describe('nldd-message-list', () => {
 		scroller().dispatchEvent(new Event('scroll'));
 		await frame();
 		expect(atEnd()).toBe(true);
+	});
+
+	it('shows no fade once the messages fit again', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const fades = () => ['start', 'end'].map((edge) => getComputedStyle(scroller()).getPropertyValue(`--_scroll-fade-${edge}`));
+		// Scrolled back, with a fade at both edges: from the end it would go by itself.
+		scroller().scrollTop = 200;
+		await vi.waitFor(() => expect(fades()).not.toContain('0px'));
+		messages().slice(1).forEach((m) => m.remove());
+		await vi.waitFor(() => expect(fades()).toEqual(['0px', '0px']));
 	});
 
 	it('goes to a message you send yourself, also while you read back', async () => {

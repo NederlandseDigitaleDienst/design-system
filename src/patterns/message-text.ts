@@ -43,3 +43,31 @@ export function now(date = new Date()): string {
 	const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
 	return local.toISOString().slice(0, 16);
 }
+
+type Busy = HTMLElement & { busy: boolean };
+
+/** The answer each composer is writing now, so a new one stops it. */
+const streams = new WeakMap<Busy, number>();
+
+/**
+ * Writes `text` into an answer that came in `busy`, word by word, the way a
+ * model streams it. `composer` is `busy` meanwhile. Once the last word is
+ * there, or the user stopped it, neither is `busy` any longer.
+ */
+export function streamAnswer(answer: Busy, composer: Busy, text: string): void {
+	const words = text.split(' ');
+	const content = fromTyped('');
+	let shown = 0;
+	window.clearInterval(streams.get(composer));
+	composer.busy = true;
+	streams.set(composer, window.setInterval(() => {
+		if (shown === 0) answer.append(content);
+		shown += 1;
+		content.firstElementChild!.textContent = words.slice(0, shown).join(' ');
+		if (shown === words.length || !composer.busy) {
+			window.clearInterval(streams.get(composer));
+			answer.busy = false;
+			composer.busy = false;
+		}
+	}, 120));
+}

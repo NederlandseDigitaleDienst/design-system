@@ -25,11 +25,12 @@ const fade = (to: string) => css`linear-gradient(
 /**
  * A fade at the edge of a scroll container where more content waits: at the
  * bottom while you can scroll down, at the top once you have scrolled. With
- * `axis: 'inline'`, for a row that scrolls sideways, at its end and its start. It is
- * a mask on the content, so it fades into whatever lies behind, whatever its
- * color. Put it on an element that scrolls and paints no surface of its own:
- * the mask would fade that surface, and its shadow, with it. Driven by a
- * scroll timeline, so no script; a browser without one shows no fade.
+ * `axis: 'inline'`, for a row that scrolls sideways, at its end and its start.
+ * It is a mask on the content, so it fades into whatever lies behind,
+ * whatever its color. Put it on an element that scrolls and paints no surface
+ * of its own: the mask would fade that surface, and its shadow, with it.
+ * Driven by a scroll timeline, so no script; a browser without one shows no
+ * fade.
  *
  * `scroller` is the selector of the element that scrolls, such as
  * `.menu__scroller`. `grip` is the selector of that element while it shows a

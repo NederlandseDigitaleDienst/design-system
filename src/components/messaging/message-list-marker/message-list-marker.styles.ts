@@ -51,7 +51,6 @@ export const messageListMarkerStyles = css`
 		flex-wrap: wrap;
 		column-gap: var(--_message-list-marker-event-column-gap);
 		row-gap: 0;
-		justify-content: center;
 		text-align: center;
 		color: var(--_message-list-marker-text-color);
 		--context-content-color: var(--_message-list-marker-text-color);

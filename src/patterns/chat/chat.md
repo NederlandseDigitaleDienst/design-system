@@ -17,7 +17,7 @@ nldd-shell
             └─ nldd-messenger            vult de pagina
                  ├─ nldd-message-list    het gesprek, met hide-authors bij één op één
                  │    ├─ nldd-message-list-marker  een dag of tijd, "Nieuw", of wat er gebeurde
-                 │    └─ nldd-message    een bericht, met actions en reactions
+                 │    └─ nldd-message    een bericht, met actions
                  │         └─ nldd-attachment slot="attachments", een per bestand of foto
                  └─ nldd-message-composer     slot="footer"
                       └─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand
@@ -54,13 +54,13 @@ richText.replaceChildren(...toParagraphs(event.detail.value));
 
 Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) of van een assistent, zet die dan om met een Markdown-renderer en haal de HTML daarna door een sanitizer.
 
-**Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](/componenten/message/) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Op je eigen bericht reageer je ook, en je bewerkt en verwijdert het. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
+**Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](/componenten/message/) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
 
-**Markeer de momenten in het gesprek.** Een [`nldd-message-list-marker`](/componenten/message-list-marker/) zet de dag op een lijn boven het eerste bericht van die dag, en de dag en de tijd zonder lijn als het gesprek na een uur of langer verdergaat. Dat laatste komt vaker, en lijnen zouden het gesprek dan te druk maken. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde. Geef een moment en "Nieuw" een `heading-level`, één onder de titel van het gesprek: een schermlezer springt dan van moment naar moment.
+**Markeer de momenten in het gesprek.** Zet een [`nldd-message-list-marker`](/componenten/message-list-marker/) met de dag boven het eerste bericht van een dag, en met de dag en de tijd waar het gesprek na een uur of langer verdergaat. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde. Geef een moment en "Nieuw" een `heading-level`, één onder de titel van het gesprek.
 
 ## Bestanden en foto's
 
-**Elk bestand en elke foto is een [`nldd-attachment`](/componenten/attachment/).** Met `attachable` op de composer kies, sleep of plak je ze. Wat iemand toevoegt, staat boven de tekst, en na het versturen in het bericht. Voeg je in het voorbeeld een bestand toe, dan zie je het hele verloop.
+**Elk bestand en elke foto is een [`nldd-attachment`](/componenten/attachment/).** Met `attachable` op de composer kies, sleep of plak je ze. Wat iemand toevoegt, staat boven de tekst, en na het versturen in het bericht.
 
 **Begin met uploaden zodra iemand een bestand kiest.** Meestal is het dan binnen voor iemand op versturen drukt. Houd het bericht tegen zolang er nog een bestand onderweg is, zodat het niet zonder bijlage aankomt. Controleer zelf het type en de grootte: wat de bestandskiezer toestaat, geldt niet voor slepen en plakken.
 
@@ -100,7 +100,9 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Laat reacties weg waar een duim een toezegging kan lijken.** Een duim van een behandelaar onder de vraag of een aanvraag door kan, leest een inwoner als een ja. Tussen collega's speelt dat minder. Wil je reacties, zet dan `react` in `actions`.
 
-**Reageer waar de reacties staan.** Elke emoji onder een bericht is een knop met het aantal erachter: een klik doet mee, of haalt je reactie weg. Aan het eind van de rij opent een knop de emoji, dezelfde als naast het bericht. Wie een emoji gaf, staat in een popover die opent als de pointer op de knop rust, bij focus en bij een long-press: kijken wie reageerde, is zo nooit per ongeluk zelf reageren. Kun je niet iedereen noemen die reageerde, laat de namen dan weg: een lijst met minder namen dan het aantal klopt niet.
+**Op je eigen bericht reageer je ook.** Zo werkt het in andere chat-apps, dus zet `react` ook in de `actions` van je eigen berichten.
+
+**Zeg wie er reageerde.** Geef bij elke reactie in `reactions` de namen mee die je app kent. Het [`nldd-message`](/componenten/message/) noemt ze, en telt de rest.
 
 **Houd de volgorde waarin de reacties gegeven zijn.** Een nieuwe komt achteraan. Sorteer je op aantal, dan ziet dezelfde knop er na elke reactie anders uit.
 
@@ -114,7 +116,7 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Zeg bij elk antwoord dat het van een AI komt.** Zet `ai` op elk bericht van de assistent. Geef de assistent een avatar met een icoon, geen naam of foto van een mens. Zie [de ontwerprichtlijnen](/handleidingen/richtlijnen/#feedback-en-state).
 
-**Een antwoord dat binnenkomt, is `busy`.** Zet het op het bericht en op de composer tot het antwoord klaar is. De verstuurknop wordt dan een stopknop, en een schermlezer hoort het antwoord één keer, in zijn geheel. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de Markdown, zodat een lijst of codeblok die nog niet af is, steeds goed staat.
+**Een antwoord dat binnenkomt, is `busy`.** Zet het op het bericht en op de [`nldd-message-composer`](/componenten/message-composer/) tot het antwoord klaar is, of tot de composer `stop` vuurt. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de Markdown, zodat een lijst of codeblok die nog niet af is, steeds goed staat.
 
 **Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat eronder, met een link. Met `show-actions` zijn de knoppen altijd in beeld. Kopiëren, een oordeel en opnieuw proberen zijn genoeg.
 
@@ -122,22 +124,12 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 ## Verbinding
 
-**Zeg het als de verbinding wegvalt, en houd vast wat iemand verstuurt.** Met `reconnecting` op de messenger staat boven het veld dat het gesprek opnieuw verbindt. Wat iemand intussen verstuurt, blijft in het veld staan, de regel zegt in rood dat het niet verstuurd is, en je app krijgt niets. Is de verbinding terug, dan verstuurt de gebruiker het zelf opnieuw: probeer het niet automatisch.
+**Zeg het als de verbinding wegvalt.** Zet `reconnecting` op de [`nldd-messenger`](/componenten/messenger/) zolang je app de verbinding herstelt. Wat iemand intussen verstuurt, komt niet bij je app aan en blijft in het veld. Is de verbinding terug, dan verstuurt de gebruiker het zelf opnieuw: probeer het niet automatisch.
 
-**Een gesprek dat elders verdergaat of afgelopen is, is `closed`.** Het veld maakt plaats voor de reden, zoals "Je bent in een ander tabblad verdergegaan." Kan het gesprek hier weer verder, zet er dan een knop bij die dat doet. Wat in het veld stond, blijft bewaard.
+**Een gesprek dat elders verdergaat of afgelopen is, is `closed`.** Zet de reden in `closed-text`, zoals "Je bent in een ander tabblad verdergegaan." Kan het gesprek hier weer verder, zet er dan een knop in `closed` bij die dat doet.
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt:
+Wat je gratis krijgt: het gesprek als log met een naam, een nieuw bericht dat één keer wordt voorgelezen als het compleet is, bij elke knop naast een bericht bij welk bericht hij hoort, en de knop naar het nieuwste bericht zodra je terugscrolt.
 
-- het gesprek is een log met een naam, en een nieuw bericht wordt één keer voorgelezen als het compleet is;
-- elke knop naast een bericht zegt bij welk bericht hij hoort;
-- de knop naar het nieuwste bericht verschijnt zodra je terugscrolt.
-
-Wat jij nog moet doen:
-
-- een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is;
-- `landmarks="page"` op de pagina van het gesprek;
-- een `heading-level` op een moment en op "Nieuw";
-- een `alt` bij een foto als je weet wat erop staat;
-- de focus op de rij van het gesprek na de terugknop, en op het bericht na verwijderen, want de knop die het menu opende, is weg.
+Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, `landmarks="page"` op de pagina van het gesprek, een `heading-level` op een moment en op "Nieuw", een `alt` bij een foto als je weet wat erop staat, en de focus op de rij van het gesprek na de terugknop en op het bericht na verwijderen, want de knop die het menu opende, is weg.

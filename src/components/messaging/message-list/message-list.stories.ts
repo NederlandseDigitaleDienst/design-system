@@ -8,15 +8,16 @@ import '../message-composer/message-composer.js';
 import '../messenger/messenger.js';
 import type { NLDDMessageList } from './message-list.js';
 import type { NLDDMessage } from '../message/message.js';
-import { fromTyped } from '../../../patterns/message-text.js';
+import { fromTyped, streamAnswer } from '../../../patterns/message-text.js';
 
 /**
- * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een eigen
- * vlak dat scrollt. Meestal staat hij in een `nldd-messenger`, met het veld
- * eronder; los geef je hem zelf een hoogte. Hij opent bij het nieuwste bericht en
- * blijft daar zolang je er bent; scroll je terug, dan blijf je staan waar je
- * leest. Opeenvolgende berichten van dezelfde persoon horen bij elkaar, en een schermlezer hoort een
- * nieuw bericht van een ander één keer, als het compleet is.
+ * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een
+ * eigen vlak dat scrollt. Meestal staat hij in een `nldd-messenger`, met het
+ * veld eronder; los geef je hem zelf een hoogte. Hij opent bij het nieuwste
+ * bericht en blijft daar zolang je er bent; scroll je terug, dan blijf je
+ * staan waar je leest. Opeenvolgende berichten van dezelfde persoon horen bij
+ * elkaar, en een schermlezer hoort een nieuw bericht van een ander één keer,
+ * als het compleet is.
  */
 export default {
 	title: 'Components/Messaging/Message List',
@@ -84,16 +85,14 @@ export const VariantPlain = {
 	},
 };
 
-export const ZonderNamen = {
-	name: 'Zonder namen',
+export const MetHideAuthors = {
+	name: 'Met hide-authors',
 	render: Template,
 	args: { hideAuthors: true },
 	parameters: {
 		docs: { description: { story: 'Met `hide-authors` staan er geen naam en avatar bij de bubbels, voor een gesprek met één persoon. Een schermlezer hoort de naam nog.' } },
 	},
 };
-
-let answerTimer = 0;
 
 const ask = (event: CustomEvent<{ value: string }>): void => {
 	const composer = event.target as HTMLElement & { busy: boolean };
@@ -110,21 +109,7 @@ const ask = (event: CustomEvent<{ value: string }>): void => {
 	answer.setAttribute('busy', '');
 	answer.innerHTML = '<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>';
 	list.append(answer);
-	composer.busy = true;
-	const words = 'Voor Aanvraag A-1042 ontbreekt nu niets meer. Team Uitvoering kan de aanvraag verder behandelen.'.split(' ');
-	const text = fromTyped('');
-	let shown = 0;
-	window.clearInterval(answerTimer);
-	answerTimer = window.setInterval(() => {
-		if (shown === 0) answer.append(text);
-		shown += 1;
-		text.firstElementChild!.textContent = words.slice(0, shown).join(' ');
-		if (shown === words.length || !composer.busy) {
-			window.clearInterval(answerTimer);
-			answer.busy = false;
-			composer.busy = false;
-		}
-	}, 120);
+	streamAnswer(answer, composer, 'Voor Aanvraag A-1042 ontbreekt nu niets meer. Team Uitvoering kan de aanvraag verder behandelen.');
 };
 
 const stop = (event: Event): void => {

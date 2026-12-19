@@ -3,19 +3,19 @@
  *
  * A conversation: nldd-message elements from old to new. Put it in an
  * nldd-messenger, with the nldd-message-composer under it: that gives it the
- * height it scrolls in. On its own it needs a height from you. For messages that
- * scroll with the page, such as the comments under a document, leave the list out
- * and put `plain` nldd-message elements in the page.
+ * height it scrolls in. On its own it needs a height from you. For messages
+ * that scroll with the page, such as the comments under a document, leave the
+ * list out and put `plain` nldd-message elements in the page.
  *
  * It opens at the latest message and stays there while new ones come in or
  * an answer grows, as long as you are there: while some of the latest message
  * is in view, or a quarter of the height for a long one. Scroll up further to
- * read back and it leaves you where you are, also when something above grows, such as an image
- * that loads, with a button to go back to the latest. A message you send
- * yourself (`outgoing`) always takes you to the latest. Near the top it fires
- * `load-more`, and so it does while the messages do not fill it yet: put the
- * older messages before the first one, with `loading` on while they come, and
- * the messages you were reading stay in place.
+ * read back and it leaves you where you are, also when something above grows,
+ * such as an image that loads, with a button to go back to the latest. A
+ * message you send yourself (`outgoing`) always takes you to the latest. Near
+ * the top it fires `load-more`, and so it does while the messages do not fill
+ * it yet: put the older messages before the first one, with `loading` on
+ * while they come, and the messages you were reading stay in place.
  *
  * A reply links to the message it replies to: give each message an `id` and
  * the nldd-message-quote in the reply `href="#"` and that id. A click on the
@@ -68,11 +68,14 @@ import type { PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
+import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { nlddMessageListTranslations } from './message-list.i18n.js';
 import { messageListStyles } from './message-list.styles.js';
 import { messageListTemplate } from './message-list.template.js';
 import type { NLDDMessenger } from '../messenger/messenger.js';
 import type { MessageVariant, NLDDMessage } from '../message/message.js';
+import '../message/message.js';
+import '../message-list-marker/message-list-marker.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
 const CONTINUE_WITHIN = 5 * 60 * 1000;
@@ -101,9 +104,7 @@ const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.loc
 
 @customElement('nldd-message-list')
 export class NLDDMessageList extends withTranslations(LitElement, nlddMessageListTranslations) {
-
 	static override styles = messageListStyles;
-
 
 	@property({ type: String, reflect: true })
 	variant: MessageVariant = 'bubble';
@@ -141,6 +142,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@query('.message-list__items')
 	_items!: HTMLElement;
 
+	private _fade = new ScrollFadeController(this, () => this._scroller);
 	private _mutations: MutationObserver | null = null;
 	private _resize: ResizeObserver | null = null;
 	/** How far the scroller could scroll when it was last looked at. */
@@ -357,6 +359,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	_handleResize = (): void => {
 		if (!this._items) return;
 		this._follow();
+		this._fade.release();
 		clearTimeout(this._askTimer);
 		this._askTimer = window.setTimeout(() => this._askForOlder(), AT_REST);
 	};
@@ -439,14 +442,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		}
 	}
 
-	/** Not `_shownVariant`: the element can still be on its way. */
-	private _variantOf(message: NLDDMessage): MessageVariant {
-		return message.variant || (message.getAttribute('variant') as MessageVariant) || this.variant;
-	}
-
 	private _continues(previous: NLDDMessage, message: NLDDMessage): boolean {
 		if (!message.author || previous.author !== message.author) return false;
-		if (previous.outgoing !== message.outgoing || this._variantOf(previous) !== this._variantOf(message)) return false;
+		if (previous.outgoing !== message.outgoing || previous._shownVariant !== message._shownVariant) return false;
 		const before = Date.parse(previous.datetime);
 		const now = Date.parse(message.datetime);
 		if (Number.isNaN(before) || Number.isNaN(now)) return true;

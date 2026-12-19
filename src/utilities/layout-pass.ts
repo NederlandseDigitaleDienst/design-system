@@ -142,9 +142,10 @@ export function sharedResizeObserver<T extends object>(
  * just changed. One frame for all of them lets `run` read for every host
  * first and write after, so the page lays out once.
  *
- * Like LayoutPass above, but at the frame the hosts asked for,
- * for work that waited a frame before it was shared. A hidden tab runs no
- * frames, so the pass waits until the tab shows again.
+ * Like LayoutPass above, but at the next animation frame instead of the next
+ * microtask, for work that waits for the frame, such as measuring after a
+ * resize or a first render. A hidden tab runs no frames, so the pass waits
+ * until the tab shows again.
  */
 export class FramePass<T> {
 	private _pending = new Set<T>();

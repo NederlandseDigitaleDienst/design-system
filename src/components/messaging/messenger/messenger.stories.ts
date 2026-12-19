@@ -112,7 +112,7 @@ const Template = ({ appearance, height, closedText, reconnecting, closed }: Reco
 
 export const Standaard = Template.bind({});
 
-export const BoxTinted = {
+export const AppearanceBoxTinted = {
 	name: 'Appearance box-tinted',
 	render: Template,
 	args: { appearance: 'box-tinted', height: '480px' },
@@ -213,7 +213,7 @@ export const InEenPagina = {
 	},
 };
 
-export const AlleenLezen = {
+export const ZonderVeld = {
 	name: 'Zonder veld',
 	render: () => html`
 		<nldd-messenger height="360px">

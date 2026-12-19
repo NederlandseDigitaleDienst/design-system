@@ -3,14 +3,14 @@ import assistant from './chat.assistant.html?raw';
 import contact from './chat.contact.html?raw';
 import team from './chat.team.html?raw';
 import { wireAttachments } from '../attachments.js';
-import { fromTyped, now } from '../message-text.js';
+import { fromTyped, now, streamAnswer } from '../message-text.js';
 import { patternStory } from '../pattern-story.js';
 
 export default {
 	title: 'Patronen/Applicaties/Chat',
 };
 
-type Composer = HTMLElement & { busy: boolean; value: string };
+type Composer = HTMLElement & { busy: boolean };
 type Message = HTMLElement & { busy: boolean };
 
 /**
@@ -206,9 +206,7 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 	const list = root.querySelector('nldd-message-list')!;
 	const composer = root.querySelector<Composer>('nldd-message-composer')!;
 	const suggestions = composer.querySelector('[slot="top"]');
-	let timer = 0;
 
-	// The answer comes in word by word, the way a model streams it.
 	const ask = (value: string) => {
 		suggestions?.remove();
 		addOwn(list, value);
@@ -226,21 +224,7 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 		avatar.setAttribute('decorative', '');
 		answer.append(avatar);
 		list.append(answer);
-		composer.busy = true;
-		const words = 'Maak een foto van het hele dak en voeg hem toe aan Aanvraag A-1042. Team Uitvoering bekijkt hem binnen vijf werkdagen.'.split(' ');
-		const text = fromTyped('');
-		let shown = 0;
-		window.clearInterval(timer);
-		timer = window.setInterval(() => {
-			if (shown === 0) answer.append(text);
-			shown += 1;
-			text.firstElementChild!.textContent = words.slice(0, shown).join(' ');
-			if (shown === words.length || !composer.busy) {
-				window.clearInterval(timer);
-				answer.busy = false;
-				composer.busy = false;
-			}
-		}, 120);
+		streamAnswer(answer, composer, 'Maak een foto van het hele dak en voeg hem toe aan Aanvraag A-1042. Team Uitvoering bekijkt hem binnen vijf werkdagen.');
 	};
 
 	composer.addEventListener('send', (event) => ask((event as CustomEvent<{ value: string }>).detail.value));

@@ -12,10 +12,11 @@
  * on a line. A date and time adds the time, "Vandaag 14:32", centered without
  * a line: it comes more often, and lines would crowd the conversation. Use the
  * day for the first message of a day, and the day and time where the
- * conversation picks up again after a pause, as a chat app does. `new` is a line in the accent color
- * with "Nieuw", above the first message the reader has not seen. Give both a
- * `heading-level`, one below the title of the conversation, so a screen reader
- * can jump from moment to moment, and to what is new.
+ * conversation picks up again after a pause, as a chat app does. `new` is a
+ * line in the accent color with "Nieuw", above the first message the reader
+ * has not seen. Give both a `heading-level`, one below the title of the
+ * conversation, so a screen reader can jump from moment to moment, and to
+ * what is new.
  *
  * `event` is small text without a line, centered, for what happened in the
  * conversation: "Bram is toegevoegd". It is no heading. With `datetime` its
@@ -29,7 +30,7 @@
  *
  * @attr {'moment'|'new'|'event'} variant - What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with "Nieuw" above the first unread message; `event`, centered text without a line for what happened, such as someone who was added
  * @attr {string} text - What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `event`.
- * @attr {number} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. An `event` is no heading.
+ * @attr {1|2|3|4|5|6} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. An `event` is no heading.
  * @attr {string} datetime - For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time: it writes "Vandaag", "Gisteren" or the date. For `event`, when it happened: its time follows the text.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  */
@@ -45,6 +46,7 @@ import { messageListMarkerStyles } from './message-list-marker.styles.js';
 import { messageListMarkerTemplate } from './message-list-marker.template.js';
 
 export type MessageListMarkerVariant = 'moment' | 'new' | 'event';
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -67,8 +69,8 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	@property({ type: String })
 	text = '';
 
-	@property({ type: Number, attribute: 'heading-level' })
-	headingLevel?: number;
+	@property({ type: Number, reflect: true, attribute: 'heading-level' })
+	headingLevel: HeadingLevel | null = null;
 
 	@property({ type: String })
 	datetime = '';

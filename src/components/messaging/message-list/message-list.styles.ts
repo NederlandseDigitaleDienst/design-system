@@ -8,12 +8,12 @@ export const messageListStyles = css`
 	/* # Host */
 
 	:host {
-		--_message-list-padding-inline: var(--context-messenger-inline-padding, var(--semantics-list-items-indicator-inline-inset));
+		--_message-list-padding-inline: var(--context-messenger-padding-inline, var(--semantics-list-items-indicator-inline-inset));
 		--_message-list-padding-block: var(--primitives-space-16);
 		--_message-list-focus-ring-z-index: 1;
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
 		--_message-list-latest-button-inset: var(--primitives-space-24);
-		--_message-list-latest-button-shadow: var(--semantics-overlays-box-shadow);
+		--_message-list-latest-button-box-shadow: var(--semantics-overlays-box-shadow);
 
 		${inheritedTextReset}
 		display: flex;
@@ -37,14 +37,8 @@ export const messageListStyles = css`
 		flex-grow: 1;
 	}
 
-	/* A bubble has the tinted surface, and would not show on it. */
-	.message-list.is-on-tinted {
-		--context-message-bubble-background-color: var(--semantics-surfaces-base-background-color);
-	}
-
-	/* Wider than the list by its own padding, so it does not cut off the surface
-	   behind a plain message, which runs past the text. */
 	.message-list__scroller {
+		display: flex;
 		/* Holds the hidden names of continued messages, which would otherwise add
 		   their place to the height of what is around the list. */
 		position: relative;
@@ -55,7 +49,6 @@ export const messageListStyles = css`
 		overflow-anchor: none;
 		padding-block: var(--_message-list-padding-block);
 		padding-inline: var(--_message-list-padding-inline);
-		display: flex;
 		flex-direction: column;
 		flex-grow: 1;
 	}
@@ -97,7 +90,6 @@ export const messageListStyles = css`
 
 	/* # Latest button */
 
-	/* Sticky for a low nldd-messenger, which scrolls the whole list. */
 	.message-list__latest-button-anchor {
 		position: sticky;
 		inset-block-end: 0;
@@ -110,7 +102,7 @@ export const messageListStyles = css`
 		inset-block-end: var(--_message-list-latest-button-inset);
 		inset-inline-start: 50%;
 		border-radius: var(--primitives-corner-radius-full);
-		box-shadow: var(--_message-list-latest-button-shadow);
+		box-shadow: var(--_message-list-latest-button-box-shadow);
 		transform: translateX(-50%);
 	}
 

@@ -36,14 +36,10 @@ function renderText(component: NLDDMessageListMarker): TemplateResult {
 export function messageListMarkerTemplate(component: NLDDMessageListMarker): TemplateResult {
 	if (component.variant === 'event') return renderEvent(component);
 	const line = component._hasLine ? html`<span class="message-list-marker__line"></span>` : nothing;
-	const modifiers = {
-		'message-list-marker--new': component.variant === 'new',
-		'message-list-marker--moment': component.variant !== 'new',
-	};
 	// No separator role: its children are presentational, so a screen reader
 	// would lose the moment.
 	return html`
-		<div class="message-list-marker ${classMap({ ...modifiers, 'has-line': component._hasLine })}">
+		<div class="message-list-marker ${classMap({ 'has-line': component._hasLine })}">
 			${line}
 			${renderText(component)}
 			${line}

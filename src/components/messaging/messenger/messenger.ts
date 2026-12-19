@@ -33,17 +33,18 @@
  * the text in the field: the `send` of the composer does not reach anything,
  * not even a listener on the composer itself, such as `hx-trigger="send"`. The
  * line then says in red that it was not sent, until the text changes or the
- * connection is back. Once it is, the user sends it again. "Probeer opnieuw" under a
- * message that did not arrive is not there meanwhile, and comes back with the
- * connection; a click right as it goes is held as sending is, and its `action`
- * with `retry` does not reach anything. Editing and deleting it go on, as they
- * need no connection. A `closed` conversation goes
- * on elsewhere or has ended, such as in another tab or by the other side: the
- * field makes way for the reason in `closed-text`, and a button in `closed` can
- * take it up again here. The field keeps what it held, and comes back with it
- * when `closed` goes, with the focus if it was on that button. A screen reader
- * hears either line once, and again when the user sends or tries again while
- * it holds.
+ * connection is back. Once it is, the user sends it again. "Probeer opnieuw"
+ * under a message that did not arrive is not there meanwhile, and comes back
+ * with the connection; a click right as it goes is held as sending is, and its
+ * `action` with `retry` does not reach anything. Editing and deleting it go on,
+ * as they need no connection.
+ *
+ * A `closed` conversation goes on elsewhere or has ended, such as in another
+ * tab or by the other side: the field makes way for the reason in
+ * `closed-text`, and a button in `closed` can take it up again here. The field
+ * keeps what it held, and comes back with it when `closed` goes, with the
+ * focus if it was on that button. A screen reader hears either line once, and
+ * again when the user sends or tries again while it holds.
  *
  * With `attachable` on the composer, a file can be dropped anywhere on the
  * messenger: the composer takes it.
@@ -74,6 +75,8 @@ import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
 import { focusAsLastInput } from '../../../utilities/return-focus.js';
+import '../message-list/message-list.js';
+import '../message-composer/message-composer.js';
 
 /** A screen this low has no room for the messages and the field apart: every phone
  *  in landscape. In rem, as the breakpoints are. */
@@ -88,9 +91,7 @@ export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
 
 @customElement('nldd-messenger')
 export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTranslations) {
-
 	static override styles = messengerStyles;
-
 
 	@property({ type: String, reflect: true })
 	appearance?: MessengerAppearance;
@@ -123,6 +124,10 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	@state()
 	_announced = '';
 
+	/** @internal Whether the status is out of the live region for a moment. */
+	@state()
+	_repeating = false;
+
 	@query('.messenger')
 	private _frame!: HTMLElement;
 
@@ -135,6 +140,12 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	private _resize: ResizeObserver | null = null;
 	private _lowScreen = matchMedia(LOW_SCREEN);
+	private _repeatTimer = 0;
+	/** Whether focus was last on what takes the conversation up again: an app
+	 *  may take that button away as `closed` goes, with the focus on it. */
+	private _focusWasInClosed = false;
+	/** Where the focus goes after an update that took its element out of view. */
+	private _focusTo: 'closed' | 'footer' | null = null;
 
 	constructor() {
 		super();
@@ -144,10 +155,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.addEventListener('focusin', this._handleFocusIn);
 		this.addEventListener('input', this._handleInput);
 	}
-
-	/** Whether focus was last on what takes the conversation up again: an app
-	 *  may take that button away as `closed` goes, with the focus on it. */
-	private _focusWasInClosed = false;
 
 	private _handleFocusIn = (event: FocusEvent): void => {
 		this._focusWasInClosed = event.target instanceof Element && Boolean(event.target.closest('[slot="closed"]'));
@@ -180,12 +187,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._repeatStatus();
 	};
 
-	/** @internal Whether the status is out of the live region for a moment. */
-	@state()
-	_repeating = false;
-
-	private _repeatTimer = 0;
-
 	/** The user sent while it cannot: the line was heard once already, so it is
 	 *  taken out of the live region and put back, and heard again. */
 	private _repeatStatus(): void {
@@ -204,7 +205,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (this.reconnecting) return this._t(this._unsent ? 'components.messenger.unsent-text' : 'components.messenger.reconnecting-text');
 		return '';
 	}
-
 
 	override connectedCallback(): void {
 		super.connectedCallback();
@@ -246,16 +246,16 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (low !== this._isLow) {
 			this._isLow = low;
 			await this.updateComplete;
-			this._list?._handleResize?.();
+			this._list?._handleResize();
 		}
 		// The list follows its own messages, and here the field under them too.
 		// A field higher than the view is left to the browser, which follows the caret.
-		else if (low && this._footer.offsetHeight < height) this._list?._handleResize?.();
+		else if (low && this._footer.offsetHeight < height) this._list?._handleResize();
 	};
 
 	/** @internal The list follows the scroll of the messenger on a low screen. */
 	_handleScroll = (): void => {
-		if (this._isLow) this._list?._handleScroll?.();
+		if (this._isLow) this._list?._handleScroll();
 	};
 
 	override willUpdate(changed: PropertyValues): void {
@@ -271,8 +271,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		}
 	}
 
-	private _focusTo: 'closed' | 'footer' | null = null;
-
 	override updated(changed: PropertyValues): void {
 		if (this._focusTo) {
 			const target = this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`);
@@ -286,7 +284,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = held;
 		}
 		// The surface under the messages can be another one now.
-		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface?.();
+		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();
 	}
 
 	/** @internal Whether it takes the room that is left, or is a block. */
@@ -303,7 +301,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		return messengerTemplate(this);
 	}
 }
-
 
 declare global {
 	interface HTMLElementTagNameMap {
