@@ -58,7 +58,7 @@ export default {
 			description: 'Met een eigen vlak, zoals in de berichtenapps, of zonder, onder de naam en de tijd. Leeg neemt hij die van de lijst over, en anders `bubble`',
 		},
 		outgoing: {
-			description: 'Een bericht dat de gebruiker stuurde: als bubble aan de eindkant, in de accentkleur',
+			description: 'Een bericht dat de gebruiker stuurde: als bubble aan de eindkant, in een tint van de themakleur',
 		},
 		authorRole: {
 			name: 'author-role',
@@ -154,7 +154,7 @@ export const Varianten = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubble die je zelf stuurde (`outgoing`) aan de eindkant, in de accentkleur en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd. Met `author-role` staat de rol van de auteur als tag naast de naam.' } },
+		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubble die je zelf stuurde (`outgoing`) aan de eindkant, in een tint van de themakleur en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd. Met `author-role` staat de rol van de auteur als tag naast de naam.' } },
 	},
 };
 
@@ -207,7 +207,8 @@ export const ToestandUnsent = {
 			</nldd-rich-text>
 		</nldd-message>
 		<nldd-spacer size="24"></nldd-spacer>
-		<nldd-message variant="plain" author="Jij" actions="copy reply" unsent error-text="Niet verstuurd: geen verbinding">
+		<nldd-message variant="plain" author="Sanne Visser" actions="copy reply" unsent error-text="Niet verstuurd: geen verbinding">
+			<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Die doe ik morgen.</p>
 			</nldd-rich-text>
@@ -236,7 +237,8 @@ export const ToestandEditing = {
 			</nldd-rich-text>
 		</nldd-message>
 		<nldd-spacer size="24"></nldd-spacer>
-		<nldd-message variant="plain" author="Jij" actions="copy edit delete" @action=${startEditing} @edit-save=${saveEdit}>
+		<nldd-message variant="plain" author="Sanne Visser" actions="copy edit delete" @action=${startEditing} @edit-save=${saveEdit}>
+			<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
 			</nldd-rich-text>
@@ -256,7 +258,8 @@ const saveMarkdown = (event: Event) => {
 export const MetEenEditor = {
 	name: 'Met een editor',
 	render: () => html`
-		<nldd-message variant="plain" author="Jij" actions="copy edit delete" editing @action=${startEditing} @edit-save=${saveMarkdown}>
+		<nldd-message variant="plain" author="Sanne Visser" actions="copy edit delete" editing @action=${startEditing} @edit-save=${saveMarkdown}>
+			<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Die doe ik <strong>morgen</strong>.</p>
 			</nldd-rich-text>

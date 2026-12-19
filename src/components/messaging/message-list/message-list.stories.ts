@@ -56,8 +56,10 @@ const anouk = (text: string, datetime: string) => html`
 	</nldd-message>
 `;
 
-const own = (text: string, datetime: string) => html`
-	<nldd-message author="Jij" datetime=${datetime} outgoing>
+/** A message of the user: "Jij" beside a bubble, their own name in a group. */
+const own = (text: string, datetime: string, plain = false) => html`
+	<nldd-message author=${plain ? 'Sanne Visser' : 'Jij'} datetime=${datetime} outgoing>
+		${plain ? html`<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>` : nothing}
 		<nldd-rich-text spacing="tight">
 			<p>${text}</p>
 		</nldd-rich-text>
@@ -76,8 +78,8 @@ const Template = ({ variant, accessibleLabel, hideAuthors, noScroll, loading }: 
 		<nldd-message-list-marker datetime=${daysAgo(1)} heading-level="2"></nldd-message-list-marker>
 		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', `${daysAgo(1)}T16:02`)}
 		${anouk('Welke stukken heb je nog van mij nodig?', `${daysAgo(1)}T16:02`)}
-		${own('De offerte van de dakisolatie en een foto van het dak.', `${daysAgo(1)}T16:10`)}
-		${own('Een foto met je telefoon is goed genoeg.', `${daysAgo(1)}T16:10`)}
+		${own('De offerte van de dakisolatie en een foto van het dak.', `${daysAgo(1)}T16:10`, variant === 'plain')}
+		${own('Een foto met je telefoon is goed genoeg.', `${daysAgo(1)}T16:10`, variant === 'plain')}
 		<nldd-message-list-marker datetime=${daysAgo(0)} heading-level="2"></nldd-message-list-marker>
 		${anouk('De offerte staat erbij.', `${daysAgo(0)}T09:14`)}
 		<nldd-message-list-marker variant="new" heading-level="2"></nldd-message-list-marker>
@@ -111,6 +113,46 @@ export const MetNoScroll = {
 	args: { variant: 'plain', noScroll: true, accessibleLabel: 'Berichten over Aanvraag A-1042' },
 	parameters: {
 		docs: { description: { story: 'Met `no-scroll` groeit de lijst met zijn berichten en scrolt de pagina, voor berichten op een pagina over iets anders. Hij groepeert nog en leest nieuwe berichten voor, maar heeft geen knop naar het nieuwste en vraagt bovenaan niet om oudere berichten.' } },
+	},
+};
+
+let older = 0;
+
+const loadOlder = (event: Event): void => {
+	const list = event.target as NLDDMessageList;
+	if (list.loading || older >= 3) return;
+	list.loading = true;
+	window.setTimeout(() => {
+		older += 1;
+		const first = list.firstElementChild;
+		for (let i = 3; i > 0; i -= 1) {
+			const message = document.createElement('nldd-message');
+			message.setAttribute('author', i % 2 ? 'Anouk de Vries' : 'Jij');
+			if (i % 2 === 0) message.setAttribute('outgoing', '');
+			const avatar = i % 2 ? '<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>' : '';
+			message.innerHTML = `${avatar}<nldd-rich-text spacing="tight"><p>Ouder bericht ${older}.${i}</p></nldd-rich-text>`;
+			list.insertBefore(message, first);
+		}
+		list.loading = false;
+	}, 800);
+};
+
+export const OudereBerichtenLaden = {
+	name: 'Oudere berichten laden',
+	render: () => {
+		older = 0;
+		return html`
+			<nldd-message-list
+				style="height: 360px"
+				accessible-label="Gesprek met Anouk de Vries"
+				@load-more=${loadOlder}
+			>
+				${Array.from({ length: 8 }, (_, i) => (i % 2 ? own(`Bericht ${i + 1}`, '') : anouk(`Bericht ${i + 1}`, '')))}
+			</nldd-message-list>
+		`;
+	},
+	parameters: {
+		docs: { description: { story: 'Scroll naar boven: bij de bovenkant vuurt de lijst `load-more`, en ook als de berichten de lijst nog niet vullen. Zet `loading` aan, zet de oudere berichten voor het eerste, en zet `loading` weer uit. Het bericht dat je las blijft staan waar het stond.' } },
 	},
 };
 
@@ -164,45 +206,5 @@ export const MetEenAssistent = {
 	`,
 	parameters: {
 		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`. Stel een vraag: het antwoord komt binnen met `busy`, de lijst blijft bij het nieuwste woord, en een schermlezer hoort het antwoord als het klaar is.' } },
-	},
-};
-
-let older = 0;
-
-const loadOlder = (event: Event): void => {
-	const list = event.target as NLDDMessageList;
-	if (list.loading || older >= 3) return;
-	list.loading = true;
-	window.setTimeout(() => {
-		older += 1;
-		const first = list.firstElementChild;
-		for (let i = 3; i > 0; i -= 1) {
-			const message = document.createElement('nldd-message');
-			message.setAttribute('author', i % 2 ? 'Anouk de Vries' : 'Jij');
-			if (i % 2 === 0) message.setAttribute('outgoing', '');
-			const avatar = i % 2 ? '<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>' : '';
-			message.innerHTML = `${avatar}<nldd-rich-text spacing="tight"><p>Ouder bericht ${older}.${i}</p></nldd-rich-text>`;
-			list.insertBefore(message, first);
-		}
-		list.loading = false;
-	}, 800);
-};
-
-export const OudereBerichtenLaden = {
-	name: 'Oudere berichten laden',
-	render: () => {
-		older = 0;
-		return html`
-			<nldd-message-list
-				style="height: 360px"
-				accessible-label="Gesprek met Anouk de Vries"
-				@load-more=${loadOlder}
-			>
-				${Array.from({ length: 8 }, (_, i) => (i % 2 ? own(`Bericht ${i + 1}`, '') : anouk(`Bericht ${i + 1}`, '')))}
-			</nldd-message-list>
-		`;
-	},
-	parameters: {
-		docs: { description: { story: 'Scroll naar boven: bij de bovenkant vuurt de lijst `load-more`, en ook als de berichten de lijst nog niet vullen. Zet `loading` aan, zet de oudere berichten voor het eerste, en zet `loading` weer uit. Het bericht dat je las blijft staan waar het stond.' } },
 	},
 };

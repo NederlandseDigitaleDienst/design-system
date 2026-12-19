@@ -744,7 +744,7 @@ export const EmbeddedMetWerkbalk = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met `embedded` valt het kader weg en zorgt de compositie eromheen voor de randen. De werkbalk staat gelijk met de tekst, met 8px tot de scheidingslijn.',
+				story: 'Met `embedded` valt het kader weg en zorgt de compositie eromheen voor de randen. De werkbalk staat gelijk met de tekst.',
 			},
 		},
 	},

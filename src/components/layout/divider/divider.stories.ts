@@ -10,7 +10,7 @@ import '../../content/text/text.js';
  * ```html
  * <nldd-divider></nldd-divider>
  * <nldd-divider text="of"></nldd-divider>
- * <nldd-divider text="Vandaag" heading-level="2"></nldd-divider>
+ * <nldd-divider text="Afgerond" heading-level="2"></nldd-divider>
  * ```
  */
 export default {
@@ -57,9 +57,9 @@ export const Standaard = Template.bind({});
 export const KleurAccent = {
 	name: 'Kleur accent',
 	render: Template,
-	args: { color: 'accent', text: 'Nieuw', headingLevel: 2 },
+	args: { color: 'accent', text: 'Te doen', headingLevel: 2 },
 	parameters: {
-		docs: { description: { story: 'Voor een plek die aandacht vraagt, zoals waar iets nieuws begint. Tussen de berichten van een `nldd-message-list` is dat een `nldd-message-list-marker`.' } },
+		docs: { description: { story: 'Voor een plek die aandacht vraagt, zoals wat nog te doen is. Tussen de berichten van een `nldd-message-list` staat "Nieuw" in een `nldd-message-list-marker`.' } },
 	},
 };
 
@@ -75,8 +75,8 @@ export const MetEenLabel = {
 export const AlsKop = {
 	name: 'Als kop',
 	render: Template,
-	args: { text: 'Vandaag', headingLevel: 2 },
+	args: { text: 'Afgerond', headingLevel: 2 },
 	parameters: {
-		docs: { description: { story: 'Een label dat benoemt wat erna komt, zoals een dag boven de berichten van die dag, is een kop. Met `heading-level` springt een schermlezer ernaartoe. Het ziet er hetzelfde uit.' } },
+		docs: { description: { story: 'Een label dat benoemt wat erna komt, zoals "Afgerond" boven wat klaar is, is een kop. Met `heading-level` springt een schermlezer ernaartoe. Het ziet er hetzelfde uit.' } },
 	},
 };

@@ -194,7 +194,7 @@ nldd-shell
 
 ## Waarom zo
 
-**Elk gesprek staat in een messenger, waar het ook staat.** Een [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger) zet de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) boven de [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) en laat alleen de berichten scrollen. Het veld blijft in beeld, en een kort gesprek begint onderaan, bij het veld. Geef de lijst geen eigen hoogte en zet er geen sectie omheen: dat regelt de messenger.
+**Elk gesprek staat in een messenger, waar het ook staat.** Een [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger) zet de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) boven de [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) en laat alleen de berichten scrollen. Het veld blijft in beeld, en een kort gesprek begint onderaan, bij het veld. Geef de lijst geen eigen hoogte en zet er geen sectie omheen: dat regelt de messenger. Een sectie om de messenger zelf mag wel, zie [op een pagina](#op-een-pagina).
 
 **Vult het gesprek het scherm, zet de messenger dan direct in de pagina.** In een [`nldd-page`](../../nldd-design/reference.md#nldd-page) neemt hij de ruimte onder de titelbalk. De pagina scrollt dan zelf niet, maar houdt de titelbalk, de terugknop en de plek van de hoofdinhoud voor een schermlezer. Is het gesprek een onderdeel van een pagina, zie dan [op een pagina](#op-een-pagina).
 
