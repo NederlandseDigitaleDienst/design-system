@@ -1,5 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
@@ -368,7 +369,8 @@ export function renderEmoji(component: NLDDMessage): TemplateResult {
 function renderEmojiMenu(component: NLDDMessage): TemplateResult | typeof nothing {
 	if (!component._reactionsReady || component.reactionPopover || !component._canReact) return nothing;
 	return html`
-		<nldd-menu class="message__emoji"
+		<nldd-menu
+			${ref(component._emojiMenu)}
 			variant="popover"
 			placement="top"
 			accessible-label=${component._t('components.message.emoji-accessible-label')}

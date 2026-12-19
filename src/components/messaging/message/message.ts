@@ -178,6 +178,7 @@
  */
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { createRef } from 'lit/directives/ref.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
@@ -949,10 +950,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return (root.getElementById?.(this.reactionPopover) as NLDDPopover | null) ?? null;
 	}
 
+	/** @internal Its own menu of six emoji, once it is drawn. */
+	_emojiMenu = createRef<NLDDMenu>();
+
 	/** @internal What `react` opens: the popover of the app, or its own six emoji. */
 	get _emojiTarget(): NLDDPopover | NLDDMenu | null {
 		if (this.reactionPopover) return this._appPopover;
-		return this.renderRoot.querySelector<NLDDMenu>('.message__emoji');
+		return this._emojiMenu.value ?? null;
 	}
 
 	/** @internal The name of a button, with whose message it is, as every message has it. */

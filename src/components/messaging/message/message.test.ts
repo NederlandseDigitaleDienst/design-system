@@ -760,8 +760,8 @@ describe('nldd-message', () => {
 			await waitForUpdate(el);
 			const fired = actions();
 			press(buttons()[0]);
-			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('.message__emoji')?.matches(':popover-open')).toBe(true));
-			const popover = el.shadowRoot!.querySelector<HTMLElement & { anchorElement: Element | null }>('.message__emoji')!;
+			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('nldd-menu[accessible-label="Emoji"]')?.matches(':popover-open')).toBe(true));
+			const popover = el.shadowRoot!.querySelector<HTMLElement & { anchorElement: Element | null }>('nldd-menu[accessible-label="Emoji"]')!;
 			expect(popover.anchorElement).toBe(buttons()[0]);
 			const emoji = [...popover.querySelectorAll('nldd-toggle-button')];
 			expect(emoji.filter((button) => button.hasAttribute('selected')).map((button) => button.getAttribute('value'))).toEqual(['🎉']);
@@ -854,8 +854,8 @@ describe('nldd-message', () => {
 			expect(add.getBoundingClientRect().width).toBe(34);
 			press(add);
 			// Drawn on the first press, without a hover before it.
-			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('.message__emoji')?.matches(':popover-open')).toBe(true));
-			const emoji = el.shadowRoot!.querySelector<HTMLElement & { anchorElement: Element | null }>('.message__emoji')!;
+			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('nldd-menu[accessible-label="Emoji"]')?.matches(':popover-open')).toBe(true));
+			const emoji = el.shadowRoot!.querySelector<HTMLElement & { anchorElement: Element | null }>('nldd-menu[accessible-label="Emoji"]')!;
 			await waitForUpdate(el);
 			expect([emoji.anchorElement, add.hasAttribute('expanded'), buttons()[0].hasAttribute('expanded')]).toEqual([add, true, false]);
 			press(emoji.querySelector('[value="❤️"]')!);

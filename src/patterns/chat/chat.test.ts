@@ -208,8 +208,8 @@ describe('patroon: chat', () => {
 		};
 		const pick = async (message: Element, button: Element, emoji: string) => {
 			await click(message, button);
-			await vi.waitFor(() => expect(message.shadowRoot!.querySelector('.message__emoji')?.matches(':popover-open')).toBe(true));
-			const menu = message.shadowRoot!.querySelector('.message__emoji')!;
+			await vi.waitFor(() => expect(message.shadowRoot!.querySelector('nldd-menu[accessible-label="Emoji"]')?.matches(':popover-open')).toBe(true));
+			const menu = message.shadowRoot!.querySelector('nldd-menu[accessible-label="Emoji"]')!;
 			menu.querySelector(`[value="${emoji}"]`)!.shadowRoot!.querySelector<HTMLElement>('.toggle-button')!.click();
 			await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(false));
 			await waitForUpdate(message as HTMLElement);
