@@ -166,22 +166,22 @@ describe('patroon: chat', () => {
 		// Last but for someone who is typing: where it arrives for the others too.
 		const isLatest = () => list.lastElementChild!.previousElementSibling === own;
 
-		own.setAttribute('invalid', '');
+		own.setAttribute('unsent', '');
 		expect(isLatest()).toBe(false);
 		act('retry');
-		expect(own.hasAttribute('invalid')).toBe(false);
+		expect(own.hasAttribute('unsent')).toBe(false);
 		expect(isLatest()).toBe(true);
 		list.insertBefore(own, list.firstElementChild);
 
-		own.setAttribute('invalid', '');
+		own.setAttribute('unsent', '');
 		act('edit');
 		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Korter' } }));
-		expect(own.hasAttribute('invalid')).toBe(false);
+		expect(own.hasAttribute('unsent')).toBe(false);
 		expect(own.textContent).toContain('Korter');
 		expect(own.hasAttribute('edited')).toBe(false);
 		expect(isLatest()).toBe(true);
 
-		own.setAttribute('invalid', '');
+		own.setAttribute('unsent', '');
 		act('delete');
 		expect(own.isConnected).toBe(false);
 		expect(dialog.open).toBe(false);

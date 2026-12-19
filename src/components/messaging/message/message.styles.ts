@@ -682,7 +682,7 @@ export const messageStyles = css`
 		display: none;
 	}
 
-	.message.is-invalid .message__error {
+	.message.is-unsent .message__error {
 		display: flex;
 		max-width: 100%;
 		flex-direction: column;
@@ -694,8 +694,12 @@ export const messageStyles = css`
 		display: none;
 	}
 
-	.message--bubble.is-invalid .message__error {
+	.message--bubble.is-unsent .message__error {
 		padding-block-start: var(--_message-error-bubble-padding-block-start);
+	}
+
+	.message--bubble.has-avatar.is-unsent .message__error {
+		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
 	}
 
 	.message--bubble.is-outgoing .message__error {

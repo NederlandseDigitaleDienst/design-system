@@ -33,7 +33,7 @@ export default {
 	},
 	argTypes: {
 		text: {
-			description: 'Wat er staat. Vervangt het moment uit `datetime` en "Nieuw"; nodig bij `event`',
+			description: 'Wat er staat. Vervangt het moment uit `datetime` en "Nieuw"; nodig bij `system`',
 		},
 		headingLevel: {
 			control: 'select',
@@ -79,7 +79,7 @@ const anouk = (text: string, datetime: string) => html`
  * "Nieuw", boven het eerste bericht dat de lezer nog niet zag. Allebei zijn ze
  * een kop met `heading-level`, zodat een schermlezer van moment naar moment
  * springt.
- * Een `event` is kleine tekst zonder lijn en geen kop, met de tijd erachter als
+ * Een `system` is kleine tekst zonder lijn en geen kop, met de tijd erachter als
  * hij een `datetime` heeft.
  */
 export const Varianten = {
@@ -89,7 +89,7 @@ export const Varianten = {
 			${anouk('Dossier D-318 is compleet.', `${daysAgo(1)}T16:02`)}
 			<nldd-message-list-marker datetime=${daysAgo(0)} heading-level="2"></nldd-message-list-marker>
 			<nldd-message-list-marker
-				variant="event"
+				variant="system"
 				text="Noor Bakker is toegevoegd"
 				datetime=${`${daysAgo(0)}T09:10`}
 			></nldd-message-list-marker>

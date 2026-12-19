@@ -205,7 +205,7 @@ function renderError(component: NLDDMessage): TemplateResult {
 	const remove = component._t('components.message.delete-action');
 	return html`
 		<div class="message__error">
-			${component._isInvalid ? html`
+			${component._isUnsent ? html`
 				<div class="message__error-content">
 					<span class="message__error-icon">
 						<nldd-icon
@@ -252,7 +252,7 @@ function renderError(component: NLDDMessage): TemplateResult {
 		<span class="message__error-announcer"
 			role="status"
 		>
-			${component._isInvalid ? text : ''}
+			${component._isUnsent ? text : ''}
 		</span>
 	`;
 }
@@ -286,7 +286,7 @@ function renderGivenBy(component: NLDDMessage, reaction: MessageReaction): Templ
  */
 function renderReactionRow(component: NLDDMessage): TemplateResult | typeof nothing {
 	const reactions = component._reactions;
-	if (!reactions.length || component._isInvalid) return nothing;
+	if (!reactions.length || component._isUnsent) return nothing;
 	const canReact = component._canReact;
 	const { icon, text } = MESSAGE_ACTIONS.react;
 	return html`
@@ -395,7 +395,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-outgoing': component.outgoing,
 		'is-continued': component.continued,
 		'is-busy': component.busy,
-		'is-invalid': component._isInvalid,
+		'is-unsent': component._isUnsent,
 		'is-editing': component.editing,
 		'is-deleted': component.deleted,
 		'is-on-tinted': component._listOnTinted,

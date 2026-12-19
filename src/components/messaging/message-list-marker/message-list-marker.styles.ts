@@ -14,8 +14,8 @@ export const messageListMarkerStyles = css`
 		--_message-list-marker-line-min-width: var(--primitives-space-12);
 		--_message-list-marker-text-color: var(--context-content-secondary-color);
 		--_message-list-marker-text-font: var(--primitives-font-body-sm-medium-snug);
-		--_message-list-marker-event-column-gap: var(--primitives-space-6);
-		--_message-list-marker-event-font: var(--primitives-font-body-sm-regular-snug);
+		--_message-list-marker-system-column-gap: var(--primitives-space-6);
+		--_message-list-marker-system-font: var(--primitives-font-body-sm-regular-snug);
 
 		${inheritedTextReset}
 		box-sizing: border-box;
@@ -47,14 +47,14 @@ export const messageListMarkerStyles = css`
 		justify-content: center;
 	}
 
-	.message-list-marker--event {
+	.message-list-marker--system {
 		flex-wrap: wrap;
-		column-gap: var(--_message-list-marker-event-column-gap);
+		column-gap: var(--_message-list-marker-system-column-gap);
 		row-gap: 0;
 		text-align: center;
 		color: var(--_message-list-marker-text-color);
 		--context-content-color: var(--_message-list-marker-text-color);
-		font: var(--_message-list-marker-event-font);
+		font: var(--_message-list-marker-system-font);
 	}
 
 
@@ -83,7 +83,7 @@ export const messageListMarkerStyles = css`
 		overflow-wrap: anywhere;
 	}
 
-	.message-list-marker--event .message-list-marker__text {
+	.message-list-marker--system .message-list-marker__text {
 		font: inherit;
 	}
 

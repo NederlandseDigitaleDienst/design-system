@@ -44,7 +44,7 @@ export default {
 		errorText: '',
 		rating: undefined,
 		busy: false,
-		invalid: false,
+		unsent: false,
 		editing: false,
 		edited: false,
 		deleted: false,
@@ -95,7 +95,7 @@ const Template = ({
 	errorText,
 	rating,
 	busy,
-	invalid,
+	unsent,
 	editing,
 	edited,
 	deleted,
@@ -114,7 +114,7 @@ const Template = ({
 		error-text=${errorText || nothing}
 		rating=${rating || nothing}
 		?busy=${busy}
-		?invalid=${invalid}
+		?unsent=${unsent}
 		?editing=${editing}
 		?edited=${edited}
 		?deleted=${deleted}
@@ -198,23 +198,23 @@ export const ToestandBusy = {
 	},
 };
 
-export const ToestandInvalid = {
-	name: 'Toestand invalid',
+export const ToestandUnsent = {
+	name: 'Toestand unsent',
 	render: () => html`
-		<nldd-message outgoing author="Jij" actions="copy reply" invalid>
+		<nldd-message outgoing author="Jij" actions="copy reply" unsent>
 			<nldd-rich-text spacing="tight">
 				<p>Die doe ik morgen.</p>
 			</nldd-rich-text>
 		</nldd-message>
 		<nldd-spacer size="24"></nldd-spacer>
-		<nldd-message variant="plain" author="Jij" actions="copy reply" invalid error-text="Niet verstuurd: het bericht is te lang">
+		<nldd-message variant="plain" author="Jij" actions="copy reply" unsent error-text="Niet verstuurd: het bericht is te lang">
 			<nldd-rich-text spacing="tight">
 				<p>Die doe ik morgen.</p>
 			</nldd-rich-text>
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Met `invalid` kwam het bericht niet aan. Het blijft staan, met "Niet verstuurd" eronder, of de reden uit `error-text`, en knoppen om het opnieuw te proberen, te bewerken of te verwijderen. Bewerken kan altijd, ook als `actions` geen `edit` heeft, want niemand heeft het bericht gelezen. De andere acties en de reacties zijn weg tot het aankomt.' } },
+		docs: { description: { story: 'Met `unsent` kwam het bericht niet aan. Het blijft staan, met "Niet verstuurd" eronder, of de reden uit `error-text`, en knoppen om het opnieuw te proberen, te bewerken of te verwijderen. Bewerken kan altijd, ook als `actions` geen `edit` heeft, want niemand heeft het bericht gelezen. De andere acties en de reacties zijn weg tot het aankomt.' } },
 	},
 };
 

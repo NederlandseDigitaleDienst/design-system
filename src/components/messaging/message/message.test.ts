@@ -146,7 +146,7 @@ describe('nldd-message', () => {
 
 	describe('deleted', () => {
 		it('says so in place of its text, with its author and time, and shows nothing else', async () => {
-			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" actions="react reply copy" edited invalid reactions='[{"emoji":"👍","count":2}]' deleted>
+			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" actions="react reply copy" edited unsent reactions='[{"emoji":"👍","count":2}]' deleted>
 				<nldd-avatar slot="avatar" name="Anouk"></nldd-avatar>
 				<span slot="quote">Een quote</span>
 				<span slot="footer">Bron</span>
@@ -1073,14 +1073,14 @@ describe('nldd-message', () => {
 		const status = () => el.shadowRoot!.querySelector<HTMLElement>('.message__error-announcer')!;
 		const errorButtons = () => [...line().querySelectorAll<HTMLElement & { text: string; accessibleLabel: string }>('nldd-button')];
 
-		it('shows nothing until it is invalid', async () => {
+		it('shows nothing until it is unsent', async () => {
 			el = await fixture('<nldd-message author="Jij" outgoing>Die doe ik morgen.</nldd-message>');
 			expect(getComputedStyle(line()).display).toBe('none');
 			expect(status().textContent!.trim()).toBe('');
 		});
 
 		it('says it was not sent, with buttons to try again, edit and delete', async () => {
-			el = await fixture('<nldd-message author="Jij" outgoing invalid>Die doe ik morgen.</nldd-message>');
+			el = await fixture('<nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message>');
 			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
 			expect(getComputedStyle(line()).display).toBe('flex');
 			expect(line().querySelector('.message__error-text')!.textContent!.trim()).toBe('Niet verstuurd');
@@ -1089,7 +1089,7 @@ describe('nldd-message', () => {
 		});
 
 		it('offers to edit it, whatever its actions say', async () => {
-			el = await fixture('<nldd-message author="Jij" outgoing invalid actions="copy">Die doe ik morgen.</nldd-message>');
+			el = await fixture('<nldd-message author="Jij" outgoing unsent actions="copy">Die doe ik morgen.</nldd-message>');
 			expect(errorButtons().map((button) => button.getAttribute('text'))).toEqual(['Probeer opnieuw', 'Bewerken', 'Verwijder']);
 			const fired: string[] = [];
 			el.addEventListener('action', (event) => fired.push((event as CustomEvent<{ action: string }>).detail.action));
@@ -1098,7 +1098,7 @@ describe('nldd-message', () => {
 		});
 
 		it('says why with error-text', async () => {
-			el = await fixture('<nldd-message author="Jij" outgoing invalid error-text="Te lang">Die doe ik morgen.</nldd-message>');
+			el = await fixture('<nldd-message author="Jij" outgoing unsent error-text="Te lang">Die doe ik morgen.</nldd-message>');
 			expect(line().querySelector('.message__error-text')!.textContent!.trim()).toBe('Te lang');
 		});
 
@@ -1106,7 +1106,7 @@ describe('nldd-message', () => {
 			el = await fixture('<nldd-message author="Jij" outgoing>Die doe ik morgen.</nldd-message>');
 			const region = status();
 			expect(region.getAttribute('role')).toBe('status');
-			el.invalid = true;
+			el.unsent = true;
 			await waitForUpdate(el);
 			expect(status()).toBe(region);
 			expect(region.textContent!.trim()).toBe('Niet verstuurd');
@@ -1114,7 +1114,7 @@ describe('nldd-message', () => {
 		});
 
 		it('fires action with retry and with delete', async () => {
-			el = await fixture('<nldd-message author="Jij" outgoing invalid>Die doe ik morgen.</nldd-message>');
+			el = await fixture('<nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message>');
 			const fired: string[] = [];
 			el.addEventListener('action', (event) => fired.push((event as CustomEvent<{ action: string }>).detail.action));
 			for (const button of errorButtons()) button.click();
@@ -1125,17 +1125,17 @@ describe('nldd-message', () => {
 			el = await fixture(`<nldd-message author="Jij" outgoing actions="copy reply" reactions='[{"emoji":"👍","count":1}]'>Die doe ik morgen.</nldd-message>`);
 			await vi.waitFor(() => expect(buttons().length).toBeGreaterThan(0));
 			expect(el.shadowRoot!.querySelector('.message__reactions')).not.toBeNull();
-			el.invalid = true;
+			el.unsent = true;
 			await waitForUpdate(el);
 			expect(buttons()).toEqual([]);
 			expect(el.shadowRoot!.querySelector('.message__reactions')).toBeNull();
-			el.invalid = false;
+			el.unsent = false;
 			await waitForUpdate(el);
 			expect(buttons().length).toBeGreaterThan(0);
 		});
 
 		it('puts the line on the end side under your own bubble', async () => {
-			el = await fixture('<div style="width: 600px"><nldd-message author="Jij" outgoing invalid>Die doe ik morgen.</nldd-message></div>');
+			el = await fixture('<div style="width: 600px"><nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message></div>');
 			el = el.querySelector('nldd-message')! as NLDDMessage;
 			await waitForUpdate(el);
 			const row = line().getBoundingClientRect();
@@ -1286,8 +1286,8 @@ describe('nldd-message', () => {
 			});
 		});
 
-		it('gives up the surface of a bubble, and the line of invalid', async () => {
-			el = await fixture<NLDDMessage>(html('invalid'));
+		it('gives up the surface of a bubble, and the line of unsent', async () => {
+			el = await fixture<NLDDMessage>(html('unsent'));
 			await open();
 			const content = getComputedStyle(el.shadowRoot!.querySelector('.message__content')!);
 			expect(content.backgroundColor).toBe('rgba(0, 0, 0, 0)');

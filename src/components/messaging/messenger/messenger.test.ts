@@ -312,7 +312,7 @@ describe('nldd-messenger', () => {
 	});
 
 	it('offers no trying again while it reconnects, and holds a click right as it goes', async () => {
-		await make(markup(0, 'height="400px"').replace('</nldd-message-list>', `${message('Hallo', 'outgoing invalid')}${message('Wie pakt het op?', 'actions="retry"')}</nldd-message-list>`));
+		await make(markup(0, 'height="400px"').replace('</nldd-message-list>', `${message('Hallo', 'outgoing unsent')}${message('Wie pakt het op?', 'actions="retry"')}</nldd-message-list>`));
 		const [unsent, answer] = messenger().querySelectorAll('nldd-message');
 		const heard = () => messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
 		const actions: string[] = [];
@@ -347,7 +347,7 @@ describe('nldd-messenger', () => {
 		expect(actions).toEqual(['edit', 'delete']);
 
 		// A message that comes in meanwhile knows too.
-		messenger().querySelector('nldd-message-list')!.insertAdjacentHTML('beforeend', message('Nieuw', 'outgoing invalid'));
+		messenger().querySelector('nldd-message-list')!.insertAdjacentHTML('beforeend', message('Nieuw', 'outgoing unsent'));
 		const fresh = [...messenger().querySelectorAll('nldd-message')].at(-1)!;
 		await waitForUpdate(fresh);
 		expect(fresh.shadowRoot!.querySelector('nldd-button[data-action="retry"]')).toBeNull();

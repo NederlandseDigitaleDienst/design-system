@@ -107,9 +107,9 @@ describe('nldd-message-list-marker', () => {
 		});
 	});
 
-	describe('event', () => {
+	describe('system', () => {
 		it('says its text with its time after it, without a line, and is no heading', async () => {
-			const shadow = await make(`variant="event" text="Noor Bakker is toegevoegd" datetime="${daysAgo(0)}T09:10" heading-level="2"`);
+			const shadow = await make(`variant="system" text="Noor Bakker is toegevoegd" datetime="${daysAgo(0)}T09:10" heading-level="2"`);
 			expect(text()).toBe('Noor Bakker is toegevoegd');
 			expect(shadow.querySelector('time')!.textContent).toBe('09:10');
 			expect(shadow.querySelector('h2, .message-list-marker__line')).toBeNull();
@@ -117,7 +117,7 @@ describe('nldd-message-list-marker', () => {
 		});
 
 		it('shows no time for a date alone', async () => {
-			const shadow = await make(`variant="event" text="Het gesprek is gesloten" datetime="${daysAgo(0)}"`);
+			const shadow = await make(`variant="system" text="Het gesprek is gesloten" datetime="${daysAgo(0)}"`);
 			expect(shadow.querySelector('time')).toBeNull();
 		});
 	});

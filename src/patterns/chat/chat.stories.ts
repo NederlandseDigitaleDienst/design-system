@@ -145,11 +145,11 @@ function wireActions(root: HTMLElement): void {
 		} else if (action === 'edit') {
 			// In its own place: what you were writing stays in the field.
 			message.setAttribute('editing', '');
-		} else if (action === 'retry' && message.hasAttribute('invalid')) {
+		} else if (action === 'retry' && message.hasAttribute('unsent')) {
 			// Sent again, so it comes after what was said meanwhile; here it arrives.
-			message.removeAttribute('invalid');
+			message.removeAttribute('unsent');
 			toLatest(list, message);
-		} else if (action === 'delete' && message.hasAttribute('invalid')) {
+		} else if (action === 'delete' && message.hasAttribute('unsent')) {
 			// Nobody read it, so there is nothing to confirm.
 			message.remove();
 			composer.focus();
@@ -164,8 +164,8 @@ function wireActions(root: HTMLElement): void {
 		const { value } = (event as CustomEvent<{ value: string }>).detail;
 		message.querySelector(':scope > nldd-rich-text')!.replaceWith(fromTyped(value));
 		// One that never arrived is sent now, and was not edited for anyone.
-		const unsent = message.hasAttribute('invalid');
-		message.removeAttribute('invalid');
+		const unsent = message.hasAttribute('unsent');
+		message.removeAttribute('unsent');
 		if (unsent) toLatest(list, message);
 		if (!unsent) message.setAttribute('edited', '');
 	});

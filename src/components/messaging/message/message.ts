@@ -9,10 +9,11 @@
  *
  * Two variants. `bubble` (the default) puts the text on a surface of its own,
  * as in the messaging apps: a message from someone else on the start side,
- * one you sent (`outgoing`) on the end side in the accent tint, without an
- * avatar. `plain` puts every message on the start side without a surface,
- * under a line with the name and the time, as in Slack and Mattermost, and
- * for the answer of an assistant. An nldd-message-list sets one for all its
+ * one you sent (`outgoing`) on the end side in a tint of the theme color
+ * (`--components-message-outgoing-background-color`), without an avatar.
+ * `plain` puts every message on the start side without a surface, under a
+ * line with the name and the time, as in Slack and Mattermost, and for the
+ * answer of an assistant. An nldd-message-list sets one for all its
  * messages, and a message with a `variant` of its own wins from it: the
  * question you ask an assistant as a bubble, its answer plain. A bubble is no
  * wider than a line reads well, and leaves some room free on the other side,
@@ -37,16 +38,16 @@
  * When the message comes, put the text in it and take `busy` away: it becomes
  * the message, and nothing moves. Taken out of the page, it goes at once.
  *
- * `invalid` is for a message of the user that did not arrive. It stays where
+ * `unsent` is for a message of the user that did not arrive. It stays where
  * it is, with a line under it in the color of an error, `error-text` (by
  * default "Niet verstuurd"), and buttons under it: "Probeer opnieuw" fires
  * `action` with `retry` (not while an nldd-messenger around it reconnects),
  * "Bewerken" with `edit` and "Verwijder" with `delete`. Handle all three:
- * send it again and take `invalid` away when it arrives, set `editing` on it,
+ * send it again and take `unsent` away when it arrives, set `editing` on it,
  * or take the message away. Editing is there whatever its `actions` say, as
  * nobody read it yet, and deleting and typing it again would come to the
  * same. Its other actions and its reactions are hidden while it is
- * `invalid`, and a screen reader hears the line once. Trying again by
+ * `unsent`, and a screen reader hears the line once. Trying again by
  * itself, and how often, is up to the app.
  *
  * `ai` labels a message an AI wrote, so nobody has to guess whether a person
@@ -66,7 +67,7 @@
  * same editor in `editor`, with the same toolbar: the message fills it with
  * the text, as markdown, and uses it in place of its plain field, so a
  * message is edited as it was written. While it is `editing`, its actions,
- * its reactions, its footer and the line of `invalid` step aside, and a
+ * its reactions, its footer and the line of `unsent` step aside, and a
  * bubble gives up its surface, so the field has the width it can get. Focus
  * goes back to the message afterwards, so Tab goes on from there.
  *
@@ -147,7 +148,7 @@
  * @related nldd-messenger, nldd-message-list, nldd-message-composer, nldd-attachment
  *
  * @attr {'bubble'|'plain'} variant - `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one.
- * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in the accent tint, without an avatar.
+ * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in a tint of the theme color, without an avatar.
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
@@ -155,14 +156,14 @@
  * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
  * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
- * @attr {string} error-text - What the line under an `invalid` message says, such as why it did not arrive (default: "Niet verstuurd")
+ * @attr {string} error-text - What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd")
  * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
- * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
+ * @attr {boolean} unsent - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
  * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
  * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
- * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `invalid` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
+ * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `unsent` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time in the place of the avatar on hover and focus, with its actions.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -332,7 +333,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	busy = false;
 
 	@property({ type: Boolean, reflect: true })
-	invalid = false;
+	unsent = false;
 
 	@property({ type: Boolean, reflect: true })
 	editing = false;
@@ -843,7 +844,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The actions it has, each once, in the order they stand. */
 	get _actionList(): MessageAction[] {
-		if (this._isInvalid || this.deleted) return [];
+		if (this._isUnsent || this.deleted) return [];
 		const named = new Set((this.actions ?? '').split(/\s+/));
 		return ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
 	}
@@ -887,12 +888,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
 	get _needsParts(): boolean {
-		return this._isInvalid || this.editing || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
+		return this._isUnsent || this.editing || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
 	}
 
 	/** @internal Whether it shows that it did not arrive: a deleted message does not. */
-	get _isInvalid(): boolean {
-		return this.invalid && !this.deleted;
+	get _isUnsent(): boolean {
+		return this.unsent && !this.deleted;
 	}
 
 	/** @internal Whether it says "Bewerkt": a deleted message does not. */
@@ -1038,7 +1039,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._emit({ action: (event.currentTarget as HTMLElement).dataset.action as MessageAction });
 	};
 
-	/** @internal What the line under an `invalid` message says. */
+	/** @internal What the line under an `unsent` message says. */
 	get _errorText(): string {
 		return this.errorText || this._t('components.message.not-sent-error-text');
 	}
