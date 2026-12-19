@@ -24,13 +24,13 @@ function focusQuietly(element: HTMLElement): void {
 	element.focus(quiet);
 }
 
-/** Adds what the user sent to the list, as a message of their own. */
 /** Puts a message of the user last: where it arrives for the others too. Before
  *  someone who is typing, as their message comes after it. */
 function toLatest(list: Element, message: Element): void {
 	list.insertBefore(message, list.querySelector(':scope > nldd-message[busy]:not([outgoing])'));
 }
 
+/** Adds what the user sent to the list, as a message of their own. */
 function addOwn(list: Element, value: string, attachTo?: (message: Element) => void): HTMLElement {
 	const message = document.createElement('nldd-message');
 	message.setAttribute('author', 'Jij');

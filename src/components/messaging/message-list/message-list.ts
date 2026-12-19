@@ -387,11 +387,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	};
 
 	/** Sorts what came in: what has only new elements after it is new itself, and
-	 *  the rest is older. Returns the messages that are complete as they come. */
+	 *  the rest is older. Someone who is typing stays last, so what comes in
+	 *  before a `busy` message there is new too. Returns the messages that are
+	 *  complete as they come. */
 	private _receive(added: Set<Node>): NLDDMessage[] {
 		const children = [...this.children];
-		const known = children.findLastIndex((child) => !added.has(child));
-		const fresh = children.slice(known + 1).filter(isMessage);
+		const known = children.findLastIndex((child) => !added.has(child) && !(isMessage(child) && child.busy));
+		const fresh = children.slice(known + 1).filter((child): child is NLDDMessage => added.has(child) && isMessage(child));
 		if (children.slice(0, known + 1).some((child) => added.has(child))) this._asked = false;
 		// A whole conversation at once: it opens, and is not read out.
 		const opens = known < 0 && fresh.length > 1;

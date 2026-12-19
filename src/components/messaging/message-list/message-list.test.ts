@@ -169,6 +169,18 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	it('goes to a message you send before someone who is typing, as it is new too', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + message('Anouk', '', 'busy'));
+		await frame();
+		scroller().scrollTop = 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		expect(scroller().scrollTop).toBe(100);
+		el.lastElementChild!.insertAdjacentHTML('beforebegin', message('Jij', 'Van mij', 'outgoing'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
 	it('holds the wheel only when it scrolls by itself', async () => {
 		await make(message('Anouk', 'Hallo'));
 		expect(getComputedStyle(scroller()).overscrollBehaviorY).toBe('auto');
