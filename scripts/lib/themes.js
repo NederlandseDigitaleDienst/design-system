@@ -732,6 +732,7 @@ export const STATUS_TINT_IN_DARK = new Set([
 	'--components-card-is-hovered-highlight-border-color',
 	'--components-card-is-active-background-color',
 	'--components-card-is-active-highlight-border-color',
+	'--components-message-outgoing-background-color',
 	'--components-rich-text-editor-drag-ghost-background-color',
 ]);
 
@@ -796,6 +797,7 @@ const SECTIONS = [
 	['## Date picker', '--components-date-picker-'],
 	['## Inline dialog', '--components-inline-dialog-'],
 	['## Menu bar item', '--components-menu-bar-item-'],
+	['## Message', '--components-message-'],
 	['## Notification', '--components-notification-'],
 	['## Progress bar', '--components-progress-bar-'],
 	['## Progress circle', '--components-progress-circle-'],

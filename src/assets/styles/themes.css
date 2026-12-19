@@ -1336,6 +1336,11 @@
 	--components-menu-bar-item-is-current-indicator-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
 
 
+	/* ## Message */
+
+	--components-message-outgoing-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
+
+
 	/* ## Notification */
 
 	--components-notification-icon-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
@@ -1824,6 +1829,11 @@
 	--components-menu-bar-item-is-current-indicator-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
 
 
+	/* ## Message */
+
+	--components-message-outgoing-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
+
+
 	/* ## Notification */
 
 	--components-notification-icon-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
@@ -2078,6 +2088,11 @@
 
 	--components-menu-bar-item-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
 	--components-menu-bar-item-is-current-indicator-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
+
+
+	/* ## Message */
+
+	--components-message-outgoing-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
 
 
 	/* ## Notification */
