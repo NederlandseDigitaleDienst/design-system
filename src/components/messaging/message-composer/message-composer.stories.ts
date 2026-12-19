@@ -296,7 +296,7 @@ export const MetKnoppen = {
 				appearance="neutral-base"
 				variant="icon"
 				icon="microphone"
-				selected-icon="microphone-filled"
+				selected-icon="microphone-on"
 				accessible-label="Dicteer"
 			></nldd-toggle-button>
 		</nldd-message-composer>
@@ -389,7 +389,7 @@ export const MetEenEditor = {
 				appearance="neutral-base"
 				variant="icon"
 				icon="microphone"
-				selected-icon="microphone-filled"
+				selected-icon="microphone-on"
 				accessible-label="Dicteer"
 			></nldd-toggle-button>
 		</nldd-message-composer>
