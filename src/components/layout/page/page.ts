@@ -2,25 +2,28 @@
  * Nederlandse Digitale Dienst Page Component (Lit + TypeScript)
  *
  * A page layout with optional sticky header and footer.
- * Without sticky-header, the host is the scroll container and the header
- * is in normal flow. With sticky-header, the header becomes absolute and
- * .page__scroll takes over scrolling, padded by the measured header height.
- * That padding freezes once you scroll, so a collapsing bar cannot drag the
- * content up under the cursor.
+ * Without either, the host is the scroll container and both are in normal
+ * flow. A sticky bar stands outside what scrolls, so it stays still when
+ * Safari lets the content bounce past its end: .page__scroll takes over
+ * scrolling, with the sticky footer below it. A sticky header is absolute over
+ * it, padded by the measured header height. That padding freezes once you
+ * scroll, so a collapsing bar cannot drag the content up under the cursor.
  *
  * In root-scroll mode (--context-scroll-mode: root, derived upstream by
  * nldd-shell) the page stops owning a scroller: the document scrolls and the
  * sticky header/footer stick against the document, offset by
  * --context-inset-top/bottom. The mode is read on connect/resize and reflected
- * to [data-scroll] so the CSS can branch.
+ * to [data-scroll] so the CSS can branch. The sticky bars bounce with the
+ * document there; see nldd-shell to let the page scroll instead.
  *
  * The page passes those insets on to its own content, with its sticky header
  * and footer added: anything sticky inside (an nldd-sidebar-section, a sticky
  * table head) reads --context-inset-top / --context-inset-bottom and clears
  * every bar above and below it without being told a number. The heights are
  * measured, because a top title bar shrinks as you scroll past its anchor. While
- * the page owns the scroller, only its own bars count: the chrome above the page
- * sits outside that scroller and does not push sticky content down.
+ * the page owns the scroller, only its own sticky header counts: the chrome
+ * around the page and its sticky footer sit outside that scroller and cover
+ * none of its content.
  *
  * ## Landmarks
  * A page carries the landmarks of a document: its header is the banner, its
@@ -83,7 +86,7 @@
  * @slot footer - Footer content
  *
  * @cssprop --context-inset-top - Height of every bar above the content, sticky header included. Read it as `top` of anything sticky inside the page
- * @cssprop --context-inset-bottom - Height of every bar below the content, sticky footer included. Read it as `bottom` of anything sticky inside the page
+ * @cssprop --context-inset-bottom - Height of every bar that covers the end of the content: those below the page and its sticky footer while the document scrolls, and none while the page scrolls in its pane. Read it as `bottom` of anything sticky inside the page
  * @cssprop --context-scroller-height - Height of the area the content scrolls in, for sticky content that caps its own height. The height of the page's own scroller while it scrolls in its pane, and `100dvh` while the document scrolls
  */
 import { LitElement, PropertyValues } from 'lit';
@@ -133,12 +136,12 @@ function takesTab(element: HTMLElement): boolean {
 	return element.checkVisibility({ visibilityProperty: true });
 }
 
-/** Whether what scrolls in a page (all but its header) holds anything Tab lands on, in light or shadow DOM. */
-function holdsFocusable(page: Element): boolean {
+/** Whether what scrolls in a page (all but a sticky header and a sticky footer) holds anything Tab lands on, in light or shadow DOM. */
+function holdsFocusable(page: NLDDPage): boolean {
 	const walk = (parent: Element | ShadowRoot): boolean => {
 		for (const child of parent.children) {
 			if (!(child instanceof HTMLElement) || child.hidden || child.inert) continue;
-			if (parent === page && child.slot === 'header') continue;
+			if (parent === page && ((page.stickyHeader && child.slot === 'header') || (page.stickyFooter && child.slot === 'footer'))) continue;
 			if (takesTab(child)) return true;
 			if (child.shadowRoot && walk(child.shadowRoot)) return true;
 			if (walk(child)) return true;
@@ -250,9 +253,14 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		return this._scrollMode === 'root';
 	}
 
+	/** Whether .page__scroll is the scroller in nested mode, rather than the host. */
+	private get _scrollsInside(): boolean {
+		return this.stickyHeader || this.stickyFooter;
+	}
+
 	get scrollTarget(): HTMLElement {
 		if (this._isRoot) return (document.scrollingElement ?? document.documentElement) as HTMLElement;
-		return this.stickyHeader ? (this._scrollEl ?? this) : this;
+		return this._scrollsInside ? (this._scrollEl ?? this) : this;
 	}
 
 	/**
@@ -267,7 +275,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	 */
 	get scrollEventTarget(): EventTarget {
 		if (this._isRoot) return window;
-		return this.stickyHeader ? (this._scrollEl ?? this) : this;
+		return this._scrollsInside ? (this._scrollEl ?? this) : this;
 	}
 
 	private get _headerEl(): HTMLElement | null {
@@ -360,7 +368,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		const retagged = this._renderedRegion !== null && this._renderedRegion !== this._isRegion;
 		this._renderedRegion = this._isRegion;
 		if (retagged) this._setupMainSlotListener();
-		if (changed.has('stickyHeader') || (retagged && this._scrollConfigured)) this._configureScroll();
+		if (changed.has('stickyHeader') || changed.has('stickyFooter') || (retagged && this._scrollConfigured)) this._configureScroll();
 		this._syncSecondMain();
 		if (changed.has('parent')) this._watchSteps();
 		// Not reflected, so the observer of a step does not see it change.
@@ -534,14 +542,14 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	 * event. And a scroller that holds nothing to focus cannot be scrolled with
 	 * the keyboard in Safari and Firefox, where Tab never lands in it. It takes a
 	 * tab stop of its own then, and only then: with a link or a field in it, Tab
-	 * already gets there and the arrow keys scroll. Without a sticky header the
+	 * already gets there and the arrow keys scroll. Without a sticky bar the
 	 * host is the scroller, so the host takes it, and gives back only its own.
 	 */
 	_readScrollState(): { focusable: boolean } {
 		// Read phase: _onScroll reads the scroller and sets reactive state, which
 		// Lit renders later. Keep DOM writes out of here.
 		this._onScroll();
-		const scroller = this.stickyHeader ? this._scrollEl : this;
+		const scroller = this._scrollsInside ? this._scrollEl : this;
 		const scrolls = !!scroller && !this._isRoot && scroller.scrollHeight > scroller.clientHeight;
 		return { focusable: scrolls && !holdsFocusable(this) };
 	}
@@ -552,9 +560,9 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	/** @internal */
 	_applyScrollState({ focusable }: { focusable: boolean }): void {
 		const inner = this._scrollEl;
-		const onHost = focusable && !this.stickyHeader;
+		const onHost = focusable && !this._scrollsInside;
 		if (inner) {
-			if (focusable && this.stickyHeader) inner.setAttribute('tabindex', '0');
+			if (focusable && this._scrollsInside) inner.setAttribute('tabindex', '0');
 			else inner.removeAttribute('tabindex');
 		}
 		if (onHost && !this.hasAttribute('tabindex')) {
@@ -612,7 +620,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 
 	private _setupScrollListener() {
 		// Root mode scrolls the document (listen on window); nested mode scrolls
-		// the host, or .page__scroll with a sticky header. See scrollEventTarget.
+		// the host, or .page__scroll with a sticky bar. See scrollEventTarget.
 		const target = this.scrollEventTarget;
 		target.addEventListener('scroll', this._onScroll, { passive: true });
 		this._scrollTarget = target;
@@ -634,7 +642,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 			this._atEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 1;
 			return;
 		}
-		const scroller = (this.stickyHeader ? this._scrollEl : this) as HTMLElement | null;
+		const scroller = (this._scrollsInside ? this._scrollEl : this) as HTMLElement | null;
 		this._scrolled = (scroller?.scrollTop ?? 0) > 0;
 		this._atEnd = !scroller || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
 	};

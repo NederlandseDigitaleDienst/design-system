@@ -30,7 +30,9 @@
  * every width and therefore scrolls the document too. Nested scrolling would
  * cost it the rubber-band and the collapsing browser toolbar on iOS for nothing.
  * Set `--context-scroll-mode` on the `nldd-shell` itself to override the
- * derived mode; an inherited value loses from it.
+ * derived mode, in a media query when it differs by width; an inherited value
+ * loses from it. `nested` suits a screen whose sticky footer has to stay still:
+ * while the document scrolls, Safari bounces the footer along.
  *
  * ## Overscroll
  * In nested scroll mode `overscroll-behavior: none` is set on
@@ -55,6 +57,7 @@ import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { ScrollModeController, SINGLE_COLUMN_CHANGE_EVENT } from '../../../utilities/scroll-mode-controller.js';
+import { LayoutPass } from '../../../utilities/layout-pass.js';
 import type { ScrollMode, ScrollModeConsumer, ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
 import { shellStyles } from './shell.styles.js';
 import { shellTemplate } from './shell.template.js';
@@ -80,6 +83,14 @@ function _currentOwner(): NLDDShell | null {
 	return null;
 }
 
+/** Reads what the CSS of the app says about the scroll mode, for every shell
+ *  before any of them passes it on. */
+const overridePass = new LayoutPass<NLDDShell>((shells) => {
+	const live = shells.filter((shell) => shell.isConnected);
+	const modes = live.map((shell) => shell._readOwnScrollMode());
+	live.forEach((shell, i) => shell._applyOwnScrollMode(modes[i]));
+});
+
 @customElement('nldd-shell')
 export class NLDDShell extends LitElement implements ScrollModeProvider {
 	static override styles = shellStyles;
@@ -94,6 +105,9 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 	// Last mode this shell derived and published, or null when it defers to an
 	// inherited value (no horizontal split view present).
 	private _derivedMode: ScrollMode | null = null;
+
+	// The mode the layers have: the derived one, or what the app set instead.
+	private _pushedMode: ScrollMode | null = null;
 
 	// Reflects --context-scroll-mode to [data-scroll] (the CSS flow branch) and,
 	// on change, re-applies the document overscroll policy below. shell's own
@@ -115,7 +129,7 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 		// Hand a newly-registered layer (e.g. a page freshly re-mounted on
 		// navigation) the current derived mode immediately, so it never depends
 		// on a possibly-stale self-read of the inherited var.
-		if (this._derivedMode) consumer.readScrollMode(this._derivedMode);
+		if (this._pushedMode) consumer.readScrollMode(this._pushedMode);
 	}
 
 	/** @internal */
@@ -160,13 +174,37 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 		if (next === this._derivedMode) return;
 		this._derivedMode = next;
 
-		this.style.setProperty('--context-scroll-mode', next);
+		// A variable of its own, which the stylesheet hands to
+		// --context-scroll-mode: written there, it would win from the app's.
+		this.style.setProperty('--_shell-scroll-mode', next);
+		// Read what that gives after the CSS of the app before passing anything
+		// on. The mode pushed last cannot tell: the app's can match the derived
+		// one by chance, and a derived mode pushed now would reach every layer
+		// for a pass. A style read, and only when the derived mode changes.
+		this._pushScrollMode(this._readOwnScrollMode());
+	}
+
+	/** @internal The mode this shell has after the CSS of the app; a style read. */
+	_readOwnScrollMode(): ScrollMode {
+		return getComputedStyle(this).getPropertyValue('--context-scroll-mode').trim() === 'nested' ? 'nested' : 'root';
+	}
+
+	/** @internal */
+	_applyOwnScrollMode(mode: ScrollMode): void {
+		if (this._derivedMode) this._pushScrollMode(mode);
+	}
+
+	private _scheduleOverride = (): void => overridePass.schedule(this, this.ownerDocument);
+
+	private _pushScrollMode(mode: ScrollMode): void {
+		if (mode === this._pushedMode) return;
+		this._pushedMode = mode;
 		// Push the derived mode to every layer. Pass the value explicitly rather
 		// than letting each layer re-read the CSS var: a plain var change wouldn't
 		// reach the resize-polling layers in the same frame, and a getComputedStyle
 		// read during this synchronous push can be stale for a deeply-nested layer
 		// (the var may not have propagated through an ancestor's pending re-render).
-		this._scrollConsumers.forEach(consumer => consumer.readScrollMode(this._derivedMode ?? undefined));
+		this._scrollConsumers.forEach(consumer => consumer.readScrollMode(mode));
 	}
 
 	override connectedCallback(): void {
@@ -176,6 +214,9 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 		this._applyOverscroll();
 		// A split view fires this as it collapses to / expands out of one column.
 		this.addEventListener(SINGLE_COLUMN_CHANGE_EVENT, this._onSingleColumnChange);
+		// The app can set the mode in a media query.
+		window.addEventListener('resize', this._scheduleOverride, { passive: true });
+		this._scheduleOverride();
 		// Best-effort initial derive (covers an already-upgraded split view, e.g.
 		// on re-connection); the split view's first event settles the rest.
 		this._evaluateScrollMode();
@@ -184,6 +225,8 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		this.removeEventListener(SINGLE_COLUMN_CHANGE_EVENT, this._onSingleColumnChange);
+		window.removeEventListener('resize', this._scheduleOverride);
+		overridePass.cancel(this);
 		const idx = _connectedStack.indexOf(this);
 		if (idx >= 0) _connectedStack.splice(idx, 1);
 		const owner = _currentOwner();

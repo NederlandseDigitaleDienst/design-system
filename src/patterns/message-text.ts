@@ -1,0 +1,73 @@
+import { Marked } from 'marked';
+import { toPlainHtml } from '../utilities/plain-html.js';
+
+function richText(...content: Node[]): HTMLElement {
+	const text = document.createElement('nldd-rich-text');
+	text.setAttribute('spacing', 'tight');
+	text.append(...content);
+	return text;
+}
+
+/**
+ * What someone typed, as the text of a message: an empty line starts a new
+ * paragraph and any other line break stays one. It builds the elements, so
+ * HTML that someone typed shows as they typed it and does nothing.
+ */
+export function fromTyped(value: string): HTMLElement {
+	return richText(...value.trim().split(/\n\s*\n/).map((lines) => {
+		const paragraph = document.createElement('p');
+		lines.split('\n').forEach((line, index) => paragraph.append(...(index ? [document.createElement('br')] : []), line));
+		return paragraph;
+	}));
+}
+
+const marked = new Marked({ breaks: true });
+
+/**
+ * The Markdown of an nldd-rich-text-editor as the text of a message. Markdown can
+ * have HTML in it, so only what `toPlainHtml()` knows comes through. An app
+ * takes its own renderer and a sanitizer for this.
+ */
+export function fromMarkdown(value: string): HTMLElement {
+	// The content of a template is inert: nothing in it loads or runs.
+	const template = document.createElement('template');
+	template.innerHTML = marked.parse(value, { async: false });
+	return richText(toPlainHtml(template.content.childNodes));
+}
+
+/**
+ * The time it is now as the `datetime` of a message: the local date and time,
+ * to the minute, so the message shows the time on the clock of the reader.
+ */
+export function now(date = new Date()): string {
+	const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+	return local.toISOString().slice(0, 16);
+}
+
+type Busy = HTMLElement & { busy: boolean };
+
+/** The answer each composer is writing now, so a new one stops it. */
+const streams = new WeakMap<Busy, number>();
+
+/**
+ * Writes `text` into an answer that came in `busy`, word by word, the way a
+ * model streams it. `composer` is `busy` meanwhile. Once the last word is
+ * there, or the user stopped it, neither is `busy` any longer.
+ */
+export function streamAnswer(answer: Busy, composer: Busy, text: string): void {
+	const words = text.split(' ');
+	const content = fromTyped('');
+	let shown = 0;
+	window.clearInterval(streams.get(composer));
+	composer.busy = true;
+	streams.set(composer, window.setInterval(() => {
+		if (shown === 0) answer.append(content);
+		shown += 1;
+		content.firstElementChild!.textContent = words.slice(0, shown).join(' ');
+		if (shown === words.length || !composer.busy) {
+			window.clearInterval(streams.get(composer));
+			answer.busy = false;
+			composer.busy = false;
+		}
+	}, 120));
+}

@@ -36,6 +36,7 @@ const CATEGORY_TITLES = {
 	inputs: 'Inputs',
 	layout: 'Layout',
 	'lists-and-tables': 'Lists & tables',
+	messaging: 'Messaging',
 	navigation: 'Navigation',
 	'status-and-feedback': 'Status & feedback',
 };

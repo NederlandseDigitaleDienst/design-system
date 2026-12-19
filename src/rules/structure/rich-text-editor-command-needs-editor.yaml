@@ -1,0 +1,13 @@
+severity: warn
+aliases: ['text-editor-command-needs-editor']
+context: '[rich-text-editor-command]'
+assert: 'nldd-rich-text-editor [rich-text-editor-command], [rich-text-editor-for] [rich-text-editor-command], [rich-text-editor-for][rich-text-editor-command]'
+message: 'A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor or inside an element with `rich-text-editor-for`, or it drives no editor.'
+examples:
+  passed:
+    - '<nldd-rich-text-editor><nldd-toggle-button slot="toolbar" rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-rich-text-editor>'
+    - '<html><body><nldd-toolbar rich-text-editor-for="notities" accessible-label="Opmaak"><nldd-toolbar-item slot="start"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-rich-text-editor id="notities"></nldd-rich-text-editor></body></html>'
+  failed:
+    - '<html><body><nldd-toolbar accessible-label="Opmaak"><nldd-toolbar-item slot="start"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-rich-text-editor></nldd-rich-text-editor></body></html>'
+  cantTell:
+    - '<nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button>'

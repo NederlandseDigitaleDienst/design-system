@@ -51,3 +51,18 @@ export function nextTabbableAfter(anchor: Element, skip?: Element): HTMLElement 
 	};
 	return visit(document.body);
 }
+
+/**
+ * The elements Tab reaches inside `root`, in order, walking the flat tree:
+ * for a popup whose content is the app's own, which moves focus in and out of
+ * it without items of its own to count.
+ */
+export function tabbablesIn(root: Element): HTMLElement[] {
+	const found: HTMLElement[] = [];
+	const visit = (el: Element): void => {
+		if (el !== root && isTabbable(el)) found.push(el);
+		for (const child of flatChildren(el)) visit(child);
+	};
+	visit(root);
+	return found;
+}

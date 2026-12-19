@@ -98,8 +98,7 @@ import '../../../navigation/top-title-bar/top-title-bar.js';
 import type { NLDDSheet } from '../../sheet/sheet.js';
 import { withTranslations } from '../../../../utilities/with-translations.js';
 import { focusTemporarily, hashTarget, samePageHash } from '../../../../utilities/focus-target.js';
-import { LayoutPass, sharedResizeObserver } from '../../../../utilities/layout-pass.js';
-import { FramePass } from '../../../../utilities/frame-pass.js';
+import { LayoutPass, sharedResizeObserver, FramePass } from '../../../../utilities/layout-pass.js';
 
 /**
  * Every section reads its width, then every section applies it: one layout for

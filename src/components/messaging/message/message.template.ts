@@ -1,0 +1,506 @@
+import { html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
+import { ref } from 'lit/directives/ref.js';
+import { repeat } from 'lit/directives/repeat.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import type { NLDDMessage } from './message.js';
+import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
+
+/** Beside the message they are as light as can be; in the row, the buttons of an answer. */
+function appearanceOf(component: NLDDMessage): 'neutral-base' | 'neutral-transparent' {
+	return component.showActions ? 'neutral-base' : 'neutral-transparent';
+}
+
+function renderHeader(component: NLDDMessage, time: string): TemplateResult {
+	return html`
+		<div class="message__header"
+			id="header"
+		>
+			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
+			${component.ai ? html`
+				<span class="message__tag">
+					<nldd-tag
+						size="sm"
+						color="neutral"
+						text=${component._t('components.message.ai-label')}
+						accessible-label=${component._t('components.message.ai-accessible-label')}
+					></nldd-tag>
+				</span>
+			` : nothing}
+			${component.authorRole ? html`
+				<span class="message__tag">
+					<nldd-tag
+						size="sm"
+						color="neutral"
+						text=${component.authorRole}
+					></nldd-tag>
+				</span>
+			` : nothing}
+			${component._isEdited ? html`<span class="message__edited">${component._t('components.message.edited-label')}</span>` : nothing}
+			${time ? html`<time class="message__time" datetime=${component.datetime}>${time}</time>` : nothing}
+		</div>
+	`;
+}
+
+function renderButton(component: NLDDMessage, action: MessageAction): TemplateResult {
+	if (action === 'copy') {
+		return html`
+			<div class="message__copy-button">
+				${component._copy.renderButton(component._actionsInView ? 'delay' : 'never', appearanceOf(component))}
+			</div>
+		`;
+	}
+	if (action === 'rate') {
+		return html`${RATINGS.map(({ rating, icon, text }) => html`
+			<nldd-toggle-button
+				appearance=${appearanceOf(component)}
+				size="sm"
+				icon=${icon}
+				accessible-label=${component._t(text)}
+				?selected=${component.rating === rating}
+				data-rating=${rating}
+				@change=${component._handleRating}
+			></nldd-toggle-button>
+		`)}`;
+	}
+	const { icon, text } = MESSAGE_ACTIONS[action];
+	if (action === 'react') {
+		return html`
+			<div class="message__react-button">
+				<nldd-tooltip
+					text=${component._t(text)}
+					timing=${component._actionsInView ? 'delay' : 'never'}
+				>
+					<nldd-icon-button
+						appearance=${appearanceOf(component)}
+						size="sm"
+						icon=${icon}
+						accessible-label=${component._actionLabel(component._t(text))}
+						tooltip-timing="never"
+						popup-type="dialog"
+						?expanded=${component._reactionsOpen && !component._reactionsFromRow}
+						@pointerenter=${component._prepareReactions}
+						@focusin=${component._prepareReactions}
+						@click=${component._handleReactClick}
+					></nldd-icon-button>
+				</nldd-tooltip>
+			</div>
+		`;
+	}
+	// The tooltip says what it does; the name says whose message too.
+	return html`
+		<nldd-tooltip
+			text=${component._t(text)}
+			timing=${component._actionsInView ? 'delay' : 'never'}
+		>
+			<nldd-icon-button
+				appearance=${appearanceOf(component)}
+				size="sm"
+				icon=${icon}
+				accessible-label=${component._actionLabel(component._t(text))}
+				tooltip-timing="never"
+				data-action=${action}
+				@click=${component._handleAction}
+			></nldd-icon-button>
+		</nldd-tooltip>
+	`;
+}
+
+/**
+ * The button of the menu. No tooltip of its own, as the icon says what it is:
+ * only the outcome when copying was in it.
+ */
+function renderMoreButton(component: NLDDMessage): TemplateResult {
+	const outcome = component._copiedFromMenu ? component._copy.announcement : '';
+	const text = outcome || component._t('components.message.overflow-action');
+	return html`
+		<div class="message__more-button">
+			<nldd-tooltip
+				text=${outcome}
+				?open=${Boolean(outcome)}
+				@dismiss=${component._clearCopied}
+			>
+				<nldd-icon-button
+					appearance=${appearanceOf(component)}
+					size="sm"
+					icon=${outcome && component._copy.state === 'success' ? 'check-mark' : 'more'}
+					accessible-label=${outcome || component._actionLabel(text)}
+					tooltip-timing="never"
+					popup-type="menu"
+					?expanded=${component._menuOpen}
+					@click=${component._fillMenu}
+					@focusout=${component._clearCopied}
+				></nldd-icon-button>
+			</nldd-tooltip>
+		</div>
+	`;
+}
+
+/** Beside a bubble, in the top corner of a plain message, or in a row under it. */
+function renderActions(component: NLDDMessage, layout: MessageActionLayout): TemplateResult {
+	return html`
+		<div class="message__actions">
+			${layout.buttons.map((action) => renderButton(component, action))}
+			${layout.more ? renderMoreButton(component) : nothing}
+			${component._actionList.includes('copy') ? html`
+				<div class="message__copy-status"
+					role="status"
+				>
+					${component._copy.announcement}
+				</div>
+			` : nothing}
+		</div>
+	`;
+}
+
+/** The field a message turns into with `editing`, with its two buttons. */
+function renderEditor(component: NLDDMessage): TemplateResult {
+	return html`
+		<div class="message__editor">
+			<div class="message__editor-field">
+				${component._editor ? html`
+					<slot name="editor"
+						@keydown=${component._handleEditKeydown}
+						@send=${component._handleEditorSend}
+					></slot>
+				` : html`
+					<nldd-multi-line-text-field
+						rows="1"
+						max-rows="10"
+						accessible-label=${component._t('components.message.editor-accessible-label')}
+						.value=${component._draft}
+						@input=${component._handleEditInput}
+						@keydown=${component._handleEditKeydown}
+					></nldd-multi-line-text-field>
+				`}
+			</div>
+			<div class="message__editor-actions">
+				<nldd-button
+					appearance="accent-filled"
+					size="sm"
+					text=${component._t('components.message.save-edit-action')}
+					@click=${component._saveEdit}
+				></nldd-button>
+				<nldd-button
+					appearance="neutral-tinted"
+					size="sm"
+					text=${component._t('components.message.cancel-edit-action')}
+					@click=${component._cancelEdit}
+				></nldd-button>
+			</div>
+		</div>
+	`;
+}
+
+/**
+ * Under a message that did not arrive: what went wrong, and three buttons, to
+ * retry, edit and delete. The line in view is hidden from a screen reader,
+ * which hears it once from the status beside it, as the messenger does with
+ * its line. The status is always there, so it is heard when the line comes.
+ */
+function renderError(component: NLDDMessage): TemplateResult {
+	const text = component._errorText;
+	const retry = component._t('components.message.retry-action');
+	const edit = component._t('components.message.to-edit-action');
+	const remove = component._t('components.message.delete-action');
+	return html`
+		<div class="message__error">
+			${component._isUnsent ? html`
+				<div class="message__error-content">
+					<span class="message__error-icon">
+						<nldd-icon
+							icon="error"
+							color="critical"
+						></nldd-icon>
+					</span>
+					<span class="message__error-text"
+						aria-hidden="true"
+					>
+						${text}
+					</span>
+				</div>
+				<div class="message__error-actions">
+					${component._held ? nothing : html`
+						<nldd-button
+							appearance="neutral-base"
+							size="xs"
+							text=${retry}
+							accessible-label=${component._actionLabel(retry)}
+							data-action="retry"
+							@click=${component._handleAction}
+						></nldd-button>
+					`}
+					<nldd-button
+						appearance="neutral-base"
+						size="xs"
+						text=${edit}
+						accessible-label=${component._actionLabel(edit)}
+						data-action="edit"
+						@click=${component._handleAction}
+					></nldd-button>
+					<nldd-button
+						appearance="destructive"
+						size="xs"
+						text=${remove}
+						accessible-label=${component._actionLabel(remove)}
+						data-action="delete"
+						@click=${component._handleAction}
+					></nldd-button>
+				</div>
+			` : nothing}
+		</div>
+		<span class="message__error-announcer"
+			role="status"
+		>
+			${component._isUnsent ? text : ''}
+		</span>
+	`;
+}
+
+/** Who gave an emoji, on interest in its button. */
+function renderGivenBy(component: NLDDMessage, reaction: MessageReaction): TemplateResult {
+	return html`
+		<nldd-popover
+			slot="interest"
+			width="240px"
+		>
+			<nldd-container
+				padding="12"
+				gap="4"
+			>
+				<nldd-text
+					color="secondary"
+					size="sm"
+					text=${`${reaction.emoji} ${component._emojiName(reaction.emoji)}`}
+				></nldd-text>
+				<nldd-text text=${component._givenBy(reaction)}></nldd-text>
+			</nldd-container>
+		</nldd-popover>
+	`;
+}
+
+/**
+ * The reactions under the message, each emoji with how many gave it: with
+ * `react` a button that joins in or takes it back, and one at the end that
+ * opens the six emoji.
+ */
+function renderReactionRow(component: NLDDMessage): TemplateResult | typeof nothing {
+	const reactions = component._reactions;
+	if (!reactions.length || component._isUnsent) return nothing;
+	const canReact = component._canReact;
+	const { icon, text } = MESSAGE_ACTIONS.react;
+	return html`
+		<div class="message__reactions"
+			role="group"
+			aria-label=${component._t('components.message.reactions-accessible-label')}
+		>
+			${repeat(reactions, (reaction) => reaction.emoji, (reaction) => canReact ? html`
+				<nldd-toggle-button
+					appearance="neutral-base"
+					size="xs"
+					text=${`${reaction.emoji} ${reaction.count}`}
+					accessible-label=${component._reactionLabel(reaction)}
+					value=${reaction.emoji}
+					?selected=${Boolean(reaction.mine)}
+					@change=${component._handleGivenReaction}
+				>
+					${renderGivenBy(component, reaction)}
+				</nldd-toggle-button>
+			` : html`
+				<nldd-tag
+					size="sm"
+					text=${`${reaction.emoji} ${reaction.count}`}
+					accessible-label=${`${component._reactionLabel(reaction)}: ${component._givenBy(reaction)}`}
+				></nldd-tag>
+			`)}
+			${canReact ? html`
+				<div class="message__add-reaction-button">
+					<nldd-tooltip text=${component._t(text)}>
+						<nldd-icon-button
+							appearance="neutral-base"
+							size="xs"
+							width="full"
+							icon=${icon}
+							accessible-label=${component._actionLabel(component._t(text))}
+							tooltip-timing="never"
+							popup-type="dialog"
+							?expanded=${component._reactionsOpen && component._reactionsFromRow}
+							@pointerenter=${component._prepareReactions}
+							@focusin=${component._prepareReactions}
+							@click=${component._handleReactClick}
+						></nldd-icon-button>
+					</nldd-tooltip>
+				</div>
+			` : nothing}
+		</div>
+	`;
+}
+
+/** The six emoji of `react`, without padding: the menu and the popover around them have it. */
+function renderEmoji(component: NLDDMessage): TemplateResult {
+	const own = component._ownReactions;
+	return html`
+		<nldd-container
+			layout="grid"
+			column-count="6"
+			gap="4"
+		>
+			${EMOJI.map(({ emoji, text }) => html`
+				<nldd-toggle-button
+					appearance="neutral-base"
+					size="sm"
+					width="full"
+					text=${emoji}
+					accessible-label=${component._t(text)}
+					value=${emoji}
+					?selected=${own.includes(emoji)}
+					@change=${component._handleReaction}
+				></nldd-toggle-button>
+			`)}
+		</nldd-container>
+	`;
+}
+
+/** The six emoji of `react`, drawn the first time they can be wanted, beside the button that opens them. */
+function renderEmojiMenu(component: NLDDMessage): TemplateResult | typeof nothing {
+	if (!component._reactionsReady || component.reactionPopover || !component._canReact) return nothing;
+	return html`
+		<nldd-menu
+			${ref(component._emojiMenu)}
+			variant="popover"
+			placement="top"
+			accessible-label=${component._t('components.message.emoji-accessible-label')}
+			@toggle=${component._handleEmojiToggle}
+		>
+			${renderEmoji(component)}
+		</nldd-menu>
+	`;
+}
+
+export function messageTemplate(component: NLDDMessage): TemplateResult {
+	const time = component._time;
+	const plain = component._shownVariant === 'plain';
+	const modifiers = {
+		'message--bubble': !plain,
+		'message--plain': plain,
+	};
+	// Plain, nothing but the name and the avatar says who wrote it.
+	const hidesAuthor = component._hidesAuthor && !plain;
+	const layout = component._actionLayout;
+	// While editing, the field and its two buttons are all there is to do.
+	const hasActions = !component.editing && (layout.buttons.length > 0 || layout.more);
+	const row = component.showActions;
+	const opened = component._menuOpen || component._reactionsOpen || component._tapped;
+	const states = {
+		'is-outgoing': component.outgoing,
+		'is-continued': component.continued,
+		'is-busy': component.busy,
+		'is-unsent': component._isUnsent,
+		'is-editing': component.editing,
+		'is-deleted': component.deleted,
+		'is-on-tinted': component._listOnTinted,
+		// A bubble has its time in it, and a header only for who wrote it.
+		'has-header': Boolean(component.author || component.ai || component.authorRole || (plain && (time || component._isEdited))),
+		'has-time': Boolean(time || component._isEdited),
+		'has-inline-time': component._timeFits,
+		// Shown: your own bubble has none, as its side says whose it is.
+		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !(component.outgoing && !plain),
+		'hides-author': hidesAuthor,
+		'has-actions': hasActions && !row,
+		'has-action-row': hasActions && row,
+		'has-wide-actions': !row && layout.buttons.length + (layout.more ? 1 : 0) > 1,
+		'is-highlighted': opened,
+		'shows-actions': opened || component._copy.state !== 'idle' || component._speaking,
+		'has-focus': component._focusIn,
+		'is-pointed': component._pointed,
+		'has-footer': component._hasFooter && !component.deleted,
+		'has-quote': component._hasQuote && !component.deleted,
+		'has-attachments': component._hasAttachments && !component.deleted,
+		'has-text': component._hasText || component.busy || component.deleted,
+	};
+	return html`
+		<article class="message ${classMap({ ...modifiers, ...states })}"
+			aria-labelledby="header"
+			aria-busy=${component.busy ? 'true' : nothing}
+		>
+			<div class="message__avatar">
+				<slot name="avatar" @slotchange=${component._handleNamedSlotChange}>
+					${plain ? html`
+						<nldd-avatar
+							name=${component.author || nothing}
+							decorative
+						></nldd-avatar>
+					` : nothing}
+				</slot>
+				${plain && component.continued && time ? html`
+					<span class="message__gutter-time"
+						aria-hidden="true"
+					>
+						<span class="message__gutter-time-text">
+							${time}
+						</span>
+					</span>
+				` : nothing}
+			</div>
+			<div class="message__body">
+				${renderHeader(component, time)}
+				<div class="message__main">
+					<div class="message__content"
+						style=${styleMap({ '--_message-bubble-time-room': component._timeFits ? `${component._timeRoom}px` : null })}
+					>
+						<div class="message__quote">
+							<slot name="quote" @slotchange=${component._handleNamedSlotChange}></slot>
+						</div>
+						<div class="message__attachments">
+							<slot name="attachments" @slotchange=${component._handleNamedSlotChange}></slot>
+						</div>
+						<slot class="message__text"
+							@slotchange=${component._handleSlotChange}
+						></slot>
+						${component.deleted ? html`
+							<span class="message__deleted">
+								${component._t('components.message.deleted-text')}
+							</span>
+						` : nothing}
+						${(time || component._isEdited) && !plain ? html`
+							<span class="message__bubble-time"
+								aria-hidden="true"
+							>
+								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
+								${time ? html`<time datetime=${component.datetime}>${time}</time>` : nothing}
+							</span>
+						` : nothing}
+						${component.editing ? renderEditor(component) : nothing}
+						${component.busy ? html`
+							<span class="message__typing-indicator">
+								<span class="message__typing-indicator-dot"></span>
+								<span class="message__typing-indicator-dot"></span>
+								<span class="message__typing-indicator-dot"></span>
+								<span class="message__typing-indicator-text">
+									${component._t('components.message.busy-label')}
+								</span>
+							</span>
+						` : nothing}
+					</div>
+					${plain || row || !hasActions ? nothing : renderActions(component, layout)}
+					${(time || component._isEdited) && !plain ? html`
+						<span class="message__bubble-width"
+							aria-hidden="true"
+						></span>
+					` : nothing}
+				</div>
+				${component.editing ? nothing : renderReactionRow(component)}
+				${renderError(component)}
+				<div class="message__footer">
+					<slot name="footer" @slotchange=${component._handleNamedSlotChange}></slot>
+				</div>
+				${row && hasActions ? renderActions(component, layout) : nothing}
+			</div>
+			${plain && !row && hasActions ? renderActions(component, layout) : nothing}
+			<div class="message__menu-items">
+				<slot name="menu" @slotchange=${component._handleNamedSlotChange}></slot>
+			</div>
+		</article>
+		${renderEmojiMenu(component)}
+	`;
+}

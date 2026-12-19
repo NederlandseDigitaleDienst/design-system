@@ -193,11 +193,31 @@ export const textStyles = css`
 
 	/* # Alignment */
 
+	/* On the host, since that is the block that stands at its max-width. Important,
+	   or a reset of the page on every margin would undo it. */
 	:host([horizontal-alignment="center"]) {
 		--_text-align: center;
+
+		margin-inline: auto !important;
+		width: fit-content;
 	}
 
 	:host([horizontal-alignment="right"]) {
+		--_text-align: right;
+
+		margin-left: auto !important;
+		width: fit-content;
+	}
+
+	:host([text-align="left"]) {
+		--_text-align: left;
+	}
+
+	:host([text-align="center"]) {
+		--_text-align: center;
+	}
+
+	:host([text-align="right"]) {
 		--_text-align: right;
 	}
 `;

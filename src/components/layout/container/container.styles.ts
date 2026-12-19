@@ -71,6 +71,12 @@ export const containerStyles = css`
 		--_container-width: fit-content;
 	}
 
+	:host([grow]) {
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+	}
+
 	:host([hidden]) {
 		display: none;
 	}
@@ -149,9 +155,14 @@ export const containerStyles = css`
 		container-type: normal;
 	}
 
-	:host([min-height]) .container {
+	:host([min-height]) .container,
+	:host([grow]) .container {
 		display: flex;
 		flex-direction: column;
+	}
+
+	:host([grow]) .container {
+		flex-grow: 1;
 	}
 
 
@@ -167,7 +178,8 @@ export const containerStyles = css`
 		gap: var(--_container-gap);
 	}
 
-	:host([min-height]) .container__inner {
+	:host([min-height]) .container__inner,
+	:host([grow]) .container__inner {
 		flex-grow: 1;
 		flex-shrink: 1;
 		flex-basis: auto;

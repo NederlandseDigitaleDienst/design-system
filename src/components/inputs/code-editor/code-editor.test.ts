@@ -48,6 +48,18 @@ describe('nldd-code-editor', () => {
 		cleanup(el2);
 	});
 
+	it('focusAtEnd() focuses the editor with the caret after the text', async () => {
+		const el2 = await fixture<HTMLElement & { focusAtEnd(): void; view: { state: { doc: { length: number }; selection: { main: { head: number; empty: boolean } } } } }>('<nldd-code-editor accessible-label="Code" value="foo: bar"></nldd-code-editor>');
+		await waitForUpdate(el2);
+		el2.focusAtEnd();
+		expect(el2.shadowRoot!.activeElement).toBe(el2.shadowRoot!.querySelector('.cm-content'));
+		const { doc, selection } = el2.view.state;
+		expect(doc.length).toBe(8);
+		expect(selection.main.empty).toBe(true);
+		expect(selection.main.head).toBe(doc.length);
+		cleanup(el2);
+	});
+
 	it('reflects the wrap attribute', async () => {
 		el = await fixture('<nldd-code-editor wrap accessible-label="Code"></nldd-code-editor>');
 		await waitForUpdate(el);

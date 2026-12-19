@@ -5,7 +5,7 @@ import { deferFocus } from '../defer-focus.js';
 
 /**
  * Shared base for design-system editors built on CodeMirror 6
- * (nldd-code-editor, nldd-code-viewer, nldd-text-editor).
+ * (nldd-code-editor, nldd-code-viewer, nldd-rich-text-editor).
  *
  * It owns the EditorView lifecycle, mounts the view inside the component's
  * shadow root (so CodeMirror's generated styles and selection stay scoped),
@@ -93,7 +93,7 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 	 *  range that differs changes, so the selection maps through, and the change
 	 *  stays out of the undo history: it is not the user's to undo. Marked as
 	 *  remote, so nothing treats it as an edit to answer (the list renumbering in
-	 *  nldd-text-editor). */
+	 *  nldd-rich-text-editor). */
 	protected setDoc(text: string): void {
 		const view = this.view;
 		const change = view && minimalChange(view.state.doc.toString(), text);
@@ -119,6 +119,18 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 	}
 
 	/**
+	 * Focus the editor with the caret after the last character, as it is after
+	 * typing the text. For a field that opens with text to change in it, such as
+	 * a message in nldd-message that is being edited.
+	 */
+	focusAtEnd(): void {
+		const view = this.view;
+		if (!view) return;
+		view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
+		view.focus();
+	}
+
+	/**
 	 * Focus the editor and place the caret on the line nearest a viewport point.
 	 * Lets a wrapping composition forward clicks from its own padding —
 	 * `editor.focusFromPoint(event.clientX, event.clientY)` — so a layout
@@ -130,7 +142,7 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 		if (!view) return;
 		// No caret to move on a read-only/disabled view — a direct call is a
 		// genuine no-op (matches this comment; also covers the read-only viewer
-		// and text-editor). Callers that forward padding clicks already guard on
+		// and rich-text-editor). Callers that forward padding clicks already guard on
 		// state.readOnly, but a bare focusFromPoint() must not move the caret.
 		if (view.state.readOnly) return;
 		const pos = view.posAtCoords({ x, y }, false) ?? view.state.doc.length;

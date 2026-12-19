@@ -24,6 +24,7 @@ export { NLDDMenu } from './actions/menu/menu.js';
 
 export { NLDDAccordion } from './content/accordion/accordion.js';
 export { NLDDAdmonition } from './content/admonition/admonition.js';
+export { NLDDAttachment } from './content/attachment/attachment.js';
 export { NLDDAvatar } from './content/avatar/avatar.js';
 export { NLDDBlockquote } from './content/blockquote/blockquote.js';
 export { NLDDAvatarGroup } from './content/avatar-group/avatar-group.js';
@@ -76,7 +77,7 @@ export { NLDDSwatchPicker, NLDDSwatchPickerItem } from './inputs/swatch-picker/s
 export { NLDDStepper } from './inputs/stepper/stepper.js';
 export { NLDDSwitch } from './inputs/switch/switch.js';
 export { NLDDSwitchField } from './inputs/switch-field/switch-field.js';
-export { NLDDTextEditor } from './inputs/text-editor/text-editor.js';
+export { NLDDRichTextEditor } from './inputs/rich-text-editor/rich-text-editor.js';
 export { NLDDTextField } from './inputs/text-field/text-field.js';
 export { NLDDTimeField } from './inputs/time-field/time-field.js';
 export { NLDDTimePicker } from './inputs/time-picker/time-picker.js';
@@ -138,6 +139,16 @@ export { NLDDDescriptionCell } from './lists-and-tables/cells/description-cell/d
 
 export { NLDDReorderHandleCell } from './lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js';
 export { NLDDStepCell } from './lists-and-tables/cells/step-cell/step-cell.js';
+
+
+// # Messaging components
+
+export { NLDDMessenger } from './messaging/messenger/messenger.js';
+export { NLDDMessageList } from './messaging/message-list/message-list.js';
+export { NLDDMessageListMarker } from './messaging/message-list-marker/message-list-marker.js';
+export { NLDDMessage } from './messaging/message/message.js';
+export { NLDDMessageQuote } from './messaging/message-quote/message-quote.js';
+export { NLDDMessageComposer } from './messaging/message-composer/message-composer.js';
 
 
 // # Navigation components

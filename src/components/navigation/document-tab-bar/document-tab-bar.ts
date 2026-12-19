@@ -59,11 +59,11 @@ import { documentTabBarStyles, documentTabBarItemStyles } from './document-tab-b
 import { documentTabBarTemplate, documentTabBarItemTemplate } from './document-tab-bar.template.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { afterParse } from '../../../utilities/after-parse.js';
-import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { FramePass } from '../../../utilities/frame-pass.js';
+import { LayoutPass, sharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
 import { nlddDocumentTabBarTranslations } from './document-tab-bar.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
+import '../../actions/menu/menu.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
 
 // Pointer movement threshold in px before drag mode activates.

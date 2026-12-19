@@ -1064,11 +1064,11 @@ describe('--fix', () => {
 
 	it('turns a written value into a boolean attribute, and leaves a bound one', () => {
 		const flag = (name, source) => fixed(name, source).text;
-		assert.equal(flag('a.html', '<nldd-text-editor appearance="simple" accessible-label="a"></nldd-text-editor>'), '<nldd-text-editor embedded accessible-label="a"></nldd-text-editor>');
+		assert.equal(flag('a.html', '<nldd-rich-text-editor appearance="simple" accessible-label="a"></nldd-rich-text-editor>'), '<nldd-rich-text-editor embedded accessible-label="a"></nldd-rich-text-editor>');
 		assert.equal(flag('a.html', '<nldd-code-editor accessible-label="a" appearance=simple></nldd-code-editor>'), '<nldd-code-editor accessible-label="a" embedded></nldd-code-editor>');
-		assert.equal(flag('a.vue', '<template><nldd-text-editor\n  appearance="simple"\n  accessible-label="a"\n/></template>'), '<template><nldd-text-editor\n  embedded\n  accessible-label="a"\n/></template>');
-		assert.equal(flag('a.tsx', 'const a = <nldd-text-editor accessible-label="a" appearance="simple" />;'), 'const a = <nldd-text-editor accessible-label="a" embedded />;');
-		const bound = '<template><nldd-text-editor accessible-label="a" :appearance="b" /></template>';
+		assert.equal(flag('a.vue', '<template><nldd-rich-text-editor\n  appearance="simple"\n  accessible-label="a"\n/></template>'), '<template><nldd-rich-text-editor\n  embedded\n  accessible-label="a"\n/></template>');
+		assert.equal(flag('a.tsx', 'const a = <nldd-rich-text-editor accessible-label="a" appearance="simple" />;'), 'const a = <nldd-rich-text-editor accessible-label="a" embedded />;');
+		const bound = '<template><nldd-rich-text-editor accessible-label="a" :appearance="b" /></template>';
 		assert.equal(flag('a.vue', bound), bound);
 	});
 
@@ -1080,7 +1080,7 @@ describe('--fix', () => {
 	});
 
 	it('names the rules about the values of a bound attribute that is gone', async () => {
-		const findings = (await createLinter(loadData()).lintSource("const a = <nldd-text-editor accessible-label=\"a\" appearance={b ? 'simple' : 'input-field'} />;", 'a.tsx')).findings;
+		const findings = (await createLinter(loadData()).lintSource("const a = <nldd-rich-text-editor accessible-label=\"a\" appearance={b ? 'simple' : 'input-field'} />;", 'a.tsx')).findings;
 		const [finding] = findings.filter(({ rule }) => rule === 'unknown-attribute');
 		assert.match(finding.message, /nldd explain editor-appearance-no-effect`.*nldd explain editor-appearance-renamed`/);
 	});
@@ -2196,7 +2196,7 @@ describe('attributes a component reads at any depth', () => {
 	});
 
 	it('accepts an attribute an editor reads on any element, and checks no value of it', async () => {
-		assert.deepEqual(await unknown(page('<nldd-toolbar text-editor-for="notities" accessible-label="Opmaak"><nldd-toolbar-item slot="start" label="Vet"><nldd-toggle-button text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-text-editor id="notities"></nldd-text-editor>')), []);
+		assert.deepEqual(await unknown(page('<nldd-toolbar rich-text-editor-for="notities" accessible-label="Opmaak"><nldd-toolbar-item slot="start" label="Vet"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-rich-text-editor id="notities"></nldd-rich-text-editor>')), []);
 	});
 
 	it('cannot tell in a fragment, whose section may be in another file', async () => {

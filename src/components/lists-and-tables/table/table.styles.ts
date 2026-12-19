@@ -10,10 +10,10 @@ export const tableStyles = css`
 		--_table-corner-radius: var(--semantics-tables-corner-radius);
 		--_table-column-gap: var(--semantics-tables-column-gap);
 		--_table-background-color: var(--semantics-surfaces-base-background-color);
-		--_table-border-color: var(--semantics-surfaces-base-highlight-border-color);
+		--_table-highlight-border-color: var(--semantics-surfaces-base-highlight-border-color);
 		/* Shared so the focus-visible rule can compose the focus ring over the
 		   border ring with var(...) instead of repeating the inset literal. */
-		--_table-border-shadow: inset 0 0 0 var(--semantics-tables-border-width) var(--_table-border-color);
+		--_table-highlight-border-shadow: inset 0 0 0 var(--semantics-tables-border-width) var(--_table-highlight-border-color);
 
 		${inheritedTextReset}
 		box-sizing: border-box;
@@ -25,7 +25,7 @@ export const tableStyles = css`
 		   focusable in JS while it scrolls. overflow-y stays hidden so the rounded
 		   corners keep clipping the rows (and their full-bleed dividers). */
 		border-radius: var(--_table-corner-radius);
-		box-shadow: var(--_table-border-shadow);
+		box-shadow: var(--_table-highlight-border-shadow);
 		background-color: var(--_table-background-color);
 		overflow-x: auto;
 		overflow-y: hidden;
@@ -53,7 +53,7 @@ export const tableStyles = css`
 	/* Default surface is base; tinted is opt-in. */
 	:host([background="tinted"]) {
 		--_table-background-color: var(--semantics-surfaces-tinted-background-color);
-		--_table-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
+		--_table-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
 	}
 
 	/* Keyboard focus while the table scrolls (it gains tabindex in JS): the
@@ -62,7 +62,7 @@ export const tableStyles = css`
 	:host(:focus-visible) {
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
-		box-shadow: var(--semantics-focus-ring-box-shadow), var(--_table-border-shadow);
+		box-shadow: var(--semantics-focus-ring-box-shadow), var(--_table-highlight-border-shadow);
 	}
 
 	:host(:focus:not(:focus-visible)) {

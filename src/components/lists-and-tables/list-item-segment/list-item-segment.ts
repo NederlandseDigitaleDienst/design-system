@@ -191,6 +191,9 @@ export class NLDDListItemSegment extends withTranslations(LitElement, nlddListIt
 		// stay on.
 		this.addEventListener('pointerdown', this._onPointerDown);
 		this.addEventListener('mousedown', this._onMouseDown);
+		// Moved in the DOM: the disconnect let go of the overlay, and nothing
+		// renders again to take it back.
+		if (this.hasUpdated) anchorPopoverTarget(this, popoverTargetOf(this, this.popovertarget, this.popoverTargetElement));
 	}
 
 	override disconnectedCallback() {

@@ -1,0 +1,382 @@
+import { html, nothing } from 'lit';
+import './message.js';
+import '../../content/attachment/attachment.js';
+import '../../content/avatar/avatar.js';
+import '../../content/text/text.js';
+import '../../content/rich-text/rich-text.js';
+import '../../actions/button/button.js';
+import '../../actions/menu/menu.js';
+import '../../layout/spacer/spacer.js';
+import '../../navigation/link/link.js';
+import '../../inputs/rich-text-editor/rich-text-editor.js';
+import '../../actions/toolbar/toolbar.js';
+import '../../inputs/segmented-control/segmented-control.js';
+import { fromMarkdown } from '../../../patterns/message-text.js';
+import { sampleImage } from '../../../sample-images.js';
+
+/**
+ * `nldd-message` is één bericht in een gesprek: wie het schreef, wanneer, en
+ * wat. Als `bubble` staat de tekst op een eigen vlak, zoals in de
+ * berichtenapps; als `plain` staat hij zonder vlak onder de naam en de tijd,
+ * zoals in Slack en voor het antwoord van een assistent. Zet berichten in een
+ * `nldd-message-list`.
+ */
+export default {
+	title: 'Components/Messaging/Message',
+	component: 'nldd-message',
+	tags: ['autodocs'],
+	parameters: {
+		componentSource: {
+			file: 'src/components/messaging/message/message.ts',
+			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
+		},
+	},
+	args: {
+		variant: undefined,
+		outgoing: false,
+		author: 'Anouk de Vries',
+		authorRole: '',
+		datetime: '2026-12-10T14:32',
+		ai: false,
+		reactionPopover: '',
+		actions: 'copy',
+		showActions: false,
+		errorText: '',
+		rating: undefined,
+		busy: false,
+		unsent: false,
+		editing: false,
+		edited: false,
+		deleted: false,
+		continued: false,
+	},
+	argTypes: {
+		variant: {
+			options: ['(auto)', 'bubble', 'plain'],
+			mapping: { '(auto)': undefined },
+			table: { defaultValue: { summary: '(auto)' } },
+			description: 'Met een eigen vlak, zoals in de berichtenapps, of zonder, onder de naam en de tijd. Leeg neemt hij die van de lijst over, en anders `bubble`',
+		},
+		outgoing: {
+			description: 'Een bericht dat de gebruiker stuurde: als bubble aan de eindkant, in een tint van de themakleur',
+		},
+		authorRole: {
+			name: 'author-role',
+			description: 'De rol van de auteur, zoals Beheerder of Medewerker: een tag naast de naam',
+		},
+		datetime: {
+			description: 'Wanneer het bericht verstuurd is, als ISO-datum en -tijd; getoond als de tijd',
+		},
+		actions: {
+			description: 'Wat je met het bericht kunt, gescheiden door spaties: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete`',
+		},
+		showActions: {
+			description: 'De acties in een rij onder het bericht, altijd in beeld, in plaats van ernaast bij hover en focus',
+		},
+		rating: {
+			options: ['(geen)', 'good', 'bad'],
+			mapping: { '(geen)': undefined },
+			table: { defaultValue: { summary: '(geen)' } },
+			description: 'Hoe het antwoord beoordeeld is met `rate`',
+		},
+	},
+};
+
+const Template = ({
+	variant,
+	outgoing,
+	author,
+	authorRole,
+	datetime,
+	ai,
+	reactionPopover,
+	actions,
+	showActions,
+	errorText,
+	rating,
+	busy,
+	unsent,
+	editing,
+	edited,
+	deleted,
+	continued,
+}: Record<string, unknown>) => html`
+	<nldd-message
+		variant=${variant || nothing}
+		?outgoing=${outgoing}
+		author=${author || nothing}
+		author-role=${authorRole || nothing}
+		datetime=${datetime || nothing}
+		?ai=${ai}
+		reaction-popover=${reactionPopover || nothing}
+		actions=${actions ?? nothing}
+		?show-actions=${showActions}
+		error-text=${errorText || nothing}
+		rating=${rating || nothing}
+		?busy=${busy}
+		?unsent=${unsent}
+		?editing=${editing}
+		?edited=${edited}
+		?deleted=${deleted}
+		?continued=${continued}
+	>
+		<nldd-avatar
+			slot="avatar"
+			name=${author || nothing}
+			decorative
+		></nldd-avatar>
+		<nldd-rich-text spacing="tight">
+			<p>De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?</p>
+		</nldd-rich-text>
+	</nldd-message>
+`;
+
+export const Standaard = Template.bind({});
+
+export const Varianten = {
+	render: () => html`
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-message author="Jij" datetime="2026-12-10T14:33" outgoing>
+			<nldd-rich-text spacing="tight">
+				<p>Ja, graag. Dan kan team Uitvoering verder.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-message variant="plain" author="Bram Jansen" author-role="Beheerder" datetime="2026-12-10T14:35">
+			<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Ik pak hem morgen op.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubble die je zelf stuurde (`outgoing`) aan de eindkant, in een tint van de themakleur en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd. Met `author-role` staat de rol van de auteur als tag naast de naam.' } },
+	},
+};
+
+export const MetActies = {
+	name: 'Met acties',
+	render: () => html`
+		<nldd-message
+			author="Anouk de Vries"
+			datetime="2026-12-10T14:32"
+			actions="react reply copy edit delete"
+			reactions='[{"emoji": "🎉", "count": 2, "mine": true}, {"emoji": "👍", "count": 1}]'
+		>
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Dossier D-318 is compleet.</p>
+			</nldd-rich-text>
+			<nldd-menu-item slot="menu" icon="flag" text="Markeer voor later"></nldd-menu-item>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht staat de knop Emoji toevoegen, en een knop met een menu voor de rest. Is er naast `react` maar één andere actie die een knop kan zijn (`reply`, `copy` of `retry`), dan staat die er als knop in plaats van het menu. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze in een rij, elke emoji een knop met het aantal waarmee je meedoet, en aan het eind een knop die dezelfde emoji opent. Onder een bubble valt de rij over de rand. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
+	},
+};
+
+export const ToestandBusy = {
+	name: 'Toestand busy',
+	render: () => html`
+		<nldd-message variant="plain" author="Assistent" ai busy>
+			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
+		</nldd-message>
+		<nldd-spacer size="24"></nldd-spacer>
+		<nldd-message variant="plain" author="Assistent" ai busy>
+			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Met `busy` komt het antwoord nog binnen. Er staan drie puntjes, onder de tekst die er al is, tot het klaar is. Een schermlezer wacht op de tekst, en hoort het antwoord pas als het klaar is.' } },
+	},
+};
+
+export const ToestandUnsent = {
+	name: 'Toestand unsent',
+	render: () => html`
+		<nldd-message outgoing author="Jij" actions="copy reply" unsent>
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik morgen.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-spacer size="24"></nldd-spacer>
+		<nldd-message variant="plain" author="Sanne Visser" actions="copy reply" unsent error-text="Niet verstuurd: geen verbinding">
+			<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik morgen.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Met `unsent` kwam het bericht niet aan. Het blijft staan, met "Niet verstuurd" eronder, of de reden uit `error-text`, en knoppen om het opnieuw te proberen, te bewerken of te verwijderen. Bewerken kan altijd, ook als `actions` geen `edit` heeft, want niemand heeft het bericht gelezen. De andere acties en de reacties zijn weg tot het aankomt.' } },
+	},
+};
+
+/** What the app does: edit on `edit`, and put the saved text in the message. */
+const startEditing = (event: Event) => {
+	if ((event as CustomEvent<{ action: string }>).detail.action === 'edit') (event.currentTarget as HTMLElement).setAttribute('editing', '');
+};
+const saveEdit = (event: Event) => {
+	const paragraph = (event.currentTarget as HTMLElement).querySelector('nldd-rich-text p');
+	if (paragraph) paragraph.textContent = (event as CustomEvent<{ value: string }>).detail.value;
+};
+
+export const ToestandEditing = {
+	name: 'Toestand editing',
+	render: () => html`
+		<nldd-message outgoing author="Jij" actions="copy edit delete" editing @action=${startEditing} @edit-save=${saveEdit}>
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik morgen.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-spacer size="24"></nldd-spacer>
+		<nldd-message variant="plain" author="Sanne Visser" actions="copy edit delete" @action=${startEditing} @edit-save=${saveEdit}>
+			<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Met `editing` wordt het bericht een veld met zijn tekst, op zijn eigen plek, met "Bewaar" en "Annuleer" eronder. Enter bewaart en vuurt `edit-save` met de tekst, Escape annuleert. Een bubbel geeft zijn vlak op, zodat het veld de breedte heeft. Bewerk het tweede bericht via zijn menu.' } },
+	},
+};
+
+/** What the app does with an editor: the saved markdown as the text of the message. */
+const saveMarkdown = (event: Event) => {
+	const message = event.currentTarget as HTMLElement;
+	message.querySelector(':scope > nldd-rich-text')!.replaceWith(fromMarkdown((event as CustomEvent<{ value: string }>).detail.value));
+};
+
+export const MetEenEditor = {
+	name: 'Met een editor',
+	render: () => html`
+		<nldd-message variant="plain" author="Sanne Visser" actions="copy edit delete" editing @action=${startEditing} @edit-save=${saveMarkdown}>
+			<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Die doe ik <strong>morgen</strong>.</p>
+			</nldd-rich-text>
+			<nldd-rich-text-editor slot="editor">
+				<nldd-toolbar
+					slot="toolbar"
+					size="sm"
+					accessible-label="Opmaak"
+				>
+					<nldd-toolbar-item slot="start">
+						<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
+							<nldd-segmented-control-item rich-text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
+							<nldd-segmented-control-item rich-text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
+						</nldd-segmented-control>
+						<nldd-menu-group slot="overflow" text="Nadruk">
+							<nldd-menu-item type="checkbox" rich-text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
+							<nldd-menu-item type="checkbox" rich-text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
+						</nldd-menu-group>
+					</nldd-toolbar-item>
+				</nldd-toolbar>
+			</nldd-rich-text-editor>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet dan dezelfde editor in `editor`, met dezelfde knoppenbalk. Het bericht zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Zolang het bericht niet `editing` is, zie je de editor niet.' } },
+	},
+};
+
+export const MetBijlagen = {
+	name: 'Met bijlagen',
+	render: () => html`
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-attachment
+				slot="attachments"
+				text="Offerte dakisolatie.pdf"
+				supporting-text="240 kB"
+				href="#offerte-dakisolatie"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#foto-van-het-dak"
+			></nldd-attachment>
+			<nldd-rich-text spacing="tight">
+				<p>De offerte, en hoe het dak er nu uitziet.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-message outgoing author="Jij" datetime="2026-12-10T14:35">
+			<nldd-attachment
+				slot="attachments"
+				size="lg"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#foto-van-het-dak"
+			></nldd-attachment>
+		</nldd-message>
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:41">
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-attachment
+				slot="attachments"
+				text="Dak voorkant.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="De voorkant van het dak, met rode pannen en een dakraam"
+				href="#dak-voorkant"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Dak achterkant.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="De achterkant van het dak, met rode pannen en een schoorsteen"
+				href="#dak-achterkant"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Vlinder in de tuin.jpg"
+				src=${sampleImage('butterfly-480.jpg')}
+				alt="Een witte vlinder op een paarse bloem in de tuin"
+				href="#vlinder-in-de-tuin"
+			></nldd-attachment>
+			<nldd-rich-text spacing="tight">
+				<p>Nog drie foto's van buiten.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Meer foto\'s staan als tegels naast elkaar en lopen door op de volgende regel. Eén foto kan met `size="lg"` in zijn geheel. Tekst hoeft niet; zonder tekst is er ook niets om te kopiëren.' } },
+	},
+};
+
+export const AntwoordVanEenAssistent = {
+	name: 'Antwoord van een assistent',
+	render: () => html`
+		<nldd-message author="Jij" datetime="2026-12-10T14:40" outgoing>
+			<nldd-rich-text spacing="tight">
+				<p>Welke stukken mist Aanvraag A-1042 nog?</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai actions="copy rate retry read-aloud share" show-actions>
+			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
+				<ul>
+					<li>de offerte van de dakisolatie;</li>
+					<li>een foto van het dak voor de werkzaamheden.</li>
+				</ul>
+			</nldd-rich-text>
+			<nldd-text slot="footer" size="sm" color="secondary">
+				<p>Bron: <nldd-link href="#">Dossier D-318</nldd-link></p>
+			</nldd-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`. Met `show-actions` staan de acties in een rij onder het antwoord en zijn ze altijd in beeld: vier knoppen, en een menu voor de rest. Met `rate` zijn dat twee duimen die ingedrukt blijven; het bericht houdt de keuze bij in `rating`.' } },
+	},
+};

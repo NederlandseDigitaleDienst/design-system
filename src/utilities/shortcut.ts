@@ -57,41 +57,72 @@ export interface DisplayKey {
 	symbol?: boolean;
 }
 
-interface Modifier {
+/** A key a macOS menu shows as a symbol: a modifier, or a key such as Return. */
+interface KeySymbol {
 	symbol: string;
 	name: string;
 }
 
 // In the order macOS lists them in a menu: ⌃⌥⇧⌘.
-const CONTROL: Modifier = { symbol: '⌃', name: 'Control' };
-const OPTION: Modifier = { symbol: '⌥', name: 'Option' };
-const SHIFT: Modifier = { symbol: '⇧', name: 'Shift' };
-const COMMAND: Modifier = { symbol: '⌘', name: 'Command' };
+const CONTROL: KeySymbol = { symbol: '⌃', name: 'Control' };
+const OPTION: KeySymbol = { symbol: '⌥', name: 'Option' };
+const SHIFT: KeySymbol = { symbol: '⇧', name: 'Shift' };
+const COMMAND: KeySymbol = { symbol: '⌘', name: 'Command' };
 const MAC_ORDER = [CONTROL, OPTION, SHIFT, COMMAND];
 
-const MODIFIERS: Record<string, Modifier> = {
+const MODIFIERS: Record<string, KeySymbol> = {
 	ctrl: CONTROL, control: CONTROL, '⌃': CONTROL,
 	alt: OPTION, opt: OPTION, option: OPTION, '⌥': OPTION,
 	shift: SHIFT, '⇧': SHIFT,
 	cmd: COMMAND, command: COMMAND, meta: COMMAND, '⌘': COMMAND,
 };
 
+// The other keys a macOS menu shows as a symbol, under the names they go by.
+const RETURN: KeySymbol = { symbol: '↩', name: 'Return' };
+const TAB: KeySymbol = { symbol: '⇥', name: 'Tab' };
+const ESCAPE: KeySymbol = { symbol: '⎋', name: 'Escape' };
+const DELETE: KeySymbol = { symbol: '⌫', name: 'Delete' };
+const UP: KeySymbol = { symbol: '↑', name: 'Up Arrow' };
+const DOWN: KeySymbol = { symbol: '↓', name: 'Down Arrow' };
+const LEFT: KeySymbol = { symbol: '←', name: 'Left Arrow' };
+const RIGHT: KeySymbol = { symbol: '→', name: 'Right Arrow' };
+
+const SYMBOL_KEYS: Record<string, KeySymbol> = {
+	enter: RETURN, return: RETURN, '↩': RETURN,
+	tab: TAB, '⇥': TAB,
+	escape: ESCAPE, esc: ESCAPE, '⎋': ESCAPE,
+	backspace: DELETE, delete: DELETE, '⌫': DELETE,
+	arrowup: UP, up: UP, '↑': UP,
+	arrowdown: DOWN, down: DOWN, '↓': DOWN,
+	arrowleft: LEFT, left: LEFT, '←': LEFT,
+	arrowright: RIGHT, right: RIGHT, '→': RIGHT,
+};
+
+/** The name a symbol written in a spec is read as elsewhere, such as Command for ⌘. */
+function nameOfSymbol(key: string): string {
+	if (key.length !== 1) return key;
+	return MODIFIERS[key]?.name ?? SYMBOL_KEYS[key]?.name ?? key;
+}
+
 /**
  * The keys of a spec as this OS shows them. On macOS the modifiers become
- * their symbols, in the macOS order (`Cmd+Shift+Z` is ⇧ ⌘ Z); elsewhere the
- * keys stay as written. A symbol is read as its name, as the speech engine
- * says nothing for ⌘ ⌥ ⇧ ⌃.
+ * their symbols, in the macOS order (`Cmd+Shift+Z` is ⇧ ⌘ Z), and so do the
+ * keys a macOS menu writes as one: Return ↩, Tab ⇥, Escape ⎋, Delete ⌫ and
+ * the arrows. Elsewhere the keys stay as written. A symbol is read as its
+ * name, as the speech engine says nothing for ⌘ ⌥ ⇧ ⌃.
  */
 export function displayKeys(spec: string, os: OS): DisplayKey[] {
 	const keys = parseKeys(spec);
 	if (os !== 'mac') {
-		return keys.map((key) => ({ label: key, name: key.length === 1 && MODIFIERS[key] ? MODIFIERS[key].name : key }));
+		return keys.map((key) => ({ label: key, name: nameOfSymbol(key) }));
 	}
-	const modifiers = new Set<Modifier>();
+	const modifiers = new Set<KeySymbol>();
 	const rest: DisplayKey[] = [];
 	for (const key of keys) {
 		const modifier = MODIFIERS[key.toLowerCase()];
+		const symbolKey = SYMBOL_KEYS[key.toLowerCase()];
 		if (modifier) modifiers.add(modifier);
+		else if (symbolKey) rest.push({ label: symbolKey.symbol, name: symbolKey.name });
 		else rest.push({ label: key, name: key });
 	}
 	const ordered = MAC_ORDER.filter((modifier) => modifiers.has(modifier))

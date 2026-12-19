@@ -194,8 +194,8 @@ export class NLDDSwatchPickerItem extends withTranslations(LitElement, nlddSwatc
 		return this.shadowRoot?.querySelector('nldd-tooltip') ?? null;
 	}
 
-	private _onFocus = (): void => {
-		this._tooltip?._handleFocusIn();
+	private _onFocus = (event: FocusEvent): void => {
+		this._tooltip?._handleFocusIn(event);
 	};
 
 	private _onBlur = (): void => {

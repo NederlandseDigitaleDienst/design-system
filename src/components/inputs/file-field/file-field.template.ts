@@ -7,39 +7,15 @@ import '../../content/icon/icon.js';
 import '../../content/tooltip/tooltip.js';
 import '../../actions/menu/menu.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
-import type { DropRejection } from './file-field.drop.js';
-import { splitName, splitForTruncation } from './file-field.truncate.js';
-import { fileNameBreaks } from '../../../utilities/file-name-breaks.js';
-
-/** Format icons by extension; a format without one gets the plain file. */
-const FORMAT_ICONS: Record<string, string> = {
-	pdf: 'file-pdf',
-	png: 'file-png',
-	jpg: 'file-jpg',
-	jpeg: 'file-jpg',
-	gif: 'file-gif',
-	webp: 'file-webp',
-	svg: 'file-svg',
-	heic: 'file-heic',
-	tif: 'file-tiff',
-	tiff: 'file-tiff',
-	csv: 'file-csv',
-	md: 'file-markdown',
-	markdown: 'file-markdown',
-	txt: 'file-text',
-	odt: 'file-odt',
-	ods: 'file-ods',
-	odp: 'file-odp',
-	odg: 'file-odg',
-	odf: 'file-odf',
-};
+import type { DropRejection } from '../../../utilities/file-drop.js';
+import { fileFormatIcon, splitName, fileNameBreaks } from '../../../utilities/file-name.js';
+import { splitForTruncation } from '../../../utilities/truncate-middle.js';
 
 function fileIcon(component: NLDDFileField): string {
 	const files = component.files;
 	if (component._folderName()) return 'folder';
 	if (files.length > 1) return 'file-on-file';
-	const extension = splitName(files[0].name)[1].slice(1).toLowerCase();
-	return FORMAT_ICONS[extension] ?? 'file';
+	return fileFormatIcon(files[0].name);
 }
 
 function renderValidationIcon(component: NLDDFileField): TemplateResult | typeof nothing {
@@ -273,12 +249,12 @@ function renderEmpty(component: NLDDFileField): TemplateResult {
 	`;
 }
 
-/** A name as it fits: cut in the middle once measured, on one line or on the
- *  lines the field has, before that cut by CSS with its end in view. A screen
- *  reader reads the whole name either way, and a name that is cut short shows
- *  whole in a tooltip. */
+/** A name as it fits, its start giving way and its end in view: cut by CSS on
+ *  one line, and once measured on the lines the field has. A screen reader
+ *  reads the whole name either way, and a name that is cut short shows whole
+ *  in a tooltip. */
 function renderName(component: NLDDFileField, name: string): TemplateResult {
-	const [start, end] = splitForTruncation(name);
+	const [start, end] = splitForTruncation(name, splitName(name)[1]);
 	const shown = component._fittedName === null
 		? html`<span class="file-field__name-start">${start}</span>${end
 			? html`<span class="file-field__name-end">${end}</span>`

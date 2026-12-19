@@ -244,7 +244,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "download-target-no-effect",
 		"message": "`target` does nothing with `download`, which saves the file instead of opening it. Remove one of the two.",
-		"context": "nldd-link:state(download-with-target), nldd-button:state(download-with-target), nldd-icon-button:state(download-with-target), nldd-card:state(download-with-target), nldd-list-item:state(download-with-target), nldd-list-item-segment:state(download-with-target)"
+		"context": "nldd-link:state(download-with-target), nldd-button:state(download-with-target), nldd-icon-button:state(download-with-target), nldd-card:state(download-with-target), nldd-list-item:state(download-with-target), nldd-list-item-segment:state(download-with-target), nldd-attachment:state(download-with-target)"
 	},
 	{
 		"id": "dropdown-select-needs-name",
@@ -254,17 +254,17 @@ export const devRules: DevRule[] = [
 	{
 		"id": "editor-appearance-no-effect",
 		"message": "An editor is framed by default and `appearance=\"input-field\"` does nothing; remove it.",
-		"context": "nldd-text-editor[appearance=\"input-field\"], nldd-code-editor[appearance=\"input-field\"]"
+		"context": "nldd-rich-text-editor[appearance=\"input-field\"], nldd-code-editor[appearance=\"input-field\"]"
 	},
 	{
 		"id": "editor-appearance-renamed",
 		"message": "`appearance=\"simple\"` is now the boolean `embedded`. Replace it here and on every other editor.",
-		"context": "nldd-text-editor[appearance=\"simple\"], nldd-code-editor[appearance=\"simple\"]"
+		"context": "nldd-rich-text-editor[appearance=\"simple\"], nldd-code-editor[appearance=\"simple\"]"
 	},
 	{
 		"id": "editor-needs-name",
 		"message": "An editor needs `accessible-label`, `input-id` or a labeled nldd-form-field around it, or it has no accessible name (WCAG SC 4.1.2).",
-		"context": "nldd-code-editor, nldd-text-editor",
+		"context": "nldd-code-editor, nldd-rich-text-editor",
 		"assert": "[accessible-label]:not([accessible-label=\"\"]), [input-id]:not([input-id=\"\"])",
 		"properties": [
 			"accessibleLabel",
@@ -299,7 +299,7 @@ export const devRules: DevRule[] = [
 		"id": "form-field-needs-input",
 		"message": "nldd-form-field holds no form input, so the label cannot name anything or move focus into it.",
 		"context": "nldd-form-field[label]:not([label=\"\"]):has(> :not([slot=\"help-text\"]))",
-		"assert": ":has(:is(input:not([type=\"hidden\"]), nldd-checkbox, nldd-checkbox-field, nldd-checkbox-group, nldd-code-editor, nldd-combo-box, nldd-date-field, nldd-date-picker, nldd-dropdown, nldd-file-field, nldd-multi-line-text-field, nldd-number-field, nldd-one-time-code-field, nldd-password-field, nldd-radio-button, nldd-radio-button-field, nldd-radio-button-group, nldd-search-field, nldd-segmented-control, nldd-slider, nldd-stepper, nldd-swatch-picker, nldd-switch, nldd-switch-field, nldd-text-editor, nldd-text-field, nldd-time-field, nldd-time-picker, nldd-toggle-button, nldd-toggle-button-group, nldd-token-field, select, textarea)), :state(has-input)",
+		"assert": ":has(:is(input:not([type=\"hidden\"]), nldd-checkbox, nldd-checkbox-field, nldd-checkbox-group, nldd-code-editor, nldd-combo-box, nldd-date-field, nldd-date-picker, nldd-dropdown, nldd-file-field, nldd-multi-line-text-field, nldd-number-field, nldd-one-time-code-field, nldd-password-field, nldd-radio-button, nldd-radio-button-field, nldd-radio-button-group, nldd-rich-text-editor, nldd-search-field, nldd-segmented-control, nldd-slider, nldd-stepper, nldd-swatch-picker, nldd-switch, nldd-switch-field, nldd-text-field, nldd-time-field, nldd-time-picker, nldd-toggle-button, nldd-toggle-button-group, nldd-token-field, select, textarea)), :state(has-input)",
 		"properties": []
 	},
 	{
@@ -812,9 +812,19 @@ export const devRules: DevRule[] = [
 		"context": "nldd-popover:is([width=\"auto\"], [width=\"fit-content\"], [width=\"min-content\"], [width=\"max-content\"], [width^=\"fit-content(\"])"
 	},
 	{
+		"id": "progress-accessible-label-no-effect",
+		"message": "`accessible-label` is gone from nldd-progress-bar and nldd-progress-circle. A screen reader hears the value as it shows: put a value of your own in `value-text`, and the name in `text`, with `hide-text` to keep it out of view.",
+		"context": "nldd-progress-bar[accessible-label], nldd-progress-circle[accessible-label]"
+	},
+	{
 		"id": "progress-bar-segments-invalid",
 		"message": "The sum of the segment values exceeds `max`. Segments are normalized proportionally.",
 		"context": "nldd-progress-bar:state(exceeds-max)"
+	},
+	{
+		"id": "progress-bar-size-renamed",
+		"message": "The `size` attribute is now `thickness`, as on nldd-progress-circle. Rename it here and on every other nldd-progress-bar.",
+		"context": "nldd-progress-bar[size]"
 	},
 	{
 		"id": "radio-button-color-renamed",
@@ -840,6 +850,41 @@ export const devRules: DevRule[] = [
 		"id": "rich-text-color-no-effect",
 		"message": "`color` is gone. `color=\"content\"` was the default, so remove it. `color=\"inherit\"` took the CSS `color` around it, so this text may have changed color: where your own CSS sets `color` here, set `--context-content-color` too, then remove the attribute.",
 		"context": "nldd-rich-text[color]"
+	},
+	{
+		"id": "rich-text-editor-attributes-renamed",
+		"message": "`text-editor-for` and `text-editor-command` are now `rich-text-editor-for` and `rich-text-editor-command`, after nldd-rich-text-editor. Rename them here and on every other control.",
+		"context": "[text-editor-for], [text-editor-command]"
+	},
+	{
+		"id": "rich-text-editor-command-needs-editor",
+		"message": "A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor or inside an element with `rich-text-editor-for`, or it drives no editor.",
+		"context": "[rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
+		"assert": "nldd-rich-text-editor [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"]) [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"])[rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
+		"properties": [
+			"richTextEditorCommand",
+			"richTextEditorFor"
+		]
+	},
+	{
+		"id": "rich-text-editor-command-not-found",
+		"message": "runCommand() got a name that is not a command.",
+		"context": "nldd-rich-text-editor:state(unknown-command)"
+	},
+	{
+		"id": "rich-text-editor-command-renamed",
+		"message": "The `highlight` command is now `textHighlight`, and the old name does nothing. Rename it here and on every other control.",
+		"context": "[rich-text-editor-command=\"highlight\"]"
+	},
+	{
+		"id": "rich-text-editor-tag-renamed",
+		"message": "This editor is now `nldd-rich-text-editor`, beside nldd-rich-text that shows what it writes. Rename the tag, its import and its class, here and on every page.",
+		"context": "nldd-text-editor"
+	},
+	{
+		"id": "rich-text-editor-typeahead-query-invalid",
+		"message": "The query of this typeahead is not a valid regular expression; the default is used.",
+		"context": "nldd-rich-text-editor:state(invalid-typeahead-query)"
 	},
 	{
 		"id": "rich-text-no-inline-content",
@@ -1184,31 +1229,6 @@ export const devRules: DevRule[] = [
 		"context": "nldd-text:state(custom-size-below-floor)"
 	},
 	{
-		"id": "text-editor-command-needs-editor",
-		"message": "A control with `text-editor-command` needs to be inside nldd-text-editor or inside an element with `text-editor-for`, or it drives no editor.",
-		"context": "[text-editor-command]:not([text-editor-command=\"\"])",
-		"assert": "nldd-text-editor [text-editor-command]:not([text-editor-command=\"\"]), [text-editor-for]:not([text-editor-for=\"\"]) [text-editor-command]:not([text-editor-command=\"\"]), [text-editor-for]:not([text-editor-for=\"\"])[text-editor-command]:not([text-editor-command=\"\"])",
-		"properties": [
-			"textEditorCommand",
-			"textEditorFor"
-		]
-	},
-	{
-		"id": "text-editor-command-not-found",
-		"message": "runCommand() got a name that is not a command.",
-		"context": "nldd-text-editor:state(unknown-command)"
-	},
-	{
-		"id": "text-editor-command-renamed",
-		"message": "The `highlight` command is now `textHighlight`, and the old name does nothing. Rename it here and on every other control.",
-		"context": "[text-editor-command=\"highlight\"]"
-	},
-	{
-		"id": "text-editor-typeahead-query-invalid",
-		"message": "The query of this typeahead is not a valid regular expression; the default is used.",
-		"context": "nldd-text-editor:state(invalid-typeahead-query)"
-	},
-	{
 		"id": "text-field-button-size-no-effect",
 		"message": "The button in the `button` slot has a size of its own, but the field sets it: `sm` in a field of `md`, `xs` in one of `sm`. Leave the size off the button.",
 		"context": "nldd-text-field:state(own-button-size-overwritten)"
@@ -1367,7 +1387,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "variant-renamed",
 		"message": "The `variant` attribute is now `appearance`. Rename it here and on every other element like this one.",
-		"context": ":is(nldd-button, nldd-button-bar, nldd-icon-button, nldd-split-button, nldd-keyboard-shortcut, nldd-code-viewer, nldd-code-editor, nldd-text-editor, nldd-list)[variant]"
+		"context": ":is(nldd-button, nldd-button-bar, nldd-icon-button, nldd-split-button, nldd-keyboard-shortcut, nldd-code-viewer, nldd-code-editor, nldd-rich-text-editor, nldd-list)[variant]"
 	},
 	{
 		"id": "website-no-sticky-header",
@@ -1393,6 +1413,16 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-admonition-variant",
 		"message": "`variant` on nldd-admonition takes: accent, critical, neutral, success, warning.",
 		"context": "nldd-admonition[variant]:not([variant=\"accent\"], [variant=\"critical\"], [variant=\"neutral\"], [variant=\"success\"], [variant=\"warning\"])"
+	},
+	{
+		"id": "invalid-value-attachment-background",
+		"message": "`background` on nldd-attachment takes: base, tinted.",
+		"context": "nldd-attachment[background]:not([background=\"base\"], [background=\"tinted\"])"
+	},
+	{
+		"id": "invalid-value-attachment-size",
+		"message": "`size` on nldd-attachment takes: lg, md.",
+		"context": "nldd-attachment[size]:not([size=\"lg\"], [size=\"md\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
 		"id": "invalid-value-avatar-variant",
@@ -1755,6 +1785,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-description-cell[vertical-alignment]:not([vertical-alignment=\"bottom\"], [vertical-alignment=\"center\"], [vertical-alignment=\"top\"])"
 	},
 	{
+		"id": "invalid-value-divider-color",
+		"message": "`color` on nldd-divider takes: accent, neutral.",
+		"context": "nldd-divider[color]:not([color=\"accent\"], [color=\"neutral\"])"
+	},
+	{
 		"id": "invalid-value-dropdown-size",
 		"message": "`size` on nldd-dropdown takes: md, sm, xs.",
 		"context": "nldd-dropdown[size]:not([size=\"md\"], [size=\"sm\"], [size=\"xs\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
@@ -1965,6 +2000,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-icon-button[popup-type]:not([popup-type=\"dialog\"], [popup-type=\"grid\"], [popup-type=\"listbox\"], [popup-type=\"menu\"], [popup-type=\"tree\"])"
 	},
 	{
+		"id": "invalid-value-icon-button-tooltip-placement",
+		"message": "`tooltip-placement` on nldd-icon-button takes: bottom, left, right, top.",
+		"context": "nldd-icon-button[tooltip-placement]:not([tooltip-placement=\"bottom\"], [tooltip-placement=\"left\"], [tooltip-placement=\"right\"], [tooltip-placement=\"top\"])"
+	},
+	{
 		"id": "invalid-value-icon-button-tooltip-timing",
 		"message": "`tooltip-timing` on nldd-icon-button takes: delay, instant, never.",
 		"context": "nldd-icon-button[tooltip-timing]:not([tooltip-timing=\"delay\"], [tooltip-timing=\"instant\"], [tooltip-timing=\"never\"])"
@@ -2126,8 +2166,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "invalid-value-menu-variant",
-		"message": "`variant` on nldd-menu takes: listbox, menu, navigation.",
-		"context": "nldd-menu[variant]:not([variant=\"listbox\"], [variant=\"menu\"], [variant=\"navigation\"])"
+		"message": "`variant` on nldd-menu takes: listbox, menu, navigation, popover.",
+		"context": "nldd-menu[variant]:not([variant=\"listbox\"], [variant=\"menu\"], [variant=\"navigation\"], [variant=\"popover\"])"
 	},
 	{
 		"id": "invalid-value-menu-placement",
@@ -2148,6 +2188,36 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-menu-item-type",
 		"message": "`type` on nldd-menu-item takes: button, checkbox, radio, submit.",
 		"context": "nldd-menu-item[type]:not([type=\"button\"], [type=\"checkbox\"], [type=\"radio\"], [type=\"submit\"])"
+	},
+	{
+		"id": "invalid-value-message-variant",
+		"message": "`variant` on nldd-message takes: bubble, plain.",
+		"context": "nldd-message[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
+	},
+	{
+		"id": "invalid-value-message-rating",
+		"message": "`rating` on nldd-message takes: bad, good.",
+		"context": "nldd-message[rating]:not([rating=\"\"], [rating=\"bad\"], [rating=\"good\"])"
+	},
+	{
+		"id": "invalid-value-message-list-variant",
+		"message": "`variant` on nldd-message-list takes: bubble, plain.",
+		"context": "nldd-message-list[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
+	},
+	{
+		"id": "invalid-value-message-list-marker-variant",
+		"message": "`variant` on nldd-message-list-marker takes: moment, new, system.",
+		"context": "nldd-message-list-marker[variant]:not([variant=\"moment\"], [variant=\"new\"], [variant=\"system\"])"
+	},
+	{
+		"id": "invalid-value-message-quote-background",
+		"message": "`background` on nldd-message-quote takes: base, tinted.",
+		"context": "nldd-message-quote[background]:not([background=\"base\"], [background=\"tinted\"])"
+	},
+	{
+		"id": "invalid-value-messenger-appearance",
+		"message": "`appearance` on nldd-messenger takes: box-base, box-tinted, simple.",
+		"context": "nldd-messenger[appearance]:not([appearance=\"box-base\"], [appearance=\"box-tinted\"], [appearance=\"simple\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
 		"id": "invalid-value-modal-dialog-variant",
@@ -2375,9 +2445,9 @@ export const devRules: DevRule[] = [
 		"context": "nldd-progress-bar[color]:not([color=\"accent\"], [color=\"bruin\"], [color=\"critical\"], [color=\"donkerblauw\"], [color=\"donkerbruin\"], [color=\"donkergeel\"], [color=\"donkergroen\"], [color=\"geel\"], [color=\"groen\"], [color=\"hemelblauw\"], [color=\"lichtblauw\"], [color=\"lintblauw\"], [color=\"mintgroen\"], [color=\"mosgroen\"], [color=\"neutral\"], [color=\"oranje\"], [color=\"paars\"], [color=\"robijnrood\"], [color=\"rood\"], [color=\"roze\"], [color=\"success\"], [color=\"violet\"], [color=\"warning\"])"
 	},
 	{
-		"id": "invalid-value-progress-bar-size",
-		"message": "`size` on nldd-progress-bar takes: lg, md, sm.",
-		"context": "nldd-progress-bar[size]:not([size=\"lg\"], [size=\"md\"], [size=\"sm\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
+		"id": "invalid-value-progress-bar-thickness",
+		"message": "`thickness` on nldd-progress-bar takes: lg, md, sm.",
+		"context": "nldd-progress-bar[thickness]:not([thickness=\"lg\"], [thickness=\"md\"], [thickness=\"sm\"])"
 	},
 	{
 		"id": "invalid-value-progress-bar-value-format",
@@ -2410,6 +2480,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-progress-circle[size]:not([size=\"16\"], [size=\"20\"], [size=\"24\"], [size=\"28\"], [size=\"32\"], [size=\"40\"], [size=\"44\"], [size=\"48\"], [size=\"56\"], [size=\"64\"], [size=\"80\"], [size=\"96\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
+		"id": "invalid-value-progress-circle-thickness",
+		"message": "`thickness` on nldd-progress-circle takes: md, sm.",
+		"context": "nldd-progress-circle[thickness]:not([thickness=\"md\"], [thickness=\"sm\"])"
+	},
+	{
 		"id": "invalid-value-progress-circle-value-format",
 		"message": "`value-format` on nldd-progress-circle takes: absolute, fraction, percentage.",
 		"context": "nldd-progress-circle[value-format]:not([value-format=\"absolute\"], [value-format=\"fraction\"], [value-format=\"percentage\"])"
@@ -2440,9 +2515,24 @@ export const devRules: DevRule[] = [
 		"context": "nldd-reorder-handle-cell[size]:not([size=\"md\"], [size=\"sm\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
+		"id": "invalid-value-rich-text-width",
+		"message": "`width` on nldd-rich-text takes: fit-content, full.",
+		"context": "nldd-rich-text[width]:not([width=\"fit-content\"], [width=\"full\"])"
+	},
+	{
 		"id": "invalid-value-rich-text-spacing",
 		"message": "`spacing` on nldd-rich-text takes: flat, loose, snug, tight.",
 		"context": "nldd-rich-text[spacing]:not([spacing=\"flat\"], [spacing=\"loose\"], [spacing=\"snug\"], [spacing=\"tight\"])"
+	},
+	{
+		"id": "invalid-value-rich-text-editor-resize",
+		"message": "`resize` on nldd-rich-text-editor takes: auto, none, vertical.",
+		"context": "nldd-rich-text-editor[resize]:not([resize=\"auto\"], [resize=\"none\"], [resize=\"vertical\"])"
+	},
+	{
+		"id": "invalid-value-rich-text-editor-syntax",
+		"message": "`syntax` on nldd-rich-text-editor takes: hidden, visible.",
+		"context": "nldd-rich-text-editor[syntax]:not([syntax=\"hidden\"], [syntax=\"visible\"])"
 	},
 	{
 		"id": "invalid-value-search-field-size",
@@ -2835,6 +2925,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-text[horizontal-alignment]:not([horizontal-alignment=\"center\"], [horizontal-alignment=\"left\"], [horizontal-alignment=\"right\"])"
 	},
 	{
+		"id": "invalid-value-text-text-align",
+		"message": "`text-align` on nldd-text takes: center, left, right.",
+		"context": "nldd-text[text-align]:not([text-align=\"center\"], [text-align=\"left\"], [text-align=\"right\"])"
+	},
+	{
 		"id": "invalid-value-text-cell-color",
 		"message": "`color` on nldd-text-cell takes: accent, content, critical, secondary, success, warning.",
 		"context": "nldd-text-cell[color]:not([color=\"accent\"], [color=\"content\"], [color=\"critical\"], [color=\"secondary\"], [color=\"success\"], [color=\"warning\"])"
@@ -2858,16 +2953,6 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-text-cell-query-mark-mode",
 		"message": "`query-mark-mode` on nldd-text-cell takes: match, predictive.",
 		"context": "nldd-text-cell[query-mark-mode]:not([query-mark-mode=\"match\"], [query-mark-mode=\"predictive\"])"
-	},
-	{
-		"id": "invalid-value-text-editor-resize",
-		"message": "`resize` on nldd-text-editor takes: auto, none, vertical.",
-		"context": "nldd-text-editor[resize]:not([resize=\"auto\"], [resize=\"none\"], [resize=\"vertical\"])"
-	},
-	{
-		"id": "invalid-value-text-editor-syntax",
-		"message": "`syntax` on nldd-text-editor takes: hidden, visible.",
-		"context": "nldd-text-editor[syntax]:not([syntax=\"hidden\"], [syntax=\"visible\"])"
 	},
 	{
 		"id": "invalid-value-text-field-size",

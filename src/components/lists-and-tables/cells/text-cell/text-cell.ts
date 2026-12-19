@@ -92,8 +92,7 @@
  */
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { LooseText } from '../../../../utilities/slotted-block.js';
-import { holdsContent, slottedNodes } from '../../../../utilities/slot-content.js';
+import { LooseText, holdsContent, slottedNodes } from '../../../../utilities/slot-content.js';
 import { ReorderHandleMixin } from '../../../../utilities/reorder-handle-mixin.js';
 import { customElement } from '../../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';

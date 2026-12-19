@@ -432,12 +432,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// any inline positioning Floating UI may have set previously so the
 		// CSS rules take effect.
 		if (isSm) {
-			this.style.removeProperty('top');
-			this.style.removeProperty('left');
-			this.style.removeProperty('right');
-			this.style.removeProperty('bottom');
-			this.style.removeProperty('transform');
-			this.style.removeProperty('--_popover-max-height');
+			this._clearPosition();
 			if (crossedBreakpoint) this._restoreTransition();
 			return;
 		}
@@ -458,10 +453,12 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 			if (this.top) this.style.setProperty('top', this.top);
 			else if (yCenter) this.style.setProperty('top', '50%');
+			else this.style.removeProperty('top');
 			if (this.bottom) this.style.setProperty('bottom', this.bottom);
 
 			if (this.left) this.style.setProperty('left', this.left);
 			else if (xCenter) this.style.setProperty('left', '50%');
+			else this.style.removeProperty('left');
 			if (this.right) this.style.setProperty('right', this.right);
 
 			if (xCenter || yCenter) {
@@ -533,6 +530,10 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this._triggerAria.sync(this._getAnchorEl(), { open, popupType: 'dialog', controls: this.id || undefined });
 	}
 
+	private _clearPosition(): void {
+		for (const property of ['top', 'left', 'right', 'bottom', 'transform', '--_popover-max-height']) this.style.removeProperty(property);
+	}
+
 	// — Event handlers ————————————————————————————————————————————————————————
 
 	private _handleViewportChange = (): void => {
@@ -547,6 +548,9 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 			this.reposition();
 		} else {
 			this._wasOnSm = this._smQuery?.matches ?? false;
+			// Closed beside its anchor, opened as a sheet: the sheet would show
+			// in that old place until the toggle event repositions it.
+			if (this._wasOnSm) this._clearPosition();
 			this._syncMode();
 		}
 	};

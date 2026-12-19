@@ -1,0 +1,673 @@
+import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { fixture, cleanup } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
+import './message-list.js';
+import '../message/message.js';
+import '../message-quote/message-quote.js';
+import '../message-list-marker/message-list-marker.js';
+import type { NLDDMessageList } from './message-list.js';
+import type { NLDDMessage } from '../message/message.js';
+
+const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+function message(author: string, text: string, attrs = ''): string {
+	return `<nldd-message author="${author}" ${attrs}><p style="height: 60px; margin: 0">${text}</p></nldd-message>`;
+}
+
+describe('nldd-message-list', () => {
+	let el: NLDDMessageList;
+	let unload: () => void;
+
+	// The icon of the button to copy has no size without them.
+	beforeAll(() => { unload = loadTokens(); });
+	afterAll(() => unload());
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	async function make(children: string, style = 'height: 300px'): Promise<NLDDMessageList> {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="${style}">${children}</nldd-message-list>`);
+		await frame();
+		return el;
+	}
+
+	const scroller = (): HTMLElement => el.shadowRoot!.querySelector('.message-list__scroller')!;
+	const messages = (): NLDDMessage[] => [...el.querySelectorAll('nldd-message')];
+	const announcer = (): string => el.shadowRoot!.querySelector('.message-list__announcer')!.textContent!.trim();
+	const atEnd = (): boolean => scroller().scrollHeight - scroller().scrollTop - scroller().clientHeight < 4;
+
+	it('renders a log named by accessible-label', async () => {
+		await make(message('Anouk', 'Hallo'));
+		expect(scroller().getAttribute('role')).toBe('log');
+		expect(scroller().getAttribute('aria-label')).toBe('Gesprek');
+	});
+
+	it('continues a run of messages by the same author', async () => {
+		await make([
+			message('Anouk', 'Een'),
+			message('Anouk', 'Twee'),
+			message('Bram', 'Drie'),
+			message('Bram', 'Vier', 'outgoing'),
+		].join(''));
+		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
+	});
+
+	it('skips a hidden message, such as someone who stopped typing', async () => {
+		await make([
+			message('Anouk', 'Een'),
+			'<nldd-message author="Bram" busy hidden></nldd-message>',
+			message('Anouk', 'Twee'),
+		].join(''));
+		expect(messages()[2].continued).toBe(true);
+		messages()[1].hidden = false;
+		await frame();
+		expect(messages()[2].continued).toBe(false);
+	});
+
+	it('starts a new run after a marker, or after five minutes', async () => {
+		await make([
+			message('Anouk', 'Een', 'datetime="2026-12-10T14:00"'),
+			message('Anouk', 'Twee', 'datetime="2026-12-10T14:04"'),
+			message('Anouk', 'Drie', 'datetime="2026-12-10T14:20"'),
+			'<nldd-message-list-marker variant="new"></nldd-message-list-marker>',
+			message('Anouk', 'Vier', 'datetime="2026-12-10T14:21"'),
+		].join(''));
+		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
+	});
+
+	it('gives its messages its variant, and lets one of their own win', async () => {
+		await make([message('Anouk', 'Een'), message('Anouk', 'Twee'), message('Anouk', 'Drie', 'variant="plain"')].join(''));
+		const shown = () => messages().map((m) => (m.shadowRoot!.querySelector('.message--plain') ? 'plain' : 'bubble'));
+		expect(shown()).toEqual(['bubble', 'bubble', 'plain']);
+		expect(messages().map((m) => m.continued)).toEqual([false, true, false]);
+
+		el.variant = 'plain';
+		await frame();
+		expect(shown()).toEqual(['plain', 'plain', 'plain']);
+		// All the same now, so the run goes on.
+		expect(messages().map((m) => m.continued)).toEqual([false, true, true]);
+
+		// One that comes in later, one that goes its own way, and one that leaves.
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Vier') + message('Jij', 'Vijf', 'outgoing variant="bubble"'));
+		await frame();
+		expect(shown()).toEqual(['plain', 'plain', 'plain', 'plain', 'bubble']);
+		messages()[2].removeAttribute('variant');
+		await frame();
+		expect(shown()[2]).toBe('plain');
+		const gone = messages()[0];
+		el.after(gone);
+		await frame();
+		expect(gone.shadowRoot!.querySelector('.message--bubble')).not.toBeNull();
+		gone.remove();
+	});
+
+	it('shows no author beside the bubbles with hide-authors, though it still names them', async () => {
+		const avatar = '<span slot="avatar">AV</span>';
+		await make([
+			`<nldd-message author="Anouk" datetime="2026-12-10T14:00">${avatar}Een</nldd-message>`,
+			`<nldd-message author="Anouk" variant="plain">${avatar}Twee</nldd-message>`,
+		].join(''));
+		// A bubble has its time in it, and in its header only for its name.
+		const shows = (message: NLDDMessage) => ['author', 'avatar', 'time'].filter((part) => [...message.shadowRoot!.querySelectorAll(part === 'time' ? '.message__time, .message__bubble-time' : `.message__${part}`)]
+			.some((element) => element.getBoundingClientRect().width > 1));
+		const set = async (on: boolean) => {
+			el.hideAuthors = on;
+			await frame();
+		};
+		const [bubble, plain] = messages();
+		expect(shows(bubble)).toEqual(['author', 'avatar', 'time']);
+
+		await set(true);
+		expect(shows(bubble)).toEqual(['time']);
+		expect(bubble.shadowRoot!.querySelector('#header')!.textContent).toContain('Anouk');
+		// Plain, nothing else says who wrote it.
+		expect(shows(plain)).toEqual(['author', 'avatar']);
+
+		// A message that comes in later, too.
+		el.insertAdjacentHTML('beforeend', `<nldd-message author="Bram">${avatar}Drie</nldd-message>`);
+		await frame();
+		expect(shows(messages()[2])).toEqual([]);
+
+		await set(false);
+		expect(shows(bubble)).toEqual(['author', 'avatar', 'time']);
+	});
+
+	it('stays at the latest message while someone who is typing opens', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" busy></nldd-message>');
+		const typing = messages().at(-1)!;
+		await typing.updateComplete;
+		await frame();
+		expect(typing.getAnimations().length).toBe(1);
+		await Promise.all(typing.getAnimations().map((animation) => animation.finished));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('follows a new message when a scroll comes in before it could', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		expect(atEnd()).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Nieuw'));
+		await messages().at(-1)!.updateComplete;
+		// Safari sends one here: the message has its height, the list has not followed.
+		expect(atEnd()).toBe(false);
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('shows no fade once the messages fit again', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const fades = () => ['start', 'end'].map((edge) => getComputedStyle(scroller()).getPropertyValue(`--_scroll-fade-${edge}`));
+		// Scrolled back, with a fade at both edges: from the end it would go by itself.
+		scroller().scrollTop = 200;
+		await vi.waitFor(() => expect(fades()).not.toContain('0px'));
+		messages().slice(1).forEach((m) => m.remove());
+		await vi.waitFor(() => expect(fades()).toEqual(['0px', '0px']));
+	});
+
+	it('goes to a message you send yourself, also while you read back', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 100;
+		await frame();
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Van een ander'));
+		await frame();
+		expect(scroller().scrollTop).toBe(100);
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Van mij', 'outgoing'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('goes to a message you send before someone who is typing, as it is new too', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + message('Anouk', '', 'busy'));
+		await frame();
+		scroller().scrollTop = 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		expect(scroller().scrollTop).toBe(100);
+		el.lastElementChild!.insertAdjacentHTML('beforebegin', message('Jij', 'Van mij', 'outgoing'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('holds the wheel only when it scrolls by itself', async () => {
+		await make(message('Anouk', 'Hallo'));
+		expect(getComputedStyle(scroller()).overscrollBehaviorY).toBe('auto');
+		el.insertAdjacentHTML('beforeend', Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		await frame();
+		expect(getComputedStyle(scroller()).overscrollBehaviorY).toBe('contain');
+	});
+
+	it('leaves room beside the messages for a surface that runs past the text', async () => {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="height: 300px; margin: 0 40px; --semantics-list-items-indicator-inline-inset: 8px">${message('Anouk', 'Hallo', 'variant="plain"')}</nldd-message-list>`);
+		await frame();
+		const host = el.getBoundingClientRect();
+		const pane = scroller().getBoundingClientRect();
+		expect([host.left - pane.left, pane.right - host.right]).toEqual([8, 8]);
+		const first = messages()[0].getBoundingClientRect();
+		expect([first.left, first.right]).toEqual([host.left, host.right]);
+		expect(scroller().scrollWidth).toBe(scroller().clientWidth);
+	});
+
+	it('groups again when a message changes or comes in', async () => {
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Twee'));
+		await frame();
+		expect(messages()[1].continued).toBe(true);
+		messages()[1].author = 'Bram';
+		await frame();
+		expect(messages()[1].continued).toBe(false);
+	});
+
+	it('opens at the latest message and stays there as messages come in', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		expect(atEnd()).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('leaves a reader who scrolled up where they are, and offers the way back', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 250;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		expect(button.hidden).toBe(false);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(scroller().scrollTop).toBe(250);
+		el.scrollToLatest();
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		expect(atEnd()).toBe(true);
+	});
+
+	it('counts the messages of others that come in while the reader is further up', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const shown = () => el.shadowRoot!.querySelector('.message-list__latest-button > *')!;
+		expect(shown().localName).toBe('nldd-icon-button');
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect([shown().localName, shown().getAttribute('text')]).toEqual(['nldd-button', '1 nieuw bericht']);
+		el.insertAdjacentHTML('beforeend', `${message('Bram', 'Nog een')}${message('Bram', 'Typt', 'busy')}`);
+		await frame();
+		expect(shown().getAttribute('text')).toBe('2 nieuwe berichten');
+		(shown() as HTMLElement).focus();
+		el.insertAdjacentHTML('beforeend', message('Bram', 'En nog een'));
+		await frame();
+		expect([shown().getAttribute('text'), el.shadowRoot!.activeElement]).toEqual(['3 nieuwe berichten', shown()]);
+		scroller().scrollTop = scroller().scrollHeight;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		expect(shown().localName).toBe('nldd-icon-button');
+	});
+
+	it('keeps the count on the button to the latest on one line, centered, in a narrow list', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''), 'height: 300px; width: 343px');
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		const one = button.getBoundingClientRect().height;
+		el.insertAdjacentHTML('beforeend', Array.from({ length: 11 }, (_, i) => message('Bram', `Nieuw ${i}`)).join(''));
+		await frame();
+		expect(button.querySelector('nldd-button')!.getAttribute('text')).toBe('12 nieuwe berichten');
+		const rect = button.getBoundingClientRect();
+		const list = el.getBoundingClientRect();
+		expect(rect.height).toBe(one);
+		expect(Math.abs((rect.left + rect.right) / 2 - (list.left + list.right) / 2)).toBeLessThan(1);
+	});
+
+	it('keeps the focus on the button to the latest when it starts to count', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('nldd-button'));
+	});
+
+	it('keeps the focus in the list when the button to the latest hides', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
+		button.focus();
+		expect(el.shadowRoot!.activeElement).toBe(button);
+		scroller().scrollTop = scroller().scrollHeight;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(true);
+		expect(el.shadowRoot!.activeElement).toBe(scroller());
+	});
+
+	it('stays at the latest message while some of it is in view, and follows what comes in', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const latest = messages().at(-1)!.getBoundingClientRect().height;
+		const scrollUp = async (by: number) => {
+			scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - by;
+			scroller().dispatchEvent(new Event('scroll'));
+			await el.updateComplete;
+		};
+		await scrollUp(latest / 2);
+		expect(button.hidden).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(atEnd()).toBe(true);
+		await scrollUp(messages().at(-1)!.getBoundingClientRect().height + 20);
+		expect(button.hidden).toBe(false);
+	});
+
+	it('stops following a long latest message after a quarter of the height in view', async () => {
+		await make(`${message('Anouk', 'Bericht')}<nldd-message author="Bram"><p style="height: 600px; margin: 0">Een lang antwoord</p></nldd-message>`);
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		expect(messages().at(-1)!.getBoundingClientRect().height).toBeGreaterThan(300);
+		scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		expect(button.hidden).toBe(false);
+	});
+
+	it('asks for older messages near the top, and keeps the view when they come', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const loadMore = vi.fn();
+		el.addEventListener('load-more', loadMore);
+		scroller().scrollTop = 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		expect(loadMore).toHaveBeenCalledTimes(1);
+		// Still near the top: not asked again.
+		scroller().scrollTop = 90;
+		scroller().dispatchEvent(new Event('scroll'));
+		expect(loadMore).toHaveBeenCalledTimes(1);
+		const first = messages()[0];
+		const before = first.getBoundingClientRect().top;
+		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder 1') + message('Bram', 'Ouder 2'));
+		await frame();
+		expect(Math.round(first.getBoundingClientRect().top)).toBe(Math.round(before));
+	});
+
+	it('goes to your own message when the answer to it comes in at the same moment', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 100;
+		await frame();
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Vraag', 'outgoing'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy></nldd-message>');
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('leaves the reader where they are when something above them grows or goes', async () => {
+		await make(Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 600;
+		await frame();
+		const view = scroller().getBoundingClientRect().top;
+		const read = messages().find((item) => item.getBoundingClientRect().top > view)!;
+		const before = read.getBoundingClientRect().top;
+		const still = () => expect(Math.abs(read.getBoundingClientRect().top - before)).toBeLessThanOrEqual(1);
+		messages()[1].style.paddingBottom = '150px';
+		await frame();
+		still();
+		messages()[0].remove();
+		await frame();
+		still();
+		// What grows below changes nothing.
+		const top = scroller().scrollTop;
+		messages().at(-1)!.style.paddingBottom = '150px';
+		await frame();
+		expect(scroller().scrollTop).toBe(top);
+	});
+
+	it('asks for older messages until they fill the list, and opens at the latest', async () => {
+		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		await make('');
+		const more = vi.fn();
+		el.addEventListener('load-more', more);
+		await rest();
+		expect(more).not.toHaveBeenCalled();
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Een') + message('Anouk', 'Twee'));
+		await rest();
+		expect(more).toHaveBeenCalledTimes(1);
+		// Nothing older came: not asked again, also not after the loading.
+		el.loading = true;
+		await rest();
+		el.loading = false;
+		await rest();
+		expect(more).toHaveBeenCalledTimes(1);
+		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder'));
+		await rest();
+		expect(more).toHaveBeenCalledTimes(2);
+		el.insertAdjacentHTML('afterbegin', Array.from({ length: 12 }, (_, i) => message('Bram', `Ouder ${i}`)).join(''));
+		await rest();
+		expect(more).toHaveBeenCalledTimes(2);
+		expect(atEnd()).toBe(true);
+	});
+
+	it('scrolls by itself with a height of its own, also while its messages still fit', async () => {
+		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" style="height: 300px">${message('Anouk', 'Hallo')}</nldd-message-list><div style="height: 2000px"></div></div>`);
+		el = wrap.querySelector('nldd-message-list')!;
+		for (let i = 0; i < 4; i++) await frame();
+		expect(window.scrollY).toBe(0);
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(true);
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Dag', 'outgoing'));
+		await frame();
+		expect(window.scrollY).toBe(0);
+		cleanup(wrap);
+	});
+
+	it('grows with its messages with no-scroll, and leaves the scrolling to the page', async () => {
+		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		const many = Array.from({ length: 8 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
+		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" no-scroll>${many}</nldd-message-list><div style="height: 2000px"></div></div>`);
+		el = wrap.querySelector('nldd-message-list')!;
+		const more = vi.fn();
+		el.addEventListener('load-more', more);
+		for (let i = 0; i < 4; i++) await frame();
+		expect(el.getBoundingClientRect().height).toBeGreaterThan(480);
+		expect(scroller().scrollHeight).toBeLessThanOrEqual(scroller().clientHeight + 1);
+		expect([scroller().hasAttribute('tabindex'), el.shadowRoot!.querySelector('.message-list__latest-button')]).toEqual([false, null]);
+		expect(messages().map((m) => m.continued)).toEqual([false, true, true, true, true, true, true, true]);
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Dag', 'outgoing'));
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi'));
+		await rest();
+		expect([window.scrollY, more.mock.calls.length]).toEqual([0, 0]);
+		expect(announcer()).toContain('Bram: Hoi');
+		cleanup(wrap);
+	});
+
+	it('scrolls the page to a quoted message with no-scroll', async () => {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" no-scroll>${message('Anouk', 'Hallo', 'id="eerste"')}${message('Bram', 'Dag')}</nldd-message-list>`);
+		await frame();
+		const first = messages()[0];
+		const scrolled = vi.spyOn(first, 'scrollIntoView');
+		el.goToMessage('eerste');
+		expect(scrolled).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+	});
+
+	it('announces a new message of someone else, not your own or older ones', async () => {
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));
+		await frame();
+		expect(announcer()).toBe('Bram: Hoi daar');
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Mijn eigen', 'outgoing'));
+		await frame();
+		expect(announcer()).toBe('Bram: Hoi daar');
+		el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder'));
+		await frame();
+		expect(announcer()).toBe('Bram: Hoi daar');
+	});
+
+	it('announces each of the messages that come in at the same moment, not a conversation that opens', async () => {
+		await make('');
+		el.append(...['Een', 'Twee'].map((text) => Object.assign(document.createElement('nldd-message'), { author: 'Anouk', textContent: text })));
+		await frame();
+		expect(announcer()).toBe('');
+		for (const text of ['Drie', 'Vier']) el.insertAdjacentHTML('beforeend', message('Bram', text));
+		await frame();
+		const said = [...el.shadowRoot!.querySelectorAll('.message-list__announcer p')].map((item) => item.textContent);
+		expect(said).toEqual(['Bram: Drie', 'Bram: Vier']);
+	});
+
+	it('announces no first message in an empty list, with or without a marker before it', async () => {
+		await make('');
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Eerste'));
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		cleanup(el);
+		await make('');
+		el.insertAdjacentHTML('beforeend', `<nldd-message-list-marker text="Vandaag"></nldd-message-list-marker>${message('Bram', 'Eerste')}`);
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Tweede'));
+		await frame();
+		expect(announcer()).toBe('Bram: Tweede');
+	});
+
+	it('takes messages that come before someone who is typing alone as older, and announces what they type', async () => {
+		await make('<nldd-message author="Bram" busy></nldd-message>');
+		const typing = messages()[0];
+		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder'));
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		el.insertAdjacentHTML('afterbegin', message('Anouk', 'Nog ouder') + message('Jij', 'Ook ouder', 'outgoing'));
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		typing.textContent = 'Hallo';
+		typing.busy = false;
+		await frame();
+		expect(announcer()).toBe('Bram: Hallo');
+	});
+
+	it('announces an answer once, when it is done', async () => {
+		await make(message('Jij', 'Vraag', 'outgoing'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy></nldd-message>');
+		await frame();
+		expect(announcer()).toBe('');
+		const answer = messages()[1];
+		answer.textContent = 'Het antwoord';
+		await frame();
+		expect(announcer()).toBe('');
+		answer.busy = false;
+		await frame();
+		expect(announcer()).toBe('Assistent: Het antwoord');
+	});
+
+	it('reads the text an element in the message draws itself', async () => {
+		await import('../../content/text/text.js');
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram"><span slot="avatar">B</span><nldd-text text="Uit een attribuut"></nldd-text></nldd-message>');
+		await frame();
+		expect(announcer()).toBe('Bram: Uit een attribuut');
+	});
+
+	it('shows an indicator while older messages load', async () => {
+		await make(message('Anouk', 'Een'));
+		el.loading = true;
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('nldd-activity-indicator')!.getAttribute('text')).toBe('Oudere berichten laden');
+	});
+
+	describe('a quote that links to a message', () => {
+		const quoted = (id: string) => `<nldd-message id="${id}" author="Anouk">Wie pakt het op?</nldd-message>`;
+		const reply = (id: string) => `<nldd-message author="Bram" outgoing><nldd-message-quote slot="quote" author="Anouk" text="Wie pakt het op?" href="#${id}"></nldd-message-quote>Ik.</nldd-message>`;
+		const link = () => messages().at(-1)!.querySelector('nldd-message-quote')!.shadowRoot!.querySelector('a')!;
+		const deepActive = (): Element | null => {
+			let active: Element | null = document.activeElement;
+			while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+			return active;
+		};
+
+		it('scrolls to it, puts the focus on it and rings it for a moment', async () => {
+			await make([quoted('vraag'), ...Array.from({ length: 12 }, (_, i) => message('Anouk', `Bericht ${i}`)), reply('vraag')].join(''));
+			const target = messages()[0];
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			expect(atEnd()).toBe(true);
+			vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+			try {
+				link().click();
+				await target.updateComplete;
+				const article = target.shadowRoot!.querySelector('.message')!;
+				expect(article.classList.contains('is-pointed')).toBe(true);
+				expect(deepActive()).toBe(article);
+				vi.advanceTimersByTime(2000);
+				await target.updateComplete;
+				expect(article.classList.contains('is-pointed')).toBe(false);
+			} finally {
+				vi.useRealTimers();
+			}
+			await vi.waitFor(() => expect(target.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller().getBoundingClientRect().top - 1));
+			expect(atEnd()).toBe(false);
+			// Only while it has the focus.
+			(document.activeElement as HTMLElement).blur();
+			expect(target.shadowRoot!.querySelector('.message')!.hasAttribute('tabindex')).toBe(false);
+		});
+
+		it('leaves a click that opens the link elsewhere to the browser', async () => {
+			await make([quoted('vraag'), reply('vraag')].join(''));
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			const click = new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, metaKey: true });
+			link().addEventListener('click', (event) => event.preventDefault(), { once: true });
+			link().dispatchEvent(click);
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('asks for older messages until the one it links to is there', async () => {
+			await make(reply('vraag'));
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => asked.push((event as CustomEvent).detail));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			expect(asked).toEqual([{ id: 'vraag' }]);
+			el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder'));
+			await vi.waitFor(() => expect(asked).toEqual([{ id: 'vraag' }, { id: 'vraag' }]));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await vi.waitFor(() => expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(true));
+			expect(asked.length).toBe(2);
+		});
+
+		it('stops looking once the reader scrolls themselves', async () => {
+			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + reply('vraag'));
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => asked.push((event as CustomEvent).detail));
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			expect(asked).toEqual([{ id: 'vraag' }]);
+			scroller().dispatchEvent(new WheelEvent('wheel', { bubbles: true, composed: true, deltaY: -100 }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('stops looking after a key that scrolls', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true, composed: true }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('stops looking after an arrow key on a link in a message, which scrolls the list', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			const other = document.createElement('a');
+			other.href = '#elders';
+			messages()[0].append(other);
+			other.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, composed: true }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('keeps looking after a key that a field in a message takes', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			const field = document.createElement('textarea');
+			messages()[0].append(field);
+			for (const key of [' ', 'ArrowDown']) field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await vi.waitFor(() => expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(true));
+		});
+
+		it('stops looking when a batch brings no older messages', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			el.loading = true;
+			await el.updateComplete;
+			el.loading = false;
+			await el.updateComplete;
+			// Arrives later, on its own: no jump.
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('goes to an id that is no valid escape as it is written', async () => {
+			await make([quoted('100%'), reply('100%')].join(''));
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			await messages()[0].updateComplete;
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(true);
+		});
+	});
+});

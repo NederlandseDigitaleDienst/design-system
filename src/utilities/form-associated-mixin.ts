@@ -37,7 +37,7 @@ export function uncheckedValidity(field: { required: boolean; checked: boolean; 
 /** What ElementInternals accepts as a form value. */
 export type FormValue = string | File | FormData | null;
 
-// Abstract, so an abstract base (nldd-code-editor and nldd-text-editor share
+// Abstract, so an abstract base (nldd-code-editor and nldd-rich-text-editor share
 // NLDDCodeMirrorElement) can be mixed in too.
 type Constructor<T = Record<string, unknown>> = abstract new (...args: any[]) => T;
 

@@ -39,6 +39,9 @@
 // caret-down), which quietly moves new icons into the updated set.
 
 export const NEW_ICONS = new Set([
+	'app-window',
+	'arrow-turn-up-left',
+	'arrow-turn-up-right',
 	'business-suitcase-light',
 	'component',
 	'cookie',
@@ -49,6 +52,9 @@ export const NEW_ICONS = new Set([
 	'laptop-mobile',
 	'lightbulb-circle',
 	'lightbulb-circle-filled',
+	'microphone-filled',
+	'mobile',
+	'phone-horn',
 	'seal',
 	'seal-filled',
 	'wi-fi',
@@ -60,6 +66,7 @@ export const UPDATED_ICONS = new Set([
 	'color-chart',
 	'desk-with-screen',
 	'lightbulb',
+	'radar',
 	'screwdriver-wrench',
 	'seal-check-mark',
 	'seal-star',

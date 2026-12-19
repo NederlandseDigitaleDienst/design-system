@@ -1,0 +1,7 @@
+severity: error
+context: 'nldd-progress-bar[accessible-label], nldd-progress-circle[accessible-label]'
+removed: ['accessible-label']
+message: '`accessible-label` is gone from nldd-progress-bar and nldd-progress-circle. A screen reader hears the value as it shows: put a value of your own in `value-text`, and the name in `text`, with `hide-text` to keep it out of view.'
+examples:
+  passed: ['<nldd-progress-circle value="75" size="48" text="Aanvraag" hide-text></nldd-progress-circle>']
+  failed: ['<nldd-progress-circle value="75" size="48" accessible-label="Aanvraag voor 75% ingevuld"></nldd-progress-circle>']

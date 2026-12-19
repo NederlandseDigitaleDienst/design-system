@@ -253,6 +253,13 @@ export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddBut
 	/** Renders again when shortcuts become available or unavailable, for the shortcut in the accessible name. */
 	private _shortcutAvailability = new ShortcutAvailabilityController(this);
 
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// Moved in the DOM: the disconnect let go of the overlay, and nothing
+		// renders again to take it back.
+		if (this.hasUpdated) anchorPopoverTarget(this, popoverTargetOf(this, this.popovertarget, this.popoverTargetElement));
+	}
+
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		anchorPopoverTarget(this, null);

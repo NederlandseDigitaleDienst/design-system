@@ -125,6 +125,53 @@ describe('nldd-page', () => {
 		expect(errors).toEqual([]);
 	});
 
+	it('keeps a sticky footer outside what scrolls, and scrolls a header that is not sticky along', async () => {
+		for (const [attributes, headerInside, footerInside] of [
+			['', false, true],
+			['sticky-header', false, true],
+			['sticky-footer', true, false],
+			['sticky-header sticky-footer', false, false],
+		] as const) {
+			el = await fixture(`
+				<nldd-page ${attributes} style="height: 300px;">
+					<div slot="header" style="height: 48px;">Header</div>
+					<div style="height: 900px;">Content</div>
+					<div slot="footer" style="height: 32px;">Footer</div>
+				</nldd-page>
+			`);
+			await waitForUpdate(el);
+			await nextFrames();
+			const scroller = el.shadowRoot!.querySelector('.page__scroll')!;
+			expect(scroller.querySelector('.page__header') !== null, `header of "${attributes}"`).toBe(headerInside);
+			expect(scroller.querySelector('.page__footer') !== null, `footer of "${attributes}"`).toBe(footerInside);
+			const target = (el as unknown as { scrollTarget: HTMLElement }).scrollTarget;
+			expect(target).toBe(attributes ? scroller : el);
+			const [header, footer] = ['header', 'footer'].map((slot) => el.querySelector(`[slot="${slot}"]`)!);
+			const top = () => [header, footer].map((bar) => bar.getBoundingClientRect().top - el.getBoundingClientRect().top);
+			const before = top();
+			target.scrollTop = 100;
+			await nextFrames();
+			expect(top()[0] === before[0], `header of "${attributes}" stays`).toBe(attributes.includes('sticky-header'));
+			expect(top()[1] === before[1], `footer of "${attributes}" stays`).toBe(attributes.includes('sticky-footer'));
+			if (attributes.includes('sticky-footer')) expect(top()[1]).toBe(268);
+			cleanup(el);
+		}
+	});
+
+	it('moves the scroller along when a footer turns sticky', async () => {
+		el = await fixture('<nldd-page style="height: 300px;"><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>');
+		await waitForUpdate(el);
+		el.toggleAttribute('sticky-footer', true);
+		await waitForUpdate(el);
+		await nextFrames();
+		const footer = el.shadowRoot!.querySelector('.page__footer')!;
+		expect(footer.classList.contains('is-at-end')).toBe(false);
+		(el as unknown as { scrollTarget: HTMLElement }).scrollTarget.scrollTop = 900;
+		await nextFrames();
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.page__footer')!.classList.contains('is-at-end')).toBe(true);
+	});
+
 	describe('layer heights for sticky content', () => {
 		/* A custom property hands on its calc() untouched, so the value only
 		   resolves where it lands. This probe is what a consumer writes anyway:
@@ -594,6 +641,30 @@ describe('nldd-page – sticky bars and focus', () => {
 			expect(wrapper.getAttribute('tabindex')).toBe('0');
 			expect(scroller(wrapper).hasAttribute('tabindex')).toBe(false);
 			wrapper.querySelector('div')!.style.height = '10px';
+			await settle();
+			expect(wrapper.hasAttribute('tabindex')).toBe(false);
+		});
+
+		// A header that is not sticky scrolls along, so what Tab lands on in it
+		// already brings the keyboard to the scroller.
+		it('takes none when a header that scrolls along holds a button, with a sticky footer', async () => {
+			wrapper = await fixture(`
+				<nldd-page sticky-footer style="display:flex;height: 200px;">
+					<button slot="header">Terug</button>
+					<div style="height: 900px;">Tekst</div>
+					<div slot="footer">Voet</div>
+				</nldd-page>`);
+			await settle();
+			expect(scroller(wrapper).contains(wrapper.shadowRoot!.querySelector('.page__header'))).toBe(true);
+			expect(scroller(wrapper).hasAttribute('tabindex')).toBe(false);
+		});
+
+		it('takes none on the host when a header that scrolls along holds a button', async () => {
+			wrapper = await fixture(`
+				<nldd-page style="display:block;height: 200px;">
+					<button slot="header">Terug</button>
+					<div style="height: 900px;">Tekst</div>
+				</nldd-page>`);
 			await settle();
 			expect(wrapper.hasAttribute('tabindex')).toBe(false);
 		});

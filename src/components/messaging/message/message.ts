@@ -1,0 +1,1416 @@
+/**
+ * Nederlandse Digitale Dienst Message Component (Lit + TypeScript)
+ *
+ * One message in a conversation: who wrote it, when, and what. Put the text
+ * in it as an nldd-rich-text with `spacing="tight"`, also when it is one line:
+ * what someone writes can have line breaks, a link or a list, and an nldd-text
+ * with `text` draws it all as one line. An nldd-text is for a line of the app
+ * itself, such as "Dit bericht is verwijderd".
+ *
+ * Two variants. `bubble` (the default) puts the text on a surface of its own,
+ * as in the messaging apps: a message from someone else on the start side,
+ * one you sent (`outgoing`) on the end side in a tint of the theme color
+ * (`--components-message-outgoing-background-color`), without an avatar.
+ * `plain` puts every message on the start side without a surface, under a
+ * line with the name and the time, as in Slack and Mattermost, and for the
+ * answer of an assistant. An nldd-message-list sets one for all its
+ * messages, and a message with a `variant` of its own wins from it: the
+ * question you ask an assistant as a bubble, its answer plain. A bubble is no
+ * wider than a line reads well, and leaves some room free on the other side,
+ * so you see whose it is: more for a message with `actions`, which stand
+ * there. It is as wide as its text, so an nldd-rich-text straight in it gets
+ * `width="fit-content"`, unless you set a `width`.
+ *
+ * In an nldd-message-list a message that follows one of the same author is
+ * `continued`: the list sets it, and the avatar and the line with the name
+ * and the time step aside, though a screen reader still hears them.
+ *
+ * `busy` is for an answer that is still coming in, or a person who is typing.
+ * The message says so to assistive software, which then waits for the text,
+ * and shows three dots, under the text once there is some, so a pause does
+ * not read as the end. Actions are hidden until it is done.
+ *
+ * For a person who is typing, put a message with `busy`, their `author` and
+ * no text where their message will come, and set `hidden` on it when they
+ * stop: it opens as it comes and closes again, so the conversation slides
+ * instead of jumping. It stays three seconds before it closes, so a pause to
+ * think does not make it come and go; typing again in that time keeps it.
+ * When the message comes, put the text in it and take `busy` away: it becomes
+ * the message, and nothing moves. Taken out of the page, it goes at once.
+ *
+ * `unsent` is for a message of the user that did not arrive. It stays where
+ * it is, with a line under it in the color of an error, `error-text` (by
+ * default "Niet verstuurd"), and buttons under it: "Probeer opnieuw" fires
+ * `action` with `retry` (not while an nldd-messenger around it reconnects or
+ * is `closed`), "Bewerken" with `edit` and "Verwijder" with `delete`. Handle
+ * all three: send it again and take `unsent` away when it arrives, set
+ * `editing` on it, or take the message away. Editing is there whatever its
+ * `actions` say, as nobody read it yet, and deleting and typing it again
+ * would come to the same. Its other actions and its reactions are hidden
+ * while it is `unsent`, and a screen reader hears the line once. Trying
+ * again by itself, and how often, is up to the app.
+ *
+ * `ai` labels a message an AI wrote, so nobody has to guess whether a person
+ * answered.
+ *
+ * `editing` turns the message into a field with its text, in its own place,
+ * as in Slack and Mattermost: you see what you edit among what was said
+ * around it, and what you were writing in the composer stays there. Set it on
+ * `edit`. The field grows with the text up to ten lines, with "Bewaar" and
+ * "Annuleer" under it. Enter saves and Shift+Enter starts a new line, as in
+ * the composer, and Escape cancels. Saving fires `edit-save` with the text in
+ * `detail.value`, as the user typed it: put the new text in the message
+ * there. The message then takes `editing` away itself, unless you cancel the
+ * event, for instance when saving failed. Canceling fires `edit-cancel`, as
+ * does saving the same text. Empty text is not saved: delete the message
+ * instead. If your composer writes with an nldd-rich-text-editor, put the
+ * same editor in `editor`, with the same toolbar: the message fills it with
+ * the text, as markdown, and uses it in place of its plain field, so a
+ * message is edited as it was written. While it is `editing`, its actions,
+ * its reactions, its footer and the line of `unsent` step aside, and a
+ * bubble gives up its surface, so the field has the width it can get. Focus
+ * goes back to the message afterwards, so Tab goes on from there.
+ *
+ * What you can do with a message is a fixed set, so it looks and reads the
+ * same in every app. List the ones that apply in `actions`, in any order: the
+ * message draws them in its own order, each with its icon and its text.
+ * `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was
+ * good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`.
+ * Unset it is `copy`; empty there are none. Each fires `action` with its name
+ * in `detail.action`, and what follows is up to the app. Copying, adding an
+ * emoji and reading aloud the message does itself. It reads with the voice of
+ * the browser, in the language of the message, one message at a time; the
+ * item then stops it. Cancel `action` to read with a voice of your own.
+ *
+ * Beside a bubble, or in the top corner of a `plain` message, `react` stands
+ * as a button, as people react most, and the rest goes in a menu. A menu of
+ * one is no choice, so one other action that can be a button (`reply`,
+ * `copy` or `retry`) stands beside it instead. They show while the pointer is
+ * over the message or focus is in it, while the menu or popover of one is
+ * open, and on a touch screen after a tap on the message, until a tap on it
+ * again or beside it. A screen reader finds them at any time. Beside a bubble
+ * their room is kept, so nothing shifts. In a `plain` message they stand over
+ * the end of its first line, on its surface, which fades out around them: its
+ * text keeps its width. The message lights up with them, as a row of an
+ * nldd-list does, so you see which message they are for.
+ *
+ * With `show-actions` they stand in a row under the message instead, always
+ * in view, as under the answer of an assistant: four buttons, and the menu
+ * for the rest. `rate` is two buttons there, a thumb up and a thumb down that
+ * stay pressed, kept in `rating`; beside the message it is two choices in the
+ * menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in
+ * the menu, and `delete` last, in red, under a divider. Actions of your own
+ * are nldd-menu-items in the `menu` slot: they go in the menu after the fixed
+ * ones, above `delete`. Choosing one fires its own `select`.
+ *
+ * `react` opens six emoji beside its button: an nldd-menu with
+ * `variant="popover"`. Choosing one adds it to `reactions`, or takes it out,
+ * and fires `action` with `reaction` and `selected` in its detail. For a
+ * popover of your own, such as one with more emoji, put its id in
+ * `reaction-popover`: the buttons to react open that one instead, and your
+ * app sets `reactions` when one is chosen.
+ *
+ * `copy` copies the text, without the author and the time. Formatted text goes
+ * along twice, with its formatting for an app like Word and as Markdown for a
+ * plain field. The button says whether it worked, as that of nldd-code-viewer
+ * does; from the menu, the button of the menu says so. Leave `copy` out where
+ * copying makes no sense, such as on a fixed line of the app itself in an
+ * nldd-text. There is no button where there is no text, and none where the
+ * browser does not allow it: without https, and in an iframe of another site
+ * without `allow="clipboard-write"`.
+ *
+ * A reply shows the message it replies to in `quote`, above everything else
+ * in it: an nldd-message-quote with the author and the text of that message.
+ *
+ * Files and images that came with the message go in `attachments`, above the
+ * text, each an nldd-attachment with `href` to open it. Several stand side by
+ * side and wrap. One image on its own can have `size="lg"`. The text can be
+ * left out: there is then no button to copy either.
+ *
+ * The reactions others and the user gave are in `reactions`, a list of
+ * `{ emoji, count, mine, names }` in the order they were first given. The
+ * message shows them in a row under it, each emoji with how many gave it.
+ * Under a bubble the row overlaps its bottom edge, so the two read as one.
+ * With `react` each is a toggle button, on when `mine` is set: pressing it
+ * joins in or takes the reaction back, with the same `action` as an emoji of
+ * `react`. A button at the end of the row opens the six emoji, so there is
+ * one place to react where reactions are. Without `react` the row only shows
+ * them. Who gave an emoji, from `names` and with "Jij" first, opens on
+ * interest: when the pointer rests on it, on keyboard focus, and on a long
+ * press on touch, and always adds up to the count, in one sentence: "Jij,
+ * Bram Jansen en nog 1 persoon" for one that `names` leaves out.
+ *
+ * What else belongs under the message and stays in view, such as the sources
+ * of an answer, goes in `footer`.
+ *
+ * @element nldd-message
+ * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt
+ * @related nldd-messenger, nldd-message-list, nldd-message-composer, nldd-attachment
+ *
+ * @attr {'bubble'|'plain'} variant - `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one.
+ * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in a tint of the theme color, without an avatar.
+ * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
+ * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
+ * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
+ * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
+ * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
+ * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
+ * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
+ * @attr {string} error-text - What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd")
+ * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
+ * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts.
+ * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
+ * @attr {boolean} unsent - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
+ * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, canceling `edit-cancel`; both take it away.
+ * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
+ * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `unsent` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
+ * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time in the place of the avatar on hover and focus, with its actions.
+ * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
+ *
+ * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
+ * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, on every screen. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column.
+ * @slot quote - The message this one replies to, above its attachments and text: an nldd-message-quote. The message sets its `background`.
+ * @slot attachments - The files and images of the message, above its text: one or more nldd-attachments
+ * @slot menu - Actions of your own, as nldd-menu-items: in the menu of the message, after those of `actions` and above `delete`. Each fires its own `select`.
+ * @slot editor - The field to edit the message in while `editing`, in place of the plain one: an nldd-rich-text-editor, as in your nldd-message-composer. The message fills it with the text and makes Enter save. Hidden while not editing
+ * @slot footer - What stands under the message and is always in view, such as the sources of an answer. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
+ *
+ * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`.
+ *
+ * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
+ * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`.
+ * @fires edit-cancel - While `editing`, the user canceled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
+ */
+import { LitElement, type PropertyValues } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { createRef } from 'lit/directives/ref.js';
+import { customElement } from '../../../utilities/custom-element.js';
+import { withTranslations } from '../../../utilities/with-translations.js';
+import { langOf } from '../../../utilities/carried-context.js';
+import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/clipboard.js';
+import { OverflowMenu } from '../../../utilities/overflow-menu.js';
+import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
+import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { isPointerMode } from '../../../utilities/input-modality.js';
+import { shortcutsAvailable } from '../../../utilities/shortcut.js';
+import { slottedNodes } from '../../../utilities/slot-content.js';
+import { styleState } from '../../../utilities/element-state.js';
+import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
+import { toPlainHtml } from '../../../utilities/plain-html.js';
+import { nlddMessageTranslations } from './message.i18n.js';
+import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
+import { messageStyles } from './message.styles.js';
+import type { NLDDPopover } from '../../layout/popover/popover.js';
+import type { NLDDMenu } from '../../actions/menu/menu.js';
+import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
+import { messageTemplate } from './message.template.js';
+import '../../actions/icon-button/icon-button.js';
+import '../../content/tag/tag.js';
+import '../../content/tooltip/tooltip.js';
+
+/**
+ * The menu, the reactions and their popover load once a message asks for them:
+ * a conversation with only copy draws none of them. The tags stand in the
+ * template before that and upgrade when the module comes in, which is before
+ * the actions show on hover or focus.
+ */
+let parts: Promise<unknown> | undefined;
+let partsLoaded = false;
+function loadParts(): Promise<unknown> {
+	return parts ??= import('./message.parts.js').then(() => { partsLoaded = true; });
+}
+
+/** The avatar with initials, for a plain message without one of its own. */
+let avatar: Promise<unknown> | undefined;
+function loadAvatar(): Promise<unknown> {
+	return avatar ??= import('../../content/avatar/avatar.js');
+}
+
+/** How long a `busy` message stays after it gets `hidden`. */
+const LINGER_MS = 3000;
+/** How long a message shows a ring after an nldd-message-list went to it. */
+const POINT_MS = 2000;
+/** How long a `busy` message takes to open or close. */
+const RESIZE_MS = 200;
+
+export type MessageVariant = 'bubble' | 'plain';
+export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
+/** What has the focus in a message, and whether that is its retry or a
+ *  button of its reactions, which hand it on to a button nearby. */
+interface FocusInMessage {
+	element: Element;
+	on: 'retry' | 'reaction' | null;
+}
+
+/** What a tap in the message is for itself, and not to show the actions. */
+const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
+
+/** What shows without text of its own: an element with a `text`, such as an
+ *  nldd-text, and media. */
+const SHOWN = '[text]:not([text=""]), img, picture, svg, video, canvas';
+
+/**
+ * Whether the text of a message has something to read or see. An element alone
+ * is not enough: an empty nldd-rich-text, as a framework renders it before the
+ * text comes in, would get a button to copy nothing.
+ */
+function holdsText(nodes: readonly Node[]): boolean {
+	return nodes.some((node) => (node.textContent ?? '').trim() !== ''
+		|| (node instanceof Element && (node.matches(SHOWN) || node.querySelector(SHOWN) !== null)));
+}
+
+/** The text of a node in the flat tree: into shadow roots, through their slots. */
+function readText(node: Node): string {
+	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+	if (!(node instanceof Element) || ['STYLE', 'SCRIPT', 'TEMPLATE'].includes(node.tagName)) return '';
+	if (node.getAttribute('aria-hidden') === 'true' || (node.hasAttribute('slot') && node.parentElement?.localName === 'nldd-message')) return '';
+	if (node instanceof HTMLSlotElement) {
+		const assigned = node.assignedNodes({ flatten: true });
+		return (assigned.length ? assigned : [...node.childNodes]).map(readText).join(' ');
+	}
+	const children = node.shadowRoot ? [...node.shadowRoot.childNodes] : [...node.childNodes];
+	return children.map(readText).join(' ');
+}
+
+/**
+ * The boxes of the last line of text in these nodes, also of text an element
+ * keeps in its shadow root, such as an nldd-text with `text`. Only the text
+ * counts, not the box it is in: that grows with the bubble.
+ */
+function lastLineRects(nodes: Node[]): DOMRect[] {
+	const rects: DOMRect[] = [];
+	const range = document.createRange();
+	const collect = (root: Node): void => {
+		if (root.nodeType === Node.TEXT_NODE) {
+			range.selectNodeContents(root);
+			for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
+			return;
+		}
+		if (root instanceof Element && root.shadowRoot) collect(root.shadowRoot);
+		for (const child of root.childNodes) collect(child);
+	};
+	for (const node of nodes) collect(node);
+	if (!rects.length) return [];
+	const bottom = Math.max(...rects.map((rect) => rect.bottom));
+	return rects.filter((rect) => rect.bottom > bottom - rect.height / 2);
+}
+
+@customElement('nldd-message')
+export class NLDDMessage extends withTranslations(LitElement, nlddMessageTranslations) {
+
+	static override styles = messageStyles;
+
+
+	@property({ type: String, reflect: true })
+	variant?: MessageVariant;
+
+	@property({ type: Boolean, reflect: true })
+	outgoing = false;
+
+	@property({ type: String, reflect: true })
+	author = '';
+
+	@property({ type: String, reflect: true, attribute: 'author-role' })
+	authorRole = '';
+
+	@property({ type: String, reflect: true })
+	datetime = '';
+
+	@property({ type: Boolean, reflect: true })
+	ai = false;
+
+	@property({ type: String, reflect: true, attribute: 'reaction-popover' })
+	reactionPopover = '';
+
+	@property({ type: String, reflect: true })
+	actions = 'copy';
+
+	@property({ type: Boolean, reflect: true, attribute: 'show-actions' })
+	showActions = false;
+
+	@property({ type: String, attribute: 'error-text' })
+	errorText = '';
+
+	@property({ type: String, reflect: true })
+	rating?: MessageRating | '';
+
+	@property({ attribute: 'reactions', converter: reactionsConverter })
+	reactions: MessageReaction[] = [];
+
+	@property({ type: Boolean, reflect: true })
+	busy = false;
+
+	@property({ type: Boolean, reflect: true })
+	unsent = false;
+
+	@property({ type: Boolean, reflect: true })
+	editing = false;
+
+	@property({ type: Boolean, reflect: true })
+	edited = false;
+
+	@property({ type: Boolean, reflect: true })
+	deleted = false;
+
+	@property({ type: Boolean, reflect: true })
+	continued = false;
+
+	/** @internal The `variant` of the nldd-message-list around it, which sets this. */
+	@state()
+	_listVariant?: MessageVariant;
+
+	/** @internal Set by an nldd-message-list with `hide-authors`. */
+	@state()
+	_hidesAuthor = false;
+
+	/** @internal Set by an nldd-message-list that stands on the tinted surface. */
+	@state()
+	_listOnTinted = false;
+
+	/** @internal Ringed for a moment after an nldd-message-list went to it. */
+	@state()
+	_pointed = false;
+
+	private _pointTimer = 0;
+
+	/** @internal Called by an nldd-message-list that goes to this message from
+	 *  a quote: it takes the focus, so Tab goes on to its actions, and shows a
+	 *  ring for a moment, whatever the user clicked or tapped with. */
+	_point(): void {
+		this._focusSelf();
+		this._pointed = true;
+		clearTimeout(this._pointTimer);
+		this._pointTimer = window.setTimeout(() => {
+			this._pointed = false;
+		}, POINT_MS);
+	}
+
+	/** Puts the focus on the message itself, so Tab goes on to its actions. */
+	private _focusSelf(): void {
+		const article = this.renderRoot.querySelector<HTMLElement>('.message');
+		if (!article) return;
+		// Only while it has the focus: a tap on the message would focus it too.
+		article.tabIndex = -1;
+		article.addEventListener('blur', () => article.removeAttribute('tabindex'), { once: true });
+		focusAsLastInput(article, { preventScroll: true });
+	}
+
+	/** @internal The text in the field while `editing`, and what it started as. */
+	_draft = '';
+	private _original = '';
+
+	/** What had the focus in the message as an update began, while it was in
+	 *  view. */
+	private _focused: FocusInMessage | null = null;
+
+	/**
+	 * What has the focus, when it is in this message: in its shadow root, the
+	 * popovers there and what is in them included, or in what it holds but the
+	 * avatar. Read from the active element, as `:focus-within` does not reach
+	 * the host from a popover in the top layer in Chromium.
+	 */
+	private _focusInside(): FocusInMessage | null {
+		const element = deepActiveElement();
+		for (let node: Node | null = element; node && element; node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null)) {
+			if (node === this.shadowRoot) {
+				const part = this.shadowRoot.activeElement as HTMLElement | null;
+				return { element, on: part?.dataset.action === 'retry' ? 'retry' : part?.closest('.message__reactions') ? 'reaction' : null };
+			}
+			if (node.parentNode === this) return (node as Element).matches('[slot="avatar"]') ? null : { element, on: null };
+		}
+		return null;
+	}
+
+	/**
+	 * Puts the focus back in the message when the update took away or hid what
+	 * had it, such as when it is `deleted` or `busy`, or `unsent` goes: on
+	 * "Bewerken" for a retry that an nldd-messenger holds, on the way to react
+	 * for a reaction that went, and on the message itself for the rest, so Tab
+	 * goes on from there.
+	 */
+	private _restoreFocus(changed: PropertyValues): void {
+		const focused = this._focused;
+		this._focused = null;
+		if (!focused || (focused.element.isConnected && focused.element.checkVisibility())) return;
+		// The field takes it.
+		if (changed.get('editing') === false && this.editing) return;
+		const edit = focused.on === 'retry' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
+		if (edit) focusAsLastInput(edit);
+		else if (focused.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
+	}
+
+	/**
+	 * A popup closes with the button it hangs at, such as when the message is
+	 * deleted or busy: open, it would keep the message lit up and offer what it
+	 * no longer does. A button taken out lets go of its popup, which then has
+	 * no anchor.
+	 */
+	private _closeOrphans(): void {
+		for (const popup of [this._overflow?.menu, this._emojiMenu.value, this._watchedPopover]) {
+			if (!popup?.matches(':popover-open') || popup.anchorElement?.checkVisibility()) continue;
+			if (popup.localName === 'nldd-popover') (popup as NLDDPopover).hide();
+			else popup.hidePopover();
+		}
+	}
+
+	/** @internal The editor of the app in `editor`, used while editing in place of the plain field. */
+	@state()
+	_editor: NLDDRichTextEditor | null = null;
+
+	private get _editField(): (HTMLElement & { value: string; updateComplete: Promise<boolean> }) | null {
+		return this._editor ?? this.renderRoot.querySelector('.message__editor-field nldd-multi-line-text-field');
+	}
+
+	/** Puts the caret at the end of the text, as it would be after typing it. */
+	private async _focusEditor(): Promise<void> {
+		const editor = this._editor;
+		await customElements.whenDefined(editor ? 'nldd-rich-text-editor' : 'nldd-multi-line-text-field');
+		await this.updateComplete;
+		const field = this._editField;
+		if (!field || !this.editing) return;
+		await field.updateComplete;
+		if (editor) {
+			editor.focusAtEnd();
+			return;
+		}
+		const textarea = field.shadowRoot?.querySelector('textarea');
+		if (!textarea) return;
+		textarea.focus();
+		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+	}
+
+	/**
+	 * Puts the text in the field as Markdown. The editor of the app reads it as
+	 * Markdown too, so there a text without markup gets its backslashes, and
+	 * `1. Ja` stays a line of text; the plain field shows it as it is. Lets
+	 * Enter save in the editor.
+	 */
+	private _startEditor(): void {
+		const editor = this.querySelector<NLDDRichTextEditor>(':scope > nldd-rich-text-editor[slot="editor"]');
+		this._editor = editor;
+		this._original = toMarkdown(toPlainHtml(this._content), { escape: Boolean(editor) });
+		this._draft = this._original;
+		if (!editor) return;
+		editor.enterSends = true;
+		if (!editor.hasAttribute('rows')) editor.rows = 1;
+		if (!editor.hasAttribute('max-rows')) editor.maxRows = 10;
+		if (!editor.hasAttribute('accessible-label')) editor.accessibleLabel = this._t('components.message.editor-accessible-label');
+		editor.value = this._original;
+	}
+
+	/** @internal The editor asks to send: here that is saving, and goes no further. */
+	_handleEditorSend = (event: Event): void => {
+		event.stopPropagation();
+		this._saveEdit();
+	};
+
+	private _endEditing(): void {
+		this.editing = false;
+	}
+
+	/** @internal */
+	_handleEditInput = (event: Event): void => {
+		this._draft = (event.currentTarget as HTMLElement & { value: string }).value;
+	};
+
+	/** @internal */
+	_handleEditKeydown = (event: KeyboardEvent): void => {
+		// Taken already, such as by the list of an editor's typeahead.
+		if (event.defaultPrevented) return;
+		if (event.key === 'Escape') {
+			// The edit stops, not the sheet or dialog around the conversation.
+			event.preventDefault();
+			event.stopPropagation();
+			this._cancelEdit();
+			return;
+		}
+		// An editor of the app knows when Enter sends, and says so with `send`.
+		if (this._editor) return;
+		if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return;
+		if (!shortcutsAvailable()) return;
+		event.preventDefault();
+		this._saveEdit();
+	};
+
+	/** @internal */
+	_saveEdit = (): void => {
+		const value = this._editField?.value ?? this._draft;
+		if (!value.trim()) {
+			void this._focusEditor();
+			return;
+		}
+		if (value === this._original) {
+			this._cancelEdit();
+			return;
+		}
+		const saved = this.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value } }));
+		if (saved) this._endEditing();
+	};
+
+	/** @internal */
+	_cancelEdit = (): void => {
+		this.dispatchEvent(new CustomEvent('edit-cancel', { bubbles: true, composed: true }));
+		this._endEditing();
+	};
+
+	/** @internal Set by an nldd-messenger that cannot send, as it reconnects or
+	 *  is closed: trying again is not offered then. */
+	@state()
+	_held = false;
+
+	/** The nldd-attachments in `attachments`, and the nldd-message-quote in
+	 *  `quote`, which get the surface they stand on. */
+	private _tiles: Element[] = [];
+
+	private _quotes: Element[] = [];
+
+	/** @internal Whether an avatar is slotted. */
+	@state()
+	_hasAvatar = false;
+
+	/** @internal The nldd-menu-items of the app, for the menu. */
+	@state()
+	_menuItems: Element[] = [];
+
+	/** @internal Whether the menu is open. */
+	@state()
+	_menuOpen = false;
+
+	/** @internal Whether the popover of `react` is open. */
+	@state()
+	_reactionsOpen = false;
+
+	/** @internal Whether the popover of `react` is drawn: only from the first time
+	 *  it can be wanted, as a long conversation would hold one per message. */
+	@state()
+	_reactionsReady = false;
+
+	/** @internal Whether a tap on a touch screen brought the actions in view. */
+	@state()
+	_tapped = false;
+
+	/** @internal Whether the button at the end of the reactions opened the emoji, and not that of `react`. */
+	@state()
+	_reactionsFromRow = false;
+
+	/** @internal Whether a footer is slotted. */
+	@state()
+	_hasFooter = false;
+
+	/** @internal Whether a quote is slotted. */
+	@state()
+	_hasQuote = false;
+
+	/** @internal Whether attachments are slotted. */
+	@state()
+	_hasAttachments = false;
+
+	/** @internal Whether there is anything in the message but attachments. */
+	@state()
+	_hasText = false;
+
+	/** @internal Whether a mouse or a pen is over the message. */
+	@state()
+	_pointerIn = false;
+
+	/**
+	 * @internal Whether the keyboard brought the focus into the message. A
+	 * click on the button that copies leaves the focus on it, and the actions
+	 * would then stay in view after the pointer left.
+	 */
+	@state()
+	_focusIn = false;
+
+	/** @internal Whether the browser reads this message aloud. */
+	@state()
+	_speaking = false;
+
+	private _utterance: SpeechSynthesisUtterance | null = null;
+
+	/** @internal Whether the button of the menu shows the outcome of copying. */
+	@state()
+	_copiedFromMenu = false;
+
+	/** @internal The button that copies the text. */
+	_copy = new CopyButtonController(this, {
+		write: () => this._write(),
+		texts: () => ({
+			action: this._t('components.message.copy-action'),
+			label: this._copyLabel,
+			success: this._t('components.message.copy-success-text'),
+			failure: this._t('components.message.copy-failure-text'),
+		}),
+		appearance: 'neutral-transparent',
+	});
+
+	/** @internal The menu, made the first time there is one: a long conversation
+	 *  would hold one per message. */
+	_overflow?: OverflowMenu;
+
+	/** The rich texts whose `width` this message has set. */
+	private _fitted = new WeakSet<Element>();
+	/** The pointer of the last press: only a finger or a pen taps. */
+	private _pointerType = '';
+	/** The popover of the app that `react` opened, watched until it closes. */
+	private _watchedPopover: NLDDPopover | null = null;
+	private _copiedTimer?: ReturnType<typeof setTimeout>;
+
+	constructor() {
+		super();
+		this.addEventListener('pointerdown', this._handlePointerDown);
+		this.addEventListener('click', this._handleClick);
+		this.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') this._pointerIn = true; });
+		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
+		this.addEventListener('focusin', () => { this._focusIn = !isPointerMode(); });
+		this.addEventListener('focusout', () => queueMicrotask(() => { if (!this.matches(':focus-within')) this._focusIn = false; }));
+	}
+
+	/**
+	 * @internal Whether the actions are in view, as the styles decide. A tooltip
+	 * stands in the top layer, where their opacity does not reach it, so it is
+	 * closed when they leave.
+	 */
+	get _actionsInView(): boolean {
+		return this.showActions || this._pointerIn || this._focusIn || this._menuOpen || this._reactionsOpen || this._tapped || this._copy.state !== 'idle' || this._speaking;
+	}
+
+	/** Text can come into an element that is there already, without a slotchange. */
+	private _textObserver: MutationObserver | null = null;
+
+	/** @internal Whether the time of a bubble fits on its last line. */
+	@state()
+	_timeFits = false;
+
+	/** @internal How wide the last line is with the time beside it, in px. */
+	@state()
+	_timeRoom = 0;
+
+	/** How wide a bubble can be changes with the width of the conversation. */
+	private _widthObserver: ResizeObserver | null = null;
+	private _observedWidth: Element | null = null;
+
+	/**
+	 * @internal Measures whether the time of a bubble fits beside its last line,
+	 * as in a chat app: then it stands there, at the bottom, and otherwise on a
+	 * line of its own. CSS cannot tell, as the text is in the light DOM.
+	 */
+	_measureTime = (): void => {
+		const content = this.renderRoot.querySelector<HTMLElement>('.message__content');
+		const time = this.renderRoot.querySelector<HTMLElement>('.message__bubble-time');
+		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
+		let room = 0;
+		let fits = false;
+		const deleted = this.renderRoot.querySelector('.message__deleted');
+		if (content && time && probe && (this._hasText || deleted) && time.offsetWidth) {
+			const style = getComputedStyle(content);
+			const rtl = style.direction === 'rtl';
+			const box = content.getBoundingClientRect();
+			const start = rtl ? box.right - parseFloat(style.paddingRight) : box.left + parseFloat(style.paddingLeft);
+			const line = lastLineRects(deleted ? [deleted] : slottedNodes(this));
+			if (line.length) {
+				const reach = rtl ? start - Math.min(...line.map((rect) => rect.left)) : Math.max(...line.map((rect) => rect.right)) - start;
+				// It stands out past the padding by its negative end margin.
+				const width = time.getBoundingClientRect().width + parseFloat(getComputedStyle(time).marginInlineEnd);
+				const free = probe.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+				room = Math.ceil(reach + width);
+				fits = room <= free;
+			}
+		}
+		if (this._timeFits !== fits) this._timeFits = fits;
+		if (this._timeRoom !== room) this._timeRoom = room;
+	};
+
+	private _watchWidth(): void {
+		const probe = this.renderRoot.querySelector('.message__bubble-width');
+		if (probe === this._observedWidth) return;
+		this._widthObserver ??= new ResizeObserver(() => this._measureTime());
+		if (this._observedWidth) this._widthObserver.unobserve(this._observedWidth);
+		if (probe) this._widthObserver.observe(probe);
+		this._observedWidth = probe;
+	}
+
+	/** `hidden` is no property of the message, but a `busy` one opens and
+	 *  closes with it. */
+	private _hiddenObserver: MutationObserver | null = null;
+
+	private _handleHidden = (records: MutationRecord[]): void => {
+		const [{ oldValue }] = records;
+		if ((oldValue === null) !== this.hidden) return;
+		this._toggleShown(!this.hidden);
+	};
+
+	/** Shown while it is `hidden`, before it closes. */
+	private _lingering = false;
+	private _lingerTimer = 0;
+	private _resizing?: Animation;
+
+	private _setLingering(on: boolean): void {
+		this._lingering = on;
+		styleState(this, 'lingering', on);
+	}
+
+	private _toggleShown(shown: boolean): void {
+		clearTimeout(this._lingerTimer);
+		if (shown) {
+			// Typing again while it stays: it never went.
+			if (this._lingering) {
+				this._resizing?.cancel();
+				this._setLingering(false);
+			} else if (this.busy && this.isConnected) {
+				void this._open();
+			}
+			return;
+		}
+		if (!this.busy || !this.isConnected) return;
+		this._setLingering(true);
+		this._lingerTimer = window.setTimeout(() => this._close(), LINGER_MS);
+	}
+
+	private get _still(): boolean {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	/** Grows from nothing, once it has rendered. The list follows the height. */
+	private async _open(): Promise<void> {
+		await this.updateComplete;
+		if (this._still || this.hidden || !this.isConnected) return;
+		const height = this.getBoundingClientRect().height;
+		this._resizing?.cancel();
+		this._resizing = this.animate(
+			[{ height: '0px', overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }],
+			{ duration: RESIZE_MS, easing: 'ease-out' },
+		);
+	}
+
+	private _close(): void {
+		if (this._still) {
+			this._setLingering(false);
+			return;
+		}
+		const height = this.getBoundingClientRect().height;
+		this._resizing?.cancel();
+		const closing = this.animate(
+			[{ height: `${height}px`, overflow: 'clip' }, { height: '0px', overflow: 'clip' }],
+			{ duration: RESIZE_MS, easing: 'ease-in', fill: 'forwards' },
+		);
+		this._resizing = closing;
+		closing.onfinish = () => {
+			this._setLingering(false);
+			closing.cancel();
+		};
+	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// Only as it comes in: a move does not grow it from nothing again.
+		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
+		this._held = Boolean(this.closest('nldd-messenger[reconnecting], nldd-messenger[closed]'));
+		this._hiddenObserver = new MutationObserver(this._handleHidden);
+		this._hiddenObserver.observe(this, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
+		// Before the first slotchange, so the button to copy does not come in later.
+		this._readText();
+		this._textObserver = new MutationObserver(this._readText);
+		this._textObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['text'] });
+		// Moved: the menu is a new one, which the button has to open.
+		if (this.hasUpdated) this.requestUpdate();
+	}
+
+	private _readText = (): void => {
+		this._hasText = holdsText(slottedNodes(this));
+		if (this.hasUpdated) this._measureTime();
+	};
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._hiddenObserver?.disconnect();
+		this._hiddenObserver = null;
+		clearTimeout(this._pointTimer);
+		this._pointed = false;
+		clearTimeout(this._lingerTimer);
+		this._resizing?.cancel();
+		if (this._lingering) this._setLingering(false);
+		this._textObserver?.disconnect();
+		this._textObserver = null;
+		this._widthObserver?.disconnect();
+		this._widthObserver = null;
+		this._observedWidth = null;
+		this._setTapped(false);
+		this._watchPopover(null);
+		clearTimeout(this._copiedTimer);
+		this._copiedFromMenu = false;
+		if (this._speaking) this._stopReading();
+		// What the list said; the one it lands in next says it again.
+		this._listVariant = undefined;
+		this._listOnTinted = false;
+		this._hidesAuthor = false;
+	}
+
+	override willUpdate(changed: PropertyValues): void {
+		super.willUpdate(changed);
+		// Before the render, while what has it is still there.
+		const focused = this.hasUpdated ? this._focusInside() : null;
+		this._focused = focused?.element.checkVisibility() ? focused : null;
+		// Nothing is left to edit.
+		if (this.deleted && this.editing) this.editing = false;
+		if (changed.has('editing') && this.editing) this._startEditor();
+		// The render takes its own emoji away with `react`, and a popover taken
+		// out fires no `toggle`.
+		const emoji = this._emojiMenu.value;
+		if (emoji?.matches(':popover-open') && (this.reactionPopover || !this._canReact)) {
+			emoji.hidePopover();
+			this._reactionsOpen = false;
+			this._reactionsFromRow = false;
+		}
+		if (!partsLoaded && this._needsParts) void loadParts().then(() => this.requestUpdate());
+		if (this._shownVariant === 'plain' && !customElements.get('nldd-avatar')) void loadAvatar();
+		if (this._actionLayout.more && !this._overflow) {
+			this._overflow = new OverflowMenu(this, {
+				id: 'nldd-message-menu',
+				onToggle: (open) => { this._menuOpen = open; },
+			});
+		}
+	}
+
+	override updated(changed: PropertyValues): void {
+		super.updated(changed);
+		this._watchWidth();
+		this._measureTime();
+		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
+		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
+		// Only when it turns on: one that loads editing takes no focus from the page.
+		if (changed.get('editing') === false && this.editing) void this._focusEditor();
+		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
+		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
+		for (const react of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__add-reaction-button nldd-icon-button')) {
+			react.popoverTargetElement = this._emojiTarget;
+		}
+		this._closeOrphans();
+		this._restoreFocus(changed);
+	}
+
+	/** @internal A bubble is as wide as its text, and a rich text fills what it is in. */
+	_fitRichText = (): void => {
+		const fits = this._shownVariant === 'bubble';
+		for (const child of this.children) {
+			if (child.localName !== 'nldd-rich-text' || child.hasAttribute('slot')) continue;
+			if (fits && !child.hasAttribute('width')) {
+				child.setAttribute('width', 'fit-content');
+				this._fitted.add(child);
+			} else if (!fits && this._fitted.delete(child)) child.removeAttribute('width');
+		}
+	};
+
+	/** @internal Whether it can copy: not without text, and not where a browser refuses. */
+	get _canCopy(): boolean {
+		return this._hasText && isClipboardAvailable();
+	}
+
+	/** @internal The actions it has, each once, in the order they stand. */
+	get _actionList(): MessageAction[] {
+		if (this._isUnsent || this.deleted) return [];
+		const named = new Set((this.actions ?? '').split(/\s+/));
+		return ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
+	}
+
+	/**
+	 * @internal What stands as a button, and what goes in the menu. Beside the
+	 * message one action stands as a button on its own; of more, `react` does,
+	 * as people react most, and the rest goes in the menu. A menu of one is no
+	 * choice: that one stands as a button too. In the row, when the buttons do
+	 * not fit, the last place is the menu, and the buttons that no longer fit go
+	 * in it first: copy before reply, reply before react. `react` comes first,
+	 * so it always stands beside the message or in the row, never in the menu.
+	 */
+	get _actionLayout(): MessageActionLayout {
+		const list = this._actionList;
+		if (!this.showActions) {
+			const button = (action: MessageAction) => AS_BUTTON.has(action) && action !== 'rate';
+			const beside: MessageAction[] = list.filter((action) => action === 'react');
+			const rest = list.filter((action) => action !== 'react');
+			if (rest.length === 1 && !this._menuItems.length && button(rest[0])) beside.push(rest[0]);
+			const menu = list.filter((action) => !beside.includes(action));
+			return { buttons: beside, menu, more: menu.length > 0 || this._menuItems.length > 0 };
+		}
+		const places = PLACES_IN_ROW;
+		const width = (action: MessageAction) => (action === 'rate' ? 2 : 1);
+		let buttons = list.filter((action) => AS_BUTTON.has(action));
+		const needsMenu = () => list.length > buttons.length || this._menuItems.length > 0;
+		const taken = buttons.reduce((sum, action) => sum + width(action), 0);
+		if (taken + (needsMenu() ? 1 : 0) > places) {
+			const kept: MessageAction[] = [];
+			let used = 0;
+			for (const action of buttons) {
+				if (used + width(action) > places - 1) break;
+				kept.push(action);
+				used += width(action);
+			}
+			buttons = kept;
+		}
+		return { buttons, menu: list.filter((action) => !buttons.includes(action)), more: needsMenu() };
+	}
+
+	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
+	get _needsParts(): boolean {
+		return this._isUnsent || this.editing || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._menuItems.length > 0;
+	}
+
+	/** @internal Whether it shows that it did not arrive: a deleted message does not. */
+	get _isUnsent(): boolean {
+		return this.unsent && !this.deleted;
+	}
+
+	/** @internal Whether it says "Bewerkt": a deleted message does not. */
+	get _isEdited(): boolean {
+		return this.edited && !this.deleted;
+	}
+
+	/** @internal The reactions with an emoji and a count, as an app may hand over anything. */
+	get _reactions(): MessageReaction[] {
+		if (this.deleted) return [];
+		return (Array.isArray(this.reactions) ? this.reactions : [])
+			.filter((reaction) => typeof reaction?.emoji === 'string' && reaction.emoji && Number(reaction.count) > 0);
+	}
+
+	/** @internal The emoji the user gave. */
+	get _ownReactions(): string[] {
+		return this._reactions.filter((reaction) => reaction.mine).map((reaction) => reaction.emoji);
+	}
+
+	/** @internal Whether the user can react: the reactions are buttons then. */
+	get _canReact(): boolean {
+		return this._actionList.includes('react');
+	}
+
+	/**
+	 * @internal Who gave a reaction, as one sentence: the user first, then
+	 * `names`, then how many more there are than it names, so it always adds up
+	 * to its count.
+	 */
+	_givenBy(reaction: MessageReaction): string {
+		const names = (Array.isArray(reaction.names) ? reaction.names : []).filter((name) => typeof name === 'string' && name);
+		if (reaction.mine) names.unshift(this._t('components.message.you-label'));
+		const rest = Number(reaction.count) - names.length;
+		if (rest > 0 && !names.length) return rest === 1 ? this._t('components.message.one-person-label') : this._t('components.message.people-label', { count: rest });
+		if (rest > 0) names.push(rest === 1 ? this._t('components.message.one-more-person-label') : this._t('components.message.more-people-label', { count: rest }));
+		const last = names.pop() ?? '';
+		// "and" from the translations: the language of the page need not be theirs.
+		return names.length ? this._t('components.message.names-and-label', { names: names.join(', '), last }) : last;
+	}
+
+	/** @internal The name of an emoji: that of one of the six, or the emoji itself. */
+	_emojiName(emoji: string): string {
+		const known = EMOJI.find((entry) => entry.emoji === emoji);
+		return known ? this._t(known.text) : emoji;
+	}
+
+	/** @internal What a screen reader hears for the button of a reaction. */
+	_reactionLabel(reaction: MessageReaction): string {
+		const emoji = this._emojiName(reaction.emoji);
+		const count = Number(reaction.count);
+		return count === 1
+			? this._t('components.message.one-reaction-accessible-label', { emoji })
+			: this._t('components.message.reaction-count-accessible-label', { count, emoji });
+	}
+
+	/** The popover of the app, by its id in `reaction-popover`. */
+	private get _appPopover(): NLDDPopover | null {
+		const root = this.getRootNode() as Document | ShadowRoot;
+		return (root.getElementById?.(this.reactionPopover) as NLDDPopover | null) ?? null;
+	}
+
+	/** @internal Its own menu of six emoji, once it is drawn. */
+	_emojiMenu = createRef<NLDDMenu>();
+
+	/** @internal What `react` opens: the popover of the app, or its own six emoji. */
+	get _emojiTarget(): NLDDPopover | NLDDMenu | null {
+		if (this.reactionPopover) return this._appPopover;
+		return this._emojiMenu.value ?? null;
+	}
+
+	/** @internal The name of a button, with whose message it is, as every message has it. */
+	_actionLabel(text: string): string {
+		if (this.outgoing) return this._t('components.message.action-on-own-message-accessible-label', { action: text });
+		if (!this.author) return text;
+		return this._t('components.message.action-on-message-of-accessible-label', { action: text, author: this.author });
+	}
+
+	/** Says whose message it is, since every message has this button. */
+	private get _copyLabel(): string {
+		if (this.outgoing) return this._t('components.message.copy-own-message-accessible-label');
+		if (!this.author) return this._t('components.message.copy-message-accessible-label');
+		return this._t('components.message.copy-message-of-accessible-label', { author: this.author });
+	}
+
+	private get _content(): Node[] {
+		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+		return slot ? slot.assignedNodes({ flatten: true }) : slottedNodes(this);
+	}
+
+	private _write(): Promise<void> {
+		const content = toPlainHtml(this._content);
+		if (!hasMarkup(content)) return copyToClipboard(toMarkdown(content));
+		const box = document.createElement('div');
+		box.append(content.cloneNode(true));
+		return copyToClipboard(toMarkdown(content), box.innerHTML);
+	}
+
+	/**
+	 * Reads the text with the voice of the browser, in the language of the
+	 * message. One message at a time: the browser has one queue, so a new
+	 * reading stops the one before. Without that voice the app does it.
+	 */
+	private _readAloud(): void {
+		const synthesis = 'speechSynthesis' in window ? window.speechSynthesis : null;
+		if (!this._emit({ action: 'read-aloud' }, true) || !synthesis) return;
+		const box = document.createElement('div');
+		box.append(toPlainHtml(this._content));
+		const text = (box.textContent ?? '').replace(/\s+/g, ' ').trim();
+		if (!text) return;
+		synthesis.cancel();
+		const utterance = new SpeechSynthesisUtterance(text);
+		utterance.lang = langOf(this) ?? '';
+		const done = () => {
+			if (this._utterance !== utterance) return;
+			this._utterance = null;
+			this._speaking = false;
+		};
+		utterance.addEventListener('end', done);
+		utterance.addEventListener('error', done);
+		this._utterance = utterance;
+		this._speaking = true;
+		synthesis.speak(utterance);
+	}
+
+	private _stopReading(): void {
+		this._utterance = null;
+		this._speaking = false;
+		if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+	}
+
+	/** Fires `action`, and says whether the app let it go ahead. */
+	private _emit(detail: MessageActionDetail, cancelable = false): boolean {
+		return this.dispatchEvent(new CustomEvent<MessageActionDetail>('action', {
+			bubbles: true,
+			composed: true,
+			cancelable,
+			detail,
+		}));
+	}
+
+	/** @internal A button beside the message or in the row. */
+	_handleAction = (event: Event): void => {
+		this._emit({ action: (event.currentTarget as HTMLElement).dataset.action as MessageAction });
+	};
+
+	/** @internal What the line under an `unsent` message says. */
+	get _errorText(): string {
+		return this.errorText || this._t('components.message.not-sent-error-text');
+	}
+
+	/** @internal A thumb, which the toggle button presses or releases itself. */
+	_handleRating = (event: CustomEvent<{ selected: boolean }>): void => {
+		const rating = (event.currentTarget as HTMLElement).dataset.rating as MessageRating;
+		if (!this._rate(event.detail.selected ? rating : '')) event.preventDefault();
+	};
+
+	private _rate(rating: MessageRating | ''): boolean {
+		if (!this._emit({ action: 'rate', rating }, true)) return false;
+		this.rating = rating;
+		return true;
+	}
+
+	/** Gives or takes back an emoji, unless the app cancels `action`; says whether it did. */
+	private _react(event: CustomEvent<{ selected: boolean; value: string }>): boolean {
+		const { selected, value } = event.detail;
+		if (!this._emit({ action: 'react', reaction: value, selected }, true)) {
+			event.preventDefault();
+			return false;
+		}
+		this.reactions = toggleReaction(this._reactions, value, selected);
+		return true;
+	}
+
+	/** @internal The button of a reaction under the message: joining in, or taking it back. */
+	_handleGivenReaction = (event: CustomEvent<{ selected: boolean; value: string }>): void => {
+		this._react(event);
+	};
+
+	/** @internal An emoji in the menu of the message. */
+	_handleReaction = (event: CustomEvent<{ selected: boolean; value: string }>): void => {
+		if (this._react(event)) (event.currentTarget as Element).closest<NLDDMenu>('nldd-menu')?.close();
+	};
+
+	/**
+	 * @internal Draws the popover before a press on the button of `react` can
+	 * open it, with what that button shows.
+	 */
+	_prepareReactions = (): void => {
+		if (!this.reactionPopover) this._reactionsReady = true;
+		else this.requestUpdate();
+	};
+
+	/** @internal Its own six emoji, opened or closed. */
+	_handleEmojiToggle = (event: Event): void => {
+		if (event.target !== event.currentTarget) return;
+		const menu = event.currentTarget as Element;
+		this._reactionsOpen = (event as ToggleEvent).newState === 'open';
+		if (this._reactionsOpen) return;
+		this._reactionsFromRow = false;
+		// After the menu gave the focus back, to a button that may be gone.
+		queueMicrotask(() => {
+			if (focusIsFree(menu)) this._handBackFocus();
+		});
+	};
+
+	/** Where the focus goes when the button that had it is gone: the way to
+	 *  react again. Says whether there was one in view. */
+	private _handBackFocus(): boolean {
+		const button = [
+			...this.renderRoot.querySelectorAll<HTMLElement>('.message__add-reaction-button nldd-icon-button'),
+			...this.renderRoot.querySelectorAll<HTMLElement>('.message__react-button nldd-icon-button, .message__more-button nldd-icon-button'),
+		].find((candidate) => candidate.checkVisibility());
+		if (button) focusAsLastInput(button);
+		return Boolean(button);
+	}
+
+	/** Follows a popover of the app while `react` has it open. */
+	private _watchPopover(popover: NLDDPopover | null): void {
+		this._watchedPopover?.removeEventListener('beforetoggle', this._handleWatchedClose);
+		this._watchedPopover = popover;
+		popover?.addEventListener('beforetoggle', this._handleWatchedClose);
+		this._reactionsOpen = popover !== null;
+	}
+
+	/** On its way closed: at once, so a button that opens it next can anchor it. */
+	private _handleWatchedClose = (event: Event): void => {
+		if ((event as ToggleEvent).newState !== 'closed') return;
+		const popover = this._watchedPopover;
+		this._watchPopover(null);
+		this._reactionsFromRow = false;
+		// The popover gives the focus back on close, to a button that may be gone.
+		popover?.addEventListener('close', () => {
+			if (focusIsFree(popover)) this._handBackFocus();
+		}, { once: true });
+		// Shared by the app, it hangs at the button that opens it next.
+		if (popover && this.renderRoot.contains(popover.anchorElement)) popover.anchorElement = null;
+	};
+
+	/**
+	 * @internal Before the button opens the popover: one the app shares between
+	 * its messages hangs at the button of another, which the button leaves.
+	 */
+	_handleReactClick = (event: Event): void => {
+		this._emit({ action: 'react' });
+		const button = event.currentTarget as Element;
+		this._reactionsFromRow = Boolean(button.closest('.message__add-reaction-button'));
+		this._openReactionsAt(button, this._emojiTarget);
+	};
+
+	private _openReactionsAt(button: Element, target: NLDDPopover | NLDDMenu | null): void {
+		// Its own emoji come on the first hover or focus; a click without either opens them here.
+		if (!this.reactionPopover && !this._reactionsReady) {
+			void this._showAt(button);
+			return;
+		}
+		if (!target) return;
+		target.anchorElement = button;
+		// The button toggles it natively, after this listener.
+		if (this.reactionPopover) {
+			target.addEventListener('toggle', (toggle) => {
+				if ((toggle as ToggleEvent).newState === 'open') this._watchPopover(target as NLDDPopover);
+			}, { once: true });
+		}
+	}
+
+	/** @internal Fills the menu just before the click opens it. */
+	_fillMenu = (): void => {
+		const { menu } = this._actionLayout;
+		this._overflow?.replace((copy) => {
+			const entries: Element[] = [];
+			for (const action of menu) {
+				if (action === 'delete') continue;
+				if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(action, text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
+				else if (action === 'read-aloud' && this._speaking) entries.push(this._menuItem(action, 'components.message.stop-reading-aloud-action', 'stop', () => this._stopReading()));
+				else entries.push(this._menuItem(action, MESSAGE_ACTIONS[action].text, MESSAGE_ACTIONS[action].icon, () => this._runFromMenu(action)));
+			}
+			if (this._menuItems.length) {
+				if (entries.length) entries.push(document.createElement('nldd-menu-divider'));
+				entries.push(...this._menuItems.map(copy));
+			}
+			if (menu.includes('delete')) {
+				if (entries.length) entries.push(document.createElement('nldd-menu-divider'));
+				const item = this._menuItem('delete', MESSAGE_ACTIONS.delete.text, MESSAGE_ACTIONS.delete.icon, () => this._runFromMenu('delete'));
+				item.setAttribute('destructive', '');
+				entries.push(item);
+			}
+			return entries;
+		});
+	};
+
+	/** An entry of the menu for `action`, which does nothing once the message no
+	 *  longer offers it, such as after it was deleted. */
+	private _menuItem(action: MessageAction, text: Key, icon: string, run: () => void, selected?: boolean): HTMLElement {
+		const item = document.createElement('nldd-menu-item');
+		item.setAttribute('text', this._t(text));
+		if (selected === undefined) item.setAttribute('icon', icon);
+		else {
+			item.setAttribute('type', 'checkbox');
+			item.toggleAttribute('selected', selected);
+		}
+		item.addEventListener('select', () => {
+			if (!this._actionLayout.menu.includes(action)) return;
+			this._overflow?.handOff();
+			run();
+		});
+		return item;
+	}
+
+	private async _runFromMenu(action: MessageAction): Promise<void> {
+		if (action === 'copy') {
+			await this._copy.press();
+			this._copiedFromMenu = this._copy.state !== 'idle';
+			if (['touch', 'pen'].includes(this._pointerType)) {
+				clearTimeout(this._copiedTimer);
+				this._copiedTimer = setTimeout(this._clearCopied, COPY_TOUCH_DURATION_MS);
+			}
+			return;
+		}
+		if (action === 'read-aloud') {
+			this._readAloud();
+			return;
+		}
+		this._emit({ action });
+	}
+
+	async showReactions(anchor?: Element): Promise<void> {
+		this._reactionsFromRow = false;
+		await this._showAt(anchor ?? this.renderRoot.querySelector('.message__react-button nldd-icon-button') ?? undefined);
+	}
+
+	/** Opens what the button opens that was pressed before the popover was drawn. */
+	private async _showAt(anchor?: Element): Promise<void> {
+		await loadParts();
+		this._prepareReactions();
+		await this.updateComplete;
+		const target = this._emojiTarget;
+		// Gone from the page while it drew the popover.
+		if (!target?.isConnected || !anchor) return;
+		target.anchorElement = anchor;
+		if (target.localName === 'nldd-menu') (target as NLDDMenu).showPopover();
+		else (target as NLDDPopover).show();
+		if (this.reactionPopover) this._watchPopover(target as NLDDPopover);
+	}
+
+	/** @internal The button of the menu goes back to its own icon and name. */
+	_clearCopied = (): void => {
+		if (!this._copiedFromMenu) return;
+		clearTimeout(this._copiedTimer);
+		this._copiedFromMenu = false;
+		this._copy.clear();
+	};
+
+	private _handlePointerDown = (event: PointerEvent): void => {
+		this._pointerType = event.pointerType;
+	};
+
+	/** For a finger: with a keyboard, focus on an action shows them. */
+	private _handleClick = (event: Event): void => {
+		const layout = this._actionLayout;
+		if (!['touch', 'pen'].includes(this._pointerType) || this.showActions || !(layout.buttons.length || layout.more)) return;
+		const path = event.composedPath();
+		const inside = path.slice(0, path.indexOf(this));
+		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
+		this._setTapped(!this._tapped);
+	};
+
+	/** On pointerup and not on pointerdown: a finger that scrolls taps nothing. */
+	private _handleTapElsewhere = (event: PointerEvent): void => {
+		if (!event.composedPath().includes(this)) this._setTapped(false);
+	};
+
+	private _setTapped(tapped: boolean): void {
+		this._tapped = tapped;
+		if (tapped) document.addEventListener('pointerup', this._handleTapElsewhere, true);
+		else document.removeEventListener('pointerup', this._handleTapElsewhere, true);
+	}
+
+	/** @internal The variant it shows: its own, or else that of the list. */
+	get _shownVariant(): MessageVariant {
+		return this.variant || this._listVariant || 'bubble';
+	}
+
+	/** @internal The time of `datetime`, as the language of the page writes it. */
+	get _time(): string {
+		if (!this.datetime) return '';
+		const date = new Date(this.datetime);
+		if (Number.isNaN(date.getTime())) return '';
+		return new Intl.DateTimeFormat(langOf(this) ?? 'nl-NL', { hour: '2-digit', minute: '2-digit' }).format(date);
+	}
+
+	/**
+	 * @internal The text of the message as it reads, through the shadow roots
+	 * of the elements in it: an nldd-text with `text` keeps its words there.
+	 */
+	get _spokenText(): string {
+		const attachments = [...this.querySelectorAll(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')]
+			.map((attachment) => attachment.getAttribute('alt') || attachment.getAttribute('text') || '');
+		return [...attachments.filter(Boolean).map((name) => `${name}.`), ...this._content.map(readText)].join(' ').replace(/\s+/g, ' ').trim();
+	}
+
+	/** @internal */
+	_handleSlotChange = (): void => {
+		this._readText();
+		this._fitRichText();
+	};
+
+	/** @internal */
+	_handleNamedSlotChange = (event: Event): void => {
+		const slot = event.target as HTMLSlotElement;
+		const assigned = slot.assignedElements();
+		if (slot.name === 'avatar') this._hasAvatar = assigned.length > 0;
+		else if (slot.name === 'menu') this._menuItems = assigned.filter((item) => item.localName === 'nldd-menu-item');
+		else if (slot.name === 'footer') this._hasFooter = assigned.length > 0;
+		else if (slot.name === 'quote') {
+			this._hasQuote = assigned.length > 0;
+			this._quotes = assigned.filter((item) => item.localName === 'nldd-message-quote');
+			this._paintTiles();
+		} else if (slot.name === 'attachments') {
+			this._hasAttachments = assigned.length > 0;
+			this._tiles = assigned.filter((item) => item.localName === 'nldd-attachment');
+			this._paintTiles();
+		}
+	};
+
+	/** A tile stands out from the surface under it: base in a bubble, tinted on
+	 *  the page, and the other way round when the list itself is tinted, which
+	 *  makes the bubble of someone else base. */
+	private _paintTiles(): void {
+		const onBase = this._shownVariant === 'bubble' ? !this.outgoing && this._listOnTinted : !this._listOnTinted;
+		for (const tile of [...this._quotes, ...this._tiles]) tile.setAttribute('background', onBase ? 'tinted' : 'base');
+	}
+
+	override render() {
+		return messageTemplate(this);
+	}
+}
+
+/**
+ * The reactions after the user gave `emoji` or took it back: a new one goes
+ * last, and one with nobody left goes.
+ */
+function toggleReaction(reactions: MessageReaction[], emoji: string, selected: boolean): MessageReaction[] {
+	const given = reactions.find((reaction) => reaction.emoji === emoji);
+	if (selected) {
+		if (!given) return [...reactions, { emoji, count: 1, mine: true }];
+		return reactions.map((reaction) => (reaction === given && !reaction.mine ? { ...reaction, count: Number(reaction.count) + 1, mine: true } : reaction));
+	}
+	if (!given?.mine) return reactions;
+	if (Number(given.count) <= 1) return reactions.filter((reaction) => reaction !== given);
+	return reactions.map((reaction) => (reaction === given ? { ...reaction, count: Number(reaction.count) - 1, mine: false } : reaction));
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'nldd-message': NLDDMessage;
+	}
+}

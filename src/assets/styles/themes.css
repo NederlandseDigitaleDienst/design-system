@@ -1312,9 +1312,9 @@
 	/* ## Card */
 
 	--components-card-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-accent-100));
-	--components-card-is-hovered-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
+	--components-card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
 	--components-card-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
-	--components-card-is-active-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
+	--components-card-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
 
 
 	/* ## Date picker */
@@ -1336,6 +1336,11 @@
 	--components-menu-bar-item-is-current-indicator-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
 
 
+	/* ## Message */
+
+	--components-message-outgoing-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
+
+
 	/* ## Notification */
 
 	--components-notification-icon-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
@@ -1353,9 +1358,9 @@
 	--components-progress-circle-accent-highlight-border-color: light-dark(var(--primitives-color-accent-650), var(--primitives-color-accent-550));
 
 
-	/* ## Text editor */
+	/* ## Rich text editor */
 
-	--components-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-250));
+	--components-rich-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-250));
 
 
 	/* ## Status bar */
@@ -1800,9 +1805,9 @@
 	/* ## Card */
 
 	--components-card-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-accent-100));
-	--components-card-is-hovered-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
+	--components-card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
 	--components-card-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
-	--components-card-is-active-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
+	--components-card-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
 
 
 	/* ## Date picker */
@@ -1824,6 +1829,11 @@
 	--components-menu-bar-item-is-current-indicator-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
 
 
+	/* ## Message */
+
+	--components-message-outgoing-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
+
+
 	/* ## Notification */
 
 	--components-notification-icon-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
@@ -1841,9 +1851,9 @@
 	--components-progress-circle-accent-highlight-border-color: light-dark(var(--primitives-color-accent-600), var(--primitives-color-accent-550));
 
 
-	/* ## Text editor */
+	/* ## Rich text editor */
 
-	--components-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-250));
+	--components-rich-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-250));
 
 
 	/* ## Status bar */
@@ -2056,9 +2066,9 @@
 	/* ## Card */
 
 	--components-card-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-accent-100));
-	--components-card-is-hovered-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
+	--components-card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
 	--components-card-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
-	--components-card-is-active-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
+	--components-card-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
 
 
 	/* ## Date picker */
@@ -2080,6 +2090,11 @@
 	--components-menu-bar-item-is-current-indicator-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
 
 
+	/* ## Message */
+
+	--components-message-outgoing-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
+
+
 	/* ## Notification */
 
 	--components-notification-icon-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
@@ -2097,9 +2112,9 @@
 	--components-progress-circle-accent-highlight-border-color: light-dark(var(--primitives-color-accent-450), var(--primitives-color-accent-650));
 
 
-	/* ## Text editor */
+	/* ## Rich text editor */
 
-	--components-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-250));
+	--components-rich-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-250));
 
 
 	/* ## Status bar */
@@ -2359,10 +2374,10 @@
 	--components-progress-circle-accent-highlight-border-color: light-dark(var(--primitives-color-neutral-800), var(--primitives-color-accent-850));
 
 
-	/* ## Text editor */
+	/* ## Rich text editor */
 
-	--components-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
-	--components-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
+	--components-rich-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
+	--components-rich-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
 
 
 	/* ## Status bar */
@@ -2622,10 +2637,10 @@
 	--components-progress-circle-accent-highlight-border-color: light-dark(var(--primitives-color-neutral-800), var(--primitives-color-accent-950));
 
 
-	/* ## Text editor */
+	/* ## Rich text editor */
 
-	--components-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
-	--components-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
+	--components-rich-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
+	--components-rich-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
 
 
 	/* ## Status bar */

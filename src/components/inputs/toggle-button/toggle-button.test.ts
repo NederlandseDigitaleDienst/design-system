@@ -884,3 +884,35 @@ describe('nldd-toggle-button – stacked on lg', () => {
 		expect(getComputedStyle(el.shadowRoot!.querySelector('.toggle-button')!).flexDirection).toBe('column');
 	});
 });
+
+describe('nldd-toggle-button – width', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const widths = (root: HTMLElement) => [...root.querySelectorAll('nldd-toggle-button')].map((button) => [button, button.shadowRoot!.querySelector('.toggle-button')!].map((box) => Math.round(box.getBoundingClientRect().width)));
+
+	it('fills its container with full, also without text', async () => {
+		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="full" text="Vet"></nldd-toggle-button><nldd-toggle-button width="full" icon="plus" accessible-label="Vet"></nldd-toggle-button><nldd-toggle-button width="full" size="lg" icon="plus" text="Vet"></nldd-toggle-button></div>');
+		await waitForUpdate(el);
+		expect(widths(el)).toEqual([[320, 320], [320, 320], [320, 320]]);
+	});
+
+	it('is as tall with full as without', async () => {
+		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="full" icon="plus" accessible-label="Vet"></nldd-toggle-button><nldd-toggle-button icon="plus" accessible-label="Vet"></nldd-toggle-button></div>');
+		await waitForUpdate(el);
+		const [full, own] = [...el.querySelectorAll('nldd-toggle-button')].map((button) => button.getBoundingClientRect().height);
+		expect(full).toBe(own);
+	});
+
+	it('takes a CSS length, and leaves a value that is none alone', async () => {
+		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="200px" text="Vet"></nldd-toggle-button><nldd-toggle-button width="breed" text="Vet"></nldd-toggle-button><nldd-toggle-button text="Vet"></nldd-toggle-button></div>');
+		await waitForUpdate(el);
+		const [length, invalid, unset] = widths(el);
+		expect(length).toEqual([200, 200]);
+		expect(invalid).toEqual(unset);
+		expect(unset[0]).toBeLessThan(200);
+	});
+});

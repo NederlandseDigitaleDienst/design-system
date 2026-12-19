@@ -1,0 +1,1111 @@
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { fixture, cleanup, waitForUpdate } from '../../../test-utils.ts';
+import { loadTokens } from '../../../test-tokens.ts';
+import './message-composer.ts';
+import '../../inputs/rich-text-editor/rich-text-editor.ts';
+import '../../actions/icon-button/icon-button.ts';
+import '../../actions/toolbar/toolbar.ts';
+import '../../inputs/toggle-button/toggle-button.ts';
+import '../../actions/menu/menu.ts';
+import '../../content/attachment/attachment.ts';
+import '../../layout/container/container.ts';
+import '../messenger/messenger.ts';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.ts';
+import type { NLDDMessageComposer } from './message-composer.ts';
+import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.ts';
+import type { EditorView } from '@codemirror/view';
+
+const textarea = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('textarea')!;
+const frame = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer')!;
+const primaryButton = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer__primary-button nldd-icon-button') as HTMLElement & { text: string };
+
+function type(el: NLDDMessageComposer, text: string): void {
+	const input = textarea(el);
+	input.value = text;
+	input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+}
+
+/** Waits for some frames, so a write to a live region on a double rAF has happened. */
+async function frames(count: number): Promise<void> {
+	for (let i = 0; i < count; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+}
+
+function pressEnter(target: Element, init: KeyboardEventInit = {}): KeyboardEvent {
+	const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true, ...init });
+	target.dispatchEvent(event);
+	return event;
+}
+
+describe('nldd-message-composer', () => {
+	let el: NLDDMessageComposer;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+		vi.restoreAllMocks();
+	});
+
+	it('renders without errors', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		await waitForUpdate(el);
+		expect(el.shadowRoot).not.toBeNull();
+		expect(textarea(el)).not.toBeNull();
+	});
+
+	it('names the textarea with accessible-label', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" placeholder="Schrijf een bericht"></nldd-message-composer>');
+		expect(textarea(el).getAttribute('aria-label')).toBe('Bericht');
+		expect(textarea(el).placeholder).toBe('Schrijf een bericht');
+	});
+
+	it('sends on Enter, empties the field and keeps the text in the event', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		const sent = vi.fn();
+		el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+		type(el, 'Hallo');
+		await el.updateComplete;
+		const enter = pressEnter(textarea(el));
+		await el.updateComplete;
+		expect(sent).toHaveBeenCalledWith('Hallo');
+		expect(enter.defaultPrevented).toBe(true);
+		expect(el.value).toBe('');
+		expect(textarea(el).value).toBe('');
+	});
+
+	it('starts a new line on Shift+Enter', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		type(el, 'Hallo');
+		const enter = pressEnter(textarea(el), { shiftKey: true });
+		expect(sent).not.toHaveBeenCalled();
+		expect(enter.defaultPrevented).toBe(false);
+	});
+
+	it('does not send during a composition', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		type(el, 'にほん');
+		pressEnter(textarea(el), { isComposing: true });
+		expect(sent).not.toHaveBeenCalled();
+	});
+
+	it('sends nothing for empty text', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		type(el, '   ');
+		pressEnter(textarea(el));
+		primaryButton(el).click();
+		expect(sent).not.toHaveBeenCalled();
+	});
+
+	it('shows the send button once there is text, and hides it again when the field is empty', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		const shown = () => getComputedStyle(el.shadowRoot!.querySelector('.message-composer__primary-button')!).display !== 'none';
+		expect(frame(el).classList.contains('is-empty')).toBe(true);
+		expect(shown()).toBe(false);
+		type(el, '   ');
+		await el.updateComplete;
+		expect(shown()).toBe(false);
+		type(el, 'H');
+		await el.updateComplete;
+		expect(frame(el).classList.contains('is-empty')).toBe(false);
+		expect(shown()).toBe(true);
+		pressEnter(textarea(el));
+		await el.updateComplete;
+		expect(shown()).toBe(false);
+	});
+
+	it('puts a control in end against the edge while empty, and the send button after it once there is text', async () => {
+		el = await fixture(`
+			<nldd-message-composer>
+				<nldd-icon-button slot="end" icon="microphone" text="Dicteer"></nldd-icon-button>
+			</nldd-message-composer>
+		`);
+		await waitForUpdate(el);
+		const button = () => getComputedStyle(el.shadowRoot!.querySelector('.message-composer__primary-button')!).display;
+		expect(getComputedStyle(el.shadowRoot!.querySelector('.message-composer__end')!).display).not.toBe('none');
+		expect(button()).toBe('none');
+		type(el, 'Hallo');
+		await el.updateComplete;
+		expect(button()).not.toBe('none');
+	});
+
+	it('shows the stop button while busy, also with an empty field', async () => {
+		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+		expect(frame(el).classList.contains('is-empty')).toBe(false);
+		expect(primaryButton(el).text).toBe('Stop');
+	});
+
+	it('sends with the send button', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		const sent = vi.fn();
+		el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+		type(el, 'Hallo');
+		await el.updateComplete;
+		primaryButton(el).click();
+		expect(sent).toHaveBeenCalledWith('Hallo');
+	});
+
+	it('keeps the text when send is canceled', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		el.addEventListener('send', (event) => event.preventDefault());
+		type(el, 'Hallo');
+		await el.updateComplete;
+		pressEnter(textarea(el));
+		await el.updateComplete;
+		expect(el.value).toBe('Hallo');
+	});
+
+	it('gives focus on the stop button to the field when the answer is in, and only then', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		await waitForUpdate(el);
+		const active = () => el.shadowRoot!.activeElement?.localName;
+		el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
+		expect(active()).toBe('nldd-icon-button');
+		el.busy = false;
+		await waitForUpdate(el);
+		expect(active()).toBe('textarea');
+		(document.activeElement as HTMLElement).blur();
+		el.busy = true;
+		await waitForUpdate(el);
+		el.busy = false;
+		await waitForUpdate(el);
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	it('leaves the focus where it is on a press on the stop button', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		el.insertAdjacentHTML('afterend', '<button>Elders</button>');
+		const outside = el.nextElementSibling as HTMLElement;
+		outside.focus();
+		const stopped = vi.fn();
+		el.addEventListener('stop', stopped);
+		primaryButton(el).click();
+		expect(stopped).toHaveBeenCalledOnce();
+		expect(document.activeElement).toBe(outside);
+	});
+
+	it('leaves focus on the stop button off the field after a tap when the answer is in', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		await waitForUpdate(el);
+		try {
+			document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+			el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
+			el.busy = false;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement?.localName).not.toBe('textarea');
+		} finally {
+			_resetInputModalityForTesting();
+		}
+	});
+
+	it('turns the send button into a stop button while busy, and Enter sends nothing', async () => {
+		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+		const sent = vi.fn();
+		const stopped = vi.fn();
+		el.addEventListener('send', sent);
+		el.addEventListener('stop', stopped);
+		type(el, 'Nog een vraag');
+		await el.updateComplete;
+		expect(primaryButton(el).text).toBe('Stop');
+		pressEnter(textarea(el));
+		expect(sent).not.toHaveBeenCalled();
+		expect(el.value).toBe('Nog een vraag');
+		primaryButton(el).click();
+		expect(stopped).toHaveBeenCalledOnce();
+		el.busy = false;
+		await el.updateComplete;
+		expect(primaryButton(el).text).toBe('Verstuur');
+	});
+
+	it('submits its form with the text before emptying the field', async () => {
+		const form = await fixture<HTMLFormElement>('<form><nldd-message-composer name="bericht"></nldd-message-composer></form>');
+		el = form.querySelector('nldd-message-composer')!;
+		await el.updateComplete;
+		let submitted: string | null = null;
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			submitted = new FormData(form).get('bericht') as string;
+		});
+		type(el, 'Hallo');
+		await el.updateComplete;
+		pressEnter(textarea(el));
+		expect(submitted).toBe('Hallo');
+		expect(el.value).toBe('');
+		cleanup(form);
+	});
+
+	it('leaves the focus where it is on a press on a button, so Safari gives the field no focus and a phone no keyboard', async () => {
+		el = await fixture(`
+			<nldd-message-composer attachable>
+				<nldd-attachment slot="attachments" text="offerte.pdf" dismissible></nldd-attachment>
+			</nldd-message-composer>
+		`);
+		const attachment = el.querySelector('nldd-attachment')!;
+		await waitForUpdate(el);
+		await waitForUpdate(attachment);
+		const press = (target: Element) => {
+			const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true });
+			target.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		const inner = (button: Element) => button.shadowRoot!.querySelector('button')!;
+		expect(press(inner(attachment.shadowRoot!.querySelector('nldd-icon-button')!))).toBe(true);
+		expect(press(inner(el.shadowRoot!.querySelector('.message-composer__attach-button nldd-icon-button')!))).toBe(true);
+		expect(press(textarea(el))).toBe(false);
+		expect(press(frame(el))).toBe(false);
+	});
+
+	describe('the send button', () => {
+		let unloadTokens: () => void;
+		beforeEach(() => { unloadTokens = loadTokens(); });
+		afterEach(() => unloadTokens());
+
+		it('is wider than it is high and keeps the field at its height, and the stop button is square', async () => {
+			el = await fixture('<nldd-message-composer style="display: block; width: 400px"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const height = frame(el).getBoundingClientRect().height;
+			type(el, 'Hallo');
+			await waitForUpdate(el);
+			// The field does not grow when the button comes.
+			expect(frame(el).getBoundingClientRect().height).toBe(height);
+			const size = () => primaryButton(el).getBoundingClientRect();
+			expect(Math.round(size().width)).toBe(48);
+			expect(size().width).toBeGreaterThan(size().height);
+			el.busy = true;
+			await waitForUpdate(el);
+			expect(primaryButton(el).text).toBe('Stop');
+			expect(size().width).toBe(size().height);
+			expect(frame(el).getBoundingClientRect().height).toBe(height);
+		});
+	});
+
+	describe('text that does not fit on one line', () => {
+		let unloadTokens: () => void;
+		beforeEach(() => { unloadTokens = loadTokens(); });
+		afterEach(() => unloadTokens());
+
+		const stacked = () => frame(el).classList.contains('is-stacked');
+		const part = (name: string) => el.shadowRoot!.querySelector(`.message-composer__${name}`)!.getBoundingClientRect();
+		const settle = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+		async function make(width = 300): Promise<void> {
+			const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message-composer><nldd-icon-button slot="start" icon="plus" text="Toevoegen"></nldd-icon-button></nldd-message-composer></div>`);
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+		}
+
+		it('gives the text the full width above the controls, and one line back when it fits again', async () => {
+			await make();
+			type(el, 'Hallo');
+			await settle();
+			expect(stacked()).toBe(false);
+			type(el, 'Hallo '.repeat(20));
+			await settle();
+			expect(stacked()).toBe(true);
+			expect(part('input').width).toBeCloseTo(part('main').width, 0);
+			expect(part('start').top).toBeGreaterThanOrEqual(part('input').bottom - 1);
+			type(el, 'Hallo');
+			await settle();
+			expect(stacked()).toBe(false);
+		});
+
+		it('stays at one layout for each text, whatever came before it', async () => {
+			await make();
+			const texts = Array.from({ length: 60 }, (_, i) => 'a'.repeat(i + 1));
+			const layouts = async (order: string[]): Promise<Map<string, boolean>> => {
+				const found = new Map<string, boolean>();
+				for (const text of order) {
+					type(el, text);
+					await settle();
+					found.set(text, stacked());
+				}
+				return found;
+			};
+			const up = await layouts(texts);
+			const down = await layouts([...texts].reverse());
+			expect([...up.values()]).toContain(true);
+			expect([...up.values()]).toContain(false);
+			for (const text of texts) expect(down.get(text)).toBe(up.get(text));
+		});
+
+		it('stacks on a new line, and goes back to one line after sending', async () => {
+			await make();
+			type(el, 'Hallo\n');
+			await settle();
+			expect(stacked()).toBe(true);
+			pressEnter(textarea(el));
+			await settle();
+			expect(stacked()).toBe(false);
+		});
+
+		it('keeps the text beside the send button, at its last line, with no other controls', async () => {
+			const pane = await fixture<HTMLElement>('<div style="width: 300px"><nldd-message-composer></nldd-message-composer></div>');
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+			type(el, 'Hallo '.repeat(20));
+			await settle();
+			expect(stacked()).toBe(false);
+			expect(part('input').height).toBeGreaterThan(part('end').height);
+			expect(part('input').right).toBeLessThanOrEqual(part('end').left + 0.5);
+			expect(part('end').bottom).toBeCloseTo(part('input').bottom, 0);
+			el.insertAdjacentHTML('beforeend', '<nldd-icon-button slot="end" icon="microphone" text="Dicteren"></nldd-icon-button>');
+			await settle();
+			expect(stacked()).toBe(true);
+		});
+
+		it('gives scrolling text the full width with no other controls, so the scrollbar stands at the edge', async () => {
+			const pane = await fixture<HTMLElement>('<div style="width: 300px"><nldd-message-composer></nldd-message-composer></div>');
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+			type(el, 'Hallo '.repeat(200));
+			await settle();
+			await settle();
+			expect(stacked()).toBe(true);
+			expect(part('input').width).toBeCloseTo(part('main').width, 0);
+			expect(part('end').top).toBeGreaterThanOrEqual(part('input').bottom - 1);
+			// Wider, it may fit without scrolling: it stays, until one line.
+			type(el, 'Hallo '.repeat(150));
+			await settle();
+			expect(stacked()).toBe(true);
+			type(el, 'Hallo');
+			await settle();
+			expect(stacked()).toBe(false);
+		});
+
+		it('follows the width it gets', async () => {
+			await make(600);
+			type(el, 'Hallo '.repeat(8));
+			await settle();
+			expect(stacked()).toBe(false);
+			el.parentElement!.style.width = '200px';
+			await settle();
+			expect(stacked()).toBe(true);
+		});
+	});
+
+	it('grows with its text up to ten lines, then scrolls', async () => {
+		await loadTokens();
+		el = await fixture<NLDDMessageComposer>('<div style="--context-messenger-text-max-height: 2000px"><nldd-message-composer></nldd-message-composer></div>');
+		el = el.querySelector('nldd-message-composer')! as NLDDMessageComposer;
+		await waitForUpdate(el);
+		const one = textarea(el).getBoundingClientRect().height;
+		const line = parseFloat(getComputedStyle(textarea(el)).lineHeight);
+		const lines = (count: number) => Array.from({ length: count }, (_, i) => `Regel ${i + 1}`).join('\n');
+		el.value = lines(10);
+		await waitForUpdate(el);
+		expect(textarea(el).getBoundingClientRect().height).toBeCloseTo(one + 9 * line, 0);
+		expect(textarea(el).scrollHeight).toBeLessThanOrEqual(textarea(el).clientHeight + 1);
+		el.value = lines(20);
+		await waitForUpdate(el);
+		expect(textarea(el).getBoundingClientRect().height).toBeCloseTo(one + 9 * line, 0);
+		expect(textarea(el).scrollHeight).toBeGreaterThan(textarea(el).clientHeight);
+	});
+
+	it('sizes and disables the buttons in start and end', async () => {
+		el = await fixture(`
+			<nldd-message-composer disabled>
+				<nldd-icon-button slot="start" icon="plus" text="Voeg een bestand toe"></nldd-icon-button>
+			</nldd-message-composer>
+		`);
+		await waitForUpdate(el);
+		const button = el.querySelector('nldd-icon-button')!;
+		expect(button.getAttribute('size')).toBe('sm');
+		expect(button.hasAttribute('disabled')).toBe(true);
+	});
+
+	describe('with an nldd-rich-text-editor', () => {
+		it('takes the place of the textarea and sets the editor up', async () => {
+			el = await fixture(`
+				<nldd-message-composer accessible-label="Bericht" placeholder="Schrijf een bericht">
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await editor.updateComplete;
+			expect(el.shadowRoot!.querySelector('textarea')).toBeNull();
+			expect(editor.embedded).toBe(true);
+			expect(editor.enterSends).toBe(true);
+			expect(editor.rows).toBe(1);
+			expect(editor.maxRows).toBe(10);
+			expect(editor.accessibleLabel).toBe('Bericht');
+			expect(editor.placeholder).toBe('Schrijf een bericht');
+		});
+
+		it('sets the editor toolbar to sm, also one put in later', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor>
+						<nldd-toolbar slot="toolbar" accessible-label="Opmaak"></nldd-toolbar>
+					</nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor')!;
+			expect(editor.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
+			expect(el.shadowRoot!.querySelector('.message-composer')!.classList.contains('has-toolbar')).toBe(true);
+			editor.querySelector('nldd-toolbar')!.remove();
+			const later = document.createElement('nldd-toolbar');
+			later.slot = 'toolbar';
+			editor.append(later);
+			await waitForUpdate(el);
+			expect(later.getAttribute('size')).toBe('sm');
+		});
+
+		it('keeps rows and max-rows the app set on the editor', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor rows="3" max-rows="5"></nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			expect(editor.rows).toBe(3);
+			expect(editor.maxRows).toBe(5);
+		});
+
+		it('rings the composer for focus in the text, not for a control in the toolbar', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor>
+						<nldd-toolbar slot="toolbar" accessible-label="Opmaak">
+							<nldd-toolbar-item slot="start">
+								<nldd-toggle-button rich-text-editor-command="bold" variant="icon" icon="bold" accessible-label="Vet"></nldd-toggle-button>
+								<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="bold" text="Vet"></nldd-menu-item>
+							</nldd-toolbar-item>
+						</nldd-toolbar>
+					</nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await editor.updateComplete;
+			const frame = el.shadowRoot!.querySelector('.message-composer')!;
+			editor.shadowRoot!.querySelector<HTMLElement>('.cm-content')!.focus();
+			await el.updateComplete;
+			expect(frame.classList.contains('is-text-focused')).toBe(true);
+			const bold = el.querySelector('nldd-toggle-button')!;
+			bold.shadowRoot!.querySelector('button')!.focus();
+			await el.updateComplete;
+			expect(frame.classList.contains('is-text-focused')).toBe(false);
+		});
+
+		it('follows a value the app sets on the editor, so the send button shows', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			const frame = el.shadowRoot!.querySelector('.message-composer')!;
+			expect(frame.classList.contains('is-empty')).toBe(true);
+			editor.value = 'Hallo';
+			await editor.updateComplete;
+			await el.updateComplete;
+			expect(el.value).toBe('Hallo');
+			expect(frame.classList.contains('is-empty')).toBe(false);
+			editor.value = '';
+			await editor.updateComplete;
+			await el.updateComplete;
+			expect(frame.classList.contains('is-empty')).toBe(true);
+		});
+
+		it('lets go of an editor that is taken out', async () => {
+			el = await fixture(`
+				<nldd-message-composer maxlength="10">
+					<nldd-rich-text-editor>
+						<nldd-toolbar slot="toolbar" accessible-label="Opmaak"></nldd-toolbar>
+					</nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			expect(frame(el).classList.contains('has-toolbar')).toBe(true);
+			editor.remove();
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('has-toolbar')).toBe(false);
+			expect(editor.describedByParts).toEqual([]);
+			document.body.append(editor);
+			editor.value = 'Elders';
+			await editor.updateComplete;
+			await el.updateComplete;
+			expect(el.value).toBe('');
+			editor.querySelector('nldd-toolbar')!.remove();
+			editor.append(Object.assign(document.createElement('nldd-toolbar'), { slot: 'toolbar' }));
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('has-toolbar')).toBe(false);
+			editor.remove();
+		});
+
+		it('stacks: the text over the full width, the controls in a row under it', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const frame = el.shadowRoot!.querySelector('.message-composer')!;
+			expect(frame.classList.contains('has-editor')).toBe(true);
+			expect(frame.classList.contains('has-toolbar')).toBe(false);
+		});
+
+		it('sends the editor text when the editor asks, and empties both', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await editor.updateComplete;
+			editor.value = '**Hallo**';
+			editor.dispatchEvent(new CustomEvent('input', { detail: { value: editor.value }, bubbles: true, composed: true }));
+			const sent = vi.fn();
+			el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value, event.target));
+			editor.dispatchEvent(new CustomEvent('send', { detail: { value: editor.value }, bubbles: true, composed: true }));
+			await el.updateComplete;
+			expect(sent).toHaveBeenCalledOnce();
+			expect(sent).toHaveBeenCalledWith('**Hallo**', el);
+			expect(editor.value).toBe('');
+			expect(el.value).toBe('');
+		});
+	});
+
+	describe('with attachments', () => {
+		const withFiles = (...names: string[]) => `<nldd-message-composer>${names.map((name) => `<nldd-attachment slot="attachments" text="${name}" dismissible></nldd-attachment>`).join('')}</nldd-message-composer>`;
+		const cross = (attachment: Element) => attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!;
+
+		it('can send them without text', async () => {
+			el = await fixture(withFiles('a.pdf'));
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(false);
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			pressEnter(textarea(el));
+			expect(sent).toHaveBeenCalledOnce();
+			expect(sent.mock.calls[0][0].detail).toEqual({ value: '' });
+		});
+
+		it('follows attachments that come and go', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			const attachment = document.createElement('nldd-attachment');
+			attachment.slot = 'attachments';
+			el.append(attachment);
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(false);
+			attachment.remove();
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(true);
+		});
+
+		it('does not count what else is in top', async () => {
+			el = await fixture('<nldd-message-composer><nldd-container slot="top"><button>Vraag</button></nldd-container></nldd-message-composer>');
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('is-empty')).toBe(true);
+		});
+
+		it('makes them a list, and lets go of one that leaves', async () => {
+			el = await fixture(withFiles('a.pdf', 'b.pdf'));
+			await waitForUpdate(el);
+			const row = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attachments')!;
+			expect(row.getAttribute('role')).toBe('list');
+			const [first, second] = el.querySelectorAll('nldd-attachment');
+			expect(first.getAttribute('role')).toBe('listitem');
+			const message = document.createElement('div');
+			message.append(first);
+			await waitForUpdate(el);
+			expect(first.hasAttribute('role')).toBe(false);
+			expect(second.getAttribute('role')).toBe('listitem');
+			second.remove();
+			await waitForUpdate(el);
+			expect(row.hidden).toBe(true);
+		});
+
+		it('keeps them in one row, and scrolls one that comes later into view', async () => {
+			await loadTokens();
+			el = await fixture(withFiles('a.pdf', 'b.pdf', 'c.pdf'));
+			el.style.width = '320px';
+			await waitForUpdate(el);
+			const row = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attachments')!;
+			const high = row.offsetHeight;
+			expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+			expect(row.scrollLeft).toBe(0);
+			const late = document.createElement('nldd-attachment');
+			late.text = 'd.pdf';
+			late.slot = 'attachments';
+			el.append(late);
+			await vi.waitFor(() => expect(late.getBoundingClientRect().right).toBeLessThanOrEqual(row.getBoundingClientRect().right), 3000);
+			expect(row.scrollLeft).toBeGreaterThan(0);
+			expect(row.offsetHeight).toBe(high);
+		});
+
+		it('shows no fade once everything fits again', async () => {
+			await loadTokens();
+			el = await fixture(withFiles('a.pdf', 'b.pdf'));
+			el.style.width = '320px';
+			await waitForUpdate(el);
+			const row = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attachments')!;
+			const fade = () => getComputedStyle(row).getPropertyValue('--_scroll-fade-start');
+			row.scrollLeft = row.scrollWidth;
+			await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+			el.querySelector('nldd-attachment')!.remove();
+			await vi.waitFor(() => expect(fade()).toBe('0px'));
+		});
+
+		it('moves focus to the next attachment, then to the field', async () => {
+			el = await fixture(withFiles('a.pdf', 'b.pdf'));
+			await waitForUpdate(el);
+			const [first, second] = el.querySelectorAll<HTMLElement>('nldd-attachment');
+			first.focus();
+			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
+			cross(first).click();
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(second);
+			cross(second).click();
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(el);
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		});
+
+		it('moves focus to the field when the quote of a reply in top is dismissed', async () => {
+			await import('../message-quote/message-quote.js');
+			el = await fixture('<nldd-message-composer><nldd-message-quote slot="top" author="Anouk" dismissible>Hallo</nldd-message-quote></nldd-message-composer>');
+			const quote = el.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>('nldd-message-quote')!;
+			await quote.updateComplete;
+			const quoteCross = quote.shadowRoot!.querySelector<HTMLElement>('.message-quote__dismiss-button nldd-icon-button')!;
+			quoteCross.focus();
+			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
+			quoteCross.click();
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(el);
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		});
+	});
+
+	describe('attachable', () => {
+		const pdf = () => new File(['x'], 'Offerte.pdf', { type: 'application/pdf' });
+		const carrying = (files: File[], text: Record<string, string> = {}) => {
+			const transfer = new DataTransfer();
+			for (const file of files) transfer.items.add(file);
+			for (const [type, value] of Object.entries(text)) transfer.setData(type, value);
+			return transfer;
+		};
+		const drag = (type: string, target: Element, transfer: DataTransfer) => {
+			const event = new DragEvent(type, { dataTransfer: transfer, bubbles: true, composed: true, cancelable: true });
+			target.dispatchEvent(event);
+			return event;
+		};
+		const paste = (target: Element, transfer: DataTransfer) => {
+			const event = new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, composed: true, cancelable: true });
+			target.dispatchEvent(event);
+			return event;
+		};
+		const listen = () => {
+			const names: string[][] = [];
+			el.addEventListener('attach', (event) => names.push((event as CustomEvent<{ files: File[] }>).detail.files.map((file) => file.name)));
+			return names;
+		};
+		const dropArea = () => el.shadowRoot!.querySelector('.message-composer__drop-area');
+
+		it('has a paperclip that gives the files you pick', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			expect(el.shadowRoot!.querySelector('.message-composer__attach-button')).toBeNull();
+			el.attachable = true;
+			el.accept = '.pdf';
+			await el.updateComplete;
+			const added = listen();
+			const changed = vi.fn();
+			el.addEventListener('input', changed);
+			el.addEventListener('change', changed);
+			const input = el.shadowRoot!.querySelector<HTMLInputElement>('input[type="file"]')!;
+			const opened = vi.spyOn(input, 'click').mockImplementation(() => {});
+			el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attach-button nldd-icon-button')!.click();
+			expect(opened).toHaveBeenCalledOnce();
+			expect(input.accept).toBe('.pdf');
+			expect(input.multiple).toBe(true);
+			input.files = carrying([pdf()]).files;
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			input.dispatchEvent(new Event('change', { bubbles: true }));
+			expect(added).toEqual([['Offerte.pdf']]);
+			expect(changed).not.toHaveBeenCalled();
+			expect(input.files).toHaveLength(0);
+		});
+
+		it('puts a control in attachment-action in place of the paperclip, sized, and still opens the picker', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-icon-button slot="attachment-action" icon="plus" text="Toevoegen"></nldd-icon-button></nldd-message-composer>');
+			await waitForUpdate(el);
+			const slot = el.shadowRoot!.querySelector<HTMLSlotElement>('.message-composer__attach-button slot[name="attachment-action"]')!;
+			const plus = el.querySelector('nldd-icon-button')!;
+			expect(slot.assignedElements()).toEqual([plus]);
+			expect(plus.getAttribute('size')).toBe('sm');
+			expect(el.shadowRoot!.querySelector('.message-composer__start')!.hasAttribute('hidden')).toBe(false);
+			const opened = vi.spyOn(el.shadowRoot!.querySelector<HTMLInputElement>('input[type="file"]')!, 'click').mockImplementation(() => {});
+			el.showAttachmentPicker();
+			expect(opened).toHaveBeenCalledOnce();
+		});
+
+		it('shows the paperclip without a control in attachment-action, and neither without attachable', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const paperclip = el.shadowRoot!.querySelector<HTMLElement>('slot[name="attachment-action"] nldd-icon-button')!;
+			expect(paperclip.getAttribute('icon')).toBe('paperclip');
+			expect(paperclip.checkVisibility()).toBe(true);
+			cleanup(el);
+			el = await fixture('<nldd-message-composer><nldd-icon-button slot="attachment-action" icon="plus" text="Toevoegen"></nldd-icon-button></nldd-message-composer>');
+			expect(el.shadowRoot!.querySelector('slot[name="attachment-action"]')).toBeNull();
+			expect(el.querySelector('nldd-icon-button')!.checkVisibility()).toBe(false);
+		});
+
+		it('takes a drop anywhere on the messenger, and shows where', async () => {
+			const messenger = await fixture<HTMLElement>('<nldd-messenger><div>Gesprek</div><nldd-message-composer slot="footer" attachable></nldd-message-composer></nldd-messenger>');
+			try {
+				el = messenger.querySelector('nldd-message-composer')!;
+				await waitForUpdate(el);
+				const added = listen();
+				const conversation = messenger.querySelector('div')!;
+				expect(drag('dragover', conversation, carrying([pdf()])).defaultPrevented).toBe(true);
+				await el.updateComplete;
+				expect(dropArea()).not.toBeNull();
+				drag('dragover', document.body, carrying([pdf()]));
+				await el.updateComplete;
+				expect(dropArea()).toBeNull();
+				drag('drop', conversation, carrying([pdf()]));
+				await el.updateComplete;
+				expect(added).toEqual([['Offerte.pdf']]);
+				expect(dropArea()).toBeNull();
+			} finally {
+				cleanup(messenger);
+			}
+		});
+
+		it('takes no drop while the messenger is closed, or while it is not shown', async () => {
+			const messenger = await fixture<HTMLElement & { closed: boolean; updateComplete: Promise<boolean> }>('<nldd-messenger closed><div>Gesprek</div><nldd-message-composer slot="footer" attachable></nldd-message-composer></nldd-messenger>');
+			try {
+				el = messenger.querySelector('nldd-message-composer')!;
+				await waitForUpdate(el);
+				const added = listen();
+				const conversation = messenger.querySelector('div')!;
+				const over = carrying([pdf()]);
+				drag('dragover', conversation, over);
+				await el.updateComplete;
+				expect(over.dropEffect).toBe('none');
+				expect(dropArea()).toBeNull();
+				drag('drop', conversation, carrying([pdf()]));
+				messenger.closed = false;
+				await messenger.updateComplete;
+				el.hidden = true;
+				drag('drop', conversation, carrying([pdf()]));
+				expect(added).toEqual([]);
+				el.hidden = false;
+				drag('drop', conversation, carrying([pdf()]));
+				expect(added).toEqual([['Offerte.pdf']]);
+			} finally {
+				cleanup(messenger);
+			}
+		});
+
+		it('leaves dragged text alone, and takes no file while disabled or without attachable', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const added = listen();
+			expect(drag('dragover', el, carrying([], { 'text/plain': 'tekst' })).defaultPrevented).toBe(false);
+			el.disabled = true;
+			await el.updateComplete;
+			drag('dragover', el, carrying([pdf()]));
+			await el.updateComplete;
+			expect(dropArea()).toBeNull();
+			drag('drop', el, carrying([pdf()]));
+			el.disabled = false;
+			el.attachable = false;
+			await el.updateComplete;
+			drag('drop', el, carrying([pdf()]));
+			paste(textarea(el), carrying([pdf()]));
+			expect(added).toEqual([]);
+		});
+
+		describe('announces', () => {
+			const announced = () => el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent;
+			const show = (file: File) => {
+				const attachment = document.createElement('nldd-attachment');
+				attachment.slot = 'attachments';
+				attachment.setAttribute('text', file.name);
+				attachment.setAttribute('dismissible', '');
+				el.append(attachment);
+				return attachment;
+			};
+
+			it('an attachment the user added', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				el.addEventListener('attach', (event) => (event as CustomEvent<{ files: File[] }>).detail.files.forEach(show));
+				paste(textarea(el), carrying([pdf()]));
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf toegevoegd'));
+			});
+
+			it('nothing for attachments the app puts there itself, such as a draft', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				show(pdf());
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+				expect(announced()).toBe('');
+			});
+
+			it('an attachment the user removed, once the app removes it', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				const attachment = show(pdf());
+				await waitForUpdate(el);
+				el.addEventListener('dismiss', (event) => (event.target as Element).remove());
+				await (attachment as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+				attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!.click();
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf verwijderd'));
+			});
+
+			it('nothing for attachments the app clears after sending', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				el.addEventListener('attach', (event) => (event as CustomEvent<{ files: File[] }>).detail.files.forEach(show));
+				paste(textarea(el), carrying([pdf()]));
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf toegevoegd'));
+				el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent = '';
+				el.querySelector('nldd-attachment')!.remove();
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+				expect(announced()).toBe('');
+			});
+		});
+
+		it('takes a pasted file, and leaves text with a picture of itself to the field', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const added = listen();
+			expect(paste(textarea(el), carrying([pdf()])).defaultPrevented).toBe(true);
+			expect(added).toEqual([['Offerte.pdf']]);
+			const word = carrying([pdf()], { 'text/plain': 'tekst', 'text/html': '<p>tekst</p>' });
+			expect(paste(textarea(el), word).defaultPrevented).toBe(false);
+			expect(paste(textarea(el), carrying([], { 'text/plain': 'tekst' })).defaultPrevented).toBe(false);
+			expect(added).toHaveLength(1);
+		});
+
+		it('comes before an editor, which would put the text of the file in the message', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			const content = el.querySelector('nldd-rich-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
+			const text = () => new File(['inhoud'], 'notitie.txt', { type: 'text/plain' });
+			paste(content, carrying([text()]));
+			drag('drop', content, carrying([text()]));
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(added).toEqual([['notitie.txt'], ['notitie.txt']]);
+			expect(el.value).toBe('');
+		});
+	});
+
+	describe('maxlength', () => {
+		const counter = (composer: NLDDMessageComposer) => composer.shadowRoot!.querySelector('.message-composer__counter');
+		const announcer = (composer: NLDDMessageComposer) => composer.shadowRoot!.querySelector('.message-composer__announcer')!;
+
+		it('shows the count from 80% of the limit on', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+			type(el, 'abcdefg');
+			await waitForUpdate(el);
+			expect(counter(el)).toBeNull();
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			expect(counter(el)!.textContent!.trim()).toBe('Nog 2 tekens');
+			expect(counter(el)!.getAttribute('aria-hidden')).toBe('true');
+		});
+
+		it('says the limit is reached at it, not in red, and not that none are left', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+			type(el, 'abcde');
+			await waitForUpdate(el);
+			expect(counter(el)!.textContent!.trim()).toBe('Maximaal aantal tekens bereikt');
+			expect(counter(el)!.classList.contains('is-over')).toBe(false);
+		});
+
+		it('lets you type past it, in red, with how many are too many', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			expect(el.value).toBe('abcdefgh');
+			expect(textarea(el).hasAttribute('maxlength')).toBe(false);
+			expect(counter(el)!.textContent!.trim()).toBe('3 tekens te veel');
+			expect(counter(el)!.classList.contains('is-over')).toBe(true);
+			// As under any field: the text says it, without an icon.
+			expect(el.shadowRoot!.querySelector('.message-composer__validation nldd-icon')).toBeNull();
+			expect(frame(el).classList.contains('is-invalid')).toBe(true);
+			expect(textarea(el).getAttribute('aria-invalid')).toBe('true');
+		});
+
+		it('reads the limit with the field', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="200"></nldd-message-composer>');
+			const ids = textarea(el).getAttribute('aria-describedby')!.split(' ');
+			expect(ids.map((id) => el.shadowRoot!.getElementById(id)!.textContent!.trim())).toEqual(['Maximaal 200 tekens']);
+		});
+
+		it('sends nothing past it, keeps focus in the field and says the limit', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			primaryButton(el).click();
+			expect(sent).not.toHaveBeenCalled();
+			expect(el.value).toBe('abcdefgh');
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+			await vi.waitFor(() => expect(announcer(el).textContent).toBe('Gebruik maximaal 5 tekens'));
+		});
+
+		it('reads the count when typing pauses near the limit', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+				type(el, 'abcdefghi');
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await vi.waitFor(() => expect(announcer(el).textContent).toBe('Nog 1 teken'));
+		});
+
+		it('drops a count still to be read when the text is sent', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+				type(el, 'abcdefghi');
+				await el.updateComplete;
+				pressEnter(textarea(el));
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(el.value).toBe('');
+			expect(announcer(el).textContent).toBe('');
+		});
+
+		it('drops a count still to be read when the app sets the text', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+				type(el, 'abcdefghi');
+				await el.updateComplete;
+				el.value = 'abcdefgh';
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(announcer(el).textContent).toBe('');
+		});
+
+		it('says the limit when sending past it, not the count typed before', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+				type(el, 'abcdefgh');
+				await el.updateComplete;
+				pressEnter(textarea(el));
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(announcer(el).textContent).toBe('Gebruik maximaal 5 tekens');
+		});
+
+		it('reads the count after typing in an editor in it, not after a value the app sets', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await editor.updateComplete;
+			vi.useFakeTimers();
+			try {
+				editor.value = 'abcdefghi';
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(el.value).toBe('abcdefghi');
+			expect(announcer(el).textContent).toBe('');
+			vi.useFakeTimers();
+			try {
+				const { view } = editor as unknown as { view: EditorView };
+				view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: 'abcdefgh' }, userEvent: 'input' });
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await vi.waitFor(() => expect(announcer(el).textContent).toBe('Nog 2 tekens'));
+		});
+
+		it('describes an editor in it with the limit and error-text', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10" invalid error-text="Dit woord mag niet"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await waitForUpdate(el);
+			await editor.updateComplete;
+			const description = () => [...((editor.shadowRoot!.querySelector('.cm-content') as Element & { ariaDescribedByElements: readonly Element[] | null }).ariaDescribedByElements ?? [])].map((element) => element.textContent!.trim());
+			expect(description()).toEqual(['Maximaal 10 tekens', 'Dit woord mag niet']);
+			el.invalid = false;
+			await waitForUpdate(el);
+			await editor.updateComplete;
+			expect(description()).toEqual(['Maximaal 10 tekens']);
+			el.maxlength = undefined;
+			await waitForUpdate(el);
+			await editor.updateComplete;
+			expect(description()).toEqual([]);
+		});
+
+		it('passes the state on to an editor in it', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="3"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			el.value = 'abcdef';
+			await waitForUpdate(el);
+			expect(editor.invalid).toBe(true);
+			el.value = 'ab';
+			await waitForUpdate(el);
+			expect(editor.invalid).toBe(false);
+		});
+	});
+
+	describe('invalid', () => {
+		it('puts the count under the error, both at the start', async () => {
+			el = await fixture<NLDDMessageComposer>('<div style="width: 600px"><nldd-message-composer maxlength="5" invalid error-text="Dit woord mag niet"></nldd-message-composer></div>');
+			el = el.querySelector('nldd-message-composer')! as NLDDMessageComposer;
+			type(el, 'abcdefgh');
+			await waitForUpdate(el);
+			const box = frame(el).getBoundingClientRect();
+			const error = el.shadowRoot!.querySelector('.message-composer__error')!.getBoundingClientRect();
+			const count = el.shadowRoot!.querySelector('.message-composer__counter')!.getBoundingClientRect();
+			expect(Math.round(error.left)).toBe(Math.round(box.left));
+			expect(Math.round(count.left)).toBe(Math.round(box.left));
+			expect(count.top).toBeGreaterThanOrEqual(error.bottom);
+		});
+
+		it('turns the border red and describes the field with error-text', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid error-text="Dit woord mag niet"></nldd-message-composer>');
+			expect(frame(el).classList.contains('is-invalid')).toBe(true);
+			expect(textarea(el).getAttribute('aria-invalid')).toBe('true');
+			const error = el.shadowRoot!.getElementById(textarea(el).getAttribute('aria-describedby')!)!;
+			expect(error.textContent!.trim()).toBe('Dit woord mag niet');
+		});
+
+		it('shows no line without error-text', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid></nldd-message-composer>');
+			expect((el.shadowRoot!.querySelector('.message-composer__validation') as HTMLElement).hidden).toBe(true);
+			expect(textarea(el).hasAttribute('aria-describedby')).toBe(false);
+		});
+
+		it('sends nothing while invalid, and says why', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid error-text="Dit woord mag niet"></nldd-message-composer>');
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			type(el, 'Hallo');
+			await waitForUpdate(el);
+			pressEnter(textarea(el));
+			expect(sent).not.toHaveBeenCalled();
+			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent).toBe('Dit woord mag niet'));
+			el.invalid = false;
+			await waitForUpdate(el);
+			pressEnter(textarea(el));
+			expect(sent).toHaveBeenCalledOnce();
+		});
+	});
+});

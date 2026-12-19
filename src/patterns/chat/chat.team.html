@@ -1,0 +1,118 @@
+<nldd-shell>
+  <nldd-page sticky-header>
+    <nldd-top-title-bar
+      slot="header"
+      text="Team Uitvoering"
+    ></nldd-top-title-bar>
+    <nldd-messenger>
+      <nldd-message-list
+        variant="plain"
+        accessible-label="Gesprek van team Uitvoering"
+      >
+        <nldd-message-list-marker
+          variant="system"
+          text="Noor Bakker is toegevoegd"
+        ></nldd-message-list-marker>
+        <nldd-message
+          author="Anouk de Vries"
+          datetime="2026-12-10T09:12"
+          actions="react reply copy"
+          reactions='[{"emoji": "🎉", "count": 2, "mine": true, "names": ["Bram Jansen"]}, {"emoji": "👍", "count": 1, "names": ["Noor Bakker"]}]'
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Anouk de Vries"
+            decorative
+          ></nldd-avatar>
+          <nldd-rich-text spacing="tight">
+            <p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
+          </nldd-rich-text>
+        </nldd-message>
+        <nldd-message
+          id="bericht-2"
+          author="Bram Jansen"
+          datetime="2026-12-10T09:14"
+          actions="react reply copy"
+          reactions='[{"emoji": "👀", "count": 1, "names": ["Anouk de Vries"]}]'
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Bram Jansen"
+            decorative
+          ></nldd-avatar>
+          <nldd-rich-text spacing="tight">
+            <p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
+          </nldd-rich-text>
+        </nldd-message>
+        <nldd-message
+          author="Sanne Visser"
+          datetime="2026-12-10T09:15"
+          outgoing
+          actions="react copy edit delete"
+          reactions='[{"emoji": "👍", "count": 2, "names": ["Anouk de Vries", "Bram Jansen"]}]'
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Sanne Visser"
+            decorative
+          ></nldd-avatar>
+          <nldd-message-quote
+            slot="quote"
+            text="Mooi. Wie pakt Aanvraag A-1043 op?"
+            author="Bram Jansen"
+            href="#bericht-2"
+          ></nldd-message-quote>
+          <nldd-rich-text spacing="tight">
+            <p>Die doe ik morgen.</p>
+          </nldd-rich-text>
+        </nldd-message>
+        <nldd-message
+          author="Bram Jansen"
+          datetime="2026-12-10T09:16"
+          actions="react reply copy"
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Bram Jansen"
+            decorative
+          ></nldd-avatar>
+          <nldd-rich-text spacing="tight">
+            <p>Fijn, dank je.</p>
+          </nldd-rich-text>
+        </nldd-message>
+        <nldd-message
+          author="Anouk de Vries"
+          busy
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Anouk de Vries"
+            decorative
+          ></nldd-avatar>
+        </nldd-message>
+      </nldd-message-list>
+      <nldd-message-composer
+        slot="footer"
+        name="bericht"
+        accessible-label="Bericht aan team Uitvoering"
+        placeholder="Bericht"
+      ></nldd-message-composer>
+    </nldd-messenger>
+    <nldd-modal-dialog
+      variant="alert"
+      text="Verwijder je bericht?"
+      supporting-text="Iedereen in het gesprek ziet dat er een bericht verwijderd is. Dit kan niet ongedaan worden gemaakt."
+    >
+      <nldd-button
+        slot="actions"
+        appearance="primary"
+        text="Behoud bericht"
+      ></nldd-button>
+      <nldd-button
+        slot="actions"
+        appearance="destructive"
+        text="Verwijder bericht"
+      ></nldd-button>
+    </nldd-modal-dialog>
+  </nldd-page>
+</nldd-shell>

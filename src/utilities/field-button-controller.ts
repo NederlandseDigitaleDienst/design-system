@@ -2,14 +2,15 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import { setState } from './element-state.js';
 
 interface FieldHost extends ReactiveControllerHost, HTMLElement {
-	size: string;
+	size?: string;
 	disabled: boolean;
 }
 
 /**
  * The `button` slot of a text field: gives the button a size one step below
  * the field, so it sits inside the border, and disables it with the field.
- * Used by nldd-text-field and nldd-multi-line-text-field.
+ * Used by nldd-text-field and nldd-multi-line-text-field, and for its `start`
+ * and `end` slots by nldd-message-composer.
  */
 export class FieldButtonController implements ReactiveController {
 	/** Whether the slot holds anything, so an empty one reserves no space. */
@@ -21,7 +22,7 @@ export class FieldButtonController implements ReactiveController {
 	/** Buttons the field disabled, so it only enables what it disabled itself. */
 	private _disabled = new WeakSet<Element>();
 
-	constructor(private readonly host: FieldHost) {
+	constructor(private readonly host: FieldHost, private readonly slotNames: readonly string[] = ['button']) {
 		host.addController(this);
 	}
 
@@ -31,8 +32,7 @@ export class FieldButtonController implements ReactiveController {
 	}
 
 	private _buttons(): Element[] {
-		const slot = this.host.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="button"]');
-		return slot?.assignedElements({ flatten: true }) ?? [];
+		return this.slotNames.flatMap((name) => this.host.shadowRoot?.querySelector<HTMLSlotElement>(`slot[name="${name}"]`)?.assignedElements({ flatten: true }) ?? []);
 	}
 
 	hostUpdated(): void {

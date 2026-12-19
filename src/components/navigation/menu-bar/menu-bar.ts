@@ -28,11 +28,11 @@ import { nlddMenuBarTranslations } from './menu-bar.i18n.js';
 import '../menu-bar-item/menu-bar-item.js';
 import { NLDDMenuBarItem } from '../menu-bar-item/menu-bar-item.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
+import '../../actions/menu/menu.js';
 import { OverlayInvoker, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { setState } from '../../../utilities/element-state.js';
 import { markListItems } from '../../../utilities/list-items.js';
-import { sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { FramePass } from '../../../utilities/frame-pass.js';
+import { sharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
 
 /** What a menu bar measures of itself, with every item shown. */
 interface MenuBarMeasurement {

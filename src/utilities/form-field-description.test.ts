@@ -21,7 +21,7 @@ import '../components/inputs/segmented-control/segmented-control.js';
 import '../components/inputs/stepper/stepper.js';
 import '../components/inputs/switch/switch.js';
 import '../components/inputs/switch-field/switch-field.js';
-import '../components/inputs/text-editor/text-editor.js';
+import '../components/inputs/rich-text-editor/rich-text-editor.js';
 import '../components/inputs/text-field/text-field.js';
 import '../components/inputs/time-field/time-field.js';
 import '../components/inputs/time-picker/time-picker.js';
@@ -153,7 +153,7 @@ const cases: Case[] = [
 	{ name: 'nldd-stepper', control: '<nldd-stepper accessible-label="Aantal"></nldd-stepper>' },
 	{ name: 'nldd-switch', control: '<nldd-switch accessible-label="Aan"></nldd-switch>' },
 	{ name: 'nldd-switch-field', control: '<nldd-switch-field label="Aan"></nldd-switch-field>' },
-	{ name: 'nldd-text-editor', control: '<nldd-text-editor accessible-label="Tekst"></nldd-text-editor>' },
+	{ name: 'nldd-rich-text-editor', control: '<nldd-rich-text-editor accessible-label="Tekst"></nldd-rich-text-editor>' },
 	{ name: 'nldd-text-field', control: '<nldd-text-field></nldd-text-field>' },
 	{ name: 'nldd-time-field', control: '<nldd-time-field></nldd-time-field>' },
 	{ name: 'nldd-time-picker', control: '<nldd-time-picker accessible-label="Tijd"></nldd-time-picker>' },

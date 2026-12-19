@@ -1,0 +1,44 @@
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-title
+        slot="header"
+        size="display-2"
+        text="Aanvraag A-1042"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-title
+        size="display-6"
+        text="Berichten"
+        heading-level="2"
+      ></nldd-title>
+      <nldd-spacer size="16"></nldd-spacer>
+      <nldd-message-list
+        accessible-label="Berichten"
+        variant="plain"
+        no-scroll
+      >
+        <nldd-message
+          author="Team Uitvoering"
+          datetime="2026-12-10T13:45"
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Team Uitvoering"
+            decorative
+          ></nldd-avatar>
+          <nldd-rich-text spacing="tight">
+            <p>We missen nog een foto van het dak. Kun je die toevoegen?</p>
+          </nldd-rich-text>
+        </nldd-message>
+      </nldd-message-list>
+      <nldd-spacer size="24"></nldd-spacer>
+      <nldd-message-composer
+        name="bericht"
+        accessible-label="Bericht aan team Uitvoering"
+        placeholder="Bericht aan team Uitvoering"
+        attachable
+      ></nldd-message-composer>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>

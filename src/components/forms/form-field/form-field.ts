@@ -8,7 +8,7 @@
  * or that appears later inside a wrapper, is found when it arrives. The input
  * is the first one it finds, leaving out what sits in an nldd-toolbar inside
  * the field: a toolbar works on the field, such as the formatting bar above an
- * nldd-text-editor, and is never the field itself. A native `for` cannot cross
+ * nldd-rich-text-editor, and is never the field itself. A native `for` cannot cross
  * a shadow boundary, so a click on the label focuses the input from script.
  *
  * Mark the optional fields with `optional`, not the required ones; the design

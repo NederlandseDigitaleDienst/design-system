@@ -1,0 +1,129 @@
+import { css } from 'lit';
+import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { scrollFade } from '../../../assets/styles/scroll-fade.js';
+
+export const messageListStyles = css`
+
+
+	/* # Host */
+
+	:host {
+		--_message-list-padding-inline: var(--context-messenger-padding-inline, var(--semantics-list-items-indicator-inline-inset));
+		--_message-list-padding-block: var(--primitives-space-16);
+		--_message-list-focus-ring-z-index: 1;
+		--_message-list-focus-ring-outline: var(--semantics-focus-ring-outline);
+		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
+		--_message-list-latest-button-inset: var(--primitives-space-24);
+		--_message-list-latest-button-border-radius: var(--semantics-controls-sm-corner-radius);
+		--_message-list-latest-button-box-shadow: var(--semantics-overlays-box-shadow);
+
+		${inheritedTextReset}
+		display: flex;
+		min-height: 0;
+		flex-direction: column;
+		overflow-anchor: none;
+	}
+
+	:host([no-scroll]) {
+		--_message-list-padding-block: 0;
+	}
+
+	:host([hidden]) {
+		display: none;
+	}
+
+
+	/* # List */
+
+	.message-list {
+		display: flex;
+		position: relative;
+		min-height: 0;
+		flex-direction: column;
+		flex-grow: 1;
+	}
+
+	.message-list__scroller {
+		display: flex;
+		/* Holds the hidden names of continued messages, which would otherwise add
+		   their place to the height of what is around the list. */
+		position: relative;
+		margin-inline: calc(-1 * var(--_message-list-padding-inline));
+		outline: none;
+		min-height: 0;
+		overflow-y: auto;
+		overflow-anchor: none;
+		padding-block: var(--_message-list-padding-block);
+		padding-inline: var(--_message-list-padding-inline);
+		flex-direction: column;
+		flex-grow: 1;
+	}
+
+	:host([no-scroll]) .message-list__scroller {
+		overflow-y: visible;
+	}
+
+	/* Only when it scrolls: Chromium holds the wheel here otherwise, and the page
+	   around the list would not scroll. */
+	.message-list__scroller.is-scrollable {
+		overscroll-behavior: contain;
+	}
+
+	${scrollFade('.message-list__scroller')}
+
+	/* Not on the scroller: its fade would take the ring along. */
+	.message-list:has(.message-list__scroller:focus-visible)::after {
+		position: absolute;
+		inset-block: 0;
+		inset-inline: calc(-1 * var(--_message-list-padding-inline));
+		z-index: var(--_message-list-focus-ring-z-index);
+		border-radius: inherit;
+		outline: var(--_message-list-focus-ring-outline);
+		outline-offset: var(--_message-list-focus-ring-outline-offset);
+		pointer-events: none;
+		content: '';
+	}
+
+	.message-list__items {
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+		justify-content: flex-end;
+	}
+
+	.message-list__older-items-loading-indicator {
+		display: flex;
+		justify-content: center;
+	}
+
+
+	/* # Latest button */
+
+	.message-list__latest-button-anchor {
+		position: sticky;
+		inset-block-end: 0;
+		height: 0;
+		flex-shrink: 0;
+	}
+
+	.message-list__latest-button {
+		position: absolute;
+		inset-block-end: var(--_message-list-latest-button-inset);
+		inset-inline: 0;
+		margin-inline: auto;
+		border-radius: var(--_message-list-latest-button-border-radius);
+		box-shadow: var(--_message-list-latest-button-box-shadow);
+		width: fit-content;
+	}
+
+	.message-list__latest-button[hidden] {
+		display: none;
+	}
+
+
+	/* # Announcer */
+
+	.message-list__announcer {
+		${visuallyHidden}
+	}
+`;

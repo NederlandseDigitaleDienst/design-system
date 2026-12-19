@@ -30,12 +30,12 @@ function renderValidationIcon(component: NLDDMultiLineTextField): TemplateResult
 /** The count you see. Hidden from a screen reader, which hears the limit
  *  with the field and the count when typing pauses near it. */
 function renderCounter(component: NLDDMultiLineTextField): TemplateResult {
-	const states = { 'is-over': component._remaining < 0 };
+	const states = { 'is-over': component._count.remaining < 0 };
 	return html`
 		<span class="multi-line-text-field__counter ${classMap(states)}"
 			aria-hidden="true"
 		>
-			${component._counterText}
+			${component._count.text}
 		</span>
 	`;
 }
@@ -45,7 +45,7 @@ export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): T
 		<div class="multi-line-text-field">
 			<textarea class="multi-line-text-field__input"
 				minlength=${component.minlength ?? nothing}
-				maxlength=${component._counting ? nothing : component.maxlength ?? nothing}
+				maxlength=${component._count.counting ? nothing : component.maxlength ?? nothing}
 				id=${component.inputId || nothing}
 				rows=${component.rows}
 				inputmode=${component.keyboard || nothing}
@@ -63,12 +63,12 @@ export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): T
 				@change=${component._handleChange}
 			></textarea>
 			${renderValidationIcon(component)}
-			<div class="multi-line-text-field__end" ?hidden=${!component._button.hasButton && !component._counting}>
-				${component._counting ? renderCounter(component) : nothing}
+			<div class="multi-line-text-field__end" ?hidden=${!component._button.hasButton && !component._count.counting}>
+				${component._count.counting ? renderCounter(component) : nothing}
 				<slot name="button" @slotchange=${component._button.handleSlotChange}></slot>
 			</div>
 		</div>
-		${component._counting
+		${component._count.counting
 			? html`
 				<div class="multi-line-text-field__maximum">
 					${component._t('components.multi-line-text-field.maximum-text', { max: component.maxlength! })}

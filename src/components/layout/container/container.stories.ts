@@ -54,6 +54,7 @@ export default {
 		minWidth: '',
 		maxWidth: '',
 		minHeight: '',
+		grow: false,
 		gap: undefined,
 		smGap: undefined,
 		mdGap: undefined,
@@ -150,6 +151,11 @@ export default {
 			control: 'text',
 			description: 'Minimale hoogte als CSS-lengte (bijv. `240px`), inclusief padding',
 		},
+		grow: {
+			control: 'boolean',
+			description: 'Neemt de ruimte die de ouder overheeft, zoals de hoogte van een korte `nldd-page`',
+			table: { defaultValue: { summary: false } },
+		},
 
 		gap: sizeControl('Gap tussen kinderen'),
 		smGap: { name: 'sm-gap', ...sizeControl('Gap bij sm') },
@@ -219,6 +225,7 @@ export const Standaard = {
 			min-width=${args.minWidth || nothing}
 			max-width=${args.maxWidth || nothing}
 			min-height=${args.minHeight || nothing}
+			?grow=${args.grow}
 			gap=${ifDefined(args.gap)}
 			sm-gap=${ifDefined(args.smGap)}
 			md-gap=${ifDefined(args.mdGap)}

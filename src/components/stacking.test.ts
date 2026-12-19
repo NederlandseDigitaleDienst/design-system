@@ -23,7 +23,7 @@ const COMPONENTS: Record<string, string> = {
 	'nldd-one-time-code-field': '<nldd-one-time-code-field accessible-label="Code"></nldd-one-time-code-field>',
 	'nldd-accordion': '<nldd-accordion><nldd-accordion-item text="Aanvraag A-1042"><p>Dakisolatie</p></nldd-accordion-item></nldd-accordion>',
 	'nldd-code-editor': '<nldd-code-editor accessible-label="Code" value="x"></nldd-code-editor>',
-	'nldd-text-editor': '<nldd-text-editor accessible-label="Notitie"></nldd-text-editor>',
+	'nldd-rich-text-editor': '<nldd-rich-text-editor accessible-label="Notitie"></nldd-rich-text-editor>',
 };
 
 /** Every element in the light and shadow trees under root. */

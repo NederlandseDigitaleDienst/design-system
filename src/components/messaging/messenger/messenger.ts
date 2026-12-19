@@ -1,0 +1,346 @@
+/**
+ * Nederlandse Digitale Dienst Messenger Component (Lit + TypeScript)
+ *
+ * A conversation and the field under it, in one frame: an nldd-message-list
+ * that scrolls, and an nldd-message-composer in `footer` that stays in view.
+ * Only the messages scroll. The page around them stays where it is when the
+ * conversation opens and when a message comes in, and the field stands still
+ * while Safari lets the messages bounce past their end.
+ *
+ * Where it stands says how it behaves. Straight in an nldd-page it is what the
+ * page is about: it takes the room the page has left and shows no frame. The
+ * nldd-top-title-bar goes in the header of that page, which keeps the title,
+ * the back button and the landmarks. Anywhere else, such as a section of a
+ * contact page, it is a block with a border, 640px high and never more than 80%
+ * of the screen, so there is page left to scroll by on a phone. `height` and
+ * `appearance` change either of the two: `height="full"` for an element of your
+ * own between the page and the messenger, `appearance="simple"` in an nldd-card,
+ * which has a frame already.
+ *
+ * On a low screen, such as a phone in landscape or a page zoomed in far, there is
+ * no room for both. The messages and the field then scroll as one, so you can
+ * see what you type. So does a block lower than 240px.
+ *
+ * The messages and the field always stand 16px from its sides, in line with an
+ * nldd-top-title-bar above it, and the scrollbar at the edge. So it needs no
+ * container around it: not in a page, and not in a card, a sheet or a window.
+ * It opens at the latest message and follows new ones; see nldd-message-list.
+ * With `footer` empty it is a conversation you can only read, and nothing stands
+ * under the messages. One that could be answered and no longer can is `closed`.
+ *
+ * How the messages travel is up to the app; it says what state the conversation
+ * is in. While `reconnecting`, a line above the field says so, and sending keeps
+ * the text in the field: the `send` of the composer does not reach anything,
+ * not even a listener on the composer itself, such as `hx-trigger="send"`. The
+ * line then says in red that it was not sent, until the text changes or the
+ * connection is back. Once it is, the user sends it again. "Probeer opnieuw"
+ * under a message that did not arrive is not there meanwhile, and comes back
+ * with the connection; a click right as it goes is held as sending is, and its
+ * `action` with `retry` does not reach anything. Editing and deleting it go on,
+ * as they need no connection. A `retry` on any other message, such as to
+ * regenerate an answer, reaches the app as it always does.
+ *
+ * A `closed` conversation goes on elsewhere or has ended, such as in another
+ * tab or by the other side: the field makes way for the reason in
+ * `closed-text`, and a button in `closed` can take it up again here. Focus in
+ * the field goes to that button, or to the messages without one. The field
+ * keeps what it held, and comes back with it when `closed` goes, with the
+ * focus if it was on that button. "Probeer opnieuw" is not there meanwhile
+ * either, and comes back when `closed` goes. A screen reader hears either
+ * line once, and again when the user sends or tries again while it holds.
+ *
+ * With `attachable` on the composer, a file can be dropped anywhere on the
+ * messenger: the composer takes it. Not while it is `closed`, as the field
+ * is not there to show it.
+ *
+ * @element nldd-messenger
+ * @keywords chat, chatvenster, gesprek, conversation, berichten, messaging
+ * @related nldd-message-list, nldd-message-composer, nldd-message
+ *
+ * @attr {'simple'|'box-base'|'box-tinted'} appearance - Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block.
+ * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
+ * @attr {string} closed-text - Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.")
+ * @attr {boolean} reconnecting - The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field, with "Niet verstuurd" in red on the line
+ * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text. Also without a field, to say you can no longer reply
+ * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
+ *
+ * @slot - The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view.
+ * @slot footer - The nldd-message-composer, under the messages. Empty, it is a conversation you can only read.
+ * @slot closed - Under `closed-text` while `closed`: a button that takes the conversation up again here, such as "Hier verdergaan"
+ */
+import { LitElement } from 'lit';
+import type { PropertyValues } from 'lit';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement } from '../../../utilities/custom-element.js';
+import { withTranslations } from '../../../utilities/with-translations.js';
+import { nlddMessengerTranslations } from './messenger.i18n.js';
+import { messengerStyles } from './messenger.styles.js';
+import { messengerTemplate } from './messenger.template.js';
+import type { NLDDMessageList } from '../message-list/message-list.js';
+import type { NLDDMessage } from '../message/message.js';
+import { focusAsLastInput } from '../../../utilities/return-focus.js';
+import '../message-list/message-list.js';
+
+/** A screen this low has no room for the messages and the field apart: every phone
+ *  in landscape. In rem, as the breakpoints are. */
+const LOW_SCREEN = '(max-height: 30rem)';
+/** The same for a messenger that is this low on a higher screen. */
+const LOW = 240;
+/** How long the status is out of its live region before it comes back: long
+ *  enough for a screen reader to take the second time as a new announcement. */
+const REPEAT_DELAY_MS = 100;
+
+export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
+
+@customElement('nldd-messenger')
+export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTranslations) {
+	static override styles = messengerStyles;
+
+	@property({ type: String, reflect: true })
+	appearance?: MessengerAppearance;
+
+	@property({ type: String, reflect: true })
+	height?: string;
+
+	@property({ type: String, attribute: 'closed-text' })
+	closedText = '';
+
+	@property({ type: Boolean, reflect: true })
+	reconnecting = false;
+
+	@property({ type: Boolean, reflect: true })
+	closed = false;
+
+	/** @internal Whether it stands straight in an nldd-page. */
+	@state()
+	_inPage = false;
+
+	/** @internal Whether the messages and the field scroll as one. */
+	@state()
+	_isLow = false;
+
+	/** @internal The user sent while it reconnects, and has not changed the text since. */
+	@state()
+	_unsent = false;
+
+	/** @internal What the live region says: the line, but not again when typing turns it gray. */
+	@state()
+	_announced = '';
+
+	/** @internal Whether the status is out of the live region for a moment. */
+	@state()
+	_repeating = false;
+
+	@query('.messenger')
+	private _frame!: HTMLElement;
+
+	/** @internal What scrolls on a low screen. */
+	@query('.messenger__scroller')
+	_scroller!: HTMLElement;
+
+	@query('.messenger__footer')
+	private _footer!: HTMLElement;
+
+	private _resize: ResizeObserver | null = null;
+	private _lowScreen = matchMedia(LOW_SCREEN);
+	private _repeatTimer = 0;
+	/** Whether focus was last on what takes the conversation up again: an app
+	 *  may take that button away as `closed` goes, with the focus on it. */
+	private _focusWasInClosed = false;
+	/** Where the focus goes after an update that took its element out of view. */
+	private _focusTo: 'closed' | 'footer' | null = null;
+
+	constructor() {
+		super();
+		// Before any listener on the composer, htmx's included: the message stays in the field.
+		this.addEventListener('send', this._handleSend, { capture: true });
+		this.addEventListener('action', this._handleAction, { capture: true });
+		this.addEventListener('focusin', this._handleFocusIn);
+		this.addEventListener('focusout', this._handleFocusOut);
+		this.addEventListener('input', this._handleInput);
+	}
+
+	private _handleFocusIn = (event: FocusEvent): void => {
+		this._focusWasInClosed = event.target instanceof Element && Boolean(event.target.closest('[slot="closed"]'));
+	};
+
+	/** Focus that leaves the messenger no longer comes back as `closed` goes.
+	 *  Not when the window loses it, or when the app takes the button away:
+	 *  Chromium fires `focusout` before it removes the element. */
+	private _handleFocusOut = (event: FocusEvent): void => {
+		const to = event.relatedTarget;
+		const from = event.target;
+		if (to instanceof Node) {
+			if (!this.contains(to)) this._focusWasInClosed = false;
+			return;
+		}
+		queueMicrotask(() => {
+			if (document.hasFocus() && from instanceof Node && from.isConnected && !this.matches(':focus-within')) this._focusWasInClosed = false;
+		});
+	};
+
+	private _handleSend = (event: Event): void => {
+		if (!this.reconnecting && !this.closed) return;
+		// Only the composer's own: the `send` of an editor in it is a request the
+		// composer may still turn down, as empty, busy, invalid or too long.
+		if (!(event.target instanceof Element) || event.target.localName !== 'nldd-message-composer') return;
+		const footer = this.querySelector(':scope > [slot="footer"]');
+		if (!footer?.contains(event.target)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		this._repeatStatus();
+	};
+
+	/** Changed text is a message the user has not tried to send yet. */
+	private _handleInput = (event: Event): void => {
+		const footer = this.querySelector(':scope > [slot="footer"]');
+		if (footer && event.target instanceof Node && footer.contains(event.target)) this._unsent = false;
+	};
+
+	/** Trying a message that did not arrive again is sending it: held as `send`
+	 *  is, before any listener on the message. */
+	private _handleAction = (event: Event): void => {
+		if (!this.reconnecting && !this.closed) return;
+		if ((event as CustomEvent<{ action?: string }>).detail?.action !== 'retry') return;
+		const message = event.target instanceof Element ? event.target.closest<NLDDMessage>('nldd-message') : null;
+		if (!message?.unsent || !this.contains(message)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		this._repeatStatus();
+	};
+
+	/** The user sent while it cannot: the line was heard once already, so it is
+	 *  taken out of the live region and put back, and heard again. */
+	private _repeatStatus(): void {
+		if (this.reconnecting && !this.closed) this._unsent = true;
+		this._announced = this._statusText;
+		window.clearTimeout(this._repeatTimer);
+		this._repeating = true;
+		this._repeatTimer = window.setTimeout(() => {
+			this._repeating = false;
+		}, REPEAT_DELAY_MS);
+	}
+
+	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
+	get _statusText(): string {
+		if (this.closed) return this.closedText || this._t('components.messenger.closed-text');
+		if (this.reconnecting) return this._t(this._unsent ? 'components.messenger.unsent-text' : 'components.messenger.reconnecting-text');
+		return '';
+	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		this._inPage = this.parentElement?.localName === 'nldd-page';
+		this._lowScreen.addEventListener('change', this._handleResize);
+		// Moved in the DOM: `firstUpdated` does not come again.
+		if (this.hasUpdated) this._watch();
+	}
+
+	override firstUpdated(): void {
+		this._watch();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._lowScreen.removeEventListener('change', this._handleResize);
+		this._resize?.disconnect();
+		this._resize = null;
+		window.clearTimeout(this._repeatTimer);
+		this._repeating = false;
+	}
+
+	private get _list(): NLDDMessageList | null {
+		return this.querySelector<NLDDMessageList>(':scope > nldd-message-list');
+	}
+
+	private _watch(): void {
+		this._resize?.disconnect();
+		this._resize = new ResizeObserver(this._handleResize);
+		this._resize.observe(this._frame);
+		this._resize.observe(this._footer);
+	}
+
+	private _handleResize = async (): Promise<void> => {
+		const height = this._frame.offsetHeight;
+		// Hidden, or not in the page yet.
+		if (!height) return;
+		const low = this._lowScreen.matches || height < LOW;
+		if (low !== this._isLow) {
+			this._isLow = low;
+			await this.updateComplete;
+			this._list?._handleResize();
+		}
+		// The list follows its own messages, and here the field under them too.
+		// A field higher than the view is left to the browser, which follows the caret.
+		else if (low && this._footer.offsetHeight < height) this._list?._handleResize();
+	};
+
+	/** @internal The list follows the scroll of the messenger on a low screen. */
+	_handleScroll = (): void => {
+		if (this._isLow) this._list?._handleScroll();
+	};
+
+	override willUpdate(changed: PropertyValues): void {
+		if (changed.has('reconnecting') && !this.reconnecting) this._unsent = false;
+		if (['reconnecting', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._announced = this._statusText;
+		if (!changed.has('closed')) return;
+		// Focus in what goes out of view goes to what takes its place: the button
+		// that takes the conversation up again, and back to the field.
+		const leaving = this.closed ? 'footer' : 'closed';
+		const lost = !this.closed && this._focusWasInClosed && (!document.activeElement || document.activeElement === document.body);
+		if (lost || this.querySelector(`:scope > [slot="${leaving}"]`)?.matches(':focus-within')) {
+			this._focusTo = this.closed ? 'closed' : 'footer';
+		}
+	}
+
+	override updated(changed: PropertyValues): void {
+		if (this._focusTo) {
+			const target = this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`);
+			this._focusTo = null;
+			if (target) focusAsLastInput(target);
+			else this._focusConversation();
+		}
+		// Derived, and never written back into `height`.
+		this.toggleAttribute('data-fills', this._fills);
+		if (changed.has('reconnecting') || changed.has('closed')) {
+			const held = this.reconnecting || this.closed;
+			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = held;
+		}
+		// The surface under the messages can be another one now.
+		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();
+	}
+
+	/** Where the focus goes when nothing takes the place of what had it, such
+	 *  as `closed` without a button: the messages, or else the messenger. */
+	private _focusConversation(): void {
+		const scroller = this._list?._scroller;
+		if (scroller && scroller.tabIndex >= 0) {
+			focusAsLastInput(scroller, { preventScroll: true });
+			return;
+		}
+		// Only while it has the focus: a click in the messenger would focus it too.
+		this._frame.tabIndex = -1;
+		this._frame.addEventListener('blur', () => this._frame.removeAttribute('tabindex'), { once: true });
+		focusAsLastInput(this._frame, { preventScroll: true });
+	}
+
+	/** @internal Whether it takes the room that is left, or is a block. */
+	get _fills(): boolean {
+		return this.height ? this.height === 'full' : this._inPage;
+	}
+
+	/** @internal */
+	get _shownAppearance(): MessengerAppearance {
+		return this.appearance || (this._fills ? 'simple' : 'box-base');
+	}
+
+	override render() {
+		return messengerTemplate(this);
+	}
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'nldd-messenger': NLDDMessenger;
+	}
+}

@@ -1,4 +1,5 @@
-import { css, unsafeCSS } from 'lit';
+import { css, unsafeCSS, type ReactiveController, type ReactiveControllerHost } from 'lit';
+import { sharedResizeObserver } from '../../utilities/layout-pass.js';
 
 // Registered once for the document, so the mask stops can animate; a
 // registration in a shadow root's stylesheet would not count. The names carry
@@ -13,8 +14,8 @@ for (const name of ['--_scroll-fade-start', '--_scroll-fade-end']) {
 
 /** The mask itself: opaque, with a transparent band at each edge as wide as the
  *  animation makes it. */
-const fade = css`linear-gradient(
-	to bottom,
+const fade = (to: string) => css`linear-gradient(
+	to ${unsafeCSS(to)},
 	transparent 0,
 	black var(--_scroll-fade-start),
 	black calc(100% - var(--_scroll-fade-end)),
@@ -23,32 +24,42 @@ const fade = css`linear-gradient(
 
 /**
  * A fade at the edge of a scroll container where more content waits: at the
- * bottom while you can scroll down, at the top once you have scrolled. It is
- * a mask on the content, so it fades into whatever lies behind, whatever its
- * color. Put it on an element that scrolls and paints no surface of its own:
- * the mask would fade that surface, and its shadow, with it. Driven by a
- * scroll timeline, so no script; a browser without one shows no fade.
+ * bottom while you can scroll down, at the top once you have scrolled. With
+ * `axis: 'inline'`, for a row that scrolls sideways, at its end and its start.
+ * It is a mask on the content, so it fades into whatever lies behind,
+ * whatever its color. Put it on an element that scrolls and paints no surface
+ * of its own: the mask would fade that surface, and its shadow, with it.
+ * Driven by a scroll timeline, so no script; a browser without one shows no
+ * fade.
  *
  * `scroller` is the selector of the element that scrolls, such as
  * `.menu__scroller`. `grip` is the selector of that element while it shows a
  * resize grip, as a textarea does: the mask covers the whole element, so the
  * bottom-end corner is kept out of it, or the grip would fade with the text.
  */
-export function scrollFade(scroller: string, { grip }: { grip?: string } = {}) {
+export function scrollFade(scroller: string, { grip, axis = 'block' }: { grip?: string; axis?: 'block' | 'inline' } = {}) {
 	const s = unsafeCSS(scroller);
 	const g = grip ? unsafeCSS(grip) : null;
+	const inline = axis === 'inline';
+	const timeline = unsafeCSS(`scroll(self ${axis})`);
 	return css`
 		@supports (animation-timeline: scroll()) {
 			${s} {
-				mask-image: ${fade};
+				mask-image: ${fade(inline ? 'right' : 'bottom')};
 				animation: scroll-fade-start linear both, scroll-fade-end linear both;
-				animation-timeline: scroll(self block), scroll(self block);
+				animation-timeline: ${timeline}, ${timeline};
 				animation-range: 0 var(--primitives-space-24), calc(100% - var(--primitives-space-24)) 100%;
 			}
 
+			${inline ? css`
+				${s}:dir(rtl) {
+					mask-image: ${fade('left')};
+				}
+			` : css``}
+
 			${g ? css`
 				${g} {
-					mask-image: ${fade}, linear-gradient(black, black);
+					mask-image: ${fade('bottom')}, linear-gradient(black, black);
 					mask-size: 100% 100%, var(--primitives-space-16) var(--primitives-space-16);
 					mask-position: 0 0, 100% 100%;
 					mask-repeat: no-repeat;
@@ -70,4 +81,64 @@ export function scrollFade(scroller: string, { grip }: { grip?: string } = {}) {
 			to { --_scroll-fade-end: 0px; }
 		}
 	`;
+}
+
+/**
+ * Takes the fade of `scrollFade` away from a scroller that has nothing left to
+ * scroll. A browser keeps the last state of a scroll-driven animation when its
+ * timeline ends, so content that shrinks until it fits stays faded at the edge
+ * it was scrolled to. An animation that starts without a timeline has no effect,
+ * and takes it up by itself once there is something to scroll again.
+ *
+ * Call it when the content or the size may have changed. It looks two frames
+ * later: a timeline learns of a new layout only in the frame after it.
+ */
+export function releaseScrollFade(scroller: HTMLElement): void {
+	requestAnimationFrame(() => requestAnimationFrame(() => {
+		if (scroller.scrollWidth > scroller.clientWidth || scroller.scrollHeight > scroller.clientHeight) return;
+		const held = scroller.getAnimations().some((animation) => animation.currentTime !== null && animation.timeline?.currentTime === null);
+		if (!held) return;
+		scroller.style.animation = 'none';
+		// Read, so the browser drops the animation before it gets a new one.
+		void getComputedStyle(scroller).animationName;
+		scroller.style.removeProperty('animation');
+	}));
+}
+
+const fadeObserver = sharedResizeObserver<ScrollFadeController>((controllers) => {
+	for (const controller of controllers) controller.release();
+});
+
+/**
+ * Calls `releaseScrollFade` for a host with one scroller: when the scroller
+ * changes size, and on `release()`, which the host calls when its content
+ * changed. `scroller` returns the element, or null before it is rendered.
+ */
+export class ScrollFadeController implements ReactiveController {
+	private _scroller: HTMLElement | null = null;
+
+	constructor(host: ReactiveControllerHost, private readonly _find: () => HTMLElement | null) {
+		host.addController(this);
+	}
+
+	hostConnected(): void {
+		// Moved in the DOM: no update comes, so observe again here.
+		if (this._scroller) fadeObserver.observe(this._scroller, this);
+	}
+
+	hostUpdated(): void {
+		const scroller = this._find();
+		if (scroller === this._scroller) return;
+		if (this._scroller) fadeObserver.unobserve(this._scroller, this);
+		this._scroller = scroller;
+		if (scroller) fadeObserver.observe(scroller, this);
+	}
+
+	hostDisconnected(): void {
+		fadeObserver.unobserveAll(this);
+	}
+
+	release(): void {
+		if (this._scroller) releaseScrollFade(this._scroller);
+	}
 }
