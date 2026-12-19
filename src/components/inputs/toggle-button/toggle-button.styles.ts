@@ -41,7 +41,9 @@ export const toggleButtonStyles = css`
 		--_toggle-button-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-highlight-border-color);
 
 		${inheritedTextReset}
-		display: inline-block;
+		/* inline-flex, as nldd-button: inline-block puts the control on a line,
+		   and the strut makes the host taller than the button inside. */
+		display: inline-flex;
 		isolation: isolate;
 		position: relative;
 		-webkit-user-select: none;
