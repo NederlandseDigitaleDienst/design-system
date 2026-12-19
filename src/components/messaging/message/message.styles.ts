@@ -8,70 +8,77 @@ export const messageStyles = css`
 
 	:host {
 		--_message-group-gap: var(--primitives-space-12);
+		--_message-column-gap: var(--primitives-space-8);
 		--_message-continued-gap: var(--primitives-space-4);
 		--_message-bubble-continued-gap: var(--primitives-space-2);
-		--_message-column-gap: var(--primitives-space-8);
+		--_message-bubble-on-tinted-background-color: var(--semantics-surfaces-base-background-color);
+		--_message-bubble-outgoing-background-color: var(--components-message-outgoing-background-color);
+		--_message-avatar-size: var(--primitives-space-32);
 		--_message-plain-indicator-block-inset: var(--primitives-space-6);
-		--_message-plain-indicator-continued-block-inset: var(--primitives-space-4);
 		--_message-plain-indicator-inline-inset: var(--semantics-list-items-indicator-inline-inset);
 		--_message-plain-indicator-corner-radius: var(--primitives-corner-radius-md);
 		--_message-plain-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
+		--_message-plain-indicator-continued-block-inset: var(--primitives-space-4);
+		--_message-focus-ring-outline: var(--semantics-focus-ring-outline);
+		--_message-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
+		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
+		--_message-avatar-z-index: 1;
+		--_message-content-font: var(--primitives-font-body-md-regular-snug);
+		--_message-time-color: var(--semantics-content-secondary-color);
+		--_message-gutter-time-font: var(--primitives-font-body-xs-regular-tight);
+		--_message-body-gap: var(--primitives-space-2);
+		--_message-header-gap: var(--primitives-space-8);
+		--_message-author-color: var(--semantics-content-color);
+		--_message-author-font: var(--primitives-font-body-sm-semi-bold-tight);
+		--_message-time-font: var(--primitives-font-body-sm-regular-tight);
+		--_message-main-gap: var(--primitives-space-4);
+		--_message-content-color: var(--semantics-content-color);
+		--_message-bubble-background-color: var(--semantics-surfaces-tinted-background-color);
+		--_message-bubble-corner-radius: var(--primitives-corner-radius-xl);
+		--_message-bubble-max-width: var(--primitives-area-640);
+		--_message-bubble-free-width: var(--primitives-space-48);
+		--_message-bubble-padding-block: var(--primitives-space-6);
+		--_message-bubble-padding-inline: var(--primitives-space-12);
+		--_message-bubble-actions-free-width: 20%;
+		--_message-bubble-time-room: 0px;
+		--_message-bubble-time-margin-inline-end: calc(-1 * var(--primitives-space-4));
+		--_message-bubble-time-gap: var(--primitives-space-8);
+		--_message-bubble-time-column-gap: var(--primitives-space-4);
+		--_message-bubble-time-font: var(--primitives-font-body-xs-regular-tight);
+		--_message-bubble-time-margin-block-start: calc(-1 * var(--primitives-space-2));
+		--_message-bubble-time-margin-block-end: calc(-1 * var(--primitives-space-2));
+		--_message-bubble-time-media-margin-block-start: var(--primitives-space-4);
+		--_message-deleted-color: var(--semantics-content-secondary-color);
+		--_message-editor-gap: var(--primitives-space-8);
+		--_message-quote-margin-block-end: var(--primitives-space-8);
+		--_message-bubble-quote-margin-block-end: var(--primitives-space-4);
+		--_message-attachments-gap: var(--primitives-space-8);
+		--_message-typing-indicator-gap: var(--primitives-space-3);
+		--_message-typing-indicator-dot-size: var(--primitives-space-6);
+		--_message-typing-indicator-dot-corner-radius: var(--primitives-corner-radius-full);
+		--_message-typing-indicator-dot-color: var(--semantics-content-secondary-color);
+		--_message-typing-indicator-dot-pulse-duration: 1.2s;
+		--_message-typing-indicator-dot-pulse-easing: ease-in-out;
+		--_message-typing-indicator-dot-pulse-delay: 0.2s;
+		--_message-typing-indicator-dot-rest-opacity: var(--primitives-opacity-30);
+		--_message-typing-indicator-dot-pulse-opacity: var(--primitives-opacity-100);
 		--_message-plain-indicator-actions-inset: var(--primitives-space-4);
 		--_message-plain-actions-z-index: 1;
 		--_message-plain-actions-fade-size: var(--primitives-space-16);
 		--_message-plain-actions-fade-spread: var(--primitives-space-4);
-		--_message-editor-gap: var(--primitives-space-8);
-		--_message-focus-ring-outline: var(--semantics-focus-ring-outline);
-		--_message-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
-		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
-		--_message-avatar-size: var(--primitives-space-32);
-		--_message-avatar-z-index: 1;
-		--_message-gutter-time-font: var(--primitives-font-body-xs-regular-tight);
-		--_message-body-gap: var(--primitives-space-2);
-		--_message-header-gap: var(--primitives-space-8);
-		--_message-author-font: var(--primitives-font-body-sm-semi-bold-tight);
-		--_message-author-color: var(--semantics-content-color);
-		--_message-time-font: var(--primitives-font-body-sm-regular-tight);
-		--_message-time-color: var(--semantics-content-secondary-color);
-		--_message-deleted-color: var(--semantics-content-secondary-color);
-		--_message-main-gap: var(--primitives-space-4);
-		--_message-content-font: var(--primitives-font-body-md-regular-snug);
-		--_message-content-color: var(--semantics-content-color);
-		--_message-bubble-max-width: var(--primitives-area-640);
-		--_message-bubble-free-width: var(--primitives-space-48);
-		--_message-bubble-actions-free-width: 20%;
-		--_message-bubble-corner-radius: var(--primitives-corner-radius-xl);
-		--_message-bubble-background-color: var(--context-message-bubble-background-color, var(--semantics-surfaces-tinted-background-color));
-		--_message-bubble-outgoing-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
-		--_message-bubble-padding-block: var(--primitives-space-6);
-		--_message-bubble-padding-inline: var(--primitives-space-12);
-		--_message-quote-margin-block-end: var(--primitives-space-8);
-		--_message-bubble-quote-margin-block-end: var(--primitives-space-4);
-		--_message-bubble-time-room: 0px;
-		--_message-bubble-time-gap: var(--primitives-space-8);
-		--_message-bubble-time-column-gap: var(--primitives-space-4);
-		--_message-bubble-time-margin-block-start: calc(-1 * var(--primitives-space-2));
-		--_message-bubble-time-margin-block-end: calc(-1 * var(--primitives-space-2));
-		--_message-bubble-time-margin-inline-end: calc(-1 * var(--primitives-space-4));
-		--_message-bubble-time-media-margin-block-start: var(--primitives-space-4);
-		--_message-bubble-time-font: var(--primitives-font-body-xs-regular-tight);
-		--_message-attachments-gap: var(--primitives-space-8);
-		--_message-typing-indicator-dot-size: var(--primitives-space-6);
-		--_message-typing-indicator-gap: var(--primitives-space-3);
-		--_message-typing-indicator-dot-color: var(--semantics-content-secondary-color);
 		--_message-action-row-padding-block-start: var(--primitives-space-4);
+		--_message-footer-padding-block-start: var(--primitives-space-2);
+		--_message-reactions-gap: var(--primitives-space-4);
 		--_message-reactions-overlap: var(--primitives-space-4);
 		--_message-reactions-inset: var(--primitives-space-8);
-		--_message-reactions-gap: var(--primitives-space-4);
 		--_message-add-reaction-button-width: calc(var(--primitives-space-32) + var(--primitives-space-2));
-		--_message-footer-padding-block-start: var(--primitives-space-2);
-		--_message-error-bubble-padding-block-start: var(--primitives-space-4);
 		--_message-error-gap: var(--primitives-space-8);
+		--_message-error-bubble-padding-block-start: var(--primitives-space-4);
 		--_message-error-content-gap: var(--primitives-space-4);
 		--_message-error-actions-gap: var(--primitives-space-8);
 		--_message-error-icon-size: var(--primitives-space-16);
-		--_message-error-text-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-error-text-color: var(--semantics-content-critical-color);
+		--_message-error-text-font: var(--primitives-font-body-sm-regular-tight);
 
 		${inheritedTextReset}
 		display: block;
@@ -111,10 +118,20 @@ export const messageStyles = css`
 		padding-block-start: var(--_message-bubble-continued-gap);
 	}
 
+	.message--bubble.is-on-tinted {
+		--_message-bubble-background-color: var(--_message-bubble-on-tinted-background-color);
+	}
+
+	.message--bubble.is-outgoing {
+		--_message-bubble-background-color: var(--_message-bubble-outgoing-background-color);
+	}
+
+	.message.has-avatar {
+		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr);
+	}
+
 	/* ## Highlight */
 
-	/* A plain message has no surface, so one shows which message the buttons at
-	   its end belong to. It runs past the text, as a row of nldd-list does. */
 	.message--plain.has-actions:not(.is-busy) {
 		position: relative;
 		isolation: isolate;
@@ -151,14 +168,6 @@ export const messageStyles = css`
 		.message--plain.has-actions:not(.is-busy):hover::before {
 			display: block;
 		}
-	}
-
-	.message--bubble.is-outgoing {
-		--_message-bubble-background-color: var(--_message-bubble-outgoing-background-color);
-	}
-
-	.message.has-avatar {
-		grid-template-columns: var(--_message-avatar-size) minmax(0, 1fr);
 	}
 
 
@@ -207,7 +216,6 @@ export const messageStyles = css`
 		display: block;
 	}
 
-	/* The bubble tucks under it. */
 	.message--bubble.has-avatar .message__avatar {
 		position: relative;
 		z-index: var(--_message-avatar-z-index);
@@ -219,8 +227,6 @@ export const messageStyles = css`
 		height: 0;
 	}
 
-	/* The header with the time is hidden in a run, so the time shows here with
-	   the actions; a screen reader still hears it from the header. */
 	.message__gutter-time {
 		display: none;
 	}
@@ -312,7 +318,6 @@ export const messageStyles = css`
 		font: var(--_message-time-font);
 	}
 
-	/* In the bubble instead; here they still name the message. */
 	.message--bubble :is(.message__time, .message__edited) {
 		${visuallyHidden}
 	}
@@ -350,9 +355,9 @@ export const messageStyles = css`
 	.message--bubble .message__content {
 		--context-background-color: var(--_message-bubble-background-color);
 		${surfaceContent}
-		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-free-width));
 		border-radius: var(--_message-bubble-corner-radius);
 		background-color: var(--_message-bubble-background-color);
+		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-free-width));
 		padding: var(--_message-bubble-padding-block) var(--_message-bubble-padding-inline);
 	}
 
@@ -360,7 +365,6 @@ export const messageStyles = css`
 		max-width: min(var(--_message-bubble-max-width), 100% - var(--_message-bubble-actions-free-width));
 	}
 
-	/* Wide enough for the last line and the time beside it. */
 	.message--bubble.has-inline-time .message__content {
 		min-width: calc(var(--_message-bubble-time-room) + 2 * var(--_message-bubble-padding-inline));
 	}
@@ -368,12 +372,12 @@ export const messageStyles = css`
 
 	/* ## Time in a bubble */
 
-	/* As wide as a bubble can be, for the message to measure whether the time
-	   fits on its last line. */
 	.message--bubble.has-time .message__main {
 		position: relative;
 	}
 
+	/* A probe as wide as a bubble can be: the message measures whether the time
+	   fits on its last line, which CSS cannot tell. */
 	.message__bubble-width {
 		position: absolute;
 		inset-block-start: 0;
@@ -404,25 +408,19 @@ export const messageStyles = css`
 		white-space: nowrap;
 	}
 
-	/* Under the text, close to it, and to the bottom of the bubble: the space
-	   under its last line and under its own small line is enough. */
 	.message--bubble.has-text .message__bubble-time {
 		margin-block: var(--_message-bubble-time-margin-block-start) var(--_message-bubble-time-margin-block-end);
 	}
 
-	/* Under a quote or the tiles, at a distance from them, and as close to the
-	   bottom of the bubble as under text. */
 	.message--bubble:is(.has-quote, .has-attachments):not(.has-text) .message__bubble-time {
 		margin-block: var(--_message-bubble-time-media-margin-block-start) var(--_message-bubble-time-margin-block-end);
 	}
 
-	/* On the last line where it fits, as near the bottom of the bubble as on a
-	   line of its own, without making the bubble any lower. */
+	/* Pulled up onto the last line, without making the bubble any lower. */
 	.message--bubble.has-inline-time .message__bubble-time {
 		margin-block: calc(-1lh - var(--_message-bubble-time-margin-block-end)) var(--_message-bubble-time-margin-block-end);
 	}
 
-	/* Its text lines up with the name, and the bubble runs under the avatar. */
 	.message--bubble.has-avatar .message__content,
 	.message--bubble.has-avatar .message__reactions {
 		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
@@ -447,7 +445,6 @@ export const messageStyles = css`
 		display: none;
 	}
 
-	/* The field is the surface now, at the width it can get. */
 	.message--bubble.is-editing .message__content {
 		--context-background-color: inherit;
 		margin-inline-start: 0;
@@ -469,7 +466,7 @@ export const messageStyles = css`
 	}
 
 
-	/* # Attachments */
+	/* # Quote */
 
 	.message__quote {
 		display: none;
@@ -492,6 +489,9 @@ export const messageStyles = css`
 		margin-block-end: var(--_message-bubble-quote-margin-block-end);
 	}
 
+
+	/* # Attachments */
+
 	.message__attachments {
 		display: none;
 	}
@@ -507,7 +507,6 @@ export const messageStyles = css`
 		margin-block-end: var(--_message-attachments-gap);
 	}
 
-	/* Evenly round a quote or the tiles: without text there is no line to make room for. */
 	.message--bubble:is(.has-quote, .has-attachments) .message__content {
 		padding-block: var(--_message-bubble-padding-inline) var(--_message-bubble-padding-block);
 	}
@@ -516,7 +515,6 @@ export const messageStyles = css`
 		padding-block-end: var(--_message-bubble-padding-inline);
 	}
 
-	/* Under them the time ends the bubble, as under a line of text. */
 	.message--bubble.has-time:is(.has-quote, .has-attachments):not(.has-text, .is-busy, .is-editing) .message__content {
 		padding-block-end: var(--_message-bubble-padding-block);
 	}
@@ -534,17 +532,17 @@ export const messageStyles = css`
 	.message__typing-indicator-dot {
 		width: var(--_message-typing-indicator-dot-size);
 		height: var(--_message-typing-indicator-dot-size);
-		border-radius: var(--primitives-corner-radius-full);
+		border-radius: var(--_message-typing-indicator-dot-corner-radius);
 		background-color: var(--_message-typing-indicator-dot-color);
-		animation: message-typing-indicator 1.2s ease-in-out infinite;
+		animation: message-typing-indicator var(--_message-typing-indicator-dot-pulse-duration) var(--_message-typing-indicator-dot-pulse-easing) infinite;
 	}
 
 	.message__typing-indicator-dot:nth-child(2) {
-		animation-delay: 0.2s;
+		animation-delay: var(--_message-typing-indicator-dot-pulse-delay);
 	}
 
 	.message__typing-indicator-dot:nth-child(3) {
-		animation-delay: 0.4s;
+		animation-delay: calc(2 * var(--_message-typing-indicator-dot-pulse-delay));
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -559,11 +557,11 @@ export const messageStyles = css`
 
 	@keyframes message-typing-indicator {
 		0%, 60%, 100% {
-			opacity: 0.3;
+			opacity: var(--_message-typing-indicator-dot-rest-opacity);
 		}
 
 		30% {
-			opacity: 1;
+			opacity: var(--_message-typing-indicator-dot-pulse-opacity);
 		}
 	}
 
@@ -585,16 +583,12 @@ export const messageStyles = css`
 		${visuallyHidden}
 	}
 
-	/* As high as a bubble of one line, so they stand on the first line of any. */
 	.message--bubble.has-actions .message__actions {
 		min-height: calc(1lh + 2 * var(--_message-bubble-padding-block));
 		align-items: center;
 		font: var(--_message-content-font);
 	}
 
-	/* In the corner of the surface behind the message, on the first line of a
-	   continued one. Over the text, not beside it: the text keeps its width,
-	   and the buttons are there only while you act on the message. */
 	.message--plain.has-actions .message__actions {
 		position: absolute;
 		inset-block-start: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset) + var(--_message-plain-indicator-actions-inset));
@@ -606,9 +600,8 @@ export const messageStyles = css`
 		inset-block-start: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset));
 	}
 
-	/* The surface lies behind the buttons and fades out around them, so a line
-	   runs out under the row instead of into it. Cut off at the edges of the
-	   surface, so it does not spill over the message above. */
+	/* A shadow in the surface color fades out around the buttons, clipped at the
+	   edges of the surface so it does not spill over the message above. */
 	.message--plain.has-actions .message__actions::before {
 		content: '';
 		position: absolute;
@@ -639,7 +632,6 @@ export const messageStyles = css`
 		}
 	}
 
-
 	.message.has-action-row .message__actions {
 		padding-block-start: var(--_message-action-row-padding-block-start);
 	}
@@ -648,7 +640,6 @@ export const messageStyles = css`
 		justify-content: flex-end;
 	}
 
-	/* Lined up with the bubble, which runs under the avatar. */
 	.message--bubble.has-avatar.has-action-row .message__actions {
 		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
 	}
@@ -685,7 +676,7 @@ export const messageStyles = css`
 	}
 
 
-	/* # Footer */
+	/* # Error */
 
 	.message__error {
 		display: none;
@@ -732,14 +723,17 @@ export const messageStyles = css`
 	}
 
 	.message__error-text {
-		--context-content-color: var(--_message-error-text-color);
 		color: var(--_message-error-text-color);
+		--context-content-color: var(--_message-error-text-color);
 		font: var(--_message-error-text-font);
 	}
 
 	.message__error-announcer {
 		${visuallyHidden}
 	}
+
+
+	/* # Footer */
 
 	.message__footer {
 		display: none;

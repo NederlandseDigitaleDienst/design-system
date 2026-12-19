@@ -1,8 +1,7 @@
 /**
  * What nldd-message draws beyond the button to copy: the menu of its actions,
- * the buttons to react and rate, the reactions with who gave them and the field
- * to edit it in. The
- * message loads this module once it has one of them.
+ * the buttons to react and rate, the reactions with who gave them and the
+ * field to edit it in. The message loads this module once it has one of them.
  */
 import '../../actions/menu/menu.js';
 import '../../content/text/text.js';

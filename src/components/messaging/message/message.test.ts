@@ -204,6 +204,14 @@ describe('nldd-message', () => {
 		expect(header.contains(tags[1])).toBe(true);
 	});
 
+	it('shows the header of a bubble with only a role', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author-role="Beheerder">Hallo</nldd-message>');
+		await waitForUpdate(el);
+		const header = el.shadowRoot!.querySelector<HTMLElement>('.message__header')!;
+		expect(getComputedStyle(header).display).not.toBe('none');
+		expect(header.querySelector('nldd-tag')!.getAttribute('text')).toBe('Beheerder');
+	});
+
 	it('is busy while the answer comes in, with dots until it is done', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy></nldd-message>');
 		const article = el.shadowRoot!.querySelector('article')!;
@@ -652,6 +660,34 @@ describe('nldd-message', () => {
 			expect([...el._overflow!.menu!.querySelectorAll('nldd-menu-item[type="checkbox"]')].map((item) => item.hasAttribute('selected'))).toEqual([false, true]);
 		});
 
+		it('says on the button of the menu that copying from it worked, until the focus leaves or the tooltip goes', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply copy">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+			const more = () => el.shadowRoot!.querySelector('.message__more-button nldd-icon-button')!;
+			const copyFromMenu = async () => {
+				el._fillMenu();
+				[...el._overflow!.menu!.children].find((entry) => entry.getAttribute('text') === 'Kopieer')!.dispatchEvent(new CustomEvent('select'));
+				await vi.waitFor(() => expect(el._copiedFromMenu).toBe(true));
+				await waitForUpdate(el);
+			};
+			try {
+				expect([more().getAttribute('icon'), more().getAttribute('accessible-label')]).toEqual(['more', 'Meer acties, bericht van Anouk']);
+				await copyFromMenu();
+				expect(writeText).toHaveBeenCalledWith('Hallo');
+				expect([more().getAttribute('icon'), more().getAttribute('accessible-label')]).toEqual(['check-mark', 'Gekopieerd']);
+				more().dispatchEvent(new FocusEvent('focusout'));
+				await waitForUpdate(el);
+				expect([more().getAttribute('icon'), more().getAttribute('accessible-label')]).toEqual(['more', 'Meer acties, bericht van Anouk']);
+				await copyFromMenu();
+				more().closest('nldd-tooltip')!.dispatchEvent(new CustomEvent('dismiss'));
+				await waitForUpdate(el);
+				expect(more().getAttribute('icon')).toBe('more');
+			} finally {
+				writeText.mockRestore();
+			}
+		});
+
 		it('names a button with whose message it is, and says less in its tooltip', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply">Hallo</nldd-message>');
 			await waitForUpdate(el);
@@ -748,7 +784,12 @@ describe('nldd-message', () => {
 			expect([el.rating, fired.at(-1)!.detail]).toEqual(['good', { action: 'rate', rating: 'good' }]);
 			press(buttons()[1]);
 			await waitForUpdate(el);
-			expect(el.rating).toBe('bad');
+			expect([el.rating, buttons().map((button) => button.hasAttribute('selected'))]).toEqual(['bad', [false, true]]);
+			press(buttons()[1]);
+			await waitForUpdate(el);
+			expect([el.rating, fired.at(-1)!.detail]).toEqual(['', { action: 'rate', rating: '' }]);
+			press(buttons()[1]);
+			await waitForUpdate(el);
 			el.addEventListener('action', (event) => event.preventDefault());
 			press(buttons()[1]);
 			await waitForUpdate(el);
@@ -1126,9 +1167,17 @@ describe('nldd-message', () => {
 			expect(textarea().selectionStart).toBe(textarea().value.length);
 			expect(shown('.message__text')).toBe(false);
 			expect(shown('.message__footer')).toBe(false);
-			expect(el.shadowRoot!.querySelector('.message__actions, .message__hover-actions')).toBeNull();
+			expect(el.shadowRoot!.querySelector('.message__actions')).toBeNull();
 			const buttons = [...el.shadowRoot!.querySelectorAll('.message__editor-actions nldd-button')].map((button) => button.getAttribute('text'));
 			expect(buttons).toEqual(['Bewaar', 'Annuleer']);
+		});
+
+		it('leaves what is in other slots out of the field when it loads editing', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing editing><span slot="quote">Eerder bericht</span><nldd-rich-text spacing="tight"><p>Hallo</p></nldd-rich-text><span slot="footer">Bron</span></nldd-message>');
+			await customElements.whenDefined('nldd-multi-line-text-field');
+			await waitForUpdate(el);
+			await field().updateComplete;
+			expect(field().value).toBe('Hallo');
 		});
 
 		it('takes the focus when editing turns on, not when it loads editing', async () => {

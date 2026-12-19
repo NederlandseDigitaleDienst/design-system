@@ -5,7 +5,6 @@ import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
 import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
-import '../../content/tag/tag.js';
 
 /** Beside the message they are as light as can be; in the row, the buttons of an answer. */
 function appearanceOf(component: NLDDMessage): 'neutral-base' | 'neutral-transparent' {
@@ -154,16 +153,7 @@ function renderActions(component: NLDDMessage, layout: MessageActionLayout): Tem
 	`;
 }
 
-/**
- * All reactions as one button: each emoji once, in the order it was first
- * given, and from two reactions on how many there are.
- */
-/**
- * Under a message that did not arrive: what went wrong, and two buttons. The
- * line in view is hidden from a screen reader, which hears it once from the
- * status beside it, as the messenger does with its line. The status is always
- * there, so it is heard when the line comes.
- */
+/** The field a message turns into with `editing`, with its two buttons. */
 function renderEditor(component: NLDDMessage): TemplateResult {
 	return html`
 		<div class="message__editor">
@@ -202,6 +192,12 @@ function renderEditor(component: NLDDMessage): TemplateResult {
 	`;
 }
 
+/**
+ * Under a message that did not arrive: what went wrong, and three buttons, to
+ * retry, edit and delete. The line in view is hidden from a screen reader,
+ * which hears it once from the status beside it, as the messenger does with
+ * its line. The status is always there, so it is heard when the line comes.
+ */
 function renderError(component: NLDDMessage): TemplateResult {
 	const text = component._errorText;
 	const retry = component._t('components.message.retry-action');
@@ -209,7 +205,7 @@ function renderError(component: NLDDMessage): TemplateResult {
 	const remove = component._t('components.message.delete-action');
 	return html`
 		<div class="message__error">
-			${component.invalid ? html`
+			${component._isInvalid ? html`
 				<div class="message__error-content">
 					<span class="message__error-icon">
 						<nldd-icon
@@ -341,7 +337,7 @@ function renderReactionRow(component: NLDDMessage): TemplateResult | typeof noth
 }
 
 /** The six emoji of `react`, without padding: the menu and the popover around them have it. */
-export function renderEmoji(component: NLDDMessage): TemplateResult {
+function renderEmoji(component: NLDDMessage): TemplateResult {
 	const own = component._ownReactions;
 	return html`
 		<nldd-container
@@ -402,8 +398,9 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-invalid': component._isInvalid,
 		'is-editing': component.editing,
 		'is-deleted': component.deleted,
+		'is-on-tinted': component._listOnTinted,
 		// A bubble has its time in it, and a header only for who wrote it.
-		'has-header': Boolean(component.author || component.ai || (plain && (time || component._isEdited))),
+		'has-header': Boolean(component.author || component.ai || component.authorRole || (plain && (time || component._isEdited))),
 		'has-time': Boolean(time || component._isEdited),
 		'has-inline-time': component._timeFits,
 		// Shown: your own bubble has none, as its side says whose it is.

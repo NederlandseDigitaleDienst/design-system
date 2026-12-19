@@ -9,7 +9,8 @@ export const nlddMessageTranslations = {
 	'components.message.edited-label': 'Bewerkt',
 	// In place of the text of a message that was deleted.
 	'components.message.deleted-text': 'Dit bericht is verwijderd',
-	// Under a message that did not arrive, with the two buttons beside it.
+	// Under a message that did not arrive, and the button under it that deletes
+	// it; the buttons to retry and edit use the texts of those actions.
 	'components.message.not-sent-error-text': 'Niet verstuurd',
 	'components.message.delete-action': 'Verwijder',
 	// The field a message turns into with `editing`, and the two buttons under it.

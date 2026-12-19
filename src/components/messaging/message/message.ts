@@ -16,8 +16,8 @@
  * messages, and a message with a `variant` of its own wins from it: the
  * question you ask an assistant as a bubble, its answer plain. A bubble is no
  * wider than a line reads well, and leaves some room free on the other side,
- * so you see whose it is: more for a message with `actions`, which stand there.
- * It is as wide as its text, so an nldd-rich-text straight in it gets
+ * so you see whose it is: more for a message with `actions`, which stand
+ * there. It is as wide as its text, so an nldd-rich-text straight in it gets
  * `width="fit-content"`, unless you set a `width`.
  *
  * In an nldd-message-list a message that follows one of the same author is
@@ -25,49 +25,50 @@
  * and the time step aside, though a screen reader still hears them.
  *
  * `busy` is for an answer that is still coming in, or a person who is typing.
- * The message says so to assistive software, which then waits for the text, and
- * shows three dots, under the text once there is some, so a pause does not read
- * as the end. Actions are hidden until it is done.
+ * The message says so to assistive software, which then waits for the text,
+ * and shows three dots, under the text once there is some, so a pause does
+ * not read as the end. Actions are hidden until it is done.
  *
- * For a person who is typing, put a message with `busy`, their `author` and no
- * text where their message will come, and set `hidden` on it when they stop:
- * it opens as it comes and closes again, so the conversation slides instead
- * of jumping. It stays three seconds before it closes, so a pause to think does
- * not make it come and go; typing again in that time keeps it. When the
- * message comes, put the text in it and take `busy` away: it becomes the
- * message, and nothing moves. Taken out of the page, it goes at once.
+ * For a person who is typing, put a message with `busy`, their `author` and
+ * no text where their message will come, and set `hidden` on it when they
+ * stop: it opens as it comes and closes again, so the conversation slides
+ * instead of jumping. It stays three seconds before it closes, so a pause to
+ * think does not make it come and go; typing again in that time keeps it.
+ * When the message comes, put the text in it and take `busy` away: it becomes
+ * the message, and nothing moves. Taken out of the page, it goes at once.
  *
  * `invalid` is for a message of the user that did not arrive. It stays where
  * it is, with a line under it in the color of an error, `error-text` (by
  * default "Niet verstuurd"), and buttons under it: "Probeer opnieuw" fires
- * `action` with `retry` (not while an nldd-messenger around it reconnects), "Bewerken" with `edit` and "Verwijder" with `delete`.
- * Handle all three: send it again and take `invalid` away when it arrives, set
- * `editing` on it, or take the message away. Editing is there
- * whatever its `actions` say, as nobody read it yet, and deleting and typing
- * it again would come to the same. Its other
- * actions and its reactions are hidden while it is `invalid`, and a screen
- * reader hears the line once. Trying again by itself, and how often, is up to
- * the app. `ai`
- * labels a message an AI wrote, so nobody has to guess whether a person
+ * `action` with `retry` (not while an nldd-messenger around it reconnects),
+ * "Bewerken" with `edit` and "Verwijder" with `delete`. Handle all three:
+ * send it again and take `invalid` away when it arrives, set `editing` on it,
+ * or take the message away. Editing is there whatever its `actions` say, as
+ * nobody read it yet, and deleting and typing it again would come to the
+ * same. Its other actions and its reactions are hidden while it is
+ * `invalid`, and a screen reader hears the line once. Trying again by
+ * itself, and how often, is up to the app.
+ *
+ * `ai` labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
  * `editing` turns the message into a field with its text, in its own place,
- * as in Slack and Mattermost: you see what you edit among what was said around
- * it, and what you were writing in the composer stays there. Set it on `edit`.
- * The field grows with the text up to ten lines, with "Annuleer" and "Bewaar"
- * under it. Enter saves and Shift+Enter starts a new line, as in the composer,
- * and Escape cancels. Saving fires `edit-save` with the text in `detail.value`,
- * as the user typed it: put the new text in the message there. The message then
- * takes `editing` away itself, unless you cancel the event, for instance when
- * saving failed. Cancelling fires `edit-cancel`, as does saving the same text.
- * Empty text is not saved: delete the message instead. Writes your composer
- * with an nldd-rich-text-editor, put the same editor in `editor`, with the same
- * toolbar: the message fills it with the text, as markdown, and uses it in
- * place of its plain field, so a message is edited as it was written. While it
- * is `editing`,
- * its actions, its reactions, its footer and the line of `invalid` step aside,
- * and a bubble gives up its surface, so the field has the width it can get.
- * Focus goes back to the message afterwards, so Tab goes on from there.
+ * as in Slack and Mattermost: you see what you edit among what was said
+ * around it, and what you were writing in the composer stays there. Set it on
+ * `edit`. The field grows with the text up to ten lines, with "Bewaar" and
+ * "Annuleer" under it. Enter saves and Shift+Enter starts a new line, as in
+ * the composer, and Escape cancels. Saving fires `edit-save` with the text in
+ * `detail.value`, as the user typed it: put the new text in the message
+ * there. The message then takes `editing` away itself, unless you cancel the
+ * event, for instance when saving failed. Cancelling fires `edit-cancel`, as
+ * does saving the same text. Empty text is not saved: delete the message
+ * instead. If your composer writes with an nldd-rich-text-editor, put the
+ * same editor in `editor`, with the same toolbar: the message fills it with
+ * the text, as markdown, and uses it in place of its plain field, so a
+ * message is edited as it was written. While it is `editing`, its actions,
+ * its reactions, its footer and the line of `invalid` step aside, and a
+ * bubble gives up its surface, so the field has the width it can get. Focus
+ * goes back to the message afterwards, so Tab goes on from there.
  *
  * What you can do with a message is a fixed set, so it looks and reads the
  * same in every app. List the ones that apply in `actions`, in any order: the
@@ -82,30 +83,31 @@
  *
  * Beside a bubble, or in the top corner of a `plain` message, `react` stands
  * as a button, as people react most, and the rest goes in a menu. A menu of
- * one is no choice, so one other action that can be a button (`reply`, `copy`
- * or `retry`) stands beside it instead. They show while the pointer is over the message or focus is in it,
- * while the menu or popover of one is open, and on a touch screen after a tap
- * on the message, until a tap on it again or beside it. A screen reader finds
- * them at any time. Beside a bubble their room is kept, so nothing shifts. In
- * a `plain` message they stand over the end of its first line, on its surface,
- * which fades out around them: its text keeps its width. The message lights up with them, as a row of an nldd-list does, so
- * you see which message they are for.
+ * one is no choice, so one other action that can be a button (`reply`,
+ * `copy` or `retry`) stands beside it instead. They show while the pointer is
+ * over the message or focus is in it, while the menu or popover of one is
+ * open, and on a touch screen after a tap on the message, until a tap on it
+ * again or beside it. A screen reader finds them at any time. Beside a bubble
+ * their room is kept, so nothing shifts. In a `plain` message they stand over
+ * the end of its first line, on its surface, which fades out around them: its
+ * text keeps its width. The message lights up with them, as a row of an
+ * nldd-list does, so you see which message they are for.
  *
- * With `show-actions` they stand in a row under the message instead, always in
- * view, as under the answer of an assistant: four buttons, and the menu for the
- * rest. `rate` is two buttons there, a thumb up and a thumb down that stay
- * pressed, kept in `rating`; beside the message it is two choices in the menu.
- * `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu,
- * and `delete` last, in red, under a divider. Actions of your own are
- * nldd-menu-items in the `menu` slot: they go in the menu after the fixed
+ * With `show-actions` they stand in a row under the message instead, always
+ * in view, as under the answer of an assistant: four buttons, and the menu
+ * for the rest. `rate` is two buttons there, a thumb up and a thumb down that
+ * stay pressed, kept in `rating`; beside the message it is two choices in the
+ * menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in
+ * the menu, and `delete` last, in red, under a divider. Actions of your own
+ * are nldd-menu-items in the `menu` slot: they go in the menu after the fixed
  * ones, above `delete`. Choosing one fires its own `select`.
  *
- * `react` opens six emoji beside its button, or as a submenu when it is in
- * the menu: an nldd-menu with `variant="popover"`. Choosing one adds it to
- * `reactions`, or takes it out, and fires `action` with `reaction` and
- * `selected` in its detail. For a popover of your own, such as one with more
- * emoji, put its id in `reaction-popover`: the buttons to react open that one
- * instead, and your app sets `reactions` when one is chosen.
+ * `react` opens six emoji beside its button: an nldd-menu with
+ * `variant="popover"`. Choosing one adds it to `reactions`, or takes it out,
+ * and fires `action` with `reaction` and `selected` in its detail. For a
+ * popover of your own, such as one with more emoji, put its id in
+ * `reaction-popover`: the buttons to react open that one instead, and your
+ * app sets `reactions` when one is chosen.
  *
  * `copy` copies the text, without the author and the time. Formatted text goes
  * along twice, with its formatting for an app like Word and as Markdown for a
@@ -121,8 +123,8 @@
  *
  * Files and images that came with the message go in `attachments`, above the
  * text, each an nldd-attachment with `href` to open it. Several stand side by
- * side and wrap. One image on its own can have `size="lg"`. The text can be left
- * out: there is then no button to copy either.
+ * side and wrap. One image on its own can have `size="lg"`. The text can be
+ * left out: there is then no button to copy either.
  *
  * The reactions others and the user gave are in `reactions`, a list of
  * `{ emoji, count, mine, names }` in the order they were first given. The
@@ -135,8 +137,10 @@
  * them. Who gave an emoji, from `names` and with "Jij" first, opens on
  * interest: when the pointer rests on it, on keyboard focus, and on a long
  * press on touch, and always adds up to the count, in one sentence: "Jij,
- * Bram Jansen en nog 1 persoon" for one that `names` leaves out. What else belongs under the message and stays in view, such
- * as the sources of an answer, goes in `footer`.
+ * Bram Jansen en nog 1 persoon" for one that `names` leaves out.
+ *
+ * What else belongs under the message and stays in view, such as the sources
+ * of an answer, goes in `footer`.
  *
  * @element nldd-message
  * @keywords chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt
@@ -148,7 +152,7 @@
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
- * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu.
+ * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
  * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
  * @attr {string} error-text - What the line under an `invalid` message says, such as why it did not arrive (default: "Niet verstuurd")
@@ -170,7 +174,7 @@
  * @slot editor - The field to edit the message in while `editing`, in place of the plain one: an nldd-rich-text-editor, as in your nldd-message-composer. The message fills it with the text and makes Enter save. Hidden while not editing
  * @slot footer - What stands under the message and is always in view, such as the sources of an answer. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  *
- * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`, or of the menu.
+ * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`.
  *
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
  * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`.
@@ -197,8 +201,7 @@ import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
-import { render } from 'lit';
-import { messageTemplate, renderEmoji } from './message.template.js';
+import { messageTemplate } from './message.template.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/tag/tag.js';
 import '../../content/tooltip/tooltip.js';
@@ -849,9 +852,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * @internal What stands as a button, and what goes in the menu. Beside the
 	 * message one action stands as a button on its own; of more, `react` does,
 	 * as people react most, and the rest goes in the menu. A menu of one is no
-	 * choice: that one stands as a button too. In the row,
-	 * when the buttons do not fit, the last place is the menu, and the buttons
-	 * that no longer fit go in it first: copy before reply, reply before react.
+	 * choice: that one stands as a button too. In the row, when the buttons do
+	 * not fit, the last place is the menu, and the buttons that no longer fit go
+	 * in it first: copy before reply, reply before react. `react` comes first,
+	 * so it always stands beside the message or in the row, never in the menu.
 	 */
 	get _actionLayout(): MessageActionLayout {
 		const list = this._actionList;
@@ -864,8 +868,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return { buttons: beside, menu, more: menu.length > 0 || this._menuItems.length > 0 };
 		}
 		const places = PLACES_IN_ROW;
-		const width = (action: MessageAction) => (action === 'rate' && this.showActions ? 2 : 1);
-		let buttons = list.filter((action) => AS_BUTTON.has(action) && (this.showActions || action !== 'rate'));
+		const width = (action: MessageAction) => (action === 'rate' ? 2 : 1);
+		let buttons = list.filter((action) => AS_BUTTON.has(action));
 		const needsMenu = () => list.length > buttons.length || this._menuItems.length > 0;
 		const taken = buttons.reduce((sum, action) => sum + width(action), 0);
 		if (taken + (needsMenu() ? 1 : 0) > places) {
@@ -975,7 +979,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	private get _content(): Node[] {
 		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
-		return slot ? slot.assignedNodes({ flatten: true }) : [...this.childNodes];
+		return slot ? slot.assignedNodes({ flatten: true }) : slottedNodes(this);
 	}
 
 	private _write(): Promise<void> {
@@ -1000,7 +1004,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!text) return;
 		synthesis.cancel();
 		const utterance = new SpeechSynthesisUtterance(text);
-		utterance.lang = this.closest<HTMLElement>('[lang]')?.lang || document.documentElement.lang;
+		utterance.lang = langOf(this) ?? '';
 		const done = () => {
 			if (this._utterance !== utterance) return;
 			this._utterance = null;
@@ -1031,8 +1035,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal A button beside the message or in the row. */
 	_handleAction = (event: Event): void => {
-		const action = (event.currentTarget as HTMLElement).dataset.action as MessageAction;
-		if (action !== 'react') this._emit({ action });
+		this._emit({ action: (event.currentTarget as HTMLElement).dataset.action as MessageAction });
 	};
 
 	/** @internal What the line under an `invalid` message says. */
@@ -1052,28 +1055,25 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return true;
 	}
 
+	/** Gives or takes back an emoji, unless the app cancels `action`; says whether it did. */
+	private _react(event: CustomEvent<{ selected: boolean; value: string }>): boolean {
+		const { selected, value } = event.detail;
+		if (!this._emit({ action: 'react', reaction: value, selected }, true)) {
+			event.preventDefault();
+			return false;
+		}
+		this.reactions = toggleReaction(this._reactions, value, selected);
+		return true;
+	}
+
 	/** @internal The button of a reaction under the message: joining in, or taking it back. */
 	_handleGivenReaction = (event: CustomEvent<{ selected: boolean; value: string }>): void => {
-		const { selected, value } = event.detail;
-		if (!this._emit({ action: 'react', reaction: value, selected }, true)) {
-			event.preventDefault();
-			return;
-		}
-		this.reactions = toggleReaction(this._reactions, value, selected);
+		this._react(event);
 	};
 
-	/** @internal An emoji in the popover of the message. */
+	/** @internal An emoji in the menu of the message. */
 	_handleReaction = (event: CustomEvent<{ selected: boolean; value: string }>): void => {
-		const { selected, value } = event.detail;
-		if (!this._emit({ action: 'react', reaction: value, selected }, true)) {
-			event.preventDefault();
-			return;
-		}
-		this.reactions = toggleReaction(this._reactions, value, selected);
-		const button = event.currentTarget as Element;
-		const menu = button.closest<NLDDMenu>('nldd-menu');
-		if (menu) menu.close();
-		else button.closest<NLDDPopover>('nldd-popover')?.hide();
+		if (this._react(event)) (event.currentTarget as Element).closest<NLDDMenu>('nldd-menu')?.close();
 	};
 
 	/**
@@ -1161,8 +1161,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			const entries: Element[] = [];
 			for (const action of menu) {
 				if (action === 'delete') continue;
-				if (action === 'react' && !this.reactionPopover) entries.push(this._emojiItem());
-				else if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
+				if (action === 'rate') entries.push(...RATINGS.map(({ rating, icon, text }) => this._menuItem(text, icon, () => this._rate(this.rating === rating ? '' : rating), this.rating === rating)));
 				else if (action === 'read-aloud' && this._speaking) entries.push(this._menuItem('components.message.stop-reading-aloud-action', 'stop', () => this._stopReading()));
 				else entries.push(this._menuItem(MESSAGE_ACTIONS[action].text, MESSAGE_ACTIONS[action].icon, () => this._runFromMenu(action)));
 			}
@@ -1179,22 +1178,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return entries;
 		});
 	};
-
-	/** `react` in the menu: the six emoji as a submenu of their own. */
-	private _emojiItem(): HTMLElement {
-		const { icon, text } = MESSAGE_ACTIONS.react;
-		const item = document.createElement('nldd-menu-item');
-		item.setAttribute('text', this._t(text));
-		item.setAttribute('icon', icon);
-		const submenu = document.createElement('nldd-menu');
-		submenu.setAttribute('variant', 'popover');
-		render(renderEmoji(this), submenu);
-		submenu.addEventListener('toggle', (event) => {
-			if ((event as ToggleEvent).newState === 'open') this._emit({ action: 'react' });
-		});
-		item.append(submenu);
-		return item;
-	}
 
 	private _menuItem(text: Key, icon: string, run: () => void, selected?: boolean): HTMLElement {
 		const item = document.createElement('nldd-menu-item');
@@ -1226,8 +1209,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return;
 		}
 		this._emit({ action });
-		if (action !== 'react') return;
-		await this.showReactions(this._overflow?.menu?.anchorElement ?? undefined);
 	}
 
 	async showReactions(anchor?: Element): Promise<void> {

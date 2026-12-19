@@ -38,11 +38,16 @@ export default {
 		authorRole: '',
 		datetime: '2026-12-10T14:32',
 		ai: false,
+		reactionPopover: '',
 		actions: 'copy',
 		showActions: false,
 		errorText: '',
+		rating: undefined,
 		busy: false,
 		invalid: false,
+		editing: false,
+		edited: false,
+		deleted: false,
 		continued: false,
 	},
 	argTypes: {
@@ -68,6 +73,12 @@ export default {
 		showActions: {
 			description: 'De acties in een rij onder het bericht, altijd in beeld, in plaats van ernaast bij hover en focus',
 		},
+		rating: {
+			options: ['(geen)', 'good', 'bad'],
+			mapping: { '(geen)': undefined },
+			table: { defaultValue: { summary: '(geen)' } },
+			description: 'Hoe het antwoord beoordeeld is met `rate`',
+		},
 	},
 };
 
@@ -78,9 +89,16 @@ const Template = ({
 	authorRole,
 	datetime,
 	ai,
+	reactionPopover,
 	actions,
 	showActions,
+	errorText,
+	rating,
 	busy,
+	invalid,
+	editing,
+	edited,
+	deleted,
 	continued,
 }: Record<string, unknown>) => html`
 	<nldd-message
@@ -90,9 +108,16 @@ const Template = ({
 		author-role=${authorRole || nothing}
 		datetime=${datetime || nothing}
 		?ai=${ai}
+		reaction-popover=${reactionPopover || nothing}
 		actions=${actions ?? nothing}
 		?show-actions=${showActions}
+		error-text=${errorText || nothing}
+		rating=${rating || nothing}
 		?busy=${busy}
+		?invalid=${invalid}
+		?editing=${editing}
+		?edited=${edited}
+		?deleted=${deleted}
 		?continued=${continued}
 	>
 		<nldd-avatar
@@ -150,100 +175,7 @@ export const MetActies = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht zijn twee plekken: de eerste actie, en een knop met een menu voor de rest. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze in een rij, elke emoji een knop met het aantal waarmee je meedoet, en aan het eind een knop die dezelfde emoji opent. Onder een bubble valt de rij over de rand. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
-	},
-};
-
-export const MetBijlagen = {
-	name: 'Met bijlagen',
-	render: () => html`
-		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
-			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-			<nldd-attachment
-				slot="attachments"
-				text="Offerte dakisolatie.pdf"
-				supporting-text="240 kB"
-				href="#offerte-dakisolatie"
-			></nldd-attachment>
-			<nldd-attachment
-				slot="attachments"
-				text="Foto van het dak.jpg"
-				src=${sampleImage('roof.svg')}
-				alt="Een schuin dak met rode pannen en een dakraam"
-				href="#foto-van-het-dak"
-			></nldd-attachment>
-			<nldd-rich-text spacing="tight">
-				<p>De offerte, en hoe het dak er nu uitziet.</p>
-			</nldd-rich-text>
-		</nldd-message>
-		<nldd-message outgoing author="Jij" datetime="2026-12-10T14:35">
-			<nldd-attachment
-				slot="attachments"
-				size="lg"
-				text="Foto van het dak.jpg"
-				src=${sampleImage('roof.svg')}
-				alt="Een schuin dak met rode pannen en een dakraam"
-				href="#foto-van-het-dak"
-			></nldd-attachment>
-		</nldd-message>
-		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:41">
-			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
-			<nldd-attachment
-				slot="attachments"
-				text="Voorkant.jpg"
-				src=${sampleImage('roof.svg')}
-				alt="Een schuin dak met rode pannen en een dakraam"
-				href="#voorkant"
-			></nldd-attachment>
-			<nldd-attachment
-				slot="attachments"
-				text="Achterkant.jpg"
-				src=${sampleImage('roof.svg')}
-				alt="Een schuin dak met rode pannen en een dakraam"
-				href="#achterkant"
-			></nldd-attachment>
-			<nldd-attachment
-				slot="attachments"
-				text="Dakgoot.jpg"
-				src=${sampleImage('butterfly-480.jpg')}
-				alt="Een vlinder op een bloem"
-				href="#dakgoot"
-			></nldd-attachment>
-			<nldd-rich-text spacing="tight">
-				<p>Nog drie foto's van buiten.</p>
-			</nldd-rich-text>
-		</nldd-message>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Meer foto\'s staan als tegels naast elkaar en lopen door op de volgende regel. Eén foto kan met `size="lg"` in zijn geheel. Tekst hoeft niet; zonder tekst is er ook niets om te kopiëren.' } },
-	},
-};
-
-export const AntwoordVanEenAssistent = {
-	name: 'Antwoord van een assistent',
-	render: () => html`
-		<nldd-message author="Jij" datetime="2026-12-10T14:40" outgoing>
-			<nldd-rich-text spacing="tight">
-				<p>Welke stukken mist Aanvraag A-1042 nog?</p>
-			</nldd-rich-text>
-		</nldd-message>
-		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai actions="copy rate retry read-aloud share" show-actions>
-			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
-			<nldd-rich-text spacing="tight">
-				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
-				<ul>
-					<li>de offerte van de dakisolatie;</li>
-					<li>een foto van het dak voor de werkzaamheden.</li>
-				</ul>
-			</nldd-rich-text>
-			<nldd-text slot="footer" size="sm" color="secondary">
-				<p>Bron: <nldd-link href="#">Dossier D-318</nldd-link></p>
-			</nldd-text>
-		</nldd-message>
-	`,
-	parameters: {
-		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`. Met `show-actions` staan de acties in een rij onder het antwoord en zijn ze altijd in beeld: vier knoppen, en een menu voor de rest. Met `rate` zijn dat twee duimen die ingedrukt blijven; het bericht houdt de keuze bij in `rating`.' } },
+		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht staat de knop Emoji toevoegen, en een knop met een menu voor de rest. Is er naast `react` maar één andere actie, dan staat die er als knop in plaats van het menu. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze in een rij, elke emoji een knop met het aantal waarmee je meedoet, en aan het eind een knop die dezelfde emoji opent. Onder een bubble valt de rij over de rand. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
 	},
 };
 
@@ -350,5 +282,98 @@ export const MetEenEditor = {
 	`,
 	parameters: {
 		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet dan dezelfde editor in `editor`, met dezelfde knoppenbalk. Het bericht zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Zolang het bericht niet `editing` is, zie je de editor niet.' } },
+	},
+};
+
+export const MetBijlagen = {
+	name: 'Met bijlagen',
+	render: () => html`
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-attachment
+				slot="attachments"
+				text="Offerte dakisolatie.pdf"
+				supporting-text="240 kB"
+				href="#offerte-dakisolatie"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#foto-van-het-dak"
+			></nldd-attachment>
+			<nldd-rich-text spacing="tight">
+				<p>De offerte, en hoe het dak er nu uitziet.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-message outgoing author="Jij" datetime="2026-12-10T14:35">
+			<nldd-attachment
+				slot="attachments"
+				size="lg"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#foto-van-het-dak"
+			></nldd-attachment>
+		</nldd-message>
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:41">
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-attachment
+				slot="attachments"
+				text="Voorkant.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#voorkant"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Achterkant.jpg"
+				src=${sampleImage('roof.svg')}
+				alt="Een schuin dak met rode pannen en een dakraam"
+				href="#achterkant"
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Dakgoot.jpg"
+				src=${sampleImage('butterfly-480.jpg')}
+				alt="Een vlinder op een bloem"
+				href="#dakgoot"
+			></nldd-attachment>
+			<nldd-rich-text spacing="tight">
+				<p>Nog drie foto's van buiten.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Meer foto\'s staan als tegels naast elkaar en lopen door op de volgende regel. Eén foto kan met `size="lg"` in zijn geheel. Tekst hoeft niet; zonder tekst is er ook niets om te kopiëren.' } },
+	},
+};
+
+export const AntwoordVanEenAssistent = {
+	name: 'Antwoord van een assistent',
+	render: () => html`
+		<nldd-message author="Jij" datetime="2026-12-10T14:40" outgoing>
+			<nldd-rich-text spacing="tight">
+				<p>Welke stukken mist Aanvraag A-1042 nog?</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai actions="copy rate retry read-aloud share" show-actions>
+			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Voor Aanvraag A-1042 ontbreken nog twee stukken:</p>
+				<ul>
+					<li>de offerte van de dakisolatie;</li>
+					<li>een foto van het dak voor de werkzaamheden.</li>
+				</ul>
+			</nldd-rich-text>
+			<nldd-text slot="footer" size="sm" color="secondary">
+				<p>Bron: <nldd-link href="#">Dossier D-318</nldd-link></p>
+			</nldd-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`. Met `show-actions` staan de acties in een rij onder het antwoord en zijn ze altijd in beeld: vier knoppen, en een menu voor de rest. Met `rate` zijn dat twee duimen die ingedrukt blijven; het bericht houdt de keuze bij in `rating`.' } },
 	},
 };
