@@ -127,6 +127,7 @@ nldd-shell
             author="Jij"
             datetime="2026-12-10T14:33"
             outgoing
+            actions="react copy"
           >
             <nldd-attachment
               slot="attachments"
@@ -221,7 +222,7 @@ richText.replaceChildren(...toParagraphs(event.detail.value));
 
 Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) of van een assistent, zet die dan om met een Markdown-renderer en haal de HTML daarna door een sanitizer.
 
-**Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](../../nldd-design/reference.md#nldd-message) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Op je eigen bericht reageer je niet, maar je bewerkt en verwijdert het wel. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
+**Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](../../nldd-design/reference.md#nldd-message) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Op je eigen bericht reageer je ook, en je bewerkt en verwijdert het. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
 
 **Markeer de momenten in het gesprek.** Een [`nldd-message-list-marker`](../../nldd-design/reference.md#nldd-message-list-marker) zet de dag op een lijn boven het eerste bericht van die dag, en de dag en de tijd zonder lijn als het gesprek na een uur of langer verdergaat. Dat laatste komt vaker, en lijnen zouden het gesprek dan te druk maken. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde. Geef een moment en "Nieuw" een `heading-level`, één onder de titel van het gesprek: een schermlezer springt dan van moment naar moment.
 
@@ -333,7 +334,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
           author="Jij"
           datetime="2026-12-10T09:15"
           outgoing
-          actions="copy edit delete"
+          actions="react copy edit delete"
           reactions='[{"emoji": "👍", "count": 2, "names": ["Anouk de Vries", "Bram Jansen"]}]'
         >
           <nldd-avatar

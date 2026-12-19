@@ -185,9 +185,8 @@ describe('patroon: chat', () => {
 			for (const message of root.querySelectorAll<HTMLElement>('nldd-message:not([busy])')) {
 				await waitForUpdate(message);
 				const actions = [...message.shadowRoot!.querySelectorAll('.message__actions nldd-icon-button')];
-				// Others get an emoji; you do not react to your own.
-				if (message.hasAttribute('outgoing')) expect(actions[0]?.getAttribute('icon')).not.toBe('add-emoji');
-				else expect(actions[0]?.getAttribute('icon')).toBe('add-emoji');
+				// You react to every message, your own too.
+				expect(actions[0]?.getAttribute('icon')).toBe('add-emoji');
 				const whose = message.hasAttribute('outgoing') ? 'je bericht' : message.getAttribute('author')!;
 				for (const action of actions) expect(action.getAttribute('accessible-label')).toContain(whose);
 			}
@@ -229,8 +228,10 @@ describe('patroon: chat', () => {
 		await pick(second, second.shadowRoot!.querySelector('.message__react-button nldd-icon-button')!, '🎉');
 		expect(row(second)).toEqual(['👀 1', '❤️ 1 (aan)', '🎉 1 (aan)']);
 
-		// To a message of your own only others react: it shows them.
-		expect([row(own), own.shadowRoot!.querySelector('.message__reactions nldd-tag')!.getAttribute('accessible-label')]).toEqual([['👍 2'], 'Duim omhoog, 2 reacties: Anouk de Vries en Bram Jansen']);
+		// You join in on your own message too.
+		expect(row(own)).toEqual(['👍 2']);
+		await click(own, own.shadowRoot!.querySelector('.message__reactions nldd-toggle-button')!);
+		expect(row(own)).toEqual(['👍 3 (aan)']);
 	});
 
 	it('geeft de focus na de laatste reactie aan de knop om te reageren', async () => {
