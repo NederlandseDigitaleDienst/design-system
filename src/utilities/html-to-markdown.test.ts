@@ -30,6 +30,12 @@ describe('toMarkdown', () => {
 		['details', '<details><summary>Meer</summary><p>Uitleg</p></details>', '**Meer**\n\nUitleg'],
 		['a line break', '<p><b>Een</b><br>Twee</p>', '**Een**\\\nTwee'],
 		['an image and a line', '<p><img src="a.png" alt="Dak"></p><hr>', '![Dak](a.png)\n\n---'],
+		['a bracket in the text of a link', '<p><a href="https://voorbeeld.nl/a">stuk [1] en ]</a></p>', '[stuk \\[1\\] en \\]](https://voorbeeld.nl/a)'],
+		['code in the text of a link', '<p><a href="https://voorbeeld.nl/a"><code>a]b</code></a></p>', '[`a]b`](https://voorbeeld.nl/a)'],
+		['an image with a bracket in its alt', '<p><img src="a.png" alt="Dak ]en[ *muur*"></p>', '![Dak \\]en\\[ \\*muur\\*](a.png)'],
+		['an image with a space and brackets in its address', '<p><img src="foto (1) dak.png" alt="Dak"></p>', '![Dak](<foto (1) dak.png>)'],
+		['a numbered list from a start that is no number', '<ol start="abc"><li>Een</li><li>Twee</li></ol>', '1. Een\n2. Twee'],
+		['a numbered list from a negative start', '<ol start="-2"><li>Een</li><li>Twee</li></ol>', '0. Een\n1. Twee'],
 		['blocks in other elements', '<div><section><p>Een</p>los</section></div><em>Twee</em>', 'Een\n\nlos\n\n*Twee*'],
 	])('writes %s', (_name, html, markdown) => {
 		expect(convert(html)).toBe(markdown);
@@ -51,5 +57,19 @@ describe('toMarkdown', () => {
 		expect(escaped('3. Punt')).toBe('3\\. Punt');
 		expect(escaped('&gt; Citaat')).toBe('\\> Citaat');
 		expect(escaped('==licht== a == b, a==b en ===')).toBe('\\==licht\\== a == b, a==b en ===');
+		expect(escaped('[los] en ]')).toBe('[los] en ]');
+	});
+
+	it('keeps a line of only dashes or equals signs from becoming a heading or a rule', () => {
+		expect(convert('<p><strong>Kop</strong><br>---</p>')).toBe('**Kop**\\\n\\---');
+		expect(convert('<p><em>Kop</em><br>===</p>')).toBe('*Kop*\\\n\\===');
+		expect(convert('<p><em>Kop</em><br>=</p>')).toBe('*Kop*\\\n\\=');
+		expect(convert('<p><em>Kop</em><br>--</p>')).toBe('*Kop*\\\n\\--');
+		expect(convert('<p>-----</p><hr>')).toBe('\\-----\n\n---');
+		expect(convert('<p>Tekst --- meer</p><hr>')).toBe('Tekst --- meer\n\n---');
+	});
+
+	it('gives a line of only dashes as it is when there is no markup', () => {
+		expect(convert('<p>Kop<br>---</p>')).toBe('Kop\n---');
 	});
 });

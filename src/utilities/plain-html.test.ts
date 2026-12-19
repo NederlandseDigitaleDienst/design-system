@@ -33,6 +33,15 @@ describe('toPlainHtml', () => {
 		expect(await convert('<a href="/a" target="_blank">A</a><a href="javascript:x()">B</a>')).toBe(`<a href="${location.origin}/a">A</a><a>B</a>`);
 	});
 
+	it('drops a link address that runs or holds a page of its own', async () => {
+		expect(await convert('<a href="vbscript:msgbox(1)">A</a><a href="data:text/html,<b>x</b>">B</a><a href=" JavaScript:x()">C</a>')).toBe('<a>A</a><a>B</a><a>C</a>');
+		expect(await convert('<p><nldd-link href="vbscript:msgbox(1)" text="A"></nldd-link><nldd-link href="data:text/html,x" text="B"></nldd-link></p>')).toBe('<p><a>A</a><a>B</a></p>');
+	});
+
+	it('keeps the data: address of an image', async () => {
+		expect(await convert('<img src="data:image/png;base64,AAAA" alt="Dak"><img src="javascript:x()" alt="Muur">')).toBe('<img src="data:image/png;base64,AAAA" alt="Dak"><img alt="Muur">');
+	});
+
 	it('takes the text of components', async () => {
 		expect(await convert('<nldd-text text="Een\ntwee"></nldd-text><nldd-text><p>Met <nldd-link href="https://voorbeeld.nl/" text="link" target="_blank"></nldd-link></p></nldd-text><p><nldd-tag text="Nieuw"></nldd-tag></p>'))
 			.toBe('<p>Een<br>twee</p><p>Met <a href="https://voorbeeld.nl/">link</a></p><p>Nieuw</p>');

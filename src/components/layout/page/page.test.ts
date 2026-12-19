@@ -645,6 +645,30 @@ describe('nldd-page – sticky bars and focus', () => {
 			expect(wrapper.hasAttribute('tabindex')).toBe(false);
 		});
 
+		// A header that is not sticky scrolls along, so what Tab lands on in it
+		// already brings the keyboard to the scroller.
+		it('takes none when a header that scrolls along holds a button, with a sticky footer', async () => {
+			wrapper = await fixture(`
+				<nldd-page sticky-footer style="display:flex;height: 200px;">
+					<button slot="header">Terug</button>
+					<div style="height: 900px;">Tekst</div>
+					<div slot="footer">Voet</div>
+				</nldd-page>`);
+			await settle();
+			expect(scroller(wrapper).contains(wrapper.shadowRoot!.querySelector('.page__header'))).toBe(true);
+			expect(scroller(wrapper).hasAttribute('tabindex')).toBe(false);
+		});
+
+		it('takes none on the host when a header that scrolls along holds a button', async () => {
+			wrapper = await fixture(`
+				<nldd-page style="display:block;height: 200px;">
+					<button slot="header">Terug</button>
+					<div style="height: 900px;">Tekst</div>
+				</nldd-page>`);
+			await settle();
+			expect(wrapper.hasAttribute('tabindex')).toBe(false);
+		});
+
 		it('leaves a tabindex from the markup on the host alone', async () => {
 			wrapper = await fixture('<nldd-page tabindex="-1" style="display:block;height: 200px;"><div>Tekst</div></nldd-page>');
 			await settle();

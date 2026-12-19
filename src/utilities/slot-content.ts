@@ -64,7 +64,7 @@ export class SlotContent implements ReactiveController {
 	};
 }
 
-/**
+/*
  * A slot for text holds the element that carries it: a `<p>`, or a heading
  * where the component draws one. The component draws a plain box around what
  * is in the slot, and the page has the paragraph or heading in its HTML before

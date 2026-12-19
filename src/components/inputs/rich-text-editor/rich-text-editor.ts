@@ -28,8 +28,9 @@
  * to toggle, and
  * setHeading/setList for picker-style "set" semantics), reads the active formats
  * with getState(), listens to the state-change event to render toggle
- * states, and forwards padding clicks with focusFromPoint(). Cmd/Ctrl+B/I/E/K are
- * bound out of the box.
+ * states, forwards padding clicks with focusFromPoint() and puts the caret after
+ * the last character with focusAtEnd(). Cmd/Ctrl+B/I/E/K are bound out of the
+ * box.
  *
  * Enter in a list or a quote puts the next marker down, and Enter on an empty
  * item ends the list, or steps one level out of a nested one. A marker typed
@@ -172,6 +173,8 @@
  * @fires typeahead - When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)
  * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor leaves the text as it is: clearing it is up to whoever sends.
  * @fires annotation-click - When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it
+ *
+ * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
  */
 import { relabel } from './rich-text-editor.labels.js';
 import { type PropertyValues } from 'lit';
@@ -237,7 +240,7 @@ import { nlddRichTextEditorTranslations, type NLDDRichTextEditorTranslations } f
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { tasks } from './rich-text-editor.tasks.js';
 import { codeCopy } from './rich-text-editor.code-copy.js';
-import { setState } from '../../../utilities/element-state.js';
+import { setState, styleState } from '../../../utilities/element-state.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { ToolbarBinding, StuckToolbar } from './rich-text-editor.toolbar.js';
 
@@ -390,7 +393,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  their state. */
 	private _toolbar = new ToolbarBinding(this, () => this.view?.focus());
 
-	private _fade = new ScrollFadeController(this, () => this.view?.scrollDOM ?? null);
+	// Only with max-rows does the text scroll inside the editor, with the fade.
+	private _fade = new ScrollFadeController(this, () => (this.maxRows > 0 ? this.view?.scrollDOM ?? null : null));
 	private _stuck = new StuckToolbar(this, () => this._container ?? null);
 
 	/** @internal Whether the toolbar slot is filled; empty, it is hidden and takes no room. */
@@ -506,8 +510,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			this._syntaxCompartment.of(this.syntax === 'hidden' ? [hiddenSyntax(), linkBadgeTooltip.of(true)] : []),
 			EditorView.updateListener.of((u) => {
 				if (u.docChanged || u.selectionSet) this._emitState();
-				// Only with max-rows does the text scroll inside the editor, with the fade.
-				if (u.docChanged && this.maxRows) this._fade.release();
+				if (u.docChanged && this.maxRows > 0) this._fade.release();
 			}),
 			EditorView.domEventHandlers({
 				// Triple-click selects the whole paragraph (the doc line), like macOS.
@@ -635,7 +638,11 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
-		if (changed.has('maxRows')) this.style.setProperty('--_rich-text-editor-max-rows', String(this.maxRows));
+		if (changed.has('maxRows')) {
+			this.style.setProperty('--_rich-text-editor-max-rows', String(this.maxRows));
+			// The attribute stays when it is 0 in markup, so the styles read this instead.
+			styleState(this, 'max-rows', this.maxRows > 0);
+		}
 		if (changed.has('disabled') || changed.has('readonly')) this._toolbar.reflect();
 		if ((changed.has('embedded') || changed.has('_hasSlottedToolbar')) && this.hasUpdated) this._stuck.update();
 		if (import.meta.env?.DEV && changed.has('typeaheads')) setState(this, 'invalid-typeahead-query', hasInvalidQuery(this.typeaheads));

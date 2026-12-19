@@ -239,6 +239,30 @@ describe('nldd-progress-bar', () => {
 		expect(track.getAttribute('aria-valuetext')).toBe("Foto's: 40%, Video's: 30%, Vrij: 30%");
 	});
 
+	it('reads each segment as value-format="fraction" shows it', async () => {
+		el = await fixture(`
+			<nldd-progress-bar variant="progress" max="10" value-format="fraction">
+				<nldd-progress-bar-segment-indicator value="3" name="Upload"></nldd-progress-bar-segment-indicator>
+				<nldd-progress-bar-segment-indicator value="2" name="Verwerken"></nldd-progress-bar-segment-indicator>
+			</nldd-progress-bar>
+		`);
+		await waitForUpdate(el);
+		const track = el.shadowRoot!.querySelector('.progress-bar__track')!;
+		expect(track.getAttribute('aria-valuetext')).toBe('Upload: 3 van 10, Verwerken: 2 van 10. Totaal 5 van 10 voltooid.');
+	});
+
+	it('reads each segment as value-format="absolute" shows it', async () => {
+		el = await fixture(`
+			<nldd-progress-bar variant="distribution" max="500" value-format="absolute">
+				<nldd-progress-bar-segment-indicator value="200" name="Foto's"></nldd-progress-bar-segment-indicator>
+				<nldd-progress-bar-segment-indicator value="150" name="Video's"></nldd-progress-bar-segment-indicator>
+			</nldd-progress-bar>
+		`);
+		await waitForUpdate(el);
+		const track = el.shadowRoot!.querySelector('.progress-bar__track')!;
+		expect(track.getAttribute('aria-valuetext')).toBe("Foto's: 200, Video's: 150");
+	});
+
 
 	/* ============================================================
 	   Segment width computation

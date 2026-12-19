@@ -136,12 +136,12 @@ function takesTab(element: HTMLElement): boolean {
 	return element.checkVisibility({ visibilityProperty: true });
 }
 
-/** Whether what scrolls in a page (all but its header and a sticky footer) holds anything Tab lands on, in light or shadow DOM. */
+/** Whether what scrolls in a page (all but a sticky header and a sticky footer) holds anything Tab lands on, in light or shadow DOM. */
 function holdsFocusable(page: NLDDPage): boolean {
 	const walk = (parent: Element | ShadowRoot): boolean => {
 		for (const child of parent.children) {
 			if (!(child instanceof HTMLElement) || child.hidden || child.inert) continue;
-			if (parent === page && (child.slot === 'header' || (page.stickyFooter && child.slot === 'footer'))) continue;
+			if (parent === page && ((page.stickyHeader && child.slot === 'header') || (page.stickyFooter && child.slot === 'footer'))) continue;
 			if (takesTab(child)) return true;
 			if (child.shadowRoot && walk(child.shadowRoot)) return true;
 			if (walk(child)) return true;

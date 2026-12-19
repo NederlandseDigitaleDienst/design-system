@@ -421,6 +421,41 @@ describe('nldd-shell – derived scroll mode', () => {
 		expect(el.querySelector<HTMLElement>('#later')!.dataset.scroll).not.toBe('root');
 	});
 
+	// The derived mode can match the app's by chance: nested next to nested. The
+	// shell then cannot tell from what it pushed that the app overrides it.
+	it('never pushes a derived mode over the one the app sets, also not for one pass', async () => {
+		const style = document.createElement('style');
+		style.textContent = 'nldd-shell { --context-scroll-mode: nested; }';
+		document.head.append(style);
+		try {
+			el = await fixture<NLDDShell>(`
+				<nldd-shell>
+					<nldd-navigation-split-view>
+						<div slot="primary-sidebar"></div>
+						<nldd-page slot="main"></nldd-page>
+					</nldd-navigation-split-view>
+				</nldd-shell>
+			`);
+			const nav = el.querySelector('nldd-navigation-split-view') as NLDDNavigationSplitView;
+			const page = el.querySelector('nldd-page')!;
+			const seen: string[] = [];
+			const observer = new MutationObserver((records) => {
+				for (const record of records) seen.push((record.target as HTMLElement).dataset.scroll ?? '');
+			});
+			for (const layer of [el, nav, page]) observer.observe(layer, { attributes: true, attributeFilter: ['data-scroll'] });
+			await setNavWidth(nav, 1280);
+			await setNavWidth(nav, 320);
+			await setNavWidth(nav, 1280);
+			await setNavWidth(nav, 320);
+			observer.takeRecords().forEach((record) => seen.push((record.target as HTMLElement).dataset.scroll ?? ''));
+			observer.disconnect();
+			expect(seen).not.toContain('root');
+			expect(page.dataset.scroll).not.toBe('root');
+		} finally {
+			style.remove();
+		}
+	});
+
 	it('follows the mode of a stylesheet after a resize, and ignores an inherited one', async () => {
 		const style = document.createElement('style');
 		document.head.append(style);

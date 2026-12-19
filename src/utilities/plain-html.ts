@@ -1,3 +1,5 @@
+import { sanitizeUrl } from './sanitize-url.js';
+
 /** The elements that mean the same in any app you paste in, with the attributes
  *  that go along. Any other element gives only what is in it. */
 const KEPT: Record<string, readonly string[]> = {
@@ -69,10 +71,12 @@ function fragmentOf(nodes: Node[]): DocumentFragment {
 	return fragment;
 }
 
-/** The whole address, since the text is read on another page. */
+/** The whole address, since the text is read on another page. A link gets
+ *  none that runs or holds a page of its own; an image may show a `data:` one. */
 function setAddress(element: Element, name: string, value: string): void {
 	const { href, protocol } = new URL(value, document.baseURI);
-	if (protocol !== 'javascript:') element.setAttribute(name, href);
+	const safe = name === 'href' ? sanitizeUrl(href) : protocol === 'javascript:' ? null : href;
+	if (safe) element.setAttribute(name, safe);
 }
 
 function convert(node: Node): Node | null {

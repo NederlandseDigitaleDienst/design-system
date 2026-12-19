@@ -348,6 +348,44 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 		(el as any).value = 'Kort';
 		await vi.waitFor(() => expect(fade()).toBe('0px'));
 	});
+
+	it('sets no limit for max-rows="0" in markup', async () => {
+		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
+		expect(mask().maxHeight).not.toBe('none');
+		// As a framework binding writes it: the attribute stays, and is not reflected away.
+		el.setAttribute('max-rows', '0');
+		await waitForUpdate(el);
+		expect(el.getAttribute('max-rows')).toBe('0');
+		expect(mask().maxHeight).toBe('none');
+	});
+
+	it('leaves the fade alone on a value change while the field grows with its text', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
+		const release = vi.spyOn((el as any)._fade, 'release');
+		(el as any).value = 'Tekst';
+		await waitForUpdate(el);
+		expect(release).not.toHaveBeenCalled();
+		(el as any).maxRows = 3;
+		await waitForUpdate(el);
+		release.mockClear();
+		(el as any).value = 'Meer tekst';
+		await waitForUpdate(el);
+		expect(release).toHaveBeenCalled();
+	});
+
+	it('fades with a max-rows set after the first render, and drops the fade once the text fits', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
+		(el as any).maxRows = 3;
+		await waitForUpdate(el);
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-start');
+		(el as any).value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n');
+		await waitForUpdate(el);
+		textarea.scrollTop = textarea.scrollHeight;
+		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+		(el as any).value = 'Kort';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+	});
 });
 
 describe('nldd-multi-line-text-field – counter', () => {

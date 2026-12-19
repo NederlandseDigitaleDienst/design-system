@@ -172,14 +172,16 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 			? (splitView.isSingleColumn ? 'root' : 'nested')
 			: 'root';
 		if (next === this._derivedMode) return;
-		const overridden = this._pushedMode !== this._derivedMode;
 		this._derivedMode = next;
 
 		// A variable of its own, which the stylesheet hands to
 		// --context-scroll-mode: written there, it would win from the app's.
 		this.style.setProperty('--_shell-scroll-mode', next);
-		if (!overridden) this._pushScrollMode(next);
-		overridePass.schedule(this, this.ownerDocument);
+		// Read what that gives after the CSS of the app before passing anything
+		// on. The mode pushed last cannot tell: the app's can match the derived
+		// one by chance, and a derived mode pushed now would reach every layer
+		// for a pass. A style read, and only when the derived mode changes.
+		this._pushScrollMode(this._readOwnScrollMode());
 	}
 
 	/** @internal The mode this shell has after the CSS of the app; a style read. */

@@ -14,25 +14,31 @@ export function hasMarkup(root: ParentNode): boolean {
 }
 
 /** A backslash before what would read as markup, and before nothing else: a
- *  name like `aantal_dagen` or a sum like `2 * 3` stays as it is. */
-function escapeText(text: string): string {
+ *  name like `aantal_dagen` or a sum like `2 * 3` stays as it is. In the text
+ *  of a link or an image a bracket of either kind would end or start it, so
+ *  there every bracket gets one. */
+function escapeText(text: string, inBrackets = false): string {
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
-	return text.replace(/\\(?=[!-/:-@[-`{-~])|[`*_[<]|~~|={2,}/g, (match, at: number) => {
+	return text.replace(/\\(?=[!-/:-@[-`{-~])|[`*_[\]<]|~~|={2,}/g, (match, at: number) => {
+		if (match === ']' && !inBrackets) return match;
+		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
 		const before = text[at - 1];
 		const after = text[at + match.length];
 		if (match === '*' && isSpace(before) && isSpace(after)) return match;
 		if (match === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
 		// Only two at a time mark text, and like `_` not inside a word nor between spaces.
 		if (match[0] === '=' && (match.length > 2 || (isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
-		if (match === '[' && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
 		if (match === '<' && !/[a-z/!]/i.test(after ?? '')) return match;
 		return `\\${match}`;
 	});
 }
 
-/** The same for what only means something at the start of a line. */
+/** The same for what only means something at the start of a line. A line of
+ *  only `-` or `=` would underline the line above it as a heading, or draw a
+ *  rule. */
 function escapeLine(line: string): string {
+	if (/^(-{2,}|=+)$/.test(line)) return `\\${line}`;
 	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
 
@@ -55,8 +61,14 @@ function codeSpan(text: string): string {
 	return `${ticks}${space}${text}${space}${ticks}`;
 }
 
-function inlineElement(element: Element, escape: boolean): string {
-	const content = () => inline(element.childNodes, escape);
+/** A link or image address, in brackets of its own when it has a space or a
+ *  bracket in it. */
+function destination(address: string): string {
+	return /[\s()<>]/.test(address) ? `<${address.replace(/[<>]/g, '\\$&')}>` : address;
+}
+
+function inlineElement(element: Element, escape: boolean, inBrackets: boolean): string {
+	const content = () => inline(element.childNodes, escape, inBrackets);
 	switch (element.localName) {
 		case 'br': return escape ? '\\\n' : '\n';
 		case 'strong':
@@ -70,25 +82,27 @@ function inlineElement(element: Element, escape: boolean): string {
 		case 'kbd':
 		case 'samp': return codeSpan(element.textContent!);
 		case 'q': return `“${content()}”`;
-		case 'img': return `![${element.getAttribute('alt') ?? ''}](${element.getAttribute('src') ?? ''})`;
+		case 'img': {
+			const alt = (element.getAttribute('alt') ?? '').replace(/[ \t\r\n\f]+/g, ' ');
+			return `![${escape ? escapeText(alt, true) : alt}](${destination(element.getAttribute('src') ?? '')})`;
+		}
 		case 'a': {
 			const href = element.getAttribute('href');
 			if (!href) return content();
-			// An address with a space or a bracket in it needs brackets of its own.
-			return element.textContent === href ? href : `[${content().trim()}](${/[\s()]/.test(href) ? `<${href}>` : href})`;
+			return element.textContent === href ? href : `[${inline(element.childNodes, escape, true).trim()}](${destination(href)})`;
 		}
 		default: return content();
 	}
 }
 
-function inline(nodes: Iterable<Node>, escape: boolean): string {
+function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false): string {
 	let out = '';
 	for (const node of nodes) {
 		let text = '';
 		if (node.nodeType === Node.TEXT_NODE) {
 			const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
-			text = escape ? escapeText(collapsed) : collapsed;
-		} else if (isElement(node)) text = inlineElement(node, escape);
+			text = escape ? escapeText(collapsed, inBrackets) : collapsed;
+		} else if (isElement(node)) text = inlineElement(node, escape, inBrackets);
 		// Whitespace collapses across elements too.
 		if (/^ /.test(text) && /\s$/.test(out)) text = text.slice(1);
 		out += text;
@@ -100,7 +114,10 @@ const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`)
 
 function list(element: Element, escape: boolean): string {
 	const items = [...element.children].filter((child) => child.localName === 'li').map((item) => blocks(item, escape));
-	let number = Number(element.getAttribute('start') ?? 1);
+	// As a browser reads it: the digits it starts with, or 1. Markdown has no
+	// number below 0.
+	const start = Number.parseInt(element.getAttribute('start') ?? '', 10);
+	let number = Number.isNaN(start) ? 1 : Math.max(0, start);
 	// An item with paragraphs of its own asks for air between them all.
 	const loose = [...element.children].some((item) => item.querySelectorAll(':scope > p').length > 1);
 	return items.map((parts) => {

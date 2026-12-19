@@ -218,7 +218,8 @@ export class NLDDProgressBar extends withTranslations(LitElement, nlddProgressBa
 			.filter(s => s.value > 0)
 			.map(s => {
 				const pct = this.max > 0 ? Math.round((s.value / this.max) * 100) : 0;
-				return s.name ? `${s.name}: ${pct}%` : `${pct}%`;
+				const valuePart = this._spokenValue(s.value, pct);
+				return s.name ? `${s.name}: ${valuePart}` : valuePart;
 			});
 
 		if (this.variant === 'distribution') {

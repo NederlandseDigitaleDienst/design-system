@@ -12,7 +12,8 @@
  *
  * Embedded, it has no surrounding space of its own: let a layout container own
  * the spacing and forward clicks with `focusFromPoint()` so clicking the
- * padding still starts editing.
+ * padding still starts editing. `focusAtEnd()` focuses it with the caret after
+ * the last character, for a field that opens with text to change in it.
  *
  * Optional `language` enables lazy syntax highlighting; `line-numbers` adds a
  * gutter (click a number to move the caret to that line).
@@ -38,6 +39,8 @@
  *
  * @fires input - When the content changes (detail: { value })
  * @fires change - When the content is committed on blur (detail: { value })
+ *
+ * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
  */
 import { type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';

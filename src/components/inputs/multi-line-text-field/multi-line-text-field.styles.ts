@@ -129,7 +129,7 @@ export const multiLineTextFieldStyles = css`
 		field-sizing: fixed;
 	}
 
-	:host([max-rows]) .multi-line-text-field__input {
+	:host(:state(max-rows)) .multi-line-text-field__input {
 		overflow-y: auto;
 		max-height: calc(var(--_multi-line-text-field-min-height) - var(--semantics-input-fields-border-width) * 2 + (var(--_multi-line-text-field-max-rows) - 1) * 1lh);
 	}

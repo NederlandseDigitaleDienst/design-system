@@ -367,12 +367,12 @@ export const richTextEditorStyles = css`
 		resize: vertical;
 	}
 
-	:host([max-rows]) .cm-scroller {
+	:host(:state(max-rows)) .cm-scroller {
 		max-height: min(calc(var(--_rich-text-editor-max-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block) + var(--_rich-text-editor-text-gap)), var(--_rich-text-editor-max-height));
 		overflow-y: auto;
 	}
 
-	${scrollFade(':host([max-rows]) .cm-scroller', { grip: ':host([max-rows][resize="vertical"]) .cm-scroller' })}
+	${scrollFade(':host(:state(max-rows)) .cm-scroller', { grip: ':host(:state(max-rows)[resize="vertical"]) .cm-scroller' })}
 
 	:host([resize="none"]) .cm-editor {
 		height: calc(var(--_rich-text-editor-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block));

@@ -46,6 +46,7 @@ import type { Keyboard, EnterKey } from '../text-field/text-field.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { styleState } from '../../../utilities/element-state.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 
 export type ResizeMode = 'none' | 'vertical' | 'auto';
@@ -154,6 +155,12 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	private _fade = new ScrollFadeController(this, () => this._textarea);
 
+	/** Whether the text can scroll inside the field, and so fade: with a limit,
+	 *  at a fixed height, or where the field cannot grow with its text. */
+	private get _scrollsInside(): boolean {
+		return this.maxRows > 0 || this.resize !== 'auto' || !CSS.supports('field-sizing', 'content');
+	}
+
 	/** @internal The count under the text: with `counter` and a `maxlength`. */
 	_count = new CharacterCountController(this, {
 		max: () => (this.counter ? this.maxlength : undefined),
@@ -183,7 +190,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('value')) {
-			this._fade.release();
+			if (this._scrollsInside) this._fade.release();
 			// A value the app sets is not read, so the count read last no longer holds.
 			if (!this._valueFromInput) {
 				this._count.cancel();
@@ -206,7 +213,13 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 			// ignores the rows attribute and lets it shrink to one line).
 			this.style.setProperty('--_multi-line-text-field-rows', String(this.rows));
 		}
-		if (changed.has('maxRows')) this.style.setProperty('--_multi-line-text-field-max-rows', String(this.maxRows));
+		if (changed.has('maxRows')) {
+			this.style.setProperty('--_multi-line-text-field-max-rows', String(this.maxRows));
+			// The attribute stays when it is 0 in markup, so the styles read this instead.
+			styleState(this, 'max-rows', this.maxRows > 0);
+		}
+		// A field that no longer scrolls inside would keep the fade it had.
+		if (changed.get('maxRows') !== undefined || changed.get('resize') !== undefined) this._fade.release();
 		if (changed.has('resize') && this.resize === 'auto' && this._textarea) {
 			// Manual resize sets inline width/height on the textarea, which would
 			// override field-sizing: content. Clear them when switching to auto.

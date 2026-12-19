@@ -72,6 +72,39 @@ describe('nldd-rich-text-editor – max-rows', () => {
 		await vi.waitFor(() => expect(fade()).toBe('0px'));
 	});
 
+	it('sets no limit and no fade for max-rows="0" in markup', async () => {
+		removeTokens = loadTokens();
+		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst" rows="1" max-rows="3"></nldd-rich-text-editor>');
+		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;
+		expect(getComputedStyle(scroller).maxHeight).not.toBe('none');
+		// As a framework binding writes it: the attribute stays, and is not reflected away.
+		el.setAttribute('max-rows', '0');
+		await waitForUpdate(el);
+		expect(el.getAttribute('max-rows')).toBe('0');
+		expect(getComputedStyle(scroller).maxHeight).toBe('none');
+		expect(getComputedStyle(scroller).maskImage).toBe('none');
+		el.value = lines(20);
+		await waitForUpdate(el);
+		expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+	});
+
+	it('does no fade work without max-rows, and starts once it is set', async () => {
+		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst"></nldd-rich-text-editor>');
+		await waitForUpdate(el);
+		const fade = (el as unknown as { _fade: { _scroller: HTMLElement | null; release: () => void } })._fade;
+		const release = vi.spyOn(fade, 'release');
+		el.value = lines(5);
+		await waitForUpdate(el);
+		expect(fade._scroller).toBeNull();
+		expect(release).not.toHaveBeenCalled();
+		el.maxRows = 3;
+		await waitForUpdate(el);
+		expect(fade._scroller).toBe(el.shadowRoot!.querySelector('.cm-scroller'));
+		el.value = lines(6);
+		await waitForUpdate(el);
+		expect(release).toHaveBeenCalled();
+	});
+
 	it('reflects max-rows, and drops the attribute again at 0', async () => {
 		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst"></nldd-rich-text-editor>');
 		el.maxRows = 8;
