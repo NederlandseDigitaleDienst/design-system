@@ -112,7 +112,6 @@ nldd-page
           <nldd-avatar
             slot="avatar"
             name="Team Uitvoering"
-            size="32"
             decorative
           ></nldd-avatar>
           <nldd-rich-text spacing="tight">
