@@ -157,7 +157,7 @@
  * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
  * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
  * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `invalid` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
- * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside.
+ * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time in the place of the avatar on hover and focus, with its actions.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself

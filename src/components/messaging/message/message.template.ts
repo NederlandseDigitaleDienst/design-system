@@ -431,6 +431,15 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						></nldd-avatar>
 					` : nothing}
 				</slot>
+				${plain && component.continued && time ? html`
+					<span class="message__gutter-time"
+						aria-hidden="true"
+					>
+						<span class="message__gutter-time-text">
+							${time}
+						</span>
+					</span>
+				` : nothing}
 			</div>
 			<div class="message__body">
 				${renderHeader(component, time)}

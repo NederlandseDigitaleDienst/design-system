@@ -9,6 +9,7 @@ export const messageStyles = css`
 	:host {
 		--_message-group-gap: var(--primitives-space-12);
 		--_message-continued-gap: var(--primitives-space-4);
+		--_message-bubble-continued-gap: var(--primitives-space-2);
 		--_message-column-gap: var(--primitives-space-8);
 		--_message-plain-indicator-block-inset: var(--primitives-space-6);
 		--_message-plain-indicator-continued-block-inset: var(--primitives-space-4);
@@ -25,6 +26,7 @@ export const messageStyles = css`
 		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
 		--_message-avatar-size: var(--primitives-space-32);
 		--_message-avatar-z-index: 1;
+		--_message-gutter-time-font: var(--primitives-font-body-xs-regular-tight);
 		--_message-body-gap: var(--primitives-space-2);
 		--_message-header-gap: var(--primitives-space-8);
 		--_message-author-font: var(--primitives-font-body-sm-semi-bold-tight);
@@ -101,6 +103,10 @@ export const messageStyles = css`
 
 	.message.is-continued {
 		padding-block-start: var(--_message-continued-gap);
+	}
+
+	.message--bubble.is-continued {
+		padding-block-start: var(--_message-bubble-continued-gap);
 	}
 
 	/* ## Highlight */
@@ -206,8 +212,45 @@ export const messageStyles = css`
 	}
 
 	.message.is-continued .message__avatar {
+		position: relative;
 		visibility: hidden;
 		height: 0;
+	}
+
+	/* The header with the time is hidden in a run, so the time shows here with
+	   the actions; a screen reader still hears it from the header. */
+	.message__gutter-time {
+		display: none;
+	}
+
+	.message--plain.is-continued .message__gutter-time {
+		display: flex;
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 0;
+		visibility: visible;
+		opacity: 0;
+		height: 1lh;
+		justify-content: center;
+		align-items: center;
+		font: var(--_message-content-font);
+	}
+
+	.message--plain.is-continued:is(.has-focus, .shows-actions) .message__gutter-time {
+		opacity: 1;
+	}
+
+	@media (any-hover: hover) {
+		.message--plain.is-continued:hover .message__gutter-time {
+			opacity: 1;
+		}
+	}
+
+	.message__gutter-time-text {
+		color: var(--_message-time-color);
+		--context-content-color: var(--_message-time-color);
+		font: var(--_message-gutter-time-font);
+		white-space: nowrap;
 	}
 
 

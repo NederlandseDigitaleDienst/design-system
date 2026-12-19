@@ -361,6 +361,36 @@ describe('nldd-message', () => {
 		}
 	});
 
+	it('stands a continued bubble closer to the one before it than a continued plain message', async () => {
+		const gap = async (variant: string) => {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="${variant}" author="Anouk" continued>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const padding = getComputedStyle(el.shadowRoot!.querySelector('article')!).paddingBlockStart;
+			cleanup(el);
+			return padding;
+		};
+		expect([await gap('bubble'), await gap('plain')]).toEqual(['2px', '4px']);
+	});
+
+	it('shows the time of a continued plain message beside its first line, only with its actions, and keeps it out of the accessibility tree', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02" continued>Hallo</nldd-message>');
+		await waitForUpdate(el);
+		const gutter = el.shadowRoot!.querySelector<HTMLElement>('.message__gutter-time')!;
+		expect(gutter.getAttribute('aria-hidden')).toBe('true');
+		expect(gutter.textContent!.trim()).toBe(el.shadowRoot!.querySelector('.message__time')!.textContent!.trim());
+		expect(gutter.getBoundingClientRect().top).toBe(el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().top);
+		expect(getComputedStyle(gutter).opacity).toBe('0');
+		el.shadowRoot!.querySelector('article')!.classList.add('shows-actions');
+		expect(getComputedStyle(gutter).opacity).toBe('1');
+		cleanup(el);
+		for (const markup of ['<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02">Hallo</nldd-message>', '<nldd-message author="Anouk" datetime="2026-03-05T16:02" continued>Hallo</nldd-message>']) {
+			el = await fixture<NLDDMessage>(markup);
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('.message__gutter-time')).toBeNull();
+			cleanup(el);
+		}
+	});
+
 	it('gives a continued message the height of its text, not of the hidden avatar', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Anouk" continued style="--primitives-space-32: 80px"><span slot="avatar">AV</span><div style="height: 20px"></div></nldd-message>');
 		await waitForUpdate(el);
