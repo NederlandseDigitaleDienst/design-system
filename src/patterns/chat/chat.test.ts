@@ -294,7 +294,7 @@ describe('patroon: chat', () => {
 		}
 	});
 
-	it('gaat op een smal scherm terug naar de gesprekken, en weer het gesprek in', async () => {
+	it('gaat op een smal scherm terug naar de gesprekken zonder huidig gesprek, en weer het gesprek in', async () => {
 		root = Standaard.render();
 		root.style.width = '375px';
 		document.body.append(root);
@@ -304,9 +304,11 @@ describe('patroon: chat', () => {
 
 		main.querySelector('nldd-top-title-bar')!.dispatchEvent(new CustomEvent('back', { bubbles: true, composed: true }));
 		await vi.waitFor(() => expect([main.checkVisibility(), document.activeElement]).toEqual([false, row]));
+		expect(row.hasAttribute('current')).toBe(false);
 
 		row.click();
 		await vi.waitFor(() => expect([row.checkVisibility(), document.activeElement]).toEqual([false, main]));
+		expect(row.hasAttribute('current')).toBe(true);
 	});
 
 	it('laat een antwoord goed of slecht zijn, niet allebei', async () => {

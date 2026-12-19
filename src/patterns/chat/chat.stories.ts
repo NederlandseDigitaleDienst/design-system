@@ -59,23 +59,25 @@ function wireSend(root: HTMLElement): void {
 
 /**
  * The way back to the conversations where only one pane fits, as on a phone:
- * with `empty` on main the split view shows the sidebar. The row stays current,
- * so on a wider screen it still says which conversation is open beside it.
+ * with `empty` on main the split view shows the sidebar. No conversation is
+ * open then, so the row is no longer current until someone picks it again.
  */
 function wireBack(root: HTMLElement): void {
 	const main = root.querySelector<HTMLElement>('nldd-page[slot="main"]')!;
-	const current = root.querySelector<HTMLElement>('nldd-list-item[current]')!;
+	const row = root.querySelector<HTMLElement>('nldd-list-item[current]')!;
 	const inView = async (element: HTMLElement) => {
 		while (element.isConnected && !element.checkVisibility()) await new Promise(requestAnimationFrame);
 	};
 	main.addEventListener('back', async () => {
 		main.setAttribute('empty', '');
-		await inView(current);
-		current.focus();
+		row.removeAttribute('current');
+		await inView(row);
+		row.focus();
 	});
-	current.addEventListener('click', async () => {
+	row.addEventListener('click', async () => {
 		const stacked = !main.checkVisibility();
 		main.removeAttribute('empty');
+		row.setAttribute('current', '');
 		if (!stacked) return;
 		await inView(main);
 		// The row with the focus is gone, so the conversation takes it.
