@@ -14,6 +14,7 @@ export const nlddMessageComposerTranslations = {
 	// screen reader hears when typing pauses there.
 	'components.message-composer.remaining-one-text': 'Nog 1 teken',
 	'components.message-composer.remaining-text': 'Nog {count} tekens',
+	'components.message-composer.limit-reached-text': 'Maximaal aantal tekens bereikt',
 	'components.message-composer.over-one-text': '1 teken te veel',
 	'components.message-composer.over-text': '{count} tekens te veel',
 	// Read with the field, so the limit is known before typing, and when sending

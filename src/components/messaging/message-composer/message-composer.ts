@@ -580,10 +580,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this._counting && this._remaining < 0;
 	}
 
-	/** @internal The count in words: what is left, or what is too many. */
+	/** @internal The count in words: what is left, that the limit is reached, or what is too many. */
 	get _counterText(): string {
 		const remaining = this._remaining;
-		if (remaining >= 0) {
+		if (remaining === 0) return this._t('components.message-composer.limit-reached-text');
+		if (remaining > 0) {
 			return remaining === 1
 				? this._t('components.message-composer.remaining-one-text')
 				: this._t('components.message-composer.remaining-text', { count: remaining });

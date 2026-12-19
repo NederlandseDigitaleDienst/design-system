@@ -812,6 +812,14 @@ describe('nldd-message-composer', () => {
 			expect(counter(el)!.getAttribute('aria-hidden')).toBe('true');
 		});
 
+		it('says the limit is reached at it, not in red, and not that none are left', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+			type(el, 'abcde');
+			await waitForUpdate(el);
+			expect(counter(el)!.textContent!.trim()).toBe('Maximaal aantal tekens bereikt');
+			expect(counter(el)!.classList.contains('is-over')).toBe(false);
+		});
+
 		it('lets you type past it, in red, with how many are too many', async () => {
 			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
 			type(el, 'abcdefgh');

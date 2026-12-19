@@ -396,7 +396,7 @@ describe('nldd-multi-line-text-field – counter', () => {
 		expect(counter()!.textContent!.trim()).toBe('Nog 10 tekens');
 
 		await type('Dakisolati');
-		expect(counter()!.textContent!.trim()).toBe('Nog 0 tekens');
+		expect(counter()!.textContent!.trim()).toBe('Maximaal aantal tekens bereikt');
 		expect(field.validity.valid).toBe(true);
 
 		await type('Dakisolatie');
