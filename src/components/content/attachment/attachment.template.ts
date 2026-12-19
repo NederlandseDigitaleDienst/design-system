@@ -142,7 +142,7 @@ export function attachmentTemplate(component: NLDDAttachment): TemplateResult {
 	return html`
 		<div class="attachment ${classMap({ ...modifiers, ...states })}">
 			<nldd-tooltip
-				text=${component.text}
+				text=${image && component.supportingText ? `${component.text}, ${component.supportingText}` : component.text}
 				timing=${image || component._nameCut ? 'delay' : 'never'}
 			>
 				${renderMain(component)}

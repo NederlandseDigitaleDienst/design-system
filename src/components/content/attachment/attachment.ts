@@ -3,7 +3,8 @@
  *
  * A file or an image that goes with something else, such as a message: a small
  * tile, beside others like it. With `src` it is a square with a preview of the
- * image, cropped to fill it, and the file name in a tooltip. Without, it is a
+ * image, cropped to fill it, and the file name in a tooltip, with
+ * `supporting-text` after it. Without, it is a
  * wide tile with the icon of the format, the name and `supporting-text`. An
  * image the browser cannot show, such as HEIC outside Safari, gets that tile
  * too, so you can set `src` for every image. A name that does not fit is cut
@@ -36,7 +37,7 @@
  * @attr {'base'|'tinted'} background - Surface of the tile, with the border that goes with it: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it, after the surface the tile stands on.
  * @attr {'md'|'lg'} size - Size of an image: 'md' is a square tile (default), 'lg' shows the whole image, up to 320 by 240 pixels. No effect on a file.
  * @attr {string} text - The file name, with its extension: the icon of the format follows from it
- * @attr {string} supporting-text - A second line under the name of a file, such as its size
+ * @attr {string} supporting-text - A second line under the name of a file, such as its size; for an image it follows the name in the tooltip
  * @attr {string} src - The image to preview. Leave it out for a file that is no image.
  * @attr {string} alt - What the preview shows, for a screen reader. Without it, it hears the file name.
  * @attr {boolean} dismissible - Adds a cross that fires `dismiss`. It stays in view, also without hover.

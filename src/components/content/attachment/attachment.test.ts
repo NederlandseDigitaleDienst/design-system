@@ -53,6 +53,12 @@ describe('nldd-attachment', () => {
 		expect($<HTMLImageElement>('img')!.alt).toBe('Een dak met losse pannen');
 	});
 
+	it('puts the supporting text of an image after its name in the tooltip', async () => {
+		el = await fixture(`<nldd-attachment text="Dak.jpg" supporting-text="2,4 MB" src="${IMAGE}"></nldd-attachment>`);
+		expect($('nldd-tooltip')!.getAttribute('text')).toBe('Dak.jpg, 2,4 MB');
+		expect($('.attachment__supporting-text')).toBeNull();
+	});
+
 	it('shows all of an image with size="lg", within its largest size', async () => {
 		await loadTokens();
 		el = await fixture(`<nldd-attachment size="lg" text="Dak.jpg" src="${IMAGE}"></nldd-attachment>`);
