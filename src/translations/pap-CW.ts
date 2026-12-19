@@ -265,6 +265,7 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.message-list.loading-label': 'Ta karga mensahenan mas bieu',
 	'components.messenger.closed-text': 'Bo no por reakshoná mas.',
 	'components.messenger.reconnecting-text': 'Konekshon a kai. Ta konektá atrobe…',
+	'components.messenger.unsent-text': 'No a wordu mandá. Ta konektá atrobe…',
 	'components.password-field.show-action': 'Mustra',
 	'components.password-field.hide-action': 'Skonde',
 	'components.password-field.show-accessible-label': 'Mustra kontraseña',

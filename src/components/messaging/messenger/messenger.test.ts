@@ -281,18 +281,34 @@ describe('nldd-messenger', () => {
 		await waitForUpdate(composer);
 		expect(sent).toEqual([]);
 		expect(composer.value).toBe('Hallo');
-		// Held: out of the live region and back in, so it is heard again.
+		// Held: out of the live region and back in, so it is heard again, now
+		// saying it was not sent, and in red.
 		await waitForUpdate(messenger());
 		expect(heard()).toBe('');
-		expect(status().querySelector('nldd-text')!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
-		await vi.waitFor(() => expect(heard()).toBe('Verbinding verbroken. Opnieuw verbinden…'));
+		const line = () => status().querySelector('nldd-text')!;
+		expect([line().getAttribute('text'), line().getAttribute('color')]).toEqual(['Niet verstuurd. Opnieuw verbinden…', 'critical']);
+		await vi.waitFor(() => expect(heard()).toBe('Niet verstuurd. Opnieuw verbinden…'));
+		// Changed text is not sent yet: the line goes back, and is not heard again.
+		const textarea = composer.shadowRoot!.querySelector('textarea')!;
+		textarea.value = 'Hallo daar';
+		textarea.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		await waitForUpdate(messenger());
+		expect([line().getAttribute('text'), line().getAttribute('color')]).toEqual(['Verbinding verbroken. Opnieuw verbinden…', 'secondary']);
+		expect(heard()).toBe('Niet verstuurd. Opnieuw verbinden…');
+		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
+		await waitForUpdate(messenger());
+		expect(line().getAttribute('color')).toBe('critical');
 
 		messenger().reconnecting = false;
 		await waitForUpdate(messenger());
 		expect(status().querySelector('nldd-text')).toBeNull();
 		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
 		await waitForUpdate(composer);
-		expect(sent).toEqual(['Hallo']);
+		expect(sent).toEqual(['Hallo daar']);
+		// Lost again: the line starts gray.
+		messenger().reconnecting = true;
+		await waitForUpdate(messenger());
+		expect(line().getAttribute('color')).toBe('secondary');
 	});
 
 	it('offers no trying again while it reconnects, and holds a click right as it goes', async () => {
@@ -318,7 +334,7 @@ describe('nldd-messenger', () => {
 		expect(actions).toEqual([]);
 		await waitForUpdate(messenger());
 		expect(heard()).toBe('');
-		await vi.waitFor(() => expect(heard()).toBe('Verbinding verbroken. Opnieuw verbinden…'));
+		await vi.waitFor(() => expect(heard()).toBe('Niet verstuurd. Opnieuw verbinden…'));
 		// No connection needed.
 		act(unsent, 'edit');
 		act(unsent, 'delete');

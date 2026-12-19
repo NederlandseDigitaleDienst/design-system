@@ -263,6 +263,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message-list.loading-label': 'Âldere berjochten lade',
 	'components.messenger.closed-text': 'Do kinst net mear reagearje.',
 	'components.messenger.reconnecting-text': 'Ferbining ferbrutsen. Opnij ferbine…',
+	'components.messenger.unsent-text': 'Net ferstjoerd. Opnij ferbine…',
 	'components.password-field.show-action': 'Toan',
 	'components.password-field.hide-action': 'Ferbergje',
 	'components.password-field.show-accessible-label': 'Toan wachtwurd',

@@ -22,7 +22,7 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 					<div class="messenger__status ${classMap({ 'has-text': Boolean(status) })}">
 						${status ? html`
 							<nldd-text
-								color="secondary"
+								color=${component._unsent ? 'critical' : 'secondary'}
 								size="sm"
 								horizontal-alignment="center"
 								text=${status}
@@ -32,7 +32,7 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 						<span class="messenger__announcer"
 							role="status"
 						>
-							${component._repeating ? '' : status}
+							${component._repeating ? '' : component._announced}
 						</span>
 					</div>
 					<div class="messenger__closed-notice"

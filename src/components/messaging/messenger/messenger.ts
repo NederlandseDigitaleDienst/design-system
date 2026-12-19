@@ -31,8 +31,9 @@
  * How the messages travel is up to the app; it says what state the conversation
  * is in. While `reconnecting`, a line above the field says so, and sending keeps
  * the text in the field: the `send` of the composer does not reach anything,
- * not even a listener on the composer itself, such as `hx-trigger="send"`. Once
- * the connection is back, the user sends it again. "Probeer opnieuw" under a
+ * not even a listener on the composer itself, such as `hx-trigger="send"`. The
+ * line then says in red that it was not sent, until the text changes or the
+ * connection is back. Once it is, the user sends it again. "Probeer opnieuw" under a
  * message that did not arrive is not there meanwhile, and comes back with the
  * connection; a click right as it goes is held as sending is, and its `action`
  * with `retry` does not reach anything. Editing and deleting it go on, as they
@@ -54,7 +55,7 @@
  * @attr {'simple'|'box-base'|'box-tinted'} appearance - Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block.
  * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
  * @attr {string} closed-text - Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.")
- * @attr {boolean} reconnecting - The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field
+ * @attr {boolean} reconnecting - The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field, with "Niet verstuurd" in red on the line
  * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text. Also without a field, to say you can no longer reply
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -114,6 +115,14 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	@state()
 	_isLow = false;
 
+	/** @internal The user sent while it reconnects, and has not changed the text since. */
+	@state()
+	_unsent = false;
+
+	/** @internal What the live region says: the line, but not again when typing turns it gray. */
+	@state()
+	_announced = '';
+
 	@query('.messenger')
 	private _frame!: HTMLElement;
 
@@ -133,6 +142,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.addEventListener('send', this._handleSend, { capture: true });
 		this.addEventListener('action', this._handleAction, { capture: true });
 		this.addEventListener('focusin', this._handleFocusIn);
+		this.addEventListener('input', this._handleInput);
 	}
 
 	/** Whether focus was last on what takes the conversation up again: an app
@@ -150,6 +160,12 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		event.preventDefault();
 		event.stopPropagation();
 		this._repeatStatus();
+	};
+
+	/** Changed text is a message the user has not tried to send yet. */
+	private _handleInput = (event: Event): void => {
+		const footer = this.querySelector(':scope > [slot="footer"]');
+		if (footer && event.target instanceof Node && footer.contains(event.target)) this._unsent = false;
 	};
 
 	/** Trying a message again is sending it: held as `send` is, before any
@@ -173,6 +189,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** The user sent while it cannot: the line was heard once already, so it is
 	 *  taken out of the live region and put back, and heard again. */
 	private _repeatStatus(): void {
+		if (this.reconnecting && !this.closed) this._unsent = true;
+		this._announced = this._statusText;
 		window.clearTimeout(this._repeatTimer);
 		this._repeating = true;
 		this._repeatTimer = window.setTimeout(() => {
@@ -183,7 +201,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
 	get _statusText(): string {
 		if (this.closed) return this.closedText || this._t('components.messenger.closed-text');
-		if (this.reconnecting) return this._t('components.messenger.reconnecting-text');
+		if (this.reconnecting) return this._t(this._unsent ? 'components.messenger.unsent-text' : 'components.messenger.reconnecting-text');
 		return '';
 	}
 
@@ -241,6 +259,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	};
 
 	override willUpdate(changed: PropertyValues): void {
+		if (changed.has('reconnecting') && !this.reconnecting) this._unsent = false;
+		if (['reconnecting', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._announced = this._statusText;
 		if (!changed.has('closed')) return;
 		// Focus in what goes out of view goes to what takes its place: the button
 		// that takes the conversation up again, and back to the field.

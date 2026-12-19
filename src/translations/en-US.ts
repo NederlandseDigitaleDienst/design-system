@@ -287,6 +287,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.message-list.loading-label': 'Loading older messages',
 	'components.messenger.closed-text': 'You can no longer reply.',
 	'components.messenger.reconnecting-text': 'Connection lost. Reconnecting…',
+	'components.messenger.unsent-text': 'Not sent. Reconnecting…',
 	'components.password-field.show-action': 'Show',
 	'components.password-field.hide-action': 'Hide',
 	'components.password-field.show-accessible-label': 'Show password',

@@ -126,7 +126,7 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 ## Verbinding
 
-**Zeg het als de verbinding wegvalt, en houd vast wat iemand verstuurt.** Met `reconnecting` op de messenger staat boven het veld dat het gesprek opnieuw verbindt. Wat iemand intussen verstuurt, blijft in het veld staan, en je app krijgt niets. Is de verbinding terug, dan verstuurt de gebruiker het zelf opnieuw: probeer het niet automatisch.
+**Zeg het als de verbinding wegvalt, en houd vast wat iemand verstuurt.** Met `reconnecting` op de messenger staat boven het veld dat het gesprek opnieuw verbindt. Wat iemand intussen verstuurt, blijft in het veld staan, de regel zegt in rood dat het niet verstuurd is, en je app krijgt niets. Is de verbinding terug, dan verstuurt de gebruiker het zelf opnieuw: probeer het niet automatisch.
 
 **Een gesprek dat elders verdergaat of afgelopen is, is `closed`.** Het veld maakt plaats voor de reden, zoals "Je bent in een ander tabblad verdergegaan." Kan het gesprek hier weer verder, zet er dan een knop bij die dat doet. Wat in het veld stond, blijft bewaard.
 
