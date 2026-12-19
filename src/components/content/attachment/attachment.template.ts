@@ -30,11 +30,19 @@ function renderProgress(component: NLDDAttachment): TemplateResult {
 	`;
 }
 
+/** The name of an image, with its supporting text after it, as its tooltip shows them. */
+function imageLabel(component: NLDDAttachment): string {
+	return [component.text, component.supportingText].filter(Boolean).join(', ');
+}
+
+/** The name and the supporting text are read from the hidden text, so the image
+ *  itself only says what it shows, with `alt`. The tooltip is for the eye. */
 function renderImage(component: NLDDAttachment): TemplateResult {
 	return html`
+		<span class="attachment__accessible-file-name">${imageLabel(component)}</span>
 		<img class="attachment__image"
 			src=${component.src}
-			alt=${component.alt || component.text}
+			alt=${component.alt}
 			decoding="async"
 			draggable="false"
 			@error=${component._handleImageError}
@@ -142,7 +150,7 @@ export function attachmentTemplate(component: NLDDAttachment): TemplateResult {
 	return html`
 		<div class="attachment ${classMap({ ...modifiers, ...states })}">
 			<nldd-tooltip
-				text=${image && component.supportingText ? `${component.text}, ${component.supportingText}` : component.text}
+				text=${image ? imageLabel(component) : component.text}
 				timing=${image || component._nameCut ? 'delay' : 'never'}
 			>
 				${renderMain(component)}

@@ -361,6 +361,9 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 
 	it('leaves the fade alone on a value change while the field grows with its text', async () => {
 		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
+		// The resize observer releases the fade too, at least once as it starts
+		// to observe: wait for that, so only a release on the value counts.
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 		const release = vi.spyOn((el as any)._fade, 'release');
 		(el as any).value = 'Tekst';
 		await waitForUpdate(el);
@@ -371,6 +374,34 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 		(el as any).value = 'Meer tekst';
 		await waitForUpdate(el);
 		expect(release).toHaveBeenCalled();
+	});
+
+	it('does no fade work while the field grows with its text, and starts with max-rows or resize', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		const followed = () => (el as any)._fade._scroller;
+		expect(followed()).toBeNull();
+		(el as any).maxRows = 3;
+		await waitForUpdate(el);
+		expect(followed()).toBe(textarea);
+		(el as any).maxRows = 0;
+		await waitForUpdate(el);
+		expect(followed()).toBeNull();
+		el.setAttribute('resize', 'none');
+		await waitForUpdate(el);
+		expect(followed()).toBe(textarea);
+	});
+
+	it('drops the fade when max-rows goes, and the field grows with its text again', async () => {
+		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-start');
+		(el as any).value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n');
+		await waitForUpdate(el);
+		textarea.scrollTop = textarea.scrollHeight;
+		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+		(el as any).maxRows = 0;
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
 	});
 
 	it('fades with a max-rows set after the first render, and drops the fade once the text fits', async () => {

@@ -45,7 +45,7 @@ import { multiLineTextFieldTemplate } from './multi-line-text-field.template.js'
 import type { Keyboard, EnterKey } from '../text-field/text-field.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
-import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { ScrollFadeController, releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 
@@ -153,7 +153,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	@query('.multi-line-text-field__input')
 	private _textarea!: HTMLTextAreaElement;
 
-	private _fade = new ScrollFadeController(this, () => this._textarea);
+	private _fade = new ScrollFadeController(this, () => (this._scrollsInside ? this._textarea : null));
 
 	/** Whether the text can scroll inside the field, and so fade: with a limit,
 	 *  at a fixed height, or where the field cannot grow with its text. */
@@ -218,8 +218,9 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 			// The attribute stays when it is 0 in markup, so the styles read this instead.
 			styleState(this, 'max-rows', this.maxRows > 0);
 		}
-		// A field that no longer scrolls inside would keep the fade it had.
-		if (changed.get('maxRows') !== undefined || changed.get('resize') !== undefined) this._fade.release();
+		// A field that no longer scrolls inside would keep the fade it had. The
+		// controller no longer follows it then, so release the textarea itself.
+		if ((changed.get('maxRows') !== undefined || changed.get('resize') !== undefined) && this._textarea) releaseScrollFade(this._textarea);
 		if (changed.has('resize') && this.resize === 'auto' && this._textarea) {
 			// Manual resize sets inline width/height on the textarea, which would
 			// override field-sizing: content. Clear them when switching to auto.

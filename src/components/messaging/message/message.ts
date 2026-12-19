@@ -61,7 +61,7 @@
  * the composer, and Escape cancels. Saving fires `edit-save` with the text in
  * `detail.value`, as the user typed it: put the new text in the message
  * there. The message then takes `editing` away itself, unless you cancel the
- * event, for instance when saving failed. Cancelling fires `edit-cancel`, as
+ * event, for instance when saving failed. Canceling fires `edit-cancel`, as
  * does saving the same text. Empty text is not saved: delete the message
  * instead. If your composer writes with an nldd-rich-text-editor, put the
  * same editor in `editor`, with the same toolbar: the message fills it with
@@ -161,7 +161,7 @@
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} unsent - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
- * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
+ * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, canceling `edit-cancel`; both take it away.
  * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
  * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `unsent` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time in the place of the avatar on hover and focus, with its actions.
@@ -179,7 +179,7 @@
  *
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
  * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`.
- * @fires edit-cancel - While `editing`, the user cancelled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
+ * @fires edit-cancel - While `editing`, the user canceled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
  */
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';

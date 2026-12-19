@@ -1207,7 +1207,7 @@ describe('nldd-message', () => {
 			expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('.message'));
 		});
 
-		it('stays editing when edit-save is cancelled, and saves no empty text', async () => {
+		it('stays editing when edit-save is canceled, and saves no empty text', async () => {
 			el = await fixture<NLDDMessage>(html());
 			await open();
 			let fired = 0;

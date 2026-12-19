@@ -41,10 +41,11 @@ describe('nldd-attachment', () => {
 		expect($('img')).toBeNull();
 	});
 
-	it('shows an image as a square, named by its file or by alt', async () => {
+	it('shows an image as a square, named by its file, with alt for what it shows', async () => {
 		await loadTokens();
 		el = await fixture(`<nldd-attachment text="Dak.jpg" src="${IMAGE}"></nldd-attachment>`);
-		expect($<HTMLImageElement>('img')!.alt).toBe('Dak.jpg');
+		expect($('.attachment__accessible-file-name')!.textContent).toBe('Dak.jpg');
+		expect($<HTMLImageElement>('img')!.getAttribute('alt')).toBe('');
 		const { width, height } = el.getBoundingClientRect();
 		expect([width, height]).toEqual([64, 64]);
 		expect($('nldd-tooltip')!.getAttribute('text')).toBe('Dak.jpg');
@@ -57,6 +58,38 @@ describe('nldd-attachment', () => {
 		el = await fixture(`<nldd-attachment text="Dak.jpg" supporting-text="2,4 MB" src="${IMAGE}"></nldd-attachment>`);
 		expect($('nldd-tooltip')!.getAttribute('text')).toBe('Dak.jpg, 2,4 MB');
 		expect($('.attachment__supporting-text')).toBeNull();
+		el.text = '';
+		await el.updateComplete;
+		expect($('nldd-tooltip')!.getAttribute('text')).toBe('2,4 MB');
+		expect($('.attachment__accessible-file-name')!.textContent).toBe('2,4 MB');
+	});
+
+	it('gives a screen reader the name and the supporting text of an image once, with or without a link', async () => {
+		/** What a screen reader reads in the tile: text outside aria-hidden, and the alt of an image. */
+		const read = (root: Element): string => [...root.childNodes].map((node) => {
+			if (node.nodeType === Node.TEXT_NODE) return node.textContent!.trim();
+			if (!(node instanceof Element) || node.getAttribute('aria-hidden') === 'true') return '';
+			if (node instanceof HTMLImageElement) return node.alt;
+			return read(node);
+		}).filter(Boolean).join(' ');
+		const count = (text: string, part: string) => text.split(part).length - 1;
+		el = await fixture(`<nldd-attachment text="Dak.jpg" supporting-text="2,4 MB" alt="Een dak met losse pannen" src="${IMAGE}"></nldd-attachment>`);
+		const tile = () => $('.attachment__main')!;
+		expect(read(tile())).toBe('Dak.jpg, 2,4 MB Een dak met losse pannen');
+
+		el.href = '/dak.jpg';
+		await el.updateComplete;
+		expect(tile().localName).toBe('a');
+		await expect.element(tile()).toHaveAccessibleName('Dak.jpg, 2,4 MB Een dak met losse pannen');
+
+		el.alt = '';
+		await el.updateComplete;
+		await expect.element(tile()).toHaveAccessibleName('Dak.jpg, 2,4 MB');
+		expect([count(read(tile()), 'Dak.jpg'), count(read(tile()), '2,4 MB')]).toEqual([1, 1]);
+
+		// The tooltip only shows them: it describes nothing, and is hidden from a screen reader.
+		expect(tile().hasAttribute('aria-describedby')).toBe(false);
+		expect($('nldd-tooltip')!.shadowRoot!.querySelector('.tooltip')!.getAttribute('aria-hidden')).toBe('true');
 	});
 
 	it('shows all of an image with size="lg", within its largest size', async () => {

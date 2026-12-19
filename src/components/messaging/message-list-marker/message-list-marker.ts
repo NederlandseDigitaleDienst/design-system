@@ -13,11 +13,10 @@
  * a line: it comes more often, and lines would crowd the conversation. Use the
  * day for the first message of a day, and the day and time where the
  * conversation picks up again after a pause, as a chat app does. "Vandaag"
- * and "Gisteren" move on by themselves at midnight. `new` is a
- * line in the accent color with "Nieuw", above the first message the reader
- * has not seen. Give both a `heading-level`, one below the title of the
- * conversation, so a screen reader can jump from moment to moment, and to
- * what is new.
+ * and "Gisteren" move on by themselves at midnight. `new` is a line in the
+ * accent color with "Nieuw", above the first message the reader has not seen.
+ * Give both a `heading-level`, one below the title of the conversation, so a
+ * screen reader can jump from moment to moment, and to what is new.
  *
  * `system` is small text without a line, centered, for what the app says
  * about the conversation, not a person: "Bram is toegevoegd". It is no

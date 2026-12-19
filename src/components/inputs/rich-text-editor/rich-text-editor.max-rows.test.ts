@@ -105,6 +105,24 @@ describe('nldd-rich-text-editor – max-rows', () => {
 		expect(release).toHaveBeenCalled();
 	});
 
+	it('scrolls to the caret on focusAtEnd() when the text is taller than max-rows', async () => {
+		removeTokens = loadTokens();
+		type Editor = RichTextEditorEl & { focusAtEnd(): void; view: { state: { doc: { length: number } }; coordsAtPos(pos: number): { top: number; bottom: number } | null } };
+		const editor = await fixture<Editor>('<nldd-rich-text-editor accessible-label="Tekst" max-rows="3" style="width: 320px"></nldd-rich-text-editor>');
+		el = editor;
+		editor.value = lines(20);
+		await waitForUpdate(editor);
+		const scroller = editor.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;
+		expect(scroller.scrollTop).toBe(0);
+		editor.focusAtEnd();
+		await vi.waitFor(() => {
+			const caret = editor.view.coordsAtPos(editor.view.state.doc.length)!;
+			const visible = scroller.getBoundingClientRect();
+			expect(caret.top).toBeGreaterThanOrEqual(visible.top - 1);
+			expect(caret.bottom).toBeLessThanOrEqual(visible.bottom + 1);
+		});
+	});
+
 	it('reflects max-rows, and drops the attribute again at 0', async () => {
 		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst"></nldd-rich-text-editor>');
 		el.maxRows = 8;

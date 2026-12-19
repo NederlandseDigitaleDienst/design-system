@@ -269,6 +269,24 @@ describe('nldd-message-list', () => {
 		expect(shown().localName).toBe('nldd-icon-button');
 	});
 
+	it('keeps the count on the button to the latest on one line, centered, in a narrow list', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''), 'height: 300px; width: 343px');
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		const one = button.getBoundingClientRect().height;
+		el.insertAdjacentHTML('beforeend', Array.from({ length: 11 }, (_, i) => message('Bram', `Nieuw ${i}`)).join(''));
+		await frame();
+		expect(button.querySelector('nldd-button')!.getAttribute('text')).toBe('12 nieuwe berichten');
+		const rect = button.getBoundingClientRect();
+		const list = el.getBoundingClientRect();
+		expect(rect.height).toBe(one);
+		expect(Math.abs((rect.left + rect.right) / 2 - (list.left + list.right) / 2)).toBeLessThan(1);
+	});
+
 	it('keeps the focus on the button to the latest when it starts to count', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 0;

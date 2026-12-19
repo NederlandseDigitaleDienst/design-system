@@ -126,7 +126,7 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 	focusAtEnd(): void {
 		const view = this.view;
 		if (!view) return;
-		view.dispatch({ selection: { anchor: view.state.doc.length } });
+		view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
 		view.focus();
 	}
 

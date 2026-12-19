@@ -109,14 +109,11 @@ export const messageListStyles = css`
 	.message-list__latest-button {
 		position: absolute;
 		inset-block-end: var(--_message-list-latest-button-inset);
-		inset-inline-start: 50%;
+		inset-inline: 0;
+		margin-inline: auto;
 		border-radius: var(--_message-list-latest-button-border-radius);
 		box-shadow: var(--_message-list-latest-button-box-shadow);
-		transform: translateX(-50%);
-	}
-
-	:host(:dir(rtl)) .message-list__latest-button {
-		transform: translateX(50%);
+		width: fit-content;
 	}
 
 	.message-list__latest-button[hidden] {

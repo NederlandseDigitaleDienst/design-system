@@ -13,11 +13,11 @@
  * read back and it leaves you where you are, also when something above grows,
  * such as an image that loads, with a button to go back to the latest. Do
  * messages of others come in meanwhile, the button says how many: "2 nieuwe
- * berichten". A
- * message you send yourself (`outgoing`) always takes you to the latest. Near
- * the top it fires `load-more`, and so it does while the messages do not fill
- * it yet: put the older messages before the first one, with `loading` on
- * while they come, and the messages you were reading stay in place.
+ * berichten". A message you send yourself (`outgoing`) always takes you to the
+ * latest. Near the top it fires `load-more`, and so it does while the messages
+ * do not fill it yet: put the older messages before the first one, with
+ * `loading` on while they come, and the messages you were reading stay in
+ * place.
  *
  * A reply links to the message it replies to: give each message an `id`, and
  * the nldd-message-quote in the reply an `href` of `#` followed by that id,
