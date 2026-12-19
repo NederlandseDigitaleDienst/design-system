@@ -66,6 +66,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **A menu or popover that `popovertarget` on `nldd-button`, `nldd-icon-button` or a segment of `nldd-list-item` opens stays tied to that button when the button moves in the page.** The button let go of it on the move and took it back only at its next render, so until then the overlay had no link back to its button.
 - **The more menu of `nldd-toolbar`, `nldd-menu-bar` and `nldd-document-tab-bar` opens from its button after the bar moved in the page**, such as a teleport or a list that reorders. The bar made a new menu but tied it to its button only at its next render, so until then the button opened nothing.
 - **`nldd-icon-button` with `width="full"` is as high as without.** Its button stood on a line of text and got a pixel of room under it, so a row with it grew by that pixel.
 - **A screen reader hears the value of `nldd-progress-bar` and `nldd-progress-circle` as it shows, and the label once.** With `value-text="350 GB van 500 GB"` it heard "70% voltooid", and with `value-format="fraction"` it heard a percentage too; a fraction now reads "2 van 3 voltooid". The label and the value in view were read a second time beside the bar.

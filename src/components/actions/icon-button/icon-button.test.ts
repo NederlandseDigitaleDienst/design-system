@@ -716,6 +716,16 @@ describe('nldd-icon-button – slotted popup overlay', () => {
 		expect((menu as unknown as { anchorElement: Element | null }).anchorElement).toBeNull();
 	});
 
+	it('anchors the menu of popovertarget again when it is moved, before it renders again', async () => {
+		el = await fixture<HTMLElement>('<div><div><nldd-icon-button icon="ellipsis" accessible-label="Acties" popovertarget="verplaatst-menu"></nldd-icon-button></div><nldd-menu id="verplaatst-menu"></nldd-menu></div>');
+		const button = el.querySelector<NLDDIconButton>('nldd-icon-button')!;
+		await waitForUpdate(button);
+		const menu = el.querySelector('nldd-menu') as unknown as { anchorElement: Element | null };
+		expect(menu.anchorElement).toBe(button);
+		el.append(button);
+		expect(menu.anchorElement).toBe(button);
+	});
+
 	it('opens the overlay on a keyboard click after a pointer gesture that never became a click', async () => {
 		el = await fixture<NLDDIconButton>('<nldd-icon-button icon="ellipsis" accessible-label="Acties"><nldd-menu slot="popup"></nldd-menu></nldd-icon-button>');
 		await waitForUpdate(el);
