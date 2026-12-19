@@ -295,7 +295,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
         accessible-label="Gesprek van team Uitvoering"
       >
         <nldd-message-list-marker
-          variant="event"
+          variant="system"
           text="Noor Bakker is toegevoegd"
         ></nldd-message-list-marker>
         <nldd-message
@@ -411,7 +411,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
 
 **Vraag of je een bericht echt wilt verwijderen.** Wie het al las, mist het daarna, en het kan niet terug. Volg [onomkeerbare actie](irreversible-action.md). Het bericht blijft daarna staan als "Dit bericht is verwijderd", met `deleted`: zo klopt een antwoord dat ernaar verwijst nog. Haal wel de tekst eruit, want wat in het bericht staat, blijft in de pagina.
 
-**Een bericht dat niet aankwam, blijft staan.** Zet het meteen in de lijst als iemand verstuurt, en zet `invalid` erop als het niet aankomt. Opnieuw versturen zet het onderaan, want de ander ziet het pas als het aankomt: zo staan de berichten bij iedereen in dezelfde volgorde. Verwijderen vraagt hier niets, want niemand heeft het gelezen.
+**Een bericht dat niet aankwam, blijft staan.** Zet het meteen in de lijst als iemand verstuurt, en zet `unsent` erop als het niet aankomt. Opnieuw versturen zet het onderaan, want de ander ziet het pas als het aankomt: zo staan de berichten bij iedereen in dezelfde volgorde. Verwijderen vraagt hier niets, want niemand heeft het gelezen.
 
 **Zeg in het veld wat de app al weet.** Met `maxlength` verstuurt de composer niets voorbij de grens, en met `invalid` houd je zelf een bericht tegen, zoals een bericht met een burgerservicenummer. Zo komt een bericht niet eerst in de lijst om daarna als "Niet verstuurd" terug te komen.
 

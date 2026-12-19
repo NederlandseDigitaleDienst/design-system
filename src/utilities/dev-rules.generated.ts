@@ -2206,8 +2206,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "invalid-value-message-list-marker-variant",
-		"message": "`variant` on nldd-message-list-marker takes: event, moment, new.",
-		"context": "nldd-message-list-marker[variant]:not([variant=\"event\"], [variant=\"moment\"], [variant=\"new\"])"
+		"message": "`variant` on nldd-message-list-marker takes: moment, new, system.",
+		"context": "nldd-message-list-marker[variant]:not([variant=\"moment\"], [variant=\"new\"], [variant=\"system\"])"
 	},
 	{
 		"id": "invalid-value-message-quote-background",
