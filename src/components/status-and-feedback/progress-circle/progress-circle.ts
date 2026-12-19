@@ -274,12 +274,12 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 		return `${total} ${completedSuffix}`;
 	}
 
-	/** A value as `value-format` shows it; `spoken` puts a fraction in words: "2 van 3". */
 	/** @internal True when the label shows: there is one, and it is not only for a screen reader. */
 	get _showsText(): boolean {
 		return !!this.text && !this.hideText;
 	}
 
+	/** A value as `value-format` shows it; `spoken` puts a fraction in words: "2 van 3". */
 	private _formatValuePart(value: number, pct: number, spoken = false): string {
 		switch (this.valueFormat) {
 			case 'absolute': return `${value}`;

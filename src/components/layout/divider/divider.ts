@@ -16,7 +16,7 @@
  * @keywords separator, hr, scheidingslijn, label, nieuw, of
  * @related nldd-spacer, nldd-message-list-marker
  *
- * @attr {'neutral'|'accent'} color - Color of the rule and its label: 'neutral' (the default), or 'accent' for a place that asks for attention, such as where the new messages start
+ * @attr {'neutral'|'accent'} color - Color of the rule and its label: 'neutral' (the default), or 'accent' for a place that asks for attention
  * @attr {string} text - Label in the middle of the rule
  * @attr {1|2|3|4|5|6} heading-level - Renders the label as h1–h6, for a label that names what comes after it; absent renders it as text. The look stays the same.
  */

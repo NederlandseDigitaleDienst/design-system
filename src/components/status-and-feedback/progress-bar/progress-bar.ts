@@ -248,7 +248,7 @@ export class NLDDProgressBar extends withTranslations(LitElement, nlddProgressBa
 		return this._showsText || (this.valueDisplay === 'inline' && !!this._displayValue);
 	}
 
-	/** True when the label shows: there is one, and it is not only for a screen reader. */
+	/** @internal True when the label shows: there is one, and it is not only for a screen reader. */
 	get _showsText(): boolean {
 		return !!this.text && !this.hideText;
 	}
