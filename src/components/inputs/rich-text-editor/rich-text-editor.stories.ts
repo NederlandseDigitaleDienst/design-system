@@ -750,6 +750,23 @@ export const EmbeddedMetWerkbalk = {
 	},
 };
 
+export const MetMaxRows = {
+	name: 'Met max-rows',
+	render: () => html`
+		<nldd-rich-text-editor embedded rows="1" max-rows="4" .value=${SAMPLE} accessible-label="Tekst">
+			${formatToolbar({ slot: 'toolbar' })}
+		</nldd-rich-text-editor>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `max-rows` groeit de editor mee tot dat aantal regels; daarna scrolt de tekst binnen de editor, onder de werkbalk die blijft staan. Aan de rand waar nog tekst volgt, vervaagt hij. Zo werkt het veld in `nldd-message-composer`.',
+			},
+		},
+	},
+};
+
 export const WerkbalkElders = {
 	render: () => html`
 		${formatToolbar({ editorId: 'notities' })}

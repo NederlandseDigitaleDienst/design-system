@@ -29,9 +29,12 @@ import { inCodeBlock } from './rich-text-editor.syntax.js';
  * phone, without Tab or Cmd, that is the way to nest. A space where no deeper
  * level exists does nothing, rather than leave an item between two levels. */
 
+/** A new line that continues a list or a quote, and ends an empty item. */
+export const continueMarkup = insertNewlineContinueMarkupCommand({ nonTightLists: false });
+
 /** Enter and Backspace in markdown, in place of the language's own keymap. */
 export const listKeymap: Extension = Prec.high(keymap.of([
-	{ key: 'Enter', run: insertNewlineContinueMarkupCommand({ nonTightLists: false }) },
+	{ key: 'Enter', run: continueMarkup },
 	{ key: 'Backspace', run: deleteMarkupBackward },
 ]));
 

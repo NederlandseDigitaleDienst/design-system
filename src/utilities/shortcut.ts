@@ -57,19 +57,20 @@ export interface DisplayKey {
 	symbol?: boolean;
 }
 
-interface Modifier {
+/** A key a macOS menu shows as a symbol: a modifier, or a key such as Return. */
+interface KeySymbol {
 	symbol: string;
 	name: string;
 }
 
 // In the order macOS lists them in a menu: ⌃⌥⇧⌘.
-const CONTROL: Modifier = { symbol: '⌃', name: 'Control' };
-const OPTION: Modifier = { symbol: '⌥', name: 'Option' };
-const SHIFT: Modifier = { symbol: '⇧', name: 'Shift' };
-const COMMAND: Modifier = { symbol: '⌘', name: 'Command' };
+const CONTROL: KeySymbol = { symbol: '⌃', name: 'Control' };
+const OPTION: KeySymbol = { symbol: '⌥', name: 'Option' };
+const SHIFT: KeySymbol = { symbol: '⇧', name: 'Shift' };
+const COMMAND: KeySymbol = { symbol: '⌘', name: 'Command' };
 const MAC_ORDER = [CONTROL, OPTION, SHIFT, COMMAND];
 
-const MODIFIERS: Record<string, Modifier> = {
+const MODIFIERS: Record<string, KeySymbol> = {
 	ctrl: CONTROL, control: CONTROL, '⌃': CONTROL,
 	alt: OPTION, opt: OPTION, option: OPTION, '⌥': OPTION,
 	shift: SHIFT, '⇧': SHIFT,
@@ -77,16 +78,16 @@ const MODIFIERS: Record<string, Modifier> = {
 };
 
 // The other keys a macOS menu shows as a symbol, under the names they go by.
-const RETURN: Modifier = { symbol: '↩', name: 'Return' };
-const TAB: Modifier = { symbol: '⇥', name: 'Tab' };
-const ESCAPE: Modifier = { symbol: '⎋', name: 'Escape' };
-const DELETE: Modifier = { symbol: '⌫', name: 'Delete' };
-const UP: Modifier = { symbol: '↑', name: 'Up Arrow' };
-const DOWN: Modifier = { symbol: '↓', name: 'Down Arrow' };
-const LEFT: Modifier = { symbol: '←', name: 'Left Arrow' };
-const RIGHT: Modifier = { symbol: '→', name: 'Right Arrow' };
+const RETURN: KeySymbol = { symbol: '↩', name: 'Return' };
+const TAB: KeySymbol = { symbol: '⇥', name: 'Tab' };
+const ESCAPE: KeySymbol = { symbol: '⎋', name: 'Escape' };
+const DELETE: KeySymbol = { symbol: '⌫', name: 'Delete' };
+const UP: KeySymbol = { symbol: '↑', name: 'Up Arrow' };
+const DOWN: KeySymbol = { symbol: '↓', name: 'Down Arrow' };
+const LEFT: KeySymbol = { symbol: '←', name: 'Left Arrow' };
+const RIGHT: KeySymbol = { symbol: '→', name: 'Right Arrow' };
 
-const SYMBOL_KEYS: Record<string, Modifier> = {
+const SYMBOL_KEYS: Record<string, KeySymbol> = {
 	enter: RETURN, return: RETURN, '↩': RETURN,
 	tab: TAB, '⇥': TAB,
 	escape: ESCAPE, esc: ESCAPE, '⎋': ESCAPE,
@@ -115,7 +116,7 @@ export function displayKeys(spec: string, os: OS): DisplayKey[] {
 	if (os !== 'mac') {
 		return keys.map((key) => ({ label: key, name: nameOfSymbol(key) }));
 	}
-	const modifiers = new Set<Modifier>();
+	const modifiers = new Set<KeySymbol>();
 	const rest: DisplayKey[] = [];
 	for (const key of keys) {
 		const modifier = MODIFIERS[key.toLowerCase()];

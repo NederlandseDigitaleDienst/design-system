@@ -3,7 +3,7 @@ const BLOCK = new Set((
 	+ 'header hr li main nav ol p pre section summary table ul'
 ).split(' '));
 
-const MARKUP = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
+const MARKUP = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, mark, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
 
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
 const isBlock = (node: Node): node is Element => isElement(node) && BLOCK.has(node.localName);
@@ -18,11 +18,13 @@ export function hasMarkup(root: ParentNode): boolean {
 function escapeText(text: string): string {
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
-	return text.replace(/\\(?=[!-/:-@[-`{-~])|[`*_[<]|~~/g, (match, at: number) => {
+	return text.replace(/\\(?=[!-/:-@[-`{-~])|[`*_[<]|~~|={2,}/g, (match, at: number) => {
 		const before = text[at - 1];
 		const after = text[at + match.length];
 		if (match === '*' && isSpace(before) && isSpace(after)) return match;
 		if (match === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
+		// Only two at a time mark text, and like `_` not inside a word nor between spaces.
+		if (match[0] === '=' && (match.length > 2 || (isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
 		if (match === '[' && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
 		if (match === '<' && !/[a-z/!]/i.test(after ?? '')) return match;
 		return `\\${match}`;
@@ -63,6 +65,7 @@ function inlineElement(element: Element, escape: boolean): string {
 		case 'i': return mark(content(), '*');
 		case 's':
 		case 'del': return mark(content(), '~~');
+		case 'mark': return mark(content(), '==');
 		case 'code':
 		case 'kbd':
 		case 'samp': return codeSpan(element.textContent!);
@@ -150,7 +153,7 @@ function blocks(parent: Node, escape: boolean): string[] {
 	const out: string[] = [];
 	let run: Node[] = [];
 	const flush = () => {
-		const text = inline(run, escape).split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n').replace(/^(\\?\n)+|\\?\n*$/g, '').trim();
+		const text = inline(run, escape).split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n').replace(/^(\\?\n)+|(\\?\n)+$/g, '').trim();
 		if (text) out.push(text);
 		run = [];
 	};

@@ -130,7 +130,7 @@
  *
  * @element nldd-rich-text-editor
  * @keywords wysiwyg, rich text editor, markdown, teksteditor, message composer, chat, bericht
- * @related nldd-multi-line-text-field, nldd-code-editor
+ * @related nldd-multi-line-text-field, nldd-code-editor, nldd-rich-text, nldd-message-composer
  *
  * @attr {'none'|'vertical'|'auto'} resize - 'none' (fixed) | 'vertical' (drag) | 'auto' (grow, default)
  * @attr {number} rows - Minimum visible rows (the floor in every resize mode). Default: 6.
@@ -141,7 +141,7 @@
  * @attr {boolean} wrap - Wrap long lines (default true; prose wraps)
  * @attr {string} syntax - 'hidden' (default) or 'visible'. 'visible': every formatting mark stays in view, dimmed, a bullet as the character you typed (`-`, `*` or `+`), for people who write markdown. 'hidden': the marks of bold, italic, strikethrough, highlight, inline code, links and the `#` of a heading are hidden and come back where the caret or the selection touches that construct, so the text reads closer to the result while what you edit is still the markdown. A bullet reads as a dot, and shows its character on the line the caret is on. A quote reads as a line on the left per level, at the level the result gives each line, as in nldd-rich-text, with the spaces after a `>` beyond the first hidden and a missing one made room for, so every level is the same step; with the caret anywhere in it, its `>` marks and spaces show instead. A `---` line reads as a divider until the caret is on it, and a code block loses its closing ``` line until the caret is in it, since its own tint and edge already say what it is. Its opening line stays as the head of the block, with only the backticks hidden: the language as a label on the left, the copy button on the right. The numbers of a numbered list stay, in the color of the text: they are content. Read-only and disabled hide every mark, which makes a clean read view. The value is plain markdown either way.
  * @attr {boolean} annotatable - Enable the annotation overlay (off by default). Annotations only render when this is set.
- * @attr {boolean} enter-sends - Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Set automatically by nldd-message-composer.
+ * @attr {boolean} enter-sends - Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Cmd/Ctrl+Enter sends too, also from a code block, except on a task line, where it checks the task. Set automatically by nldd-message-composer.
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Field name for form submission
  * @attr {string} input-id - Sets the id on the editable element. Set automatically by nldd-form-field.
@@ -300,7 +300,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	@property({ type: Boolean, reflect: true })
 	annotatable = false;
 
-	/** Enter sends the text, Shift+Enter starts a new line. See `sendOnEnter`. */
+	/** Enter sends the text, Shift+Enter starts a new line. */
 	@property({ type: Boolean, reflect: true, attribute: 'enter-sends' })
 	enterSends = false;
 

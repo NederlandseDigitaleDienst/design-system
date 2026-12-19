@@ -89,16 +89,26 @@ function toggleMarkers(state: EditorState, from: number, to: number) {
 	return markers.map((marker) => ({ from: marker.from + 1, to: marker.from + 2, insert: check ? 'x' : ' ' }));
 }
 
+/** The changes that toggle the tasks on the lines of the selection. */
+function selectedTaskChanges(state: EditorState) {
+	return state.selection.ranges.flatMap((range) => {
+		const from = state.doc.lineAt(range.from).from;
+		const to = state.doc.lineAt(range.to).to;
+		return toggleMarkers(state, from, to) ?? [];
+	});
+}
+
+/** Whether a line of the selection is a task, so Cmd/Ctrl+Enter checks it. */
+export function selectsTask(state: EditorState): boolean {
+	return selectedTaskChanges(state).length > 0;
+}
+
 /** Checks or unchecks the tasks on the lines of the selection. False when no
  *  line there is a task, so the key does what it would otherwise do. */
 export function toggleTasks(view: EditorView): boolean {
 	const { state } = view;
 	if (state.readOnly) return false;
-	const changes = state.selection.ranges.flatMap((range) => {
-		const from = state.doc.lineAt(range.from).from;
-		const to = state.doc.lineAt(range.to).to;
-		return toggleMarkers(state, from, to) ?? [];
-	});
+	const changes = selectedTaskChanges(state);
 	if (changes.length === 0) return false;
 	view.dispatch({ changes, userEvent: 'input.task' });
 	return true;

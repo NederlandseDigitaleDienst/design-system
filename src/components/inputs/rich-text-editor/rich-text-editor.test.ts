@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './rich-text-editor.js';
 import { mentionToken, unescapeMentionLabel, decodeMentionId } from './rich-text-editor.mention.js';
@@ -47,6 +47,17 @@ describe('nldd-rich-text-editor', () => {
 		(el as RichTextEditorEl).value = 'nieuwe tekst';
 		await waitForUpdate(el);
 		expect(el.shadowRoot!.querySelector('.cm-content')!.textContent).toContain('nieuwe tekst');
+	});
+
+	it('focusAtEnd() focuses the editor with the caret after the text', async () => {
+		const el2 = await withValue('Hallo **wereld**') as RichTextEditorEl & { focusAtEnd(): void; view: { state: { doc: { length: number }; selection: { main: { head: number; empty: boolean } } } } };
+		el2.focusAtEnd();
+		expect(el2.shadowRoot!.activeElement).toBe(el2.shadowRoot!.querySelector('.cm-content'));
+		const { doc, selection } = el2.view.state;
+		expect(doc.length).toBe('Hallo **wereld**'.length);
+		expect(selection.main.empty).toBe(true);
+		expect(selection.main.head).toBe(doc.length);
+		cleanup(el2);
 	});
 
 	it('rendert hybride decoraties (kop, vet, marker-dim)', async () => {
@@ -126,22 +137,6 @@ describe('nldd-rich-text-editor', () => {
 		expect(padding).toBeGreaterThan(0);
 		expect(rights.length).toBeGreaterThan(0);
 		expect(Math.max(...rights)).toBeLessThanOrEqual(textRight + 0.5);
-		cleanup(el2);
-		removeTokens();
-	});
-
-	it('laat met max-rows de fade los zodra de tekst weer past', async () => {
-		const removeTokens = loadTokens();
-		const el2 = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst" max-rows="3" style="width: 320px"></nldd-rich-text-editor>');
-		el2.value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n\n');
-		await el2.updateComplete;
-		await waitForUpdate(el2);
-		const scroller = el2.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;
-		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
-		scroller.scrollTop = scroller.scrollHeight;
-		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
-		el2.value = 'Kort';
-		await vi.waitFor(() => expect(fade()).toBe('0px'));
 		cleanup(el2);
 		removeTokens();
 	});

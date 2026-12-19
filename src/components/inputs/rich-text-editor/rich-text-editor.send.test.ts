@@ -7,7 +7,7 @@ type View = {
 	dispatch(spec: unknown): void;
 	state: { doc: { length: number; toString(): string } };
 };
-type Editor = HTMLElement & { value: string; enterSends: boolean; view: View; updateComplete: Promise<boolean> };
+type Editor = HTMLElement & { value: string; enterSends: boolean; readonly: boolean; disabled: boolean; view: View; updateComplete: Promise<boolean> };
 
 async function editor(markdown: string, attrs = 'enter-sends'): Promise<Editor> {
 	const el = await fixture<Editor>(`<nldd-rich-text-editor accessible-label="Bericht" ${attrs}></nldd-rich-text-editor>`);
@@ -25,10 +25,20 @@ const press = (el: Editor, init: KeyboardEventInit = {}): boolean => el.view.con
 	...init,
 }));
 
+/** Cmd on macOS, Ctrl elsewhere, as CodeMirror resolves `Mod-`. */
+const mod = { metaKey: navigator.platform.includes('Mac'), ctrlKey: !navigator.platform.includes('Mac') };
+
+/** A screen without hover: a touch screen, where shortcuts are not available. */
+function stubTouchScreen(): void {
+	const real = window.matchMedia.bind(window);
+	vi.stubGlobal('matchMedia', (query: string) => (query === '(any-hover: none)' ? { ...real(query), matches: true } : real(query)));
+}
+
 describe('nldd-rich-text-editor – enter-sends', () => {
 	let el: Editor;
 
 	afterEach(() => {
+		vi.unstubAllGlobals();
 		if (el) cleanup(el);
 	});
 
@@ -36,8 +46,8 @@ describe('nldd-rich-text-editor – enter-sends', () => {
 		el = await editor('Hallo');
 		const sent = vi.fn();
 		el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
-		const notHandled = press(el);
-		expect(notHandled).toBe(false);
+		const notCanceled = press(el);
+		expect(notCanceled).toBe(false);
 		expect(sent).toHaveBeenCalledWith('Hallo');
 		expect(el.value).toBe('Hallo');
 	});
@@ -80,6 +90,50 @@ describe('nldd-rich-text-editor – enter-sends', () => {
 		el.addEventListener('send', sent);
 		press(el);
 		expect(sent).not.toHaveBeenCalled();
+	});
+
+	it('sends on Cmd/Ctrl+Enter, also from a code block', async () => {
+		el = await editor('```\nconst a = 1;');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		press(el, mod);
+		expect(sent).toHaveBeenCalledOnce();
+		expect(el.value).toBe('```\nconst a = 1;');
+	});
+
+	it('checks a task on Cmd/Ctrl+Enter rather than sending', async () => {
+		el = await editor('- [ ] Bellen');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		press(el, mod);
+		expect(sent).not.toHaveBeenCalled();
+		expect(el.view.state.doc.toString()).toBe('- [x] Bellen');
+	});
+
+	it('does not send while readonly or disabled', async () => {
+		el = await editor('Hallo');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		for (const state of ['readonly', 'disabled'] as const) {
+			el[state] = true;
+			await el.updateComplete;
+			press(el);
+			press(el, mod);
+			el[state] = false;
+			await el.updateComplete;
+		}
+		expect(sent).not.toHaveBeenCalled();
+		expect(el.value).toBe('Hallo');
+	});
+
+	it('starts a new line on Enter on a touch screen', async () => {
+		el = await editor('Hallo');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		stubTouchScreen();
+		press(el);
+		expect(sent).not.toHaveBeenCalled();
+		expect(el.view.state.doc.toString()).toBe('Hallo\n');
 	});
 
 	it('does nothing of the kind without enter-sends', async () => {

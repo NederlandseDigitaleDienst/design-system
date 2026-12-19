@@ -206,7 +206,7 @@ export const richTextEditorStyles = css`
 		/* Room for the caret's own ink at the first and last position of a line.
 		   Without it the edge carets are clipped. nldd-message-composer insets the
 		   text further than its toolbar. */
-		--_rich-text-editor-padding-inline: max(var(--_rich-text-editor-caret-width), var(--context-rich-text-editor-inline-padding, 0px));
+		--_rich-text-editor-padding-inline: max(var(--_rich-text-editor-caret-width), var(--context-rich-text-editor-padding-inline, 0px));
 	}
 
 
@@ -281,9 +281,9 @@ export const richTextEditorStyles = css`
 		position: absolute;
 		top: 100%;
 		inset-inline: 0;
-		height: var(--_rich-text-editor-stuck-fade-size);
 		background-image: linear-gradient(to bottom, var(--_rich-text-editor-toolbar-background-color), transparent);
 		pointer-events: none;
+		height: var(--_rich-text-editor-stuck-fade-size);
 	}
 
 	:host([embedded]) .rich-text-editor:has(> slot[name="toolbar"]:not([hidden])) {
@@ -368,8 +368,8 @@ export const richTextEditorStyles = css`
 	}
 
 	:host([max-rows]) .cm-scroller {
-		overflow-y: auto;
 		max-height: min(calc(var(--_rich-text-editor-max-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block) + var(--_rich-text-editor-text-gap)), var(--_rich-text-editor-max-height));
+		overflow-y: auto;
 	}
 
 	${scrollFade(':host([max-rows]) .cm-scroller', { grip: ':host([max-rows][resize="vertical"]) .cm-scroller' })}

@@ -11,6 +11,8 @@ describe('toMarkdown', () => {
 	it.each([
 		['headings and paragraphs', '<h2>Stukken  van\n de aanvraag</h2><p>Een</p><p>Twee</p>', '## Stukken van de aanvraag\n\nEen\n\nTwee'],
 		['bold, italic and struck', '<p>Dit is <strong>vet</strong>, <em>schuin</em> en <s>weg</s>.</p>', 'Dit is **vet**, *schuin* en ~~weg~~.'],
+		['a highlight', '<p>Dit is <mark>gemarkeerd</mark>.</p>', 'Dit is ==gemarkeerd==.'],
+		['a backslash at the end', '<p><strong>Map</strong> C:\\</p><p>Twee</p>', '**Map** C:\\\n\nTwee'],
 		['spaces outside the marks', '<p>Dit is<strong> vet </strong>hier</p>', 'Dit is **vet** hier'],
 		['an empty mark', '<p>Niets <strong></strong><code></code>hier</p>', 'Niets hier'],
 		['a link', '<p>Zie <a href="https://voorbeeld.nl/a">het dossier</a>.</p>', 'Zie [het dossier](https://voorbeeld.nl/a).'],
@@ -36,6 +38,7 @@ describe('toMarkdown', () => {
 	it('gives text without markup as it is', () => {
 		expect(convert('<p>2 * 3 * 4, aantal_dagen en *sterren*</p><p>1. Eerst<br>- Dan</p>')).toBe('2 * 3 * 4, aantal_dagen en *sterren*\n\n1. Eerst\n- Dan');
 		expect(convert('')).toBe('');
+		expect(convert('<p>pad C:\\</p>')).toBe('pad C:\\');
 	});
 
 	it('escapes only what would read as markup', () => {
@@ -47,5 +50,6 @@ describe('toMarkdown', () => {
 		expect(escaped('- Punt')).toBe('\\- Punt');
 		expect(escaped('3. Punt')).toBe('3\\. Punt');
 		expect(escaped('&gt; Citaat')).toBe('\\> Citaat');
+		expect(escaped('==licht== a == b, a==b en ===')).toBe('\\==licht\\== a == b, a==b en ===');
 	});
 });

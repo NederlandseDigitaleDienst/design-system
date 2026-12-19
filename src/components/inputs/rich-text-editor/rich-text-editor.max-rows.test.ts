@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './rich-text-editor.js';
@@ -56,6 +56,20 @@ describe('nldd-rich-text-editor – max-rows', () => {
 		el.maxRows = 4;
 		await el.updateComplete;
 		expect(getComputedStyle(scroller).maskImage).toContain('linear-gradient');
+	});
+
+	it('releases the fade once the text fits again', async () => {
+		removeTokens = loadTokens();
+		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst" max-rows="3" style="width: 320px"></nldd-rich-text-editor>');
+		el.value = lines(10);
+		await el.updateComplete;
+		await waitForUpdate(el);
+		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		scroller.scrollTop = scroller.scrollHeight;
+		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+		el.value = 'Kort';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
 	});
 
 	it('reflects max-rows, and drops the attribute again at 0', async () => {

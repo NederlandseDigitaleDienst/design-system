@@ -38,6 +38,10 @@ describe('toPlainHtml', () => {
 			.toBe('<p>Een<br>twee</p><p>Met <a href="https://voorbeeld.nl/">link</a></p><p>Nieuw</p>');
 	});
 
+	it('gives a link without an address it can read as its text', async () => {
+		expect(await convert('<p><nldd-link href="http://[" text="kapot"></nldd-link> en <a href="http://[">ook</a></p>')).toBe('<p>kapot en <a>ook</a></p>');
+	});
+
 	it('gives the code of a code viewer with its language', async () => {
 		expect(await convert('<nldd-code-viewer language="js">const a = 1;</nldd-code-viewer>')).toBe('<pre><code class="language-js">const a = 1;</code></pre>');
 	});
