@@ -15,8 +15,9 @@ nldd-page
   └─ nldd-simple-section
        ├─ nldd-title               slot="header", waar het over gaat
        ├─ nldd-title               heading-level="2", "Berichten"
+       ├─ nldd-spacer              size="16"
        ├─ nldd-message             variant="plain", een per bericht
-       ├─ nldd-spacer
+       ├─ nldd-spacer              size="24"
        └─ nldd-message-composer
             └─ nldd-rich-text-editor    alleen als opmaak nodig is
 ```
