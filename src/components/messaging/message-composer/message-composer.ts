@@ -31,8 +31,10 @@
  * Sending fires `send` with the text. The composer then empties the field and
  * keeps focus in it, so the next message can follow; cancel the event to keep
  * the text, for instance when sending failed. Empty text, or only spaces, is
- * not sent: the press puts focus in the field. In a form, sending submits the
- * form, with the text under `name`, before the field is emptied.
+ * not sent: the press puts focus in the field. A press on another button,
+ * such as the paperclip or the cross of an attachment, leaves the focus where
+ * it is, so on a phone it does not open the keyboard. In a form, sending
+ * submits the form, with the text under `name`, before the field is emptied.
  *
  * With `attachable` you can add files: with a paperclip before the text, by
  * dropping them, and by pasting them, such as a screenshot. Inside an
@@ -327,6 +329,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._editorTextFocused = false;
 		});
 		this.addEventListener('dismiss', this._handleAttachmentDismiss);
+		this.addEventListener('mousedown', this._handlePress, true);
 		// Before the editor, which would put the text of a file in the message.
 		this.addEventListener('paste', this._handlePaste, true);
 	}
@@ -606,6 +609,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (!this._showsCount) return;
 		this._countTimer = window.setTimeout(() => this._announce(this._counterText), COUNT_DELAY_MS);
 	}
+
+	/** A press on a button or link leaves the focus where it is. Safari focuses
+	 *  no button on a press, and delegatesFocus then hands it to the field: on a
+	 *  phone that opens the keyboard. The field and the editor take a press as
+	 *  usual, and so does the frame around them. */
+	private _handlePress = (event: MouseEvent): void => {
+		const path = event.composedPath();
+		if (this._editor && path.includes(this._editor)) return;
+		if (path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) event.preventDefault();
+	};
 
 	/** The app removes the attachment, now or later, and focus goes with it. Only
 	 *  for a keyboard: after a tap, focus in the field would open the keyboard. */

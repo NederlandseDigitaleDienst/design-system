@@ -18,6 +18,7 @@ export const messageComposerStyles = css`
 		--_message-composer-attachments-scroll-padding: var(--primitives-space-24);
 		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-inset) - var(--semantics-input-fields-border-width));
 		--_message-composer-button-focus-z-index: 1;
+		--_message-composer-primary-button-width: var(--primitives-space-48);
 		--_message-composer-text-controls-gap: var(--primitives-space-8);
 		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
 		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
@@ -201,6 +202,7 @@ export const messageComposerStyles = css`
 
 	.message-composer__primary-button {
 		display: flex;
+		width: var(--_message-composer-primary-button-width);
 		transition: opacity var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default), display var(--primitives-transition-duration-fast);
 		transition-behavior: allow-discrete;
 	}

@@ -10,6 +10,7 @@ function renderPrimaryButton(component: NLDDMessageComposer): TemplateResult {
 			<nldd-icon-button
 				appearance="primary"
 				size="sm"
+				width="full"
 				icon="stop-filled"
 				text=${component._t('components.message-composer.stop-action')}
 				?disabled=${component.disabled}
@@ -21,6 +22,7 @@ function renderPrimaryButton(component: NLDDMessageComposer): TemplateResult {
 		<nldd-icon-button
 			appearance="primary"
 			size="sm"
+			width="full"
 			icon="send"
 			text=${component._t('components.message-composer.send-action')}
 			shortcut="Enter"

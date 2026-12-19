@@ -204,6 +204,49 @@ describe('nldd-message-composer', () => {
 		cleanup(form);
 	});
 
+	it('leaves the focus where it is on a press on a button, so Safari gives the field no focus and a phone no keyboard', async () => {
+		el = await fixture(`
+			<nldd-message-composer attachable>
+				<nldd-attachment slot="attachments" text="offerte.pdf" dismissible></nldd-attachment>
+			</nldd-message-composer>
+		`);
+		const attachment = el.querySelector('nldd-attachment')!;
+		await waitForUpdate(el);
+		await waitForUpdate(attachment);
+		const press = (target: Element) => {
+			const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true });
+			target.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		const inner = (button: Element) => button.shadowRoot!.querySelector('button')!;
+		expect(press(inner(attachment.shadowRoot!.querySelector('nldd-icon-button')!))).toBe(true);
+		expect(press(inner(el.shadowRoot!.querySelector('.message-composer__attach-button nldd-icon-button')!))).toBe(true);
+		expect(press(textarea(el))).toBe(false);
+		expect(press(frame(el))).toBe(false);
+	});
+
+	describe('the send button', () => {
+		let unloadTokens: () => void;
+		beforeEach(() => { unloadTokens = loadTokens(); });
+		afterEach(() => unloadTokens());
+
+		it('is wider than it is high, keeps the field at its height, and the stop button is as wide, so nothing jumps', async () => {
+			el = await fixture('<nldd-message-composer style="display: block; width: 400px"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const height = frame(el).getBoundingClientRect().height;
+			type(el, 'Hallo');
+			await waitForUpdate(el);
+			// The field does not grow when the button comes.
+			expect(frame(el).getBoundingClientRect().height).toBe(height);
+			const size = () => primaryButton(el).getBoundingClientRect();
+			expect(Math.round(size().width)).toBe(48);
+			expect(size().width).toBeGreaterThan(size().height);
+			el.busy = true;
+			await waitForUpdate(el);
+			expect(Math.round(size().width)).toBe(48);
+		});
+	});
+
 	describe('text that does not fit on one line', () => {
 		let unloadTokens: () => void;
 		beforeEach(() => { unloadTokens = loadTokens(); });
