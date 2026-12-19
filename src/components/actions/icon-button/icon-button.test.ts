@@ -403,6 +403,15 @@ describe('nldd-icon-button – width', () => {
 		expect(el.style.getPropertyValue('--_icon-button-width')).toBe('100%');
 	});
 
+	it('is as high with width="full" as without, as its button stands on no line of text', async () => {
+		el = await fixture<NLDDIconButton>('<nldd-icon-button icon="dismiss" text="X" size="sm" tooltip-timing="never"></nldd-icon-button>');
+		await waitForUpdate(el);
+		const height = el.getBoundingClientRect().height;
+		el.width = 'full';
+		await waitForUpdate(el);
+		expect(el.getBoundingClientRect().height).toBe(height);
+	});
+
 	it('ignores invalid width values', async () => {
 		el = await fixture<NLDDIconButton>('<nldd-icon-button icon="dismiss" text="X" width="not-a-length" tooltip-timing="never"></nldd-icon-button>');
 		await waitForUpdate(el);

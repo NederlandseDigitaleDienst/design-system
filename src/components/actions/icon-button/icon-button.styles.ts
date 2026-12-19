@@ -297,7 +297,7 @@ export const iconButtonStyles = css`
 	}
 
 	:host([width="full"]) {
-		display: block;
+		display: flex;
 		width: 100%;
 		flex-grow: 1;
 	}
