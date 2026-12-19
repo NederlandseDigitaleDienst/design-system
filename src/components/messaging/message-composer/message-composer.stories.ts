@@ -191,27 +191,6 @@ export const MetBijlagen = {
 	},
 };
 
-export const MetMaxlength = {
-	name: 'Met maxlength',
-	render: () => html`
-		<nldd-message-composer
-			placeholder="Schrijf een bericht"
-			accessible-label="Bericht"
-			maxlength="60"
-			.value=${'Ik stuur de offerte voor de dakisolatie morgen op, samen met'}
-			@send=${log}
-		></nldd-message-composer>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Met `maxlength` verschijnt de telling onder het veld vanaf 80% van de grens. Je kunt verder typen, zodat je niets kwijtraakt bij plakken. Voorbij de grens wordt de telling en de rand rood en verstuurt de knop niets.',
-			},
-		},
-	},
-};
-
 export const ToestandBusy = {
 	name: 'Toestand busy',
 	render: () => html`
@@ -254,6 +233,27 @@ export const ToestandInvalid = {
 		docs: {
 			description: {
 				story: 'Met `invalid` haalt de tekst een controle van de app niet. De rand wordt rood en `error-text` staat onder het veld. De knop verstuurt niets tot de app `invalid` weghaalt, hier zodra je de tekst aanpast.',
+			},
+		},
+	},
+};
+
+export const MetMaxlength = {
+	name: 'Met maxlength',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			maxlength="60"
+			.value=${'Ik stuur de offerte voor de dakisolatie morgen op, samen met'}
+			@send=${log}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `maxlength` verschijnt de telling onder het veld vanaf 80% van de grens. Je kunt verder typen, zodat je niets kwijtraakt bij plakken. Voorbij de grens wordt de telling en de rand rood en verstuurt de knop niets.',
 			},
 		},
 	},

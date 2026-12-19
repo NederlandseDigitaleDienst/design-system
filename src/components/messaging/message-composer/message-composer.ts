@@ -71,7 +71,7 @@
  * allowed. The border turns red and `error-text`, when set, stands under the
  * field and describes it. The press sends nothing while it is `invalid`; take
  * it away when the text changes. A message the server did not take is not the
- * field's: it stands in the list, `invalid` on its nldd-message.
+ * field's: it stands in the list, `unsent` on its nldd-message.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
  * process. The send button becomes a stop button that fires `stop`, and Enter
@@ -761,8 +761,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	private _send(): void {
-		// The count waiting to be read is gone with the text, or gives way to the reason.
-		this._count.cancel();
 		if (this.disabled || this.busy) return;
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
@@ -777,7 +775,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			const reason = this._count.tooLong
 				? this._t('components.message-composer.too-long-error-text', { max: this.maxlength! })
 				: this.errorText;
-			if (reason) this._announce(reason);
+			// The count waiting to be read gives way to the reason.
+			if (reason) {
+				this._count.cancel();
+				this._announce(reason);
+			}
 			return;
 		}
 		const send = new CustomEvent<MessageComposerSendDetail>('send', {

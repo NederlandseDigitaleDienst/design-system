@@ -168,9 +168,9 @@ function blocks(parent: Node, escape: boolean): string[] {
 }
 
 /**
- * The HTML in `root` as Markdown (GitHub flavored). HTML without any markup,
- * only paragraphs and line breaks, comes out as the plain text it is, so
- * nothing in it gets a backslash.
+ * The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.
+ * HTML without any markup, only paragraphs and line breaks, comes out as the
+ * plain text it is, so nothing in it gets a backslash.
  */
 export function toMarkdown(root: ParentNode & Node): string {
 	return blocks(root, hasMarkup(root)).join('\n\n');

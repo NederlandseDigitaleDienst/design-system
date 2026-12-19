@@ -17,9 +17,9 @@ export const fileFieldStyles = css`
 		--_file-field-inline-padding: var(--semantics-controls-md-inline-padding);
 		--_file-field-value-color: var(--semantics-content-color);
 		--_file-field-text-font: var(--semantics-input-fields-md-text-font);
-		--_file-field-edit-button-group-padding-right: calc((var(--_file-field-min-size) - var(--semantics-controls-sm-min-size)) / 2);
-		--_file-field-nested-control-corner-radius: calc(var(--_file-field-corner-radius) - var(--_file-field-edit-button-group-padding-right));
-		--_file-field-edit-button-group-is-narrow-padding-right: var(--_file-field-edit-button-group-padding-right);
+		--_file-field-nested-control-inset: calc((var(--_file-field-min-size) - var(--semantics-controls-sm-min-size)) / 2);
+		--_file-field-nested-control-corner-radius: calc(var(--_file-field-corner-radius) - var(--_file-field-nested-control-inset));
+		--_file-field-edit-button-group-is-narrow-padding-right: var(--_file-field-nested-control-inset);
 		--_file-field-validation-icon-area-padding-right: var(--_file-field-inline-padding);
 		--_file-field-validation-icon-size: var(--semantics-input-fields-md-validation-icon-size);
 		--_file-field-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
@@ -70,7 +70,7 @@ export const fileFieldStyles = css`
 		--_file-field-min-size: var(--semantics-controls-sm-min-size);
 		--_file-field-inline-padding: var(--semantics-controls-sm-inline-padding);
 		--_file-field-text-font: var(--semantics-input-fields-sm-text-font);
-		--_file-field-edit-button-group-padding-right: calc((var(--_file-field-min-size) - var(--semantics-controls-xs-min-size)) / 2);
+		--_file-field-nested-control-inset: calc((var(--_file-field-min-size) - var(--semantics-controls-xs-min-size)) / 2);
 		--_file-field-edit-button-group-is-narrow-padding-right: var(--primitives-space-6);
 		--_file-field-validation-icon-size: var(--semantics-input-fields-sm-validation-icon-size);
 		--_file-field-file-icon-size: var(--primitives-space-20);
@@ -476,7 +476,7 @@ export const fileFieldStyles = css`
 		position: relative;
 		flex-shrink: 0;
 		gap: var(--_file-field-button-group-gap);
-		padding-right: var(--_file-field-edit-button-group-padding-right);
+		padding-right: var(--_file-field-nested-control-inset);
 		align-items: center;
 	}
 

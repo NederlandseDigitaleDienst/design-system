@@ -28,10 +28,10 @@ export const messageComposerStyles = css`
 		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
 		--_message-composer-max-lines: 10;
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
+		--_message-composer-drop-area-background-color: color-mix(in oklab, var(--semantics-drop-targets-is-over-background-color) calc(var(--primitives-opacity-90) * 100%), transparent);
 		--_message-composer-drop-area-z-index: 2;
 		--_message-composer-drop-area-border-width: var(--semantics-drop-targets-border-width);
 		--_message-composer-drop-area-border-color: var(--semantics-drop-targets-is-over-border-color);
-		--_message-composer-drop-area-background-color: color-mix(in oklab, var(--semantics-drop-targets-is-over-background-color) calc(var(--primitives-opacity-90) * 100%), transparent);
 		--_message-composer-drop-area-gap: var(--primitives-space-8);
 		--_message-composer-drop-area-content-color: var(--semantics-content-color);
 		--_message-composer-drop-icon-size: var(--primitives-space-24);

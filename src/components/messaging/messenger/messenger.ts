@@ -76,7 +76,6 @@ import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
 import { focusAsLastInput } from '../../../utilities/return-focus.js';
 import '../message-list/message-list.js';
-import '../message-composer/message-composer.js';
 
 /** A screen this low has no room for the messages and the field apart: every phone
  *  in landscape. In rem, as the breakpoints are. */
