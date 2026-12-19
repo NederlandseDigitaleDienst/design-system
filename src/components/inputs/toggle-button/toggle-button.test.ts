@@ -900,6 +900,13 @@ describe('nldd-toggle-button – width', () => {
 		expect(widths(el)).toEqual([[320, 320], [320, 320], [320, 320]]);
 	});
 
+	it('is as tall with full as without', async () => {
+		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="full" icon="plus" accessible-label="Vet"></nldd-toggle-button><nldd-toggle-button icon="plus" accessible-label="Vet"></nldd-toggle-button></div>');
+		await waitForUpdate(el);
+		const [full, own] = [...el.querySelectorAll('nldd-toggle-button')].map((button) => button.getBoundingClientRect().height);
+		expect(full).toBe(own);
+	});
+
 	it('takes a CSS length, and leaves a value that is none alone', async () => {
 		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="200px" text="Vet"></nldd-toggle-button><nldd-toggle-button width="breed" text="Vet"></nldd-toggle-button><nldd-toggle-button text="Vet"></nldd-toggle-button></div>');
 		await waitForUpdate(el);
