@@ -115,6 +115,7 @@ nldd-popover                             een voor het hele gesprek
           ></nldd-message-list-marker>
           <nldd-message
             author="Anouk de Vries"
+            datetime="2026-12-10T14:32"
             actions="react copy"
           >
             <nldd-avatar
@@ -128,6 +129,7 @@ nldd-popover                             een voor het hele gesprek
           </nldd-message>
           <nldd-message
             author="Jij"
+            datetime="2026-12-10T14:33"
             outgoing
           >
             <nldd-attachment
@@ -149,6 +151,7 @@ nldd-popover                             een voor het hele gesprek
           </nldd-message>
           <nldd-message
             author="Anouk de Vries"
+            datetime="2026-12-10T14:35"
             actions="react copy"
             reactions='[{"emoji": "👍", "count": 1, "mine": true}]'
           >
@@ -167,6 +170,7 @@ nldd-popover                             een voor het hele gesprek
           ></nldd-message-list-marker>
           <nldd-message
             author="Anouk de Vries"
+            datetime="2026-12-10T14:41"
             actions="react copy"
           >
             <nldd-avatar
@@ -259,7 +263,10 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
       <nldd-spacer size="24"></nldd-spacer>
       <nldd-messenger>
         <nldd-message-list accessible-label="Gesprek met Mijn Dienst">
-          <nldd-message author="Mijn Dienst">
+          <nldd-message
+            author="Mijn Dienst"
+            datetime="2026-12-10T11:00"
+          >
             <nldd-rich-text spacing="tight">
               <p>Hoi! Wat wil je weten?</p>
             </nldd-rich-text>
@@ -305,6 +312,7 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
         ></nldd-message-list-marker>
         <nldd-message
           author="Anouk de Vries"
+          datetime="2026-12-10T09:12"
           actions="react reply copy"
           reactions='[{"emoji": "🎉", "count": 2, "mine": true, "names": ["Bram Jansen"]}, {"emoji": "👍", "count": 1, "names": ["Noor Bakker"]}]'
         >
@@ -320,6 +328,7 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
         <nldd-message
           id="bericht-2"
           author="Bram Jansen"
+          datetime="2026-12-10T09:14"
           actions="react reply copy"
           reactions='[{"emoji": "👀", "count": 1, "names": ["Anouk de Vries"]}]'
         >
@@ -334,6 +343,7 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
         </nldd-message>
         <nldd-message
           author="Jij"
+          datetime="2026-12-10T09:15"
           outgoing
           actions="copy edit delete"
           reactions='[{"emoji": "👍", "count": 2, "names": ["Anouk de Vries", "Bram Jansen"]}]'
@@ -355,6 +365,7 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
         </nldd-message>
         <nldd-message
           author="Bram Jansen"
+          datetime="2026-12-10T09:16"
           actions="react reply copy"
         >
           <nldd-avatar
@@ -447,6 +458,7 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
       <nldd-message-list accessible-label="Gesprek met de assistent">
         <nldd-message
           author="Jij"
+          datetime="2026-12-10T10:02"
           outgoing
         >
           <nldd-rich-text spacing="tight">
@@ -456,6 +468,7 @@ Staat er een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-
         <nldd-message
           variant="plain"
           author="Assistent"
+          datetime="2026-12-10T10:02"
           ai
           actions="copy rate retry"
           show-actions

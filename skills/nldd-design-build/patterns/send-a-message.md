@@ -40,6 +40,7 @@ nldd-page
       <nldd-message
         variant="plain"
         author="Team Uitvoering"
+        datetime="2026-12-10T13:45"
       >
         <nldd-avatar
           slot="avatar"
@@ -95,6 +96,7 @@ nldd-page
       <nldd-message
         variant="plain"
         author="Team Uitvoering"
+        datetime="2026-12-10T13:45"
       >
         <nldd-avatar
           slot="avatar"

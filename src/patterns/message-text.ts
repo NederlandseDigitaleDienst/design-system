@@ -34,3 +34,12 @@ export function fromMarkdown(value: string): HTMLElement {
 	template.innerHTML = marked.parse(value, { async: false });
 	return richText(toPlainHtml(template.content.childNodes));
 }
+
+/**
+ * The time it is now as the `datetime` of a message: the local date and time,
+ * to the minute, so the message shows the time on the clock of the reader.
+ */
+export function now(date = new Date()): string {
+	const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+	return local.toISOString().slice(0, 16);
+}

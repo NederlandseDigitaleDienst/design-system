@@ -1,7 +1,7 @@
 import markup from './send-a-message.html?raw';
 import rich from './send-a-message.rich.html?raw';
 import { wireAttachments } from '../attachments.js';
-import { fromMarkdown, fromTyped } from '../message-text.js';
+import { fromMarkdown, fromTyped, now } from '../message-text.js';
 import { patternStory } from '../pattern-story.js';
 
 export default {
@@ -16,6 +16,7 @@ function wire(root: HTMLElement): void {
 		const message = document.createElement('nldd-message');
 		message.setAttribute('variant', 'plain');
 		message.setAttribute('author', 'Jij');
+		message.setAttribute('datetime', now());
 		message.setAttribute('outgoing', '');
 		const avatar = document.createElement('nldd-avatar');
 		avatar.setAttribute('slot', 'avatar');

@@ -3,7 +3,7 @@ import assistant from './chat.assistant.html?raw';
 import contact from './chat.contact.html?raw';
 import team from './chat.team.html?raw';
 import { wireAttachments } from '../attachments.js';
-import { fromTyped } from '../message-text.js';
+import { fromTyped, now } from '../message-text.js';
 import { patternStory } from '../pattern-story.js';
 
 export default {
@@ -34,6 +34,7 @@ function toLatest(list: Element, message: Element): void {
 function addOwn(list: Element, value: string, attachTo?: (message: Element) => void): HTMLElement {
 	const message = document.createElement('nldd-message');
 	message.setAttribute('author', 'Jij');
+	message.setAttribute('datetime', now());
 	message.setAttribute('outgoing', '');
 	attachTo?.(message);
 	// Files can go without text.
@@ -212,6 +213,7 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 		const answer = document.createElement('nldd-message') as Message;
 		answer.setAttribute('variant', 'plain');
 		answer.setAttribute('author', 'Assistent');
+		answer.setAttribute('datetime', now());
 		answer.setAttribute('ai', '');
 		answer.setAttribute('busy', '');
 		answer.setAttribute('actions', 'copy rate retry');

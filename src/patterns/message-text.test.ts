@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fromMarkdown, fromTyped } from './message-text.js';
+import { fromMarkdown, fromTyped, now } from './message-text.js';
 
 describe('de tekst van een bericht', () => {
 	it('houdt de regeleinden en alinea\'s van wat iemand typt', () => {
@@ -16,5 +16,11 @@ describe('de tekst van een bericht', () => {
 		expect(fromMarkdown('Er **mist**\nnog een foto').innerHTML.trim()).toBe('<p>Er <strong>mist</strong><br>nog een foto</p>');
 		const unsafe = fromMarkdown('[a](javascript:alert(1)) <img src="/x" onerror="alert(1)"> <script>alert(1)</script>');
 		expect(unsafe.querySelector('script, [onerror], [href]')).toBeNull();
+	});
+
+	it('geeft de tijd van nu als de lokale datetime van een bericht, op de minuut', () => {
+		const date = new Date(2026, 11, 10, 14, 32, 45);
+		expect(now(date)).toBe('2026-12-10T14:32');
+		expect(new Date(now(date)).getHours()).toBe(14);
 	});
 });
