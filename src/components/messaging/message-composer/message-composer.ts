@@ -87,8 +87,9 @@
  * stand against the right edge while the field is empty, and move over for the
  * send button when it comes. What else belongs to the message you are writing,
  * such as the message you reply to, or suggestions for what to ask, goes in
- * `top`. A message you edit is edited in its own place: see `editing` on
- * nldd-message.
+ * `top`. When a keyboard user dismisses the nldd-message-quote of a reply
+ * there and the app removes it, focus goes to the field. A message you edit
+ * is edited in its own place: see `editing` on nldd-message.
  *
  * Name it with `accessible-label`: a placeholder is no name, and a message
  * field usually has no visible label.
@@ -475,18 +476,24 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal Called by the shared window listeners in file-drop.ts. */
 	_setDrag(state: DragState): void {
-		this._dropping = state === 'over' && !this.disabled;
+		this._dropping = state === 'over' && this._takesDrops;
+	}
+
+	/** Whether it can take a file now: not while disabled, in a `closed`
+	 *  messenger, or out of view. */
+	private get _takesDrops(): boolean {
+		return !this.disabled && !this._dropZone?.matches('nldd-messenger[closed]') && this.checkVisibility();
 	}
 
 	private _handleDragOver = (event: DragEvent): void => {
-		// Left alone while disabled: the window listeners then refuse the drop.
-		if (this.disabled || !carriesFiles(event.dataTransfer)) return;
+		// Left alone when it cannot take it: the window listeners then refuse the drop.
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
 		event.preventDefault();
 		event.dataTransfer!.dropEffect = 'copy';
 	};
 
 	private _handleDrop = (event: DragEvent): void => {
-		if (this.disabled || !carriesFiles(event.dataTransfer)) return;
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
 		event.preventDefault();
 		this._attach(looseFiles(event.dataTransfer!));
 	};
@@ -622,16 +629,28 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The app removes the attachment, now or later, and focus goes with it. Only
 	 *  for a keyboard: after a tap, focus in the field would open the keyboard. */
 	private _handleAttachmentDismiss = (event: Event): void => {
+		let focused = document.activeElement;
+		while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+		const byKeyboard = Boolean(focused?.matches(':focus-visible'));
+		// The quote of a reply in `top`: the field is what is left to go to.
+		const quote = event.target as HTMLElement;
+		if (quote.localName === 'nldd-message-quote' && this._inTop(quote)) {
+			this._dismissed = byKeyboard && quote.matches(':focus-within') ? { attachment: quote, neighbors: [] } : null;
+			return;
+		}
 		const attachments = this._attachments;
 		const index = attachments.indexOf(event.target as HTMLElement);
 		if (index < 0) return;
 		this._dismissedAttachments.add(attachments[index]);
-		let focused = document.activeElement;
-		while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
-		this._dismissed = focused?.matches(':focus-visible')
+		this._dismissed = byKeyboard
 			? { attachment: attachments[index], neighbors: [...attachments.slice(index + 1), ...attachments.slice(0, index).reverse()] }
 			: null;
 	};
+
+	/** Whether `element` stands in `top`, itself or in an element of the app there. */
+	private _inTop(element: Element): boolean {
+		return [...this.children].some((child) => child.slot === 'top' && child.contains(element));
+	}
 
 	private _focusAfterDismiss(): void {
 		if (!this._dismissed || this._dismissed.attachment.isConnected) return;

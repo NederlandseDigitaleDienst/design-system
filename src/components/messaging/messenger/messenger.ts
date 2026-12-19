@@ -42,13 +42,15 @@
  *
  * A `closed` conversation goes on elsewhere or has ended, such as in another
  * tab or by the other side: the field makes way for the reason in
- * `closed-text`, and a button in `closed` can take it up again here. The field
+ * `closed-text`, and a button in `closed` can take it up again here. Focus in
+ * the field goes to that button, or to the messages without one. The field
  * keeps what it held, and comes back with it when `closed` goes, with the
  * focus if it was on that button. A screen reader hears either line once, and
  * again when the user sends or tries again while it holds.
  *
  * With `attachable` on the composer, a file can be dropped anywhere on the
- * messenger: the composer takes it.
+ * messenger: the composer takes it. Not while it is `closed`, as the field
+ * is not there to show it.
  *
  * @element nldd-messenger
  * @keywords chat, chatvenster, gesprek, conversation, berichten, messaging
@@ -178,8 +180,11 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	private _handleSend = (event: Event): void => {
 		if (!this.reconnecting && !this.closed) return;
+		// Only the composer's own: the `send` of an editor in it is a request the
+		// composer may still turn down, as empty, busy, invalid or too long.
+		if (!(event.target instanceof Element) || event.target.localName !== 'nldd-message-composer') return;
 		const footer = this.querySelector(':scope > [slot="footer"]');
-		if (!footer || !(event.target instanceof Node) || !footer.contains(event.target)) return;
+		if (!footer?.contains(event.target)) return;
 		event.preventDefault();
 		event.stopPropagation();
 		this._repeatStatus();
@@ -292,6 +297,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 			const target = this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`);
 			this._focusTo = null;
 			if (target) focusAsLastInput(target);
+			else this._focusConversation();
 		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);
@@ -301,6 +307,20 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		}
 		// The surface under the messages can be another one now.
 		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();
+	}
+
+	/** Where the focus goes when nothing takes the place of what had it, such
+	 *  as `closed` without a button: the messages, or else the messenger. */
+	private _focusConversation(): void {
+		const scroller = this._list?._scroller;
+		if (scroller && scroller.tabIndex >= 0) {
+			focusAsLastInput(scroller, { preventScroll: true });
+			return;
+		}
+		// Only while it has the focus: a click in the messenger would focus it too.
+		this._frame.tabIndex = -1;
+		this._frame.addEventListener('blur', () => this._frame.removeAttribute('tabindex'), { once: true });
+		focusAsLastInput(this._frame, { preventScroll: true });
 	}
 
 	/** @internal Whether it takes the room that is left, or is a block. */

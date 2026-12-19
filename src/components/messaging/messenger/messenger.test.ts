@@ -420,6 +420,42 @@ describe('nldd-messenger', () => {
 		expect(document.activeElement).not.toBe(messenger().querySelector('nldd-message-composer'));
 	});
 
+	it('puts the focus on the messages when it closes without a button in closed', async () => {
+		await make(markup(1, 'height="400px"'));
+		const composer = messenger().querySelector('nldd-message-composer')!;
+		composer.focus();
+		expect(document.activeElement).toBe(composer);
+		messenger().closed = true;
+		await waitForUpdate(messenger());
+		expect(document.activeElement).toBe(list());
+		expect(list().shadowRoot!.activeElement).toBe(scroller());
+	});
+
+	it('leaves Enter in an editor to the composer while it reconnects: empty, nothing is held', async () => {
+		await import('../../inputs/rich-text-editor/rich-text-editor.js');
+		await make(markup(1, 'height="400px"').replace('accessible-label="Bericht">', 'accessible-label="Bericht"><nldd-rich-text-editor></nldd-rich-text-editor>'));
+		const composer = messenger().querySelector('nldd-message-composer')!;
+		const editor = composer.querySelector<HTMLElement & { value: string; updateComplete: Promise<boolean> }>('nldd-rich-text-editor')!;
+		await editor.updateComplete;
+		const line = () => messenger().shadowRoot!.querySelector('.messenger__status nldd-text')!;
+		messenger().reconnecting = true;
+		await waitForUpdate(messenger());
+		const sent: string[] = [];
+		composer.addEventListener('send', (event) => sent.push((event as CustomEvent).detail.value));
+		// What the editor fires on Enter: a request the composer turns down while empty.
+		editor.dispatchEvent(new CustomEvent('send', { detail: { value: editor.value }, bubbles: true, composed: true }));
+		await waitForUpdate(messenger());
+		expect(line().getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+		editor.value = 'Hallo';
+		await editor.updateComplete;
+		await waitForUpdate(composer);
+		editor.dispatchEvent(new CustomEvent('send', { detail: { value: editor.value }, bubbles: true, composed: true }));
+		await waitForUpdate(messenger());
+		expect(line().getAttribute('text')).toBe('Niet verstuurd. Opnieuw verbinden…');
+		expect(sent).toEqual([]);
+		expect(composer.value).toBe('Hallo');
+	});
+
 	it('says you can no longer reply when closed without a reason, also without a field', async () => {
 		await make(markup(1, 'height="400px" closed', false));
 		expect(messenger().shadowRoot!.querySelector('.messenger__status nldd-text')!.getAttribute('text')).toBe('Je kunt niet meer reageren.');

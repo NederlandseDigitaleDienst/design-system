@@ -393,6 +393,32 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** Whether focus was in the field when editing ended, to bring it back. */
 	private _returnFocus = false;
 
+	/** Where the focus goes after an update that takes away the control that
+	 *  has it: the message itself, or "Bewerken" beside a retry that went. */
+	private _refocus: 'self' | 'edit' | null = null;
+
+	/**
+	 * Where the focus has to go when this update takes away what holds it: the
+	 * actions and everything but the avatar when it is `deleted`, the row of
+	 * `unsent` when that goes, and its retry when an nldd-messenger holds it.
+	 * Read before the render, while the control is still there.
+	 */
+	private _focusAfter(changed: PropertyValues): 'self' | 'edit' | null {
+		if (!this.hasUpdated || !this.matches(':focus-within')) return null;
+		const active = this.shadowRoot?.activeElement ?? null;
+		const article = this.renderRoot.querySelector('.message');
+		if (changed.has('deleted') && this.deleted) {
+			const inShadow = active !== null && active !== article && (Boolean(article?.contains(active)) || active === this._emojiMenu.value);
+			const inSlots = this.querySelector(':scope > :not([slot="avatar"]):focus-within') !== null;
+			if (inShadow || inSlots) return 'self';
+		}
+		const row = active?.closest('.message__error-actions');
+		if (!row) return null;
+		if (changed.get('unsent') === true && !this._isUnsent) return 'self';
+		if (changed.has('_held') && this._held && (active as HTMLElement).dataset.action === 'retry') return 'edit';
+		return null;
+	}
+
 	/** @internal The editor of the app in `editor`, used while editing in place of the plain field. */
 	@state()
 	_editor: NLDDRichTextEditor | null = null;
@@ -787,6 +813,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('reactions')) {
 			this._focusedReaction = this.renderRoot.querySelector('.message__reactions > nldd-toggle-button:focus-within');
 		}
+		// Before `editing` goes below: deleted, focus in the field goes too.
+		this._refocus = this._focusAfter(changed) ?? this._refocus;
 		// Nothing is left to edit.
 		if (this.deleted && this.editing) this.editing = false;
 		if (changed.has('editing') && this.editing) {
@@ -815,6 +843,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('editing') && !this.editing && this._returnFocus) {
 			this._returnFocus = false;
 			this._focusSelf();
+		}
+		if (this._refocus) {
+			const edit = this._refocus === 'edit' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
+			this._refocus = null;
+			if (edit) focusAsLastInput(edit);
+			else this._focusSelf();
 		}
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));

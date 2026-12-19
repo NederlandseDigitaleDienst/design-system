@@ -670,6 +670,20 @@ describe('nldd-message-composer', () => {
 			expect(document.activeElement).toBe(el);
 			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
 		});
+
+		it('moves focus to the field when the quote of a reply in top is dismissed', async () => {
+			await import('../message-quote/message-quote.js');
+			el = await fixture('<nldd-message-composer><nldd-message-quote slot="top" author="Anouk" dismissible>Hallo</nldd-message-quote></nldd-message-composer>');
+			const quote = el.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>('nldd-message-quote')!;
+			await quote.updateComplete;
+			const quoteCross = quote.shadowRoot!.querySelector<HTMLElement>('.message-quote__dismiss-button nldd-icon-button')!;
+			quoteCross.focus();
+			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
+			quoteCross.click();
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(el);
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		});
 	});
 
 	describe('attachable', () => {
@@ -762,6 +776,32 @@ describe('nldd-message-composer', () => {
 				await el.updateComplete;
 				expect(added).toEqual([['Offerte.pdf']]);
 				expect(dropArea()).toBeNull();
+			} finally {
+				cleanup(messenger);
+			}
+		});
+
+		it('takes no drop while the messenger is closed, or while it is not shown', async () => {
+			const messenger = await fixture<HTMLElement & { closed: boolean; updateComplete: Promise<boolean> }>('<nldd-messenger closed><div>Gesprek</div><nldd-message-composer slot="footer" attachable></nldd-message-composer></nldd-messenger>');
+			try {
+				el = messenger.querySelector('nldd-message-composer')!;
+				await waitForUpdate(el);
+				const added = listen();
+				const conversation = messenger.querySelector('div')!;
+				const over = carrying([pdf()]);
+				drag('dragover', conversation, over);
+				await el.updateComplete;
+				expect(over.dropEffect).toBe('none');
+				expect(dropArea()).toBeNull();
+				drag('drop', conversation, carrying([pdf()]));
+				messenger.closed = false;
+				await messenger.updateComplete;
+				el.hidden = true;
+				drag('drop', conversation, carrying([pdf()]));
+				expect(added).toEqual([]);
+				el.hidden = false;
+				drag('drop', conversation, carrying([pdf()]));
+				expect(added).toEqual([['Offerte.pdf']]);
 			} finally {
 				cleanup(messenger);
 			}

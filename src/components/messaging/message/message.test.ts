@@ -173,6 +173,37 @@ describe('nldd-message', () => {
 			expect(el.editing).toBe(false);
 			expect(el._timeFits).toBe(true);
 		});
+
+		it('puts the focus on itself when the button of its menu goes with deleted', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="copy reply delete">Hallo</nldd-message>');
+			const more = () => el.shadowRoot!.querySelector<HTMLElement>('.message__more-button nldd-icon-button');
+			await vi.waitFor(() => expect(more()).not.toBeNull());
+			more()!.focus();
+			expect(el.shadowRoot!.activeElement).toBe(more());
+			el.deleted = true;
+			await waitForUpdate(el);
+			expect(more()).toBeNull();
+			expect(el.shadowRoot!.activeElement).toBe(frame());
+		});
+
+		it('puts the focus on itself when it is deleted while editing', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing><p>Hallo</p></nldd-message>');
+			el.editing = true;
+			await customElements.whenDefined('nldd-multi-line-text-field');
+			await vi.waitFor(() => expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-multi-line-text-field'));
+			el.deleted = true;
+			await waitForUpdate(el);
+			expect(el.editing).toBe(false);
+			expect(el.shadowRoot!.activeElement).toBe(frame());
+		});
+
+		it('takes no focus when it is deleted while the focus is elsewhere', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="copy reply delete">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			el.deleted = true;
+			await waitForUpdate(el);
+			expect(el.matches(':focus-within')).toBe(false);
+		});
 	});
 
 	it('writes the time in the language of the page', async () => {
@@ -1132,6 +1163,40 @@ describe('nldd-message', () => {
 			el.unsent = false;
 			await waitForUpdate(el);
 			expect(buttons().length).toBeGreaterThan(0);
+		});
+
+		it('keeps the focus on the message when the row goes as the app retried it', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message>');
+			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
+			errorButtons()[0].focus();
+			expect(el.shadowRoot!.activeElement).toBe(errorButtons()[0]);
+			el.unsent = false;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBe(frame());
+		});
+
+		it('moves the focus from a retry that goes as the messenger holds it to "Bewerken"', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message>');
+			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
+			errorButtons()[0].focus();
+			el._held = true;
+			await waitForUpdate(el);
+			expect(errorButtons().map((button) => button.dataset.action)).toEqual(['edit', 'delete']);
+			expect(el.shadowRoot!.activeElement).toBe(errorButtons()[0]);
+		});
+
+		it('leaves the focus alone when it was not on what goes', async () => {
+			el = await fixture('<div><button>Elders</button><nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message></div>').then((wrap) => wrap.querySelector('nldd-message')!);
+			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
+			errorButtons()[1].focus();
+			el._held = true;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBe(errorButtons()[0]);
+			el.parentElement!.querySelector('button')!.focus();
+			el.unsent = false;
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(el.parentElement!.querySelector('button'));
+			cleanup(el.parentElement!);
 		});
 
 		it('puts the line on the end side under your own bubble', async () => {

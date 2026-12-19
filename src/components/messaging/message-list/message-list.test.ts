@@ -480,6 +480,36 @@ describe('nldd-message-list', () => {
 		expect(said).toEqual(['Bram: Drie', 'Bram: Vier']);
 	});
 
+	it('announces no first message in an empty list, with or without a marker before it', async () => {
+		await make('');
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Eerste'));
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		cleanup(el);
+		await make('');
+		el.insertAdjacentHTML('beforeend', `<nldd-message-list-marker text="Vandaag"></nldd-message-list-marker>${message('Bram', 'Eerste')}`);
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Tweede'));
+		await frame();
+		expect(announcer()).toBe('Bram: Tweede');
+	});
+
+	it('takes messages that come before someone who is typing alone as older, and announces what they type', async () => {
+		await make('<nldd-message author="Bram" busy></nldd-message>');
+		const typing = messages()[0];
+		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder'));
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		el.insertAdjacentHTML('afterbegin', message('Anouk', 'Nog ouder') + message('Jij', 'Ook ouder', 'outgoing'));
+		await frame();
+		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		typing.textContent = 'Hallo';
+		typing.busy = false;
+		await frame();
+		expect(announcer()).toBe('Bram: Hallo');
+	});
+
 	it('announces an answer once, when it is done', async () => {
 		await make(message('Jij', 'Vraag', 'outgoing'));
 		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy></nldd-message>');
@@ -590,6 +620,31 @@ describe('nldd-message-list', () => {
 			await frame();
 			await frame();
 			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('stops looking after an arrow key on a link in a message, which scrolls the list', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			const other = document.createElement('a');
+			other.href = '#elders';
+			messages()[0].append(other);
+			other.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, composed: true }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('keeps looking after a key that a field in a message takes', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			const field = document.createElement('textarea');
+			messages()[0].append(field);
+			for (const key of [' ', 'ArrowDown']) field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await vi.waitFor(() => expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(true));
 		});
 
 		it('stops looking when a batch brings no older messages', async () => {

@@ -48,8 +48,12 @@
  * A screen reader hears a new message of someone else once, when it is
  * complete: when it comes in, or when an answer that came in `busy` is done.
  * Not the messages you send yourself (`outgoing`), not the older messages
- * that load, and not every word of an answer while it grows. Name the
- * conversation with `accessible-label`.
+ * that load, and not every word of an answer while it grows. Nor what comes
+ * into a list with nothing to read yet, empty or with only someone who is
+ * typing: the list cannot tell a conversation that loads from one that
+ * starts, so that is the conversation opening. A first message that comes as
+ * someone who was typing, a `busy` message that gets its text, is heard. Name
+ * the conversation with `accessible-label`.
  *
  * With `no-scroll` it groups, announces and links to a quoted message as it
  * does in a messenger, and scrolls the page there. What belongs to a pane of
@@ -195,8 +199,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._seekFrom = null;
 	};
 
+	/** Only on the scroller itself: a space in a field to edit a message, or an
+	 *  arrow in a menu of emoji, scrolls nothing. */
+	/** A scroll key the reader presses, unless what has focus takes it: a
+	 *  field, a menu that moves through its items, a button that Space presses. */
 	private _handleKeydown = (event: KeyboardEvent): void => {
-		if (SCROLL_KEYS.includes(event.key)) this._stopSeeking();
+		if (!SCROLL_KEYS.includes(event.key) || event.defaultPrevented) return;
+		const target = event.composedPath()[0];
+		if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
+		if (event.key === ' ' && target instanceof HTMLElement && target.matches('button, [role="button"]')) return;
+		this._stopSeeking();
 	};
 
 	/** A quote that links to a message in the list. Any other link, and a click
@@ -473,14 +485,21 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  complete as they come. */
 	private _receive(added: Set<Node>): NLDDMessage[] {
 		const children = [...this.children];
+		// Nothing to read yet, or only someone who is typing: the conversation
+		// opens or loads, and what comes in is no news. Before a `busy` message
+		// that stands alone it is older, and the view stays where it is.
+		if (!children.some((child) => !added.has(child) && isMessage(child) && !child.busy)) {
+			const last = children.findLastIndex((child) => !added.has(child));
+			if (last < 0) this._atEnd = true;
+			else if (children.slice(0, last).some((child) => added.has(child))) this._asked = false;
+			return [];
+		}
 		const known = children.findLastIndex((child) => !added.has(child) && !(isMessage(child) && child.busy));
 		const fresh = children.slice(known + 1).filter((child): child is NLDDMessage => added.has(child) && isMessage(child));
 		if (children.slice(0, known + 1).some((child) => added.has(child))) this._asked = false;
-		// A whole conversation at once: it opens, and is not read out.
-		const opens = known < 0 && fresh.length > 1;
 		// The reader wrote it, so that is where they are now.
-		if (opens || fresh.some((message) => message.outgoing)) this._atEnd = true;
-		return opens ? [] : fresh.filter((message) => !message.busy);
+		if (fresh.some((message) => message.outgoing)) this._atEnd = true;
+		return fresh.filter((message) => !message.busy);
 	}
 
 	private _announce(messages: NLDDMessage[]): void {
