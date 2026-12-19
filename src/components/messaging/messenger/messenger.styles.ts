@@ -24,6 +24,11 @@ export const messengerStyles = css`
 		flex-direction: column;
 	}
 
+	:host([appearance="box-tinted"]) {
+		--_messenger-background-color: var(--semantics-surfaces-tinted-background-color);
+		--_messenger-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
+	}
+
 	:host([hidden]) {
 		display: none;
 	}
@@ -62,11 +67,6 @@ export const messengerStyles = css`
 		${surfaceContent}
 		border-radius: var(--_messenger-corner-radius);
 		background-color: var(--_messenger-background-color);
-	}
-
-	.messenger--box-tinted {
-		--_messenger-background-color: var(--semantics-surfaces-tinted-background-color);
-		--_messenger-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
 	}
 
 	.messenger--box::after {

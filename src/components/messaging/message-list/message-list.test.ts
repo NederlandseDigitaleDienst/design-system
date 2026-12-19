@@ -243,6 +243,58 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	it('counts the messages of others that come in while the reader is further up', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const shown = () => el.shadowRoot!.querySelector('.message-list__latest-button > *')!;
+		expect(shown().localName).toBe('nldd-icon-button');
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect([shown().localName, shown().getAttribute('text')]).toEqual(['nldd-button', '1 nieuw bericht']);
+		el.insertAdjacentHTML('beforeend', `${message('Bram', 'Nog een')}${message('Bram', 'Typt', 'busy')}`);
+		await frame();
+		expect(shown().getAttribute('text')).toBe('2 nieuwe berichten');
+		(shown() as HTMLElement).focus();
+		el.insertAdjacentHTML('beforeend', message('Bram', 'En nog een'));
+		await frame();
+		expect([shown().getAttribute('text'), el.shadowRoot!.activeElement]).toEqual(['3 nieuwe berichten', shown()]);
+		scroller().scrollTop = scroller().scrollHeight;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		expect(shown().localName).toBe('nldd-icon-button');
+	});
+
+	it('keeps the focus on the button to the latest when it starts to count', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await frame();
+		expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('nldd-button'));
+	});
+
+	it('keeps the focus in the list when the button to the latest hides', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
+		button.focus();
+		expect(el.shadowRoot!.activeElement).toBe(button);
+		scroller().scrollTop = scroller().scrollHeight;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(true);
+		expect(el.shadowRoot!.activeElement).toBe(scroller());
+	});
+
 	it('stays at the latest message while some of it is in view, and follows what comes in', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
@@ -495,6 +547,54 @@ describe('nldd-message-list', () => {
 			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
 			await vi.waitFor(() => expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(true));
 			expect(asked.length).toBe(2);
+		});
+
+		it('stops looking once the reader scrolls themselves', async () => {
+			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + reply('vraag'));
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => asked.push((event as CustomEvent).detail));
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			expect(asked).toEqual([{ id: 'vraag' }]);
+			scroller().dispatchEvent(new WheelEvent('wheel', { bubbles: true, composed: true, deltaY: -100 }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('stops looking after a key that scrolls', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true, composed: true }));
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('stops looking when a batch brings no older messages', async () => {
+			await make(reply('vraag'));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			el.loading = true;
+			await el.updateComplete;
+			el.loading = false;
+			await el.updateComplete;
+			// Arrives later, on its own: no jump.
+			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
+			await frame();
+			await frame();
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('goes to an id that is no valid escape as it is written', async () => {
+			await make([quoted('100%'), reply('100%')].join(''));
+			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			await messages()[0].updateComplete;
+			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(true);
 		});
 	});
 });

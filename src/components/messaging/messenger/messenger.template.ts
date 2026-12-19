@@ -8,7 +8,6 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 	const { height, closed, _fills: fills, _shownAppearance: appearance, _statusText: status } = component;
 	const modifiers = {
 		'messenger--box': appearance !== 'simple',
-		'messenger--box-tinted': appearance === 'box-tinted',
 	};
 	return html`
 		<div class="messenger ${classMap(modifiers)}"

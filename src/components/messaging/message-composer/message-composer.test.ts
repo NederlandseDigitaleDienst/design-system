@@ -10,6 +10,7 @@ import '../../actions/menu/menu.ts';
 import '../../content/attachment/attachment.ts';
 import '../../layout/container/container.ts';
 import '../messenger/messenger.ts';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.ts';
 import type { NLDDMessageComposer } from './message-composer.ts';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.ts';
 import type { EditorView } from '@codemirror/view';
@@ -172,6 +173,32 @@ describe('nldd-message-composer', () => {
 		el.busy = false;
 		await waitForUpdate(el);
 		expect(document.activeElement).toBe(document.body);
+	});
+
+	it('leaves the focus where it is on a press on the stop button', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		el.insertAdjacentHTML('afterend', '<button>Elders</button>');
+		const outside = el.nextElementSibling as HTMLElement;
+		outside.focus();
+		const stopped = vi.fn();
+		el.addEventListener('stop', stopped);
+		primaryButton(el).click();
+		expect(stopped).toHaveBeenCalledOnce();
+		expect(document.activeElement).toBe(outside);
+	});
+
+	it('leaves focus on the stop button off the field after a tap when the answer is in', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		await waitForUpdate(el);
+		try {
+			document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+			el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
+			el.busy = false;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement?.localName).not.toBe('textarea');
+		} finally {
+			_resetInputModalityForTesting();
+		}
 	});
 
 	it('turns the send button into a stop button while busy, and Enter sends nothing', async () => {

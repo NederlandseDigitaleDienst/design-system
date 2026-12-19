@@ -288,6 +288,8 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.message-quote.cancel-reply-action': 'Cancel reply',
 	'components.message-quote.cancel-reply-to-action': 'Cancel reply to {author}',
 	'components.message-list.go-to-latest-action': 'Go to latest',
+	'components.message-list.go-to-new-message-action': '{count} new message',
+	'components.message-list.go-to-new-messages-action': '{count} new messages',
 	'components.message-list.loading-label': 'Loading older messages',
 	'components.messenger.closed-text': 'You can no longer reply.',
 	'components.messenger.reconnecting-text': 'Connection lost. Reconnecting…',

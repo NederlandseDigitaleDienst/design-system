@@ -207,7 +207,7 @@ export const ToestandUnsent = {
 			</nldd-rich-text>
 		</nldd-message>
 		<nldd-spacer size="24"></nldd-spacer>
-		<nldd-message variant="plain" author="Jij" actions="copy reply" unsent error-text="Niet verstuurd: het bericht is te lang">
+		<nldd-message variant="plain" author="Jij" actions="copy reply" unsent error-text="Niet verstuurd: geen verbinding">
 			<nldd-rich-text spacing="tight">
 				<p>Die doe ik morgen.</p>
 			</nldd-rich-text>
@@ -335,7 +335,7 @@ export const MetBijlagen = {
 			></nldd-attachment>
 			<nldd-attachment
 				slot="attachments"
-				text="Dakgoot.jpg"
+				text="Vlinder.jpg"
 				src=${sampleImage('butterfly-480.jpg')}
 				alt="Een vlinder op een bloem"
 				href="#dakgoot"

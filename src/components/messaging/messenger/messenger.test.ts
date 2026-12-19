@@ -330,7 +330,6 @@ describe('nldd-messenger', () => {
 		expect(retry()).toBeNull();
 		// A click right as the connection goes.
 		act(unsent, 'retry');
-		act(answer, 'retry');
 		expect(actions).toEqual([]);
 		await waitForUpdate(messenger());
 		expect(heard()).toBe('');
@@ -339,12 +338,19 @@ describe('nldd-messenger', () => {
 		act(unsent, 'edit');
 		act(unsent, 'delete');
 		expect(actions).toEqual(['edit', 'delete']);
+		// Regenerating an answer is no sending: it reaches the app.
+		act(answer, 'retry');
+		expect(actions).toEqual(['edit', 'delete', 'retry']);
+		actions.length = 0;
 
 		messenger().reconnecting = false;
 		messenger().closed = true;
 		await waitForUpdate(messenger());
 		act(unsent, 'retry');
-		expect(actions).toEqual(['edit', 'delete']);
+		expect(actions).toEqual([]);
+		act(answer, 'retry');
+		expect(actions).toEqual(['retry']);
+		actions.length = 0;
 
 		// A message that comes in meanwhile knows too.
 		messenger().querySelector('nldd-message-list')!.insertAdjacentHTML('beforeend', message('Nieuw', 'outgoing unsent'));
@@ -357,7 +363,7 @@ describe('nldd-messenger', () => {
 		await waitForUpdate(unsent);
 		expect(retry()).not.toBeNull();
 		act(unsent, 'retry');
-		expect(actions).toEqual(['edit', 'delete', 'retry']);
+		expect(actions).toEqual(['retry']);
 	});
 
 	it('makes way for the reason when closed, and keeps the text for when it opens again', async () => {
@@ -396,6 +402,22 @@ describe('nldd-messenger', () => {
 		messenger().closed = false;
 		await waitForUpdate(messenger());
 		expect(document.activeElement).toBe(composer);
+	});
+
+	it('leaves the focus where it went when it left the messenger before closed goes', async () => {
+		await make(markup(1, 'height="400px" closed'));
+		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');
+		root.insertAdjacentHTML('afterend', '<button id="elders">Elders</button>');
+		const outside = root.parentElement!.querySelector<HTMLElement>('#elders')!;
+		const button = messenger().querySelector<HTMLElement>('[slot="closed"]')!;
+		await waitForUpdate(messenger());
+		button.focus();
+		outside.focus();
+		outside.blur();
+		button.remove();
+		messenger().closed = false;
+		await waitForUpdate(messenger());
+		expect(document.activeElement).not.toBe(messenger().querySelector('nldd-message-composer'));
 	});
 
 	it('says you can no longer reply when closed without a reason, also without a field', async () => {

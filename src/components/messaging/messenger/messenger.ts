@@ -37,7 +37,8 @@
  * under a message that did not arrive is not there meanwhile, and comes back
  * with the connection; a click right as it goes is held as sending is, and its
  * `action` with `retry` does not reach anything. Editing and deleting it go on,
- * as they need no connection.
+ * as they need no connection. A `retry` on any other message, such as to
+ * regenerate an answer, reaches the app as it always does.
  *
  * A `closed` conversation goes on elsewhere or has ended, such as in another
  * tab or by the other side: the field makes way for the reason in
@@ -152,11 +153,27 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.addEventListener('send', this._handleSend, { capture: true });
 		this.addEventListener('action', this._handleAction, { capture: true });
 		this.addEventListener('focusin', this._handleFocusIn);
+		this.addEventListener('focusout', this._handleFocusOut);
 		this.addEventListener('input', this._handleInput);
 	}
 
 	private _handleFocusIn = (event: FocusEvent): void => {
 		this._focusWasInClosed = event.target instanceof Element && Boolean(event.target.closest('[slot="closed"]'));
+	};
+
+	/** Focus that leaves the messenger no longer comes back as `closed` goes.
+	 *  Not when the window loses it, or when the app takes the button away:
+	 *  Chromium fires `focusout` before it removes the element. */
+	private _handleFocusOut = (event: FocusEvent): void => {
+		const to = event.relatedTarget;
+		const from = event.target;
+		if (to instanceof Node) {
+			if (!this.contains(to)) this._focusWasInClosed = false;
+			return;
+		}
+		queueMicrotask(() => {
+			if (document.hasFocus() && from instanceof Node && from.isConnected && !this.matches(':focus-within')) this._focusWasInClosed = false;
+		});
 	};
 
 	private _handleSend = (event: Event): void => {
@@ -174,13 +191,13 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (footer && event.target instanceof Node && footer.contains(event.target)) this._unsent = false;
 	};
 
-	/** Trying a message again is sending it: held as `send` is, before any
-	 *  listener on the message. */
+	/** Trying a message that did not arrive again is sending it: held as `send`
+	 *  is, before any listener on the message. */
 	private _handleAction = (event: Event): void => {
 		if (!this.reconnecting && !this.closed) return;
 		if ((event as CustomEvent<{ action?: string }>).detail?.action !== 'retry') return;
-		const message = event.target instanceof Element ? event.target.closest('nldd-message') : null;
-		if (!message || !this.contains(message)) return;
+		const message = event.target instanceof Element ? event.target.closest<NLDDMessage>('nldd-message') : null;
+		if (!message?.unsent || !this.contains(message)) return;
 		event.preventDefault();
 		event.stopPropagation();
 		this._repeatStatus();

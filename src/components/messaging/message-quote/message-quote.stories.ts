@@ -29,6 +29,7 @@ export default {
 		text: 'Mooi. Wie pakt Aanvraag A-1043 op?',
 		author: 'Bram Jansen',
 		dismissible: false,
+		href: '',
 	},
 	argTypes: {
 		background: {
@@ -43,6 +44,9 @@ export default {
 		dismissible: {
 			description: 'Een kruisje dat `dismiss` vuurt, voor het citaat boven het veld van een `nldd-message-composer`: het stopt het antwoord.',
 		},
+		href: {
+			description: 'Link naar het bericht dat geciteerd wordt, zoals `#bericht-42`: een `nldd-message-list` gaat ernaartoe.',
+		},
 	},
 };
 
@@ -51,12 +55,14 @@ const Template = ({
 	text,
 	author,
 	dismissible,
+	href,
 }: Record<string, unknown>) => html`
 	<nldd-message-quote
 		background=${background === 'tinted' ? nothing : background}
 		text=${text || nothing}
 		author=${author || nothing}
 		?dismissible=${dismissible}
+		href=${href || nothing}
 	></nldd-message-quote>
 `;
 

@@ -1304,6 +1304,17 @@ describe('nldd-message', () => {
 			expect(el.getAnimations().length).toBe(1);
 		});
 
+		it('does not open again when it is moved', async () => {
+			el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+			el.getAnimations().forEach((animation) => animation.finish());
+			const parent = el.parentElement!;
+			el.remove();
+			parent.append(el);
+			await el.updateComplete;
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect(el.getAnimations()).toEqual([]);
+		});
+
 		it('stays three seconds after it gets hidden, then closes', async () => {
 			vi.useFakeTimers();
 			try {

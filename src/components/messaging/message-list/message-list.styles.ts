@@ -11,8 +11,10 @@ export const messageListStyles = css`
 		--_message-list-padding-inline: var(--context-messenger-padding-inline, var(--semantics-list-items-indicator-inline-inset));
 		--_message-list-padding-block: var(--primitives-space-16);
 		--_message-list-focus-ring-z-index: 1;
+		--_message-list-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
 		--_message-list-latest-button-inset: var(--primitives-space-24);
+		--_message-list-latest-button-border-radius: var(--semantics-controls-sm-corner-radius);
 		--_message-list-latest-button-box-shadow: var(--semantics-overlays-box-shadow);
 
 		${inheritedTextReset}
@@ -69,15 +71,14 @@ export const messageListStyles = css`
 
 	${scrollFade('.message-list__scroller')}
 
-	/* Not on the scroller: its fade would take the ring along. Inside the edge, as
-	   an nldd-messenger cuts off what runs past it. */
+	/* Not on the scroller: its fade would take the ring along. */
 	.message-list:has(.message-list__scroller:focus-visible)::after {
 		position: absolute;
 		inset-block: 0;
 		inset-inline: calc(-1 * var(--_message-list-padding-inline));
 		z-index: var(--_message-list-focus-ring-z-index);
 		border-radius: inherit;
-		outline: var(--semantics-focus-ring-outline);
+		outline: var(--_message-list-focus-ring-outline);
 		outline-offset: var(--_message-list-focus-ring-outline-offset);
 		pointer-events: none;
 		content: '';
@@ -109,7 +110,7 @@ export const messageListStyles = css`
 		position: absolute;
 		inset-block-end: var(--_message-list-latest-button-inset);
 		inset-inline-start: 50%;
-		border-radius: var(--primitives-corner-radius-full);
+		border-radius: var(--_message-list-latest-button-border-radius);
 		box-shadow: var(--_message-list-latest-button-box-shadow);
 		transform: translateX(-50%);
 	}

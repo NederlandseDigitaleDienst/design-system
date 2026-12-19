@@ -266,6 +266,8 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.message-quote.cancel-reply-action': 'Cancela contesta',
 	'components.message-quote.cancel-reply-to-action': 'Cancela contesta na {author}',
 	'components.message-list.go-to-latest-action': 'Bai na esun di mas nobo',
+	'components.message-list.go-to-new-message-action': '{count} mensahe nobo',
+	'components.message-list.go-to-new-messages-action': '{count} mensahe nobo',
 	'components.message-list.loading-label': 'Ta carga mensahenan mas bieuw',
 	'components.messenger.closed-text': 'Bo no por reacciona mas.',
 	'components.messenger.reconnecting-text': 'Conexion a cay. Ta conecta atrobe…',

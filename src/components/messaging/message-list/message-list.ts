@@ -11,19 +11,24 @@
  * an answer grows, as long as you are there: while some of the latest message
  * is in view, or a quarter of the height for a long one. Scroll up further to
  * read back and it leaves you where you are, also when something above grows,
- * such as an image that loads, with a button to go back to the latest. A
+ * such as an image that loads, with a button to go back to the latest. Do
+ * messages of others come in meanwhile, the button says how many: "2 nieuwe
+ * berichten". A
  * message you send yourself (`outgoing`) always takes you to the latest. Near
  * the top it fires `load-more`, and so it does while the messages do not fill
  * it yet: put the older messages before the first one, with `loading` on
  * while they come, and the messages you were reading stay in place.
  *
- * A reply links to the message it replies to: give each message an `id` and
- * the nldd-message-quote in the reply `href="#"` and that id. A click on the
- * quote scrolls to the message, puts the focus on it, so Tab goes on to its
- * actions, and rings it for a moment. Is it not there yet, the list fires
- * `load-more` with its id in `detail.id`, and again as each batch of older
- * messages comes in, until it is there. `goToMessage()` does the same from
- * your own code, such as for a search result.
+ * A reply links to the message it replies to: give each message an `id`, and
+ * the nldd-message-quote in the reply an `href` of `#` followed by that id,
+ * such as `href="#message-42"`. A click on the quote scrolls to the message,
+ * puts the focus on it, so Tab goes on to its actions, and rings it for a
+ * moment. Is it not there yet, the list fires `load-more` with its id in
+ * `detail.id`, and again as each batch of older messages comes in, until it is
+ * there. It stops looking when the reader scrolls themselves, or when a batch
+ * brings no older messages: `loading` goes off and the first message is still
+ * the same. `goToMessage()` does the same from your own code, such as for a
+ * search result.
  *
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
@@ -97,6 +102,8 @@ const NEAR_START = 200;
 const AT_REST = 100;
 /** The attributes of a message that change how it groups or what is heard. */
 const WATCHED = ['author', 'outgoing', 'datetime', 'variant', 'busy', 'hidden'];
+/** The keys that scroll the list. */
+const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 
 /** Where an element of the conversation stood in the scroller. */
 interface Place {
@@ -139,6 +146,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@state()
 	_onTinted = false;
 
+	/** @internal The messages of others that came in while the reader was
+	 *  further up, for the button to the latest. */
+	@state()
+	_newCount = 0;
+
 	/** @internal What the live region says: the new messages of someone else. */
 	@state()
 	_announcements: string[] = [];
@@ -171,7 +183,21 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	constructor() {
 		super();
 		this.addEventListener('click', this._handleClick);
+		this.addEventListener('wheel', this._stopSeeking, { passive: true });
+		this.addEventListener('touchstart', this._stopSeeking, { passive: true });
+		this.addEventListener('keydown', this._handleKeydown);
 	}
+
+	/** The reader scrolls themselves: a message that loads late no longer moves
+	 *  the view. */
+	private _stopSeeking = (): void => {
+		this._seeking = null;
+		this._seekFrom = null;
+	};
+
+	private _handleKeydown = (event: KeyboardEvent): void => {
+		if (SCROLL_KEYS.includes(event.key)) this._stopSeeking();
+	};
 
 	/** A quote that links to a message in the list. Any other link, and a click
 	 *  that opens one elsewhere, goes as the browser takes it. */
@@ -183,7 +209,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const href = link.getAttribute('href') ?? '';
 		if (!href.startsWith('#') || href.length < 2) return;
 		event.preventDefault();
-		this.goToMessage(decodeURIComponent(href.slice(1)));
+		let id = href.slice(1);
+		try {
+			id = decodeURIComponent(id);
+		} catch {
+			// A `%` that starts no escape, such as in `#100%`: the id as written.
+		}
+		this.goToMessage(id);
 	};
 
 	private _messageById(id: string): NLDDMessage | null {
@@ -235,9 +267,29 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._watch();
 	}
 
+	private _latestHadFocus = false;
+
+	override willUpdate(changed: PropertyValues): void {
+		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__latest-button'));
+		if (changed.has('_atEnd') && this._atEnd) {
+			this._newCount = 0;
+			// The button to the latest hides once it is there: the focus it holds
+			// stays in the list instead of falling to the page.
+			if (this._latestHadFocus) this._scroller.focus({ preventScroll: true });
+		}
+	}
+
 	override updated(changed: PropertyValues): void {
+		// A count turns the button into another one: the focus goes along.
+		if (changed.has('_newCount') && this._latestHadFocus && !this._atEnd) {
+			this.renderRoot.querySelector<HTMLElement>('.message-list__latest-button > *')?.focus();
+		}
 		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('_onTinted')) this._group();
-		if (changed.get('loading') && !this.loading) this._askForOlder();
+		if (changed.get('loading') && !this.loading) {
+			// The batch it asked for brought nothing older: the message is not there.
+			if (this._seeking && this.firstElementChild === this._seekFrom) this._stopSeeking();
+			this._askForOlder();
+		}
 		if (changed.has('noScroll')) this._handleResize();
 	}
 
@@ -434,6 +486,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _announce(messages: NLDDMessage[]): void {
 		const others = messages.filter((message) => !message.outgoing);
 		if (!others.length) return;
+		if (!this._atEnd) this._newCount += others.length;
 		// Cleared first, so the same words said twice are heard twice. Read a
 		// frame later, once the elements in the message have drawn their text.
 		this._announcements = [];

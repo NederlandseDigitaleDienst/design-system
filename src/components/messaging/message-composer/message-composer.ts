@@ -75,8 +75,10 @@
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
  * process. The send button becomes a stop button that fires `stop`, and Enter
- * sends nothing, but you can keep writing. Clear `busy` when the answer is in:
- * focus on the stop button then goes to the field.
+ * sends nothing, but you can keep writing. A press on the stop button leaves
+ * the focus where it is. Clear `busy` when the answer is in: focus on the stop
+ * button then goes to the field, after a key or a mouse. After a tap it does
+ * not, as focus in the field would open the keyboard.
  *
  * The send button shows once there is text or an attachment: an empty field has
  * nothing to send. It is never disabled. Other controls go in `start` (more
@@ -133,6 +135,7 @@ import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
+import { isTouchMode } from '../../../utilities/input-modality.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
@@ -390,10 +393,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this.value;
 	}
 
-	/** The send and the stop button take each other's place, focus and all. */
+	/** The send and the stop button take each other's place, focus and all. Not
+	 *  after a tap: focus in the field would open the keyboard. */
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
-		if (changed.has('busy') && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
+		if (changed.has('busy') && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -757,7 +761,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal */
 	_handleStopClick = (): void => {
 		this.dispatchEvent(new CustomEvent('stop', { bubbles: true, composed: true }));
-		this.focus();
 	};
 
 	private _send(): void {

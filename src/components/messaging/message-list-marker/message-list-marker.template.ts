@@ -14,7 +14,7 @@ const HEADING_TAGS: Record<number, ReturnType<typeof unsafeStatic>> = {
 	6: unsafeStatic('h6'),
 };
 
-function renderEvent(component: NLDDMessageListMarker): TemplateResult {
+function renderSystem(component: NLDDMessageListMarker): TemplateResult {
 	const time = component._time;
 	return html`
 		<p class="message-list-marker message-list-marker--system">
@@ -34,7 +34,7 @@ function renderText(component: NLDDMessageListMarker): TemplateResult {
 }
 
 export function messageListMarkerTemplate(component: NLDDMessageListMarker): TemplateResult {
-	if (component.variant === 'system') return renderEvent(component);
+	if (component.variant === 'system') return renderSystem(component);
 	const line = component._hasLine ? html`<span class="message-list-marker__line"></span>` : nothing;
 	// No separator role: its children are presentational, so a screen reader
 	// would lose the moment.

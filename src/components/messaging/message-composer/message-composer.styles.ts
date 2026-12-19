@@ -3,31 +3,38 @@ import { inheritedTextReset, surfaceContent, visuallyHidden } from '../../../ass
 import { scrollFade } from '../../../assets/styles/scroll-fade.js';
 
 export const messageComposerStyles = css`
-	:host {
-		box-sizing: border-box;
-	}
 
 
 	/* # Host */
 
 	:host {
 		--_message-composer-background-color: var(--semantics-input-fields-background-color);
+		--_message-composer-border: var(--semantics-input-fields-border);
 		--_message-composer-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_message-composer-is-invalid-border-color: var(--semantics-input-fields-is-invalid-border-color);
+		--_message-composer-is-disabled-opacity: var(--primitives-opacity-disabled);
+		--_message-composer-focus-ring-outline: var(--semantics-focus-ring-outline);
+		--_message-composer-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
+		--_message-composer-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
 		--_message-composer-min-height: var(--semantics-controls-md-min-size);
-		--_message-composer-inset: calc((var(--_message-composer-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
+		--_message-composer-border-width: var(--semantics-input-fields-border-width);
+		--_message-composer-inset: calc((var(--_message-composer-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--_message-composer-border-width));
 		--_message-composer-attachments-scroll-padding: var(--primitives-space-24);
 		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
-		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
+		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--_message-composer-border-width));
 		--_message-composer-text-controls-gap: var(--primitives-space-8);
 		--_message-composer-controls-gap: var(--primitives-space-4);
-		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-inset) - var(--semantics-input-fields-border-width));
+		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-inset) - var(--_message-composer-border-width));
 		--_message-composer-button-focus-z-index: 1;
 		--_message-composer-primary-button-width: var(--primitives-space-48);
-		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
+		--_message-composer-primary-button-transition-duration: var(--primitives-transition-duration-fast);
+		--_message-composer-primary-button-transition-easing: var(--primitives-transition-easing-default);
+		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2 - 1lh) / 2);
 		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
 		--_message-composer-max-lines: 10;
+		--_message-composer-input-color: var(--semantics-content-color);
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
+		--_message-composer-input-placeholder-color: var(--semantics-input-fields-placeholder-color);
 		--_message-composer-drop-area-background-color: color-mix(in oklab, var(--semantics-drop-targets-is-over-background-color) calc(var(--primitives-opacity-90) * 100%), transparent);
 		--_message-composer-drop-area-z-index: 2;
 		--_message-composer-drop-area-border-width: var(--semantics-drop-targets-border-width);
@@ -43,6 +50,7 @@ export const messageComposerStyles = css`
 		--_message-composer-counter-is-over-color: var(--semantics-content-critical-color);
 
 		${inheritedTextReset}
+		box-sizing: border-box;
 		display: block;
 		isolation: isolate;
 		width: 100%;
@@ -62,7 +70,7 @@ export const messageComposerStyles = css`
 		box-sizing: border-box;
 		display: block;
 		position: relative;
-		border: var(--semantics-input-fields-border);
+		border: var(--_message-composer-border);
 		border-radius: var(--_message-composer-corner-radius);
 		background-color: var(--_message-composer-background-color);
 	}
@@ -72,15 +80,15 @@ export const messageComposerStyles = css`
 	}
 
 	:host([disabled]) .message-composer {
-		opacity: var(--primitives-opacity-disabled);
+		opacity: var(--_message-composer-is-disabled-opacity);
 		pointer-events: none;
 	}
 
 	.message-composer:has(.message-composer__input:focus-visible),
 	.message-composer.has-editor.is-text-focused {
-		outline: var(--semantics-focus-ring-outline);
-		outline-offset: var(--semantics-focus-ring-outline-offset);
-		box-shadow: var(--semantics-focus-ring-box-shadow);
+		outline: var(--_message-composer-focus-ring-outline);
+		outline-offset: var(--_message-composer-focus-ring-outline-offset);
+		box-shadow: var(--_message-composer-focus-ring-box-shadow);
 	}
 
 
@@ -176,7 +184,7 @@ export const messageComposerStyles = css`
 
 	.message-composer.is-stacked .message-composer__end {
 		box-sizing: border-box;
-		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
+		min-height: calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2);
 	}
 
 	.message-composer__start slot::slotted(*),
@@ -200,7 +208,7 @@ export const messageComposerStyles = css`
 	.message-composer__primary-button {
 		display: flex;
 		width: var(--_message-composer-primary-button-width);
-		transition: opacity var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default), display var(--primitives-transition-duration-fast);
+		transition: opacity var(--_message-composer-primary-button-transition-duration) var(--_message-composer-primary-button-transition-easing), display var(--_message-composer-primary-button-transition-duration);
 		transition-behavior: allow-discrete;
 	}
 
@@ -226,7 +234,7 @@ export const messageComposerStyles = css`
 
 	.message-composer__input-area {
 		grid-area: input;
-		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
+		min-height: calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2);
 		font: var(--_message-composer-text-font);
 	}
 
@@ -253,12 +261,12 @@ export const messageComposerStyles = css`
 		border: none;
 		background: transparent;
 		width: 100%;
-		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
-		max-height: min(calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 + (var(--_message-composer-max-lines) - 1) * 1lh), var(--_message-composer-text-max-height));
+		min-height: calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2);
+		max-height: min(calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2 + (var(--_message-composer-max-lines) - 1) * 1lh), var(--_message-composer-text-max-height));
 		padding-block: var(--_message-composer-text-padding-block);
 		padding-inline: var(--_message-composer-inline-padding);
-		--context-content-color: var(--semantics-content-color);
-		color: var(--semantics-content-color);
+		--context-content-color: var(--_message-composer-input-color);
+		color: var(--_message-composer-input-color);
 		caret-color: var(--_message-composer-caret-color);
 		font: var(--_message-composer-text-font);
 		appearance: none;
@@ -269,8 +277,8 @@ export const messageComposerStyles = css`
 	${scrollFade('.message-composer__input')}
 
 	.message-composer__input::placeholder {
-		--context-content-color: var(--semantics-input-fields-placeholder-color);
-		color: var(--semantics-input-fields-placeholder-color);
+		--context-content-color: var(--_message-composer-input-placeholder-color);
+		color: var(--_message-composer-input-placeholder-color);
 	}
 
 	.message-composer:not(.is-stacked, .is-empty) .message-composer__input,

@@ -92,7 +92,6 @@ export const messageStyles = css`
 		display: block;
 	}
 
-	/* Its ring lies over the hover surface of the message after it. */
 	:host(:focus-within),
 	:host(:state(pointed)) {
 		position: relative;
@@ -376,8 +375,7 @@ export const messageStyles = css`
 		position: relative;
 	}
 
-	/* A probe as wide as a bubble can be: the message measures whether the time
-	   fits on its last line, which CSS cannot tell. */
+	/* A probe: the message measures whether the time fits on the last line. */
 	.message__bubble-width {
 		position: absolute;
 		inset-block-start: 0;
@@ -600,8 +598,7 @@ export const messageStyles = css`
 		inset-block-start: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset));
 	}
 
-	/* A shadow in the surface color fades out around the buttons, clipped at the
-	   edges of the surface so it does not spill over the message above. */
+	/* Clipped, so the fade does not spill over the message above. */
 	.message--plain.has-actions .message__actions::before {
 		content: '';
 		position: absolute;

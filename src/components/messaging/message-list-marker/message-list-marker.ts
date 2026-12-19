@@ -12,7 +12,8 @@
  * on a line. A date and time adds the time, "Vandaag 14:32", centered without
  * a line: it comes more often, and lines would crowd the conversation. Use the
  * day for the first message of a day, and the day and time where the
- * conversation picks up again after a pause, as a chat app does. `new` is a
+ * conversation picks up again after a pause, as a chat app does. "Vandaag"
+ * and "Gisteren" move on by themselves at midnight. `new` is a
  * line in the accent color with "Nieuw", above the first message the reader
  * has not seen. Give both a `heading-level`, one below the title of the
  * conversation, so a screen reader can jump from moment to moment, and to
@@ -30,7 +31,7 @@
  *
  * @attr {'moment'|'new'|'system'} variant - What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with "Nieuw" above the first unread message; `system`, centered text without a line for what happened, such as someone who was added
  * @attr {string} text - What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `system`.
- * @attr {1|2|3|4|5|6} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. An `system` is no heading.
+ * @attr {1|2|3|4|5|6} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. A `system` marker is no heading.
  * @attr {string} datetime - For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time: it writes "Vandaag", "Gisteren" or the date. For `system`, when it happened: its time follows the text.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  */
@@ -59,6 +60,9 @@ function parse(value: string): Date | null {
 
 const startOfDay = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
+/** How many days `date` lies before today, where you are. */
+const daysAgo = (date: Date): number => Math.round((startOfDay(new Date()) - startOfDay(date)) / DAY);
+
 @customElement('nldd-message-list-marker')
 export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMessageListMarkerTranslations) {
 	static override styles = messageListMarkerStyles;
@@ -74,6 +78,38 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 
 	@property({ type: String })
 	datetime = '';
+
+	private _midnightTimer = 0;
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// Moved in the DOM: the day may have changed while it was out, and the
+		// render sets the timer up again.
+		if (this.hasUpdated) this.requestUpdate();
+	}
+
+	override updated(): void {
+		this._watchMidnight();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		clearTimeout(this._midnightTimer);
+		this._midnightTimer = 0;
+	}
+
+	/** Renders once more at the next midnight while it writes a day relative to
+	 *  today, or one that becomes so. */
+	private _watchMidnight(): void {
+		clearTimeout(this._midnightTimer);
+		this._midnightTimer = 0;
+		if (this.variant !== 'moment' || this.text || !this.isConnected) return;
+		const date = parse(this.datetime);
+		if (!date || Math.abs(daysAgo(date)) > 1) return;
+		const now = new Date();
+		const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+		this._midnightTimer = window.setTimeout(() => this.requestUpdate(), midnight - now.getTime());
+	}
 
 	/** @internal What it says: `text`, or what it writes itself. */
 	get _text(): string {
@@ -91,7 +127,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		const clock = this.datetime.includes('T') ? { hour: '2-digit', minute: '2-digit' } as const : {};
 		const time = 'hour' in clock ? new Intl.DateTimeFormat(lang, clock).format(date) : '';
 		const now = new Date();
-		const ago = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
+		const ago = daysAgo(date);
 		if (ago === 0) return time ? this._t('components.message-list-marker.today-time-label', { time }) : this._t('components.message-list-marker.today-label');
 		if (ago === 1) return time ? this._t('components.message-list-marker.yesterday-time-label', { time }) : this._t('components.message-list-marker.yesterday-label');
 		const year = date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const };
@@ -104,7 +140,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		return this.variant === 'moment' && !this.datetime.includes('T');
 	}
 
-	/** @internal The time of an `system`, as the language of the page writes it. */
+	/** @internal The time of a `system` marker, as the language of the page writes it. */
 	get _time(): string {
 		if (this.variant !== 'system' || !this.datetime.includes('T')) return '';
 		const date = parse(this.datetime);

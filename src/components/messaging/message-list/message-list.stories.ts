@@ -13,7 +13,8 @@ import { fromTyped, streamAnswer } from '../../../patterns/message-text.js';
 /**
  * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een
  * eigen vlak dat scrollt. Meestal staat hij in een `nldd-messenger`, met het
- * veld eronder; los geef je hem zelf een hoogte. Hij opent bij het nieuwste
+ * veld eronder; los geef je hem zelf een hoogte, of groeit hij met
+ * `no-scroll` mee met de pagina. Hij opent bij het nieuwste
  * bericht en blijft daar zolang je er bent; scroll je terug, dan blijf je
  * staan waar je leest. Opeenvolgende berichten van dezelfde persoon horen bij
  * elkaar, en een schermlezer hoort een nieuw bericht van een ander één keer,
@@ -33,6 +34,7 @@ export default {
 		variant: 'bubble',
 		accessibleLabel: 'Gesprek met Anouk de Vries',
 		hideAuthors: false,
+		noScroll: false,
 		loading: false,
 	},
 };
@@ -54,12 +56,13 @@ const own = (text: string, datetime: string) => html`
 	</nldd-message>
 `;
 
-const Template = ({ variant, accessibleLabel, hideAuthors, loading }: Record<string, unknown>) => html`
+const Template = ({ variant, accessibleLabel, hideAuthors, noScroll, loading }: Record<string, unknown>) => html`
 	<nldd-message-list
 		variant=${variant || nothing}
-		style="height: 480px"
+		style=${noScroll ? nothing : 'height: 480px'}
 		accessible-label=${accessibleLabel}
 		?hide-authors=${hideAuthors}
+		?no-scroll=${noScroll}
 		?loading=${loading}
 	>
 		<nldd-message-list-marker text="Gisteren" heading-level="2"></nldd-message-list-marker>
@@ -91,6 +94,15 @@ export const MetHideAuthors = {
 	args: { hideAuthors: true },
 	parameters: {
 		docs: { description: { story: 'Met `hide-authors` staan er geen naam en avatar bij de bubbels, voor een gesprek met één persoon. Een schermlezer hoort de naam nog.' } },
+	},
+};
+
+export const MetNoScroll = {
+	name: 'Met no-scroll',
+	render: Template,
+	args: { variant: 'plain', noScroll: true, accessibleLabel: 'Berichten over Aanvraag A-1042' },
+	parameters: {
+		docs: { description: { story: 'Met `no-scroll` groeit de lijst met zijn berichten en scrolt de pagina, voor berichten op een pagina over iets anders. Hij groepeert nog en leest nieuwe berichten voor, maar heeft geen knop naar het nieuwste en vraagt bovenaan niet om oudere berichten.' } },
 	},
 };
 

@@ -16,10 +16,11 @@
  * In an nldd-message, the message sets `background` after the surface the
  * quote stands on, as it does for its attachments.
  *
- * With `href` it is a link to that message. Give each nldd-message an `id`
- * and the quote `href="#"` and that id: in an nldd-message-list a click goes
- * to the message there, also when it still has to load. See
- * nldd-message-list. Above the field of a composer it needs none.
+ * With `href` it is a link to that message. Give each nldd-message an `id`,
+ * and the quote an `href` of `#` followed by the id of the message it quotes,
+ * such as `href="#message-42"`: in an nldd-message-list a click goes to the
+ * message there, also when it still has to load. See nldd-message-list. Above
+ * the field of a composer it needs none.
  *
  * Above the field it has `dismissible`: a cross in the quote, that fires
  * `dismiss`. Remove the quote then, and with it the reply: the cross stands

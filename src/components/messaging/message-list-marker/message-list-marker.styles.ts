@@ -9,13 +9,13 @@ export const messageListMarkerStyles = css`
 	:host {
 		--_message-list-marker-padding-block-start: var(--primitives-space-12);
 		--_message-list-marker-gap: var(--primitives-space-12);
-		--_message-list-marker-line-color: var(--semantics-dividers-color);
-		--_message-list-marker-line-thickness: var(--semantics-dividers-thickness);
-		--_message-list-marker-line-min-width: var(--primitives-space-12);
-		--_message-list-marker-text-color: var(--context-content-secondary-color);
-		--_message-list-marker-text-font: var(--primitives-font-body-sm-medium-snug);
 		--_message-list-marker-system-column-gap: var(--primitives-space-6);
+		--_message-list-marker-text-color: var(--context-content-secondary-color);
 		--_message-list-marker-system-font: var(--primitives-font-body-sm-regular-snug);
+		--_message-list-marker-line-color: var(--semantics-dividers-color);
+		--_message-list-marker-line-min-width: var(--primitives-space-12);
+		--_message-list-marker-line-thickness: var(--semantics-dividers-thickness);
+		--_message-list-marker-text-font: var(--primitives-font-body-sm-medium-snug);
 
 		${inheritedTextReset}
 		box-sizing: border-box;
@@ -28,8 +28,8 @@ export const messageListMarkerStyles = css`
 	}
 
 	:host([variant="new"]) {
-		--_message-list-marker-line-color: var(--context-content-accent-color);
 		--_message-list-marker-text-color: var(--context-content-accent-color);
+		--_message-list-marker-line-color: var(--context-content-accent-color);
 	}
 
 

@@ -318,7 +318,8 @@ const people = [
 ];
 const findPeople = (query: string) => people.filter((person) => person.text.toLowerCase().includes(query.toLowerCase()));
 
-export const MetTeksteditor = {
+export const MetEenEditor = {
+	name: 'Met een editor',
 	render: () => html`
 		<nldd-message-composer
 			placeholder="Schrijf een bericht aan team Uitvoering"

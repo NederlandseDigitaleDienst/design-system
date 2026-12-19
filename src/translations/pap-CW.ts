@@ -266,6 +266,8 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.message-quote.cancel-reply-action': 'Kanselá kontesta',
 	'components.message-quote.cancel-reply-to-action': 'Kanselá kontesta na {author}',
 	'components.message-list.go-to-latest-action': 'Bai na esun di mas nobo',
+	'components.message-list.go-to-new-message-action': '{count} mensahe nobo',
+	'components.message-list.go-to-new-messages-action': '{count} mensahe nobo',
 	'components.message-list.loading-label': 'Ta karga mensahenan mas bieu',
 	'components.messenger.closed-text': 'Bo no por reakshoná mas.',
 	'components.messenger.reconnecting-text': 'Konekshon a kai. Ta konektá atrobe…',

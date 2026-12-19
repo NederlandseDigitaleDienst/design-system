@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll, afterEach, beforeAll } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message-list-marker.js';
@@ -44,6 +44,41 @@ describe('nldd-message-list-marker', () => {
 			el.datetime = daysAgo(1);
 			await waitForUpdate(el);
 			expect(text()).toBe('Gisteren');
+		});
+
+		it('moves on from Vandaag to Gisteren at midnight, also after a move', async () => {
+			vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+			try {
+				vi.setSystemTime(new Date(2026, 11, 10, 23, 59, 58));
+				el = await fixture<NLDDMessageListMarker>('<nldd-message-list-marker lang="nl" datetime="2026-12-10"></nldd-message-list-marker>');
+				expect(text()).toBe('Vandaag');
+				// Moved in the DOM: the timer comes back.
+				const parent = el.parentElement!;
+				el.remove();
+				parent.append(el);
+				await el.updateComplete;
+				vi.advanceTimersByTime(3000);
+				await el.updateComplete;
+				expect(text()).toBe('Gisteren');
+				vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+				await el.updateComplete;
+				expect(text()).toBe('10 december');
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+
+		it('sets no timer for a day further back', async () => {
+			vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+			try {
+				vi.setSystemTime(new Date(2026, 11, 10, 12));
+				el = await fixture<NLDDMessageListMarker>('<nldd-message-list-marker lang="nl" datetime="2026-12-01"></nldd-message-list-marker>');
+				expect(vi.getTimerCount()).toBe(0);
+				el.remove();
+				expect(vi.getTimerCount()).toBe(0);
+			} finally {
+				vi.useRealTimers();
+			}
 		});
 
 		it('adds the time for a date and time', async () => {

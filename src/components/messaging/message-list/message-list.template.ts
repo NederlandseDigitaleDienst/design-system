@@ -1,6 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMessageList } from './message-list.js';
+import '../../actions/button/button.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 
@@ -31,14 +32,24 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 					<div class="message-list__latest-button"
 						?hidden=${component._atEnd}
 					>
-						<nldd-icon-button
-							appearance="neutral-tinted"
-							size="sm"
-							icon="arrow-down"
-							text=${component._t('components.message-list.go-to-latest-action')}
-							tooltip-placement="top"
-							@click=${() => component.scrollToLatest()}
-						></nldd-icon-button>
+						${component._newCount ? html`
+							<nldd-button
+								appearance="neutral-tinted"
+								size="sm"
+								text=${component._t(component._newCount === 1 ? 'components.message-list.go-to-new-message-action' : 'components.message-list.go-to-new-messages-action', { count: component._newCount })}
+								end-icon="arrow-down"
+								@click=${() => component.scrollToLatest()}
+							></nldd-button>
+						` : html`
+							<nldd-icon-button
+								appearance="neutral-tinted"
+								size="sm"
+								icon="arrow-down"
+								text=${component._t('components.message-list.go-to-latest-action')}
+								tooltip-placement="top"
+								@click=${() => component.scrollToLatest()}
+							></nldd-icon-button>
+						`}
 					</div>
 				</div>
 			`}

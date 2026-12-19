@@ -739,7 +739,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		if (this.busy && !this.hidden) void this._open();
+		// Only as it comes in: a move does not grow it from nothing again.
+		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
 		this._held = Boolean(this.closest('nldd-messenger[reconnecting], nldd-messenger[closed]'));
 		this._hiddenObserver = new MutationObserver(this._handleHidden);
 		this._hiddenObserver.observe(this, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });

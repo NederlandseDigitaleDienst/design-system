@@ -264,6 +264,8 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message-quote.cancel-reply-action': 'Annulearje antwurd',
 	'components.message-quote.cancel-reply-to-action': 'Annulearje antwurd op {author}',
 	'components.message-list.go-to-latest-action': 'Gean nei nijste',
+	'components.message-list.go-to-new-message-action': '{count} nij berjocht',
+	'components.message-list.go-to-new-messages-action': '{count} nije berjochten',
 	'components.message-list.loading-label': 'Âldere berjochten lade',
 	'components.messenger.closed-text': 'Do kinst net mear reagearje.',
 	'components.messenger.reconnecting-text': 'Ferbining ferbrutsen. Opnij ferbine…',
