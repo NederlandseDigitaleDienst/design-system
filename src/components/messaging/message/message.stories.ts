@@ -321,24 +321,24 @@ export const MetBijlagen = {
 			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 			<nldd-attachment
 				slot="attachments"
-				text="Voorkant.jpg"
+				text="Dak voorkant.jpg"
 				src=${sampleImage('roof.svg')}
-				alt="Een schuin dak met rode pannen en een dakraam"
-				href="#voorkant"
+				alt="De voorkant van het dak, met rode pannen en een dakraam"
+				href="#dak-voorkant"
 			></nldd-attachment>
 			<nldd-attachment
 				slot="attachments"
-				text="Achterkant.jpg"
+				text="Dak achterkant.jpg"
 				src=${sampleImage('roof.svg')}
-				alt="Een schuin dak met rode pannen en een dakraam"
-				href="#achterkant"
+				alt="De achterkant van het dak, met rode pannen en een schoorsteen"
+				href="#dak-achterkant"
 			></nldd-attachment>
 			<nldd-attachment
 				slot="attachments"
-				text="Vlinder.jpg"
+				text="Vlinder in de tuin.jpg"
 				src=${sampleImage('butterfly-480.jpg')}
-				alt="Een vlinder op een bloem"
-				href="#dakgoot"
+				alt="Een witte vlinder op een paarse bloem in de tuin"
+				href="#vlinder-in-de-tuin"
 			></nldd-attachment>
 			<nldd-rich-text spacing="tight">
 				<p>Nog drie foto's van buiten.</p>

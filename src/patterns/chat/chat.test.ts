@@ -4,7 +4,7 @@ import markup from './chat.html?raw';
 import assistant from './chat.assistant.html?raw';
 import contact from './chat.contact.html?raw';
 import team from './chat.team.html?raw';
-import { MetEenTeam, Standaard } from './chat.stories.js';
+import { MetEenAssistent, MetEenTeam, Standaard } from './chat.stories.js';
 import '../../components/index.js';
 
 describe('patroon: chat', () => {
@@ -57,10 +57,18 @@ describe('patroon: chat', () => {
 	});
 
 	it('maakt van een dag en "Nieuw" een kop onder de titel van het gesprek', async () => {
+		// The day is the date of the first message, and the marker writes it.
 		await render(markup);
-		const headings = [...root.querySelectorAll('nldd-message-list nldd-message-list-marker')]
-			.map((marker) => marker.shadowRoot!.querySelector('h2')?.textContent);
-		expect(headings).toEqual(['Vandaag', 'Nieuw']);
+		const day = root.querySelector('nldd-message-list nldd-message-list-marker')!;
+		expect(day.hasAttribute('text')).toBe(false);
+		expect(day.getAttribute('datetime')).toBe(root.querySelector('nldd-message')!.getAttribute('datetime')!.slice(0, 10));
+		root.remove();
+
+		root = Standaard.render();
+		document.body.append(root);
+		const markers = [...root.querySelectorAll<HTMLElement>('nldd-message-list nldd-message-list-marker')];
+		for (const marker of markers) await waitForUpdate(marker);
+		expect(markers.map((marker) => marker.shadowRoot!.querySelector('h2')?.textContent?.trim())).toEqual(['Vandaag', 'Nieuw']);
 	});
 
 	it('zet in een groep elk bericht plain onder zijn afzender, ook wat je zelf stuurt', async () => {
@@ -68,6 +76,10 @@ describe('patroon: chat', () => {
 		document.body.append(root);
 		await waitForUpdate(root.querySelector('nldd-message')!);
 		root.querySelector('nldd-message-composer')!.dispatchEvent(new CustomEvent('send', { detail: { value: 'Is gelukt.' } }));
+		// Your own name beside your own avatar, as in a group nothing else says it is you.
+		for (const own of root.querySelectorAll('nldd-message[outgoing]')) {
+			expect(own.getAttribute('author')).toBe(own.querySelector(':scope > nldd-avatar')!.getAttribute('name'));
+		}
 		// Someone who is typing stays last.
 		const messages = [...root.querySelectorAll<HTMLElement>('nldd-message:not([busy])')];
 		expect(messages.at(-1)!.querySelector('nldd-rich-text')!.innerHTML).toBe('<p>Is gelukt.</p>');
@@ -219,6 +231,33 @@ describe('patroon: chat', () => {
 		for (const action of actions) {
 			expect(action.getAttribute('text') || action.getAttribute('accessible-label')).toBeTruthy();
 		}
+	});
+
+	it('haalt de suggesties weg na de eerste vraag, en is busy tot het antwoord er is of stop', async () => {
+		root = MetEenAssistent.render();
+		document.body.append(root);
+		const composer = root.querySelector<HTMLElement & { busy: boolean }>('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		const suggestion = composer.querySelector<HTMLElement>(':scope > [slot="top"] nldd-button')!;
+		suggestion.click();
+		expect(composer.querySelector(':scope > [slot="top"]')).toBeNull();
+		const answer = root.querySelector('nldd-message-list')!.lastElementChild as HTMLElement & { busy: boolean };
+		const question = answer.previousElementSibling!;
+		expect([question.hasAttribute('outgoing'), question.textContent!.trim()]).toEqual([true, suggestion.getAttribute('text')]);
+		expect([answer.hasAttribute('ai'), answer.busy, composer.busy]).toEqual([true, true, true]);
+
+		composer.dispatchEvent(new CustomEvent('stop'));
+		expect(composer.busy).toBe(false);
+		await vi.waitFor(() => expect(answer.busy).toBe(false));
+	});
+
+	it('laat op een pagina de namen staan, met een andere weg onder het gesprek', async () => {
+		await render(contact);
+		const messenger = root.querySelector('nldd-messenger')!;
+		expect(messenger.querySelector('nldd-message-list')!.hasAttribute('hide-authors')).toBe(false);
+		let after = messenger.nextElementSibling;
+		while (after?.localName === 'nldd-spacer') after = after.nextElementSibling;
+		expect(after!.querySelector('a[href], nldd-link[href]')).not.toBeNull();
 	});
 
 	it('gaat op een smal scherm terug naar de gesprekken zonder huidig gesprek, en weer het gesprek in', async () => {

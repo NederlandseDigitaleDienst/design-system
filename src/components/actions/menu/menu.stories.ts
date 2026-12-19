@@ -166,59 +166,59 @@ export const VariantPopover = {
 								column-count="6"
 								gap="4"
 							>
-						<nldd-toggle-button
-							appearance="neutral-base"
-							size="sm"
-							width="full"
-							text="👍"
-							accessible-label="Duim omhoog"
-							@change=${close}
-						></nldd-toggle-button>
-						<nldd-toggle-button
-							appearance="neutral-base"
-							size="sm"
-							width="full"
-							text="❤️"
-							accessible-label="Hart"
-							@change=${close}
-						></nldd-toggle-button>
-						<nldd-toggle-button
-							appearance="neutral-base"
-							size="sm"
-							width="full"
-							text="😄"
-							accessible-label="Lachend gezicht"
-							@change=${close}
-						></nldd-toggle-button>
-						<nldd-toggle-button
-							appearance="neutral-base"
-							size="sm"
-							width="full"
-							text="🎉"
-							accessible-label="Feestknaller"
-							@change=${close}
-						></nldd-toggle-button>
-						<nldd-toggle-button
-							appearance="neutral-base"
-							size="sm"
-							width="full"
-							text="😮"
-							accessible-label="Verbaasd gezicht"
-							@change=${close}
-						></nldd-toggle-button>
-						<nldd-toggle-button
-							appearance="neutral-base"
-							size="sm"
-							width="full"
-							text="👀"
-							accessible-label="Ogen"
-							@change=${close}
-						></nldd-toggle-button>
+								<nldd-toggle-button
+									appearance="neutral-base"
+									size="sm"
+									width="full"
+									text="👍"
+									accessible-label="Duim omhoog"
+									@change=${close}
+								></nldd-toggle-button>
+								<nldd-toggle-button
+									appearance="neutral-base"
+									size="sm"
+									width="full"
+									text="❤️"
+									accessible-label="Hart"
+									@change=${close}
+								></nldd-toggle-button>
+								<nldd-toggle-button
+									appearance="neutral-base"
+									size="sm"
+									width="full"
+									text="😄"
+									accessible-label="Lachend gezicht"
+									@change=${close}
+								></nldd-toggle-button>
+								<nldd-toggle-button
+									appearance="neutral-base"
+									size="sm"
+									width="full"
+									text="🎉"
+									accessible-label="Feestknaller"
+									@change=${close}
+								></nldd-toggle-button>
+								<nldd-toggle-button
+									appearance="neutral-base"
+									size="sm"
+									width="full"
+									text="😮"
+									accessible-label="Verbaasd gezicht"
+									@change=${close}
+								></nldd-toggle-button>
+								<nldd-toggle-button
+									appearance="neutral-base"
+									size="sm"
+									width="full"
+									text="👀"
+									accessible-label="Ogen"
+									@change=${close}
+								></nldd-toggle-button>
 							</nldd-container>
 						</nldd-menu>
 					</nldd-menu-item>
 					<nldd-menu-item
-						text="Beantwoord"
+						text="Beantwoorden"
 						icon="reply"
 					></nldd-menu-item>
 					<nldd-menu-item

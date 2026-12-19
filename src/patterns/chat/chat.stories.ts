@@ -32,15 +32,16 @@ function toLatest(list: Element, message: Element): void {
 
 /** Adds what the user sent to the list, as a message of their own. */
 function addOwn(list: Element, value: string, attachTo?: (message: Element) => void): HTMLElement {
+	// With the author, the avatar and the actions the messages of the user that
+	// are there have: "Jij" beside a bubble, their own name in a group.
+	const own = list.querySelector('nldd-message[outgoing]');
 	const message = document.createElement('nldd-message');
-	message.setAttribute('author', 'Jij');
+	message.setAttribute('author', own?.getAttribute('author') ?? 'Jij');
 	message.setAttribute('datetime', now());
 	message.setAttribute('outgoing', '');
 	attachTo?.(message);
 	// Files can go without text.
 	if (value) message.append(fromTyped(value));
-	// With the avatar and the actions the messages of the user that are there have.
-	const own = list.querySelector('nldd-message[outgoing]');
 	const avatar = own?.querySelector(':scope > [slot="avatar"]');
 	if (avatar) message.append(avatar.cloneNode(true));
 	if (own?.hasAttribute('actions')) message.setAttribute('actions', own.getAttribute('actions')!);
@@ -85,7 +86,20 @@ function wireBack(root: HTMLElement): void {
 	});
 }
 
+/**
+ * Moves the conversation to today. The markup has a day of its own, as the
+ * messages of an app have theirs; shown, a moment then says "Vandaag", as it
+ * does in an app on the day itself.
+ */
+function toToday(root: HTMLElement): void {
+	const today = now().slice(0, 10);
+	for (const element of root.querySelectorAll('nldd-message-list [datetime]')) {
+		element.setAttribute('datetime', element.getAttribute('datetime')!.replace(/^\d{4}-\d{2}-\d{2}/, today));
+	}
+}
+
 export const Standaard = patternStory(markup, (root) => {
+	toToday(root);
 	wireSend(root);
 	wireBack(root);
 }, 560);

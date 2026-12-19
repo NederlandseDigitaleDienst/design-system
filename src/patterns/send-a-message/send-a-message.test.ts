@@ -36,6 +36,9 @@ describe('patroon: bericht sturen', () => {
 		await waitForUpdate(composer);
 		for (const value of ['Hallo', 'Zo goed?']) composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
 		await vi.waitFor(() => expect([...root.querySelectorAll<HTMLElement & { continued: boolean }>('nldd-message[outgoing]')].map((m) => m.continued)).toEqual([false, true]));
+		// Plain, so under your own name beside your own avatar.
+		const own = root.querySelector('nldd-message[outgoing]')!;
+		expect(own.getAttribute('author')).toBe(own.querySelector(':scope > nldd-avatar')!.getAttribute('name'));
 	});
 
 	it('zet het veld onder de berichten, met een label dat zegt aan wie', async () => {
@@ -44,6 +47,22 @@ describe('patroon: bericht sturen', () => {
 		expect(composer.previousElementSibling!.previousElementSibling!.localName).toBe('nldd-message-list');
 		expect(composer.getAttribute('accessible-label')).toBe('Bericht aan team Uitvoering');
 		expect(composer.querySelector('nldd-rich-text-editor')).toBeNull();
+	});
+
+	it('zet een kop boven de berichten, en zegt ook in de placeholder aan wie', async () => {
+		for (const html of [markup, rich]) {
+			await render(html);
+			const list = root.querySelector('nldd-message-list')!;
+			let heading = list.previousElementSibling!;
+			while (heading.localName === 'nldd-spacer') heading = heading.previousElementSibling!;
+			expect([heading.localName, heading.getAttribute('heading-level')]).toEqual(['nldd-title', '2']);
+			const composer = root.querySelector('nldd-message-composer')!;
+			expect(composer.getAttribute('placeholder')).toBe(composer.getAttribute('accessible-label'));
+			root.remove();
+		}
+		await render(markup);
+		const field = root.querySelector('nldd-message-composer')!.shadowRoot!.querySelector('textarea')!;
+		expect(field.placeholder).toBe('Bericht aan team Uitvoering');
 	});
 
 	it('neemt met opmaak een editor in de composer, met een korte werkbalk', async () => {

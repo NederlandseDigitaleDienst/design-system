@@ -39,6 +39,14 @@ export default {
 	},
 };
 
+/** An ISO date a number of days back, where you are, so the markers keep saying "Gisteren" and "Vandaag". */
+function daysAgo(days: number): string {
+	const date = new Date();
+	date.setDate(date.getDate() - days);
+	const pad = (value: number) => String(value).padStart(2, '0');
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 const anouk = (text: string, datetime: string) => html`
 	<nldd-message author="Anouk de Vries" datetime=${datetime}>
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
@@ -65,15 +73,15 @@ const Template = ({ variant, accessibleLabel, hideAuthors, noScroll, loading }: 
 		?no-scroll=${noScroll}
 		?loading=${loading}
 	>
-		<nldd-message-list-marker text="Gisteren" heading-level="2"></nldd-message-list-marker>
-		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', '2026-12-09T16:02')}
-		${anouk('Welke stukken heb je nog van mij nodig?', '2026-12-09T16:02')}
-		${own('De offerte van de dakisolatie en een foto van het dak.', '2026-12-09T16:10')}
-		${own('Een foto met je telefoon is goed genoeg.', '2026-12-09T16:10')}
-		<nldd-message-list-marker text="Vandaag" heading-level="2"></nldd-message-list-marker>
-		${anouk('De offerte staat erbij.', '2026-12-10T09:14')}
+		<nldd-message-list-marker datetime=${daysAgo(1)} heading-level="2"></nldd-message-list-marker>
+		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', `${daysAgo(1)}T16:02`)}
+		${anouk('Welke stukken heb je nog van mij nodig?', `${daysAgo(1)}T16:02`)}
+		${own('De offerte van de dakisolatie en een foto van het dak.', `${daysAgo(1)}T16:10`)}
+		${own('Een foto met je telefoon is goed genoeg.', `${daysAgo(1)}T16:10`)}
+		<nldd-message-list-marker datetime=${daysAgo(0)} heading-level="2"></nldd-message-list-marker>
+		${anouk('De offerte staat erbij.', `${daysAgo(0)}T09:14`)}
 		<nldd-message-list-marker variant="new" heading-level="2"></nldd-message-list-marker>
-		${anouk('En de foto ook. Kan team Uitvoering nu verder?', '2026-12-10T14:32')}
+		${anouk('En de foto ook. Kan team Uitvoering nu verder?', `${daysAgo(0)}T14:32`)}
 	</nldd-message-list>
 `;
 

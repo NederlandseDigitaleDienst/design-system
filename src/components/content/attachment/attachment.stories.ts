@@ -11,7 +11,7 @@ const IMAGE = sampleImage('butterfly-480.jpg');
  * `nldd-attachment` toont een bestand of een afbeelding die bij iets anders
  * hoort, zoals een bericht. Met `src` is het een vierkant met een preview, en
  * de bestandsnaam in een tooltip. Zonder `src` is het een breder vlak met het
- * icoon van het formaat, de naam en de grootte.
+ * icoon van het formaat, de naam en `supporting-text`, zoals de grootte.
  */
 export default {
 	title: 'Components/Content/Attachment',
@@ -53,7 +53,7 @@ export default {
 		},
 		supportingText: {
 			name: 'supporting-text',
-			description: 'Tweede regel onder de naam van een bestand, zoals de grootte',
+			description: 'Tweede regel onder de naam van een bestand, zoals de grootte. Bij een afbeelding volgt hij de naam in de tooltip',
 		},
 		src: {
 			description: 'Afbeelding voor de preview. Kan de browser hem niet tonen, dan krijgt hij het vlak van een bestand.',
@@ -155,7 +155,7 @@ export const GrootteLg = {
 	args: { size: 'lg', text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem' },
 };
 
-/** De preview is bijgesneden tot een vierkant. Wijs hem aan voor de bestandsnaam. */
+/** De preview is bijgesneden tot een vierkant. Wijs hem aan voor een tooltip met de naam en de grootte. */
 export const Afbeelding = {
 	render: Template,
 	args: { text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem' },

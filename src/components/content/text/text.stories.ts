@@ -240,8 +240,8 @@ export const HorizontaleUitlijning = {
  * het midden, en beginnen de regels toch allemaal links. Dat leest prettiger dan
  * gecentreerde regels.
  */
-export const TextAlign = {
-	name: 'Text-align',
+export const TextAlignLeft = {
+	name: 'Text-align left',
 	render: () => html`
 		<nldd-text
 			horizontal-alignment="center"

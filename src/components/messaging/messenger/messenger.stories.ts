@@ -57,30 +57,43 @@ export default {
 	},
 };
 
+/** An ISO date a number of days back, where you are, so the markers keep saying "Vandaag". */
+function daysAgo(days: number): string {
+	const date = new Date();
+	date.setDate(date.getDate() - days);
+	const pad = (value: number) => String(value).padStart(2, '0');
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+const today = daysAgo(0);
+
+/** Adds what the user sent, with the author and the avatar of their messages
+ *  that are there: "Jij" beside a bubble, their own name in a group. */
 const send = (event: CustomEvent<{ value: string }>): void => {
+	const own = (event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message[outgoing]');
 	const message = document.createElement('nldd-message');
-	message.setAttribute('author', 'Jij');
+	message.setAttribute('author', own?.getAttribute('author') ?? 'Jij');
 	message.setAttribute('outgoing', '');
-	const avatar = (event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message[outgoing] > nldd-avatar');
+	const avatar = own?.querySelector(':scope > nldd-avatar');
 	if (avatar) message.append(avatar.cloneNode(true));
 	message.append(fromTyped(event.detail.value));
 	(event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message-list')!.append(message);
 };
 
 const messages = html`
-	<nldd-message-list-marker text="Vandaag" heading-level="2"></nldd-message-list-marker>
-	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
+	<nldd-message-list-marker datetime=${today} heading-level="2"></nldd-message-list-marker>
+	<nldd-message author="Anouk de Vries" datetime=${`${today}T09:12`}>
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 		<nldd-rich-text spacing="tight">
 			<p>Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?</p>
 		</nldd-rich-text>
 	</nldd-message>
-	<nldd-message author="Jij" datetime="2026-12-14T09:20" outgoing>
+	<nldd-message author="Jij" datetime=${`${today}T09:20`} outgoing>
 		<nldd-rich-text spacing="tight">
 			<p>De offerte van de dakisolatie en een foto van het dak.</p>
 		</nldd-rich-text>
 	</nldd-message>
-	<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:31">
+	<nldd-message author="Anouk de Vries" datetime=${`${today}T09:31`}>
 		<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 		<nldd-rich-text spacing="tight">
 			<p>De offerte staat erbij.</p>
@@ -158,20 +171,20 @@ export const ZonderBubbels = {
 	render: () => html`
 		<nldd-messenger height="480px">
 			<nldd-message-list variant="plain" accessible-label="Gesprek van team Uitvoering">
-				<nldd-message-list-marker text="Vandaag" heading-level="2"></nldd-message-list-marker>
-				<nldd-message author="Anouk de Vries" datetime="2026-12-14T09:12">
+				<nldd-message-list-marker datetime=${today} heading-level="2"></nldd-message-list-marker>
+				<nldd-message author="Anouk de Vries" datetime=${`${today}T09:12`}>
 					<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">
 						<p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
 					</nldd-rich-text>
 				</nldd-message>
-				<nldd-message author="Bram Jansen" datetime="2026-12-14T09:20">
+				<nldd-message author="Bram Jansen" datetime=${`${today}T09:20`}>
 					<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">
 						<p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
 					</nldd-rich-text>
 				</nldd-message>
-				<nldd-message author="Jij" datetime="2026-12-14T09:31" outgoing>
+				<nldd-message author="Sanne Visser" datetime=${`${today}T09:31`} outgoing>
 					<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">
 						<p>Die doe ik morgen.</p>

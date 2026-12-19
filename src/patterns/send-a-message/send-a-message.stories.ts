@@ -8,13 +8,14 @@ export default {
 	title: 'Patronen/Algemeen/Bericht sturen',
 };
 
-/** Puts what the user sent above the field, as their own message. */
+/** Puts what the user sent above the field, as their own message: `plain`, so
+ *  under their own name and avatar, as in a group. */
 function wire(root: HTMLElement): void {
 	const composer = root.querySelector<HTMLElement>('nldd-message-composer')!;
 	const attachTo = wireAttachments(composer);
 	composer.addEventListener('send', (event) => {
 		const message = document.createElement('nldd-message');
-		message.setAttribute('author', 'Jij');
+		message.setAttribute('author', 'Sanne Visser');
 		message.setAttribute('datetime', now());
 		message.setAttribute('outgoing', '');
 		const avatar = document.createElement('nldd-avatar');
