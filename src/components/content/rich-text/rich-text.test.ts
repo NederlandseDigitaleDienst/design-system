@@ -8,6 +8,8 @@ import richTextCss from './rich-text.css?raw';
 import { hyphenateBodyText, wrapBodyText, wrapCodeText, wrapDisplayText, wrapUiText } from '../../../assets/styles/text-wrap.js';
 import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
 import './rich-text.js';
+import '../../forms/form-actions/form-actions.js';
+import '../../actions/button/button.js';
 
 describe('nldd-rich-text', () => {
 	let el: HTMLElement;
@@ -836,6 +838,8 @@ describe('nldd-rich-text breaking long words', () => {
 
 	it('houdt met width="fit-content" de volle breedte om een component dat zichzelf meet', () => {
 		render('<nldd-rich-text width="fit-content"><p>Hoi!</p><nldd-table></nldd-table></nldd-rich-text>', 600);
+		expect(wrap.querySelector('nldd-rich-text')!.getBoundingClientRect().width).toBeCloseTo(600, 0);
+		render('<nldd-rich-text width="fit-content"><p>Hoi!</p><nldd-form-actions><nldd-button text="Opslaan"></nldd-button></nldd-form-actions></nldd-rich-text>', 600);
 		expect(wrap.querySelector('nldd-rich-text')!.getBoundingClientRect().width).toBeCloseTo(600, 0);
 	});
 });

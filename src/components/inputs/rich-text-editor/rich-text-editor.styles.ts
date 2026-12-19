@@ -127,6 +127,7 @@ export const richTextEditorStyles = css`
 		--_rich-text-editor-variable-token-is-selected-background-color: var(--_rich-text-editor-code-token-is-selected-background-color);
 		--_rich-text-editor-rows: 6;
 		--_rich-text-editor-max-rows: 0;
+		--_rich-text-editor-min-rows: var(--_rich-text-editor-rows);
 		--_rich-text-editor-max-height: var(--context-rich-text-editor-max-height, calc(infinity * 1px));
 		--_rich-text-editor-text-gap: 0px;
 		--_rich-text-editor-popup-corner-radius: var(--semantics-overlays-corner-radius);
@@ -171,6 +172,10 @@ export const richTextEditorStyles = css`
 
 	:host([hidden]) {
 		display: none;
+	}
+
+	:host(:state(max-rows)) {
+		--_rich-text-editor-min-rows: min(var(--_rich-text-editor-rows), var(--_rich-text-editor-max-rows));
 	}
 
 	@media (pointer: coarse) {
@@ -318,7 +323,7 @@ export const richTextEditorStyles = css`
 	:host .cm-content {
 		padding-block: calc(var(--_rich-text-editor-padding-block) + var(--_rich-text-editor-text-gap)) var(--_rich-text-editor-padding-block);
 		padding-right: var(--_rich-text-editor-padding-inline);
-		min-height: calc(var(--_rich-text-editor-rows) * 1lh);
+		min-height: calc(var(--_rich-text-editor-min-rows) * 1lh);
 	}
 
 	/* drawSelection() keeps drawing its own cursors; .cm-nldd-cursorLayer takes
@@ -360,7 +365,7 @@ export const richTextEditorStyles = css`
 
 	:host .cm-scroller {
 		resize: none;
-		min-height: calc(var(--_rich-text-editor-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block));
+		min-height: calc(var(--_rich-text-editor-min-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block));
 	}
 
 	:host([resize="vertical"]) .cm-scroller {
@@ -375,7 +380,7 @@ export const richTextEditorStyles = css`
 	${scrollFade(':host(:state(max-rows)) .cm-scroller', { grip: ':host(:state(max-rows)[resize="vertical"]) .cm-scroller' })}
 
 	:host([resize="none"]) .cm-editor {
-		height: calc(var(--_rich-text-editor-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block));
+		height: calc(var(--_rich-text-editor-min-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block));
 	}
 
 

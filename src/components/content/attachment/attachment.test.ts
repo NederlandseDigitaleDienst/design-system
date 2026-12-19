@@ -205,4 +205,15 @@ describe('nldd-attachment', () => {
 		el.focus();
 		expect(el.shadowRoot!.activeElement?.localName).toBe('a');
 	});
+
+	it('focuses the cross before the button to try again, and that button without a cross', async () => {
+		el = await fixture('<nldd-attachment text="Offerte.pdf" invalid retryable dismissible></nldd-attachment>');
+		await waitForUpdate(el);
+		el.focus();
+		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
+		el.dismissible = false;
+		await el.updateComplete;
+		el.focus();
+		expect(el.shadowRoot!.activeElement?.classList.contains('attachment__retry-button')).toBe(true);
+	});
 });

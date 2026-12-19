@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { marked } from 'marked';
 import { toMarkdown } from './html-to-markdown.js';
 
 const convert = (html: string): string => {
@@ -67,6 +68,13 @@ describe('toMarkdown', () => {
 		expect(convert('<p><em>Kop</em><br>--</p>')).toBe('*Kop*\\\n\\--');
 		expect(convert('<p>-----</p><hr>')).toBe('\\-----\n\n---');
 		expect(convert('<p>Tekst --- meer</p><hr>')).toBe('Tekst --- meer\n\n---');
+	});
+
+	it('keeps a line that reads as a link reference definition as text', () => {
+		const markdown = convert('<p>[1]: https://voorbeeld.nl</p><hr>');
+		expect(markdown).toBe('\\[1]: https://voorbeeld.nl\n\n---');
+		expect(marked.parse(markdown)).toMatch(/^<p>\[1\]: <a href="https:\/\/voorbeeld.nl">/);
+		expect(convert('<p><a href="https://voorbeeld.nl/">[a]: b</a></p>')).toBe('[\\[a\\]: b](https://voorbeeld.nl/)');
 	});
 
 	it('gives a line of only dashes as it is when there is no markup', () => {

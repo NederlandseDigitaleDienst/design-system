@@ -22,6 +22,7 @@ export const multiLineTextFieldStyles = css`
 		--_multi-line-text-field-validation-icon-size: var(--semantics-input-fields-md-validation-icon-size);
 		--_multi-line-text-field-rows: 3;
 		--_multi-line-text-field-max-rows: 0;
+		--_multi-line-text-field-min-rows: var(--_multi-line-text-field-rows);
 		--_multi-line-text-field-end-padding: calc((var(--_multi-line-text-field-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
 		--_multi-line-text-field-counter-min-height: var(--semantics-controls-sm-min-size);
 		--_multi-line-text-field-counter-inline-padding: calc(var(--_multi-line-text-field-inline-padding) - var(--_multi-line-text-field-end-padding));
@@ -39,6 +40,10 @@ export const multiLineTextFieldStyles = css`
 
 	:host([hidden]) {
 		display: none;
+	}
+
+	:host(:state(max-rows)) {
+		--_multi-line-text-field-min-rows: min(var(--_multi-line-text-field-rows), var(--_multi-line-text-field-max-rows));
 	}
 
 	:host([size="sm"]) {
@@ -104,10 +109,9 @@ export const multiLineTextFieldStyles = css`
 		border: none;
 		background: transparent;
 		width: 100%;
-		/* rows is the floor in every resize mode: one row already fits in
-		   --_multi-line-text-field-min-height, each extra row adds one line height. (resize="auto"
-		   then grows past it via field-sizing.) */
-		min-height: calc(var(--_multi-line-text-field-min-height) - var(--semantics-input-fields-border-width) * 2 + (var(--_multi-line-text-field-rows) - 1) * 1lh);
+		/* rows, capped at max-rows, is the floor in every resize mode: one row
+		   fits in the min-height, each extra row adds one line height. */
+		min-height: calc(var(--_multi-line-text-field-min-height) - var(--semantics-input-fields-border-width) * 2 + (var(--_multi-line-text-field-min-rows) - 1) * 1lh);
 		padding-block: calc((var(--_multi-line-text-field-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
 		padding-inline: var(--_multi-line-text-field-inline-padding);
 		--context-content-color: var(--semantics-content-color);

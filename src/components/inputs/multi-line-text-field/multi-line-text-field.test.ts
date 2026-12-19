@@ -349,6 +349,17 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 		await vi.waitFor(() => expect(fade()).toBe('0px'));
 	});
 
+	it('starts at max-rows when it is below rows, in every resize mode', async () => {
+		for (const resize of ['auto', 'vertical', 'none']) {
+			const reference = await fixture(`<nldd-multi-line-text-field resize="${resize}" rows="2" accessible-label="Bericht"></nldd-multi-line-text-field>`);
+			el = await fixture(`<nldd-multi-line-text-field resize="${resize}" max-rows="2" accessible-label="Bericht"></nldd-multi-line-text-field>`);
+			const height = (field: HTMLElement) => field.shadowRoot!.querySelector('textarea')!.getBoundingClientRect().height;
+			expect(height(el)).toBe(height(reference));
+			cleanup(reference);
+			cleanup(el);
+		}
+	});
+
 	it('sets no limit for max-rows="0" in markup', async () => {
 		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
 		expect(mask().maxHeight).not.toBe('none');

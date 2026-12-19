@@ -514,8 +514,6 @@ export const aliases = {
 	// map-pin-oval
 	'current-location': 'map-pin-oval',
 
-	// microphone
-
 	// microphone-filled
 	'microphone-on': 'microphone-filled',
 

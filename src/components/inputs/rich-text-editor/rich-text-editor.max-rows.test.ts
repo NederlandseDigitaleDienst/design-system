@@ -49,6 +49,18 @@ describe('nldd-rich-text-editor – max-rows', () => {
 		expect(toolbar.getBoundingClientRect().bottom).toBeLessThanOrEqual(scroller.getBoundingClientRect().top + 1);
 	});
 
+	it('starts at max-rows when it is below rows, in every resize mode', async () => {
+		removeTokens = loadTokens();
+		for (const resize of ['auto', 'vertical', 'none']) {
+			const reference = await fixture<RichTextEditorEl>(`<nldd-rich-text-editor accessible-label="Tekst" resize="${resize}" rows="2"></nldd-rich-text-editor>`);
+			el = await fixture<RichTextEditorEl>(`<nldd-rich-text-editor accessible-label="Tekst" resize="${resize}" max-rows="2"></nldd-rich-text-editor>`);
+			const height = (editor: HTMLElement) => editor.shadowRoot!.querySelector('.cm-scroller')!.getBoundingClientRect().height;
+			expect(height(el)).toBe(height(reference));
+			cleanup(reference);
+			cleanup(el);
+		}
+	});
+
 	it('fades the text at the edge where more waits, only with max-rows', async () => {
 		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst" rows="1"></nldd-rich-text-editor>');
 		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;

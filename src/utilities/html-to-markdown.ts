@@ -36,9 +36,11 @@ function escapeText(text: string, inBrackets = false): string {
 
 /** The same for what only means something at the start of a line. A line of
  *  only `-` or `=` would underline the line above it as a heading, or draw a
- *  rule. */
+ *  rule, and `[1]: https://…` would be a link reference definition, which a
+ *  renderer takes out of the text. */
 function escapeLine(line: string): string {
 	if (/^(-{2,}|=+)$/.test(line)) return `\\${line}`;
+	if (/^\[(?:\\.|[^\\\]])*\]:/.test(line)) return `\\${line}`;
 	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
 

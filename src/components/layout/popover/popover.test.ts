@@ -686,6 +686,34 @@ describe('nldd-popover', () => {
 			expect(popover.style.bottom).toBe('0px');
 		});
 
+		it('clears bottom and right when they go while it is open', async () => {
+			const wrapper = await fixture(`
+				<div>
+					<button id="trigger-lose-bottom">Trigger</button>
+					<nldd-popover anchor="trigger-lose-bottom" accessible-label="Test" centered bottom="0" right="0"></nldd-popover>
+				</div>
+			`);
+			el = wrapper;
+			const popover = wrapper.querySelector('nldd-popover') as NLDDPopover;
+			asMd(popover);
+			await waitForUpdate(popover);
+
+			popover.show();
+			await waitForUpdate(popover);
+			expect(popover.style.bottom).toBe('0px');
+			expect(popover.style.right).toBe('0px');
+
+			popover.removeAttribute('bottom');
+			popover.removeAttribute('right');
+			await waitForUpdate(popover);
+			await new Promise(r => setTimeout(r, 0));
+
+			expect(popover.style.bottom).toBe('');
+			expect(popover.style.right).toBe('');
+			expect(popover.style.top).toBe('50%');
+			expect(popover.style.left).toBe('50%');
+		});
+
 		it('centered + top="0" → horizontaal gecentreerd, top-aligned', async () => {
 			const wrapper = await fixture(`
 				<div>

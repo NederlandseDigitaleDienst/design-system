@@ -51,7 +51,7 @@
  * @attr {string} download - Saves the file instead of opening it; only with `href`. The value is the file name it gets, and without one the browser takes it from the URL. Needed for a `blob:` URL, which is not opened.
  * @attr {object} translations - Override the texts of the buttons, the states and the link hints. Unset keys fall back to Dutch.
  *
- * @method focus - Focuses the link to the file, or else the cross
+ * @method focus - Focuses the link to the file, or else the cross, or else the button to try again
  *
  * @fires dismiss - When the user presses the cross. It bubbles, so the composer around it can keep focus near. Remove the attachment yourself.
  * @fires retry - When the user presses the button to try again. It bubbles.
@@ -172,7 +172,10 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	}
 
 	override focus(options?: FocusOptions): void {
-		this.shadowRoot?.querySelector<HTMLElement>('a.attachment__main, .attachment__dismiss-button nldd-icon-button')?.focus(options);
+		const target = ['a.attachment__main', '.attachment__dismiss-button nldd-icon-button', '.attachment__retry-button']
+			.map((selector) => this.shadowRoot?.querySelector<HTMLElement>(selector))
+			.find(Boolean);
+		target?.focus(options);
 	}
 
 	/** Follows the start of the name, which gives way first. It is only there for
