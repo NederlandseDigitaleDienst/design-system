@@ -262,6 +262,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.message-list-marker.yesterday-time-label': 'Ayera {time}',
 	'components.message-list-marker.new-label': 'Nobo',
 	'components.message-quote.reply-to-accessible-label': 'Contesta na {author}',
+	'components.message-quote.reply-accessible-label': 'Contesta',
 	'components.message-quote.cancel-reply-action': 'Cancela contesta',
 	'components.message-quote.cancel-reply-to-action': 'Cancela contesta na {author}',
 	'components.message-list.go-to-latest-action': 'Bai na esun di mas nobo',

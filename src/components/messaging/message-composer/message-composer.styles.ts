@@ -13,18 +13,20 @@ export const messageComposerStyles = css`
 	:host {
 		--_message-composer-background-color: var(--semantics-input-fields-background-color);
 		--_message-composer-corner-radius: var(--semantics-controls-md-corner-radius);
+		--_message-composer-is-invalid-border-color: var(--semantics-input-fields-is-invalid-border-color);
 		--_message-composer-min-height: var(--semantics-controls-md-min-size);
 		--_message-composer-inset: calc((var(--_message-composer-min-height) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
 		--_message-composer-attachments-scroll-padding: var(--primitives-space-24);
+		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
+		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
+		--_message-composer-text-controls-gap: var(--primitives-space-8);
+		--_message-composer-controls-gap: var(--primitives-space-4);
 		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-inset) - var(--semantics-input-fields-border-width));
 		--_message-composer-button-focus-z-index: 1;
 		--_message-composer-primary-button-width: var(--primitives-space-48);
-		--_message-composer-text-controls-gap: var(--primitives-space-8);
-		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--semantics-input-fields-border-width));
 		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 - 1lh) / 2);
-		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
-		--_message-composer-max-lines: 10;
 		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
+		--_message-composer-max-lines: 10;
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
 		--_message-composer-drop-area-z-index: 2;
 		--_message-composer-drop-area-border-width: var(--semantics-drop-targets-border-width);
@@ -33,7 +35,6 @@ export const messageComposerStyles = css`
 		--_message-composer-drop-area-gap: var(--primitives-space-8);
 		--_message-composer-drop-area-content-color: var(--semantics-content-color);
 		--_message-composer-drop-icon-size: var(--primitives-space-24);
-		--_message-composer-is-invalid-border-color: var(--semantics-input-fields-is-invalid-border-color);
 		--_message-composer-validation-padding-block-start: var(--primitives-space-4);
 		--_message-composer-validation-gap: var(--primitives-space-4);
 		--_message-composer-validation-font: var(--primitives-font-body-sm-regular-tight);
@@ -93,8 +94,6 @@ export const messageComposerStyles = css`
 		display: none;
 	}
 
-	/* As high as its tiles plus the padding, which the ring of a tile needs: the
-	   scroller cuts off what is outside it. */
 	.message-composer__attachments {
 		box-sizing: border-box;
 		display: flex;
@@ -134,8 +133,6 @@ export const messageComposerStyles = css`
 			"start . end";
 	}
 
-	/* The text on one line, with the padding it has between the controls, to see
-	   whether it fits there. */
 	.message-composer__single-line-total-room-measure {
 		position: absolute;
 		inset-inline: 0;
@@ -155,7 +152,7 @@ export const messageComposerStyles = css`
 	.message-composer__end {
 		display: flex;
 		padding: var(--_message-composer-inset);
-		gap: var(--primitives-space-4);
+		gap: var(--_message-composer-controls-gap);
 		align-items: center;
 	}
 
@@ -235,7 +232,7 @@ export const messageComposerStyles = css`
 
 	.message-composer.has-editor .message-composer__input-area {
 		--context-inset-top: 0px;
-		--context-rich-text-editor-inline-padding: calc(var(--_message-composer-inline-padding) - var(--_message-composer-inset));
+		--context-rich-text-editor-padding-inline: calc(var(--_message-composer-inline-padding) - var(--_message-composer-inset));
 		--context-rich-text-editor-stuck-gap: 0px;
 		--context-rich-text-editor-toolbar-gap: var(--_message-composer-inset);
 		--context-rich-text-editor-toolbar-text-gap: 0px;
@@ -257,7 +254,7 @@ export const messageComposerStyles = css`
 		background: transparent;
 		width: 100%;
 		min-height: calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2);
-		max-height: min(calc(var(--_message-composer-max-lines) * 1lh + var(--_message-composer-min-height)), var(--_message-composer-text-max-height));
+		max-height: min(calc(var(--_message-composer-min-height) - var(--semantics-input-fields-border-width) * 2 + (var(--_message-composer-max-lines) - 1) * 1lh), var(--_message-composer-text-max-height));
 		padding-block: var(--_message-composer-text-padding-block);
 		padding-inline: var(--_message-composer-inline-padding);
 		--context-content-color: var(--semantics-content-color);
@@ -289,9 +286,9 @@ export const messageComposerStyles = css`
 
 	/* # Drop area */
 
-	/* Covers what it is positioned in: the messenger around the composer, or else
-	   the composer. The drag goes through it. */
 	.message-composer__drop-area {
+		--context-background-color: var(--_message-composer-drop-area-background-color);
+		${surfaceContent}
 		box-sizing: border-box;
 		display: flex;
 		position: absolute;
@@ -303,8 +300,8 @@ export const messageComposerStyles = css`
 		gap: var(--_message-composer-drop-area-gap);
 		align-items: center;
 		justify-content: center;
-		color: var(--_message-composer-drop-area-content-color);
 		--context-content-color: var(--_message-composer-drop-area-content-color);
+		color: var(--_message-composer-drop-area-content-color);
 		font: var(--_message-composer-text-font);
 	}
 

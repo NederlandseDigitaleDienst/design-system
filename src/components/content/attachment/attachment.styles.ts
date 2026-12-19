@@ -15,7 +15,6 @@ export const attachmentStyles = css`
 		--_attachment-is-hovered-background-color: var(--_attachment-tinted-is-hovered-background-color);
 		--_attachment-tinted-is-hovered-background-color: var(--semantics-surfaces-tinted-is-hovered-background-color);
 		--_attachment-base-is-hovered-background-color: var(--semantics-surfaces-base-is-hovered-background-color);
-		--_attachment-is-invalid-is-hovered-background-color: var(--semantics-surfaces-critical-tinted-is-hovered-background-color);
 		--_attachment-size: var(--primitives-space-64);
 		--_attachment-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
 		--_attachment-highlight-border-color: var(--_attachment-tinted-highlight-border-color);
@@ -57,6 +56,11 @@ export const attachmentStyles = css`
 		--_attachment-highlight-border-color: var(--_attachment-base-highlight-border-color);
 	}
 
+	:host([invalid]) {
+		--_attachment-background-color: var(--_attachment-is-invalid-background-color);
+		--_attachment-highlight-border-color: var(--_attachment-is-invalid-highlight-border-color);
+	}
+
 	:host([hidden]) {
 		display: none;
 	}
@@ -71,12 +75,6 @@ export const attachmentStyles = css`
 		position: relative;
 		max-width: 100%;
 		grid-template-columns: minmax(0, auto);
-	}
-
-	.attachment.is-invalid {
-		--_attachment-background-color: var(--_attachment-is-invalid-background-color);
-		--_attachment-is-hovered-background-color: var(--_attachment-is-invalid-is-hovered-background-color);
-		--_attachment-highlight-border-color: var(--_attachment-is-invalid-highlight-border-color);
 	}
 
 
@@ -96,7 +94,6 @@ export const attachmentStyles = css`
 		text-decoration: none;
 	}
 
-	/* Over the image, which would cover a border under it. */
 	.attachment__main::after {
 		content: '';
 		position: absolute;
@@ -194,7 +191,6 @@ export const attachmentStyles = css`
 		white-space: pre;
 	}
 
-	/* Only the name stands beside the cross; the line under it passes below. */
 	.attachment--file.is-dismissible .attachment__file-name {
 		margin-inline-end: calc(var(--_attachment-dismiss-button-size) + 2 * var(--_attachment-dismiss-button-inset) - var(--_attachment-file-padding-inline));
 	}

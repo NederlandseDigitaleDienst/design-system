@@ -54,13 +54,11 @@ export const messageQuoteStyles = css`
 		display: flex;
 		margin: 0;
 		border-radius: var(--_message-quote-corner-radius);
-		/* A shadow, not a border: it follows the rounded corners. */
 		box-shadow: inset var(--_message-quote-edge-width) 0 0 0 var(--_message-quote-edge-color);
 		background-color: var(--_message-quote-background-color);
 		padding: var(--_message-quote-padding-block) var(--_message-quote-padding-inline);
 		flex-direction: column;
 	}
-
 
 	.message-quote.is-dismissible {
 		padding-inline-end: calc(var(--_message-quote-dismiss-button-size) + 2 * var(--_message-quote-dismiss-button-inset));
@@ -69,7 +67,6 @@ export const messageQuoteStyles = css`
 	:host(:dir(rtl)) .message-quote {
 		box-shadow: inset calc(-1 * var(--_message-quote-edge-width)) 0 0 0 var(--_message-quote-edge-color);
 	}
-
 
 	a.message-quote {
 		cursor: var(--_message-quote-link-cursor);

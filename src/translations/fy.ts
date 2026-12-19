@@ -260,6 +260,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message-list-marker.yesterday-time-label': 'Juster {time}',
 	'components.message-list-marker.new-label': 'Nij',
 	'components.message-quote.reply-to-accessible-label': 'Antwurd op {author}',
+	'components.message-quote.reply-accessible-label': 'Antwurd',
 	'components.message-quote.cancel-reply-action': 'Annulearje antwurd',
 	'components.message-quote.cancel-reply-to-action': 'Annulearje antwurd op {author}',
 	'components.message-list.go-to-latest-action': 'Gean nei nijste',

@@ -46,13 +46,9 @@ import type { Keyboard, EnterKey } from '../text-field/text-field.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { CharacterCountController } from '../../../utilities/character-count.js';
 
 export type ResizeMode = 'none' | 'vertical' | 'auto';
-
-/** From this share of `maxlength` on, a pause in typing reads the count. */
-const ANNOUNCE_FROM = 0.8;
-/** How long typing has to pause before the count is read. */
-const ANNOUNCE_DELAY_MS = 1000;
 
 export type { Keyboard, EnterKey } from '../text-field/text-field.js';
 
@@ -158,40 +154,21 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	private _fade = new ScrollFadeController(this, () => this._textarea);
 
-	/** Waits for a pause in typing before the count is read. */
-	private _announceTimer = 0;
+	/** @internal The count under the text: with `counter` and a `maxlength`. */
+	_count = new CharacterCountController(this, {
+		max: () => (this.counter ? this.maxlength : undefined),
+		value: () => this.value,
+		text: (key, count) => this._t(`components.multi-line-text-field.${key}`, { count }),
+		announce: (message) => this._announce(message),
+	});
+
 	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
 	private _valueFromInput = false;
-
-	/** @internal Whether the count shows: `counter` with a `maxlength`. */
-	get _counting(): boolean {
-		return this.counter && typeof this.maxlength === 'number' && this.maxlength >= 0;
-	}
-
-	/** @internal Characters left; below zero, how many are too many. Counted as
-	 *  `maxlength` counts them, in UTF-16 code units. */
-	get _remaining(): number {
-		return (this.maxlength ?? 0) - this.value.length;
-	}
-
-	/** @internal The count in words: what is left, that the limit is reached, or what is too many. */
-	get _counterText(): string {
-		const remaining = this._remaining;
-		if (remaining === 0) return this._t('components.multi-line-text-field.limit-reached-text');
-		if (remaining > 0) {
-			return remaining === 1
-				? this._t('components.multi-line-text-field.remaining-one-text')
-				: this._t('components.multi-line-text-field.remaining-text', { count: remaining });
-		}
-		return remaining === -1
-			? this._t('components.multi-line-text-field.over-one-text')
-			: this._t('components.multi-line-text-field.over-text', { count: -remaining });
-	}
 
 	/** Past the limit with `counter`: the textarea has no `maxlength` then, so
 	 *  the field says it is too long itself. */
 	override ownValidity(): OwnValidity | null {
-		if (!this._counting || this._remaining >= 0) return null;
+		if (!this._count.tooLong) return null;
 		return {
 			flags: { tooLong: true },
 			message: this._t('components.multi-line-text-field.too-long-error-text', { max: this.maxlength! }),
@@ -200,22 +177,16 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	/** The limit, read with the field, so it is known before typing. */
 	override ownDescriptions(): readonly Element[] {
-		const maximum = this._counting ? this.shadowRoot?.querySelector('.multi-line-text-field__maximum') : null;
+		const maximum = this._count.counting ? this.shadowRoot?.querySelector('.multi-line-text-field__maximum') : null;
 		return maximum ? [maximum] : [];
 	}
-
-	override disconnectedCallback(): void {
-		super.disconnectedCallback();
-		clearTimeout(this._announceTimer);
-	}
-
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('value')) {
 			this._fade.release();
 			// A value the app sets is not read, so the count read last no longer holds.
 			if (!this._valueFromInput) {
-				clearTimeout(this._announceTimer);
+				this._count.cancel();
 				const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
 				if (region) region.textContent = '';
 			}
@@ -255,28 +226,18 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 		this._valueFromInput = textarea.value !== this.value;
 		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
-		this._scheduleAnnouncement();
+		this._count.schedule();
 	}
 
-	/**
-	 * Reads the count once typing pauses, from near the limit on. Not on every
-	 * key, which would be a stream of numbers, and not for a value the app sets.
-	 * Clears the region first and writes on a double rAF, so the same text is
-	 * read again.
-	 */
-	private _scheduleAnnouncement(): void {
-		clearTimeout(this._announceTimer);
-		const max = this.maxlength;
-		if (!this._counting || typeof max !== 'number' || this.value.length < max * ANNOUNCE_FROM) return;
-		this._announceTimer = window.setTimeout(() => {
-			const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
-			if (!region) return;
-			const message = this._counterText;
-			region.textContent = '';
-			requestAnimationFrame(() => requestAnimationFrame(() => {
-				region.textContent = message;
-			}));
-		}, ANNOUNCE_DELAY_MS);
+	/** Writes the count to the live region. Clears it first and writes on a
+	 *  double rAF, so the same text is read again. */
+	private _announce(message: string): void {
+		const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
+		if (!region) return;
+		region.textContent = '';
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			region.textContent = message;
+		}));
 	}
 
 	public _handleChange(e: Event): void {

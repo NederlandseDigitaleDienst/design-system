@@ -1,13 +1,18 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
 import type { NLDDMessageQuote } from './message-quote.js';
+import '../../actions/icon-button/icon-button.js';
 
 function renderContent(component: NLDDMessageQuote): TemplateResult {
+	const name = component.author
+		? component._t('components.message-quote.reply-to-accessible-label', { author: component.author })
+		: component._t('components.message-quote.reply-accessible-label');
 	return html`
+		<span class="message-quote__accessible-name">
+			${name}
+		</span>
 		${component.author ? html`
-			<span class="message-quote__accessible-name">
-				${component._t('components.message-quote.reply-to-accessible-label', { author: component.author })}
-			</span>
 			<span class="message-quote__author"
 				aria-hidden="true"
 			>
@@ -41,10 +46,11 @@ function renderDismissButton(component: NLDDMessageQuote): TemplateResult | type
 
 export function messageQuoteTemplate(component: NLDDMessageQuote): TemplateResult {
 	const states = { 'is-dismissible': component.dismissible };
+	const href = sanitizeUrl(component.href);
 	return html`
-		${component.href ? html`
+		${href ? html`
 			<a class="message-quote ${classMap(states)}"
-				href=${component.href}
+				href=${href}
 			>
 				${renderContent(component)}
 			</a>

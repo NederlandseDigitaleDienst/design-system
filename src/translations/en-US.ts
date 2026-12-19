@@ -284,6 +284,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.message-list-marker.yesterday-time-label': 'Yesterday {time}',
 	'components.message-list-marker.new-label': 'New',
 	'components.message-quote.reply-to-accessible-label': 'Reply to {author}',
+	'components.message-quote.reply-accessible-label': 'Reply',
 	'components.message-quote.cancel-reply-action': 'Cancel reply',
 	'components.message-quote.cancel-reply-to-action': 'Cancel reply to {author}',
 	'components.message-list.go-to-latest-action': 'Go to latest',

@@ -44,10 +44,67 @@ export default {
 		accept: '',
 		disabled: false,
 	},
+	argTypes: {
+		placeholder: {
+			description: 'Tekst in het lege veld, ook voor een `nldd-rich-text-editor` erin',
+		},
+		attachable: {
+			description: 'Bestanden toevoegen met een paperclip, door ze te slepen en door ze te plakken. Elk vuurt `attach`',
+		},
+		accessibleLabel: {
+			name: 'accessible-label',
+			description: 'Naam van het veld, ook voor een `nldd-rich-text-editor` erin. Nodig: een berichtveld heeft zelden een zichtbaar label',
+		},
+		errorText: {
+			name: 'error-text',
+			description: 'Wat er mis is met de tekst, onder het veld zolang het `invalid` is',
+		},
+		busy: {
+			description: 'Er komt een antwoord binnen: de verstuurknop wordt een stopknop die `stop` vuurt, en Enter verstuurt niets',
+		},
+		invalid: {
+			description: 'De tekst haalt een controle van de app niet: de rand wordt rood, `error-text` verschijnt en er wordt niets verstuurd',
+		},
+		name: {
+			description: 'Naam van het veld bij het versturen van een formulier',
+		},
+		value: {
+			description: 'De tekst, met regeleinden. Met een `nldd-rich-text-editor` erin de markdown daarvan',
+		},
+		maxlength: {
+			control: { type: 'number', min: 0 },
+			description: 'Hoeveel tekens een bericht mag hebben. Typen gaat erna door; de telling staat er vanaf 80% en voorbij de grens wordt niets verstuurd',
+		},
+		accept: {
+			description: 'De bestandstypen die de bestandskiezer van `attachable` aanbiedt, zoals `image/*,.pdf`',
+		},
+		disabled: {
+			description: 'Uitgeschakeld, ook de editor en de knoppen in `start` en `end`',
+		},
+	},
 };
 
 const log = (event: Event): void => {
 	action((event as CustomEvent).type)((event as CustomEvent).detail);
+};
+
+const dismiss = (event: Event) => {
+	log(event);
+	(event.target as HTMLElement).remove();
+};
+
+const attach = (event: Event) => {
+	log(event);
+	const composer = event.currentTarget as HTMLElement;
+	for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+		const attachment = fromFile(file);
+		attachment.slot = 'attachments';
+		composer.append(attachment);
+	}
+};
+
+const openPicker = (event: Event) => {
+	(event.target as HTMLElement).closest<NLDDMessageComposer>('nldd-message-composer')!.showAttachmentPicker();
 };
 
 const Template = ({
@@ -83,6 +140,123 @@ const Template = ({
 
 export const Standaard = {
 	render: Template,
+};
+
+export const MetBijlagen = {
+	name: 'Met bijlagen',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			attachable
+			accessible-label="Bericht"
+			@attach=${attach}
+			@send=${log}
+			@dismiss=${dismiss}
+		>
+			<nldd-attachment
+				slot="attachments"
+				text="Foto van het dak.jpg"
+				src=${sampleImage('roof.svg')}
+				dismissible
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Offerte dakisolatie.pdf"
+				supporting-text="240 kB"
+				dismissible
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Situatietekening.pdf"
+				supporting-text="1,2 MB"
+				dismissible
+				loading
+			></nldd-attachment>
+			<nldd-attachment
+				slot="attachments"
+				text="Dakkapel.jpg"
+				error-text="Groter dan 10 MB"
+				dismissible
+				invalid
+			></nldd-attachment>
+		</nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `attachable` voeg je bestanden toe met de paperclip, door ze op het veld te slepen of door ze te plakken. Alle drie vuren ze `attach` met de bestanden; je app zet er een `nldd-attachment` voor in `attachments`. Passen ze niet naast elkaar, dan scrollt de rij opzij. Met een bijlage kan het bericht ook zonder tekst weg. Het kruisje vuurt `dismiss`, en je app haalt de bijlage weg.',
+			},
+		},
+	},
+};
+
+export const MetMaxlength = {
+	name: 'Met maxlength',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			maxlength="60"
+			.value=${'Ik stuur de offerte voor de dakisolatie morgen op, samen met'}
+			@send=${log}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `maxlength` verschijnt de telling onder het veld vanaf 80% van de grens. Je kunt verder typen, zodat je niets kwijtraakt bij plakken. Voorbij de grens wordt de telling en de rand rood en verstuurt de knop niets.',
+			},
+		},
+	},
+};
+
+export const ToestandBusy = {
+	name: 'Toestand busy',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Stel een vraag over je aanvraag"
+			accessible-label="Vraag"
+			busy
+			@send=${log}
+			@stop=${(event: Event) => {
+				log(event);
+				(event.currentTarget as HTMLElement).removeAttribute('busy');
+			}}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Terwijl een antwoord binnenkomt, van een assistent of een proces, wordt de verstuurknop een stopknop. Enter verstuurt dan niets, maar je kunt verder schrijven. Hier zet de stopknop `busy` uit.',
+			},
+		},
+	},
+};
+
+export const ToestandInvalid = {
+	name: 'Toestand invalid',
+	render: () => html`
+		<nldd-message-composer
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			invalid
+			error-text="Haal het burgerservicenummer uit je bericht"
+			.value=${'Mijn nummer is 123456789'}
+			@send=${log}
+			@input=${(event: Event) => (event.currentTarget as HTMLElement).removeAttribute('invalid')}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `invalid` haalt de tekst een controle van de app niet. De rand wordt rood en `error-text` staat onder het veld. De knop verstuurt niets tot de app `invalid` weghaalt, hier zodra je de tekst aanpast.',
+			},
+		},
+	},
 };
 
 export const MetKnoppen = {
@@ -137,74 +311,6 @@ export const MetKnoppen = {
 	},
 };
 
-const dismiss = (event: Event) => {
-	log(event);
-	(event.target as HTMLElement).remove();
-};
-
-const attach = (event: Event) => {
-	log(event);
-	const composer = event.currentTarget as HTMLElement;
-	for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
-		const attachment = fromFile(file);
-		attachment.slot = 'attachments';
-		composer.append(attachment);
-	}
-};
-
-const openPicker = (event: Event) => {
-	(event.target as HTMLElement).closest<NLDDMessageComposer>('nldd-message-composer')!.showAttachmentPicker();
-};
-
-export const MetBijlagen = {
-	name: 'Met bijlagen',
-	render: () => html`
-		<nldd-message-composer
-			placeholder="Schrijf een bericht"
-			attachable
-			accessible-label="Bericht"
-			@attach=${attach}
-			@send=${log}
-			@dismiss=${dismiss}
-		>
-			<nldd-attachment
-				slot="attachments"
-				text="Foto van het dak.jpg"
-				src=${sampleImage('roof.svg')}
-				dismissible
-			></nldd-attachment>
-			<nldd-attachment
-				slot="attachments"
-				text="Offerte dakisolatie.pdf"
-				supporting-text="240 kB"
-				dismissible
-			></nldd-attachment>
-			<nldd-attachment
-				slot="attachments"
-				text="Situatietekening.pdf"
-				supporting-text="1,2 MB"
-				dismissible
-				loading
-			></nldd-attachment>
-			<nldd-attachment
-				slot="attachments"
-				text="Dakkapel.jpg"
-				error-text="Groter dan 10 MB"
-				dismissible
-				invalid
-			></nldd-attachment>
-		</nldd-message-composer>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Met `attachable` voeg je bestanden toe met de paperclip, door ze op het veld te slepen of door ze te plakken. Alle drie vuren ze `attach` met de bestanden; je app zet er een `nldd-attachment` voor in `attachments`. Passen ze niet naast elkaar, dan scrollt de rij opzij. Met een bijlage kan het bericht ook zonder tekst weg. Het kruisje vuurt `dismiss`, en je app haalt de bijlage weg.',
-			},
-		},
-	},
-};
-
 const people = [
 	{ id: 'u1', text: 'Sam Jansen' },
 	{ id: 'u2', text: 'Noor de Vries' },
@@ -216,7 +322,10 @@ export const MetTeksteditor = {
 	render: () => html`
 		<nldd-message-composer
 			placeholder="Schrijf een bericht aan team Uitvoering"
+			attachable
 			accessible-label="Bericht"
+			@attach=${attach}
+			@dismiss=${dismiss}
 			@send=${log}
 		>
 			<nldd-rich-text-editor .mentionSource=${findPeople}>
@@ -249,7 +358,7 @@ export const MetTeksteditor = {
 				</nldd-toolbar>
 			</nldd-rich-text-editor>
 			<nldd-icon-button
-				slot="start"
+				slot="attachment-action"
 				appearance="neutral-transparent"
 				icon="plus"
 				text="Toevoegen"
@@ -262,6 +371,7 @@ export const MetTeksteditor = {
 					<nldd-menu-item
 						text="Bestand toevoegen"
 						icon="paperclip"
+						@select=${openPicker}
 					></nldd-menu-item>
 					<nldd-menu-item
 						text="Foto toevoegen"
@@ -288,74 +398,6 @@ export const MetTeksteditor = {
 		docs: {
 			description: {
 				story: 'Met een `nldd-rich-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De tekst krijgt dan de volle breedte, met de werkbalk erboven op maat sm en zonder scheidingslijn, en de knoppen staan in een rij eronder. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
-			},
-		},
-	},
-};
-
-export const ToestandBusy = {
-	name: 'Toestand busy',
-	render: () => html`
-		<nldd-message-composer
-			placeholder="Stel een vraag over je aanvraag"
-			accessible-label="Vraag"
-			busy
-			@send=${log}
-			@stop=${(event: Event) => {
-				log(event);
-				(event.currentTarget as HTMLElement).removeAttribute('busy');
-			}}
-		></nldd-message-composer>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Terwijl een antwoord binnenkomt, van een assistent of een proces, wordt de verstuurknop een stopknop. Enter verstuurt dan niets, maar je kunt verder schrijven. Hier zet de stopknop `busy` uit.',
-			},
-		},
-	},
-};
-
-export const MetMaxlength = {
-	name: 'Met maxlength',
-	render: () => html`
-		<nldd-message-composer
-			placeholder="Schrijf een bericht"
-			accessible-label="Bericht"
-			maxlength="60"
-			.value=${'Ik stuur de offerte voor de dakisolatie morgen op, samen met'}
-			@send=${log}
-		></nldd-message-composer>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Met `maxlength` verschijnt de telling onder het veld vanaf 80% van de grens. Je kunt verder typen, zodat je niets kwijtraakt bij plakken. Voorbij de grens wordt de telling en de rand rood en verstuurt de knop niets.',
-			},
-		},
-	},
-};
-
-export const ToestandInvalid = {
-	name: 'Toestand invalid',
-	render: () => html`
-		<nldd-message-composer
-			placeholder="Schrijf een bericht"
-			accessible-label="Bericht"
-			invalid
-			error-text="Haal het burgerservicenummer uit je bericht"
-			.value=${'Mijn nummer is 123456789'}
-			@send=${log}
-			@input=${(event: Event) => (event.currentTarget as HTMLElement).removeAttribute('invalid')}
-		></nldd-message-composer>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Met `invalid` haalt de tekst een controle van de app niet. De rand wordt rood en `error-text` staat onder het veld. De knop verstuurt niets tot de app `invalid` weghaalt, hier zodra je de tekst aanpast.',
 			},
 		},
 	},

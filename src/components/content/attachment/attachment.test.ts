@@ -14,7 +14,7 @@ describe('nldd-attachment', () => {
 		if (el) cleanup(el);
 	});
 
-	it('rendert zonder fouten', async () => {
+	it('renders without errors', async () => {
 		el = await fixture('<nldd-attachment></nldd-attachment>');
 		expect(el.shadowRoot).not.toBeNull();
 	});

@@ -12,6 +12,7 @@ import '../../layout/container/container.ts';
 import '../messenger/messenger.ts';
 import type { NLDDMessageComposer } from './message-composer.ts';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.ts';
+import type { EditorView } from '@codemirror/view';
 
 const textarea = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('textarea')!;
 const frame = (el: NLDDMessageComposer) => el.shadowRoot!.querySelector('.message-composer')!;
@@ -21,6 +22,11 @@ function type(el: NLDDMessageComposer, text: string): void {
 	const input = textarea(el);
 	input.value = text;
 	input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+}
+
+/** Waits for some frames, so a write to a live region on a double rAF has happened. */
+async function frames(count: number): Promise<void> {
+	for (let i = 0; i < count; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
 function pressEnter(target: Element, init: KeyboardEventInit = {}): KeyboardEvent {
@@ -353,6 +359,24 @@ describe('nldd-message-composer', () => {
 		});
 	});
 
+	it('grows with its text up to ten lines, then scrolls', async () => {
+		await loadTokens();
+		el = await fixture<NLDDMessageComposer>('<div style="--context-messenger-text-max-height: 2000px"><nldd-message-composer></nldd-message-composer></div>');
+		el = el.querySelector('nldd-message-composer')! as NLDDMessageComposer;
+		await waitForUpdate(el);
+		const one = textarea(el).getBoundingClientRect().height;
+		const line = parseFloat(getComputedStyle(textarea(el)).lineHeight);
+		const lines = (count: number) => Array.from({ length: count }, (_, i) => `Regel ${i + 1}`).join('\n');
+		el.value = lines(10);
+		await waitForUpdate(el);
+		expect(textarea(el).getBoundingClientRect().height).toBeCloseTo(one + 9 * line, 0);
+		expect(textarea(el).scrollHeight).toBeLessThanOrEqual(textarea(el).clientHeight + 1);
+		el.value = lines(20);
+		await waitForUpdate(el);
+		expect(textarea(el).getBoundingClientRect().height).toBeCloseTo(one + 9 * line, 0);
+		expect(textarea(el).scrollHeight).toBeGreaterThan(textarea(el).clientHeight);
+	});
+
 	it('sizes and disables the buttons in start and end', async () => {
 		el = await fixture(`
 			<nldd-message-composer disabled>
@@ -465,19 +489,28 @@ describe('nldd-message-composer', () => {
 
 		it('lets go of an editor that is taken out', async () => {
 			el = await fixture(`
-				<nldd-message-composer>
-					<nldd-rich-text-editor></nldd-rich-text-editor>
+				<nldd-message-composer maxlength="10">
+					<nldd-rich-text-editor>
+						<nldd-toolbar slot="toolbar" accessible-label="Opmaak"></nldd-toolbar>
+					</nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
 			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			expect(frame(el).classList.contains('has-toolbar')).toBe(true);
 			editor.remove();
 			await waitForUpdate(el);
+			expect(frame(el).classList.contains('has-toolbar')).toBe(false);
+			expect(editor.describedByParts).toEqual([]);
 			document.body.append(editor);
 			editor.value = 'Elders';
 			await editor.updateComplete;
 			await el.updateComplete;
 			expect(el.value).toBe('');
+			editor.querySelector('nldd-toolbar')!.remove();
+			editor.append(Object.assign(document.createElement('nldd-toolbar'), { slot: 'toolbar' }));
+			await waitForUpdate(el);
+			expect(frame(el).classList.contains('has-toolbar')).toBe(false);
 			editor.remove();
 		});
 
@@ -863,6 +896,94 @@ describe('nldd-message-composer', () => {
 				vi.useRealTimers();
 			}
 			await vi.waitFor(() => expect(announcer(el).textContent).toBe('Nog 1 teken'));
+		});
+
+		it('drops a count still to be read when the text is sent', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+				type(el, 'abcdefghi');
+				await el.updateComplete;
+				pressEnter(textarea(el));
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(el.value).toBe('');
+			expect(announcer(el).textContent).toBe('');
+		});
+
+		it('drops a count still to be read when the app sets the text', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"></nldd-message-composer>');
+				type(el, 'abcdefghi');
+				await el.updateComplete;
+				el.value = 'abcdefgh';
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(announcer(el).textContent).toBe('');
+		});
+
+		it('says the limit when sending past it, not the count typed before', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="5"></nldd-message-composer>');
+				type(el, 'abcdefgh');
+				await el.updateComplete;
+				pressEnter(textarea(el));
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(announcer(el).textContent).toBe('Gebruik maximaal 5 tekens');
+		});
+
+		it('reads the count after typing in an editor in it, not after a value the app sets', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await editor.updateComplete;
+			vi.useFakeTimers();
+			try {
+				editor.value = 'abcdefghi';
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await frames(3);
+			expect(el.value).toBe('abcdefghi');
+			expect(announcer(el).textContent).toBe('');
+			vi.useFakeTimers();
+			try {
+				const { view } = editor as unknown as { view: EditorView };
+				view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: 'abcdefgh' }, userEvent: 'input' });
+				await vi.advanceTimersByTimeAsync(1100);
+			} finally {
+				vi.useRealTimers();
+			}
+			await vi.waitFor(() => expect(announcer(el).textContent).toBe('Nog 2 tekens'));
+		});
+
+		it('describes an editor in it with the limit and error-text', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer maxlength="10" invalid error-text="Dit woord mag niet"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await waitForUpdate(el);
+			await editor.updateComplete;
+			const description = () => [...((editor.shadowRoot!.querySelector('.cm-content') as Element & { ariaDescribedByElements: readonly Element[] | null }).ariaDescribedByElements ?? [])].map((element) => element.textContent!.trim());
+			expect(description()).toEqual(['Maximaal 10 tekens', 'Dit woord mag niet']);
+			el.invalid = false;
+			await waitForUpdate(el);
+			await editor.updateComplete;
+			expect(description()).toEqual(['Maximaal 10 tekens']);
+			el.maxlength = undefined;
+			await waitForUpdate(el);
+			await editor.updateComplete;
+			expect(description()).toEqual([]);
 		});
 
 		it('passes the state on to an editor in it', async () => {

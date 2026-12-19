@@ -10,17 +10,19 @@
  * before its last characters, so its end and the extension stay in view, and
  * shows whole in a tooltip.
  *
- * In nldd-message-composer it is a file the user added: put the attachments in
- * its `attachments` slot, with `dismissible`. In nldd-message it is a file that was
- * sent: put them in its `attachments` slot, with `href` so a click opens the
- * file. One image on its own can be `size="lg"` there, which shows all of it.
+ * In nldd-message-composer it is a file the user added: put the attachments
+ * in its `attachments` slot, with `dismissible`. In nldd-message it is a file
+ * that was sent: put them in its `attachments` slot, with `href` so a click
+ * opens the file. One image on its own can be `size="lg"` there, which shows
+ * all of it.
  *
  * While a file uploads, set `loading`: a circle turns on the tile, and a
  * screen reader hears which file. Set `progress` to how far it is, from 0 to
  * 100, as it comes in, and the circle fills; an app that sends the file with
- * `XMLHttpRequest` knows it from `upload.onprogress`. A cross on such a tile stops the upload. When
- * it fails, set `invalid`: the tile is then always the wide one, so the reason
- * in `error-text` can be read, and no link. With `retryable` it gets a button to
+ * `XMLHttpRequest` knows it from `upload.onprogress`. The cross of such a tile
+ * fires `dismiss` as always: stop the upload there. When it fails, set
+ * `invalid`: the tile is then always the wide one, so the reason in
+ * `error-text` can be read, and no link. With `retryable` it gets a button to
  * try again after the reason.
  *
  * Not for a list of documents to read or download: that is nldd-list, with the

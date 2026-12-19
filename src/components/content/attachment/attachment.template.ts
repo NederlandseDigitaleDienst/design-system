@@ -137,7 +137,6 @@ export function attachmentTemplate(component: NLDDAttachment): TemplateResult {
 	};
 	const states = {
 		'is-loading': component.loading,
-		'is-invalid': component.invalid,
 		'is-dismissible': component.dismissible,
 	};
 	return html`

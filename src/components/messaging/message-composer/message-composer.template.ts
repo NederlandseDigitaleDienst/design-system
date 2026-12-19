@@ -75,17 +75,17 @@ function renderDropArea(component: NLDDMessageComposer): TemplateResult {
 
 /**
  * Under the field: what is wrong with the text, and under that the count near
- * the limit, an error once past it. The count is hidden from
- * a screen reader, which hears the limit with the field and the count when
- * typing pauses near it.
+ * the limit, an error once past it. The count is hidden from a screen reader,
+ * which hears the limit with the field and the count when typing pauses near
+ * it.
  */
 function renderValidation(component: NLDDMessageComposer): TemplateResult {
 	const error = component.invalid && component.errorText;
-	const over = component._tooLong;
+	const over = component._count.tooLong;
 	const states = { 'is-over': over };
 	return html`
 		<div class="message-composer__validation"
-			?hidden=${!error && !component._showsCount}
+			?hidden=${!error && !component._count.nearLimit}
 		>
 			${error ? html`
 				<div class="message-composer__error"
@@ -94,15 +94,15 @@ function renderValidation(component: NLDDMessageComposer): TemplateResult {
 					${component.errorText}
 				</div>
 			` : nothing}
-			${component._showsCount ? html`
+			${component._count.nearLimit ? html`
 				<div class="message-composer__counter ${classMap(states)}"
 					aria-hidden="true"
 				>
-					${component._counterText}
+					${component._count.text}
 				</div>
 			` : nothing}
 		</div>
-		${component._counting ? html`
+		${component._count.counting ? html`
 			<span class="message-composer__maximum"
 				id="maximum"
 			>
@@ -123,9 +123,9 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
 		'is-empty': !component._canSend && !component.busy,
-		'is-invalid': component.invalid || component._tooLong,
+		'is-invalid': component.invalid || component._count.tooLong,
 	};
-	const described = [component._counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : ''].filter(Boolean).join(' ');
+	const described = [component._count.counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : ''].filter(Boolean).join(' ');
 	return html`
 		<div class="message-composer ${classMap(states)}"
 			@pointerdown=${component._handleFramePointerDown}
@@ -167,7 +167,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								placeholder=${component.placeholder || nothing}
 								?disabled=${component.disabled}
 								aria-label=${component.accessibleLabel || nothing}
-								aria-invalid=${component.invalid || component._tooLong ? 'true' : nothing}
+								aria-invalid=${component.invalid || component._count.tooLong ? 'true' : nothing}
 								aria-describedby=${described || nothing}
 								@input=${component._handleInput}
 								@keydown=${component._handleKeydown}

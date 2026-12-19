@@ -39,6 +39,7 @@ export default {
 		invalid: false,
 		href: '',
 		target: '',
+		download: '',
 	},
 	argTypes: {
 		background: {
@@ -86,6 +87,9 @@ export default {
 		target: {
 			description: 'Doel van de link, zoals `_blank`',
 		},
+		download: {
+			description: 'Bewaart het bestand in plaats van het te openen, alleen met `href`. De waarde is de bestandsnaam; zonder waarde neemt de browser die uit de URL',
+		},
 	},
 };
 
@@ -104,6 +108,7 @@ const Template = ({
 	invalid,
 	href,
 	target,
+	download,
 }: Record<string, any>) => html`
 	<nldd-attachment
 		background=${background || nothing}
@@ -120,6 +125,7 @@ const Template = ({
 		?invalid=${invalid}
 		href=${href || nothing}
 		target=${target || nothing}
+		download=${download || nothing}
 		@dismiss=${action('dismiss')}
 		@retry=${action('retry')}
 	></nldd-attachment>
@@ -142,17 +148,17 @@ export const AchtergrondBase = {
 	args: { background: 'base' },
 };
 
-/** De preview is bijgesneden tot een vierkant. Wijs hem aan voor de bestandsnaam. */
-export const Afbeelding = {
-	render: Template,
-	args: { text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem' },
-};
-
 /** Voor één afbeelding in een bericht: de hele afbeelding, tot 320 bij 240 pixels. */
 export const GrootteLg = {
 	name: 'Grootte lg',
 	render: Template,
 	args: { size: 'lg', text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem' },
+};
+
+/** De preview is bijgesneden tot een vierkant. Wijs hem aan voor de bestandsnaam. */
+export const Afbeelding = {
+	render: Template,
+	args: { text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem' },
 };
 
 /** Het kruisje staat in het vlak zelf en blijft in beeld, ook op een touchscreen. */
@@ -178,27 +184,6 @@ export const Dismissible = {
 		</nldd-container>
 	`,
 	parameters: { controls: { disable: true } },
-};
-
-/** Met `href` opent een klik het bestand. */
-export const AlsLink = {
-	name: 'Als link',
-	render: Template,
-	args: { text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem', href: IMAGE, target: '_blank' },
-};
-
-/** Het einde van de naam blijft in beeld, met de extensie. De hele naam staat in de tooltip. */
-export const LangeNaam = {
-	name: 'Lange naam',
-	render: Template,
-	args: { text: 'Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf', dismissible: true },
-};
-
-/** Een afbeelding die de browser niet kan tonen, krijgt het vlak van een bestand. */
-export const ZonderPreview = {
-	name: 'Afbeelding zonder preview',
-	render: Template,
-	args: { text: 'Foto van het dak.heic', supportingText: '2,1 MB', src: 'data:image/heic;base64,AAAA' },
 };
 
 export const ToestandLoading = {
@@ -241,4 +226,25 @@ export const ToestandInvalid = {
 	name: 'Toestand invalid',
 	render: Template,
 	args: { text: 'Vlinder.jpg', src: IMAGE, dismissible: true, retryable: true, invalid: true },
+};
+
+/** Met `href` opent een klik het bestand. */
+export const AlsLink = {
+	name: 'Als link',
+	render: Template,
+	args: { text: 'Vlinder.jpg', src: IMAGE, alt: 'Een witte vlinder op een paarse bloem', href: IMAGE, target: '_blank' },
+};
+
+/** Het einde van de naam blijft in beeld, met de extensie. De hele naam staat in de tooltip. */
+export const LangeNaam = {
+	name: 'Lange naam',
+	render: Template,
+	args: { text: 'Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf', dismissible: true },
+};
+
+/** Een afbeelding die de browser niet kan tonen, krijgt het vlak van een bestand. */
+export const ZonderPreview = {
+	name: 'Afbeelding zonder preview',
+	render: Template,
+	args: { text: 'Foto van het dak.heic', supportingText: '2,1 MB', src: 'data:image/heic;base64,AAAA' },
 };

@@ -23,10 +23,11 @@
  * goes round the composer while the text has focus; a control in the toolbar has
  * its own.
  *
- * Enter sends and Shift+Enter starts a new line, as do Cmd/Ctrl+Enter. On a
+ * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a
  * touch screen Enter starts a new line and the button sends, as in the
  * messaging apps there: the keyboard has no Shift. In the editor Enter stays a
- * new line in a code block, and chooses in an open typeahead list.
+ * new line in a code block, and chooses in an open typeahead list;
+ * Cmd/Ctrl+Enter sends from a code block too, and checks a task on a task line.
  *
  * Sending fires `send` with the text. The composer then empties the field and
  * keeps focus in it, so the next message can follow; cancel the event to keep
@@ -78,7 +79,7 @@
  * focus on the stop button then goes to the field.
  *
  * The send button shows once there is text or an attachment: an empty field has
- * nothing to send. It is never disabled. Other controls go in `start` (add a file, more
+ * nothing to send. It is never disabled. Other controls go in `start` (more
  * options) and `end` (dictation, an emoji picker), where the composer sizes
  * them to fit inside the border and disables them with itself. Those in `end`
  * stand against the right edge while the field is empty, and move over for the
@@ -105,7 +106,7 @@
  * @attr {number} maxlength - Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent.
  * @attr {string} accept - The file types the picker of `attachable` offers, as on a native file input (e.g. 'image/*,.pdf')
  * @attr {boolean} disabled - Disabled state, also of the editor and the controls in `start` and `end`
- * @attr {object} translations - Override the texts of the buttons and of the drop area. Unset keys fall back to Dutch.
+ * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
  *
@@ -113,7 +114,7 @@
  * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to, suggestions
  * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
  * @slot attachment-action - With `attachable`, a control in place of the paperclip, such as a plus with a menu that calls `showAttachmentPicker()`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets its `size`. Without `attachable` it is not shown.
- * @slot start - Controls before the text, such as one that adds a file. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
+ * @slot start - Controls before the text, such as a menu with more options. A control that adds a file goes in `attachment-action`, with `attachable`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
  * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text). Cancelable: cancel it to keep the text in the field.
@@ -132,15 +133,15 @@ import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
+import { CharacterCountController } from '../../../utilities/character-count.js';
+import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
-/** From this share of `maxlength` on, the count shows and a pause reads it. */
-const COUNT_FROM = 0.8;
-/** How long typing has to pause before the count is read. */
-const COUNT_DELAY_MS = 1000;
+/** The most rows an nldd-rich-text-editor in it shows, as the textarea does. */
+const MAX_ROWS = 10;
 
 export interface MessageComposerSendDetail {
 	value: string;
@@ -298,16 +299,28 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Pending write to the live region; a newer announcement replaces it. */
 	private _announceFrame = 0;
 
-	/** Reads the count once typing pauses near the limit. */
-	private _countTimer = 0;
+	/** @internal The count under the field, with `maxlength`. */
+	_count = new CharacterCountController(this, {
+		max: () => this.maxlength,
+		value: () => this.value,
+		text: (key, count) => this._t(`components.message-composer.${key}`, { count }),
+		announce: (message) => this._announce(message),
+	});
 
-	/** Takes the value of the editor after each of its updates: typed, or set
-	 *  on the editor by the app, which fires no event. */
+	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
+	private _valueFromInput = false;
+
+	/** The value of the editor the composer saw last, so an update of the
+	 *  editor for something else does not undo a value the app set here. */
+	private _editorValueSeen = '';
+
+	/** Takes a value the app set on the editor, which fires no event, after
+	 *  the editor has updated. */
 	private _editorValue: ReactiveController = {
 		hostUpdated: () => {
-			if (!this._editor || this._editor.value === this.value) return;
-			this.value = this._editor.value;
-			this._scheduleCount();
+			if (!this._editor || this._editor.value === this._editorValueSeen) return;
+			this._editorValueSeen = this._editor.value;
+			if (this._editor.value !== this.value) this.value = this._editor.value;
 		},
 	};
 
@@ -315,9 +328,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		super();
 		// The editor asks to send with its own `send`: the composer's takes its place.
 		this.addEventListener('send', (event) => {
-			if (event.target === this || event.target !== this._editor) return;
+			if (event.target !== this._editor) return;
 			event.stopImmediatePropagation();
 			this._send();
+		});
+		// What the user types in the editor.
+		this.addEventListener('input', (event) => {
+			if (!this._editor || event.target !== this._editor) return;
+			this._valueFromInput = this._editor.value !== this.value;
+			this.value = this._editor.value;
+			this._count.schedule();
 		});
 		// The ring goes round the composer for the text only: a control in the
 		// toolbar has a ring of its own, as a button in a text field does.
@@ -356,7 +376,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
 		cancelAnimationFrame(this._announceFrame);
-		clearTimeout(this._countTimer);
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
@@ -379,7 +398,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
-		if (changed.has('value')) measurePass.schedule(this);
+		if (changed.has('value')) {
+			measurePass.schedule(this);
+			// A value the app sets is not read, so a count still to be read no longer holds.
+			if (!this._valueFromInput) this._count.cancel();
+			this._valueFromInput = false;
+		}
 		if (changed.has('attachable')) this._watchDrops();
 		const editor = this._editor;
 		if (!editor) return;
@@ -391,7 +415,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			if (this.placeholder) editor.placeholder = this.placeholder;
 		}
 		if (changed.has('_editor') || changed.has('disabled')) editor.disabled = this.disabled;
-		if (changed.has('_editor') || changed.has('invalid') || changed.has('value') || changed.has('maxlength')) editor.invalid = this.invalid || this._tooLong;
+		if (changed.has('_editor') || changed.has('invalid') || changed.has('value') || changed.has('maxlength')) editor.invalid = this.invalid || this._count.tooLong;
+		// The texts and not the elements: a reference from the editor does not
+		// reach into the shadow root of the composer. Only a change is written.
+		contributeInputDescribedBy(editor, this, 'validation', this._descriptions);
+	}
+
+	/** @internal What describes the field: the limit, and what is wrong with the text. */
+	get _descriptions(): string[] {
+		const limit = this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : '';
+		const error = this.invalid ? this.errorText : '';
+		return [limit, error].filter(Boolean);
 	}
 
 	/** @internal */
@@ -399,18 +433,22 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const slot = event.target as HTMLSlotElement;
 		const editor = (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
 		if (editor === this._editor) return;
-		this._editor?.removeController(this._editorValue);
+		if (this._editor) {
+			this._editor.removeController(this._editorValue);
+			withdrawInputDescribedBy(this._editor, this);
+		}
 		this._editor = editor;
+		this._watchEditor();
 		if (!editor) return;
 		editor.embedded = true;
 		editor.enterSends = true;
 		if (!editor.hasAttribute('rows')) editor.rows = 1;
-		if (!editor.hasAttribute('max-rows')) editor.maxRows = 10;
+		if (!editor.hasAttribute('max-rows')) editor.maxRows = MAX_ROWS;
 		// The text so far moves with it, whichever of the two has some.
 		if (this.value && !editor.value) editor.value = this.value;
 		else this.value = editor.value;
+		this._editorValueSeen = editor.value;
 		editor.addController(this._editorValue);
-		this._watchEditor();
 	};
 
 	/** Takes files dropped on the conversation, while `attachable`. */
@@ -528,8 +566,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** Tells a screen reader which attachments the user added or removed: one
 	 *  added by a drop or a paste shows nowhere near the focus, and one removed
-	 *  leaves no trace. Clears the region first and writes on a double rAF, so
-	 *  the same text is read again. */
+	 *  leaves no trace. */
 	private _announceAttachments(attachments: HTMLElement[]): void {
 		const before = this._knownAttachments;
 		this._knownAttachments = attachments;
@@ -559,56 +596,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		});
 	}
 
-	/** @internal Whether there is a limit to count against. */
-	get _counting(): boolean {
-		return typeof this.maxlength === 'number' && this.maxlength >= 0;
-	}
-
-	/** @internal Characters left; below zero, how many are too many. Counted
-	 *  in UTF-16 code units, as `maxlength` on a native field counts them. */
-	get _remaining(): number {
-		return (this.maxlength ?? 0) - this.value.length;
-	}
-
-	/** @internal Whether the count shows: from 80% of the limit on. */
-	get _showsCount(): boolean {
-		return this._counting && this.value.length >= this.maxlength! * COUNT_FROM;
-	}
-
-	/** @internal Past the limit. */
-	get _tooLong(): boolean {
-		return this._counting && this._remaining < 0;
-	}
-
-	/** @internal The count in words: what is left, that the limit is reached, or what is too many. */
-	get _counterText(): string {
-		const remaining = this._remaining;
-		if (remaining === 0) return this._t('components.message-composer.limit-reached-text');
-		if (remaining > 0) {
-			return remaining === 1
-				? this._t('components.message-composer.remaining-one-text')
-				: this._t('components.message-composer.remaining-text', { count: remaining });
-		}
-		return remaining === -1
-			? this._t('components.message-composer.over-one-text')
-			: this._t('components.message-composer.over-text', { count: -remaining });
-	}
-
 	/** Past the limit the form gets no value it would refuse. */
 	override ownValidity(): OwnValidity | null {
-		if (!this._tooLong) return null;
+		if (!this._count.tooLong) return null;
 		return {
 			flags: { tooLong: true },
 			message: this._t('components.message-composer.too-long-error-text', { max: this.maxlength! }),
 		};
-	}
-
-	/** Reads the count once typing pauses near the limit: not on every key,
-	 *  which would be a stream of numbers. */
-	private _scheduleCount(): void {
-		clearTimeout(this._countTimer);
-		if (!this._showsCount) return;
-		this._countTimer = window.setTimeout(() => this._announce(this._counterText), COUNT_DELAY_MS);
 	}
 
 	/** A press on a button or link leaves the focus where it is. Safari focuses
@@ -731,9 +725,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal */
 	_handleInput = (event: Event): void => {
 		event.stopPropagation();
-		this.value = (event.target as HTMLTextAreaElement).value;
+		const textarea = event.target as HTMLTextAreaElement;
+		// Only a change reaches updated(), which clears the flag again.
+		this._valueFromInput = textarea.value !== this.value;
+		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
-		this._scheduleCount();
+		this._count.schedule();
 	};
 
 	/** @internal Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
@@ -764,6 +761,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	private _send(): void {
+		// The count waiting to be read is gone with the text, or gives way to the reason.
+		this._count.cancel();
 		if (this.disabled || this.busy) return;
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
@@ -773,9 +772,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			return;
 		}
 		// The button stays: a disabled one would not say why.
-		if (this._tooLong || this.invalid) {
+		if (this._count.tooLong || this.invalid) {
 			this.focus();
-			const reason = this._tooLong
+			const reason = this._count.tooLong
 				? this._t('components.message-composer.too-long-error-text', { max: this.maxlength! })
 				: this.errorText;
 			if (reason) this._announce(reason);

@@ -13,31 +13,32 @@ describe('nldd-message-quote', () => {
 		if (el) cleanup(el);
 	});
 
-	it('rendert zonder fouten', async () => {
+	it('renders without errors', async () => {
 		el = await fixture('<nldd-message-quote></nldd-message-quote>');
 		expect(el.shadowRoot).not.toBeNull();
 	});
 
-	it('toont de naam en de tekst', async () => {
+	it('shows the name and the text', async () => {
 		el = await fixture('<nldd-message-quote author="Bram Jansen" text="Mooi."></nldd-message-quote>');
 		expect($('.message-quote__author')!.textContent!.trim()).toBe('Bram Jansen');
 		expect($('.message-quote__text')!.textContent!.trim()).toBe('Mooi.');
 	});
 
-	it('zegt een schermlezer dat het een antwoord is, met de naam één keer', async () => {
+	it('tells a screen reader it is a reply, with the name once', async () => {
 		el = await fixture('<nldd-message-quote author="Bram Jansen" text="Mooi."></nldd-message-quote>');
 		expect($('.message-quote')!.localName).toBe('blockquote');
 		expect($('.message-quote__accessible-name')!.textContent!.trim()).toBe('Antwoord op Bram Jansen');
 		expect($('.message-quote__author')!.getAttribute('aria-hidden')).toBe('true');
 	});
 
-	it('laat zonder naam alleen de tekst staan', async () => {
+	it('tells a screen reader it is a reply without a name too', async () => {
 		el = await fixture('<nldd-message-quote text="Mooi."></nldd-message-quote>');
 		expect($('.message-quote__author')).toBeNull();
-		expect($('.message-quote__accessible-name')).toBeNull();
+		expect($('.message-quote__accessible-name')!.textContent!.trim()).toBe('Antwoord');
+		expect($('.message-quote')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Antwoord Mooi.');
 	});
 
-	it('kapt de tekst af na twee regels', async () => {
+	it('cuts the text off after two lines', async () => {
 		el = await fixture('<nldd-message-quote style="width: 120px" author="Bram Jansen" text="Mooi."></nldd-message-quote>');
 		const text = $('.message-quote__text')!;
 		const line = text.getBoundingClientRect().height;
@@ -76,6 +77,12 @@ describe('nldd-message-quote', () => {
 		expect(link.textContent!.replace(/\s+/g, ' ').trim()).toBe('Antwoord op Bram Jansen Bram Jansen Mooi.');
 	});
 
+	it('is no link with an href that would run script', async () => {
+		el = await fixture('<nldd-message-quote author="Bram Jansen" text="Mooi." href="javascript:alert(1)"></nldd-message-quote>');
+		expect(el.shadowRoot!.querySelector('a')).toBeNull();
+		expect(el.shadowRoot!.querySelector('blockquote.message-quote')).not.toBeNull();
+	});
+
 	it('has a cross with dismissible, that fires dismiss and names the reply it stops', async () => {
 		el = await fixture('<nldd-message-quote author="Bram Jansen" text="Mooi."></nldd-message-quote>');
 		expect(el.shadowRoot!.querySelector('nldd-icon-button')).toBeNull();
@@ -94,7 +101,7 @@ describe('nldd-message-quote', () => {
 		expect(el.shadowRoot!.querySelector('nldd-icon-button')!.getAttribute('text')).toBe('Annuleer antwoord');
 	});
 
-	describe('in een nldd-message', () => {
+	describe('in an nldd-message', () => {
 		const message = (attributes: string) => fixture(`
 			<nldd-message author="Bram Jansen" ${attributes}>
 				<nldd-message-quote slot="quote" author="Anna de Vries" text="Wie pakt het op?"></nldd-message-quote>
@@ -102,7 +109,7 @@ describe('nldd-message-quote', () => {
 			</nldd-message>
 		`);
 
-		it('staat boven de tekst', async () => {
+		it('stands above the text', async () => {
 			el = await message('');
 			await waitForUpdate(el);
 			const quote = el.querySelector('nldd-message-quote')!.getBoundingClientRect();
@@ -110,13 +117,13 @@ describe('nldd-message-quote', () => {
 			expect(quote.bottom).toBeLessThanOrEqual(text.top);
 		});
 
-		it('krijgt het vlak dat afsteekt tegen de bubbel', async () => {
+		it('takes the surface that stands out against the bubble', async () => {
 			el = await message('variant="bubble"');
 			await waitForUpdate(el);
 			expect(el.querySelector('nldd-message-quote')!.getAttribute('background')).toBe('base');
 		});
 
-		it('is in een plain bericht zo breed als wat erin staat, tot de breedte van de tekst', async () => {
+		it('is as wide as its content in a plain message, up to the width of the text', async () => {
 			el = await message('variant="plain" style="display: block; width: 600px"');
 			await waitForUpdate(el);
 			const quote = el.querySelector('nldd-message-quote')!;
@@ -127,14 +134,14 @@ describe('nldd-message-quote', () => {
 			expect(quote.getBoundingClientRect().width).toBe(column());
 		});
 
-		it('vult de bubbel', async () => {
+		it('fills the bubble', async () => {
 			el = await message('variant="bubble"');
 			await waitForUpdate(el);
 			const quote = el.querySelector('nldd-message-quote')!.getBoundingClientRect().width;
 			expect(quote).toBe(el.shadowRoot!.querySelector('.message__quote')!.getBoundingClientRect().width);
 		});
 
-		it('krijgt tinted in een plain bericht', async () => {
+		it('takes tinted in a plain message', async () => {
 			el = await message('variant="plain"');
 			await waitForUpdate(el);
 			expect(el.querySelector('nldd-message-quote')!.getAttribute('background')).toBe('tinted');
