@@ -21,10 +21,6 @@ nldd-shell
                  │         └─ nldd-attachment slot="attachments", een per bestand of foto
                  └─ nldd-message-composer     slot="footer"
                       └─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand
-nldd-popover                             een voor het hele gesprek
-  ├─ nldd-top-title-bar                  in een groep, in een nldd-page om de inhoud
-  ├─ nldd-container                      de emoji, elk een nldd-toggle-button
-  └─ nldd-list                           wie wat gaf, in een groep
 ```
 
 <!-- voorbeeld: Standaard -->
@@ -104,7 +100,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Laat reacties weg waar een duim een toezegging kan lijken.** Een duim van een behandelaar onder de vraag of een aanvraag door kan, leest een inwoner als een ja. Tussen collega's speelt dat minder. Wil je reacties, zet dan `react` in `actions`.
 
-**Een klik op de reacties laat zien wie wat gaf.** Alle reacties samen zijn één knop onder het bericht. Het is geen aan/uit-knop: wie wil weten van wie een duim komt, zou dan per ongeluk zelf reageren. Kun je niet iedereen noemen die reageerde, laat de namen dan weg: een lijst met minder namen dan het aantal klopt niet.
+**Reageer waar de reacties staan.** Elke emoji onder een bericht is een knop met het aantal erachter: een klik doet mee, of haalt je reactie weg. Aan het eind van de rij opent een knop de emoji, dezelfde als naast het bericht. Wie een emoji gaf, staat in een popover die opent als de pointer op de knop rust, bij focus en bij een long-press: kijken wie reageerde, is zo nooit per ongeluk zelf reageren. Kun je niet iedereen noemen die reageerde, laat de namen dan weg: een lijst met minder namen dan het aantal klopt niet.
 
 **Houd de volgorde waarin de reacties gegeven zijn.** Een nieuwe komt achteraan. Sorteer je op aantal, dan ziet dezelfde knop er na elke reactie anders uit.
 

@@ -1,8 +1,9 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
-import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout } from './message.actions.js';
+import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
 import '../../content/tag/tag.js';
 
 /** Beside the message they are as light as can be; in the row, the buttons of an answer. */
@@ -77,7 +78,7 @@ function renderButton(component: NLDDMessage, action: MessageAction): TemplateRe
 						accessible-label=${component._actionLabel(component._t(text))}
 						tooltip-timing="never"
 						popup-type="dialog"
-						?expanded=${component._reactionsOpen && !component._reactionsFromButton}
+						?expanded=${component._reactionsOpen && !component._reactionsFromRow}
 						@pointerenter=${component._prepareReactions}
 						@focusin=${component._prepareReactions}
 						@click=${component._handleReactClick}
@@ -259,25 +260,81 @@ function renderError(component: NLDDMessage): TemplateResult {
 	`;
 }
 
-function renderReactionsButton(component: NLDDMessage): TemplateResult | typeof nothing {
+/** Who gave an emoji, on interest in its button. */
+function renderGivenBy(component: NLDDMessage, reaction: MessageReaction): TemplateResult {
+	return html`
+		<nldd-popover
+			slot="interest"
+			width="240px"
+		>
+			<nldd-container
+				padding="12"
+				gap="4"
+			>
+				<nldd-text
+					color="secondary"
+					size="sm"
+					text=${`${reaction.emoji} ${component._emojiName(reaction.emoji)}`}
+				></nldd-text>
+				<nldd-text text=${component._givenBy(reaction)}></nldd-text>
+			</nldd-container>
+		</nldd-popover>
+	`;
+}
+
+/**
+ * The reactions under the message, each emoji with how many gave it: with
+ * `react` a button that joins in or takes it back, and one at the end that
+ * opens the six emoji.
+ */
+function renderReactionRow(component: NLDDMessage): TemplateResult | typeof nothing {
 	const reactions = component._reactions;
 	if (!reactions.length || component._isInvalid) return nothing;
-	const count = reactions.reduce((sum, reaction) => sum + Number(reaction.count), 0);
-	const text = [...reactions.map(({ emoji }) => emoji), ...(count > 1 ? [count] : [])].join(' ');
-	const label = component._reactionsLabel;
+	const canReact = component._canReact;
+	const { icon, text } = MESSAGE_ACTIONS.react;
 	return html`
-		<div class="message__reactions-button">
-			<nldd-button
-				appearance="neutral-base"
-				size="xs"
-				text=${text}
-				accessible-label=${label}
-				popup-type="dialog"
-				?expanded=${component._reactionsOpen && component._reactionsFromButton}
-				@pointerenter=${component._prepareReactionsList}
-				@focusin=${component._prepareReactionsList}
-				@click=${component._handleReactionsClick}
-			></nldd-button>
+		<div class="message__reactions"
+			role="group"
+			aria-label=${component._t('components.message.reactions-accessible-label')}
+		>
+			${repeat(reactions, (reaction) => reaction.emoji, (reaction) => canReact ? html`
+				<nldd-toggle-button
+					appearance="neutral-base"
+					size="xs"
+					text=${`${reaction.emoji} ${reaction.count}`}
+					accessible-label=${component._reactionLabel(reaction)}
+					value=${reaction.emoji}
+					?selected=${Boolean(reaction.mine)}
+					@change=${component._handleGivenReaction}
+				>
+					${renderGivenBy(component, reaction)}
+				</nldd-toggle-button>
+			` : html`
+				<nldd-tag
+					size="sm"
+					text=${`${reaction.emoji} ${reaction.count}`}
+					accessible-label=${`${component._reactionLabel(reaction)}: ${component._givenBy(reaction)}`}
+				></nldd-tag>
+			`)}
+			${canReact ? html`
+				<div class="message__add-reaction-button">
+					<nldd-tooltip text=${component._t(text)}>
+						<nldd-icon-button
+							appearance="neutral-base"
+							size="xs"
+							width="full"
+							icon=${icon}
+							accessible-label=${component._actionLabel(component._t(text))}
+							tooltip-timing="never"
+							popup-type="dialog"
+							?expanded=${component._reactionsOpen && component._reactionsFromRow}
+							@pointerenter=${component._prepareReactions}
+							@focusin=${component._prepareReactions}
+							@click=${component._handleReactClick}
+						></nldd-icon-button>
+					</nldd-tooltip>
+				</div>
+			` : nothing}
 		</div>
 	`;
 }
@@ -307,73 +364,18 @@ export function renderEmoji(component: NLDDMessage): TemplateResult {
 	`;
 }
 
-/** Each emoji that was given, with how many gave it and, when the app says so, who. */
-function renderGiven(component: NLDDMessage): TemplateResult {
+/** The six emoji of `react`, drawn the first time they can be wanted, beside the button that opens them. */
+function renderEmojiMenu(component: NLDDMessage): TemplateResult | typeof nothing {
+	if (!component._reactionsReady || component.reactionPopover || !component._canReact) return nothing;
 	return html`
-		<nldd-list
-			accessible-label=${component._t('components.message.given-reactions-accessible-label')}
+		<nldd-menu class="message__emoji"
+			variant="popover"
+			placement="top"
+			accessible-label=${component._t('components.message.emoji-accessible-label')}
+			@toggle=${component._handleEmojiToggle}
 		>
-			${component._reactions.map((reaction) => {
-				const names = component._namesOf(reaction);
-				return html`
-					<nldd-list-item size="sm">
-						<nldd-text-cell text=${names ? `${reaction.emoji} ${names}` : reaction.emoji}></nldd-text-cell>
-						<nldd-text-cell
-							color="secondary"
-							width="fit-content"
-							text=${String(reaction.count)}
-						></nldd-text-cell>
-					</nldd-list-item>
-				`;
-			})}
-		</nldd-list>
-	`;
-}
-
-/**
- * The overlays of the message, drawn the first time they can be wanted: the
- * six emoji of `react` beside its button, and who gave what under the button
- * with the reactions, with the emoji above it to join in, on a phone as a sheet.
- */
-function renderReactions(component: NLDDMessage): TemplateResult | typeof nothing {
-	if (!component._reactionsReady || component.reactionPopover) return nothing;
-	const canReact = component._actionList.includes('react');
-	const title = component._t('components.message.reactions-title');
-	return html`
-		${canReact ? html`
-			<nldd-menu class="message__emoji"
-				variant="popover"
-				placement="top"
-				accessible-label=${component._t('components.message.emoji-accessible-label')}
-				@toggle=${component._handleEmojiToggle}
-			>
-				${renderEmoji(component)}
-			</nldd-menu>
-		` : nothing}
-		<nldd-popover class="message__reactions"
-			accessible-label=${title}
-			width="296px"
-			@open=${component._handleReactionsToggle}
-			@close=${component._handleReactionsToggle}
-		>
-			<nldd-page
-				landmarks="region"
-				sticky-header
-			>
-				<nldd-top-title-bar
-					slot="header"
-					text=${title}
-					heading-level="2"
-					dismiss-text=${component._t('components.message.close-action')}
-				></nldd-top-title-bar>
-				<nldd-container padding="8">
-					${canReact ? renderEmoji(component) : nothing}
-					<nldd-container padding="8">
-						${renderGiven(component)}
-					</nldd-container>
-				</nldd-container>
-			</nldd-page>
-		</nldd-popover>
+			${renderEmoji(component)}
+		</nldd-menu>
 	`;
 }
 
@@ -488,7 +490,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						></span>
 					` : nothing}
 				</div>
-				${component.editing ? nothing : renderReactionsButton(component)}
+				${component.editing ? nothing : renderReactionRow(component)}
 				${renderError(component)}
 				<div class="message__footer">
 					<slot name="footer" @slotchange=${component._handleNamedSlotChange}></slot>
@@ -500,6 +502,6 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				<slot name="menu" @slotchange=${component._handleNamedSlotChange}></slot>
 			</div>
 		</article>
-		${renderReactions(component)}
+		${renderEmojiMenu(component)}
 	`;
 }

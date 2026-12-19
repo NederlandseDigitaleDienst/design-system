@@ -62,6 +62,8 @@ export const messageStyles = css`
 		--_message-action-row-padding-block-start: var(--primitives-space-4);
 		--_message-reactions-overlap: var(--primitives-space-4);
 		--_message-reactions-inset: var(--primitives-space-8);
+		--_message-reactions-gap: var(--primitives-space-4);
+		--_message-add-reaction-button-width: calc(var(--primitives-space-32) + var(--primitives-space-2));
 		--_message-footer-padding-block-start: var(--primitives-space-2);
 		--_message-error-bubble-padding-block-start: var(--primitives-space-4);
 		--_message-error-gap: var(--primitives-space-8);
@@ -422,7 +424,7 @@ export const messageStyles = css`
 
 	/* Its text lines up with the name, and the bubble runs under the avatar. */
 	.message--bubble.has-avatar .message__content,
-	.message--bubble.has-avatar .message__reactions-button {
+	.message--bubble.has-avatar .message__reactions {
 		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
 	}
 
@@ -658,21 +660,28 @@ export const messageStyles = css`
 
 	/* # Reactions */
 
-	.message__reactions-button {
+	.message__reactions {
 		display: flex;
 		position: relative;
 		width: 100%;
 		padding-block-start: var(--_message-footer-padding-block-start);
+		flex-wrap: wrap;
+		gap: var(--_message-reactions-gap);
 	}
 
-	.message--bubble .message__reactions-button {
+	.message--bubble .message__reactions {
 		margin-block-start: calc(-1 * var(--_message-reactions-overlap) - var(--_message-body-gap));
 		padding-block-start: 0;
 		padding-inline: var(--_message-reactions-inset);
 	}
 
-	.message--bubble.is-outgoing .message__reactions-button {
+	.message--bubble.is-outgoing .message__reactions {
 		justify-content: flex-end;
+	}
+
+	.message__add-reaction-button {
+		display: grid;
+		width: var(--_message-add-reaction-button-width);
 	}
 
 

@@ -12,7 +12,7 @@ describe('nldd-message, what it loads', () => {
 
 	it('loads the menu and the reactions only once it has them', async () => {
 		el = await fixture('<nldd-message author="Anouk de Vries"><p>Hallo</p></nldd-message>');
-		const parts = ['nldd-menu', 'nldd-popover', 'nldd-toggle-button', 'nldd-list', 'nldd-top-title-bar', 'nldd-button'];
+		const parts = ['nldd-menu', 'nldd-popover', 'nldd-toggle-button', 'nldd-text', 'nldd-button'];
 		expect(parts.filter((tag) => customElements.get(tag))).toEqual([]);
 		el.setAttribute('actions', 'react copy');
 		await Promise.all(parts.map((tag) => customElements.whenDefined(tag)));

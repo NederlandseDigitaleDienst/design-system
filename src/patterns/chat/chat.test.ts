@@ -81,18 +81,13 @@ describe('patroon: chat', () => {
 		expect(new Set(messages.map((message) => Math.round(message.querySelector('nldd-rich-text')!.getBoundingClientRect().left))).size).toBe(1);
 	});
 
-	it('zet in de popover van het team wie wat gaf, zoals de markup', async () => {
+	it('zet bij elke reactie van het team wie hem gaf, zoals de markup', async () => {
 		root = MetEenTeam.render();
 		document.body.append(root);
 		const message = root.querySelector<HTMLElement>('nldd-message')!;
 		await waitForUpdate(message);
-		const button = message.shadowRoot!.querySelector<HTMLElement>('.message__reactions-button nldd-button')!;
-		await waitForUpdate(button);
-		button.shadowRoot!.querySelector('button')!.click();
-		const people = [...root.querySelectorAll('nldd-popover nldd-list-item')].map((row) => [...row.querySelectorAll('nldd-text-cell')].map((cell) => cell.getAttribute('text')));
-		const template = document.createElement('div');
-		template.innerHTML = team;
-		expect(people).toEqual([...template.querySelectorAll('nldd-popover nldd-list-item')].map((row) => [...row.querySelectorAll('nldd-text-cell')].map((cell) => cell.getAttribute('text'))));
+		const people = [...message.shadowRoot!.querySelectorAll('.message__reactions nldd-toggle-button')].map((button) => [...button.querySelectorAll('nldd-popover nldd-text')].map((text) => text.getAttribute('text')));
+		expect(people).toEqual([['🎉 Feestknaller', 'Jij en Bram Jansen'], ['👍 Duim omhoog', 'Noor Bakker']]);
 	});
 
 	it('beantwoordt, bewerkt en verwijdert, met wat het veld doet erboven', async () => {
@@ -204,54 +199,38 @@ describe('patroon: chat', () => {
 		root = MetEenTeam.render();
 		document.body.append(root);
 		await waitForUpdate(root.querySelector('nldd-message')!);
-		const [first, second, own, last] = root.querySelectorAll('nldd-message');
-		// Who gave what is a popover; the emoji alone a menu with variant="popover".
-		const popover = (message: Element) => [...message.shadowRoot!.querySelectorAll<HTMLElement>('.message__reactions, .message__emoji')].find((overlay) => overlay.matches(':popover-open')) ?? message.shadowRoot!.querySelector<HTMLElement>('.message__reactions')!;
-		const kind = (message: Element) => popover(message).localName;
-		const reactions = (message: Element) => message.shadowRoot!.querySelector<HTMLElement>('.message__reactions-button nldd-button');
-		const react = (message: Element) => message.shadowRoot!.querySelector<HTMLElement>('.message__react-button nldd-icon-button')!;
-		const open = async (message: Element, button: HTMLElement) => {
-			await waitForUpdate(button);
-			button.shadowRoot!.querySelector('button')!.click();
-			await vi.waitFor(() => expect(popover(message)?.matches(':popover-open')).toBe(true));
+		const [first, second, own] = root.querySelectorAll('nldd-message');
+		const row = (message: Element) => [...message.shadowRoot!.querySelectorAll('.message__reactions > :not(div)')].map((shown) => `${shown.getAttribute('text')}${shown.hasAttribute('selected') ? ' (aan)' : ''}`);
+		const click = async (message: Element, button: Element) => {
+			await waitForUpdate(button as HTMLElement);
+			button.shadowRoot!.querySelector<HTMLElement>('button')!.click();
 			await waitForUpdate(message as HTMLElement);
 		};
-		const pick = async (message: Element, emoji: string) => {
-			const overlay = popover(message);
-			overlay.querySelector(`[value="${emoji}"]`)!.shadowRoot!.querySelector<HTMLElement>('.toggle-button')!.click();
-			// On a small screen it slides down first.
-			await vi.waitFor(() => expect(overlay.matches(':popover-open')).toBe(false));
+		const pick = async (message: Element, button: Element, emoji: string) => {
+			await click(message, button);
+			await vi.waitFor(() => expect(message.shadowRoot!.querySelector('.message__emoji')?.matches(':popover-open')).toBe(true));
+			const menu = message.shadowRoot!.querySelector('.message__emoji')!;
+			menu.querySelector(`[value="${emoji}"]`)!.shadowRoot!.querySelector<HTMLElement>('.toggle-button')!.click();
+			await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(false));
 			await waitForUpdate(message as HTMLElement);
 		};
-		const given = (message: Element) => [...popover(message).querySelectorAll('nldd-list-item')].map((row) => [...row.querySelectorAll('nldd-text-cell')].map((cell) => cell.getAttribute('text')).join(' '));
-		const emoji = (message: Element) => popover(message).querySelectorAll('nldd-toggle-button').length;
+		const given = (message: Element, emoji: string) => message.shadowRoot!.querySelector(`.message__reactions [value="${emoji}"]`)!;
 
-		// Under the message: who gave what, and the emoji to join in with.
-		await open(first, reactions(first)!);
-		expect([emoji(first), given(first)]).toEqual([6, ['🎉 Jij, Bram Jansen 2', '👍 Noor Bakker 1']]);
-		await pick(first, '👍');
-		expect(reactions(first)!.getAttribute('text')).toBe('🎉 👍 4');
-		await open(first, reactions(first)!);
-		expect(given(first)).toEqual(['🎉 Jij, Bram Jansen 2', '👍 Jij, Noor Bakker 2']);
-		await pick(first, '🎉');
-		expect(reactions(first)!.getAttribute('text')).toBe('🎉 👍 3');
+		// Under the message: join in by pressing an emoji, and take it back.
+		expect(row(first)).toEqual(['🎉 2 (aan)', '👍 1']);
+		await click(first, given(first, '👍'));
+		expect(row(first)).toEqual(['🎉 2 (aan)', '👍 2 (aan)']);
+		await click(first, given(first, '🎉'));
+		expect(row(first)).toEqual(['🎉 1', '👍 2 (aan)']);
 
-		// Beside the message: the emoji alone.
-		await open(second, react(second));
-		expect([emoji(second), given(second), kind(second)]).toEqual([6, [], 'nldd-menu']);
-		await pick(second, '❤️');
-		expect(reactions(second)!.getAttribute('text')).toBe('👀 ❤️ 2');
+		// A new one from the end of the row, or from beside the message.
+		await pick(second, second.shadowRoot!.querySelector('.message__add-reaction-button nldd-icon-button')!, '❤️');
+		expect(row(second)).toEqual(['👀 1', '❤️ 1 (aan)']);
+		await pick(second, second.shadowRoot!.querySelector('.message__react-button nldd-icon-button')!, '🎉');
+		expect(row(second)).toEqual(['👀 1', '❤️ 1 (aan)', '🎉 1 (aan)']);
 
-		// Nobody but you: the buttons that are on say it already.
-		await open(last, react(last));
-		await pick(last, '👍');
-		await open(last, reactions(last)!);
-		expect([emoji(last), given(last)]).toEqual([6, []]);
-		await pick(last, '👍');
-
-		// To a message of your own only others react.
-		await open(own, reactions(own)!);
-		expect([emoji(own), given(own), kind(own)]).toEqual([0, ['👍 Anouk de Vries, Bram Jansen 2'], 'nldd-popover']);
+		// To a message of your own only others react: it shows them.
+		expect([row(own), own.shadowRoot!.querySelector('.message__reactions nldd-tag')!.getAttribute('accessible-label')]).toEqual([['👍 2'], 'Duim omhoog, 2 reacties: Anouk de Vries en Bram Jansen']);
 	});
 
 	it('geeft de focus na de laatste reactie aan de knop om te reageren', async () => {
@@ -260,17 +239,14 @@ describe('patroon: chat', () => {
 			document.body.append(root);
 			const message = root.querySelector<HTMLElement>('nldd-message[reactions]')!;
 			await waitForUpdate(message);
-			const button = message.shadowRoot!.querySelector<HTMLElement>('.message__reactions-button nldd-button')!;
-			await waitForUpdate(button);
-			button.shadowRoot!.querySelector('button')!.click();
-			const overlay = () => [...message.shadowRoot!.querySelectorAll('.message__reactions, .message__emoji')].find((element) => element.matches(':popover-open'));
-			await vi.waitFor(() => expect(overlay()).toBeTruthy());
-			const option = overlay()!.querySelector('[value="👍"]')!;
+			const option = message.shadowRoot!.querySelector<HTMLElement>('.message__reactions [value="👍"]')!;
+			await waitForUpdate(option);
+			option.focus();
 			if (input === 'keyboard') option.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, composed: true }));
 			else option.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, pointerType: 'mouse' }));
 			option.shadowRoot!.querySelector<HTMLElement>('.toggle-button')!.click();
 			await waitForUpdate(message);
-			expect(message.shadowRoot!.querySelector('.message__reactions-button')).toBeNull();
+			expect(message.shadowRoot!.querySelector('.message__reactions')).toBeNull();
 			await vi.waitFor(() => expect(message.shadowRoot!.activeElement).toBe(message.shadowRoot!.querySelector('.message__react-button nldd-icon-button')));
 			root.remove();
 		}

@@ -43,16 +43,20 @@ export const nlddMessageTranslations = {
 	'components.message.to-delete-action': 'Verwijderen',
 	// The button with a menu for the actions that do not stand beside it.
 	'components.message.overflow-action': 'Meer acties',
-	// What a screen reader hears for the button with the reactions under a
-	// message: {count} is how many there are, {emoji} the names of the emoji.
-	'components.message.one-reaction-accessible-label': '1 reactie: {emoji}',
-	'components.message.reaction-count-accessible-label': '{count} reacties: {emoji}',
-	// The popover with the reactions: its title, the list of each emoji with
-	// how many gave it, and who: the user as "Jij", with the others.
-	'components.message.reactions-title': 'Reacties',
-	'components.message.close-action': 'Sluit',
-	'components.message.given-reactions-accessible-label': 'Gegeven reacties',
+	// The reactions under a message: the name of the row, and what a screen
+	// reader hears for the button of each emoji: {emoji} is its name, {count}
+	// how many gave it. Who gave it lists the user as "Jij", with the others.
+	'components.message.reactions-accessible-label': 'Reacties',
+	'components.message.one-reaction-accessible-label': '{emoji}, 1 reactie',
+	'components.message.reaction-count-accessible-label': '{emoji}, {count} reacties',
 	'components.message.you-label': 'Jij',
+	// Who gave it, as one sentence: {names} are all but the last, separated by
+	// commas. Without names how many, and after them how many more.
+	'components.message.names-and-label': '{names} en {last}',
+	'components.message.one-person-label': '1 persoon',
+	'components.message.people-label': '{count} personen',
+	'components.message.one-more-person-label': 'nog 1 persoon',
+	'components.message.more-people-label': 'nog {count} personen',
 	// The popover to add an emoji, and the name of each emoji in it.
 	'components.message.emoji-accessible-label': 'Emoji',
 	'components.message.emoji-thumbs-up-label': 'Duim omhoog',

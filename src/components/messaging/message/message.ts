@@ -104,8 +104,8 @@
  * the menu: an nldd-menu with `variant="popover"`. Choosing one adds it to
  * `reactions`, or takes it out, and fires `action` with `reaction` and
  * `selected` in its detail. For a popover of your own, such as one with more
- * emoji or with avatars, put its id in `reaction-popover`: both buttons open
- * that one instead, and your app sets `reactions` when one is chosen.
+ * emoji, put its id in `reaction-popover`: the buttons to react open that one
+ * instead, and your app sets `reactions` when one is chosen.
  *
  * `copy` copies the text, without the author and the time. Formatted text goes
  * along twice, with its formatting for an app like Word and as Markdown for a
@@ -126,14 +126,16 @@
  *
  * The reactions others and the user gave are in `reactions`, a list of
  * `{ emoji, count, mine, names }` in the order they were first given. The
- * message shows them as one button, with each emoji once and, from two on,
- * how many there are. Under a bubble it overlaps its bottom edge, so the two
- * read as one. The button opens a popover with each emoji, how many gave it
- * and, from `names`, who: the others, with "Jij" first when `mine` is set.
- * With `react` the six emoji stand above it, so the user can join in. When
- * the user is the only one who reacted, the six emoji say it already and the
- * list stays out. On the `sm` breakpoint the popover with the list is a
- * bottom sheet. What else belongs under the message and stays in view, such
+ * message shows them in a row under it, each emoji with how many gave it.
+ * Under a bubble the row overlaps its bottom edge, so the two read as one.
+ * With `react` each is a toggle button, on when `mine` is set: pressing it
+ * joins in or takes the reaction back, with the same `action` as an emoji of
+ * `react`. A button at the end of the row opens the six emoji, so there is
+ * one place to react where reactions are. Without `react` the row only shows
+ * them. Who gave an emoji, from `names` and with "Jij" first, opens on
+ * interest: when the pointer rests on it, on keyboard focus, and on a long
+ * press on touch, and always adds up to the count, in one sentence: "Jij,
+ * Bram Jansen en nog 1 persoon" for one that `names` leaves out. What else belongs under the message and stays in view, such
  * as the sources of an answer, goes in `footer`.
  *
  * @element nldd-message
@@ -146,12 +148,12 @@
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
- * @attr {string} reaction-popover - Id of an nldd-popover of your own that `react` and the button with the reactions open, instead of that of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu.
+ * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button, or at the button of the menu.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
  * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
  * @attr {string} error-text - What the line under an `invalid` message says, such as why it did not arrive (default: "Niet verstuurd")
  * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
- * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave, pressed in the popover. `names` lists the others who gave it, for the popover of the button with the reactions; leave it out to show only how many. Set by the message when one is chosen in its own popover.
+ * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} invalid - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
  * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, cancelling `edit-cancel`; both take it away.
@@ -173,7 +175,6 @@
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
  * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`.
  * @fires edit-cancel - While `editing`, the user cancelled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
- * @fires reactions-click - The button with the reactions was pressed, just before it opens its popover: fill one of `reaction-popover` here.
  */
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -517,12 +518,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_tapped = false;
 
-	/** @internal Whether the button with the reactions opened the popover, and not that of `react`. */
+	/** @internal Whether the button at the end of the reactions opened the emoji, and not that of `react`. */
 	@state()
-	_reactionsFromButton = false;
+	_reactionsFromRow = false;
 
-	/** Whether the button with the reactions had the focus as the last reaction went. */
-	private _focusWasOnReactions = false;
+	/** The button of a reaction that had the focus before the reactions changed. */
+	private _focusedReaction: Element | null = null;
 
 	/** @internal Whether a footer is slotted. */
 	@state()
@@ -777,8 +778,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
-		if (changed.has('reactions') && !this._reactions.length) {
-			this._focusWasOnReactions = Boolean(this.renderRoot.querySelector('.message__reactions-button > :focus-within'));
+		if (changed.has('reactions')) {
+			this._focusedReaction = this.renderRoot.querySelector('.message__reactions > nldd-toggle-button:focus-within');
 		}
 		// Nothing is left to edit.
 		if (this.deleted && this.editing) this.editing = false;
@@ -811,14 +812,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
-		const react = this.renderRoot.querySelector<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button');
-		if (react) react.popoverTargetElement = this._emojiTarget;
-		const given = this.renderRoot.querySelector<HTMLElement & { popoverTargetElement: Element | null }>('.message__reactions-button nldd-button');
-		if (given) given.popoverTargetElement = this._listTarget;
-		if (this._focusWasOnReactions) {
-			this._focusWasOnReactions = false;
-			this._handBackFocus();
+		for (const react of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__add-reaction-button nldd-icon-button')) {
+			react.popoverTargetElement = this._emojiTarget;
 		}
+		// Its reaction went: it was the last of that emoji.
+		if (this._focusedReaction && !this._focusedReaction.isConnected) this._handBackFocus();
+		this._focusedReaction = null;
 	}
 
 	/** @internal A bubble is as wide as its text, and a rich text fills what it is in. */
@@ -908,32 +907,37 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return this._reactions.filter((reaction) => reaction.mine).map((reaction) => reaction.emoji);
 	}
 
+	/** @internal Whether the user can react: the reactions are buttons then. */
+	get _canReact(): boolean {
+		return this._actionList.includes('react');
+	}
+
 	/**
-	 * @internal Whether its own popover shows who gave what: opened from the
-	 * button with the reactions, unless the emoji that are on say it already.
+	 * @internal Who gave a reaction, as one sentence: the user first, then
+	 * `names`, then how many more there are than it names, so it always adds up
+	 * to its count.
 	 */
-	get _showsGiven(): boolean {
-		const onlyYou = this._reactions.every((reaction) => reaction.mine && Number(reaction.count) === 1);
-		return !onlyYou || !this._actionList.includes('react');
-	}
-
-	/** @internal Who gave a reaction, the user first; empty without `names`. */
-	_namesOf(reaction: MessageReaction): string {
-		if (!Array.isArray(reaction.names)) return '';
-		const names = reaction.names.filter((name) => typeof name === 'string' && name);
+	_givenBy(reaction: MessageReaction): string {
+		const names = (Array.isArray(reaction.names) ? reaction.names : []).filter((name) => typeof name === 'string' && name);
 		if (reaction.mine) names.unshift(this._t('components.message.you-label'));
-		// No "and": the language of the page need not be that of the translations.
-		return names.join(', ');
+		const rest = Number(reaction.count) - names.length;
+		if (rest > 0 && !names.length) return rest === 1 ? this._t('components.message.one-person-label') : this._t('components.message.people-label', { count: rest });
+		if (rest > 0) names.push(rest === 1 ? this._t('components.message.one-more-person-label') : this._t('components.message.more-people-label', { count: rest }));
+		const last = names.pop() ?? '';
+		// "and" from the translations: the language of the page need not be theirs.
+		return names.length ? this._t('components.message.names-and-label', { names: names.join(', '), last }) : last;
 	}
 
-	/** @internal What a screen reader hears for the button with the reactions. */
-	get _reactionsLabel(): string {
-		const reactions = this._reactions;
-		const count = reactions.reduce((sum, reaction) => sum + Number(reaction.count), 0);
-		const emoji = reactions.map(({ emoji }) => {
-			const known = EMOJI.find((entry) => entry.emoji === emoji);
-			return known ? this._t(known.text) : emoji;
-		}).join(', ');
+	/** @internal The name of an emoji: that of one of the six, or the emoji itself. */
+	_emojiName(emoji: string): string {
+		const known = EMOJI.find((entry) => entry.emoji === emoji);
+		return known ? this._t(known.text) : emoji;
+	}
+
+	/** @internal What a screen reader hears for the button of a reaction. */
+	_reactionLabel(reaction: MessageReaction): string {
+		const emoji = this._emojiName(reaction.emoji);
+		const count = Number(reaction.count);
 		return count === 1
 			? this._t('components.message.one-reaction-accessible-label', { emoji })
 			: this._t('components.message.reaction-count-accessible-label', { count, emoji });
@@ -945,21 +949,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return (root.getElementById?.(this.reactionPopover) as NLDDPopover | null) ?? null;
 	}
 
-	/** @internal Who gave what: the popover of the app, or its own. */
-	get _reactionTarget(): NLDDPopover | null {
-		if (this.reactionPopover) return this._appPopover;
-		return this.renderRoot.querySelector<NLDDPopover>('.message__reactions');
-	}
-
 	/** @internal What `react` opens: the popover of the app, or its own six emoji. */
 	get _emojiTarget(): NLDDPopover | NLDDMenu | null {
 		if (this.reactionPopover) return this._appPopover;
 		return this.renderRoot.querySelector<NLDDMenu>('.message__emoji');
-	}
-
-	/** What the button with the reactions opens: the emoji when only you reacted. */
-	private get _listTarget(): NLDDPopover | NLDDMenu | null {
-		return this._showsGiven ? this._reactionTarget : this._emojiTarget;
 	}
 
 	/** @internal The name of a button, with whose message it is, as every message has it. */
@@ -1055,6 +1048,16 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return true;
 	}
 
+	/** @internal The button of a reaction under the message: joining in, or taking it back. */
+	_handleGivenReaction = (event: CustomEvent<{ selected: boolean; value: string }>): void => {
+		const { selected, value } = event.detail;
+		if (!this._emit({ action: 'react', reaction: value, selected }, true)) {
+			event.preventDefault();
+			return;
+		}
+		this.reactions = toggleReaction(this._reactions, value, selected);
+	};
+
 	/** @internal An emoji in the popover of the message. */
 	_handleReaction = (event: CustomEvent<{ selected: boolean; value: string }>): void => {
 		const { selected, value } = event.detail;
@@ -1074,30 +1077,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * open it, with what that button shows.
 	 */
 	_prepareReactions = (): void => {
-		this._prepareFor(false);
-	};
-
-	/** @internal The same for the button with the reactions. */
-	_prepareReactionsList = (): void => {
-		this._prepareFor(true);
-	};
-
-	private _prepareFor(fromButton: boolean): void {
-		// Open, it keeps what it shows.
-		if (!this._reactionsOpen) this._reactionsFromButton = fromButton;
 		if (!this.reactionPopover) this._reactionsReady = true;
 		else this.requestUpdate();
-	}
-
-	/** @internal Its own popover, opened or closed. */
-	_handleReactionsToggle = (event: Event): void => {
-		if (event.target !== event.currentTarget) return;
-		this._reactionsOpen = event.type === 'open';
-		if (event.type === 'close') {
-			this._reactionsFromButton = false;
-			// Opened from the button with the reactions, which went with the last one.
-			if (focusIsFree(event.currentTarget as Element)) this._handBackFocus();
-		}
 	};
 
 	/** @internal Its own six emoji, opened or closed. */
@@ -1106,7 +1087,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const menu = event.currentTarget as Element;
 		this._reactionsOpen = (event as ToggleEvent).newState === 'open';
 		if (this._reactionsOpen) return;
-		this._reactionsFromButton = false;
+		this._reactionsFromRow = false;
 		// After the menu gave the focus back, to a button that may be gone.
 		queueMicrotask(() => {
 			if (focusIsFree(menu)) this._handBackFocus();
@@ -1115,7 +1096,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** Where the focus goes when the button that had it is gone: the way to react again. */
 	private _handBackFocus(): void {
-		const button = this.renderRoot.querySelector<HTMLElement>('.message__react-button nldd-icon-button, .message__more-button nldd-icon-button');
+		const button = this.renderRoot.querySelector<HTMLElement>('.message__add-reaction-button nldd-icon-button')
+			?? this.renderRoot.querySelector<HTMLElement>('.message__react-button nldd-icon-button, .message__more-button nldd-icon-button');
 		if (button) focusAsLastInput(button);
 	}
 
@@ -1132,7 +1114,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if ((event as ToggleEvent).newState !== 'closed') return;
 		const popover = this._watchedPopover;
 		this._watchPopover(null);
-		this._reactionsFromButton = false;
+		this._reactionsFromRow = false;
 		// The popover gives the focus back on close, to a button that may be gone.
 		popover?.addEventListener('close', () => {
 			if (focusIsFree(popover)) this._handBackFocus();
@@ -1147,19 +1129,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 */
 	_handleReactClick = (event: Event): void => {
 		this._emit({ action: 'react' });
-		this._reactionsFromButton = false;
-		this._openReactionsAt(event.currentTarget as Element, this._emojiTarget);
-	};
-
-	/** @internal The button with the reactions: the same popover, for who gave what. */
-	_handleReactionsClick = (event: Event): void => {
-		this.dispatchEvent(new CustomEvent('reactions-click', { bubbles: true, composed: true }));
-		this._reactionsFromButton = true;
-		this._openReactionsAt(event.currentTarget as Element, this._listTarget);
+		const button = event.currentTarget as Element;
+		this._reactionsFromRow = Boolean(button.closest('.message__add-reaction-button'));
+		this._openReactionsAt(button, this._emojiTarget);
 	};
 
 	private _openReactionsAt(button: Element, target: NLDDPopover | NLDDMenu | null): void {
-		// Its own popover comes on the first hover or focus; a click without either opens it here.
+		// Its own emoji come on the first hover or focus; a click without either opens them here.
 		if (!this.reactionPopover && !this._reactionsReady) {
 			void this._showAt(button);
 			return;
@@ -1247,21 +1223,20 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		this._emit({ action });
 		if (action !== 'react') return;
-		this._reactionsFromButton = false;
 		await this.showReactions(this._overflow?.menu?.anchorElement ?? undefined);
 	}
 
 	async showReactions(anchor?: Element): Promise<void> {
-		this._reactionsFromButton = false;
+		this._reactionsFromRow = false;
 		await this._showAt(anchor ?? this.renderRoot.querySelector('.message__react-button nldd-icon-button') ?? undefined);
 	}
 
 	/** Opens what the button opens that was pressed before the popover was drawn. */
 	private async _showAt(anchor?: Element): Promise<void> {
 		await loadParts();
-		this._prepareFor(this._reactionsFromButton);
+		this._prepareReactions();
 		await this.updateComplete;
-		const target = this._reactionsFromButton ? this._listTarget : this._emojiTarget;
+		const target = this._emojiTarget;
 		// Gone from the page while it drew the popover.
 		if (!target?.isConnected || !anchor) return;
 		target.anchorElement = anchor;

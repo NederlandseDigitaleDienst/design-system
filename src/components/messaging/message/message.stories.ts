@@ -150,7 +150,7 @@ export const MetActies = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht zijn twee plekken: de eerste actie, en een knop met een menu voor de rest. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze als één knop, die onder een bubble over de rand valt en dezelfde emoji opent. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
+		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht zijn twee plekken: de eerste actie, en een knop met een menu voor de rest. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze in een rij, elke emoji een knop met het aantal waarmee je meedoet, en aan het eind een knop die dezelfde emoji opent. Onder een bubble valt de rij over de rand. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
 	},
 };
 
