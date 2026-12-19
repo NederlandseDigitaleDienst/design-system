@@ -50,6 +50,13 @@ describe('OverflowMenu', () => {
 		expect(host.overflow.menu?.parentNode).toBe(host.shadowRoot);
 	});
 
+	it('asks its host for an update when it comes back after a move, so the new menu gets its button', async () => {
+		const host = await mountHost();
+		host.remove();
+		container.append(host);
+		expect(host.isUpdatePending).toBe(true);
+	});
+
 	it('opens from its button and reports each toggle', async () => {
 		const host = await mountHost();
 		const button = host.shadowRoot!.querySelector('button')!;

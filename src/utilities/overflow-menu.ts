@@ -5,6 +5,7 @@ import { focusAsLastInput } from './return-focus.js';
 /** What the overflow menu needs from the bar it belongs to. */
 export interface OverflowMenuHost extends ReactiveControllerHost, HTMLElement {
 	readonly renderRoot: HTMLElement | DocumentFragment;
+	readonly hasUpdated: boolean;
 }
 
 export interface OverflowMenuOptions {
@@ -69,6 +70,9 @@ export class OverflowMenu implements ReactiveController {
 		menu.addEventListener('select', this._handleSelect);
 		this._host.renderRoot.appendChild(menu);
 		this._menu = menu;
+		// Moved in the DOM, the bar anchors the new menu in its next update,
+		// and nothing else may ask for one.
+		if (this._host.hasUpdated) this._host.requestUpdate();
 	}
 
 	hostDisconnected(): void {
