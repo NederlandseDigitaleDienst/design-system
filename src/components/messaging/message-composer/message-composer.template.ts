@@ -10,7 +10,6 @@ function renderPrimaryButton(component: NLDDMessageComposer): TemplateResult {
 			<nldd-icon-button
 				appearance="primary"
 				size="sm"
-				width="full"
 				icon="stop-filled"
 				text=${component._t('components.message-composer.stop-action')}
 				?disabled=${component.disabled}
@@ -177,7 +176,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				</div>
 				<div class="message-composer__end">
 					<slot name="end" @slotchange=${component._handleEndSlotChange}></slot>
-					<span class="message-composer__primary-button">
+					<span class="message-composer__primary-button ${classMap({ 'is-busy': component.busy })}">
 						${renderPrimaryButton(component)}
 					</span>
 				</div>

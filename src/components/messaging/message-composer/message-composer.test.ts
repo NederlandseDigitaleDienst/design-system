@@ -230,7 +230,7 @@ describe('nldd-message-composer', () => {
 		beforeEach(() => { unloadTokens = loadTokens(); });
 		afterEach(() => unloadTokens());
 
-		it('is wider than it is high, keeps the field at its height, and the stop button is as wide, so nothing jumps', async () => {
+		it('is wider than it is high and keeps the field at its height, and the stop button is square', async () => {
 			el = await fixture('<nldd-message-composer style="display: block; width: 400px"></nldd-message-composer>');
 			await waitForUpdate(el);
 			const height = frame(el).getBoundingClientRect().height;
@@ -243,7 +243,9 @@ describe('nldd-message-composer', () => {
 			expect(size().width).toBeGreaterThan(size().height);
 			el.busy = true;
 			await waitForUpdate(el);
-			expect(Math.round(size().width)).toBe(48);
+			expect(primaryButton(el).text).toBe('Stop');
+			expect(size().width).toBe(size().height);
+			expect(frame(el).getBoundingClientRect().height).toBe(height);
 		});
 	});
 

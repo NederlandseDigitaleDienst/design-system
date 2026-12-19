@@ -207,6 +207,10 @@ export const messageComposerStyles = css`
 		transition-behavior: allow-discrete;
 	}
 
+	.message-composer__primary-button.is-busy {
+		width: auto;
+	}
+
 	.message-composer.is-empty .message-composer__primary-button {
 		display: none;
 	}
