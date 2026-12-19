@@ -22,6 +22,10 @@ export const messageListStyles = css`
 		overflow-anchor: none;
 	}
 
+	:host([no-scroll]) {
+		--_message-list-padding-block: 0;
+	}
+
 	:host([hidden]) {
 		display: none;
 	}
@@ -51,6 +55,10 @@ export const messageListStyles = css`
 		padding-inline: var(--_message-list-padding-inline);
 		flex-direction: column;
 		flex-grow: 1;
+	}
+
+	:host([no-scroll]) .message-list__scroller {
+		overflow-y: visible;
 	}
 
 	/* Only when it scrolls: Chromium holds the wheel here otherwise, and the page

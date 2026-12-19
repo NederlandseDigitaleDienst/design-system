@@ -14,7 +14,6 @@ function wire(root: HTMLElement): void {
 	const attachTo = wireAttachments(composer);
 	composer.addEventListener('send', (event) => {
 		const message = document.createElement('nldd-message');
-		message.setAttribute('variant', 'plain');
 		message.setAttribute('author', 'Jij');
 		message.setAttribute('datetime', now());
 		message.setAttribute('outgoing', '');
@@ -27,8 +26,7 @@ function wire(root: HTMLElement): void {
 		attachTo(message);
 		// With an editor in the composer the value is Markdown.
 		if (value) message.append(composer.querySelector('nldd-rich-text-editor') ? fromMarkdown(value) : fromTyped(value));
-		// After the last message, before the space above the field.
-		composer.previousElementSibling!.before(message);
+		root.querySelector('nldd-message-list')!.append(message);
 	});
 }
 

@@ -4,8 +4,8 @@
  * A conversation: nldd-message elements from old to new. Put it in an
  * nldd-messenger, with the nldd-message-composer under it: that gives it the
  * height it scrolls in. On its own it needs a height from you. For messages
- * that scroll with the page, such as the comments under a document, leave the
- * list out and put `plain` nldd-message elements in the page.
+ * that scroll with the page, such as those on a page about an application, set
+ * `no-scroll`: the list grows with its messages, and the page scrolls.
  *
  * It opens at the latest message and stays there while new ones come in or
  * an answer grows, as long as you are there: while some of the latest message
@@ -46,6 +46,11 @@
  * that load, and not every word of an answer while it grows. Name the
  * conversation with `accessible-label`.
  *
+ * With `no-scroll` it groups, announces and links to a quoted message as it
+ * does in a messenger, and scrolls the page there. What belongs to a pane of
+ * its own stays out: it opens where the page starts, follows no new message,
+ * has no button to the latest and fires `load-more` only for a quote.
+ *
  * @element nldd-message-list
  * @keywords chat, gesprek, conversation, berichten, messages, log
  * @related nldd-messenger, nldd-message, nldd-message-list-marker, nldd-message-composer
@@ -53,6 +58,7 @@
  * @attr {'bubble'|'plain'} variant - How the messages look: `bubble` (the default) on a surface of their own, or `plain` without one, under the name and the time, as in a group. A message with a `variant` of its own wins from it.
  * @attr {string} accessible-label - The name of the conversation, such as who it is with
  * @attr {boolean} hide-authors - Shows no name and no avatar beside the bubbles, for a conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it.
+ * @attr {boolean} no-scroll - Grows with its messages instead of scrolling them, for messages that scroll with the page
  * @attr {boolean} loading - Older messages are loading: shows an indicator above the first message
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
@@ -114,6 +120,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	@property({ type: Boolean, reflect: true, attribute: 'hide-authors' })
 	hideAuthors = false;
+
+	@property({ type: Boolean, reflect: true, attribute: 'no-scroll' })
+	noScroll = false;
 
 	@property({ type: Boolean, reflect: true })
 	loading = false;
@@ -194,11 +203,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		}
 		this._seeking = null;
 		this._seekFrom = null;
+		if (this.noScroll) {
+			message.scrollIntoView({ block: 'center', behavior: this._behavior() });
+			message._point();
+			return;
+		}
 		const scroller = this._active();
 		const height = message.getBoundingClientRect().height;
 		const top = Math.max(0, this._offsetOf(message, scroller) - Math.max(0, scroller.clientHeight - height) / 2);
-		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-		scroller.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+		scroller.scrollTo({ top, behavior: this._behavior() });
 		message._point();
 	}
 
@@ -225,6 +238,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	override updated(changed: PropertyValues): void {
 		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('_onTinted')) this._group();
 		if (changed.get('loading') && !this.loading) this._askForOlder();
+		if (changed.has('noScroll')) this._handleResize();
 	}
 
 	override disconnectedCallback(): void {
@@ -238,9 +252,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** Scrolls to the latest message. */
 	scrollToLatest(): void {
+		if (this.noScroll) {
+			this.lastElementChild?.scrollIntoView({ block: 'end', behavior: this._behavior() });
+			return;
+		}
 		const scroller = this._active();
-		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-		scroller.scrollTo({ top: scroller.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+		scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
+	}
+
+	private _behavior(): ScrollBehavior {
+		return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 	}
 
 	/** What scrolls the messages: the pane of the list, or on a low screen that of
@@ -296,6 +317,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** Puts the view where the reader is: at the latest message, or on what they
 	 *  read, whatever came in or grew above it. */
 	private _follow(): void {
+		if (this.noScroll) {
+			this._atEnd = true;
+			this._scrollsItself = false;
+			return;
+		}
 		const scroller = this._active();
 		const place = this._place;
 		if (this._atEnd) scroller.scrollTop = scroller.scrollHeight;
@@ -316,7 +342,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _askForOlder(): void {
 		const scroller = this._active();
 		const first = this.firstElementChild;
-		if (this.loading || !first || !scroller.clientHeight) return;
+		if (this.noScroll || this.loading || !first || !scroller.clientHeight) return;
 		const start = this._items.getBoundingClientRect().top;
 		const near = scroller.scrollHeight > scroller.clientHeight + 1
 			? scroller.getBoundingClientRect().top - start < NEAR_START

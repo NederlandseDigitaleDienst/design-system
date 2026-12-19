@@ -13,21 +13,26 @@
         heading-level="2"
       ></nldd-title>
       <nldd-spacer size="16"></nldd-spacer>
-      <nldd-message
+      <nldd-message-list
+        accessible-label="Berichten"
         variant="plain"
-        author="Team Uitvoering"
-        datetime="2026-12-10T13:45"
+        no-scroll
       >
-        <nldd-avatar
-          slot="avatar"
-          name="Team Uitvoering"
-          size="32"
-          decorative
-        ></nldd-avatar>
-        <nldd-rich-text spacing="tight">
-          <p>We missen nog een foto van het dak. Kun je die toevoegen?</p>
-        </nldd-rich-text>
-      </nldd-message>
+        <nldd-message
+          author="Team Uitvoering"
+          datetime="2026-12-10T13:45"
+        >
+          <nldd-avatar
+            slot="avatar"
+            name="Team Uitvoering"
+            size="32"
+            decorative
+          ></nldd-avatar>
+          <nldd-rich-text spacing="tight">
+            <p>We missen nog een foto van het dak. Kun je die toevoegen?</p>
+          </nldd-rich-text>
+        </nldd-message>
+      </nldd-message-list>
       <nldd-spacer size="24"></nldd-spacer>
       <nldd-message-composer
         name="bericht"

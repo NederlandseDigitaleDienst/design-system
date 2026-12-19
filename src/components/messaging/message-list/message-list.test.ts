@@ -357,6 +357,35 @@ describe('nldd-message-list', () => {
 		cleanup(wrap);
 	});
 
+	it('grows with its messages with no-scroll, and leaves the scrolling to the page', async () => {
+		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		const many = Array.from({ length: 8 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
+		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" no-scroll>${many}</nldd-message-list><div style="height: 2000px"></div></div>`);
+		el = wrap.querySelector('nldd-message-list')!;
+		const more = vi.fn();
+		el.addEventListener('load-more', more);
+		for (let i = 0; i < 4; i++) await frame();
+		expect(el.getBoundingClientRect().height).toBeGreaterThan(480);
+		expect(scroller().scrollHeight).toBeLessThanOrEqual(scroller().clientHeight + 1);
+		expect([scroller().hasAttribute('tabindex'), el.shadowRoot!.querySelector('.message-list__latest-button')]).toEqual([false, null]);
+		expect(messages().map((m) => m.continued)).toEqual([false, true, true, true, true, true, true, true]);
+		el.insertAdjacentHTML('beforeend', message('Jij', 'Dag', 'outgoing'));
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi'));
+		await rest();
+		expect([window.scrollY, more.mock.calls.length]).toEqual([0, 0]);
+		expect(announcer()).toContain('Bram: Hoi');
+		cleanup(wrap);
+	});
+
+	it('scrolls the page to a quoted message with no-scroll', async () => {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" no-scroll>${message('Anouk', 'Hallo', 'id="eerste"')}${message('Bram', 'Dag')}</nldd-message-list>`);
+		await frame();
+		const first = messages()[0];
+		const scrolled = vi.spyOn(first, 'scrollIntoView');
+		el.goToMessage('eerste');
+		expect(scrolled).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+	});
+
 	it('announces a new message of someone else, not your own or older ones', async () => {
 		await make(message('Anouk', 'Een'));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));

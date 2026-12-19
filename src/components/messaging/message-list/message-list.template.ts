@@ -6,12 +6,12 @@ import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 
 export function messageListTemplate(component: NLDDMessageList): TemplateResult {
 	return html`
-		<div class="message-list ${classMap({ 'is-on-tinted': component._onTinted })}">
+		<div class="message-list">
 			<div class="message-list__scroller ${classMap({ 'is-scrollable': component._scrollsItself })}"
 				role="log"
 				aria-live="off"
 				aria-label=${component.accessibleLabel || nothing}
-				tabindex="0"
+				tabindex=${component.noScroll ? nothing : '0'}
 				@scroll=${component._handleScroll}
 			>
 				${component.loading ? html`
@@ -26,20 +26,22 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 					<slot></slot>
 				</div>
 			</div>
-			<div class="message-list__latest-button-anchor">
-				<div class="message-list__latest-button"
-					?hidden=${component._atEnd}
-				>
-					<nldd-icon-button
-						appearance="neutral-tinted"
-						size="sm"
-						icon="arrow-down"
-						text=${component._t('components.message-list.go-to-latest-action')}
-						tooltip-placement="top"
-						@click=${() => component.scrollToLatest()}
-					></nldd-icon-button>
+			${component.noScroll ? nothing : html`
+				<div class="message-list__latest-button-anchor">
+					<div class="message-list__latest-button"
+						?hidden=${component._atEnd}
+					>
+						<nldd-icon-button
+							appearance="neutral-tinted"
+							size="sm"
+							icon="arrow-down"
+							text=${component._t('components.message-list.go-to-latest-action')}
+							tooltip-placement="top"
+							@click=${() => component.scrollToLatest()}
+						></nldd-icon-button>
+					</div>
 				</div>
-			</div>
+			`}
 			<div class="message-list__announcer"
 				aria-live="polite"
 			>

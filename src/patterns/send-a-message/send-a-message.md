@@ -10,7 +10,8 @@ nldd-page
        ├─ nldd-title               slot="header", waar het over gaat
        ├─ nldd-title               heading-level="2", "Berichten"
        ├─ nldd-spacer              size="16"
-       ├─ nldd-message             variant="plain", een per bericht
+       ├─ nldd-message-list        variant="plain", no-scroll
+       │    └─ nldd-message        een per bericht
        ├─ nldd-spacer              size="24"
        └─ nldd-message-composer
             └─ nldd-rich-text-editor    alleen als opmaak nodig is
@@ -22,11 +23,11 @@ nldd-page
 
 **Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](/componenten/message-composer/) heeft een eigen tekstvak dat meegroeit. Dat is genoeg voor de meeste berichten.
 
-**De berichten zijn `plain`, zonder lijst.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: [`nldd-message`](/componenten/message/) met `variant="plain"`, alle aan de beginkant, onder elkaar in de sectie. Gebruik hier geen [`nldd-messenger`](/componenten/messenger/): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
+**De berichten zijn `plain`, in een lijst die niet zelf scrolt.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: alle aan de beginkant, onder elkaar in de sectie. Een [`nldd-message-list`](/componenten/message-list/) met `no-scroll` groeit met zijn berichten en laat het scrollen aan de pagina, maar groepeert ze wel: twee berichten van dezelfde persoon kort na elkaar lezen als één. Met `variant="plain"` op de lijst hoeft het niet op elk bericht. Gebruik hier geen [`nldd-messenger`](/componenten/messenger/): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
 
 **De tekst van een bericht is een [`nldd-rich-text`](/componenten/rich-text/).** Zo blijven de regeleinden staan die iemand typt. Bij [chat](/patronen/chat/) staat hoe je getypte tekst veilig omzet.
 
-**Het veld staat onder de berichten.** Zo lees je eerst wat er gezegd is, en schrijf je daarna. Het nieuwste bericht staat het dichtst bij het veld. Komt een bericht binnen, dan zet de app het er net boven.
+**Het veld staat onder de berichten.** Zo lees je eerst wat er gezegd is, en schrijf je daarna. Het nieuwste bericht staat het dichtst bij het veld. Komt een bericht binnen, dan zet de app het achteraan in de lijst.
 
 **Een label dat zegt aan wie.** "Bericht aan team Uitvoering" in `accessible-label` en als placeholder zegt wie het leest. Een placeholder als "Typ hier" zegt niets wat het veld niet al zegt.
 
@@ -38,6 +39,6 @@ Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nl
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het label en de placeholder op het tekstvak of de editor, en de sneltoets in de tooltip van de verstuurknop.
+Wat je gratis krijgt: het label en de placeholder op het tekstvak of de editor, de sneltoets in de tooltip van de verstuurknop, en een nieuw bericht van een ander dat een schermlezer één keer hoort.
 
 Wat jij nog moet doen: een `accessible-label` op de composer die zegt aan wie het bericht gaat, en een kop boven de berichten zodat iemand er met een schermlezer naartoe kan springen.

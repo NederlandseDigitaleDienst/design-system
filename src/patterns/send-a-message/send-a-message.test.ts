@@ -1,7 +1,8 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { waitForUpdate } from '../../test-utils.js';
 import markup from './send-a-message.html?raw';
 import rich from './send-a-message.rich.html?raw';
+import { Standaard } from './send-a-message.stories.js';
 import '../../components/index.js';
 
 describe('patroon: bericht sturen', () => {
@@ -18,21 +19,29 @@ describe('patroon: bericht sturen', () => {
 		for (const el of root.querySelectorAll('nldd-message, nldd-message-composer, nldd-rich-text-editor')) await waitForUpdate(el as HTMLElement);
 	}
 
-	it('zet de berichten plain op de pagina, zonder lijst die de pagina scrolt', async () => {
+	it('zet de berichten in een lijst die niet zelf scrolt, plain', async () => {
 		for (const html of [markup, rich]) {
 			await render(html);
-			expect(root.querySelector('nldd-message-list')).toBeNull();
-			const messages = [...root.querySelectorAll('nldd-message')];
-			expect(messages.length).toBeGreaterThan(0);
-			expect(messages.every((message) => message.getAttribute('variant') === 'plain')).toBe(true);
+			const list = root.querySelector('nldd-message-list')!;
+			expect([list.hasAttribute('no-scroll'), list.getAttribute('variant')]).toEqual([true, 'plain']);
+			expect(list.querySelectorAll(':scope > nldd-message').length).toBeGreaterThan(0);
 			root.remove();
 		}
+	});
+
+	it('maakt van een tweede bericht van jou een vervolg op het eerste', async () => {
+		root = Standaard.render();
+		document.body.append(root);
+		const composer = root.querySelector<HTMLElement & { value: string }>('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		for (const value of ['Hallo', 'Zo goed?']) composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
+		await vi.waitFor(() => expect([...root.querySelectorAll<HTMLElement & { continued: boolean }>('nldd-message[outgoing]')].map((m) => m.continued)).toEqual([false, true]));
 	});
 
 	it('zet het veld onder de berichten, met een label dat zegt aan wie', async () => {
 		await render(markup);
 		const composer = root.querySelector('nldd-message-composer')!;
-		expect(composer.previousElementSibling!.previousElementSibling!.localName).toBe('nldd-message');
+		expect(composer.previousElementSibling!.previousElementSibling!.localName).toBe('nldd-message-list');
 		expect(composer.getAttribute('accessible-label')).toBe('Bericht aan team Uitvoering');
 		expect(composer.querySelector('nldd-rich-text-editor')).toBeNull();
 	});
