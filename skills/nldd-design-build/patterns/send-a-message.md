@@ -65,11 +65,11 @@ nldd-page
 
 ## Waarom zo
 
-**Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) heeft een eigen tekstvak dat meegroeit, met een verstuurknop die verschijnt zodra er tekst staat. Enter verstuurt, Shift+Enter begint een nieuwe regel, en op een touchscreen maakt Enter een nieuwe regel en verstuurt de knop. Dat is genoeg voor de meeste berichten.
+**Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) heeft een eigen tekstvak dat meegroeit. Dat is genoeg voor de meeste berichten.
 
 **De berichten zijn `plain`, zonder lijst.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: [`nldd-message`](../../nldd-design/reference.md#nldd-message) met `variant="plain"`, alle aan de beginkant, onder elkaar in de sectie. Gebruik hier geen [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
 
-**De tekst van een bericht is een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text) met `spacing="tight"`.** Zo blijven de regeleinden staan die iemand typt. Bij [chat](chat.md) staat hoe je getypte tekst veilig omzet.
+**De tekst van een bericht is een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text).** Zo blijven de regeleinden staan die iemand typt. Bij [chat](chat.md) staat hoe je getypte tekst veilig omzet.
 
 **Het veld staat onder de berichten.** Zo lees je eerst wat er gezegd is, en schrijf je daarna. Het nieuwste bericht staat het dichtst bij het veld. Komt een bericht binnen, dan zet de app het er net boven.
 
@@ -204,10 +204,10 @@ nldd-page
 </nldd-shell>
 ```
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer. De editor neemt de plek van het tekstvak in, met een werkbalk erboven en de knoppen eronder. De composer maakt hem `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Wat niet past, gaat vanzelf in "Meer". De waarde van de composer is dan Markdown: zet die om met een Markdown-renderer en haal de HTML door een sanitizer voor je hem toont.
+Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. De waarde van de composer is dan Markdown: zet die om met een Markdown-renderer en haal de HTML door een sanitizer voor je hem toont.
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het label en de placeholder op het tekstvak of de editor, de sneltoets in de tooltip van de verstuurknop, en een veld dat zijn focusring alleen toont als de tekst focus heeft.
+Wat je gratis krijgt: het label en de placeholder op het tekstvak of de editor, en de sneltoets in de tooltip van de verstuurknop.
 
 Wat jij nog moet doen: een `accessible-label` op de composer die zegt aan wie het bericht gaat, en een kop boven de berichten zodat iemand er met een schermlezer naartoe kan springen.
