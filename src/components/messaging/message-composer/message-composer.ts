@@ -156,13 +156,22 @@ export interface MessageComposerAttachDetail {
 	files: File[];
 }
 
+/** Without it the textarea keeps one line and scrolls: text that scrolled
+ *  there stays above the button, or it would go back and forth. */
+const growsWithText = CSS.supports('field-sizing', 'content');
+
 /* Read for all of them before any writes: a page can have more than one. */
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	const wraps = composers.map((composer) => composer._textWraps());
 	const scrolls = composers.map((composer) => composer._textScrolls());
 	// Stacked, the text is wider and may not scroll there, so it is measured
 	// beside the controls: it goes back once it has a line to spare there.
-	const fits = composers.map((composer, index) => wraps[index] && composer._stacksOnScroll && composer._scrolled && composer._textFitsBeside());
+	const stacked = composers.map((composer, index) => growsWithText && wraps[index] && composer._stacksOnScroll && composer._scrolled);
+	const rooms = composers.map((composer, index) => (stacked[index] ? composer._roomBeside() : 0));
+	composers.forEach((composer, index) => {
+		if (stacked[index]) composer._setBesideWidth(rooms[index]);
+	});
+	const fits = composers.map((composer, index) => stacked[index] && composer._textFitsBeside());
 	composers.forEach((composer, index) => {
 		composer._wraps = wraps[index];
 		composer._scrolled = wraps[index] && (composer._scrolled ? !fits[index] : scrolls[index]);
@@ -394,38 +403,43 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		measurePass.cancel(this);
 	}
 
-	/** Whether a press in the text itself is going on, which puts the caret
+	/** Whether a press in the text itself is focusing it, which puts the caret
 	 *  where it lands. */
 	private _pressingText = false;
 
-	/** @internal Until the press is over: Safari can fire more than one focus
-	 *  event for one press. */
+	/** Where the caret was when the field lost the focus, in the text it had. */
+	private _selection: { value: string; start: number; end: number } | null = null;
+
+	/** @internal */
 	_handleTextPointerDown = (): void => {
 		this._pressingText = true;
-		const release = (): void => {
-			removeEventListener('pointerup', release, true);
-			removeEventListener('pointercancel', release, true);
-			setTimeout(() => {
-				this._pressingText = false;
-			});
-		};
-		addEventListener('pointerup', release, true);
-		addEventListener('pointercancel', release, true);
 	};
 
 	/** @internal Focus from anywhere but a press in the text, such as a click on
-	 *  the counter, Tab or `focus()`, puts the caret after the text: you go on
-	 *  writing. The browser puts it at the start. */
+	 *  the counter, Tab or `focus()`, puts the caret back where it was, or after
+	 *  the text the first time: you go on writing. The browser puts it at the start. */
 	_handleTextFocus = (): void => {
 		const textarea = this._textarea;
-		if (this._pressingText || !textarea) return;
-		const toEnd = (): void => textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-		toEnd();
+		if (!textarea) return;
+		if (this._pressingText) {
+			this._pressingText = false;
+			return;
+		}
+		const kept = this._selection?.value === textarea.value ? this._selection : null;
+		const [start, end] = kept ? [kept.start, kept.end] : [textarea.value.length, textarea.value.length];
+		textarea.setSelectionRange(start, end);
 		// Focused by the browser, it sets the caret only after the focus event,
 		// at the start. Before the next paint, so it never shows there.
 		requestAnimationFrame(() => {
-			if (!this._pressingText && this.shadowRoot?.activeElement === textarea && !textarea.selectionStart && !textarea.selectionEnd) toEnd();
+			if (this.shadowRoot?.activeElement === textarea && !textarea.selectionStart && !textarea.selectionEnd && end) textarea.setSelectionRange(start, end);
 		});
+	};
+
+	/** @internal A press in the text while it had the focus already focused nothing. */
+	_handleTextBlur = (): void => {
+		this._pressingText = false;
+		const textarea = this._textarea;
+		if (textarea) this._selection = { value: textarea.value, start: textarea.selectionStart, end: textarea.selectionEnd };
 	};
 
 	override focus(options?: FocusOptions): void {
@@ -524,8 +538,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return !this.disabled && this.checkVisibility();
 	}
 
-	/** Whether it comes from an attachment, such as the sheet for its alt text:
-	 *  a file there is not one to add. */
+	/** Whether it comes from an attachment, such as its image dragged onto the
+	 *  field: a file there is added already. */
 	private _fromAttachment(event: Event): boolean {
 		return event.composedPath().some((node) => node instanceof Element && node.localName === 'nldd-attachment');
 	}
@@ -630,21 +644,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** A press on a button or link leaves the focus where it is. Safari focuses
 	 *  no button on a press, and delegatesFocus then hands it to the field: on a
 	 *  phone that opens the keyboard. The field and the editor take a press as
-	 *  usual. A press on the frame around the field, or on the error under it,
-	 *  focuses the field here: delegatesFocus put the caret at the start in
-	 *  Safari, also in a field that had the focus already. */
+	 *  usual, and so does the frame around them. */
 	private _handlePress = (event: MouseEvent): void => {
 		const path = event.composedPath();
 		if (this._editor && path.includes(this._editor)) return;
-		if (path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) {
-			event.preventDefault();
-			return;
-		}
-		if (this._editor || event.button !== 0) return;
-		const inside = path.slice(0, path.indexOf(this));
-		if (inside.some((node) => node instanceof HTMLElement && (node.tabIndex >= 0 || node.isContentEditable))) return;
-		event.preventDefault();
-		this.focus();
+		if (path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) event.preventDefault();
 	};
 
 	/** The app removes the attachment, now or later, and focus goes with it. Only
@@ -705,14 +709,28 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return Boolean(textarea) && textarea!.scrollHeight > textarea!.clientHeight + 1;
 	}
 
+	private get _besideProbe(): HTMLElement | null {
+		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure');
+	}
+
+	/** @internal The width the text has beside the controls. */
+	_roomBeside(): number {
+		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
+		return width('single-line-total-room-measure') - width('start') - width('end');
+	}
+
+	/** @internal */
+	_setBesideWidth(width: number): void {
+		const probe = this._besideProbe;
+		if (probe) probe.style.width = `${width}px`;
+	}
+
 	/** @internal Whether the text, beside the controls, would show whole with
 	 *  a line to spare, so a next line does not make it scroll at once. */
 	_textFitsBeside(): boolean {
 		const textarea = this._textarea;
-		const probe = this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure');
+		const probe = this._besideProbe;
 		if (!textarea || !probe) return false;
-		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
-		probe.style.width = `${width('single-line-total-room-measure') - width('start') - width('end')}px`;
 		const style = getComputedStyle(textarea);
 		const line = parseFloat(style.lineHeight) || 0;
 		return probe.getBoundingClientRect().height <= parseFloat(style.maxHeight) - line;
@@ -797,10 +815,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._send();
 	};
 
-	/** @internal A press on the frame around the text, not on a control, puts the caret in the text. */
+	/** @internal A press on the frame around the text, or on the error and the
+	 *  count under it, puts the caret in the text. Not through delegatesFocus:
+	 *  Safari puts it at the start, also in a field that has the focus. */
 	_handleFramePointerDown = (event: PointerEvent): void => {
-		const target = event.composedPath()[0] as Element;
-		if (!(target instanceof Element) || !target.matches('.message-composer, .message-composer__main, .message-composer__input-area')) return;
+		const target = event.composedPath()[0];
+		if (event.button !== 0 || !(target instanceof Element)) return;
+		if (!target.matches('.message-composer, .message-composer__main, .message-composer__input-area') && !target.closest('.message-composer__validation')) return;
 		event.preventDefault();
 		this.focus();
 	};

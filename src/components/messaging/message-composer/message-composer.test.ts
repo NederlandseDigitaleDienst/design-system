@@ -256,9 +256,30 @@ describe('nldd-message-composer', () => {
 		expect(press(inner(attachment.shadowRoot!.querySelector('nldd-icon-button')!))).toBe(true);
 		expect(press(inner(el.shadowRoot!.querySelector('.message-composer__attach-button nldd-icon-button')!))).toBe(true);
 		expect(press(textarea(el))).toBe(false);
-		// The frame focuses the field itself, so the caret goes after the text.
-		expect(press(frame(el))).toBe(true);
-		expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		expect(press(frame(el))).toBe(false);
+	});
+
+	it('takes a press on the error to the field, and leaves other presses to the browser', async () => {
+		el = await fixture(`
+			<nldd-message-composer invalid error-text="Haal het burgerservicenummer uit je bericht" value="Mijn nummer is 123456789">
+				<span slot="start" role="radio" tabindex="-1" aria-checked="false">Optie</span>
+				<nldd-message-quote slot="top" author="Anouk" text="Wie pakt het op?" dismissible></nldd-message-quote>
+			</nldd-message-composer>
+		`);
+		await waitForUpdate(el);
+		const press = (target: Element, button = 0) => {
+			const event = new PointerEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, button });
+			target.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		const error = el.shadowRoot!.querySelector('.message-composer__error')!;
+		expect(press(error, 2)).toBe(false);
+		expect(el.shadowRoot!.activeElement).toBeNull();
+		expect(press(error)).toBe(true);
+		expect([el.shadowRoot!.activeElement, textarea(el).selectionStart]).toEqual([textarea(el), el.value.length]);
+		// What is not the frame keeps its own press: text to select, a roving control.
+		expect(press(el.querySelector('[role="radio"]')!)).toBe(false);
+		expect(press(el.querySelector('nldd-message-quote')!)).toBe(false);
 	});
 
 	describe('the send button', () => {
@@ -464,15 +485,32 @@ describe('nldd-message-composer', () => {
 			textarea(el).setSelectionRange(0, 0);
 			textarea(el).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
 			textarea(el).focus();
-			// Safari can focus twice for one press, and then puts the caret.
-			textarea(el).blur();
-			textarea(el).focus();
 			await new Promise((resolve) => requestAnimationFrame(resolve));
 			expect(textarea(el).selectionStart).toBe(0);
-			// The press is over: focus from elsewhere goes after the text again.
-			textarea(el).dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true }));
-			await new Promise((resolve) => setTimeout(resolve));
+			// A press in the text that had the focus already is forgotten on blur.
+			textarea(el).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			textarea(el).setSelectionRange(5, 5);
 			textarea(el).blur();
+			textarea(el).setSelectionRange(0, 0);
+			el.focus();
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect(textarea(el).selectionStart).toBe(5);
+		});
+
+		it('goes back where it was when the field gets the focus again, or after a text the app set', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer>');
+			await waitForUpdate(el);
+			el.focus();
+			textarea(el).setSelectionRange(3, 8);
+			// Away, such as to pick a file, and back: the browser put the caret at the start.
+			textarea(el).blur();
+			textarea(el).setSelectionRange(0, 0);
+			el.focus();
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect([textarea(el).selectionStart, textarea(el).selectionEnd]).toEqual([3, 8]);
+			textarea(el).blur();
+			el.value = 'Een ander concept';
+			await waitForUpdate(el);
 			el.focus();
 			expect(textarea(el).selectionStart).toBe(el.value.length);
 		});
