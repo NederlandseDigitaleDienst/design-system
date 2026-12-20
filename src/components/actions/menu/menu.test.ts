@@ -3005,6 +3005,51 @@ describe('nldd-menu anchor popup semantics', () => {
 		expect(menu.matches(':popover-open')).toBe(true);
 		cleanup(el);
 	});
+
+	// Safari drops the submenu along with the menu: the level it leaves would
+	// keep the anchor saying open, and its click would close what is closed.
+	it('opens again after it re-syncs a menu that closed with its submenu without a toggle', async () => {
+		const NLDDMenuCtor = customElements.get('nldd-menu') as CustomElementConstructor;
+		const drillIn = vi.spyOn(NLDDMenuCtor.prototype as unknown as { _drillInMode: boolean }, '_drillInMode', 'get').mockReturnValue(false);
+		const el = await fixture<HTMLElement>(`
+			<div>
+				<nldd-button id="anchor-resync-chain" text="Meer"></nldd-button>
+				<nldd-menu anchor="anchor-resync-chain">
+					<nldd-menu-item text="Bestand">
+						<nldd-menu>
+							<nldd-menu-item text="Open"></nldd-menu-item>
+						</nldd-menu>
+					</nldd-menu-item>
+				</nldd-menu>
+			</div>
+		`);
+		await waitForUpdate(el);
+		const menu = el.querySelector('nldd-menu')!;
+		const item = menu.querySelector(':scope > nldd-menu-item') as HTMLElement;
+		const submenu = item.querySelector(':scope > nldd-menu') as HTMLElement;
+		const anchor = el.querySelector('#anchor-resync-chain') as HTMLElement;
+		const stop = (event: Event) => event.stopPropagation();
+		try {
+			menu.showPopover();
+			await waitForUpdate(menu);
+			item.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu, item }, bubbles: true }));
+			await until(() => submenu.matches(':popover-open'), { timeout: 1000 });
+			el.addEventListener('toggle', stop, true);
+			submenu.hidePopover();
+			menu.hidePopover();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			el.removeEventListener('toggle', stop, true);
+
+			getButton(anchor).focus();
+			await userEvent.keyboard('{Enter}');
+			await until(() => menu.matches(':popover-open'), { timeout: 1000, throwOnTimeout: false });
+			expect(menu.matches(':popover-open')).toBe(true);
+		} finally {
+			el.removeEventListener('toggle', stop, true);
+			drillIn.mockRestore();
+			cleanup(el);
+		}
+	});
 });
 
 describe('nldd-menu check-mark column', () => {

@@ -520,8 +520,11 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (reallyOpen === this._isOpen) return;
 		this._isOpen = reallyOpen;
 		this._syncAnchorPopupState(reallyOpen);
+		if (reallyOpen) return;
 		// No `toggle` comes to undo the open: the next one would wire it twice.
-		if (!reallyOpen) this._tearDownOpen();
+		this._tearDownOpen();
+		// Nor for a submenu, whose level would keep the anchor saying open.
+		this._collapseChain();
 	};
 
 	/** Writes the open state, the popup type and the click action onto the
