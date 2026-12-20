@@ -13,7 +13,7 @@ describe('toMarkdown', () => {
 		['headings and paragraphs', '<h2>Stukken  van\n de aanvraag</h2><p>Een</p><p>Twee</p>', '## Stukken van de aanvraag\n\nEen\n\nTwee'],
 		['bold, italic and struck', '<p>Dit is <strong>vet</strong>, <em>schuin</em> en <s>weg</s>.</p>', 'Dit is **vet**, *schuin* en ~~weg~~.'],
 		['a highlight', '<p>Dit is <mark>gemarkeerd</mark>.</p>', 'Dit is ==gemarkeerd==.'],
-		['a backslash at the end', '<p><strong>Map</strong> C:\\</p><p>Twee</p>', '**Map** C:\\\n\nTwee'],
+		['a backslash at the end', '<p><strong>Map</strong> C:\\</p><p>Twee</p>', '**Map** C:\\\\\n\nTwee'],
 		['spaces outside the marks', '<p>Dit is<strong> vet </strong>hier</p>', 'Dit is **vet** hier'],
 		['an empty mark', '<p>Niets <strong></strong><code></code>hier</p>', 'Niets hier'],
 		['a link', '<p>Zie <a href="https://voorbeeld.nl/a">het dossier</a>.</p>', 'Zie [het dossier](https://voorbeeld.nl/a).'],
@@ -59,6 +59,25 @@ describe('toMarkdown', () => {
 		expect(escaped('&gt; Citaat')).toBe('\\> Citaat');
 		expect(escaped('==licht== a == b, a==b en ===')).toBe('\\==licht\\== a == b, a==b en ===');
 		expect(escaped('[los] en ]')).toBe('[los] en ]');
+	});
+
+	it('keeps a backslash at the end of a text from taking what comes after it', () => {
+		const escaped = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			return toMarkdown(template.content, { escape: true });
+		};
+		// A mark after it.
+		const bold = convert('<p>Map C:\\<strong>x</strong> klaar</p>');
+		expect(bold).toBe('Map C:\\\\**x** klaar');
+		expect(marked.parse(bold, { async: false })).toBe('<p>Map C:\\<strong>x</strong> klaar</p>\n');
+		// A line break after it, in the editor and as Markdown.
+		const editor = escaped('<p>Map C:\\<br>volgende</p>');
+		expect(editor).toBe('Map C:\\\\\nvolgende');
+		expect(marked.parse(editor, { async: false })).toBe('<p>Map C:\\\nvolgende</p>\n');
+		const markup = convert('<p>Map C:\\<br><strong>volgende</strong></p>');
+		expect(markup).toBe('Map C:\\\\\\\n**volgende**');
+		expect(marked.parse(markup, { async: false })).toBe('<p>Map C:\\<br><strong>volgende</strong></p>\n');
 	});
 
 	it('keeps a line of only dashes or equals signs from becoming a heading or a rule', () => {

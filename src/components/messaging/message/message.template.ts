@@ -158,12 +158,12 @@ function renderEditor(component: NLDDMessage): TemplateResult {
 	return html`
 		<div class="message__editor">
 			<div class="message__editor-field">
-				${component._editor ? html`
-					<slot name="editor"
-						@keydown=${component._handleEditKeydown}
-						@send=${component._handleEditorSend}
-					></slot>
-				` : html`
+				<slot name="editor"
+					@keydown=${component._handleEditKeydown}
+					@send=${component._handleEditorSend}
+					@slotchange=${component._handleEditorSlotChange}
+				></slot>
+				${component._editor ? nothing : html`
 					<nldd-multi-line-text-field
 						rows="1"
 						max-rows="10"

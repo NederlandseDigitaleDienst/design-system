@@ -1484,6 +1484,69 @@ describe('nldd-message', () => {
 				expect(el.shadowRoot!.activeElement).toBe(frame());
 			});
 
+			it('puts the focus on the message when the app takes its editor out at once as it handles save or cancel', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				const editorElement = editor();
+				const takeOut = () => editorElement.remove();
+				el.addEventListener('edit-save', takeOut);
+				el.addEventListener('edit-cancel', takeOut);
+				await begin();
+				editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+				await waitForUpdate(el);
+				expect([el.editing, editorElement.isConnected]).toEqual([false, false]);
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+				el.append(editorElement);
+				await begin();
+				editor().value = 'Die doe ik *vandaag*.';
+				editor().dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, detail: { value: editor().value } }));
+				await waitForUpdate(el);
+				expect([el.editing, editorElement.isConnected]).toEqual([false, false]);
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+			});
+
+			it('uses an editor the app puts in after editing turned on, with the text, the toolbar and the focus', async () => {
+				const plain = withEditor.replace('<nldd-rich-text-editor slot="editor"></nldd-rich-text-editor>', '');
+				el = await fixture<NLDDMessage>(plain);
+				el.editing = true;
+				await customElements.whenDefined('nldd-multi-line-text-field');
+				await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(field()));
+				// As a framework does that renders it a task later.
+				const late = document.createElement('nldd-rich-text-editor');
+				late.slot = 'editor';
+				late.innerHTML = '<nldd-toolbar slot="toolbar"></nldd-toolbar>';
+				el.append(late);
+				await customElements.whenDefined('nldd-rich-text-editor');
+				await vi.waitFor(() => expect(late.matches(':focus-within')).toBe(true));
+				expect(el.shadowRoot!.querySelector('nldd-multi-line-text-field')).toBeNull();
+				expect(late.checkVisibility()).toBe(true);
+				expect([late.value, late.enterSends]).toEqual(['Die doe ik **morgen**.', true]);
+				expect(late.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
+				const saved: string[] = [];
+				el.addEventListener('edit-save', (event) => saved.push((event as CustomEvent<{ value: string }>).detail.value));
+				late.value = 'Die doe ik *vandaag*.';
+				late.dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, detail: { value: late.value } }));
+				expect(saved).toEqual(['Die doe ik *vandaag*.']);
+			});
+
+			it('goes back to the plain field with the text so far when the app takes its editor out while editing', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				const editorElement = editor();
+				await begin();
+				editorElement.value = 'Die doe ik *vandaag*.';
+				editorElement.remove();
+				await customElements.whenDefined('nldd-multi-line-text-field');
+				await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(field()));
+				expect(el.editing).toBe(true);
+				await field().updateComplete;
+				expect(field().value).toBe('Die doe ik *vandaag*.');
+				const saved: string[] = [];
+				el.addEventListener('edit-save', (event) => saved.push((event as CustomEvent<{ value: string }>).detail.value));
+				field().value = 'Die doe ik overmorgen.';
+				field().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+				el.shadowRoot!.querySelector<HTMLElement>('.message__editor-actions nldd-button:first-child')!.click();
+				expect(saved).toEqual(['Die doe ik overmorgen.']);
+			});
+
 			it('leaves the focus where the app put it as it took its editor out', async () => {
 				el = await fixture<NLDDMessage>(withEditor);
 				const composer = document.createElement('textarea');

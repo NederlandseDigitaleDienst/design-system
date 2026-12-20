@@ -432,9 +432,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	private _restoreFocus(changed: PropertyValues): void {
 		const focused = this._focused;
 		this._focused = null;
+		const keep = this._keepFocus;
+		this._keepFocus = false;
 		if (!focused || (focused.element.isConnected && focused.element.checkVisibility())) return;
 		// The field takes it.
-		if (changed.get('editing') === false && this.editing) return;
+		if ((changed.get('editing') === false || keep) && this.editing) return;
 		const edit = focused.on === 'retry' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
 		if (edit) focusAsLastInput(edit);
 		else if (focused.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
@@ -487,18 +489,49 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * Enter save in the editor.
 	 */
 	private _startEditor(): void {
-		const editor = this.querySelector<NLDDRichTextEditor>(':scope > nldd-rich-text-editor[slot="editor"]');
+		this._original = '';
+		this._draft = '';
+		this._useEditor(this.querySelector<NLDDRichTextEditor>(':scope > nldd-rich-text-editor[slot="editor"]'));
+	}
+
+	/** Edits in `editor`, or in the plain field without one. A text that was
+	 *  not changed yet starts again as that field reads it; a changed one moves
+	 *  with it as it is. */
+	private _useEditor(editor: NLDDRichTextEditor | null): void {
+		const original = toMarkdown(toPlainHtml(this._content), { escape: Boolean(editor) });
+		if (this._draft === this._original) this._draft = original;
+		this._original = original;
 		this._editor = editor;
-		this._original = toMarkdown(toPlainHtml(this._content), { escape: Boolean(editor) });
-		this._draft = this._original;
 		this._watchToolbar(editor);
 		if (!editor) return;
 		editor.enterSends = true;
 		if (!editor.hasAttribute('rows')) editor.rows = 1;
 		if (!editor.hasAttribute('max-rows')) editor.maxRows = 10;
 		if (!editor.hasAttribute('accessible-label')) editor.accessibleLabel = this._t('components.message.editor-accessible-label');
-		editor.value = this._original;
+		editor.value = this._draft;
 	}
+
+	/** @internal An editor the app puts in or takes out while editing, such as
+	 *  one it renders a moment after `editing`: the text and the focus move
+	 *  along, and without one the plain field comes back. */
+	_handleEditorSlotChange = (event: Event): void => {
+		const slot = event.target as HTMLSlotElement;
+		const editor = (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
+		if (editor === this._editor || !this.editing) return;
+		const active = deepActiveElement();
+		// In the field that goes, or gone with it.
+		const focused = !active || active === document.body || Boolean(this._editor?.matches(':focus-within') || this.shadowRoot!.activeElement?.closest('.message__editor-field'));
+		this._draft = this._editField?.value ?? this._draft;
+		this._useEditor(editor);
+		if (focused) {
+			this._keepFocus = true;
+			void this._focusEditor();
+		}
+	};
+
+	/** Whether the field that comes in takes the focus, which the update then
+	 *  leaves to it. */
+	private _keepFocus = false;
 
 	private _toolbarObserver: MutationObserver | null = null;
 
@@ -528,8 +561,15 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  `edit-cancel`, before the update reads the focus. */
 	private _editFocus: FocusInMessage | null = null;
 
+	/** What has the focus in the message while it is in view, read before
+	 *  `edit-save` or `edit-cancel`: a handler can take the editor out at once. */
+	private _shownFocus(): FocusInMessage | null {
+		const focused = this._focusInside();
+		return focused?.element.checkVisibility() ? focused : null;
+	}
+
 	private _endEditing(focused: FocusInMessage | null): void {
-		this._editFocus = focused?.element.checkVisibility() ? focused : null;
+		this._editFocus = focused;
 		this.editing = false;
 	}
 
@@ -568,14 +608,14 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._cancelEdit();
 			return;
 		}
-		const focused = this._focusInside();
+		const focused = this._shownFocus();
 		const saved = this.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value } }));
 		if (saved) this._endEditing(focused);
 	};
 
 	/** @internal */
 	_cancelEdit = (): void => {
-		const focused = this._focusInside();
+		const focused = this._shownFocus();
 		this.dispatchEvent(new CustomEvent('edit-cancel', { bubbles: true, composed: true }));
 		this._endEditing(focused);
 	};

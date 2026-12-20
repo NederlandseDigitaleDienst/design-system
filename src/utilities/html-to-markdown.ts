@@ -18,13 +18,15 @@ export function hasMarkup(root: ParentNode): boolean {
 }
 
 /** A backslash before what would read as markup, and before nothing else: a
- *  name like `aantal_dagen` or a sum like `2 * 3` stays as it is. In the text
- *  of a link or an image a bracket of either kind would end or start it, so
- *  there every bracket gets one. */
+ *  name like `aantal_dagen` or a sum like `2 * 3` stays as it is. A backslash
+ *  at the end gets one too, as what comes after it is not known here: a mark,
+ *  or a line break that it would take away. In the text of a link or an image
+ *  a bracket of either kind would end or start it, so there every bracket gets
+ *  one. */
 function escapeText(text: string, inBrackets = false): string {
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
-	return text.replace(/\\(?=[!-/:-@[-`{-~])|[`*_[\]<]|~~|={2,}/g, (match, at: number) => {
+	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<]|~~|={2,}/g, (match, at: number) => {
 		if (match === ']' && !inBrackets) return match;
 		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
 		const before = text[at - 1];
