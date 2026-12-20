@@ -1126,6 +1126,39 @@ describe('nldd-message', () => {
 				parent.append(el);
 				await waitForUpdate(el);
 				expect([el._menuOpen, frame().classList.contains('is-highlighted'), frame().classList.contains('shows-actions')]).toEqual([false, false, false]);
+				cleanup(el);
+
+				// The emoji: their menu closed without a toggle, so the react
+				// button would keep saying open and Enter on it would do nothing.
+				el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="react copy">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				buttons()[0].focus();
+				await userEvent.keyboard('{Enter}');
+				await vi.waitFor(() => expect(emojiMenu()?.matches(':popover-open')).toBe(true));
+				const home = el.parentElement!;
+				el.remove();
+				home.append(el);
+				await waitForUpdate(el);
+				expect([emojiMenu()!.matches(':popover-open'), el._reactionsOpen, frame().classList.contains('is-highlighted')]).toEqual([false, false, false]);
+				buttons()[0].focus();
+				await userEvent.keyboard('{Enter}');
+				await vi.waitFor(() => expect(emojiMenu()?.matches(':popover-open')).toBe(true));
+			});
+
+			// Chromium's moveBefore() keeps the focus and fires no focusout, yet
+			// disconnects and connects the message.
+			it.skipIf(!('moveBefore' in Element.prototype))('keeps its actions in view when moveBefore() moves it with the focus inside', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="react copy">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				await userEvent.keyboard('{Tab}');
+				buttons()[0].focus();
+				await waitForUpdate(el);
+				expect(frame().classList.contains('has-focus')).toBe(true);
+				const parent = el.parentElement! as HTMLElement & { moveBefore(node: Node, child: Node | null): void };
+				parent.moveBefore(el, null);
+				await waitForUpdate(el);
+				expect(el.shadowRoot!.activeElement).toBe(buttons()[0]);
+				expect([el._focusIn, frame().classList.contains('has-focus')]).toEqual([true, true]);
 			});
 
 			it('offers no items of the app once it is unsent or deleted, and closes the menu on delete', async () => {

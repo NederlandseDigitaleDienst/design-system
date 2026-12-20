@@ -962,8 +962,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._textObserver = new MutationObserver(this._readText);
 		// What the app changes on the text that can move its last line.
 		this._textObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['text', 'style', 'class', 'lang', 'dir', 'hidden'] });
-		// Moved: the menu is a new one, which the button has to open.
-		if (this.hasUpdated) this.requestUpdate();
+		if (this.hasUpdated) {
+			// Moved: the menu is a new one, which the button has to open.
+			this.requestUpdate();
+			// `moveBefore()` keeps the focus, without a focusin, that the disconnect forgot.
+			this._focusIn = this.matches(':focus-within') && !isPointerMode();
+		}
 		if (!connectedMessages.size) document.fonts?.addEventListener('loadingdone', measureAfterFonts);
 		connectedMessages.add(this);
 	}

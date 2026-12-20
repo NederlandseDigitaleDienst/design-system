@@ -571,6 +571,31 @@ describe('nldd-message-list', () => {
 		expect(announcer()).toBe('Bram: Hoi daar');
 	});
 
+	// A move is a removal and an add in the same batch: the message was there.
+	it('takes a message moved within the list as no news, but groups again', async () => {
+		await make([
+			message('Jij', 'Van mij', 'outgoing'),
+			message('Anouk', 'Eerst'),
+			message('Bram', 'Hoi'),
+			...Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)),
+		].join(''));
+		const [own, , bram, next] = messages();
+		// Read back to the message after those that move: the view keeps it in place.
+		scroller().scrollTop = next.offsetTop;
+		await frame();
+		const top = (): number => Math.round(next.getBoundingClientRect().top - scroller().getBoundingClientRect().top);
+		const before = top();
+		expect(next.continued).toBe(false);
+		el.append(bram);
+		await frame();
+		expect([announcer(), el._newCount, next.continued, top(), atEnd()]).toEqual(['', 0, true, before, false]);
+		// Your own message pulls the view to the end only as it comes in.
+		el.append(own);
+		await frame();
+		await frame();
+		expect([top(), atEnd()]).toEqual([before, false]);
+	});
+
 	it('announces each of the messages that come in at the same moment, not a conversation that opens', async () => {
 		await make('');
 		el.append(...['Een', 'Twee'].map((text) => Object.assign(document.createElement('nldd-message'), { author: 'Anouk', textContent: text })));

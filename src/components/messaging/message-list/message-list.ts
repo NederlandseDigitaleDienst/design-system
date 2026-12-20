@@ -543,27 +543,30 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	private _handleMutations = (records: MutationRecord[]): void => {
 		const added = new Set<Node>();
-		const complete: NLDDMessage[] = [];
+		// Taken out before it was put in: it was there already, and is moved.
+		const moved = new Set<Node>();
+		const finished: NLDDMessage[] = [];
 		let regroup = false;
-		for (const { type, target, addedNodes, attributeName, oldValue } of records) {
+		for (const { type, target, addedNodes, removedNodes, attributeName, oldValue } of records) {
 			if (type === 'childList') {
 				if (target !== this) continue;
 				regroup = true;
+				for (const node of removedNodes) if (!added.has(node)) moved.add(node);
 				for (const node of addedNodes) added.add(node);
 			} else if (isMessage(target as Element) && target.parentNode === this) {
 				const message = target as NLDDMessage;
 				if (attributeName !== 'busy') regroup = true;
-				else if (oldValue !== null && !message.hasAttribute('busy') && !added.has(message)) complete.push(message);
+				else if (oldValue !== null && !message.hasAttribute('busy')) finished.push(message);
 			}
 		}
-		if (added.size) {
-			complete.push(...this._receive(added));
-			// While the messages do not fill the list, nothing changes size.
-			requestAnimationFrame(this._handleResize);
-		}
+		const arrived = new Set([...added].filter((node) => !moved.has(node)));
+		const complete = finished.filter((message) => !arrived.has(message));
+		if (arrived.size) complete.push(...this._receive(arrived));
+		// While the messages do not fill the list, nothing changes size.
+		if (added.size) requestAnimationFrame(this._handleResize);
 		this._announce(complete);
 		if (regroup) this._group();
-		if (added.size) this._seek();
+		if (arrived.size) this._seek();
 	};
 
 	/** Sorts what came in: what has only new elements after it is new itself, and

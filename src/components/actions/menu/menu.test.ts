@@ -2905,6 +2905,72 @@ describe('nldd-menu anchor popup semantics', () => {
 		expect(anchor.expanded).toBe(false);
 		cleanup(el);
 	});
+
+	// The keyboard has no pointerdown: Enter and Space re-sync the same way.
+	it('re-syncs the anchor on Enter, not only on pointerdown', async () => {
+		const el = await fixture<HTMLElement>(`
+			<div>
+				<nldd-button id="anchor-resync-key" text="Meer"></nldd-button>
+				<nldd-menu anchor="anchor-resync-key">
+					<nldd-menu-item text="Een"></nldd-menu-item>
+				</nldd-menu>
+			</div>
+		`);
+		await waitForUpdate(el);
+		const menu = el.querySelector('nldd-menu')!;
+		const anchor = el.querySelector('#anchor-resync-key') as HTMLElement & {
+			expanded?: boolean;
+			popoverTargetAction?: string;
+		};
+
+		menu.showPopover();
+		await waitForUpdate(el);
+		menu.hidePopover();
+		expect(anchor.popoverTargetAction).toBe('hide');
+
+		anchor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }));
+		expect(anchor.popoverTargetAction).toBe('show');
+		expect(anchor.expanded).toBe(false);
+		cleanup(el);
+	});
+
+	// A popover removed from the DOM closes without a toggle. Moved while open,
+	// the menu would come back with an anchor that still says open, and Enter
+	// on it would ask to hide a closed popover.
+	it('lets the anchor say closed after the menu is moved while open, and opens again on Enter', async () => {
+		const el = await fixture<HTMLElement>(`
+			<div>
+				<nldd-button id="anchor-moved" text="Meer"></nldd-button>
+				<nldd-menu anchor="anchor-moved">
+					<nldd-menu-item text="Een"></nldd-menu-item>
+				</nldd-menu>
+			</div>
+		`);
+		await waitForUpdate(el);
+		const menu = el.querySelector('nldd-menu')!;
+		const anchor = el.querySelector('#anchor-moved') as HTMLElement & {
+			expanded?: boolean;
+			popoverTargetAction?: string;
+		};
+
+		menu.showPopover();
+		await waitForUpdate(el);
+		expect(anchor.expanded).toBe(true);
+
+		menu.remove();
+		el.append(menu);
+		await waitForUpdate(el);
+		expect(menu.matches(':popover-open')).toBe(false);
+		expect(anchor.expanded).toBe(false);
+		expect(anchor.popoverTargetAction).toBe('show');
+		expect(getButton(anchor).getAttribute('aria-expanded')).toBe('false');
+
+		getButton(anchor).focus();
+		await userEvent.keyboard('{Enter}');
+		await until(() => menu.matches(':popover-open'), { timeout: 1000, throwOnTimeout: false });
+		expect(menu.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
 });
 
 describe('nldd-menu check-mark column', () => {

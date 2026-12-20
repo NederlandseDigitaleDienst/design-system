@@ -377,11 +377,24 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * `anchorElement`, so `updated` would not put it back.
 	 */
 	private _watchAnchorPress(): void {
-		this._previousAnchorForResync?.removeEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
+		this._unwatchAnchorPress();
 		const anchor = this._getAnchorEl();
 		anchor?.addEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
+		anchor?.addEventListener('keydown', this._resyncOnAnchorKey, true);
 		this._previousAnchorForResync = anchor;
 	}
+
+	private _unwatchAnchorPress(): void {
+		this._previousAnchorForResync?.removeEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
+		this._previousAnchorForResync?.removeEventListener('keydown', this._resyncOnAnchorKey, true);
+		this._previousAnchorForResync = null;
+	}
+
+	/** The keyboard press of the anchor: Enter and Space activate it. */
+	private _resyncOnAnchorKey = (event: Event): void => {
+		const { key } = event as KeyboardEvent;
+		if (key === 'Enter' || key === ' ') this._resyncAnchorFromPopoverState();
+	};
 
 	/** @internal The name of the element with the menu or listbox role: its
 	 *  own, else the name of what it hangs off. */
@@ -497,9 +510,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * saying "open" while the menu is gone, and its next click asks the browser
 	 * to hide an already-hidden popover. That is a no-op, so the button looks dead.
 	 *
-	 * Called on the anchor's own pointerdown, before the click resolves the
-	 * invoker, so the action is decided on the truth rather than on a state
-	 * update that never arrived.
+	 * Called on the anchor's own pointerdown, and on its Enter and Space, before
+	 * the click resolves the invoker, so the action is decided on the truth
+	 * rather than on a state update that never arrived. Also on reconnect: a
+	 * popover removed from the DOM closes without a `toggle` too.
 	 */
 	private _resyncAnchorFromPopoverState = (): void => {
 		const reallyOpen = this.matches(':popover-open');
@@ -1062,7 +1076,12 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		this._stopWatchingAnchor = watchTrigger(this._anchorInvoker, () =>
 			this.anchorElement || !this.anchor ? null : document.getElementById(this.anchor));
 		if (this._pointerGestureMarker) document.addEventListener('click', this._handleDocumentClick);
-		if (this.hasUpdated) this._watchAnchorPress();
+		if (this.hasUpdated) {
+			this._watchAnchorPress();
+			// Removed from the DOM while open, the popover closed without a
+			// `toggle`: the anchor would still say open.
+			this._resyncAnchorFromPopoverState();
+		}
 	}
 
 	override willUpdate(): void {
@@ -1103,8 +1122,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		}
 		this.removeEventListener('beforetoggle', this._handleBeforeToggle);
 		this.removeEventListener('toggle', this._handleToggle);
-		this._previousAnchorForResync?.removeEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
-		this._previousAnchorForResync = null;
+		this._unwatchAnchorPress();
 		this.removeEventListener('keydown', this._handleKeydown);
 		this.removeEventListener('keyup', this._handleSpaceUp);
 		this._spaceLink = null;
