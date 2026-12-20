@@ -24,6 +24,8 @@ nldd-shell
 
 ## Waarom zo
 
+**Begin een gesprek op de pagina waar het over gaat.** Een vraag over een aanvraag stel je op de pagina van die aanvraag. Op een algemene contactpagina denkt iemand aan algemene vragen. Na het versturen staat het bericht in de lijst, zonder pagina "Gelukt" ertussen: wie zijn bericht niet terugziet, stuurt het nog een keer. Zeg erbij wanneer er antwoord komt, in een tekst boven de berichten of in een eerste bericht van de organisatie.
+
 **Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](/componenten/message-composer/) heeft een eigen tekstvak dat meegroeit. Dat is genoeg voor de meeste berichten.
 
 **De berichten zijn `plain`, in een lijst die niet zelf scrolt.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: alle aan de beginkant, onder elkaar in de sectie. Een [`nldd-message-list`](/componenten/message-list/) met `no-scroll` groeit met zijn berichten en laat het scrollen aan de pagina, maar groepeert ze wel: twee berichten van dezelfde persoon kort na elkaar lezen als één. Met `variant="plain"` op de lijst hoeft het niet op elk bericht. Gebruik hier geen [`nldd-messenger`](/componenten/messenger/): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.

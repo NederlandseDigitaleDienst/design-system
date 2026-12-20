@@ -15,7 +15,7 @@ nldd-shell
        └─ nldd-page                      slot="main", landmarks="page", sticky-header
             ├─ nldd-top-title-bar        slot="header", met wie, en back-text naar de gesprekken
             └─ nldd-messenger            vult de pagina
-                 ├─ nldd-message-list    het gesprek, met hide-authors bij één op één
+                 ├─ nldd-message-list    het gesprek, met hide-authors in een persoonlijk gesprek
                  │    ├─ nldd-message-list-marker  datetime met een dag of tijd, "Nieuw", of wat er gebeurde
                  │    └─ nldd-message    een bericht, met actions
                  │         └─ nldd-attachment slot="attachments", een per bestand of foto
@@ -35,7 +35,7 @@ nldd-shell
 
 **De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben: een [`nldd-list`](/componenten/list/) met `type="navigation"`, met per rij een avatar, de naam en het laatste bericht. Op een telefoon past er één van de twee, en brengt de terugknop van het gesprek je naar de lijst. Er is dan geen gesprek open. Zet bij `back` dus `empty` op de pagina van het gesprek, haal `current` van de rij en geef die rij de focus. Het overige staat in [applicatie](/patronen/application/).
 
-**Met zijn tweeën hoeft de naam niet bij elk bericht.** De kant en de kleur van de bubbel zeggen wie het schreef, en de titelbalk zegt met wie je praat. Zet daarom `hide-authors` op de [`nldd-message-list`](/componenten/message-list/), en geef elk bericht toch zijn `author`, want een schermlezer hoort de naam nog.
+**In een persoonlijk gesprek hoeft de naam niet bij elk bericht.** Praat je met één vaste persoon, dan zeggen de kant en de kleur van de bubbel wie het schreef, en zegt de titelbalk met wie je praat. Zet daarom `hide-authors` op de [`nldd-message-list`](/componenten/message-list/), en geef elk bericht toch zijn `author`, want een schermlezer hoort de naam nog. Praat je met een organisatie, waar verschillende medewerkers antwoorden, laat de namen dan staan: wie antwoordt, wil je weten. Zet de naam van de medewerker in `author` en de organisatie of de rol in `author-role`.
 
 **Zet getypte tekst nooit als HTML in de pagina.** Anders kan iemand met een bericht een script laten draaien bij wie het leest. De tekst van een bericht is een [`nldd-rich-text`](/componenten/rich-text/), ook als het één regel is. Maak zelf de alinea's, en laat de browser de tekst erin zetten:
 
@@ -58,7 +58,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](/componenten/message/) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
 
-**Markeer de momenten in het gesprek.** Zet een [`nldd-message-list-marker`](/componenten/message-list-marker/) met de dag in `datetime` boven het eerste bericht van een dag, en met de dag en de tijd waar het gesprek na een uur of langer verdergaat. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde.
+**Markeer de momenten in het gesprek.** Zet een [`nldd-message-list-marker`](/componenten/message-list-marker/) met de dag in `datetime` boven het eerste bericht van een dag, en met de dag en de tijd waar het gesprek na een uur of langer verdergaat. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en daar opent de lijst, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde.
 
 ## Bestanden en foto's
 
@@ -94,7 +94,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Een bericht dat niet aankwam, blijft staan.** Zet het meteen in de lijst als iemand verstuurt, en zet `unsent` erop als het niet aankomt. Opnieuw versturen zet het onderaan, want de ander ziet het pas als het aankomt: zo staan de berichten bij iedereen in dezelfde volgorde. Verwijderen vraagt hier niets, want niemand heeft het gelezen.
 
-**Zeg in het veld wat de app al weet.** Met `maxlength` verstuurt de composer niets voorbij de grens, en met `invalid` houd je zelf een bericht tegen, zoals een bericht met een burgerservicenummer. Zo komt een bericht niet eerst in de lijst om daarna als "Niet verstuurd" terug te komen.
+**Zeg in het veld wat de app al weet.** Met `maxlength` verstuurt de composer niets voorbij de grens, en met `invalid` houd je zelf een bericht tegen dat hier niet kan. Zo komt een bericht niet eerst in de lijst om daarna als "Niet verstuurd" terug te komen.
 
 **Wie typt, staat waar zijn bericht komt.** Zet onderaan de lijst een [`nldd-message`](/componenten/message/) met `busy` en de naam van wie typt, zonder tekst. Hoe het daarna het bericht wordt, of weggaat als iemand stopt, staat daar.
 
@@ -116,11 +116,15 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Zeg bij elk antwoord dat het van een AI komt.** Zet `ai` op elk bericht van de assistent, en geef de assistent een avatar met een icoon. Waarom, staat in [de ontwerprichtlijnen](/handleidingen/richtlijnen/#feedback-en-state).
 
+**Een assistent hoeft geen persoonsgegevens.** Een burgerservicenummer of een inkomen heeft hij niet nodig om een vraag te beantwoorden. Houd zo'n bericht tegen met `invalid` op de composer, met in `error-text` wat eruit moet, zoals "Haal het burgerservicenummer uit je bericht". Met een medewerker, achter een inlog, is zo'n gegeven juist vaak de reden van het bericht.
+
 **Een antwoord dat binnenkomt, is `busy`.** Zet het op het bericht en op de [`nldd-message-composer`](/componenten/message-composer/) tot het antwoord klaar is, of tot de composer `stop` vuurt. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de Markdown, zodat een lijst of codeblok die nog niet af is, steeds goed staat.
 
 **Bronnen en knoppen staan onder het antwoord.** Waar het antwoord vandaan komt, staat eronder, met een link. Met `show-actions` zijn de knoppen altijd in beeld. Kopiëren, een oordeel en opnieuw proberen zijn genoeg.
 
 **Suggesties versturen meteen.** Zet ze als [`nldd-button`](/componenten/button/) met `size="sm"` in een [`nldd-container`](/componenten/container/) met `layout="wrap"`, in `slot="top"` van de composer. Wie een suggestie kiest, wil die vraag stellen. Haal ze weg zodra het gesprek begonnen is.
+
+**Neemt een medewerker het over, dan blijft het hetzelfde gesprek.** Zet een [`nldd-message-list-marker`](/componenten/message-list-marker/) met `variant="system"` en een tekst als "Een medewerker neemt het over". Daarna komen de berichten zonder `ai`, met de naam van de medewerker. Wat iemand al vertelde, staat erboven, dus hoeft niemand het opnieuw te vertellen.
 
 ## Verbinding
 
