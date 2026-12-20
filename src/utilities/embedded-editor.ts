@@ -1,0 +1,91 @@
+import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import type { NLDDRichTextEditor } from '../components/inputs/rich-text-editor/rich-text-editor.js';
+import { shortcutsAvailable } from './shortcut.js';
+
+/** The most rows an embedded editor shows, as the plain field does. */
+const MAX_ROWS = 10;
+
+interface EmbeddedEditorOptions {
+	/** The editor asks to send, with Enter or Cmd/Ctrl+Enter. */
+	onSend: () => void;
+	/** Whether the editor has an nldd-toolbar, each time that may have changed. */
+	onToolbar?: (hasToolbar: boolean) => void;
+}
+
+/**
+ * Whether a key press in a plain field sends, as Enter does in the editor:
+ * Enter without Shift or Alt, not while an input method composes, and not on
+ * a touch screen, where Enter starts a new line.
+ */
+export function sendsOnEnter(event: KeyboardEvent): boolean {
+	if (event.key !== 'Enter' || event.shiftKey || event.altKey) return false;
+	if (event.isComposing || event.keyCode === 229) return false;
+	return shortcutsAvailable();
+}
+
+/**
+ * An nldd-rich-text-editor of the app that a component takes in a slot in
+ * place of its plain field, as nldd-message-composer and nldd-message do: the
+ * editor gets `enter-sends`, one row to start from and ten at most (unless the
+ * app set `rows` or `max-rows`), and its toolbar the size `sm`, also a toolbar
+ * put in later. Its `send` goes no further than the host, which gets
+ * `onSend` instead.
+ */
+export class EmbeddedEditorController implements ReactiveController {
+	/** The editor in use, or null for the plain field. */
+	editor: NLDDRichTextEditor | null = null;
+
+	private _observer: MutationObserver | null = null;
+
+	constructor(private readonly host: ReactiveControllerHost & HTMLElement, private readonly options: EmbeddedEditorOptions) {
+		host.addController(this);
+		host.addEventListener('send', (event) => {
+			if (!this.editor || event.target !== this.editor) return;
+			event.stopImmediatePropagation();
+			this.options.onSend();
+		});
+	}
+
+	/** The editor among what a slot holds. */
+	static find(slot: HTMLSlotElement): NLDDRichTextEditor | null {
+		return (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
+	}
+
+	/** Uses `editor`, or stops using the one there was with null. */
+	adopt(editor: NLDDRichTextEditor | null): void {
+		this.editor = editor;
+		this._watch();
+		if (!editor) return;
+		editor.enterSends = true;
+		if (!editor.hasAttribute('rows')) editor.rows = 1;
+		if (!editor.hasAttribute('max-rows')) editor.maxRows = MAX_ROWS;
+	}
+
+	hostConnected(): void {
+		// Moved in the DOM: the slot keeps its editor, and no slotchange comes again.
+		if (this.editor) this._watch();
+	}
+
+	hostDisconnected(): void {
+		this._observer?.disconnect();
+		this._observer = null;
+	}
+
+	/** Follows the toolbar of the editor: its size, and whether there is one. */
+	private _watch(): void {
+		this.hostDisconnected();
+		const editor = this.editor;
+		if (!editor) {
+			this.options.onToolbar?.(false);
+			return;
+		}
+		const sync = (): void => {
+			const toolbar = editor.querySelector(':scope > nldd-toolbar[slot="toolbar"]');
+			this.options.onToolbar?.(toolbar !== null);
+			if (toolbar && toolbar.getAttribute('size') !== 'sm') toolbar.setAttribute('size', 'sm');
+		};
+		this._observer = new MutationObserver(sync);
+		this._observer.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
+		sync();
+	}
+}

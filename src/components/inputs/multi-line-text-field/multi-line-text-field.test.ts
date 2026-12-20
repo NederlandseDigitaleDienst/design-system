@@ -22,6 +22,16 @@ describe('nldd-multi-line-text-field', () => {
 		expect(el.shadowRoot!.querySelector('textarea')).not.toBeNull();
 	});
 
+	it('focusAtEnd() focuses the field with the caret after the text', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Tekst" value="Hallo wereld"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		(el as HTMLElement & { focusAtEnd(): void }).focusAtEnd();
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		expect(el.shadowRoot!.activeElement).toBe(textarea);
+		expect(textarea.selectionStart).toBe('Hallo wereld'.length);
+		expect(textarea.selectionEnd).toBe('Hallo wereld'.length);
+	});
+
 	it('renders valid icon when valid attribute is set', async () => {
 		el = await fixture('<nldd-multi-line-text-field valid></nldd-multi-line-text-field>');
 		await waitForUpdate(el);

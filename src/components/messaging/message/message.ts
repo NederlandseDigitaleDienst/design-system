@@ -193,7 +193,7 @@ import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
 import { deepActiveElement } from '../../../utilities/deep-active-element.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
-import { shortcutsAvailable } from '../../../utilities/shortcut.js';
+import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { slottedNodes } from '../../../utilities/slot-content.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { styleState } from '../../../utilities/element-state.js';
@@ -205,6 +205,7 @@ import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
+import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
 import type { NLDDMessenger } from '../messenger/messenger.js';
 import { messageTemplate } from './message.template.js';
 import '../../actions/icon-button/icon-button.js';
@@ -244,6 +245,13 @@ interface FocusInMessage {
 	element: Element;
 	on: 'retry' | 'reaction' | null;
 }
+
+/**
+ * Where the focus goes after an update: into the edit field, once it is there,
+ * or back into the message from what had it, if the update took that away or
+ * hid it.
+ */
+type FocusIntent = { to: 'field' } | { to: 'back'; from: FocusInMessage };
 
 /** What a tap in the message is for itself, and not to show the actions. */
 const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
@@ -463,17 +471,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	_draft = '';
 	private _original = '';
 
-	/** What had the focus in the message as an update began, while it was in
-	 *  view. */
-	private _focused: FocusInMessage | null = null;
-
-	/** Whether the field that comes in takes the focus, which the update then
-	 *  leaves to it. */
-	private _keepFocus = false;
-
-	/** Whether the field still has to take the focus, after `editing` turned
-	 *  on: an editor the app puts in meanwhile takes it instead. */
-	private _focusPending = false;
+	/** Where the focus goes after the update: read in willUpdate, or set as
+	 *  the edit starts or ends. updated puts it back; the field takes it once
+	 *  it is there, which can be some updates later. */
+	private _focusIntent: FocusIntent | null = null;
 
 	/** Whether the editor of the app had the focus at the last focus event in
 	 *  the message. Taken out of the page with it, it leaves the focus on the
@@ -499,62 +500,71 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/**
+	 * Before the render, while what has the focus is still there: where it goes
+	 * if the update takes that away. The field keeps it while it is to come.
+	 */
+	private _readFocus(): void {
+		if (this._focusIntent?.to === 'field' && this.editing) return;
+		const focused = this.hasUpdated ? this._focusInside() : null;
+		const ended = this._focusIntent?.to === 'back' ? this._focusIntent : null;
+		const active = deepActiveElement();
+		// Gone with the editor before now, and nothing else took it.
+		const free = !focused && (!active || active === document.body);
+		this._focusIntent = focused?.element.checkVisibility() ? { to: 'back', from: focused } : free ? ended : null;
+	}
+
+	/**
 	 * Puts the focus back in the message when the update took away or hid what
 	 * had it, such as when it is `deleted` or `busy`, or `unsent` goes: on
 	 * "Bewerken" for a retry that an nldd-messenger holds, on the way to react
 	 * for a reaction that went, and on the message itself for the rest, so Tab
-	 * goes on from there.
+	 * goes on from there. A field that is to take it does so itself.
 	 */
-	private _restoreFocus(changed: PropertyValues): void {
-		const focused = this._focused;
-		this._focused = null;
-		const keep = this._keepFocus;
-		this._keepFocus = false;
-		if (!focused || (focused.element.isConnected && focused.element.checkVisibility())) return;
-		// The field takes it.
-		if ((changed.get('editing') === false || keep) && this.editing) return;
-		const edit = focused.on === 'retry' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
+	private _restoreFocus(): void {
+		const intent = this._focusIntent;
+		if (intent?.to === 'field') return;
+		this._focusIntent = null;
+		if (!intent || (intent.from.element.isConnected && intent.from.element.checkVisibility())) return;
+		const edit = intent.from.on === 'retry' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
 		if (edit) focusAsLastInput(edit);
-		else if (focused.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
+		else if (intent.from.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
 	}
 
 	/** @internal The editor of the app in `editor`, used while editing in place of the plain field. */
 	@state()
 	_editor: NLDDRichTextEditor | null = null;
 
-	private get _editField(): (HTMLElement & { value: string; updateComplete: Promise<boolean> }) | null {
+	/** The editor of the app while editing: the toolbar gets the size it has in
+	 *  the composer, and its `send` saves, and goes no further. */
+	private _embedded = new EmbeddedEditorController(this, { onSend: () => this._saveEdit() });
+
+	private get _editField(): NLDDRichTextEditor | NLDDMultiLineTextField | null {
 		return this._editor ?? this.renderRoot.querySelector('.message__editor-field nldd-multi-line-text-field');
+	}
+
+	/** Gives the focus to the edit field, once it is there. */
+	private _focusField(): void {
+		const intent: FocusIntent = { to: 'field' };
+		this._focusIntent = intent;
+		void this._putCaretAtEnd(intent);
 	}
 
 	/**
 	 * Puts the caret at the end of the text, as it would be after typing it.
 	 * The field is read after the update: the app can put its editor in just
-	 * after `editing`, and the slotchange then starts this again for that one.
+	 * after `editing`, and the slotchange then intends the focus for that one.
 	 */
-	private async _focusEditor(): Promise<void> {
+	private async _putCaretAtEnd(intent: FocusIntent): Promise<void> {
 		await this.updateComplete;
 		const field = this._editField;
-		if (!field || !this.editing) {
-			this._focusPending = false;
-			return;
+		if (this._focusIntent !== intent) return;
+		if (field) {
+			await customElements.whenDefined(field.localName);
+			await field.updateComplete;
+			if (this._focusIntent !== intent) return;
 		}
-		await customElements.whenDefined(field.localName);
-		await field.updateComplete;
-		if (!this.editing) {
-			this._focusPending = false;
-			return;
-		}
-		// Another field came in meanwhile, which the slotchange focuses.
-		if (field !== this._editField) return;
-		this._focusPending = false;
-		if (field === this._editor) {
-			this._editor.focusAtEnd();
-			return;
-		}
-		const textarea = field.shadowRoot?.querySelector('textarea');
-		if (!textarea) return;
-		textarea.focus();
-		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+		this._focusIntent = null;
+		if (field && this.editing && field === this._editField) field.focusAtEnd();
 	}
 
 	/**
@@ -578,11 +588,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._original = original;
 		this._editor = editor;
 		this._editorFocused = false;
-		this._watchToolbar(editor);
+		this._embedded.adopt(editor);
 		if (!editor) return;
-		editor.enterSends = true;
-		if (!editor.hasAttribute('rows')) editor.rows = 1;
-		if (!editor.hasAttribute('max-rows')) editor.maxRows = 10;
 		if (!editor.hasAttribute('accessible-label')) editor.accessibleLabel = this._t('components.message.editor-accessible-label');
 		editor.value = this._draft;
 	}
@@ -591,61 +598,30 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  one it renders a moment after `editing`: the text and the focus move
 	 *  along, and without one the plain field comes back. */
 	_handleEditorSlotChange = (event: Event): void => {
-		const slot = event.target as HTMLSlotElement;
-		const editor = (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
+		const editor = EmbeddedEditorController.find(event.target as HTMLSlotElement);
 		if (editor === this._editor || !this.editing) return;
 		const active = deepActiveElement();
 		const gone = this._editor && !this._editor.isConnected;
 		// Still to come in the field, in the field that goes, or gone with it: the
 		// body only counts when the editor that went had it.
-		const focused = this._focusPending
+		const focused = this._focusIntent?.to === 'field'
 			|| Boolean(this._editor?.matches(':focus-within') || this.shadowRoot!.activeElement?.closest('.message__editor-field'))
 			|| Boolean(gone && this._editorFocused && (!active || active === document.body));
 		this._draft = this._editField?.value ?? this._draft;
 		this._useEditor(editor);
-		if (focused) {
-			this._keepFocus = true;
-			void this._focusEditor();
-		}
+		if (focused) this._focusField();
 	};
-
-	private _toolbarObserver: MutationObserver | null = null;
-
-	/** Gives the toolbar of the editor the size it has in the composer, also a
-	 *  toolbar put in while editing. */
-	private _watchToolbar(editor: NLDDRichTextEditor | null): void {
-		this._toolbarObserver?.disconnect();
-		this._toolbarObserver = null;
-		if (!editor) return;
-		const sync = (): void => {
-			const toolbar = editor.querySelector(':scope > nldd-toolbar[slot="toolbar"]');
-			if (toolbar && toolbar.getAttribute('size') !== 'sm') toolbar.setAttribute('size', 'sm');
-		};
-		this._toolbarObserver = new MutationObserver(sync);
-		this._toolbarObserver.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
-		sync();
-	}
-
-	/** @internal The editor asks to send: here that is saving, and goes no further. */
-	_handleEditorSend = (event: Event): void => {
-		event.stopPropagation();
-		this._saveEdit();
-	};
-
-	/** What had the focus in the message as the edit ended, while it was in
-	 *  view: an app can take its editor out as it handles `edit-save` or
-	 *  `edit-cancel`, before the update reads the focus. */
-	private _editFocus: FocusInMessage | null = null;
 
 	/** What has the focus in the message while it is in view, read before
-	 *  `edit-save` or `edit-cancel`: a handler can take the editor out at once. */
+	 *  `edit-save` or `edit-cancel`: a handler can take the editor out at once,
+	 *  before the update reads the focus. */
 	private _shownFocus(): FocusInMessage | null {
 		const focused = this._focusInside();
 		return focused?.element.checkVisibility() ? focused : null;
 	}
 
 	private _endEditing(focused: FocusInMessage | null): void {
-		this._editFocus = focused;
+		this._focusIntent = focused && { to: 'back', from: focused };
 		this.editing = false;
 	}
 
@@ -669,9 +645,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return;
 		}
 		// An editor of the app knows when Enter sends, and says so with `send`.
-		if (this._editor) return;
-		if (event.key !== 'Enter' || event.shiftKey || event.altKey) return;
-		if (!shortcutsAvailable()) return;
+		if (this._editor || !sendsOnEnter(event)) return;
 		event.preventDefault();
 		this._saveEdit();
 	};
@@ -680,7 +654,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	_saveEdit = (): void => {
 		const value = this._editField?.value ?? this._draft;
 		if (!value.trim()) {
-			void this._focusEditor();
+			this._focusField();
 			return;
 		}
 		if (value === this._original) {
@@ -985,7 +959,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._textObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['text'] });
 		// Moved: the menu is a new one, which the button has to open.
 		if (this.hasUpdated) this.requestUpdate();
-		if (this.editing && this._editor) this._watchToolbar(this._editor);
 		if (!connectedMessages.size) document.fonts?.addEventListener('loadingdone', measureAfterFonts);
 		connectedMessages.add(this);
 	}
@@ -1012,7 +985,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._measuredWidth = -1;
 		connectedMessages.delete(this);
 		if (!connectedMessages.size) document.fonts?.removeEventListener('loadingdone', measureAfterFonts);
-		this._watchToolbar(null);
 		this._setTapped(false);
 		this._watchPopover(null);
 		clearTimeout(this._copiedTimer);
@@ -1026,18 +998,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
-		// Before the render, while what has it is still there.
-		const focused = this.hasUpdated ? this._focusInside() : null;
-		const ended = this._editFocus;
-		this._editFocus = null;
-		const active = deepActiveElement();
-		// Gone with the editor before now, and nothing else took it.
-		const free = !focused && (!active || active === document.body);
-		this._focused = focused?.element.checkVisibility() ? focused : free ? ended : null;
 		// Nothing is left to edit.
 		if (this.deleted && this.editing) this.editing = false;
+		this._readFocus();
 		if (changed.has('editing') && this.editing) this._startEditor();
-		else if (changed.has('editing')) this._watchToolbar(null);
+		else if (changed.has('editing')) this._embedded.adopt(null);
 		// The render takes its own emoji away with `react`, and a popover taken
 		// out fires no `toggle`.
 		const emoji = this._emojiMenu.value;
@@ -1064,17 +1029,14 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
 		// Only when it turns on: one that loads editing takes no focus from the page.
-		if (changed.get('editing') === false && this.editing) {
-			this._focusPending = true;
-			void this._focusEditor();
-		}
+		if (changed.get('editing') === false && this.editing) this._focusField();
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
 		for (const react of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__add-reaction-button nldd-icon-button')) {
 			react.popoverTargetElement = this._emojiTarget;
 		}
 		this._closeOrphans();
-		this._restoreFocus(changed);
+		this._restoreFocus();
 	}
 
 	/** @internal A bubble is as wide as its text, and a rich text fills what it is in. */

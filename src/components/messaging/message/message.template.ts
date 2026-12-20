@@ -160,7 +160,6 @@ function renderEditor(component: NLDDMessage): TemplateResult {
 			<div class="message__editor-field">
 				<slot name="editor"
 					@keydown=${component._handleEditKeydown}
-					@send=${component._handleEditorSend}
 					@slotchange=${component._handleEditorSlotChange}
 				></slot>
 				${component._editor ? nothing : html`

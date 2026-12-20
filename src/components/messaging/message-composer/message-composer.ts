@@ -137,6 +137,7 @@ import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
+import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
@@ -145,9 +146,6 @@ import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
-
-/** The most rows an nldd-rich-text-editor in it shows, as the textarea does. */
-const MAX_ROWS = 10;
 
 export interface MessageComposerSendDetail {
 	value: string;
@@ -279,8 +277,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@query('.message-composer__input')
 	private _textarea?: HTMLTextAreaElement;
 
-	/** Watches the editor for a toolbar put in or taken out. */
-	private _editorObserver: MutationObserver | null = null;
+	/** The nldd-rich-text-editor in the default slot: its defaults, its toolbar,
+	 *  and its `send`, which the composer's takes the place of. */
+	private _embedded = new EmbeddedEditorController(this, {
+		onSend: () => this._send(),
+		onToolbar: (hasToolbar) => { this._hasToolbar = hasToolbar; },
+	});
 
 	/** Watches for attachments that come and go, also inside an element of the app. */
 	private _attachmentsObserver: MutationObserver | null = null;
@@ -331,12 +333,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	constructor() {
 		super();
-		// The editor asks to send with its own `send`: the composer's takes its place.
-		this.addEventListener('send', (event) => {
-			if (event.target !== this._editor) return;
-			event.stopImmediatePropagation();
-			this._send();
-		});
 		// What the user types in the editor.
 		this.addEventListener('input', (event) => {
 			if (!this._editor || event.target !== this._editor) return;
@@ -363,7 +359,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		super.connectedCallback();
 		// Moved in the DOM: the slot keeps its editor, and no slotchange comes again.
 		if (!this.hasUpdated) return;
-		this._watchEditor();
 		this._watchAttachments();
 		this._watchSize();
 		this._watchDrops();
@@ -376,8 +371,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		this._editorObserver?.disconnect();
-		this._editorObserver = null;
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
 		this._unwatchDrops();
@@ -435,20 +428,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal */
 	_handleDefaultSlotChange = (event: Event): void => {
-		const slot = event.target as HTMLSlotElement;
-		const editor = (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
+		const editor = EmbeddedEditorController.find(event.target as HTMLSlotElement);
 		if (editor === this._editor) return;
 		if (this._editor) {
 			this._editor.removeController(this._editorValue);
 			withdrawInputDescribedBy(this._editor, this);
 		}
 		this._editor = editor;
-		this._watchEditor();
+		this._embedded.adopt(editor);
 		if (!editor) return;
 		editor.embedded = true;
-		editor.enterSends = true;
-		if (!editor.hasAttribute('rows')) editor.rows = 1;
-		if (!editor.hasAttribute('max-rows')) editor.maxRows = MAX_ROWS;
 		// The text so far moves with it, whichever of the two has some.
 		if (this.value && !editor.value) editor.value = this.value;
 		else this.value = editor.value;
@@ -535,25 +524,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them.
 		if (shortcutsAvailable()) this.focus();
-	}
-
-	/** Follows the toolbar of the editor: its size, and whether there is one. */
-	private _watchEditor(): void {
-		this._editorObserver?.disconnect();
-		this._editorObserver = null;
-		const editor = this._editor;
-		if (!editor) {
-			this._hasToolbar = false;
-			return;
-		}
-		const sync = (): void => {
-			const toolbar = editor.querySelector(':scope > nldd-toolbar[slot="toolbar"]');
-			this._hasToolbar = toolbar !== null;
-			if (toolbar && toolbar.getAttribute('size') !== 'sm') toolbar.setAttribute('size', 'sm');
-		};
-		this._editorObserver = new MutationObserver(sync);
-		this._editorObserver.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
-		sync();
 	}
 
 	/** The attachments of the message, in the slot itself or in an element there. */
@@ -743,8 +713,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
 	_handleKeydown = (event: KeyboardEvent): void => {
-		if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return;
-		if (!shortcutsAvailable()) return;
+		if (!sendsOnEnter(event)) return;
 		event.preventDefault();
 		this._send();
 	};
