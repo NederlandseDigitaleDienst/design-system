@@ -61,13 +61,13 @@
  * @attr {string} download - Saves the file instead of opening it; only with `href`. The value is the file name it gets, and without one the browser takes it from the URL. Needed for a `blob:` URL, which is not opened.
  * @attr {object} translations - Override the texts of the buttons, the states and the link hints. Unset keys fall back to Dutch.
  *
- * @method focus - Focuses the link to the file, or else the cross, or else the button to try again
+ * @method focus - Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again
  *
  * @fires dismiss - When the user presses the cross. It bubbles, so the composer around it can keep focus near. Remove the attachment yourself.
  * @fires retry - When the user presses the button to try again. It bubbles.
  * @fires describe - When the user saves the alt text of an image, which the attachment has set as `alt` (detail: { alt }). It bubbles.
  */
-import { LitElement, type PropertyValues } from 'lit';
+import { LitElement, nothing, render, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { sharedResizeObserver } from '../../../utilities/layout-pass.js';
@@ -75,7 +75,9 @@ import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { nlddAttachmentTranslations } from './attachment.i18n.js';
 import { attachmentStyles } from './attachment.styles.js';
-import { attachmentTemplate } from './attachment.template.js';
+import { attachmentTemplate, describeSheetTemplate } from './attachment.template.js';
+import { carryContext } from '../../../utilities/carried-context.js';
+import { focusAsLastInput } from '../../../utilities/return-focus.js';
 import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
 
 export type AttachmentSize = 'md' | 'lg';
@@ -83,6 +85,9 @@ export type AttachmentBackground = 'base' | 'tinted';
 
 /** The ALT button and its sheet, loaded once an attachment is describable. */
 let describeParts: Promise<unknown> | undefined;
+/** Numbers the title in each attachment's sheet: they share the document. */
+let describeTitles = 0;
+
 function loadDescribe(): Promise<unknown> {
 	return describeParts ??= import('./attachment.describe.js');
 }
@@ -169,6 +174,14 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	private _observedName: Element | null = null;
 
+	/** Where the sheet for the alt text is rendered: in `<body>`, as a sheet
+	 *  asks. In the shadow root, its modal dialog left the notifications of the
+	 *  page behind it, inert. */
+	private _sheetRoot: HTMLElement | null = null;
+
+	/** @internal The id of the title in the sheet, which the title bar follows. */
+	readonly _describeTitleId = `attachment-describe-title-${++describeTitles}`;
+
 	/** @internal Whether it shows the image itself, and not the tile of a file. */
 	get _showsImage(): boolean {
 		return this.src !== '' && this.src !== this._failedSrc && !this.invalid;
@@ -207,10 +220,14 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		super.disconnectedCallback();
 		nameObserver.unobserveAll(this);
 		this._observedName = null;
+		this._describing = false;
+		this._renderSheet();
 	}
 
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
+		// Its sheet goes with it, and would open again by itself when it comes back.
+		if (changed.has('describable') && !this.describable) this._describing = false;
 		if (changed.has('describable') && this.describable) void loadDescribe();
 		if (this._showsAlt) void loadAlt();
 	}
@@ -218,13 +235,35 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		this._watchName(changed.has('text'));
+		this._renderSheet();
+	}
+
+	/** Renders the sheet in `<body>` while the attachment is describable and on
+	 *  the page, and takes it away otherwise. */
+	private _renderSheet(): void {
+		if (!this.describable || !this.isConnected) {
+			if (!this._sheetRoot) return;
+			render(nothing, this._sheetRoot);
+			this._sheetRoot.remove();
+			this._sheetRoot = null;
+			return;
+		}
+		if (!this._sheetRoot) {
+			this._sheetRoot = document.createElement('div');
+			this._sheetRoot.style.display = 'contents';
+			document.body.append(this._sheetRoot);
+		}
+		render(describeSheetTemplate(this), this._sheetRoot);
 	}
 
 	override focus(options?: FocusOptions): void {
-		const target = ['a.attachment__main', '.attachment__alt-button nldd-button', '.attachment__dismiss-button nldd-icon-button', '.attachment__retry-button']
+		this._focusTarget()?.focus(options);
+	}
+
+	private _focusTarget(): HTMLElement | undefined {
+		return ['a.attachment__main', '.attachment__dismiss-button nldd-icon-button', '.attachment__alt-button nldd-button', '.attachment__retry-button']
 			.map((selector) => this.shadowRoot?.querySelector<HTMLElement>(selector))
-			.find(Boolean);
-		target?.focus(options);
+			.find((target): target is HTMLElement => Boolean(target));
 	}
 
 	/** Follows the start of the name, which gives way first. It is only there for
@@ -264,6 +303,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		await loadDescribe();
 		await this.updateComplete;
 		if (this._field) this._field.value = this.alt;
+		if (this._sheetRoot) carryContext(this._sheetRoot, this);
 		this._describing = true;
 	};
 
@@ -271,8 +311,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	 *  the sheet at its top: a tall image stays in view from its top edge.
 	 *  After the sheet's first layout: Safari scrolls a field focused before
 	 *  it into view, `preventScroll` or not. */
-	_handleDescribeOpen = (event: Event): void => {
-		event.stopPropagation();
+	_handleDescribeOpen = (): void => {
 		requestAnimationFrame(() => requestAnimationFrame(() => {
 			if (this._describing) this._field?.focusAtEnd({ preventScroll: true });
 		}));
@@ -282,7 +321,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	 *  image failed while it was open, focus goes to what the tile has left. */
 	_handleDescribeClose = (): void => {
 		this._describing = false;
-		if (!this._describes) this.focus();
+		const target = this._describes ? undefined : this._focusTarget();
+		if (target) focusAsLastInput(target);
 	};
 
 	/** @internal The field is the attachment's own: its input is not the
@@ -301,7 +341,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	};
 
 	private get _field(): NLDDMultiLineTextField | null {
-		return this.shadowRoot?.querySelector('nldd-multi-line-text-field') ?? null;
+		return this._sheetRoot?.querySelector('nldd-multi-line-text-field') ?? null;
 	}
 
 	override render() {

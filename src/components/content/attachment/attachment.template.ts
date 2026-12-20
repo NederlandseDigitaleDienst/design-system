@@ -178,10 +178,10 @@ function renderAltButton(component: NLDDAttachment): TemplateResult | typeof not
 	`;
 }
 
-/** The sheet with the image, its name, and the field for its alt text. It stays
- *  in the DOM while the attachment is describable, so it opens and closes animated. */
-function renderDescribeSheet(component: NLDDAttachment): TemplateResult | typeof nothing {
-	if (!component.describable) return nothing;
+/** The sheet with the image, its name, and the field for its alt text. The
+ *  attachment renders it in `<body>`, as a sheet asks, and keeps it there while
+ *  it is describable, so it opens and closes animated. */
+export function describeSheetTemplate(component: NLDDAttachment): TemplateResult {
 	const title = component._t('components.attachment.describe-image-title');
 	return html`
 		<nldd-sheet
@@ -194,11 +194,11 @@ function renderDescribeSheet(component: NLDDAttachment): TemplateResult | typeof
 					slot="header"
 					text=${title}
 					dismiss-text=${component._t('components.attachment.cancel-description-action')}
-					collapse-anchor="describe-title"
+					collapse-anchor=${component._describeTitleId}
 				></nldd-top-title-bar>
 				<nldd-simple-section>
 					<nldd-title
-						id="describe-title"
+						id=${component._describeTitleId}
 						size="display-2"
 						text=${title}
 						heading-level="1"
@@ -210,29 +210,31 @@ function renderDescribeSheet(component: NLDDAttachment): TemplateResult | typeof
 						decorative
 					></nldd-image>
 					<nldd-spacer size="24"></nldd-spacer>
-					<form class="attachment__describe-form"
-						@submit=${component._handleSaveDescription}
-						@input=${component._stopFieldEvent}
-						@change=${component._stopFieldEvent}
-					>
-						<nldd-form-field
-							label=${component._t('components.attachment.description-label')}
-							help-text=${component._t('components.attachment.description-help-text')}
+					<nldd-form>
+						<form
+							@submit=${component._handleSaveDescription}
+							@input=${component._stopFieldEvent}
+							@change=${component._stopFieldEvent}
 						>
-							<nldd-multi-line-text-field
-								rows="3"
-							></nldd-multi-line-text-field>
-						</nldd-form-field>
-						<nldd-form-actions>
-							<nldd-button-group>
-								<nldd-button
-									appearance="primary"
-									type="submit"
-									text=${component._t('components.attachment.save-description-action')}
-								></nldd-button>
-							</nldd-button-group>
-						</nldd-form-actions>
-					</form>
+							<nldd-form-field
+								label=${component._t('components.attachment.description-label')}
+								help-text=${component._t('components.attachment.description-help-text')}
+							>
+								<nldd-multi-line-text-field
+									rows="3"
+								></nldd-multi-line-text-field>
+							</nldd-form-field>
+							<nldd-form-actions>
+								<nldd-button-group>
+									<nldd-button
+										appearance="primary"
+										type="submit"
+										text=${component._t('components.attachment.save-description-action')}
+									></nldd-button>
+								</nldd-button-group>
+							</nldd-form-actions>
+						</form>
+					</nldd-form>
 				</nldd-simple-section>
 			</nldd-page>
 		</nldd-sheet>
@@ -268,6 +270,5 @@ export function attachmentTemplate(component: NLDDAttachment): TemplateResult {
 				${component.invalid ? `${component.text}: ${component._shownError}` : nothing}
 			</div>
 		</div>
-		${renderDescribeSheet(component)}
 	`;
 }

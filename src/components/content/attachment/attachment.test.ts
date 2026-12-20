@@ -219,15 +219,15 @@ describe('nldd-attachment', () => {
 
 	describe('describable', () => {
 		const altButton = () => $('.attachment__alt-button nldd-button');
-		const field = () => $<HTMLElement & { value: string; updateComplete: Promise<boolean>; focusAtEnd(options?: FocusOptions): void }>('nldd-multi-line-text-field')!;
-		const sheet = () => $<HTMLElement & { open: boolean; hide(): void }>('nldd-sheet')!;
+		const field = () => document.querySelector<HTMLElement & { value: string; updateComplete: Promise<boolean>; focusAtEnd(options?: FocusOptions): void }>('nldd-multi-line-text-field')!;
+		const sheet = () => document.querySelector<HTMLElement & { open: boolean; hide(): void }>('nldd-sheet')!;
 		const open = async () => {
 			altButton()!.click();
 			await vi.waitFor(() => expect(sheet().open).toBe(true));
 			await customElements.whenDefined('nldd-multi-line-text-field');
 			await el.updateComplete;
 		};
-		const save = () => $('nldd-button[type="submit"]')!.shadowRoot!.querySelector('button')!.click();
+		const save = () => document.querySelector('nldd-button[type="submit"]')!.shadowRoot!.querySelector('button')!.click();
 
 		it('puts an ALT button on an image only, named after the file', async () => {
 			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
@@ -298,11 +298,11 @@ describe('nldd-attachment', () => {
 			expect(field().value).toBe('Een witte vlinder');
 		});
 
-		it('keeps the input of its field and the open of its sheet inside', async () => {
+		it('keeps the input of its field to itself', async () => {
 			const wrapper = await fixture<HTMLDivElement>(`<div><nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment></div>`);
 			el = wrapper.querySelector('nldd-attachment')!;
 			const outside = vi.fn();
-			for (const type of ['input', 'change', 'open']) wrapper.addEventListener(type, outside);
+			for (const type of ['input', 'change']) document.addEventListener(type, outside);
 			try {
 				await open();
 				await field().updateComplete;
@@ -313,8 +313,46 @@ describe('nldd-attachment', () => {
 				expect(field().value).toBe('Een vlinder');
 				expect(outside).not.toHaveBeenCalled();
 			} finally {
+				for (const type of ['input', 'change']) document.removeEventListener(type, outside);
 				cleanup(wrapper);
 			}
+		});
+
+		it('renders its sheet in body, so the notifications of the page can come along, and takes it away with itself', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
+			expect($('nldd-sheet')).toBeNull();
+			expect(sheet().getRootNode()).toBe(document);
+			el.setAttribute('lang', 'fy');
+			await open();
+			expect(sheet().closest('[lang]')!.getAttribute('lang')).toBe('fy');
+			el.describable = false;
+			await el.updateComplete;
+			expect(document.querySelector('nldd-sheet')).toBeNull();
+			el.describable = true;
+			await el.updateComplete;
+			expect(sheet().open).toBe(false);
+			el.remove();
+			expect(document.querySelector('nldd-sheet')).toBeNull();
+		});
+
+		it('gives each sheet a title of its own to follow', async () => {
+			const wrapper = await fixture<HTMLDivElement>(`<div><nldd-attachment text="A.jpg" src="${IMAGE}" describable></nldd-attachment><nldd-attachment text="B.jpg" src="${IMAGE}" describable></nldd-attachment></div>`);
+			el = wrapper.querySelector('nldd-attachment')!;
+			await Promise.all([...wrapper.querySelectorAll<NLDDAttachment>('nldd-attachment')].map((attachment) => attachment.updateComplete));
+			const ids = [...document.querySelectorAll('nldd-top-title-bar')].map((bar) => bar.getAttribute('collapse-anchor'));
+			expect(new Set(ids).size).toBe(2);
+			for (const id of ids) expect(document.getElementById(id!)).not.toBeNull();
+			cleanup(wrapper);
+		});
+
+		it('focuses the cross before the ALT button, as they stand', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable dismissible></nldd-attachment>`);
+			el.focus();
+			expect(el.shadowRoot!.activeElement).toBe($('.attachment__dismiss-button nldd-icon-button'));
+			cleanup(el);
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" alt="Een vlinder"></nldd-attachment>`);
+			el.focus();
+			expect(el.shadowRoot!.activeElement).toBe($('.attachment__alt-button nldd-button'));
 		});
 
 		it('focuses the tile when the image fails while the sheet is open', async () => {

@@ -29,7 +29,6 @@ export const attachmentStyles = css`
 		--_attachment-file-name-font: var(--primitives-font-body-sm-medium-tight);
 		--_attachment-dismiss-button-size: var(--semantics-controls-xs-min-size);
 		--_attachment-button-inset: var(--primitives-space-4);
-		--_attachment-describe-form-gap: var(--semantics-forms-sections-gap);
 		--_attachment-supporting-text-color: var(--semantics-content-secondary-color);
 		--_attachment-supporting-text-font: var(--primitives-font-body-xs-regular-tight);
 		--_attachment-error-text-color: var(--semantics-content-critical-color);
@@ -296,13 +295,6 @@ export const attachmentStyles = css`
 		position: absolute;
 		inset-block-end: var(--_attachment-button-inset);
 		inset-inline-start: var(--_attachment-button-inset);
-	}
-
-	.attachment__describe-form {
-		display: flex;
-		margin: 0;
-		flex-direction: column;
-		gap: var(--_attachment-describe-form-gap);
 	}
 
 

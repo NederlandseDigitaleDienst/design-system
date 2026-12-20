@@ -6,6 +6,7 @@
 import '../../actions/button/button.js';
 import '../../actions/button-group/button-group.js';
 import '../../content/image/image.js';
+import '../../forms/form/form.js';
 import '../../forms/form-actions/form-actions.js';
 import '../../forms/form-field/form-field.js';
 import '../../inputs/multi-line-text-field/multi-line-text-field.js';
