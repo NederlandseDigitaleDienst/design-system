@@ -2934,6 +2934,40 @@ describe('nldd-menu anchor popup semantics', () => {
 		cleanup(el);
 	});
 
+	// Safari drops a popover without a toggle: what the open wired up goes on
+	// the re-sync, or the next open wires it a second time.
+	it('undoes the open when it re-syncs a menu that closed without a toggle', async () => {
+		const el = await fixture<HTMLElement>(`
+			<div>
+				<nldd-button id="anchor-resync-cleanup" text="Meer"></nldd-button>
+				<nldd-menu anchor="anchor-resync-cleanup">
+					<nldd-menu-item text="Een"></nldd-menu-item>
+				</nldd-menu>
+			</div>
+		`);
+		await waitForUpdate(el);
+		const menu = el.querySelector('nldd-menu')! as unknown as HTMLElement & { _cleanupAutoUpdate: (() => void) | null; _handleDocumentPointerdown: EventListener };
+		const anchor = el.querySelector('#anchor-resync-cleanup') as HTMLElement;
+
+		menu.showPopover();
+		await until(() => menu._cleanupAutoUpdate !== null, { timeout: 1000, throwOnTimeout: false });
+		expect(menu._cleanupAutoUpdate).not.toBeNull();
+		const stopUpdating = vi.fn(menu._cleanupAutoUpdate!);
+		menu._cleanupAutoUpdate = stopUpdating;
+		const removed = vi.spyOn(document, 'removeEventListener');
+		el.addEventListener('toggle', (event) => event.stopPropagation(), true);
+		try {
+			menu.hidePopover();
+			anchor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }));
+			expect(stopUpdating).toHaveBeenCalledTimes(1);
+			expect(menu._cleanupAutoUpdate).toBeNull();
+			expect(removed).toHaveBeenCalledWith('pointerdown', menu._handleDocumentPointerdown, true);
+		} finally {
+			removed.mockRestore();
+			cleanup(el);
+		}
+	});
+
 	// A popover removed from the DOM closes without a toggle. Moved while open,
 	// the menu would come back with an anchor that still says open, and Enter
 	// on it would ask to hide a closed popover.

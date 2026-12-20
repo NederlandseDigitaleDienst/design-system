@@ -520,6 +520,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (reallyOpen === this._isOpen) return;
 		this._isOpen = reallyOpen;
 		this._syncAnchorPopupState(reallyOpen);
+		// No `toggle` comes to undo the open: the next one would wire it twice.
+		if (!reallyOpen) this._tearDownOpen();
 	};
 
 	/** Writes the open state, the popup type and the click action onto the
@@ -1817,6 +1819,20 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (this.variant !== 'listbox' && !this._isSubmenu) this._focusReturn.remember(this._getAnchorEl());
 	};
 
+	/** Undoes what an open wired up: on its `toggle`, and when the popover
+	 *  closed without one. */
+	private _tearDownOpen(): void {
+		// The offset belongs to the anchor that opened the menu, which sets
+		// it again on every open; another anchor starts from 0.
+		this.anchorOffset = 0;
+		this._cleanupAutoUpdate?.();
+		this._cleanupAutoUpdate = null;
+		window.removeEventListener('resize', this._handleWindowResize);
+		document.removeEventListener('pointerdown', this._handleDocumentPointerdown, true);
+		this._pointer.stopOutsideTap();
+		this._clearHighlight();
+	}
+
 	private _handleToggle = async (event: Event): Promise<void> => {
 		const toggleEvent = event as ToggleEvent;
 		this._isOpen = toggleEvent.newState === 'open';
@@ -1832,15 +1848,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		this._syncAnchorPopupState(this._isOpen);
 
 		if (toggleEvent.newState !== 'open') {
-			// The offset belongs to the anchor that opened the menu, which sets
-			// it again on every open; another anchor starts from 0.
-			this.anchorOffset = 0;
-			this._cleanupAutoUpdate?.();
-			this._cleanupAutoUpdate = null;
-			window.removeEventListener('resize', this._handleWindowResize);
-			document.removeEventListener('pointerdown', this._handleDocumentPointerdown, true);
-			this._pointer.stopOutsideTap();
-			this._clearHighlight();
+			this._tearDownOpen();
 			this._focusReturn.restore(this);
 			return;
 		}

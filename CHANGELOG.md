@@ -65,6 +65,7 @@ here; consult the commit history if you need that level of detail.
 ### Fixed
 
 - **The button of an `nldd-menu` opens it again with Enter or Space after the menu closed without a `toggle`**, as when the menu moved in the page while open. The button kept saying it was open, and only a click with the mouse set that right.
+- **An `nldd-menu` that Safari closed without a `toggle`, such as when a modal dialog opens, stops following its button.** It kept positioning itself and listening for presses on the page, and a next open did that twice.
 - **`nldd-slider` writes its numbers in Dutch on a page in a language the browser cannot format**, such as `fy` or `pap-AW`. It took the language of the browser, so a Frisian page in an English browser showed "1,234.5".
 - **Only the close button of a title bar closes a sheet of `nldd-navigation-split-view`, the inspector or the primary sidebar.** Any `dismiss` in the sheet closed it, so removing a token or closing a banner in it closed the whole sheet.
 - **A menu or popover that `popovertarget` on `nldd-button`, `nldd-icon-button` or a segment of `nldd-list-item` opens stays tied to that button when the button moves in the page.** The button let go of it on the move and took it back only at its next render, so until then the overlay had no link back to its button.
