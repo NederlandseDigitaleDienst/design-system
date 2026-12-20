@@ -321,6 +321,44 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	describe('opens at the new messages', () => {
+		const read = Array.from({ length: 10 }, (_, i) => message('Anouk', `Gelezen ${i}`)).join('');
+		const marker = '<nldd-message-list-marker variant="new"></nldd-message-list-marker>';
+		const top = (element: Element): number => element.getBoundingClientRect().top - scroller().getBoundingClientRect().top;
+
+		it('with the marker at the top when they do not all fit, and stays there', async () => {
+			await make(read + marker + Array.from({ length: 10 }, (_, i) => message('Bram', `Nieuw ${i}`)).join(''));
+			const line = el.querySelector('nldd-message-list-marker')!;
+			const padding = parseFloat(getComputedStyle(scroller()).paddingTop);
+			expect(top(line)).toBeCloseTo(padding, 0);
+			expect(atEnd()).toBe(false);
+			// What comes in later, or grows above it, leaves the reader at the marker.
+			el.insertAdjacentHTML('beforeend', message('Bram', 'Nog een'));
+			messages()[0].insertAdjacentHTML('beforeend', '<p>Een langere tekst die een regel meer neemt</p>'.repeat(3));
+			await frame();
+			await frame();
+			expect(top(line)).toBeCloseTo(padding, 0);
+			await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
+		});
+
+		it('at the latest when they all fit, without a marker, and after a move', async () => {
+			await make(read + marker + message('Bram', 'Nieuw'));
+			expect(atEnd()).toBe(true);
+			cleanup(el);
+			await make(read + read);
+			expect(atEnd()).toBe(true);
+			// Moved in the page, it is no longer opened: it stays where it was.
+			cleanup(el);
+			await make(read + read);
+			el.insertAdjacentHTML('afterbegin', marker);
+			el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+			await frame();
+			el.parentElement!.append(el);
+			await frame();
+			expect(atEnd()).toBe(true);
+		});
+	});
+
 	it('leaves a reader who scrolled up where they are, and offers the way back', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 250;

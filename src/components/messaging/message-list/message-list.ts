@@ -7,9 +7,11 @@
  * that scroll with the page, such as those on a page about an application, set
  * `no-scroll`: the list grows with its messages, and the page scrolls.
  *
- * It opens at the latest message and stays there while new ones come in or
- * an answer grows, as long as you are there: while the end of the latest
- * message is in view, or within a line of it. Scroll up further to read back
+ * It opens at the latest message. With an nldd-message-list-marker with
+ * `variant="new"`, and more new messages than fit under it, it opens with that
+ * marker at the top: the reader starts where they left off. It stays at the
+ * latest while new ones come in or an answer grows, as long as you are there:
+ * while the end of the latest message is in view, or within a line of it. Scroll up further to read back
  * and it leaves you where you are, also when something above grows, such as an
  * image that loads. Once the latest message is out of view, a button goes back
  * to it. Do messages of others come in meanwhile, the button says how many:
@@ -22,6 +24,11 @@
  * the messages do not fill it yet: put the older messages before the first
  * one, with `loading` on while they come, and the messages you were reading
  * stay in place.
+ *
+ * Add a message that comes in to the list, also one from a server, such as
+ * with `hx-swap="beforeend"` in htmx. A new list in its place starts the
+ * conversation again: the reader loses their place, and hears nothing of what
+ * came in.
  *
  * A reply links to the message it replies to: give each message an `id`, and
  * the nldd-message-quote in the reply an `href` of `#` followed by that id,
@@ -202,6 +209,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  grows meanwhile moves further on. */
 	private _toLatest = false;
 	private _latestHadFocus = false;
+	/** Until it first has messages to show: it opens at the new ones. */
+	private _opening = false;
 
 	constructor() {
 		super();
@@ -306,6 +315,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	override firstUpdated(): void {
+		this._opening = true;
 		this._watch();
 	}
 
@@ -448,8 +458,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// Hidden, as in a tab or a pane that is not shown: nothing has a size,
 		// and the place of the reader waits until it shows again.
 		if (!scroller.clientHeight) return;
-		const place = this._place;
 		this._watchLatest();
+		if (this._opening && this.firstElementChild) this._openAtNew(scroller);
+		const place = this._place;
 		if (this._toLatest && !this._atEnd) {
 			// The end moved on while it scrolled there.
 			if (scroller.scrollHeight - scroller.clientHeight !== this._range) scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
@@ -469,6 +480,22 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this._toLatest = false;
 		}
 		this._scrollsItself = this._overflows();
+		this._rememberPlace();
+	}
+
+	/** Puts a marker for the new messages at the top of the view, when they do
+	 *  not all fit under it: the reader starts where they left off. */
+	private _openAtNew(scroller: HTMLElement): void {
+		const marker = this.querySelector(':scope > nldd-message-list-marker[variant="new"]');
+		// The messages draw themselves after the list: it opens once they did.
+		if (marker && !marker.getBoundingClientRect().height) return;
+		this._opening = false;
+		if (!marker) return;
+		// With the room above it that the first message has.
+		const top = this._offsetOf(marker, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop);
+		if (top >= scroller.scrollHeight - scroller.clientHeight) return;
+		scroller.scrollTop = top;
+		this._atEnd = false;
 		this._rememberPlace();
 	}
 
