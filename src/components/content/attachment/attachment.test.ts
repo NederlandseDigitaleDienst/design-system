@@ -335,6 +335,19 @@ describe('nldd-attachment', () => {
 			expect(document.querySelector('nldd-sheet')).toBeNull();
 		});
 
+		it('brings its sheet back when it is moved, with the alt there is', async () => {
+			const wrapper = await fixture<HTMLDivElement>(`<div><span></span><nldd-attachment text="Vlinder.jpg" src="${IMAGE}" alt="Een vlinder" describable></nldd-attachment></div>`);
+			el = wrapper.querySelector('nldd-attachment')!;
+			await el.updateComplete;
+			// Taken out and put back in two steps, as some keyed lists do: an
+			// insertBefore alone leaves it connected when it hears of the move.
+			el.remove();
+			wrapper.prepend(el);
+			await open();
+			expect([field().value, document.querySelectorAll('nldd-sheet').length]).toEqual(['Een vlinder', 1]);
+			cleanup(wrapper);
+		});
+
 		it('gives each sheet a title of its own to follow', async () => {
 			const wrapper = await fixture<HTMLDivElement>(`<div><nldd-attachment text="A.jpg" src="${IMAGE}" describable></nldd-attachment><nldd-attachment text="B.jpg" src="${IMAGE}" describable></nldd-attachment></div>`);
 			el = wrapper.querySelector('nldd-attachment')!;

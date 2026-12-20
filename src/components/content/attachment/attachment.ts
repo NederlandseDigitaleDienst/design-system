@@ -213,7 +213,10 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		if (this.hasUpdated) this._watchName();
+		// Moved in the DOM: no update comes, and the sheet went with the disconnect.
+		if (!this.hasUpdated) return;
+		this._watchName();
+		this._renderSheet();
 	}
 
 	override disconnectedCallback(): void {
