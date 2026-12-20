@@ -219,7 +219,8 @@ export class NLDDToggleButton extends DescribedBy(FormAssociated(LitElement)) {
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('interestfor')) this._interest.refresh();
-		if (changed.has('width')) this.style.width = this._widthLength;
+		// Only once it has a width: an inline width of the app stays until then.
+		if (changed.has('width') && (this.width || changed.get('width'))) this.style.width = this._widthLength;
 		if (changed.has('selected') || changed.has('value') || changed.has('type')) {
 			this.commitFormValue();
 		}

@@ -915,4 +915,16 @@ describe('nldd-toggle-button – width', () => {
 		expect(invalid).toEqual(unset);
 		expect(unset[0]).toBeLessThan(200);
 	});
+
+	it('leaves an inline width of the app alone until it gets a width, and takes its own back after', async () => {
+		el = await fixture('<nldd-toggle-button style="width: 180px" text="Vet"></nldd-toggle-button>');
+		await waitForUpdate(el);
+		expect(el.style.width).toBe('180px');
+		el.setAttribute('width', '200px');
+		await waitForUpdate(el);
+		expect(el.style.width).toBe('200px');
+		el.removeAttribute('width');
+		await waitForUpdate(el);
+		expect(el.style.width).toBe('');
+	});
 });
