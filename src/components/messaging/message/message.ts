@@ -336,6 +336,7 @@ const MEASURED = new Set<PropertyKey>([
 const timePass = new LayoutPass<NLDDMessage>((messages) => {
 	const fits = messages.map((message) => message._measureTime());
 	messages.forEach((message, index) => message._fitTime(fits[index]));
+	measureWhenFontsLoad();
 });
 
 /** How wide a bubble can be changes with the width of the conversation. */
@@ -354,6 +355,20 @@ const connectedMessages = new Set<NLDDMessage>();
 const measureAfterFonts = (): void => {
 	for (const message of connectedMessages) timePass.schedule(message, message.ownerDocument);
 };
+
+let waitingForFonts = false;
+
+/** Measured while a font still loads, the text had another width: measured
+ *  again once the fonts are there. Safari does not always say so with
+ *  `loadingdone`. */
+function measureWhenFontsLoad(): void {
+	if (waitingForFonts || document.fonts?.status !== 'loading') return;
+	waitingForFonts = true;
+	void document.fonts.ready.then(() => {
+		waitingForFonts = false;
+		measureAfterFonts();
+	});
+}
 
 /** One format per language: a conversation renders the time of every message. */
 const timeFormats = new Map<string, Intl.DateTimeFormat>();

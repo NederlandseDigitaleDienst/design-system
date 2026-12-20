@@ -127,6 +127,25 @@ describe('nldd-message', () => {
 			expect(own.left >= line.right - 1 || own.top >= line.bottom - 1).toBe(true);
 		});
 
+		it('measures again once a font that still loaded is there', async () => {
+			let loaded!: () => void;
+			const ready = new Promise<void>((resolve) => { loaded = resolve; });
+			Object.defineProperty(document.fonts, 'status', { configurable: true, get: () => 'loading' });
+			Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => ready });
+			try {
+				el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
+				await waitForUpdate(el);
+				for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+				const measure = vi.spyOn(el, '_measureTime');
+				delete (document.fonts as { status?: string }).status;
+				loaded();
+				await vi.waitFor(() => expect(measure).toHaveBeenCalled());
+			} finally {
+				delete (document.fonts as { status?: string }).status;
+				delete (document.fonts as { ready?: Promise<FontFaceSet> }).ready;
+			}
+		});
+
 		it('shows its time with a lang that is no language tag, as from a server locale', async () => {
 			for (const lang of ['nl_NL', '']) {
 				el = await fixture<NLDDMessage>(`<nldd-message lang="${lang}" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>`);
