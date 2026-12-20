@@ -86,26 +86,10 @@ import { nlddSliderTranslations } from './slider.i18n.js';
 import { sliderStyles } from './slider.styles.js';
 import { sliderTemplate } from './slider.template.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
-import { langOf } from '../../../utilities/carried-context.js';
+import { numberFormat } from '../../../utilities/language-format.js';
 
 type Size = 'xs' | 'sm' | 'md';
 export type Thumb = 'value' | 'start' | 'end';
-
-/** A number written the way of a language, one formatter per language. */
-const formats = new Map<string, Intl.NumberFormat>();
-function numberFormat(lang: string): Intl.NumberFormat {
-	let format = formats.get(lang);
-	if (!format) {
-		try {
-			format = new Intl.NumberFormat(lang, { maximumFractionDigits: 6 });
-		} catch {
-			// A `lang` that is no language tag, such as "nl_NL".
-			format = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 6 });
-		}
-		formats.set(lang, format);
-	}
-	return format;
-}
 
 /** The decimals of a number, also written with an exponent ("1e-7"). */
 function decimalsOf(number: number): number {
@@ -228,7 +212,7 @@ export class NLDDSlider extends DescribedBy(FormAssociated(withTranslations(LitE
 
 	/** @internal A value as the tooltip and a screen reader say it. */
 	_format(value: number): string {
-		return this.formatValue ? this.formatValue(value) : numberFormat(langOf(this) ?? 'nl-NL').format(value);
+		return this.formatValue ? this.formatValue(value) : numberFormat(this, { maximumFractionDigits: 6 }).format(value);
 	}
 
 	/** @internal The name of a thumb for a screen reader. */

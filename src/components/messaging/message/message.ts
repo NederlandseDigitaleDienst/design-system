@@ -188,6 +188,7 @@ import { createRef } from 'lit/directives/ref.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
+import { dateTimeFormat } from '../../../utilities/language-format.js';
 import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/clipboard.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
@@ -368,24 +369,6 @@ function measureWhenFontsLoad(): void {
 		waitingForFonts = false;
 		measureAfterFonts();
 	});
-}
-
-/** One format per language: a conversation renders the time of every message. */
-const timeFormats = new Map<string, Intl.DateTimeFormat>();
-
-function timeFormat(locale: string): Intl.DateTimeFormat {
-	let format = timeFormats.get(locale);
-	if (!format) {
-		const options: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
-		try {
-			format = new Intl.DateTimeFormat(locale, options);
-		} catch {
-			// A `lang` that is no language tag, such as `nl_NL` from a server locale.
-			format = new Intl.DateTimeFormat('nl-NL', options);
-		}
-		timeFormats.set(locale, format);
-	}
-	return format;
 }
 
 @customElement('nldd-message')
@@ -1532,7 +1515,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!this.datetime) return '';
 		const date = new Date(this.datetime);
 		if (Number.isNaN(date.getTime())) return '';
-		return timeFormat(langOf(this) || 'nl-NL').format(date);
+		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
 	}
 
 	/**

@@ -65802,6 +65802,78 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/language-format.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "dateTimeFormat",
+          "return": {
+            "type": {
+              "text": "Intl.DateTimeFormat"
+            }
+          },
+          "parameters": [
+            {
+              "name": "el",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "Intl.DateTimeFormatOptions"
+              }
+            }
+          ],
+          "description": "A date or time written in the language of the element."
+        },
+        {
+          "kind": "function",
+          "name": "numberFormat",
+          "return": {
+            "type": {
+              "text": "Intl.NumberFormat"
+            }
+          },
+          "parameters": [
+            {
+              "name": "el",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "Intl.NumberFormatOptions"
+              }
+            }
+          ],
+          "description": "A number written in the language of the element."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "dateTimeFormat",
+          "declaration": {
+            "name": "dateTimeFormat",
+            "module": "src/utilities/language-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "numberFormat",
+          "declaration": {
+            "name": "numberFormat",
+            "module": "src/utilities/language-format.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/layout-pass.ts",
       "declarations": [
         {

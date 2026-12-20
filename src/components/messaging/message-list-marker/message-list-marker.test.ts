@@ -103,6 +103,18 @@ describe('nldd-message-list-marker', () => {
 			expect(text()).toBe(`March 6, ${year - 1}`);
 		});
 
+		it('writes the date in Dutch when lang is no language tag, or empty, instead of throwing', async () => {
+			const year = new Date().getFullYear();
+			for (const lang of ['nl_NL', '']) {
+				await make(`datetime="${year - 1}-03-05T14:32"`);
+				el.setAttribute('lang', lang);
+				el.datetime = `${year - 1}-03-05T14:33`;
+				await waitForUpdate(el);
+				expect(text()).toBe(`5 maart ${year - 1} om 14:33`);
+				cleanup(el);
+			}
+		});
+
 		it('takes a date alone as that day where you are', async () => {
 			await make(`datetime="${daysAgo(0)}"`);
 			expect(text()).toBe('Vandaag');

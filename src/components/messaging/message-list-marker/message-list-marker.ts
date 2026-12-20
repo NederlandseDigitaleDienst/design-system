@@ -37,7 +37,7 @@
 
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { langOf } from '../../../utilities/carried-context.js';
+import { dateTimeFormat } from '../../../utilities/language-format.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -122,15 +122,14 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	get _moment(): string {
 		const date = parse(this.datetime);
 		if (!date) return '';
-		const lang = langOf(this) ?? 'nl-NL';
 		const clock = this.datetime.includes('T') ? { hour: '2-digit', minute: '2-digit' } as const : {};
-		const time = 'hour' in clock ? new Intl.DateTimeFormat(lang, clock).format(date) : '';
+		const time = 'hour' in clock ? dateTimeFormat(this, clock).format(date) : '';
 		const now = new Date();
 		const ago = daysAgo(date);
 		if (ago === 0) return time ? this._t('components.message-list-marker.today-time-label', { time }) : this._t('components.message-list-marker.today-label');
 		if (ago === 1) return time ? this._t('components.message-list-marker.yesterday-time-label', { time }) : this._t('components.message-list-marker.yesterday-label');
 		const year = date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const };
-		return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', ...year, ...clock }).format(date);
+		return dateTimeFormat(this, { day: 'numeric', month: 'long', ...year, ...clock }).format(date);
 	}
 
 	/** @internal Whether it draws a line: for a day and for `new`, not for a moment with a time. */
@@ -144,7 +143,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		if (this.variant !== 'system' || !this.datetime.includes('T')) return '';
 		const date = parse(this.datetime);
 		if (!date) return '';
-		return new Intl.DateTimeFormat(langOf(this) ?? 'nl-NL', { hour: '2-digit', minute: '2-digit' }).format(date);
+		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
 	}
 
 	override render() {
