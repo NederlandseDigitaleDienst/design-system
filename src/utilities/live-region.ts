@@ -6,11 +6,15 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
  * takes as a new announcement. A text said meanwhile takes its place. The
  * component keeps the region in its template, without content of its own:
  * this writes it.
+ *
+ * The region lives in the host's own shadow root, so it moves along with the
+ * host: a text that waits is still said when the host moves within those two
+ * frames, such as a messenger that goes into a sheet. A host that goes for
+ * good gets the text in its detached region, which no one hears, and holds
+ * nothing after those frames.
  */
 export class LiveRegionController implements ReactiveController {
 	private _frame = 0;
-	/** The text that waits for its two frames, written at once if the host leaves. */
-	private _pending: string | null = null;
 
 	constructor(host: ReactiveControllerHost, private _region: () => HTMLElement | null | undefined) {
 		host.addController(this);
@@ -22,11 +26,9 @@ export class LiveRegionController implements ReactiveController {
 		const region = this._region();
 		if (!region) return;
 		region.textContent = '';
-		this._pending = text;
 		this._frame = requestAnimationFrame(() => {
 			this._frame = requestAnimationFrame(() => {
 				this._frame = 0;
-				this._pending = null;
 				region.textContent = text;
 			});
 		});
@@ -44,14 +46,11 @@ export class LiveRegionController implements ReactiveController {
 	cancel(): void {
 		cancelAnimationFrame(this._frame);
 		this._frame = 0;
-		this._pending = null;
 	}
 
-	/** Moved in the DOM, the host would keep an empty region: the text that
-	 *  waits goes in at once, as `show` puts it. */
+	/** Leaves a text that waits to its frames: the region moves with the host,
+	 *  and written at once it would not be announced. */
 	hostDisconnected(): void {
-		const text = this._pending;
-		this.cancel();
-		if (text !== null) this.show(text);
+		// Nothing to take down: the frames end on their own.
 	}
 }

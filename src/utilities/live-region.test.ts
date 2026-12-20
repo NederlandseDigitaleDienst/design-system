@@ -10,7 +10,7 @@ describe('LiveRegionController', () => {
 	const host = { addController: (controller: ReactiveController) => controllers.push(controller) } as unknown as ReactiveControllerHost;
 
 	afterEach(() => {
-		controllers.splice(0).forEach((controller) => controller.hostDisconnected?.());
+		controllers.splice(0).forEach((controller) => (controller as LiveRegionController).cancel());
 		region.textContent = '';
 	});
 
@@ -45,18 +45,25 @@ describe('LiveRegionController', () => {
 		expect(region.textContent).toBe('Gesloten');
 	});
 
-	// Moved in the DOM, the host comes back without the frames: the region
-	// would stay empty.
-	it('puts a text that waits in at once when the host goes, and nothing after', async () => {
+	// The region lives in the shadow root of the host and moves with it: written
+	// at once, as `show` puts it, a screen reader would not say the text.
+	it('still says a text that waits when the host moves meanwhile', async () => {
 		const live = new LiveRegionController(host, () => region);
 		live.say('Nog 1 teken');
 		live.hostDisconnected();
+		expect(region.textContent).toBe('');
+		await frame();
+		await frame();
 		expect(region.textContent).toBe('Nog 1 teken');
-		region.textContent = '';
+	});
+
+	it('writes a text that waits in the detached region of a host that goes for good', async () => {
+		const detached = document.createElement('div');
+		const live = new LiveRegionController(host, () => detached);
+		live.say('Nog 1 teken');
 		live.hostDisconnected();
 		await frame();
 		await frame();
-		await frame();
-		expect(region.textContent).toBe('');
+		expect(detached.textContent).toBe('Nog 1 teken');
 	});
 });
