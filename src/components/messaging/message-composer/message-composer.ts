@@ -158,10 +158,11 @@ export interface MessageComposerAttachDetail {
 
 /** Without it the textarea keeps one line and scrolls: text that scrolled
  *  there stays above the button, or it would go back and forth. */
-const growsWithText = CSS.supports('field-sizing', 'content');
+let growsWithText: boolean | undefined;
 
 /* Read for all of them before any writes: a page can have more than one. */
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
+	growsWithText ??= CSS.supports('field-sizing', 'content');
 	const wraps = composers.map((composer) => composer._textWraps());
 	const scrolls = composers.map((composer) => composer._textScrolls());
 	// Stacked, the text is wider and may not scroll there, so it is measured
