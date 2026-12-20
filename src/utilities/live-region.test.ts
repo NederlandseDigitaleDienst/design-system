@@ -1,0 +1,57 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import { LiveRegionController } from './live-region.js';
+
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+describe('LiveRegionController', () => {
+	const region = document.createElement('div');
+	const controllers: ReactiveController[] = [];
+	const host = { addController: (controller: ReactiveController) => controllers.push(controller) } as unknown as ReactiveControllerHost;
+
+	afterEach(() => {
+		controllers.splice(0).forEach((controller) => controller.hostDisconnected?.());
+		region.textContent = '';
+	});
+
+	it('empties the region and fills it two frames later, also with the same text', async () => {
+		const live = new LiveRegionController(host, () => region);
+		region.textContent = 'Nog 1 teken';
+		live.say('Nog 1 teken');
+		expect(region.textContent).toBe('');
+		await frame();
+		await frame();
+		expect(region.textContent).toBe('Nog 1 teken');
+	});
+
+	it('says only the last of two texts said right after another', async () => {
+		const live = new LiveRegionController(host, () => region);
+		live.say('Nog 2 tekens');
+		live.say('Nog 1 teken');
+		await frame();
+		await frame();
+		await frame();
+		expect(region.textContent).toBe('Nog 1 teken');
+	});
+
+	it('shows a text at once, and drops one that was waiting', async () => {
+		const live = new LiveRegionController(host, () => region);
+		live.say('Nog 1 teken');
+		live.show('Gesloten');
+		expect(region.textContent).toBe('Gesloten');
+		await frame();
+		await frame();
+		await frame();
+		expect(region.textContent).toBe('Gesloten');
+	});
+
+	it('says nothing more once the host is gone', async () => {
+		const live = new LiveRegionController(host, () => region);
+		live.say('Nog 1 teken');
+		live.hostDisconnected();
+		await frame();
+		await frame();
+		await frame();
+		expect(region.textContent).toBe('');
+	});
+});

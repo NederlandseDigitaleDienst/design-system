@@ -48,6 +48,7 @@ import { FieldButtonController } from '../../../utilities/field-button-controlle
 import { ScrollFadeController, releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
+import { LiveRegionController } from '../../../utilities/live-region.js';
 
 export type ResizeMode = 'none' | 'vertical' | 'auto';
 
@@ -166,8 +167,10 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 		max: () => (this.counter ? this.maxlength : undefined),
 		value: () => this.value,
 		text: (key, count) => this._t(`components.multi-line-text-field.${key}`, { count }),
-		announce: (message) => this._announce(message),
+		announce: (message) => this._live.say(message),
 	});
+
+	private _live = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer'));
 
 	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
 	private _valueFromInput = false;
@@ -194,8 +197,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 			// A value the app sets is not read, so the count read last no longer holds.
 			if (!this._valueFromInput) {
 				this._count.cancel();
-				const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
-				if (region) region.textContent = '';
+				this._live.show('');
 			}
 			this._valueFromInput = false;
 		}
@@ -241,17 +243,6 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
 		this._count.schedule();
-	}
-
-	/** Writes the count to the live region. Clears it first and writes on a
-	 *  double rAF, so the same text is read again. */
-	private _announce(message: string): void {
-		const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
-		if (!region) return;
-		region.textContent = '';
-		requestAnimationFrame(() => requestAnimationFrame(() => {
-			region.textContent = message;
-		}));
 	}
 
 	public _handleChange(e: Event): void {

@@ -83,6 +83,7 @@ import type { NLDDMessage } from '../message/message.js';
 import { focusAsLastInput } from '../../../utilities/return-focus.js';
 import { findScrollModeProvider, inOverlay, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
 import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
+import { LiveRegionController } from '../../../utilities/live-region.js';
 import '../message-list/message-list.js';
 
 /** A screen this low has no room for the messages and the field apart: every phone
@@ -90,9 +91,6 @@ import '../message-list/message-list.js';
 const LOW_SCREEN = '(max-height: 30rem)';
 /** The same for a messenger that is this low on a higher screen. */
 const LOW = 240;
-/** How long the status is out of its live region before it comes back: long
- *  enough for a screen reader to take the second time as a new announcement. */
-const REPEAT_DELAY_MS = 100;
 
 export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
 
@@ -127,14 +125,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	@state()
 	_unsent = false;
 
-	/** @internal What the live region says: the line, but not again when typing turns it gray. */
-	@state()
-	_announced = '';
-
-	/** @internal Whether the status is out of the live region for a moment. */
-	@state()
-	_repeating = false;
-
 	@query('.messenger')
 	private _frame!: HTMLElement;
 
@@ -149,7 +139,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	// The shell it keeps from bouncing the document while it fills the screen.
 	private _holding: ScrollModeProvider | null = null;
 	private _lowScreen = matchMedia(LOW_SCREEN);
-	private _repeatTimer = 0;
 	/** Whether focus was last on what takes the conversation up again: an app
 	 *  may take that button away as `closed` goes, with the focus on it. */
 	private _focusWasInClosed = false;
@@ -215,16 +204,15 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._repeatStatus();
 	};
 
-	/** The user sent while it cannot: the line was heard once already, so it is
-	 *  taken out of the live region and put back, and heard again. */
+	/** What a screen reader hears of the line: said when it changes, and again
+	 *  when the user sends while it cannot. Not when typing turns it gray. */
+	private _status = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.messenger__announcer'));
+
+	/** The user sent while it cannot: the line was heard once already, and is
+	 *  heard again. */
 	private _repeatStatus(): void {
 		if (this.reconnecting && !this.closed) this._unsent = true;
-		this._announced = this._statusText;
-		window.clearTimeout(this._repeatTimer);
-		this._repeating = true;
-		this._repeatTimer = window.setTimeout(() => {
-			this._repeating = false;
-		}, REPEAT_DELAY_MS);
+		this._status.say(this._statusText);
 	}
 
 	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
@@ -245,6 +233,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	override firstUpdated(): void {
 		this._watch();
+		// There as the page loads, which a screen reader does not announce.
+		this._status.show(this._statusText);
 	}
 
 	override disconnectedCallback(): void {
@@ -254,8 +244,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._resize = null;
 		this._holding?.holdOverscroll(this, false);
 		this._holding = null;
-		window.clearTimeout(this._repeatTimer);
-		this._repeating = false;
 	}
 
 	private get _list(): NLDDMessageList | null {
@@ -310,7 +298,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	override willUpdate(changed: PropertyValues): void {
 		if (changed.has('reconnecting') && !this.reconnecting) this._unsent = false;
-		if (['reconnecting', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._announced = this._statusText;
+		if (this.hasUpdated && ['reconnecting', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._status.say(this._statusText);
 		if (!changed.has('closed')) return;
 		// Focus in what goes out of view goes to what takes its place: the button
 		// that takes the conversation up again, and back to the field.

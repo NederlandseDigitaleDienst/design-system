@@ -28,9 +28,7 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 						` : nothing}
 						<span class="messenger__announcer"
 							role="status"
-						>
-							${component._repeating ? '' : component._announced}
-						</span>
+						></span>
 					</div>
 					<div class="messenger__closed-notice"
 						?hidden=${!closed}

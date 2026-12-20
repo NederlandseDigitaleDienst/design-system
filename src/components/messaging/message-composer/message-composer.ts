@@ -139,6 +139,7 @@ import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
+import { LiveRegionController } from '../../../utilities/live-region.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
@@ -301,16 +302,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  not the ones the app clears after sending. */
 	private _dismissedAttachments = new WeakSet<Element>();
 
-	/** Pending write to the live region; a newer announcement replaces it. */
-	private _announceFrame = 0;
-
 	/** @internal The count under the field, with `maxlength`. */
 	_count = new CharacterCountController(this, {
 		max: () => this.maxlength,
 		value: () => this.value,
 		text: (key, count) => this._t(`components.message-composer.${key}`, { count }),
-		announce: (message) => this._announce(message),
+		announce: (message) => this._live.say(message),
 	});
+
+	private _live = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.message-composer__announcer'));
 
 	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
 	private _valueFromInput = false;
@@ -380,7 +380,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._editorObserver = null;
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
-		cancelAnimationFrame(this._announceFrame);
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
@@ -590,22 +589,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			...added.filter(name).map((attachment) => this._t('components.message-composer.attachment-added-text', { name: name(attachment) })),
 			...removed.filter(name).map((attachment) => this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })),
 		].join(', ');
-		if (message) this._announce(message);
-	}
-
-	/** Writes to the live region. Clears it first and writes on a double rAF,
-	 *  so the same text is read again. */
-	private _announce(message: string): void {
-		const region = this.shadowRoot?.querySelector<HTMLElement>('.message-composer__announcer');
-		if (!region) return;
-		cancelAnimationFrame(this._announceFrame);
-		region.textContent = '';
-		this._announceFrame = requestAnimationFrame(() => {
-			this._announceFrame = requestAnimationFrame(() => {
-				this._announceFrame = 0;
-				region.textContent = message;
-			});
-		});
+		if (message) this._live.say(message);
 	}
 
 	/** Past the limit the form gets no value it would refuse. */
@@ -801,7 +785,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			// The count waiting to be read gives way to the reason.
 			if (reason) {
 				this._count.cancel();
-				this._announce(reason);
+				this._live.say(reason);
 			}
 			return;
 		}

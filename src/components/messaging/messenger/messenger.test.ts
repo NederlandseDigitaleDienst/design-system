@@ -320,7 +320,7 @@ describe('nldd-messenger', () => {
 		expect(status().querySelector('nldd-text')!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
 		// The line is seen; a hidden live region says it, as the line would twice.
 		expect(status().querySelector('nldd-text')!.getAttribute('aria-hidden')).toBe('true');
-		expect(heard()).toBe('Verbinding verbroken. Opnieuw verbinden…');
+		await vi.waitFor(() => expect(heard()).toBe('Verbinding verbroken. Opnieuw verbinden…'));
 		composer.value = 'Hallo';
 		await waitForUpdate(composer);
 		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
@@ -410,6 +410,11 @@ describe('nldd-messenger', () => {
 		expect(retry()).not.toBeNull();
 		act(unsent, 'retry');
 		expect(actions).toEqual(['retry']);
+	});
+
+	it('has the reason in its live region as it loads closed, without announcing it', async () => {
+		await make(markup(1, 'height="400px" closed closed-text="Dit gesprek is gesloten."'));
+		expect(messenger().shadowRoot!.querySelector('[role="status"]')!.textContent).toBe('Dit gesprek is gesloten.');
 	});
 
 	it('makes way for the reason when closed, and keeps the text for when it opens again', async () => {
