@@ -223,11 +223,20 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	 *  when the user sends while it cannot. Not when typing turns it gray. */
 	private _status = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.messenger__announcer'));
 
+	/** The last line said, so a change that leaves it the same is not heard again. */
+	private _said = '';
+
+	private _say(text: string, again = false): void {
+		if (text === this._said && !again) return;
+		this._said = text;
+		this._status.say(text);
+	}
+
 	/** The user sent while it cannot: the line was heard once already, and is
 	 *  heard again. */
 	private _repeatStatus(): void {
 		if (this.reconnecting && !this.closed) this._unsent = true;
-		this._status.say(this._statusText);
+		this._say(this._statusText, true);
 	}
 
 	/** @internal Whether it cannot send, as it reconnects or is closed: what is
@@ -273,7 +282,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	override firstUpdated(): void {
 		this._watch();
 		// There as the page loads, which a screen reader does not announce.
-		this._status.show(this._statusText);
+		this._said = this._statusText;
+		this._status.show(this._said);
 	}
 
 	override disconnectedCallback(): void {
@@ -338,8 +348,10 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	override willUpdate(changed: PropertyValues): void {
 		if (changed.has('reconnecting') && !this.reconnecting) this._unsent = false;
-		if (changed.has('reconnecting') && this.hasUpdated) this._countReconnecting();
-		if (this.hasUpdated && ['reconnecting', '_failed', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._status.say(this._statusText);
+		// Also on the first update: set in the task that put it in the page, it
+		// was still off when `connectedCallback` counted.
+		if (changed.has('reconnecting')) this._countReconnecting();
+		if (this.hasUpdated && ['reconnecting', '_failed', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._say(this._statusText);
 		if (!changed.has('closed')) return;
 		// Focus in what goes out of view goes to what takes its place: the button
 		// that takes the conversation up again, and back to the field.

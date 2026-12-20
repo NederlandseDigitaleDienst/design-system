@@ -381,6 +381,70 @@ describe('nldd-messenger', () => {
 		expect(line()!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
 	});
 
+	it('counts the 10 seconds also when reconnecting is set in the task that puts it in the page', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			root = Object.assign(document.createElement('div'), { innerHTML: markup(1, 'height="400px"') });
+			root.dataset.fixture = '';
+			const created = root.firstElementChild as NLDDMessenger;
+			created.remove();
+			document.body.append(root);
+			// As a framework does: in the page first, then its properties.
+			root.append(created);
+			created.reconnecting = true;
+			await created.updateComplete;
+			await vi.advanceTimersByTimeAsync(10_000);
+		} finally {
+			vi.useRealTimers();
+		}
+		await waitForUpdate(messenger());
+		expect(messenger().shadowRoot!.querySelector('.messenger__status nldd-text')!.getAttribute('text')).toBe('Verbinden lukt niet. Probeer het later opnieuw.');
+	});
+
+	describe('says a line only when it changes', () => {
+		const region = () => messenger().shadowRoot!.querySelector('[role="status"]')!;
+		const raf = () => new Promise((resolve) => requestAnimationFrame(resolve));
+		const watch = () => {
+			const changes: MutationRecord[] = [];
+			const observer = new MutationObserver((records) => changes.push(...records));
+			observer.observe(region(), { childList: true, characterData: true, subtree: true });
+			return { changes, stop: () => observer.disconnect() };
+		};
+
+		it('not when it fails to connect while closed', async () => {
+			await make(markup(1, 'height="400px" closed closed-text="Dit gesprek is gesloten."'));
+			let changes: MutationRecord[];
+			let stop: () => void;
+			vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+			try {
+				messenger().reconnecting = true;
+				await messenger().updateComplete;
+				await raf();
+				await raf();
+				await raf();
+				({ changes, stop } = watch());
+				await vi.advanceTimersByTimeAsync(10_000);
+			} finally {
+				vi.useRealTimers();
+			}
+			await waitForUpdate(messenger());
+			for (let i = 0; i < 3; i++) await raf();
+			stop();
+			expect([messenger()._failed, region().textContent!.trim(), changes.length]).toEqual([true, 'Dit gesprek is gesloten.', 0]);
+		});
+
+		it('not when the text for a failed connection is set before it fails', async () => {
+			await make(markup(1, 'height="400px" reconnecting'));
+			await vi.waitFor(() => expect(region().textContent!.trim()).toBe('Verbinding verbroken. Opnieuw verbinden…'));
+			const { changes, stop } = watch();
+			messenger().reconnectingFailedText = 'Verbinden lukt niet. Bel 088 123 4567.';
+			await waitForUpdate(messenger());
+			for (let i = 0; i < 3; i++) await raf();
+			stop();
+			expect([region().textContent!.trim(), changes.length]).toEqual(['Verbinding verbroken. Opnieuw verbinden…', 0]);
+		});
+	});
+
 	it('keeps the message in the field while it reconnects, and says why again when you send', async () => {
 		await make(markup(1, 'height="400px"'));
 		const composer = messenger().querySelector('nldd-message-composer')!;
