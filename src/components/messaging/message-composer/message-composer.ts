@@ -8,9 +8,10 @@
  * between the controls; text that does not fit there gets the full width, with
  * the controls in a row under it, until it fits on one line again. With only
  * the send button, without controls in `start` and `end` or `attachable`, the
- * text stays beside it, with the button at the last line, until it scrolls:
- * then it gets the full width too, with the button under it, so the
- * scrollbar stands at the edge.
+ * text stays beside it, with the button at the last line, until it would
+ * scroll there: then it gets the full width too, with the button under it, so
+ * the scrollbar stands at the edge. It goes back beside the button once it
+ * fits there with a line to spare.
  *
  * Put an nldd-rich-text-editor in it for formatting, mentions and a toolbar: the
  * composer makes it `embedded`, gives it `enter-sends`, one row to start from
@@ -159,11 +160,12 @@ export interface MessageComposerAttachDetail {
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	const wraps = composers.map((composer) => composer._textWraps());
 	const scrolls = composers.map((composer) => composer._textScrolls());
+	// Stacked, the text is wider and may not scroll there, so it is measured
+	// beside the controls: it goes back once it has a line to spare there.
+	const fits = composers.map((composer, index) => wraps[index] && composer._stacksOnScroll && composer._scrolled && composer._textFitsBeside());
 	composers.forEach((composer, index) => {
 		composer._wraps = wraps[index];
-		// Stays stacked once it scrolled: wider, the text may fit again, and it
-		// would go back and forth.
-		composer._scrolled = wraps[index] && (composer._scrolled || scrolls[index]);
+		composer._scrolled = wraps[index] && (composer._scrolled ? !fits[index] : scrolls[index]);
 	});
 	for (const composer of composers) composer._releaseFades();
 });
@@ -266,10 +268,24 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_wraps = false;
 
-	/** @internal The text scrolled beside the send button, so it has the full
-	 *  width, with the button under it, until it fits on one line again. */
+	/** @internal The text would scroll beside the send button: it stands above
+	 *  it, until it fits there again with a line to spare. */
 	@state()
 	_scrolled = false;
+
+	/** @internal With only the send button, the text stays beside it until it
+	 *  would scroll there, so the scrollbar stands at the edge. With other
+	 *  controls it goes above them at its second line. */
+	get _stacksOnScroll(): boolean {
+		return !this._hasStart && !this.attachable && !this._hasEnd;
+	}
+
+	/** @internal Whether the text stands above the controls, at the full width. */
+	get _stacked(): boolean {
+		if (this._editor !== null) return true;
+		if (!this._wraps) return false;
+		return this._stacksOnScroll ? this._scrolled : true;
+	}
 
 	@query('.message-composer__file-input')
 	private _fileInput?: HTMLInputElement;
@@ -643,6 +659,19 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_textScrolls(): boolean {
 		const textarea = this._textarea;
 		return Boolean(textarea) && textarea!.scrollHeight > textarea!.clientHeight + 1;
+	}
+
+	/** @internal Whether the text, beside the controls, would show whole with
+	 *  a line to spare, so a next line does not make it scroll at once. */
+	_textFitsBeside(): boolean {
+		const textarea = this._textarea;
+		const probe = this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure');
+		if (!textarea || !probe) return false;
+		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
+		probe.style.width = `${width('single-line-total-room-measure') - width('start') - width('end')}px`;
+		const style = getComputedStyle(textarea);
+		const line = parseFloat(style.lineHeight) || 0;
+		return probe.getBoundingClientRect().height <= parseFloat(style.maxHeight) - line;
 	}
 
 	/** @internal Both scroll, and both can have less in them than before. */

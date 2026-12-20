@@ -366,13 +366,45 @@ describe('nldd-message-composer', () => {
 			expect(stacked()).toBe(true);
 			expect(part('input').width).toBeCloseTo(part('main').width, 0);
 			expect(part('end').top).toBeGreaterThanOrEqual(part('input').bottom - 1);
-			// Wider, it may fit without scrolling: it stays, until one line.
+			// Wider, it may fit without scrolling: it stays while it would scroll beside the button.
 			type(el, 'Hallo '.repeat(150));
+			await settle();
+			expect(stacked()).toBe(true);
+			type(el, 'Hallo '.repeat(20));
+			await settle();
+			expect(stacked()).toBe(false);
+			expect(part('input').height).toBeGreaterThan(part('end').height);
+			type(el, 'Hallo '.repeat(200));
+			await settle();
 			await settle();
 			expect(stacked()).toBe(true);
 			type(el, 'Hallo');
 			await settle();
 			expect(stacked()).toBe(false);
+		});
+
+		it('goes back beside the button only with a line to spare there, so it does not go back and forth', async () => {
+			const pane = await fixture<HTMLElement>('<div style="width: 300px"><nldd-message-composer></nldd-message-composer></div>');
+			el = pane.querySelector('nldd-message-composer')! as NLDDMessageComposer;
+			await settle();
+			let text = 'Hallo';
+			while (!stacked()) {
+				text += ' Hallo';
+				type(el, text);
+				await settle();
+				await settle();
+			}
+			const layouts: boolean[] = [];
+			for (const words of text.split(' ').map((_, i, all) => all.slice(0, all.length - i).join(' ')).slice(0, 40)) {
+				type(el, words);
+				await settle();
+				await settle();
+				layouts.push(stacked());
+			}
+			const back = layouts.indexOf(false);
+			expect(back).toBeGreaterThan(0);
+			expect(layouts.slice(back)).not.toContain(true);
+			expect(textarea(el).scrollHeight).toBeLessThanOrEqual(textarea(el).clientHeight + 1);
 		});
 
 		it('follows the width it gets', async () => {

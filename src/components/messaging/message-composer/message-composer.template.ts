@@ -119,7 +119,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 	const dropArea = component._dropping ? renderDropArea(component) : nothing;
 	const states = {
 		'has-editor': component._editor !== null,
-		'is-stacked': component._editor !== null || (component._wraps && (hasStart || component._hasEnd || component._scrolled)),
+		'is-stacked': component._stacked,
 		'has-toolbar': component._hasToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
@@ -150,6 +150,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			<div class="message-composer__main">
 				<div class="message-composer__single-line-total-room-measure">
 					<span class="message-composer__single-line-text-measure">${component._editor ? '' : component.value.trimEnd()}</span>
+					<span class="message-composer__beside-text-measure">${component._editor ? '' : `${component.value}\u200b`}</span>
 				</div>
 				<div class="message-composer__start"
 					?hidden=${!hasStart}
