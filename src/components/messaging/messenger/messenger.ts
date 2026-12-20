@@ -11,10 +11,10 @@
  * page is about: it takes the room the page has left and shows no frame. While
  * it is in view, an nldd-shell around it keeps the document from bouncing: it
  * has nothing to scroll then, and Safari would move the field along with it.
- * The nldd-top-title-bar goes in the header of that page, which
- * keeps the title, the back button and the landmarks. Anywhere else, such as a
- * section of a contact page, it is a block with a border, 640px high and never
- * more than 80% of the screen, so there is page left to scroll by on a phone.
+ * The nldd-top-title-bar goes in the header of that page, which keeps the
+ * title, the back button and the landmarks. Anywhere else, such as a section
+ * of a contact page, it is a block with a border, 640px high and never more
+ * than 80% of the screen, so there is page left to scroll by on a phone.
  * `height` and `appearance` change either of the two: `height="full"` for an
  * element of your own between the page and the messenger, `appearance="simple"`
  * in an nldd-card, which has a frame already.

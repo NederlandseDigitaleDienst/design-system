@@ -31,6 +31,8 @@ nldd-shell
 
 **Vult het gesprek het scherm, zet de messenger dan direct in de pagina.** In een [`nldd-page`](/componenten/page/) neemt hij de ruimte onder de titelbalk. De pagina scrollt dan zelf niet, maar houdt de titelbalk, de terugknop en de plek van de hoofdinhoud voor een schermlezer. Is het gesprek een onderdeel van een pagina, zie dan [op een pagina](#op-een-pagina).
 
+**Laad de laatste berichten, en de rest als de lezer erom vraagt.** Geef de lijst bij het openen de laatste 50 berichten of zo. Elk bericht kost tijd om te tekenen, en een hele geschiedenis tegelijk houdt een telefoon seconden bezig. Komt de lezer bij het oudste bericht, dan vuurt de lijst `load-more`: zet dan `loading` aan, de oudere berichten voor het eerste, en `loading` weer uit. De berichten die de lezer las, blijven staan waar ze stonden.
+
 **De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben: een [`nldd-list`](/componenten/list/) met `type="navigation"`, met per rij een avatar, de naam en het laatste bericht. Op een telefoon past er één van de twee, en brengt de terugknop van het gesprek je naar de lijst. Er is dan geen gesprek open. Zet bij `back` dus `empty` op de pagina van het gesprek, haal `current` van de rij en geef die rij de focus. Het overige staat in [applicatie](/patronen/application/).
 
 **Met zijn tweeën hoeft de naam niet bij elk bericht.** De kant en de kleur van de bubbel zeggen wie het schreef, en de titelbalk zegt met wie je praat. Zet daarom `hide-authors` op de [`nldd-message-list`](/componenten/message-list/), en geef elk bericht toch zijn `author`, want een schermlezer hoort de naam nog.
