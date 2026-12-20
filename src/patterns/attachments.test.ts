@@ -60,4 +60,16 @@ describe('bijlagen bij een bericht', () => {
 		attachTo(second);
 		expect(second.querySelectorAll('nldd-attachment:not([size])')).toHaveLength(2);
 	});
+
+	it('laat bij een foto de ALT-tekst schrijven, en neemt die mee in het bericht', async () => {
+		const { attachTo, pick } = await setup();
+		await pick(pdf(), photo());
+		const [file, image] = [...composer.querySelectorAll<HTMLElement & { alt: string }>('nldd-attachment')];
+		expect([file.hasAttribute('describable'), image.hasAttribute('describable')]).toEqual([false, true]);
+		image.alt = 'Een plat dak met grind';
+		const message = document.createElement('nldd-message');
+		attachTo(message);
+		const sent = message.querySelector<HTMLElement & { alt: string }>('nldd-attachment[src]')!;
+		expect([sent.hasAttribute('describable'), sent.alt]).toEqual([false, 'Een plat dak met grind']);
+	});
 });

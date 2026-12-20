@@ -31,7 +31,7 @@ nldd-shell
 
 **Vult het gesprek het scherm, zet de messenger dan direct in de pagina.** In een [`nldd-page`](/componenten/page/) neemt hij de ruimte onder de titelbalk. De pagina scrollt dan zelf niet, maar houdt de titelbalk, de terugknop en de plek van de hoofdinhoud voor een schermlezer. Is het gesprek een onderdeel van een pagina, zie dan [op een pagina](#op-een-pagina).
 
-**Laad de laatste berichten, en de rest als de lezer erom vraagt.** Geef de lijst bij het openen de laatste 50 berichten of zo. Elk bericht kost tijd om te tekenen, en een hele geschiedenis tegelijk houdt een telefoon seconden bezig. Komt de lezer bij het oudste bericht, dan vuurt de lijst `load-more`: zet dan `loading` aan, de oudere berichten voor het eerste, en `loading` weer uit. De berichten die de lezer las, blijven staan waar ze stonden.
+**Laad de laatste berichten, en de rest als de lezer erom vraagt.** Een hele geschiedenis tegelijk houdt een telefoon seconden bezig. Hoe de lijst om oudere berichten vraagt en de lezer op zijn plek houdt, staat bij [`nldd-message-list`](/componenten/message-list/).
 
 **De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben: een [`nldd-list`](/componenten/list/) met `type="navigation"`, met per rij een avatar, de naam en het laatste bericht. Op een telefoon past er één van de twee, en brengt de terugknop van het gesprek je naar de lijst. Er is dan geen gesprek open. Zet bij `back` dus `empty` op de pagina van het gesprek, haal `current` van de rij en geef die rij de focus. Het overige staat in [applicatie](/patronen/application/).
 
@@ -58,7 +58,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](/componenten/message/) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
 
-**Markeer de momenten in het gesprek.** Zet een [`nldd-message-list-marker`](/componenten/message-list-marker/) met de dag in `datetime` boven het eerste bericht van een dag, en met de dag en de tijd waar het gesprek na een uur of langer verdergaat. De tekst, zoals "Vandaag", schrijft hij zelf. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde. Geef een moment en "Nieuw" een `heading-level`, één onder de titel van het gesprek.
+**Markeer de momenten in het gesprek.** Zet een [`nldd-message-list-marker`](/componenten/message-list-marker/) met de dag in `datetime` boven het eerste bericht van een dag, en met de dag en de tijd waar het gesprek na een uur of langer verdergaat. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde.
 
 ## Bestanden en foto's
 
@@ -104,7 +104,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Op je eigen bericht reageer je ook.** Zo werkt het in andere chat-apps, dus zet `react` ook in de `actions` van je eigen berichten.
 
-**Zeg wie er reageerde.** Geef in `reactions` de namen mee die je app kent, in de volgorde waarin de reacties gegeven zijn; zie [`nldd-message`](/componenten/message/).
+**Zeg wie er reageerde.** Geef in `reactions` de namen mee die je app kent, in de volgorde waarin de reacties gegeven zijn. Zie [`nldd-message`](/componenten/message/).
 
 ## Met een assistent
 
@@ -114,7 +114,7 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **De vraag is een bubbel, het antwoord niet.** Het antwoord krijgt `variant="plain"`: zonder vlak, over de volle breedte. Een antwoord is vaak lang en heeft opmaak, zoals een lijst of een codeblok.
 
-**Zeg bij elk antwoord dat het van een AI komt.** Zet `ai` op elk bericht van de assistent. Geef de assistent een avatar met een icoon, geen naam of foto van een mens. Zie [de ontwerprichtlijnen](/handleidingen/richtlijnen/#feedback-en-state).
+**Zeg bij elk antwoord dat het van een AI komt.** Zet `ai` op elk bericht van de assistent, en geef de assistent een avatar met een icoon. Waarom, staat in [de ontwerprichtlijnen](/handleidingen/richtlijnen/#feedback-en-state).
 
 **Een antwoord dat binnenkomt, is `busy`.** Zet het op het bericht en op de [`nldd-message-composer`](/componenten/message-composer/) tot het antwoord klaar is, of tot de composer `stop` vuurt. Render bij elk nieuw stuk het hele antwoord opnieuw vanuit de Markdown, zodat een lijst of codeblok die nog niet af is, steeds goed staat.
 
@@ -132,4 +132,4 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 Wat je gratis krijgt: het gesprek als log, een nieuw bericht dat één keer wordt voorgelezen als het compleet is, bij elke knop naast een bericht bij welk bericht hij hoort, en de knop naar het nieuwste bericht zodra je terugscrolt.
 
-Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, `landmarks="page"` op de pagina van het gesprek, een `heading-level` op een moment en op "Nieuw", een `alt` bij een foto als je weet wat erop staat, en de focus op de rij van het gesprek na de terugknop en op het bericht na verwijderen, want de knop die het menu opende, is weg.
+Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, `landmarks="page"` op de pagina van het gesprek, een `heading-level` op een moment en op "Nieuw", `describable` op een foto die iemand toevoegt en de `alt` die hij schrijft op de foto in het bericht, en de focus op de rij van het gesprek na de terugknop en op het bericht na verwijderen, want de knop die het menu opende, is weg.

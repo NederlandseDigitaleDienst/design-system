@@ -158,8 +158,8 @@ export const Varianten = {
 	},
 };
 
-export const MetActies = {
-	name: 'Met acties',
+export const MetActions = {
+	name: 'Met actions',
 	render: () => html`
 		<nldd-message
 			author="Anouk de Vries"
