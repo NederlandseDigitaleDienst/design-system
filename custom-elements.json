@@ -9564,8 +9564,8 @@
               "default": "{}",
               "attribute": "translations",
               "inheritedFrom": {
-                "name": "NLDDFormFieldBase",
-                "module": "src/components/forms/form-field/form-field-base.ts"
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
               }
             },
             {
@@ -9655,8 +9655,8 @@
               "default": "{}",
               "fieldName": "translations",
               "inheritedFrom": {
-                "name": "NLDDFormFieldBase",
-                "module": "src/components/forms/form-field/form-field-base.ts"
+                "name": "withTranslations",
+                "module": "src/utilities/with-translations.ts"
               },
               "description": "Override translation keys, the ones of nldd-form-field (the text of the optional badge); unset keys fall back to Dutch"
             },
@@ -27547,6 +27547,16 @@
               "description": "The list before the press: a second click on the list that is on turns\nit off. A radio does not change on that click, and a click on another item\nhas already switched the list by the time the click arrives."
             },
             {
+              "kind": "field",
+              "name": "_container",
+              "type": {
+                "text": "Element | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The container a component handed it, if any."
+            },
+            {
               "kind": "method",
               "name": "connect",
               "return": {
@@ -27566,13 +27576,31 @@
             },
             {
               "kind": "method",
+              "name": "bind",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "container",
+                  "type": {
+                    "text": "Element | null"
+                  }
+                }
+              ],
+              "description": "Takes the controls in `container` as its own, as those in its slot, or\nlets go of the container it had with null."
+            },
+            {
+              "kind": "method",
               "name": "controls",
               "return": {
                 "type": {
                   "text": "Element[]"
                 }
               },
-              "description": "Every control of this editor, in its slot and in the containers naming it."
+              "description": "Every control of this editor, in its slot, in the container it was\nhanded and in the containers naming it."
             },
             {
               "kind": "method",
@@ -52824,7 +52852,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in, so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. With only the send button, without controls in `start` and `end` or `attachable`, the text stays beside it, with the button at the last line, until it would scroll there: then it gets the full width too, with the button under it, so the scrollbar stands at the edge. It goes back beside the button once it fits there with a line to spare. Put an nldd-rich-text-editor in it for formatting, mentions and a toolbar: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. The text, with the toolbar of the editor above it, then has the full width, and the controls of `start` and `end` and the send button go in a row under it, as in the chat apps with formatting. The composer sets the `size` of that toolbar to `sm`, the size of the other controls. Past ten rows, or 40% of the messenger, the text scrolls inside the editor, under its toolbar. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list; Cmd/Ctrl+Enter sends from a code block too, and checks a task on a task line. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. A press on another button, such as the paperclip or the cross of an attachment, leaves the focus where it is, so on a phone it does not open the keyboard. In a form, sending submits the form, with the text under `name`, before the field is emptied. With `attachable` you can add files: with a paperclip before the text, by dropping them, and by pasting them, such as a screenshot. Inside an nldd-messenger the whole conversation takes a drop. All three fire `attach` with the files, and the composer does nothing else with them: show each as an nldd-attachment and upload it. Check the type and the size there, for every file: `accept` only filters the file picker, as on a native input, and what is dropped or pasted can be anything. A dropped folder is left out. A control of your own in `attachment-action`, such as a plus with a menu, takes the place of the paperclip: call `showAttachmentPicker()` from it. Files and images the user adds go in `attachments`, each an nldd-attachment with `dismissible`. They stand in one row above the text, which scrolls sideways when they do not fit, so the field stays low however many there are. One you add later scrolls into view, and a screen reader hears how many there are. With an attachment there is something to send, so `send` then also fires without text, with an empty `value`. The composer does not keep the files: send them along and remove the attachments yourself, and cancel `send` while one is still `loading`. When a keyboard user removes one, focus goes to the next attachment, or to the field after the last one. A screen reader hears the name of each attachment the user adds or removes, from its `text`: one that stands there after an `attach`, and one that goes after its `dismiss`. A draft you put back and the attachments you clear after sending stay quiet. `maxlength` is the most characters a message may have. You can type and paste past it, so nothing is lost: the count shows under the field from 80% of the limit on, turns red past it with how many are too many, and a screen reader hears it when typing pauses. Past the limit the press sends nothing and puts focus in the field, and a screen reader hears the limit. With an nldd-rich-text-editor in it, the count is of its markdown. `invalid` is for a check of the app itself, such as a word that is not allowed. The border turns red and `error-text`, when set, stands under the field and describes it. The press sends nothing while it is `invalid`; take it away when the text changes. A message the server did not take is not the field's: it stands in the list, `unsent` on its nldd-message. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. A press on the stop button leaves the focus where it is. Clear `busy` when the answer is in: focus on the stop button then goes to the field, after a key or a mouse. After a tap it does not, as focus in the field would open the keyboard. The send button shows once there is text or an attachment: an empty field has nothing to send. It is never disabled. Other controls go in `start` (more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What else belongs to the message you are writing, such as the message you reply to, or suggestions for what to ask, goes in `top`. When a keyboard user dismisses the nldd-message-quote of a reply there and the app removes it, focus goes to the field. A message you edit is edited in its own place: see `editing` on nldd-message. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
+          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in, so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. With only the send button, without controls in `start` and `end` or `attachable`, the text stays beside it, with the button at the last line, until it would scroll there: then it gets the full width too, with the button under it, so the scrollbar stands at the edge. It goes back beside the button as soon as it would not scroll there. Put an nldd-rich-text-editor in it for formatting and mentions: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in the `toolbar` of the editor: the composer hands them to its editor, sets the `size` of the toolbar to `sm`, the size of the other controls, and puts it above the text at the full width. It shows while there is text, or while the focus is in the composer or in a menu it opened: empty and without focus, the composer is one row, as without an editor. With only the send button the text stays beside it until it would scroll there, as in the plain field. With controls in `start` or `end`, the text gets the full width once the toolbar shows, and the controls go in a row under it, as in the chat apps with formatting. Past ten rows, or 40% of the messenger, the text scrolls inside the editor. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list; Cmd/Ctrl+Enter sends from a code block too, and checks a task on a task line. Sending fires `send` with the text. The composer then empties the field and keeps focus in it, so the next message can follow; cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. A press on another button, such as the paperclip or the cross of an attachment, leaves the focus where it is, so on a phone it does not open the keyboard. In a form, sending submits the form, with the text under `name`, before the field is emptied. With `attachable` you can add files: with a paperclip before the text, by dropping them, and by pasting them, such as a screenshot. Inside an nldd-messenger the whole conversation takes a drop. All three fire `attach` with the files, and the composer does nothing else with them: show each as an nldd-attachment and upload it. Check the type and the size there, for every file: `accept` only filters the file picker, as on a native input, and what is dropped or pasted can be anything. A dropped folder is left out. A control of your own in `attachment-action`, such as a plus with a menu, takes the place of the paperclip: call `showAttachmentPicker()` from it. Files and images the user adds go in `attachments`, each an nldd-attachment with `dismissible`. They stand in one row above the text, which scrolls sideways when they do not fit, so the field stays low however many there are. One you add later scrolls into view, and a screen reader hears how many there are. With an attachment there is something to send, so `send` then also fires without text, with an empty `value`. The composer does not keep the files: send them along and remove the attachments yourself, and cancel `send` while one is still `loading`. When a keyboard user removes one, focus goes to the next attachment, or to the field after the last one. A screen reader hears the name of each attachment the user adds or removes, from its `text`: one that stands there after an `attach`, and one that goes after its `dismiss`. A draft you put back and the attachments you clear after sending stay quiet. `maxlength` is the most characters a message may have. You can type and paste past it, so nothing is lost: the count shows under the field from 80% of the limit on, turns red past it with how many are too many, and a screen reader hears it when typing pauses. Past the limit the press sends nothing and puts focus in the field, and a screen reader hears the limit. With an nldd-rich-text-editor in it, the count is of its markdown. `invalid` is for a check of the app itself, such as a word that is not allowed. The border turns red and `error-text`, when set, stands under the field and describes it. The press sends nothing while it is `invalid`; take it away when the text changes. A message the server did not take is not the field's: it stands in the list, `unsent` on its nldd-message. `busy` is for an answer that is still coming in, from an assistant or a process. The send button becomes a stop button that fires `stop`, and Enter sends nothing, but you can keep writing. A press on the stop button leaves the focus where it is. Clear `busy` when the answer is in: focus on the stop button then goes to the field, after a key or a mouse. After a tap it does not, as focus in the field would open the keyboard. The send button shows once there is text or an attachment: an empty field has nothing to send. It is never disabled. Other controls go in `start` (more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What else belongs to the message you are writing, such as the message you reply to, or suggestions for what to ask, goes in `top`. When a keyboard user dismisses the nldd-message-quote of a reply there and the app removes it, focus goes to the field. A message you edit is edited in its own place: see `editing` on nldd-message. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
           "name": "NLDDMessageComposer",
           "members": [
             {
@@ -52896,6 +52924,16 @@
               },
               "default": "''",
               "attribute": "error-text"
+            },
+            {
+              "kind": "field",
+              "name": "noCollapse",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "no-collapse",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -53408,6 +53446,15 @@
               "description": "What is wrong with the text, under the field while `invalid`, and its description"
             },
             {
+              "name": "no-collapse",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "noCollapse",
+              "description": "With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom, such as in an nldd-messenger in the flow of the page: collapsed, it grows downward on focus and moves what stands under it."
+            },
+            {
               "name": "busy",
               "type": {
                 "text": "boolean"
@@ -53525,6 +53572,10 @@
             {
               "name": "",
               "description": "An nldd-rich-text-editor, in place of the plain textarea"
+            },
+            {
+              "name": "formatting-toolbar",
+              "description": "With an nldd-rich-text-editor, an nldd-toolbar with its controls, each with `rich-text-editor-command`: above the text, while there is text or the focus is in the composer. The composer sets its `size`."
             },
             {
               "name": "top",
@@ -53742,7 +53793,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it needs a height from you. For messages that scroll with the page, such as those on a page about an application, set `no-scroll`: the list grows with its messages, and the page scrolls. It opens at the latest message. With an nldd-message-list-marker with `variant=\"new\"`, and more new messages than fit under it, it opens with that marker at the top: the reader starts where they left off. It stays at the latest while new ones come in or an answer grows, as long as you are there: while the end of the latest message is in view, or within a line of it. Scroll up further to read back and it leaves you where you are, also when something above grows, such as an image that loads. Once the latest message is out of view, a button goes back to it. Do messages of others come in meanwhile, the button says how many: \"2 nieuwe berichten\". A message you send yourself (`outgoing`) always takes you to the latest. Give it the latest messages, some 50, and older ones as they are asked for: every message takes time to draw, and a long history at once keeps a phone busy for seconds. Near the top it fires `load-more`, and so it does while the messages do not fill it yet: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. Add a message that comes in to the list, also one from a server, such as with `hx-swap=\"beforeend\"` in htmx. A new list in its place starts the conversation again: the reader loses their place, and hears nothing of what came in. A reply links to the message it replies to: give each message an `id`, and the nldd-message-quote in the reply an `href` of `#` followed by that id, such as `href=\"#message-42\"`. A click on the quote scrolls to the message, puts the focus on it, so Tab goes on to its actions, and rings it for a moment. Is it not there yet, the list fires `load-more` with its id in `detail.id`, and again as each batch of older messages comes in, until it is there. It stops looking when the reader scrolls themselves, or when a batch brings no older messages: `loading` goes off and the first message is still the same. `goToMessage()` does the same from your own code, such as for a search result. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-message-list-marker between them starts a new run: a moment, \"Nieuw\" above the first message the reader has not seen, or something that happened, such as someone who was added. See nldd-message-list-marker. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. Between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Nor what comes into a list with nothing to read yet, empty or with only someone who is typing: the list cannot tell a conversation that loads from one that starts, so that is the conversation opening. A first message that comes as someone who was typing, a `busy` message that gets its text, is heard. Name the conversation with `accessible-label`. With `no-scroll` it groups, announces and links to a quoted message as it does in a messenger, and scrolls the page there. What belongs to a pane of its own stays out: it opens where the page starts, follows no new message, has no button to the latest and fires `load-more` only for a quote.",
+          "description": "A conversation: nldd-message elements from old to new. Put it in an nldd-messenger, with the nldd-message-composer under it: that gives it the height it scrolls in. On its own it needs a height from you. For messages that scroll with the page, such as those on a page about an application, set `no-scroll`: the list grows with its messages, and the page scrolls. It opens at the latest message. With an nldd-message-list-marker with `variant=\"new\"`, and more new messages than fit under it, it opens with that marker at the top: the reader starts where they left off. Put the marker in with the messages, also when the list gets another conversation: one that comes after them moves nothing. It stays at the latest while new ones come in or an answer grows, as long as you are there: while the end of the latest message is in view, or within a line of it. Scroll up further to read back and it leaves you where you are, also when something above grows, such as an image that loads. Once the latest message is out of view, a button goes back to it. Do messages of others come in meanwhile, the button says how many: \"2 nieuwe berichten\". A message you send yourself (`outgoing`) always takes you to the latest. Give it the latest messages, some 50, and older ones as they are asked for: every message takes time to draw, and a long history at once keeps a phone busy for seconds. Near the top it fires `load-more`, and so it does while the messages do not fill it yet: put the older messages before the first one, with `loading` on while they come, and the messages you were reading stay in place. Add a message that comes in to the list, also one from a server, such as with `hx-swap=\"beforeend\"` in htmx. A new list in its place starts the conversation again: the reader loses their place, and hears nothing of what came in. A reply links to the message it replies to: give each message an `id`, and the nldd-message-quote in the reply an `href` of `#` followed by that id, such as `href=\"#message-42\"`. A click on the quote scrolls to the message, puts the focus on it, so Tab goes on to its actions, and rings it for a moment. Is it not there yet, the list fires `load-more` with its id in `detail.id`, and again as each batch of older messages comes in, until it is there. It stops looking when the reader scrolls themselves, or when a batch brings no older messages: `loading` goes off and the first message is still the same. `goToMessage()` does the same from your own code, such as for a search result. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. An nldd-message-list-marker between them starts a new run: a moment, \"Nieuw\" above the first message the reader has not seen, or something that happened, such as someone who was added. See nldd-message-list-marker. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. In a personal conversation between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Nor what comes into a list with nothing to read yet, empty or with only someone who is typing: the list cannot tell a conversation that loads from one that starts, so that is the conversation opening. A first message that comes as someone who was typing, a `busy` message that gets its text, is heard. Name the conversation with `accessible-label`. With `no-scroll` it groups, announces and links to a quoted message as it does in a messenger, and scrolls the page there. What belongs to a pane of its own stays out: it opens where the page starts, follows no new message, has no button to the latest and fires `load-more` only for a quote.",
           "name": "NLDDMessageList",
           "members": [
             {
@@ -53871,7 +53922,7 @@
               },
               "default": "false",
               "fieldName": "hideAuthors",
-              "description": "Shows no name and no avatar beside the bubbles, for a conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it."
+              "description": "Shows no name and no avatar beside the bubbles, for a personal conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it."
             },
             {
               "name": "no-scroll",
@@ -66303,6 +66354,16 @@
               "default": "0"
             },
             {
+              "kind": "field",
+              "name": "_pending",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The text that waits for its two frames, written at once if the host leaves."
+            },
+            {
               "kind": "method",
               "name": "say",
               "return": {
@@ -66355,7 +66416,8 @@
                 "type": {
                   "text": "void"
                 }
-              }
+              },
+              "description": "Moved in the DOM, the host would keep an empty region: the text that\nwaits goes in at once, as `show` puts it."
             }
           ]
         }

@@ -132,100 +132,106 @@ nldd-shell
         accessible-label="Bericht aan team Uitvoering"
         placeholder="Bericht aan team Uitvoering"
         attachable
+        no-collapse
       >
-        <nldd-rich-text-editor>
-          <nldd-toolbar
-            slot="toolbar"
-            accessible-label="Opmaak"
-          >
-            <nldd-toolbar-item slot="start">
-              <nldd-segmented-control
-                appearance="neutral-base"
-                type="checkbox"
-                variant="icon"
-                accessible-label="Nadruk"
-              >
-                <nldd-segmented-control-item
-                  rich-text-editor-command="bold"
-                  value="bold"
-                  text="Vet"
-                  shortcut="Ctrl+B"
-                  shortcut-mac="Cmd+B"
-                  icon="bold"
-                ></nldd-segmented-control-item>
-                <nldd-segmented-control-item
-                  rich-text-editor-command="italic"
-                  value="italic"
-                  text="Cursief"
-                  shortcut="Ctrl+I"
-                  shortcut-mac="Cmd+I"
-                  icon="italic"
-                ></nldd-segmented-control-item>
-              </nldd-segmented-control>
-              <nldd-menu-group
-                slot="overflow"
-                text="Nadruk"
-              >
-                <nldd-menu-item
-                  type="checkbox"
-                  rich-text-editor-command="bold"
-                  text="Vet"
-                  icon="bold"
-                ></nldd-menu-item>
-                <nldd-menu-item
-                  type="checkbox"
-                  rich-text-editor-command="italic"
-                  text="Cursief"
-                  icon="italic"
-                ></nldd-menu-item>
-              </nldd-menu-group>
-            </nldd-toolbar-item>
-            <nldd-toolbar-item slot="start">
-              <nldd-toggle-button
-                appearance="neutral-base"
-                rich-text-editor-command="link"
-                variant="icon"
-                icon="link"
-                accessible-label="Link"
-                shortcut="Ctrl+K"
-                shortcut-mac="Cmd+K"
-              ></nldd-toggle-button>
+        <nldd-rich-text-editor></nldd-rich-text-editor>
+        <nldd-toolbar
+          slot="formatting-toolbar"
+          accessible-label="Opmaak"
+        >
+          <nldd-toolbar-item slot="start">
+            <nldd-segmented-control
+              appearance="neutral-base"
+              type="checkbox"
+              variant="icon"
+              accessible-label="Nadruk"
+            >
+              <nldd-segmented-control-item
+                rich-text-editor-command="bold"
+                value="bold"
+                text="Vet"
+                shortcut="Ctrl+B"
+                shortcut-mac="Cmd+B"
+                icon="bold"
+              ></nldd-segmented-control-item>
+              <nldd-segmented-control-item
+                rich-text-editor-command="italic"
+                value="italic"
+                text="Cursief"
+                shortcut="Ctrl+I"
+                shortcut-mac="Cmd+I"
+                icon="italic"
+              ></nldd-segmented-control-item>
+            </nldd-segmented-control>
+            <nldd-menu-group
+              slot="overflow"
+              text="Nadruk"
+            >
               <nldd-menu-item
-                slot="overflow"
                 type="checkbox"
-                rich-text-editor-command="link"
-                text="Link"
-                icon="link"
+                rich-text-editor-command="bold"
+                text="Vet"
+                icon="bold"
               ></nldd-menu-item>
-            </nldd-toolbar-item>
-            <nldd-toolbar-item slot="start">
-              <nldd-toggle-button
-                appearance="neutral-base"
-                rich-text-editor-command="bulletList"
-                variant="icon"
-                icon="bullet-list"
-                accessible-label="Opsomming"
-              ></nldd-toggle-button>
               <nldd-menu-item
-                slot="overflow"
                 type="checkbox"
-                rich-text-editor-command="bulletList"
-                text="Opsomming"
-                icon="bullet-list"
+                rich-text-editor-command="italic"
+                text="Cursief"
+                icon="italic"
               ></nldd-menu-item>
-            </nldd-toolbar-item>
-          </nldd-toolbar>
-        </nldd-rich-text-editor>
+            </nldd-menu-group>
+          </nldd-toolbar-item>
+          <nldd-toolbar-item slot="start">
+            <nldd-toggle-button
+              appearance="neutral-base"
+              rich-text-editor-command="link"
+              variant="icon"
+              icon="link"
+              accessible-label="Link"
+              shortcut="Ctrl+K"
+              shortcut-mac="Cmd+K"
+            ></nldd-toggle-button>
+            <nldd-menu-item
+              slot="overflow"
+              type="checkbox"
+              rich-text-editor-command="link"
+              text="Link"
+              icon="link"
+            ></nldd-menu-item>
+          </nldd-toolbar-item>
+          <nldd-toolbar-item slot="start">
+            <nldd-toggle-button
+              appearance="neutral-base"
+              rich-text-editor-command="bulletList"
+              variant="icon"
+              icon="bullet-list"
+              accessible-label="Opsomming"
+            ></nldd-toggle-button>
+            <nldd-menu-item
+              slot="overflow"
+              type="checkbox"
+              rich-text-editor-command="bulletList"
+              text="Opsomming"
+              icon="bullet-list"
+            ></nldd-menu-item>
+          </nldd-toolbar-item>
+        </nldd-toolbar>
       </nldd-message-composer>
     </nldd-simple-section>
   </nldd-page>
 </nldd-shell>
 ```
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. De waarde van de composer is dan Markdown.
+Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer, en de werkbalk met de opmaak in `slot="formatting-toolbar"` van de composer. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Zet `no-collapse` op de composer: hier staat hij niet onderaan een messenger, dus een composer die bij focus openklapt, groeit naar beneden en duwt weg wat eronder staat. De waarde van de composer is dan Markdown.
 
 ## Toegankelijkheid
 
 Wat je gratis krijgt: het label en de placeholder op het tekstvak of de editor, de sneltoets in de tooltip van de verstuurknop, en een nieuw bericht van een ander dat een schermlezer één keer hoort.
 
 Wat jij nog moet doen: een `accessible-label` op de composer die zegt aan wie het bericht gaat, een kop boven de berichten zodat iemand er met een schermlezer naartoe kan springen, en `describable` op een foto die iemand toevoegt en de `alt` die hij schrijft op de foto in het bericht.
+
+## Regels
+
+`nldd lint` controleert dit:
+
+- `rich-text-editor-toolbar-goes-composer`: In an nldd-message-composer, put the toolbar in slot="formatting-toolbar" of the composer, not in the editor.

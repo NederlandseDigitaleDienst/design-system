@@ -241,7 +241,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { tasks } from './rich-text-editor.tasks.js';
 import { codeCopy } from './rich-text-editor.code-copy.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
-import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { ScrollFadeController, scrollFadeSize } from '../../../assets/styles/scroll-fade.js';
 import { ToolbarBinding, StuckToolbar } from './rich-text-editor.toolbar.js';
 
 /** One change for `applyChanges()`: the text from `from` to `to` becomes
@@ -903,6 +903,39 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			userEvent: 'input',
 		});
 		this.view.focus();
+	}
+
+	/** @internal Takes the controls in `container` as those of its toolbar, as
+	 *  nldd-message-composer does with its `formatting-toolbar`; null lets go. */
+	_bindToolbar(container: Element | null): void {
+		this._toolbar.bind(container);
+		if (this.hasUpdated) this._toolbar.reflect();
+	}
+
+	/** @internal Puts the caret in view again, as a component around the
+	 *  editor does once it has the size a change gave it. */
+	_revealCaret(): void {
+		const view = this.view;
+		const caret = view?.coordsAtPos(view.state.selection.main.head);
+		if (!view || !caret) return;
+		// Only the editor's own scroller: CodeMirror's scrollIntoView also
+		// scrolls the page, and the field is in view already.
+		const scroller = view.scrollDOM;
+		const style = getComputedStyle(scroller);
+		const box = scroller.getBoundingClientRect();
+		// Clear of the padding and of the fade, which falls over the text while
+		// there is more to scroll; past the last line, that is the end.
+		const fade = scrollFadeSize(scroller);
+		const top = box.top + Math.max(parseFloat(style.paddingTop), fade);
+		const bottom = box.bottom - Math.max(parseFloat(style.paddingBottom), fade);
+		if (caret.bottom > bottom) scroller.scrollTop += caret.bottom - bottom;
+		else if (caret.top < top) scroller.scrollTop -= top - caret.top;
+	}
+
+	/** @internal Whether the text is more than the editor shows. */
+	_textScrolls(): boolean {
+		const scroller = this.view?.scrollDOM;
+		return Boolean(scroller) && scroller!.scrollHeight > scroller!.clientHeight + 1;
 	}
 
 	/** Escape hatch: run a command by name, so a toolbar can carry the name in its

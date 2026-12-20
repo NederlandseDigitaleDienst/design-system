@@ -280,6 +280,12 @@ describe('nldd-message-composer', () => {
 		// What is not the frame keeps its own press: text to select, a roving control.
 		expect(press(el.querySelector('[role="radio"]')!)).toBe(false);
 		expect(press(el.querySelector('nldd-message-quote')!)).toBe(false);
+		// The room around the controls is the frame too, and keeps the caret.
+		textarea(el).setSelectionRange(3, 8);
+		for (const part of ['top', 'start', 'end']) {
+			expect(press(el.shadowRoot!.querySelector(`.message-composer__${part}`)!)).toBe(true);
+			expect([textarea(el).selectionStart, textarea(el).selectionEnd]).toEqual([3, 8]);
+		}
 	});
 
 	describe('the send button', () => {
@@ -442,6 +448,48 @@ describe('nldd-message-composer', () => {
 			expect(textarea(el).scrollHeight).toBeLessThanOrEqual(textarea(el).clientHeight + 1);
 		});
 
+		it('shows the end of a long text that is pasted, also when it stacks and in an editor', async () => {
+			const long = Array.from({ length: 30 }, (_, i) => `Regel ${i} met wat tekst die doorloopt over de breedte van het veld`).join('\n');
+			for (const [attrs, inner] of [['', ''], ['attachable', ''], ['', '<nldd-rich-text-editor></nldd-rich-text-editor>']]) {
+				const pane = await fixture<HTMLElement>(`<div style="width: 400px; --context-messenger-text-max-height: 200px"><nldd-message-composer ${attrs}>${inner}</nldd-message-composer></div>`);
+				el = pane.querySelector('nldd-message-composer')!;
+				await settle();
+				el.focus();
+				await settle();
+				document.execCommand('insertText', false, long);
+				for (let i = 0; i < 4; i++) await settle();
+				const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor | null;
+				const scroller = (editor as unknown as { view?: EditorView } | null)?.view?.scrollDOM ?? textarea(el);
+				expect(stacked()).toBe(true);
+				// All the way, so the fade at the end does not fall over the last line.
+				expect(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop).toBeLessThan(1);
+				if (!editor) {
+					// Pasted at the start, the start shows.
+					textarea(el).setSelectionRange(0, 0);
+					document.execCommand('insertText', false, 'Hallo ');
+					for (let i = 0; i < 4; i++) await settle();
+					expect(textarea(el).scrollTop).toBe(0);
+				}
+				cleanup(pane);
+			}
+			el = undefined as unknown as NLDDMessageComposer;
+		});
+
+		it('measures again when only the height it may take changes, as when a keyboard opens', async () => {
+			const pane = await fixture<HTMLElement>('<div style="width: 300px; --context-messenger-text-max-height: 2000px"><nldd-message-composer></nldd-message-composer></div>');
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+			type(el, 'Hallo '.repeat(20));
+			await settle();
+			await settle();
+			expect(stacked()).toBe(false);
+			pane.style.setProperty('--context-messenger-text-max-height', '60px');
+			await settle();
+			await settle();
+			await settle();
+			expect(stacked()).toBe(true);
+		});
+
 		it('follows the width it gets', async () => {
 			await make(600);
 			type(el, 'Hallo '.repeat(8));
@@ -490,18 +538,26 @@ describe('nldd-message-composer', () => {
 			await userEvent.keyboard('{Shift}');
 		});
 
-		it('stays where a press in the text puts it', async () => {
+		it('stays where a press in the text puts it, also with two focus events, until the press ends', async () => {
 			el = await fixture<NLDDMessageComposer>('<nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer>');
 			await waitForUpdate(el);
+			const pointer = (type: string) => textarea(el).dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true }));
 			textarea(el).setSelectionRange(0, 0);
-			textarea(el).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			pointer('pointerdown');
+			textarea(el).focus();
+			// Safari can focus twice for one press, and then puts the caret.
+			textarea(el).blur();
 			textarea(el).focus();
 			await new Promise((resolve) => requestAnimationFrame(resolve));
 			expect(textarea(el).selectionStart).toBe(0);
-			// A press in the text that had the focus already is forgotten on blur.
-			textarea(el).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			pointer('pointerup');
+			await new Promise((resolve) => setTimeout(resolve));
+			// A press that scrolls the page instead focuses nothing, and is over.
 			textarea(el).setSelectionRange(5, 5);
 			textarea(el).blur();
+			pointer('pointerdown');
+			pointer('pointercancel');
+			await new Promise((resolve) => setTimeout(resolve));
 			textarea(el).setSelectionRange(0, 0);
 			el.focus();
 			await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -524,6 +580,25 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(el);
 			el.focus();
 			expect(textarea(el).selectionStart).toBe(el.value.length);
+			// Also a text the app puts back, such as a draft: it was set, not typed.
+			textarea(el).setSelectionRange(2, 2);
+			textarea(el).blur();
+			el.value = 'Ik stuur de offerte morgen op';
+			await waitForUpdate(el);
+			el.value = 'Een ander concept';
+			await waitForUpdate(el);
+			el.focus();
+			expect(textarea(el).selectionStart).toBe(el.value.length);
+		});
+
+		it('keeps the direction of a selection', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer>');
+			await waitForUpdate(el);
+			el.focus();
+			textarea(el).setSelectionRange(3, 8, 'backward');
+			textarea(el).blur();
+			el.focus();
+			expect([textarea(el).selectionStart, textarea(el).selectionEnd, textarea(el).selectionDirection]).toEqual([3, 8, 'backward']);
 		});
 	});
 
@@ -558,6 +633,110 @@ describe('nldd-message-composer', () => {
 	});
 
 	describe('with an nldd-rich-text-editor', () => {
+		const TOOLBAR = `
+			<nldd-toolbar slot="formatting-toolbar" accessible-label="Opmaak">
+				<nldd-toolbar-item slot="start">
+					<nldd-toggle-button rich-text-editor-command="bold" variant="icon" icon="bold" accessible-label="Vet"></nldd-toggle-button>
+					<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="bold" text="Vet"></nldd-menu-item>
+				</nldd-toolbar-item>
+			</nldd-toolbar>
+		`;
+
+		it('shows the formatting toolbar while the focus is in it, in a menu it opened, or while there is text', async () => {
+			el = await fixture(`
+				<div>
+					<button>Voor</button>
+					<nldd-message-composer>
+						<nldd-rich-text-editor></nldd-rich-text-editor>
+						${TOOLBAR}
+					</nldd-message-composer>
+					<div popover>
+						<button>Kop 2</button>
+					</div>
+				</div>
+			`);
+			const composer = el.querySelector('nldd-message-composer')!;
+			const toolbar = () => composer.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!;
+			await waitForUpdate(composer);
+			expect(toolbar().hasAttribute('hidden')).toBe(true);
+			expect(el.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
+			composer.focus();
+			await waitForUpdate(composer);
+			expect(toolbar().hasAttribute('hidden')).toBe(false);
+			// A menu of the toolbar that stands elsewhere keeps it.
+			const popover = el.querySelector<HTMLElement>('[popover]')!;
+			popover.showPopover();
+			popover.querySelector('button')!.focus();
+			await waitForUpdate(composer);
+			expect(toolbar().hasAttribute('hidden')).toBe(false);
+			el.querySelector<HTMLElement>(':scope > button')!.focus();
+			popover.hidePopover();
+			await waitForUpdate(composer);
+			expect(toolbar().hasAttribute('hidden')).toBe(true);
+			// With a draft in it, it stays.
+			composer.value = 'Een concept';
+			await waitForUpdate(composer);
+			expect(toolbar().hasAttribute('hidden')).toBe(false);
+		});
+
+		it('stays open while a press on a control takes the focus to nowhere, as Safari does', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+					${TOOLBAR}
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			el.focus();
+			await waitForUpdate(el);
+			const hidden = () => el.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden');
+			expect(hidden()).toBe(false);
+			const bold = el.querySelector('[rich-text-editor-command="bold"]')!;
+			bold.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			(document.activeElement as HTMLElement).blur();
+			await waitForUpdate(el);
+			expect(hidden()).toBe(false);
+			// The click puts the focus back in the text.
+			el.focus();
+			dispatchEvent(new PointerEvent('pointerup'));
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			await waitForUpdate(el);
+			expect(hidden()).toBe(false);
+			// A press that leaves the focus nowhere collapses once it is over.
+			bold.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			(document.activeElement as HTMLElement).blur();
+			dispatchEvent(new PointerEvent('pointerup'));
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			await waitForUpdate(el);
+			expect(hidden()).toBe(true);
+		});
+
+		it('hands the controls of the formatting toolbar to the editor, and takes them back', async () => {
+			el = await fixture(`
+				<nldd-message-composer value="Hallo">
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+					${TOOLBAR}
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await editor.updateComplete;
+			const bold = el.querySelector('nldd-toggle-button')!;
+			editor.focus();
+			bold.shadowRoot!.querySelector('button')!.click();
+			await editor.updateComplete;
+			const bolded = editor.value;
+			expect(bolded).toContain('**');
+			editor.remove();
+			bold.shadowRoot!.querySelector('button')!.click();
+			expect(editor.value).toBe(bolded);
+			await waitForUpdate(el);
+			// Without an editor there is nothing to format.
+			el.focus();
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden')).toBe(true);
+		});
+
 		it('takes the place of the textarea and sets the editor up', async () => {
 			el = await fixture(`
 				<nldd-message-composer accessible-label="Bericht" placeholder="Schrijf een bericht">
@@ -576,7 +755,7 @@ describe('nldd-message-composer', () => {
 			expect(editor.placeholder).toBe('Schrijf een bericht');
 		});
 
-		it('sets the editor toolbar to sm, also one put in later', async () => {
+		it('sets a toolbar put in later to sm, also one the app left in the editor', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
 					<nldd-rich-text-editor>
@@ -585,13 +764,9 @@ describe('nldd-message-composer', () => {
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
-			const editor = el.querySelector('nldd-rich-text-editor')!;
-			expect(editor.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
-			expect(el.shadowRoot!.querySelector('.message-composer')!.classList.contains('has-toolbar')).toBe(true);
-			editor.querySelector('nldd-toolbar')!.remove();
-			const later = document.createElement('nldd-toolbar');
-			later.slot = 'toolbar';
-			editor.append(later);
+			expect(el.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
+			const later = Object.assign(document.createElement('nldd-toolbar'), { slot: 'formatting-toolbar' });
+			el.append(later);
 			await waitForUpdate(el);
 			expect(later.getAttribute('size')).toBe('sm');
 		});
@@ -611,14 +786,8 @@ describe('nldd-message-composer', () => {
 		it('rings the composer for focus in the text, not for a control in the toolbar', async () => {
 			el = await fixture(`
 				<nldd-message-composer>
-					<nldd-rich-text-editor>
-						<nldd-toolbar slot="toolbar" accessible-label="Opmaak">
-							<nldd-toolbar-item slot="start">
-								<nldd-toggle-button rich-text-editor-command="bold" variant="icon" icon="bold" accessible-label="Vet"></nldd-toggle-button>
-								<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="bold" text="Vet"></nldd-menu-item>
-							</nldd-toolbar-item>
-						</nldd-toolbar>
-					</nldd-rich-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+					${TOOLBAR}
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
@@ -658,40 +827,103 @@ describe('nldd-message-composer', () => {
 		it('lets go of an editor that is taken out', async () => {
 			el = await fixture(`
 				<nldd-message-composer maxlength="10">
-					<nldd-rich-text-editor>
-						<nldd-toolbar slot="toolbar" accessible-label="Opmaak"></nldd-toolbar>
-					</nldd-rich-text-editor>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
 				</nldd-message-composer>
 			`);
 			await waitForUpdate(el);
 			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
-			expect(frame(el).classList.contains('has-toolbar')).toBe(true);
+			expect(frame(el).classList.contains('has-editor')).toBe(true);
 			editor.remove();
 			await waitForUpdate(el);
-			expect(frame(el).classList.contains('has-toolbar')).toBe(false);
+			expect(frame(el).classList.contains('has-editor')).toBe(false);
 			expect(editor.describedByParts).toEqual([]);
 			document.body.append(editor);
 			editor.value = 'Elders';
 			await editor.updateComplete;
 			await el.updateComplete;
 			expect(el.value).toBe('');
-			editor.querySelector('nldd-toolbar')!.remove();
-			editor.append(Object.assign(document.createElement('nldd-toolbar'), { slot: 'toolbar' }));
-			await waitForUpdate(el);
-			expect(frame(el).classList.contains('has-toolbar')).toBe(false);
 			editor.remove();
 		});
 
-		it('stacks: the text over the full width, the controls in a row under it', async () => {
-			el = await fixture(`
-				<nldd-message-composer>
-					<nldd-rich-text-editor></nldd-rich-text-editor>
-				</nldd-message-composer>
-			`);
-			await waitForUpdate(el);
-			const frame = el.shadowRoot!.querySelector('.message-composer')!;
-			expect(frame.classList.contains('has-editor')).toBe(true);
-			expect(frame.classList.contains('has-toolbar')).toBe(false);
+		describe('lays out', () => {
+			let unloadTokens: () => void;
+			beforeEach(() => { unloadTokens = loadTokens(); });
+			afterEach(() => unloadTokens());
+
+			const settle = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+			const stacked = (composer: Element) => composer.shadowRoot!.querySelector('.message-composer')!.classList.contains('is-stacked');
+
+			it('with controls: one row while empty and without focus, stacked with the toolbar', async () => {
+				el = await fixture(`
+					<nldd-message-composer attachable>
+						<nldd-rich-text-editor></nldd-rich-text-editor>
+						${TOOLBAR}
+					</nldd-message-composer>
+				`);
+				await waitForUpdate(el);
+				expect(stacked(el)).toBe(false);
+				el.focus();
+				await waitForUpdate(el);
+				expect(stacked(el)).toBe(true);
+				(document.activeElement as HTMLElement | null)?.blur();
+				el.querySelector<HTMLElement>('nldd-rich-text-editor')!.blur();
+				await waitForUpdate(el);
+				expect(stacked(el)).toBe(false);
+			});
+
+			it('with no-collapse: the toolbar and the row of controls, also empty and without focus', async () => {
+				el = await fixture(`
+					<nldd-message-composer attachable no-collapse>
+						<nldd-rich-text-editor></nldd-rich-text-editor>
+						${TOOLBAR}
+					</nldd-message-composer>
+				`);
+				await waitForUpdate(el);
+				expect(stacked(el)).toBe(true);
+				expect(el.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden')).toBe(false);
+				el.noCollapse = false;
+				await waitForUpdate(el);
+				expect(stacked(el)).toBe(false);
+				expect(el.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden')).toBe(true);
+			});
+
+			it('with only the send button: beside it until the text would scroll there, and back as soon as it would not', async () => {
+				const pane = await fixture<HTMLElement>(`
+					<div style="width: 320px; --context-messenger-text-max-height: 120px">
+						<nldd-message-composer>
+							<nldd-rich-text-editor></nldd-rich-text-editor>
+							${TOOLBAR}
+						</nldd-message-composer>
+					</div>
+				`);
+				el = pane.querySelector('nldd-message-composer')!;
+				const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+				await waitForUpdate(el);
+				el.focus();
+				await waitForUpdate(el);
+				expect(stacked(el)).toBe(false);
+				const send = () => el.shadowRoot!.querySelector('.message-composer__primary-button')!.getBoundingClientRect();
+				const text = () => el.shadowRoot!.querySelector('.message-composer__input-area')!.getBoundingClientRect();
+				editor.value = 'Hallo';
+				await editor.updateComplete;
+				await settle();
+				await settle();
+				expect(stacked(el)).toBe(false);
+				expect(send().left).toBeGreaterThanOrEqual(text().right - 1);
+				// Long enough to scroll beside the button.
+				editor.value = Array.from({ length: 8 }, (_, i) => `Regel ${i}`).join('\n\n');
+				await editor.updateComplete;
+				for (let i = 0; i < 4; i++) await settle();
+				expect(stacked(el)).toBe(true);
+				expect(send().top).toBeGreaterThanOrEqual(text().bottom - 1);
+				// Short again: back beside it, and it stays there.
+				editor.value = 'Hallo';
+				await editor.updateComplete;
+				for (let i = 0; i < 4; i++) await settle();
+				expect(stacked(el)).toBe(false);
+				for (let i = 0; i < 4; i++) await settle();
+				expect(stacked(el)).toBe(false);
+			});
 		});
 
 		it('sends the editor text when the editor asks, and empties both', async () => {

@@ -121,7 +121,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 	const states = {
 		'has-editor': component._editor !== null,
 		'is-stacked': component._stacked,
-		'has-toolbar': component._hasToolbar,
+		'has-toolbar': component._showsToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
 		'is-empty': !component._canSend && !component.busy,
@@ -151,7 +151,13 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			<div class="message-composer__main">
 				<div class="message-composer__single-line-total-room-measure">
 					<span class="message-composer__single-line-text-measure">${component._editor ? '' : component.value.trimEnd()}</span>
-					<span class="message-composer__beside-text-measure">${component._editor || !component._scrolled ? '' : `${component.value}\u200b`}</span>
+					<span class="message-composer__beside-text-measure">${component._editor || !component._stacksOnScroll || !component._scrolled ? '' : `${component.value}\u200b`}</span>
+					<span class="message-composer__caret-measure"></span>
+				</div>
+				<div class="message-composer__formatting-toolbar"
+					?hidden=${!component._showsToolbar}
+				>
+					<slot name="formatting-toolbar" @slotchange=${component._handleFormattingToolbarSlotChange}></slot>
 				</div>
 				<div class="message-composer__start"
 					?hidden=${!hasStart}

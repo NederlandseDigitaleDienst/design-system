@@ -867,9 +867,9 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "rich-text-editor-command-needs-editor",
-		"message": "A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor or inside an element with `rich-text-editor-for`, or it drives no editor.",
+		"message": "A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor, inside an element with `rich-text-editor-for`, or in the `formatting-toolbar` of an nldd-message-composer with an editor, or it drives no editor.",
 		"context": "[rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
-		"assert": "nldd-rich-text-editor [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"]) [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"])[rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
+		"assert": "nldd-rich-text-editor [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"]) [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"])[rich-text-editor-command]:not([rich-text-editor-command=\"\"]), nldd-message-composer:has(> nldd-rich-text-editor) > [slot=\"formatting-toolbar\"] [rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
 		"properties": [
 			"richTextEditorCommand",
 			"richTextEditorFor"
@@ -889,6 +889,11 @@ export const devRules: DevRule[] = [
 		"id": "rich-text-editor-tag-renamed",
 		"message": "This editor is now `nldd-rich-text-editor`, beside nldd-rich-text that shows what it writes. Rename the tag, its import and its class, here and on every page.",
 		"context": "nldd-text-editor"
+	},
+	{
+		"id": "rich-text-editor-toolbar-goes-composer",
+		"message": "In an nldd-message-composer, put the toolbar in slot=\"formatting-toolbar\" of the composer, not in the editor.",
+		"context": "nldd-message-composer > nldd-rich-text-editor > nldd-toolbar[slot=\"toolbar\"]"
 	},
 	{
 		"id": "rich-text-editor-typeahead-query-invalid",

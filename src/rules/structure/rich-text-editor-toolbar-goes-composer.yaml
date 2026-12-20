@@ -1,0 +1,7 @@
+severity: warn
+context: 'nldd-message-composer > nldd-rich-text-editor > nldd-toolbar[slot=toolbar]'
+message: 'In an nldd-message-composer, put the toolbar in slot="formatting-toolbar" of the composer, not in the editor.'
+see: patronen/send-a-message
+examples:
+  passed: ['<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor><nldd-toolbar slot="formatting-toolbar" accessible-label="Opmaak"></nldd-toolbar></nldd-message-composer>', '<nldd-rich-text-editor><nldd-toolbar slot="toolbar" accessible-label="Opmaak"></nldd-toolbar></nldd-rich-text-editor>']
+  failed: ['<nldd-message-composer><nldd-rich-text-editor><nldd-toolbar slot="toolbar" accessible-label="Opmaak"></nldd-toolbar></nldd-rich-text-editor></nldd-message-composer>']

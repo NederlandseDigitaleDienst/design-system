@@ -319,6 +319,36 @@ const people = [
 ];
 const findPeople = (query: string) => people.filter((person) => person.text.toLowerCase().includes(query.toLowerCase()));
 
+const formattingToolbar = html`
+	<nldd-toolbar
+		slot="formatting-toolbar"
+		accessible-label="Opmaak"
+	>
+		<nldd-toolbar-item slot="start">
+			<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
+				<nldd-segmented-control-item rich-text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
+				<nldd-segmented-control-item rich-text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
+			</nldd-segmented-control>
+			<nldd-menu-group slot="overflow" text="Nadruk">
+				<nldd-menu-item type="checkbox" rich-text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
+				<nldd-menu-item type="checkbox" rich-text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
+			</nldd-menu-group>
+		</nldd-toolbar-item>
+		<nldd-toolbar-item slot="start">
+			<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="inlineCode" variant="icon" icon="code" accessible-label="Code" shortcut="Ctrl+E" shortcut-mac="Cmd+E"></nldd-toggle-button>
+			<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="inlineCode" text="Code" icon="code"></nldd-menu-item>
+		</nldd-toolbar-item>
+		<nldd-toolbar-item slot="start">
+			<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="link" variant="icon" icon="link" accessible-label="Link" shortcut="Ctrl+K" shortcut-mac="Cmd+K"></nldd-toggle-button>
+			<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="link" text="Link" icon="link"></nldd-menu-item>
+		</nldd-toolbar-item>
+		<nldd-toolbar-item slot="start">
+			<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="bulletList" variant="icon" icon="bullet-list" accessible-label="Opsomming"></nldd-toggle-button>
+			<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="bulletList" text="Opsomming" icon="bullet-list"></nldd-menu-item>
+		</nldd-toolbar-item>
+	</nldd-toolbar>
+`;
+
 export const MetEenEditor = {
 	name: 'Met een editor',
 	render: () => html`
@@ -330,35 +360,8 @@ export const MetEenEditor = {
 			@dismiss=${dismiss}
 			@send=${log}
 		>
-			<nldd-rich-text-editor .mentionSource=${findPeople}>
-				<nldd-toolbar
-					slot="toolbar"
-					accessible-label="Opmaak"
-				>
-					<nldd-toolbar-item slot="start">
-						<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
-							<nldd-segmented-control-item rich-text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
-							<nldd-segmented-control-item rich-text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
-						</nldd-segmented-control>
-						<nldd-menu-group slot="overflow" text="Nadruk">
-							<nldd-menu-item type="checkbox" rich-text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
-							<nldd-menu-item type="checkbox" rich-text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
-						</nldd-menu-group>
-					</nldd-toolbar-item>
-					<nldd-toolbar-item slot="start">
-						<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="inlineCode" variant="icon" icon="code" accessible-label="Code" shortcut="Ctrl+E" shortcut-mac="Cmd+E"></nldd-toggle-button>
-						<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="inlineCode" text="Code" icon="code"></nldd-menu-item>
-					</nldd-toolbar-item>
-					<nldd-toolbar-item slot="start">
-						<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="link" variant="icon" icon="link" accessible-label="Link" shortcut="Ctrl+K" shortcut-mac="Cmd+K"></nldd-toggle-button>
-						<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="link" text="Link" icon="link"></nldd-menu-item>
-					</nldd-toolbar-item>
-					<nldd-toolbar-item slot="start">
-						<nldd-toggle-button appearance="neutral-base" rich-text-editor-command="bulletList" variant="icon" icon="bullet-list" accessible-label="Opsomming"></nldd-toggle-button>
-						<nldd-menu-item slot="overflow" type="checkbox" rich-text-editor-command="bulletList" text="Opsomming" icon="bullet-list"></nldd-menu-item>
-					</nldd-toolbar-item>
-				</nldd-toolbar>
-			</nldd-rich-text-editor>
+			<nldd-rich-text-editor .mentionSource=${findPeople}></nldd-rich-text-editor>
+			${formattingToolbar}
 			<nldd-icon-button
 				slot="attachment-action"
 				appearance="neutral-transparent"
@@ -394,12 +397,21 @@ export const MetEenEditor = {
 				accessible-label="Dicteer"
 			></nldd-toggle-button>
 		</nldd-message-composer>
+		<nldd-spacer size="24"></nldd-spacer>
+		<nldd-message-composer
+			placeholder="Schrijf een bericht aan team Uitvoering"
+			accessible-label="Bericht"
+			@send=${log}
+		>
+			<nldd-rich-text-editor .mentionSource=${findPeople}></nldd-rich-text-editor>
+			${formattingToolbar}
+		</nldd-message-composer>
 	`,
 	parameters: {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met een `nldd-rich-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De tekst krijgt dan de volle breedte, met de werkbalk erboven op maat sm, en de knoppen staan in een rij eronder. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
+				story: 'Met een `nldd-rich-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De werkbalk staat in `formatting-toolbar` van de composer, op maat sm boven de tekst, en de composer koppelt hem aan de editor. Met focus of tekst krijgt de tekst de volle breedte, en staan de knoppen in een rij eronder. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Leeg en zonder focus laat de composer de werkbalk weg en is hij één rij, zoals zonder editor. De tweede heeft alleen een verstuurknop: de tekst staat dan naast de knop tot hij daar zou scrollen. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
 			},
 		},
 	},

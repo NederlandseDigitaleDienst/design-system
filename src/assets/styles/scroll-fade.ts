@@ -22,6 +22,12 @@ const fade = (to: string) => css`linear-gradient(
 	transparent 100%
 )`;
 
+/** How far the fade reaches into `scroller`: what a caret needs to stay
+ *  clear of it. The same token as the animation range below. */
+export function scrollFadeSize(scroller: Element): number {
+	return parseFloat(getComputedStyle(scroller).getPropertyValue('--primitives-space-24')) || 0;
+}
+
 /**
  * A fade at the edge of a scroll container where more content waits: at the
  * bottom while you can scroll down, at the top once you have scrolled. With

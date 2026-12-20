@@ -128,7 +128,9 @@ export const messageComposerStyles = css`
 	.message-composer__main {
 		display: grid;
 		position: relative;
-		grid-template-areas: "start input end";
+		grid-template-areas:
+			"toolbar toolbar toolbar"
+			"start input end";
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		/* Safari keeps the height of an auto row when a wider text area needs fewer lines. */
 		grid-auto-rows: max-content;
@@ -137,6 +139,7 @@ export const messageComposerStyles = css`
 
 	.message-composer.is-stacked .message-composer__main {
 		grid-template-areas:
+			"toolbar toolbar toolbar"
 			"input input input"
 			"start . end";
 	}
@@ -168,6 +171,25 @@ export const messageComposerStyles = css`
 		overflow-wrap: break-word;
 	}
 
+	.message-composer__formatting-toolbar {
+		grid-area: toolbar;
+		padding: var(--_message-composer-inset);
+	}
+
+	.message-composer__formatting-toolbar[hidden] {
+		display: none;
+	}
+
+	.message-composer__caret-measure {
+		box-sizing: border-box;
+		display: block;
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		white-space: pre-wrap;
+		overflow-wrap: break-word;
+	}
+
 	.message-composer__start,
 	.message-composer__end {
 		display: flex;
@@ -190,7 +212,7 @@ export const messageComposerStyles = css`
 		padding-inline-start: 0;
 	}
 
-	.message-composer.is-empty:not(.has-end, .has-editor) .message-composer__end {
+	.message-composer.is-empty:not(.has-end) .message-composer__end {
 		display: none;
 	}
 
@@ -239,6 +261,7 @@ export const messageComposerStyles = css`
 	}
 
 	.message-composer__input-area {
+		box-sizing: border-box;
 		grid-area: input;
 		min-height: calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2);
 		font: var(--_message-composer-text-font);
@@ -246,17 +269,19 @@ export const messageComposerStyles = css`
 
 	.message-composer.has-editor .message-composer__input-area {
 		--context-inset-top: 0px;
-		--context-rich-text-editor-padding-inline: calc(var(--_message-composer-inline-padding) - var(--_message-composer-inset));
-		--context-rich-text-editor-stuck-gap: 0px;
-		--context-rich-text-editor-toolbar-gap: var(--_message-composer-inset);
-		--context-rich-text-editor-toolbar-text-gap: 0px;
+		--context-rich-text-editor-padding-inline: var(--_message-composer-inset);
 		--context-rich-text-editor-padding-block: var(--_message-composer-text-padding-block);
 		--context-rich-text-editor-max-height: var(--_message-composer-text-max-height);
-		padding: 0 var(--_message-composer-inset);
+		padding-inline: calc(var(--_message-composer-inline-padding) - var(--_message-composer-inset));
 	}
 
-	.message-composer.has-toolbar .message-composer__input-area {
-		padding-block-start: var(--_message-composer-inset);
+	.message-composer.has-editor:not(.is-stacked, .is-empty) .message-composer__input-area,
+	.message-composer.has-editor.has-end:not(.is-stacked) .message-composer__input-area {
+		padding-inline-end: calc(var(--_message-composer-text-controls-gap) - var(--_message-composer-inset));
+	}
+
+	.message-composer.has-editor:not(.is-stacked) .message-composer__main:has(.message-composer__start:not([hidden])) .message-composer__input-area {
+		padding-inline-start: 0;
 	}
 
 	.message-composer__input {

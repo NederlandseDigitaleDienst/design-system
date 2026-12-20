@@ -10,20 +10,25 @@
  * the send button, without controls in `start` and `end` or `attachable`, the
  * text stays beside it, with the button at the last line, until it would
  * scroll there: then it gets the full width too, with the button under it, so
- * the scrollbar stands at the edge. It goes back beside the button once it
- * fits there with a line to spare.
+ * the scrollbar stands at the edge. It goes back beside the button as soon as
+ * it would not scroll there.
  *
- * Put an nldd-rich-text-editor in it for formatting, mentions and a toolbar: the
- * composer makes it `embedded`, gives it `enter-sends`, one row to start from
- * and ten at most (`rows` and `max-rows`, unless you set them), and its own
+ * Put an nldd-rich-text-editor in it for formatting and mentions: the composer
+ * makes it `embedded`, gives it `enter-sends`, one row to start from and ten at
+ * most (`rows` and `max-rows`, unless you set them), and its own
  * `accessible-label` and `placeholder`, and the editor takes the place of the
- * textarea. The text, with the toolbar of the editor above it, then has the full
- * width, and the controls of `start` and `end` and the send button go in a row
- * under it, as in the chat apps with formatting. The composer sets the `size` of
- * that toolbar to `sm`, the size of the other controls. Past ten rows, or 40% of
- * the messenger, the text scrolls inside the editor, under its toolbar. The ring
- * goes round the composer while the text has focus; a control in the toolbar has
- * its own.
+ * textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in
+ * the `toolbar` of the editor: the composer hands them to its editor, sets the
+ * `size` of the toolbar to `sm`, the size of the other controls, and puts it
+ * above the text at the full width. It shows while there is text, or while the
+ * focus is in the composer or in a menu it opened: empty and without focus,
+ * the composer is one row, as without an editor. With only the send button the
+ * text stays beside it until it would scroll there, as in the plain field.
+ * With controls in `start` or `end`, the text gets the full width once the
+ * toolbar shows, and the controls go in a row under it, as in the chat apps
+ * with formatting. Past ten rows, or 40% of the messenger, the text scrolls
+ * inside the editor. The ring goes round the composer while the text has
+ * focus; a control in the toolbar has its own.
  *
  * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a
  * touch screen Enter starts a new line and the button sends, as in the
@@ -104,6 +109,7 @@
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
  * @attr {string} error-text - What is wrong with the text, under the field while `invalid`, and its description
+ * @attr {boolean} no-collapse - With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom, such as in an nldd-messenger in the flow of the page: collapsed, it grows downward on focus and moves what stands under it.
  * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
  * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
@@ -116,6 +122,7 @@
  * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
  *
  * @slot - An nldd-rich-text-editor, in place of the plain textarea
+ * @slot formatting-toolbar - With an nldd-rich-text-editor, an nldd-toolbar with its controls, each with `rich-text-editor-command`: above the text, while there is text or the focus is in the composer. The composer sets its `size`.
  * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to, suggestions
  * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
  * @slot attachment-action - With `attachable`, a control in place of the paperclip, such as a plus with a menu that calls `showAttachmentPicker()`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets its `size`. Without `attachable` it is not shown.
@@ -136,7 +143,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
+import { releaseScrollFade, scrollFadeSize } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
@@ -163,20 +170,34 @@ let growsWithText: boolean | undefined;
 /* Read for all of them before any writes: a page can have more than one. */
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	growsWithText ??= CSS.supports('field-sizing', 'content');
+	// An editor with only the send button beside it, and text in it.
+	const editors = composers.map((composer) => composer._editor !== null && composer._stacksOnScroll && composer.value !== '');
 	const wraps = composers.map((composer) => composer._textWraps());
-	const scrolls = composers.map((composer) => composer._textScrolls());
+	const scrolls = composers.map((composer, index) => (editors[index] ? composer._editor!._textScrolls() : composer._textScrolls()));
 	// Stacked, the text is wider and may not scroll there, so it is measured
-	// beside the controls: it goes back once it would not scroll there.
-	const stacked = composers.map((composer, index) => growsWithText && wraps[index] && composer._stacksOnScroll && composer._scrolled);
+	// beside the controls: it goes back once it would not scroll there. An
+	// editor is given that width for a moment, a textarea a copy of its text.
+	const stacked = composers.map((composer, index) => composer._scrolled && (editors[index] || (growsWithText && wraps[index] && composer._stacksOnScroll)));
 	const rooms = composers.map((composer, index) => (stacked[index] ? composer._roomBeside() : 0));
 	composers.forEach((composer, index) => {
-		if (stacked[index]) composer._setBesideWidth(rooms[index]);
+		if (stacked[index]) composer._setBesideWidth(rooms[index], editors[index]);
 	});
-	const fits = composers.map((composer, index) => stacked[index] && composer._textFitsBeside());
+	const fits = composers.map((composer, index) => stacked[index] && (editors[index] ? !composer._editor!._textScrolls() : composer._textFitsBeside()));
 	composers.forEach((composer, index) => {
-		composer._wraps = wraps[index];
-		composer._scrolled = wraps[index] && (composer._scrolled ? !fits[index] : scrolls[index]);
+		if (stacked[index] && editors[index]) composer._setBesideWidth(null, true);
 	});
+	// After a change by the user, once the layout holds: the browser put the
+	// caret in view before the field grew or moved, so it is put there again.
+	const following = composers.filter((composer, index) => {
+		const wrapped = composer._wraps;
+		const scrolled = composer._scrolled;
+		composer._wraps = wraps[index];
+		composer._scrolled = (editors[index] || wraps[index]) && (scrolled ? !fits[index] : scrolls[index]);
+		return composer._followsCaret && composer._wraps === wrapped && composer._scrolled === scrolled;
+	});
+	for (const composer of following) composer._placeCaretMeasure();
+	const caretTops = following.map((composer) => composer._scrollTopForCaret());
+	following.forEach((composer, index) => composer._scrollToCaret(caretTops[index]));
 	for (const composer of composers) composer._releaseFades();
 });
 
@@ -217,6 +238,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: String, attribute: 'error-text' })
 	errorText = '';
 
+	@property({ type: Boolean, reflect: true, attribute: 'no-collapse' })
+	noCollapse = false;
+
 
 	@property({ type: Boolean, reflect: true })
 	busy = false;
@@ -251,13 +275,32 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_hasEnd = false;
 
-	/** @internal Whether the editor has an nldd-toolbar in its `toolbar` slot. */
+	/** @internal Whether `formatting-toolbar` holds a toolbar. */
 	@state()
 	_hasToolbar = false;
+
+	/** The toolbar in `formatting-toolbar`, which the editor takes the controls of. */
+	private _formattingToolbar: Element | null = null;
 
 	/** @internal Whether the text of the editor has focus, not a control in its toolbar. */
 	@state()
 	_editorTextFocused = false;
+
+	/** @internal Whether the focus is in the composer, or in what a control of
+	 *  it opened. */
+	@state()
+	_focusWithin = false;
+
+	/** With focus or with text, or with `no-collapse`: an editor shows all it has. */
+	private get _expanded(): boolean {
+		return this.noCollapse || this._focusWithin || this.value !== '';
+	}
+
+	/** @internal The formatting toolbar shows with focus or with text, or with
+	 *  `no-collapse`: an empty composer without focus stays small. */
+	get _showsToolbar(): boolean {
+		return this._hasToolbar && this._editor !== null && this._expanded;
+	}
 
 	/** @internal Whether `top` holds anything, so an empty one takes no room. */
 	@state()
@@ -290,9 +333,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return !this._hasStart && !this.attachable && !this._hasEnd;
 	}
 
-	/** @internal Whether the text stands above the controls, at the full width. */
+	/** @internal Whether the text stands above the controls, at the full width.
+	 *  With an editor and controls: once its toolbar shows. */
 	get _stacked(): boolean {
-		if (this._editor !== null) return true;
+		if (this._editor !== null) return this._stacksOnScroll ? this._scrolled : this._expanded;
 		if (!this._wraps) return false;
 		return this._stacksOnScroll ? this._scrolled : true;
 	}
@@ -307,7 +351,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  and its `send`, which the composer's takes the place of. */
 	private _embedded = new EmbeddedEditorController(this, {
 		onSend: () => this._send(),
-		onToolbar: (hasToolbar) => { this._hasToolbar = hasToolbar; },
 	});
 
 	/** Watches for attachments that come and go, also inside an element of the app. */
@@ -363,6 +406,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.addEventListener('input', (event) => {
 			if (!this._editor || event.target !== this._editor) return;
 			this._valueFromInput = this._editor.value !== this.value;
+			this._followsCaret = true;
 			this.value = this._editor.value;
 			this._count.schedule();
 		});
@@ -371,12 +415,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.addEventListener('focusin', (event) => {
 			const path = event.composedPath();
 			this._editorTextFocused = this._editor !== null && path.includes(this._editor) && !path.some((node) => node instanceof Element && node.localName === 'nldd-toolbar');
+			this._focusWithin = true;
+			this._focusLeftInPress = false;
 		});
-		this.addEventListener('focusout', () => {
+		this.addEventListener('focusout', (event) => {
 			this._editorTextFocused = false;
+			this._followFocusOut(event.relatedTarget);
 		});
 		this.addEventListener('dismiss', this._handleAttachmentDismiss);
 		this.addEventListener('mousedown', this._handlePress, true);
+		this.addEventListener('pointerdown', this._handlePointerDown, true);
 		// Before the editor, which would put the text of a file in the message.
 		this.addEventListener('paste', this._handlePaste, true);
 	}
@@ -402,18 +450,31 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
+		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
+		this._focusWithin = false;
 	}
 
 	/** Whether a press in the text itself is focusing it, which puts the caret
 	 *  where it lands. */
 	private _pressingText = false;
 
-	/** Where the caret was when the field lost the focus, in the text it had. */
-	private _selection: { value: string; start: number; end: number } | null = null;
+	/** Where the caret was when the field lost the focus, in the text it had.
+	 *  A text the app sets forgets it. */
+	private _selection: { start: number; end: number; direction: 'forward' | 'backward' | 'none' } | null = null;
 
-	/** @internal */
+	/** @internal Until the press is over: Safari can fire more than one focus
+	 *  event for one press, and a press that scrolls focuses nothing. */
 	_handleTextPointerDown = (): void => {
 		this._pressingText = true;
+		const release = (): void => {
+			removeEventListener('pointerup', release, true);
+			removeEventListener('pointercancel', release, true);
+			setTimeout(() => {
+				this._pressingText = false;
+			});
+		};
+		addEventListener('pointerup', release, true);
+		addEventListener('pointercancel', release, true);
 	};
 
 	/** @internal Focus from anywhere but a press in the text, such as a click on
@@ -421,27 +482,83 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  the text the first time: you go on writing. The browser puts it at the start. */
 	_handleTextFocus = (): void => {
 		const textarea = this._textarea;
-		if (!textarea) return;
-		if (this._pressingText) {
-			this._pressingText = false;
-			return;
-		}
-		const kept = this._selection?.value === textarea.value ? this._selection : null;
-		const [start, end] = kept ? [kept.start, kept.end] : [textarea.value.length, textarea.value.length];
-		textarea.setSelectionRange(start, end);
+		if (!textarea || this._pressingText) return;
+		const length = textarea.value.length;
+		const { start, end, direction } = this._selection ?? { start: length, end: length, direction: 'none' as const };
+		textarea.setSelectionRange(start, end, direction);
 		// Focused by the browser, it sets the caret only after the focus event,
 		// at the start. Before the next paint, so it never shows there.
 		requestAnimationFrame(() => {
-			if (this.shadowRoot?.activeElement === textarea && !textarea.selectionStart && !textarea.selectionEnd && end) textarea.setSelectionRange(start, end);
+			if (!this._pressingText && this.shadowRoot?.activeElement === textarea && !textarea.selectionStart && !textarea.selectionEnd && end) textarea.setSelectionRange(start, end, direction);
 		});
 	};
 
-	/** @internal A press in the text while it had the focus already focused nothing. */
+	/** @internal */
 	_handleTextBlur = (): void => {
-		this._pressingText = false;
 		const textarea = this._textarea;
-		if (textarea) this._selection = { value: textarea.value, start: textarea.selectionStart, end: textarea.selectionEnd };
+		if (textarea) this._selection = { start: textarea.selectionStart, end: textarea.selectionEnd, direction: textarea.selectionDirection };
 	};
+
+	/** Whether a press in the composer is going on. Safari focuses no button
+	 *  it presses, so the focus leaves the text for nowhere; collapsing then
+	 *  would move the button away before the click. */
+	private _pressingWithin = false;
+	private _focusLeftInPress = false;
+
+	private _handlePointerDown = (): void => {
+		this._pressingWithin = true;
+		const release = (): void => {
+			removeEventListener('pointerup', release, true);
+			removeEventListener('pointercancel', release, true);
+			// After the click, which can put the focus back in the text.
+			setTimeout(() => {
+				this._pressingWithin = false;
+				if (!this._focusLeftInPress) return;
+				this._focusLeftInPress = false;
+				let active: Element | null = document.activeElement;
+				while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+				if (!active || !this._holdsFocus(active)) this._focusWithin = false;
+			});
+		};
+		addEventListener('pointerup', release, true);
+		addEventListener('pointercancel', release, true);
+	};
+
+	/** The focus left: the toolbar hides, unless it went into a menu or a
+	 *  popover a control of the composer opened, which can stand elsewhere in
+	 *  the page. It hides once the focus leaves that too. */
+	private _followFocusOut(target: EventTarget | null): void {
+		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
+		if (target instanceof Node && this._holdsFocus(target)) return;
+		if (target === null && this._pressingWithin) {
+			this._focusLeftInPress = true;
+			return;
+		}
+		if (target instanceof Element && target.closest(':popover-open, dialog[open]')) {
+			document.addEventListener('focusin', this._handleDocumentFocusIn, true);
+			return;
+		}
+		this._focusWithin = false;
+	}
+
+	private _handleDocumentFocusIn = (event: FocusEvent): void => {
+		const target = event.composedPath()[0];
+		if (target instanceof Node && this._holdsFocus(target)) {
+			document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
+			return;
+		}
+		this._followFocusOut(target ?? null);
+	};
+
+	/** Whether `node` is in the composer, through the shadow roots on the way. */
+	private _holdsFocus(node: Node): boolean {
+		let current: Node | null = node;
+		while (current) {
+			if (current === this) return true;
+			current = current.parentNode ?? (current instanceof ShadowRoot ? current.host : null);
+		}
+		return false;
+	}
 
 	override focus(options?: FocusOptions): void {
 		if (this._editor) this._editor.focus(options);
@@ -463,11 +580,20 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		super.updated(changed);
 		if (changed.has('value')) {
 			measurePass.schedule(this);
-			// A value the app sets is not read, so a count still to be read no longer holds.
-			if (!this._valueFromInput) this._count.cancel();
+			// A value the app sets is not read, so a count still to be read no longer
+			// holds, and neither does where the caret was in the old text.
+			if (!this._valueFromInput) {
+				this._count.cancel();
+				this._selection = null;
+			}
 			this._valueFromInput = false;
 		}
 		if (changed.has('attachable')) this._watchDrops();
+		if (changed.has('_editor')) {
+			// An editor taken out lets go of the toolbar.
+			(changed.get('_editor') as NLDDRichTextEditor | null | undefined)?._bindToolbar(null);
+			this._editor?._bindToolbar(this._formattingToolbar);
+		}
 		const editor = this._editor;
 		if (!editor) return;
 		if (changed.has('value') && editor.value !== this.value) editor.value = this.value;
@@ -688,9 +814,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 	/** Follows what decides whether the text fits on one line: the room, the
-	 *  controls beside it, and the text itself, which a font that loads changes. */
+	 *  controls beside it, and the text itself, which a font that loads changes.
+	 *  And the height the text gets, which a keyboard that opens changes. */
 	private _watchSize(): void {
-		for (const part of ['single-line-total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+		for (const part of ['single-line-total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
 	}
 
 	/** @internal Whether the text does not fit on the line between the controls.
@@ -720,10 +847,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return width('single-line-total-room-measure') - width('start') - width('end');
 	}
 
-	/** @internal */
-	_setBesideWidth(width: number): void {
-		const probe = this._besideProbe;
-		if (probe) probe.style.width = `${width}px`;
+	/** @internal The width of the text beside the controls: on the copy of the
+	 *  text, or on the editor itself, until null takes it off again. */
+	_setBesideWidth(width: number | null, editor = false): void {
+		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area') : this._besideProbe;
+		if (target) target.style.width = width === null ? '' : `${width}px`;
 	}
 
 	/** @internal Whether the text, beside the controls, would show whole. */
@@ -734,10 +862,70 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return probe.getBoundingClientRect().height <= parseFloat(getComputedStyle(textarea).maxHeight) + 1;
 	}
 
+	/** @internal Set by a change the user made in the text, until the layout
+	 *  holds and the caret is in view. */
+	_followsCaret = false;
+
+	private get _caretMeasure(): HTMLElement | null {
+		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__caret-measure');
+	}
+
+	/** @internal A copy of the text up to the caret, at the width of the textarea. */
+	_placeCaretMeasure(): void {
+		const textarea = this._textarea;
+		const measure = this._caretMeasure;
+		if (!textarea || !measure || this.shadowRoot!.activeElement !== textarea) return;
+		const style = getComputedStyle(textarea);
+		measure.style.width = `${textarea.clientWidth}px`;
+		measure.style.padding = `${style.paddingTop} ${style.paddingRight} 0 ${style.paddingLeft}`;
+		measure.textContent = `${textarea.value.slice(0, textarea.selectionEnd)}\u200b`;
+	}
+
+	/** @internal Where the textarea scrolls to show the caret, or null where it shows. */
+	_scrollTopForCaret(): number | null {
+		const textarea = this._textarea;
+		const measure = this._caretMeasure;
+		if (!textarea || !measure?.textContent) return null;
+		const style = getComputedStyle(textarea);
+		const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
+		// Clear of the padding and of the fade, which falls over the text while
+		// there is more to scroll; past the last line, that is the end.
+		const fade = scrollFadeSize(textarea);
+		const caretBottom = measure.getBoundingClientRect().height;
+		const bottom = caretBottom + Math.max(parseFloat(style.paddingBottom), fade);
+		const top = caretBottom - line - Math.max(parseFloat(style.paddingTop), fade);
+		if (bottom > textarea.scrollTop + textarea.clientHeight) return bottom - textarea.clientHeight;
+		if (top < textarea.scrollTop) return Math.max(0, top);
+		return null;
+	}
+
+	/** @internal */
+	_scrollToCaret(top: number | null): void {
+		this._followsCaret = false;
+		// The editor knows where its caret is.
+		if (this._editor) {
+			if (this._editorTextFocused) this._editor._revealCaret();
+			return;
+		}
+		const measure = this._caretMeasure;
+		if (measure) measure.textContent = '';
+		if (top !== null && this._textarea) this._textarea.scrollTop = top;
+	}
+
 	/** @internal Both scroll, and both can have less in them than before. */
 	_releaseFades(): void {
 		for (const scroller of this.shadowRoot!.querySelectorAll<HTMLElement>('.message-composer__attachments, .message-composer__input')) releaseScrollFade(scroller);
 	}
+
+	/** @internal */
+	_handleFormattingToolbarSlotChange = (event: Event): void => {
+		const toolbar = (event.target as HTMLSlotElement).assignedElements().find((element) => element.localName === 'nldd-toolbar') ?? null;
+		this._hasToolbar = toolbar !== null;
+		if (toolbar && toolbar.getAttribute('size') !== 'sm') toolbar.setAttribute('size', 'sm');
+		if (toolbar === this._formattingToolbar) return;
+		this._formattingToolbar = toolbar;
+		this._editor?._bindToolbar(toolbar);
+	};
 
 	/** @internal */
 	_handleStartSlotChange = (event: Event): void => {
@@ -801,6 +989,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const textarea = event.target as HTMLTextAreaElement;
 		// Only a change reaches updated(), which clears the flag again.
 		this._valueFromInput = textarea.value !== this.value;
+		this._followsCaret = true;
 		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
 		this._count.schedule();
@@ -813,13 +1002,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._send();
 	};
 
-	/** @internal A press on the frame around the text, or on the error and the
-	 *  count under it, puts the caret in the text. Not through delegatesFocus:
-	 *  Safari puts it at the start, also in a field that has the focus. */
+	/** @internal A press on the frame around the text, on the room around the
+	 *  controls, or on the error and the count under it, puts the caret in the
+	 *  text. Not through delegatesFocus: Safari puts it at the start, and Chrome
+	 *  too in a field that has the focus. */
 	_handleFramePointerDown = (event: PointerEvent): void => {
 		const target = event.composedPath()[0];
-		if (event.button !== 0 || !(target instanceof Element)) return;
-		if (!target.matches('.message-composer, .message-composer__main, .message-composer__input-area') && !target.closest('.message-composer__validation')) return;
+		if (event.button !== 0 || !(target instanceof HTMLElement)) return;
+		// Room around the controls, not the scrollbar of the attachments.
+		const room = target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
+			|| (target.matches('.message-composer__attachments') && event.offsetY < target.clientHeight);
+		if (!room && !target.closest('.message-composer__validation')) return;
 		event.preventDefault();
 		this.focus();
 	};

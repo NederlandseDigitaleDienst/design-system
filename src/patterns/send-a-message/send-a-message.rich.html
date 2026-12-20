@@ -38,90 +38,90 @@
         accessible-label="Bericht aan team Uitvoering"
         placeholder="Bericht aan team Uitvoering"
         attachable
+        no-collapse
       >
-        <nldd-rich-text-editor>
-          <nldd-toolbar
-            slot="toolbar"
-            accessible-label="Opmaak"
-          >
-            <nldd-toolbar-item slot="start">
-              <nldd-segmented-control
-                appearance="neutral-base"
-                type="checkbox"
-                variant="icon"
-                accessible-label="Nadruk"
-              >
-                <nldd-segmented-control-item
-                  rich-text-editor-command="bold"
-                  value="bold"
-                  text="Vet"
-                  shortcut="Ctrl+B"
-                  shortcut-mac="Cmd+B"
-                  icon="bold"
-                ></nldd-segmented-control-item>
-                <nldd-segmented-control-item
-                  rich-text-editor-command="italic"
-                  value="italic"
-                  text="Cursief"
-                  shortcut="Ctrl+I"
-                  shortcut-mac="Cmd+I"
-                  icon="italic"
-                ></nldd-segmented-control-item>
-              </nldd-segmented-control>
-              <nldd-menu-group
-                slot="overflow"
-                text="Nadruk"
-              >
-                <nldd-menu-item
-                  type="checkbox"
-                  rich-text-editor-command="bold"
-                  text="Vet"
-                  icon="bold"
-                ></nldd-menu-item>
-                <nldd-menu-item
-                  type="checkbox"
-                  rich-text-editor-command="italic"
-                  text="Cursief"
-                  icon="italic"
-                ></nldd-menu-item>
-              </nldd-menu-group>
-            </nldd-toolbar-item>
-            <nldd-toolbar-item slot="start">
-              <nldd-toggle-button
-                appearance="neutral-base"
-                rich-text-editor-command="link"
-                variant="icon"
-                icon="link"
-                accessible-label="Link"
-                shortcut="Ctrl+K"
-                shortcut-mac="Cmd+K"
-              ></nldd-toggle-button>
+        <nldd-rich-text-editor></nldd-rich-text-editor>
+        <nldd-toolbar
+          slot="formatting-toolbar"
+          accessible-label="Opmaak"
+        >
+          <nldd-toolbar-item slot="start">
+            <nldd-segmented-control
+              appearance="neutral-base"
+              type="checkbox"
+              variant="icon"
+              accessible-label="Nadruk"
+            >
+              <nldd-segmented-control-item
+                rich-text-editor-command="bold"
+                value="bold"
+                text="Vet"
+                shortcut="Ctrl+B"
+                shortcut-mac="Cmd+B"
+                icon="bold"
+              ></nldd-segmented-control-item>
+              <nldd-segmented-control-item
+                rich-text-editor-command="italic"
+                value="italic"
+                text="Cursief"
+                shortcut="Ctrl+I"
+                shortcut-mac="Cmd+I"
+                icon="italic"
+              ></nldd-segmented-control-item>
+            </nldd-segmented-control>
+            <nldd-menu-group
+              slot="overflow"
+              text="Nadruk"
+            >
               <nldd-menu-item
-                slot="overflow"
                 type="checkbox"
-                rich-text-editor-command="link"
-                text="Link"
-                icon="link"
+                rich-text-editor-command="bold"
+                text="Vet"
+                icon="bold"
               ></nldd-menu-item>
-            </nldd-toolbar-item>
-            <nldd-toolbar-item slot="start">
-              <nldd-toggle-button
-                appearance="neutral-base"
-                rich-text-editor-command="bulletList"
-                variant="icon"
-                icon="bullet-list"
-                accessible-label="Opsomming"
-              ></nldd-toggle-button>
               <nldd-menu-item
-                slot="overflow"
                 type="checkbox"
-                rich-text-editor-command="bulletList"
-                text="Opsomming"
-                icon="bullet-list"
+                rich-text-editor-command="italic"
+                text="Cursief"
+                icon="italic"
               ></nldd-menu-item>
-            </nldd-toolbar-item>
-          </nldd-toolbar>
-        </nldd-rich-text-editor>
+            </nldd-menu-group>
+          </nldd-toolbar-item>
+          <nldd-toolbar-item slot="start">
+            <nldd-toggle-button
+              appearance="neutral-base"
+              rich-text-editor-command="link"
+              variant="icon"
+              icon="link"
+              accessible-label="Link"
+              shortcut="Ctrl+K"
+              shortcut-mac="Cmd+K"
+            ></nldd-toggle-button>
+            <nldd-menu-item
+              slot="overflow"
+              type="checkbox"
+              rich-text-editor-command="link"
+              text="Link"
+              icon="link"
+            ></nldd-menu-item>
+          </nldd-toolbar-item>
+          <nldd-toolbar-item slot="start">
+            <nldd-toggle-button
+              appearance="neutral-base"
+              rich-text-editor-command="bulletList"
+              variant="icon"
+              icon="bullet-list"
+              accessible-label="Opsomming"
+            ></nldd-toggle-button>
+            <nldd-menu-item
+              slot="overflow"
+              type="checkbox"
+              rich-text-editor-command="bulletList"
+              text="Opsomming"
+              icon="bullet-list"
+            ></nldd-menu-item>
+          </nldd-toolbar-item>
+        </nldd-toolbar>
       </nldd-message-composer>
     </nldd-simple-section>
   </nldd-page>

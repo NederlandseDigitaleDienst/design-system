@@ -42,7 +42,7 @@ nldd-shell
 
 <!-- voorbeeld: MetOpmaak -->
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) in de composer. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. De waarde van de composer is dan Markdown.
+Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) in de composer, en de werkbalk met de opmaak in `slot="formatting-toolbar"` van de composer. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Zet `no-collapse` op de composer: hier staat hij niet onderaan een messenger, dus een composer die bij focus openklapt, groeit naar beneden en duwt weg wat eronder staat. De waarde van de composer is dan Markdown.
 
 ## Toegankelijkheid
 

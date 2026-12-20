@@ -2,8 +2,9 @@ import type { RichTextEditorState } from './rich-text-editor.commands.js';
 
 /* Controls that drive an editor from their markup: `rich-text-editor-command` on a
  * button, a toggle, a menu item or a segmented control, inside the editor (its
- * `toolbar` slot) or inside an element with `rich-text-editor-for` set
- * to the editor's id, anywhere on the page.
+ * `toolbar` slot), inside an element with `rich-text-editor-for` set
+ * to the editor's id, anywhere on the page, or inside a container a component
+ * hands the editor, such as the `formatting-toolbar` of nldd-message-composer.
  *
  * One listener on the document runs the commands, so a toolbar rendered later
  * needs no wiring. After every change of state the editor looks its controls up
@@ -96,6 +97,8 @@ function isOverflowCopy(el: Element): boolean {
  * control once, and only the editor that owns it answers. */
 const bindings = new Set<ToolbarBinding>();
 const bindingOf = new WeakMap<Element, ToolbarBinding>();
+/** Containers a component handed an editor, without an id. */
+const containerOf = new WeakMap<Element, ToolbarBinding>();
 
 /** The editor a container's `rich-text-editor-for` names: the first one with that
  *  id, as getElementById would have it. */
@@ -121,7 +124,7 @@ function ownerOf(el: Element): ToolbarBinding | undefined {
 	for (const node of ancestry(el)) {
 		const id = node.getAttribute(FOR_ATTR);
 		if (id !== null) return id === '' ? undefined : bindingForId(id);
-		const binding = bindingOf.get(node);
+		const binding = bindingOf.get(node) ?? containerOf.get(node);
 		if (binding) return binding;
 	}
 	return undefined;
@@ -145,6 +148,9 @@ export class ToolbarBinding {
 	 *  has already switched the list by the time the click arrives. */
 	private _listBeforePress: ListValue | null = null;
 
+	/** The container a component handed it, if any. */
+	private _container: Element | null = null;
+
 	constructor(readonly target: CommandTarget, private readonly focusText: () => void) {}
 
 	connect(): void {
@@ -153,19 +159,33 @@ export class ToolbarBinding {
 		}
 		bindings.add(this);
 		bindingOf.set(this.target, this);
+		if (this._container) containerOf.set(this._container, this);
 	}
 
 	disconnect(): void {
 		bindings.delete(this);
 		bindingOf.delete(this.target);
+		if (this._container) containerOf.delete(this._container);
 		if (bindings.size === 0) {
 			for (const [type, listener] of LISTENERS) document.removeEventListener(type, listener, CAPTURE.has(type));
 		}
 	}
 
-	/** Every control of this editor, in its slot and in the containers naming it. */
+	/** Takes the controls in `container` as its own, as those in its slot, or
+	 *  lets go of the container it had with null. */
+	bind(container: Element | null): void {
+		if (this._container && containerOf.get(this._container) === this) containerOf.delete(this._container);
+		this._container = container;
+		if (container && bindings.has(this)) containerOf.set(container, this);
+	}
+
+	/** Every control of this editor, in its slot, in the container it was
+	 *  handed and in the containers naming it. */
 	controls(): Element[] {
-		const own = [...this.target.querySelectorAll(`[${COMMAND_ATTR}]`)];
+		const own = [
+			...this.target.querySelectorAll(`[${COMMAND_ATTR}]`),
+			...(this._container?.querySelectorAll(`[${COMMAND_ATTR}]`) ?? []),
+		];
 		const id = this.target.id;
 		// Another editor with the same id owns those containers: no need to look.
 		const elsewhere = id && bindingForId(id) === this
