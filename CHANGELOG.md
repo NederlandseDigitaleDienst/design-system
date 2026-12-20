@@ -64,6 +64,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`nldd-slider` writes its numbers in Dutch on a page in a language the browser cannot format**, such as `fy` or `pap-AW`. It took the language of the browser, so a Frisian page in an English browser showed "1,234.5".
 - **Only the close button of a title bar closes a sheet of `nldd-navigation-split-view`, the inspector or the primary sidebar.** Any `dismiss` in the sheet closed it, so removing a token or closing a banner in it closed the whole sheet.
 - **A menu or popover that `popovertarget` on `nldd-button`, `nldd-icon-button` or a segment of `nldd-list-item` opens stays tied to that button when the button moves in the page.** The button let go of it on the move and took it back only at its next render, so until then the overlay had no link back to its button.
 - **A sheet with `nldd-page` and `sticky-header` keeps the room for its header when it opens a second time.** Closed, the page measured its header as 0 high and kept that as its full height. When the sheet then opened scrolled, as Safari does to reach a focused field, the content started under the header and the title of an anchored `nldd-top-title-bar` stayed behind it.

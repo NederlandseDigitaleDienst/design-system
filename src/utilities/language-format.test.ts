@@ -18,8 +18,8 @@ describe('language-format', () => {
 		expect(numberFormat(inLang('nl'), {}).format(1234.5)).toBe('1.234,5');
 	});
 
-	it('falls back to Dutch for a lang that is no language tag, or an empty one', () => {
-		for (const lang of ['nl_NL', '']) {
+	it('falls back to Dutch for a lang that is no language tag, an empty one, or one the browser cannot format', () => {
+		for (const lang of ['nl_NL', '', 'pap-AW']) {
 			expect(() => dateTimeFormat(inLang(lang), { month: 'long' })).not.toThrow();
 			expect(dateTimeFormat(inLang(lang), { month: 'long' }).resolvedOptions().locale).toBe('nl-NL');
 			el.remove();
