@@ -73,6 +73,29 @@ describe('nldd-page', () => {
 		expect(getComputedStyle(scroll).paddingTop).toBe('60px');
 	});
 
+	it('keeps the header space while it is hidden, so it is there when it opens scrolled, as a sheet in Safari does', async () => {
+		el = await fixture(`
+			<nldd-page sticky-header style="height: 200px;">
+				<div slot="header" style="height: 60px;">Header</div>
+				<div style="height: 900px;">Content</div>
+			</nldd-page>
+		`);
+		await waitForUpdate(el);
+		await new Promise(r => setTimeout(r, 100));
+		const scroll = el.shadowRoot!.querySelector('.page__scroll') as HTMLElement;
+		expect(getComputedStyle(scroll).paddingTop).toBe('60px');
+
+		el.style.display = 'none';
+		await nextFrames();
+		await nextFrames();
+		el.style.display = '';
+		scroll.scrollTop = 200;
+		await nextFrames();
+		await nextFrames();
+
+		expect(getComputedStyle(scroll).paddingTop).toBe('60px');
+	});
+
 	it('lets the insets follow a collapsing header down while the reserved space stays put', async () => {
 		el = await fixture(`
 			<nldd-page sticky-header style="height: 200px;">

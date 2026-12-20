@@ -614,6 +614,9 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	 */
 	private _measureHeaderFullHeight(header: HTMLElement): number {
 		if (!this.stickyHeader) return 0;
+		// A page that lays nothing out, such as in a closed sheet, reads 0 at
+		// scroll top. Kept, that 0 stays when the sheet opens scrolled.
+		if (header.getClientRects().length === 0) return this._headerFullHeight;
 		if (this.scrollTarget.scrollTop === 0) this._headerFullHeight = header.offsetHeight;
 		return this._headerFullHeight;
 	}
