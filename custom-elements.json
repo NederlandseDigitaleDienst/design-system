@@ -5482,7 +5482,7 @@
               },
               "default": "false",
               "fieldName": "describable",
-              "description": "Adds an ALT button to an image, which opens a sheet to write its `alt` in. No effect on a file."
+              "description": "Adds an ALT button to an image, which opens a sheet to write its `alt` in. It shows once the image has uploaded, not with `loading`. No effect on a file."
             },
             {
               "name": "retryable",

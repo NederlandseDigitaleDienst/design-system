@@ -1,6 +1,5 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
-import { live } from 'lit/directives/live.js';
 import type { NLDDAttachment } from './attachment.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../status-and-feedback/progress-circle/progress-circle.js';
@@ -213,6 +212,8 @@ function renderDescribeSheet(component: NLDDAttachment): TemplateResult | typeof
 					<nldd-spacer size="24"></nldd-spacer>
 					<form class="attachment__describe-form"
 						@submit=${component._handleSaveDescription}
+						@input=${component._stopFieldEvent}
+						@change=${component._stopFieldEvent}
 					>
 						<nldd-form-field
 							label=${component._t('components.attachment.description-label')}
@@ -220,7 +221,6 @@ function renderDescribeSheet(component: NLDDAttachment): TemplateResult | typeof
 						>
 							<nldd-multi-line-text-field
 								rows="3"
-								.value=${live(component._draft)}
 							></nldd-multi-line-text-field>
 						</nldd-form-field>
 						<nldd-form-actions>

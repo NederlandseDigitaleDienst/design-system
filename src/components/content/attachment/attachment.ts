@@ -50,7 +50,7 @@
  * @attr {string} src - The image to preview. Leave it out for a file that is no image.
  * @attr {string} alt - What the preview shows, for a screen reader, which hears it after the file name and `supporting-text`. Without it, it hears only those. On an image that is not `describable` it also adds an ALT button, which shows it in a popover.
  * @attr {boolean} dismissible - Adds a cross that fires `dismiss`. It stays in view, also without hover.
- * @attr {boolean} describable - Adds an ALT button to an image, which opens a sheet to write its `alt` in. No effect on a file.
+ * @attr {boolean} describable - Adds an ALT button to an image, which opens a sheet to write its `alt` in. It shows once the image has uploaded, not with `loading`. No effect on a file.
  * @attr {boolean} retryable - Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only
  * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: "Uploaden mislukt", and "Mislukt" with that button)
  * @attr {boolean} loading - The file is uploading
@@ -167,10 +167,6 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	@state()
 	_describing = false;
 
-	/** @internal What the field for the alt text starts with as it opens. */
-	@state()
-	_draft = '';
-
 	private _observedName: Element | null = null;
 
 	/** @internal Whether it shows the image itself, and not the tile of a file. */
@@ -178,9 +174,10 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		return this.src !== '' && this.src !== this._failedSrc && !this.invalid;
 	}
 
-	/** @internal Whether it shows the button for the alt text: on an image only. */
+	/** @internal Whether it shows the button for the alt text: on an image
+	 *  only, once it has uploaded. */
 	get _describes(): boolean {
-		return this.describable && this._showsImage;
+		return this.describable && this._showsImage && !this.loading;
 	}
 
 	/** @internal Whether it shows the button that shows the alt text: on an
@@ -224,7 +221,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	}
 
 	override focus(options?: FocusOptions): void {
-		const target = ['a.attachment__main', '.attachment__dismiss-button nldd-icon-button', '.attachment__retry-button']
+		const target = ['a.attachment__main', '.attachment__alt-button nldd-button', '.attachment__dismiss-button nldd-icon-button', '.attachment__retry-button']
 			.map((selector) => this.shadowRoot?.querySelector<HTMLElement>(selector))
 			.find(Boolean);
 		target?.focus(options);
@@ -261,10 +258,12 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		this.dispatchEvent(new CustomEvent('retry', { bubbles: true, composed: true }));
 	};
 
-	/** @internal Opens the sheet, with the alt text there is in the field. */
+	/** @internal Opens the sheet, with the alt text there is in the field. Set
+	 *  once here, and not on every render: what someone types stays. */
 	_handleDescribe = async (): Promise<void> => {
 		await loadDescribe();
-		this._draft = this.alt;
+		await this.updateComplete;
+		if (this._field) this._field.value = this.alt;
 		this._describing = true;
 	};
 
@@ -272,15 +271,24 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	 *  the sheet at its top: a tall image stays in view from its top edge.
 	 *  After the sheet's first layout: Safari scrolls a field focused before
 	 *  it into view, `preventScroll` or not. */
-	_handleDescribeOpen = (): void => {
+	_handleDescribeOpen = (event: Event): void => {
+		event.stopPropagation();
 		requestAnimationFrame(() => requestAnimationFrame(() => {
 			if (this._describing) this._field?.focusAtEnd({ preventScroll: true });
 		}));
 	};
 
-	/** @internal */
+	/** @internal When the button that opened the sheet is gone, because the
+	 *  image failed while it was open, focus goes to what the tile has left. */
 	_handleDescribeClose = (): void => {
 		this._describing = false;
+		if (!this._describes) this.focus();
+	};
+
+	/** @internal The field is the attachment's own: its input is not the
+	 *  composer's text. */
+	_stopFieldEvent = (event: Event): void => {
+		event.stopPropagation();
 	};
 
 	/** @internal */

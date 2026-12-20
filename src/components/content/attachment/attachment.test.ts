@@ -219,7 +219,7 @@ describe('nldd-attachment', () => {
 
 	describe('describable', () => {
 		const altButton = () => $('.attachment__alt-button nldd-button');
-		const field = () => $<HTMLElement & { value: string; focusAtEnd(options?: FocusOptions): void }>('nldd-multi-line-text-field')!;
+		const field = () => $<HTMLElement & { value: string; updateComplete: Promise<boolean>; focusAtEnd(options?: FocusOptions): void }>('nldd-multi-line-text-field')!;
 		const sheet = () => $<HTMLElement & { open: boolean; hide(): void }>('nldd-sheet')!;
 		const open = async () => {
 			altButton()!.click();
@@ -279,6 +279,52 @@ describe('nldd-attachment', () => {
 			await open();
 			expect(field().value).toBe('Een vlinder');
 			expect(el.alt).toBe('Een vlinder');
+		});
+
+		it('shows no ALT button while the image uploads', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable loading></nldd-attachment>`);
+			expect(altButton()).toBeNull();
+			el.loading = false;
+			await el.updateComplete;
+			expect(altButton()).not.toBeNull();
+		});
+
+		it('keeps what is typed when the attachment renders again', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable dismissible></nldd-attachment>`);
+			await open();
+			field().value = 'Een witte vlinder';
+			el.text = 'Vlinder-2.jpg';
+			await el.updateComplete;
+			expect(field().value).toBe('Een witte vlinder');
+		});
+
+		it('keeps the input of its field and the open of its sheet inside', async () => {
+			const wrapper = await fixture<HTMLDivElement>(`<div><nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment></div>`);
+			el = wrapper.querySelector('nldd-attachment')!;
+			const outside = vi.fn();
+			for (const type of ['input', 'change', 'open']) wrapper.addEventListener(type, outside);
+			try {
+				await open();
+				await field().updateComplete;
+				const textarea = field().shadowRoot!.querySelector('textarea')!;
+				textarea.value = 'Een vlinder';
+				textarea.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+				textarea.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+				expect(field().value).toBe('Een vlinder');
+				expect(outside).not.toHaveBeenCalled();
+			} finally {
+				cleanup(wrapper);
+			}
+		});
+
+		it('focuses the tile when the image fails while the sheet is open', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable dismissible></nldd-attachment>`);
+			await open();
+			el.invalid = true;
+			await el.updateComplete;
+			sheet().hide();
+			await vi.waitFor(() => expect(el._describing).toBe(false));
+			expect(el.shadowRoot!.activeElement).toBe($('.attachment__dismiss-button nldd-icon-button'));
 		});
 	});
 

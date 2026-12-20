@@ -640,7 +640,7 @@ A file or an image that goes with something else, such as a message: a small til
 | `src` | `string` | The image to preview. Leave it out for a file that is no image. |
 | `alt` | `string` | What the preview shows, for a screen reader, which hears it after the file name and `supporting-text`. Without it, it hears only those. On an image that is not `describable` it also adds an ALT button, which shows it in a popover. |
 | `dismissible` | `boolean` | Adds a cross that fires `dismiss`. It stays in view, also without hover. |
-| `describable` | `boolean` | Adds an ALT button to an image, which opens a sheet to write its `alt` in. No effect on a file. |
+| `describable` | `boolean` | Adds an ALT button to an image, which opens a sheet to write its `alt` in. It shows once the image has uploaded, not with `loading`. No effect on a file. |
 | `retryable` | `boolean` | Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only |
 | `error-text` | `string` | Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: "Uploaden mislukt", and "Mislukt" with that button) |
 | `loading` | `boolean` | The file is uploading |
