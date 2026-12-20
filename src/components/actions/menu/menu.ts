@@ -516,16 +516,26 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * popover removed from the DOM closes without a `toggle` too.
 	 */
 	private _resyncAnchorFromPopoverState = (): void => {
+		// Nor does a `toggle` come for a submenu, whose level would keep the
+		// anchor saying open.
+		if (this._resyncOpenState()) this._collapseChain();
+	};
+
+	/** Takes the open state from the popover itself, for a menu that closed
+	 *  without a `toggle`. Returns true when it undid an open that was left
+	 *  wired. A level of the chain calls it on a submenu it collapses that was
+	 *  already hidden: its `hidePopover()` then fires no `toggle` either.
+	 *  @internal */
+	_resyncOpenState(): boolean {
 		const reallyOpen = this.matches(':popover-open');
-		if (reallyOpen === this._isOpen) return;
+		if (reallyOpen === this._isOpen) return false;
 		this._isOpen = reallyOpen;
 		this._syncAnchorPopupState(reallyOpen);
-		if (reallyOpen) return;
+		if (reallyOpen) return false;
 		// No `toggle` comes to undo the open: the next one would wire it twice.
 		this._tearDownOpen();
-		// Nor for a submenu, whose level would keep the anchor saying open.
-		this._collapseChain();
-	};
+		return true;
+	}
 
 	/** Writes the open state, the popup type and the click action onto the
 	 *  anchor. No attributes on a plain anchor: a combo box anchors its listbox

@@ -3033,7 +3033,8 @@ describe('nldd-menu anchor popup semantics', () => {
 			menu.showPopover();
 			await waitForUpdate(menu);
 			item.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu, item }, bubbles: true }));
-			await until(() => submenu.matches(':popover-open'), { timeout: 1000 });
+			// Until the submenu's own open toggle has wired it up.
+			await until(() => (submenu as unknown as { _cleanupAutoUpdate: unknown })._cleanupAutoUpdate !== null, { timeout: 1000 });
 			el.addEventListener('toggle', stop, true);
 			submenu.hidePopover();
 			menu.hidePopover();
@@ -3044,6 +3045,16 @@ describe('nldd-menu anchor popup semantics', () => {
 			await userEvent.keyboard('{Enter}');
 			await until(() => menu.matches(':popover-open'), { timeout: 1000, throwOnTimeout: false });
 			expect(menu.matches(':popover-open')).toBe(true);
+
+			// The submenu re-synced too: nothing of its open stays wired.
+			const state = submenu as unknown as { _isOpen: boolean; _cleanupAutoUpdate: (() => void) | null };
+			expect(state._isOpen).toBe(false);
+			expect(state._cleanupAutoUpdate).toBeNull();
+
+			await waitForUpdate(menu);
+			item.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu, item }, bubbles: true }));
+			await until(() => submenu.matches(':popover-open'), { timeout: 1000, throwOnTimeout: false });
+			expect(submenu.matches(':popover-open')).toBe(true);
 		} finally {
 			el.removeEventListener('toggle', stop, true);
 			drillIn.mockRestore();
