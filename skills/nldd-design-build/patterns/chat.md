@@ -202,7 +202,7 @@ nldd-shell
 
 **De gesprekken zijn de zijbalk, het gesprek is de hoofdinhoud.** Wie wisselt tussen gesprekken, wil de lijst ernaast hebben: een [`nldd-list`](../../nldd-design/reference.md#nldd-list) met `type="navigation"`, met per rij een avatar, de naam en het laatste bericht. Op een telefoon past er één van de twee, en brengt de terugknop van het gesprek je naar de lijst. Er is dan geen gesprek open. Zet bij `back` dus `empty` op de pagina van het gesprek, haal `current` van de rij en geef die rij de focus. Het overige staat in [applicatie](application.md).
 
-**In een persoonlijk gesprek hoeft de naam niet bij elk bericht.** Praat je met één vaste persoon, dan zeggen de kant en de kleur van de bubbel wie het schreef, en zegt de titelbalk met wie je praat. Zet daarom `hide-authors` op de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list), en geef elk bericht toch zijn `author`, want een schermlezer hoort de naam nog. Praat je met een organisatie, waar verschillende medewerkers antwoorden, laat de namen dan staan: wie antwoordt, wil je weten. Zet de naam van de medewerker in `author` en de organisatie of de rol in `author-role`.
+**In een persoonlijk gesprek hoeft de naam niet bij elk bericht.** Praat je met één vaste persoon, dan zeggen de kant en de kleur van de bubbel wie het schreef, en zegt de titelbalk met wie je praat. Zet daarom `hide-authors` op de [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list), en geef elk bericht toch zijn `author`, want een schermlezer hoort de naam nog. Praat je met een organisatie, waar verschillende medewerkers antwoorden, laat dan staan wie er antwoordt. Een naam mag als je organisatie dat toestaat; anders zet je een functie in `author`, zoals "Medewerker", met een avatar met een icoon. `author-role` is er voor een gesprek met verschillende rollen, waar de tag ze uit elkaar houdt. Zegt hij altijd hetzelfde, laat hem dan weg.
 
 **Zet getypte tekst nooit als HTML in de pagina.** Anders kan iemand met een bericht een script laten draaien bij wie het leest. De tekst van een bericht is een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text), ook als het één regel is. Maak zelf de alinea's, en laat de browser de tekst erin zetten:
 
@@ -249,14 +249,19 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
         text="Contact"
         heading-level="1"
       ></nldd-title>
-      <nldd-text text="Heb je een vraag over je aanvraag? Stel hem in de chat, dan krijg je zo snel mogelijk antwoord."></nldd-text>
+      <nldd-text text="Heb je een vraag? Stel hem in de chat, dan krijg je zo snel mogelijk antwoord."></nldd-text>
       <nldd-spacer size="24"></nldd-spacer>
       <nldd-messenger>
         <nldd-message-list accessible-label="Gesprek met Mijn Dienst">
           <nldd-message
-            author="Mijn Dienst"
+            author="Medewerker"
             datetime="2026-12-10T11:00"
           >
+            <nldd-avatar
+              slot="avatar"
+              icon="person"
+              decorative
+            ></nldd-avatar>
             <nldd-rich-text spacing="tight">
               <p>Hoi! Wat wil je weten?</p>
             </nldd-rich-text>
@@ -517,7 +522,7 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 **Suggesties versturen meteen.** Zet ze als [`nldd-button`](../../nldd-design/reference.md#nldd-button) met `size="sm"` in een [`nldd-container`](../../nldd-design/reference.md#nldd-container) met `layout="wrap"`, in `slot="top"` van de composer. Wie een suggestie kiest, wil die vraag stellen. Haal ze weg zodra het gesprek begonnen is.
 
-**Neemt een medewerker het over, dan blijft het hetzelfde gesprek.** Zet een [`nldd-message-list-marker`](../../nldd-design/reference.md#nldd-message-list-marker) met `variant="system"` en een tekst als "Een medewerker neemt het over". Daarna komen de berichten zonder `ai`, met de naam van de medewerker. Wat iemand al vertelde, staat erboven, dus hoeft niemand het opnieuw te vertellen.
+**Neemt een medewerker het over, dan blijft het hetzelfde gesprek.** Zet een [`nldd-message-list-marker`](../../nldd-design/reference.md#nldd-message-list-marker) met `variant="system"` en een tekst als "Een medewerker neemt het over". Daarna komen de berichten zonder `ai`, met de naam of de functie van de medewerker, en zegt de titelbalk met wie je nu praat, zoals "Mijn Dienst". Wat iemand al vertelde, staat erboven, dus hoeft niemand het opnieuw te vertellen.
 
 ## Verbinding
 
