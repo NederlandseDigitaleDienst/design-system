@@ -679,6 +679,70 @@ describe('nldd-message-composer', () => {
 			expect(toolbar().hasAttribute('hidden')).toBe(false);
 		});
 
+		it('tabs from start to the text, then to the formatting toolbar the text showed, then to end', async () => {
+			el = await fixture(`
+				<nldd-message-composer attachable>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+					${TOOLBAR}
+					<nldd-icon-button slot="end" icon="microphone" text="Dicteer"></nldd-icon-button>
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const deepActive = (): Element | null => {
+				let active: Element | null = document.activeElement;
+				while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+				return active;
+			};
+			const within = (host: Element | null) => {
+				const active = deepActive();
+				let node: Node | null = active;
+				while (node) {
+					if (node === host) return true;
+					node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null);
+				}
+				return false;
+			};
+			el.shadowRoot!.querySelector<HTMLElement>('.message-composer__start nldd-icon-button, .message-composer__start nldd-button')!.focus();
+			await userEvent.keyboard('{Tab}');
+			await waitForUpdate(el);
+			expect(within(el.querySelector('nldd-rich-text-editor'))).toBe(true);
+			await userEvent.keyboard('{Tab}');
+			await waitForUpdate(el);
+			expect(within(el.querySelector('nldd-toolbar'))).toBe(true);
+			await userEvent.keyboard('{Tab}');
+			await waitForUpdate(el);
+			expect(within(el.querySelector('nldd-icon-button[slot="end"]'))).toBe(true);
+		});
+
+		it('opens for the text, not for a control: a focus there leaves it as it is', async () => {
+			el = await fixture(`
+				<nldd-message-composer attachable>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+					${TOOLBAR}
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			const hidden = () => el.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden');
+			const paperclip = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__start nldd-icon-button, .message-composer__start nldd-button')!;
+			paperclip.focus();
+			await waitForUpdate(el);
+			expect(hidden()).toBe(true);
+			expect(el.shadowRoot!.querySelector('.message-composer')!.classList.contains('is-stacked')).toBe(false);
+			el.focus();
+			await waitForUpdate(el);
+			expect(hidden()).toBe(false);
+			// From the text to the paperclip: open it stays, so it does not move away.
+			paperclip.focus();
+			await waitForUpdate(el);
+			expect(hidden()).toBe(false);
+			(document.activeElement as HTMLElement).blur();
+			let inner: Element | null = document.activeElement;
+			while (inner?.shadowRoot?.activeElement) inner = inner.shadowRoot.activeElement;
+			(inner as HTMLElement | null)?.blur();
+			await waitForUpdate(el);
+			expect(hidden()).toBe(true);
+		});
+
 		it('stays open while a press on a control takes the focus to nowhere, as Safari does', async () => {
 			el = await fixture(`
 				<nldd-message-composer>

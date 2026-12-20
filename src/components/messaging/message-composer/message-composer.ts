@@ -20,10 +20,13 @@
  * textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in
  * the `toolbar` of the editor: the composer hands them to its editor, sets the
  * `size` of the toolbar to `sm`, the size of the other controls, and puts it
- * above the text at the full width. It shows while there is text, or while the
- * focus is in the composer or in a menu it opened: empty and without focus,
- * the composer is one row, as without an editor. With only the send button the
- * text stays beside it until it would scroll there, as in the plain field.
+ * above the text at the full width. It shows while there is text, and from
+ * when the focus comes in the text or the toolbar until it leaves the composer
+ * and what its controls opened: empty and without focus, the composer is one
+ * row, as without an editor. A control such as the paperclip opens nothing.
+ * Tab goes from `start` to the text, which shows the toolbar, then to the
+ * toolbar and then to `end`. With only the send button the text stays beside
+ * it until it would scroll there, as in the plain field.
  * With controls in `start` or `end`, the text gets the full width once the
  * toolbar shows, and the controls go in a row under it, as in the chat apps
  * with formatting. Past ten rows, or 40% of the messenger, the text scrolls
@@ -122,7 +125,7 @@
  * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
  *
  * @slot - An nldd-rich-text-editor, in place of the plain textarea
- * @slot formatting-toolbar - With an nldd-rich-text-editor, an nldd-toolbar with its controls, each with `rich-text-editor-command`: above the text, while there is text or the focus is in the composer. The composer sets its `size`.
+ * @slot formatting-toolbar - With an nldd-rich-text-editor, an nldd-toolbar with its controls, each with `rich-text-editor-command`: above the text, while there is text or once the focus is in the text or the toolbar. The composer sets its `size`.
  * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to, suggestions
  * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
  * @slot attachment-action - With `attachable`, a control in place of the paperclip, such as a plus with a menu that calls `showAttachmentPicker()`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets its `size`. Without `attachable` it is not shown.
@@ -286,8 +289,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_editorTextFocused = false;
 
-	/** @internal Whether the focus is in the composer, or in what a control of
-	 *  it opened. */
+	/** @internal Whether the focus came in the text or the formatting toolbar,
+	 *  and has not left the composer, or what a control of it opened, since. */
 	@state()
 	_focusWithin = false;
 
@@ -415,7 +418,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.addEventListener('focusin', (event) => {
 			const path = event.composedPath();
 			this._editorTextFocused = this._editor !== null && path.includes(this._editor) && !path.some((node) => node instanceof Element && node.localName === 'nldd-toolbar');
-			this._focusWithin = true;
+			// A control in `start` or `end`, such as the paperclip, is no writing:
+			// it leaves the composer as it is.
+			if (this._editorTextFocused || (this._formattingToolbar !== null && path.includes(this._formattingToolbar))) this._focusWithin = true;
 			this._focusLeftInPress = false;
 		});
 		this.addEventListener('focusout', (event) => {

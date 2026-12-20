@@ -154,11 +154,6 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 					<span class="message-composer__beside-text-measure">${component._editor || !component._stacksOnScroll || !component._scrolled ? '' : `${component.value}\u200b`}</span>
 					<span class="message-composer__caret-measure"></span>
 				</div>
-				<div class="message-composer__formatting-toolbar"
-					?hidden=${!component._showsToolbar}
-				>
-					<slot name="formatting-toolbar" @slotchange=${component._handleFormattingToolbarSlotChange}></slot>
-				</div>
 				<div class="message-composer__start"
 					?hidden=${!hasStart}
 				>
@@ -186,6 +181,12 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								@blur=${component._handleTextBlur}
 							></textarea>
 						`}
+				</div>
+				<!-- After the text: Tab reaches it once the text showed it. -->
+				<div class="message-composer__formatting-toolbar"
+					?hidden=${!component._showsToolbar}
+				>
+					<slot name="formatting-toolbar" @slotchange=${component._handleFormattingToolbarSlotChange}></slot>
 				</div>
 				<div class="message-composer__end">
 					<slot name="end" @slotchange=${component._handleEndSlotChange}></slot>
