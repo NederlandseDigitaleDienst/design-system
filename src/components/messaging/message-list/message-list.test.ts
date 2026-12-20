@@ -179,6 +179,32 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	it('keeps the messages where they are when the loading indicator shows and hides', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const top = (): number => messages()[5].getBoundingClientRect().top;
+		scroller().scrollTop = 150;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		const before = top();
+		el.loading = true;
+		await el.updateComplete;
+		await frame();
+		expect(Math.abs(top() - before)).toBeLessThan(1);
+		el.loading = false;
+		await el.updateComplete;
+		await frame();
+		expect(Math.abs(top() - before)).toBeLessThan(1);
+	});
+
+	it('stays at the latest message while the loading indicator shows', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		expect(atEnd()).toBe(true);
+		el.loading = true;
+		await el.updateComplete;
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
 	it('goes to a message you send before someone who is typing, as it is new too', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + message('Anouk', '', 'busy'));
 		await frame();

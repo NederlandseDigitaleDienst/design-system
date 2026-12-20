@@ -22,6 +22,7 @@ export const messageStyles = css`
 		--_message-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
 		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
+		--_message-plain-focus-ring-outline-offset: calc(-1 * var(--primitives-border-width-regular));
 		--_message-avatar-z-index: 1;
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-time-color: var(--semantics-content-secondary-color);
@@ -192,9 +193,8 @@ export const messageStyles = css`
 		inset-block: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset)) calc(-1 * var(--_message-plain-indicator-block-inset));
 		inset-inline: calc(-1 * var(--_message-plain-indicator-inline-inset));
 		outline: var(--_message-focus-ring-outline);
-		outline-offset: var(--_message-focus-ring-outline-offset);
+		outline-offset: var(--_message-plain-focus-ring-outline-offset);
 		border-radius: var(--_message-plain-indicator-corner-radius);
-		box-shadow: var(--_message-focus-ring-box-shadow);
 		pointer-events: none;
 	}
 

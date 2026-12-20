@@ -1005,6 +1005,27 @@ describe('nldd-message', () => {
 				expect(fired).toEqual([]);
 			});
 
+			it('offers no items of the app once it is unsent or deleted, and closes the menu on delete', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing actions="reply"><nldd-menu-item slot="menu" text="Markeer voor later"></nldd-menu-item>Hallo</nldd-message>');
+				await waitForUpdate(el);
+				expect(icons()).toEqual(['more']);
+				el.unsent = true;
+				await waitForUpdate(el);
+				expect(buttons()).toEqual([]);
+				el.unsent = false;
+				await waitForUpdate(el);
+				more().focus();
+				await userEvent.keyboard('{Enter}');
+				const menu = el._overflow!.menu!;
+				await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(true));
+				el.deleted = true;
+				await waitForUpdate(el);
+				expect(buttons()).toEqual([]);
+				expect(menu.matches(':popover-open')).toBe(false);
+				await vi.waitFor(() => expect(el._menuOpen).toBe(false));
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+			});
+
 			it('puts the focus on itself when unsent takes away the button that has it', async () => {
 				el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing actions="copy">Hallo</nldd-message>');
 				await waitForUpdate(el);
@@ -1440,6 +1461,60 @@ describe('nldd-message', () => {
 				await waitForUpdate(el);
 				expect(el.editing).toBe(false);
 				expect(editor().checkVisibility()).toBe(false);
+			});
+
+			it('puts the focus on the message when the app takes its editor out as it handles save or cancel', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				const editorElement = editor();
+				// As a framework does that renders the editor only while editing.
+				const takeOut = () => queueMicrotask(() => editorElement.remove());
+				el.addEventListener('edit-save', takeOut);
+				el.addEventListener('edit-cancel', takeOut);
+				await begin();
+				editor().value = 'Die doe ik *vandaag*.';
+				editor().dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, detail: { value: editor().value } }));
+				await waitForUpdate(el);
+				expect([el.editing, editorElement.isConnected]).toEqual([false, false]);
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+				el.append(editorElement);
+				await begin();
+				editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+				await waitForUpdate(el);
+				expect([el.editing, editorElement.isConnected]).toEqual([false, false]);
+				expect(el.shadowRoot!.activeElement).toBe(frame());
+			});
+
+			it('leaves the focus where the app put it as it took its editor out', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				const composer = document.createElement('textarea');
+				document.body.append(composer);
+				const editorElement = editor();
+				el.addEventListener('edit-cancel', () => queueMicrotask(() => {
+					editorElement.remove();
+					composer.focus();
+				}));
+				await begin();
+				editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+				await waitForUpdate(el);
+				expect(document.activeElement).toBe(composer);
+				composer.remove();
+			});
+
+			it('sets the toolbar of the editor to sm, as the composer does, also one put in while editing', async () => {
+				el = await fixture<NLDDMessage>(withEditor.replace('</nldd-rich-text-editor>', '<nldd-toolbar slot="toolbar"></nldd-toolbar></nldd-rich-text-editor>'));
+				await begin();
+				expect(editor().querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
+				editor().querySelector('nldd-toolbar')!.remove();
+				const later = document.createElement('nldd-toolbar');
+				later.slot = 'toolbar';
+				editor().append(later);
+				await vi.waitFor(() => expect(later.getAttribute('size')).toBe('sm'));
+			});
+
+			it('gives the editor a line break as a plain one, without a backslash', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing actions="copy edit"><nldd-rich-text spacing="tight"><p>Een<br>Twee</p></nldd-rich-text><nldd-rich-text-editor slot="editor"></nldd-rich-text-editor></nldd-message>');
+				await begin();
+				expect(editor().value).toBe('Een\nTwee');
 			});
 
 			it('cancels with Escape, unless the editor took it', async () => {

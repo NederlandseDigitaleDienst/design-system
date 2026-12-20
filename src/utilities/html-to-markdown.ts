@@ -5,6 +5,10 @@ const BLOCK = new Set((
 
 const MARKUP = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, mark, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
 
+/** Whether text gets backslashes: as Markdown with markup, or for an editor,
+ *  which reads it back as Markdown and keeps a line break as it is. */
+type Escape = false | 'markup' | 'editor';
+
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
 const isBlock = (node: Node): node is Element => isElement(node) && BLOCK.has(node.localName);
 
@@ -69,10 +73,10 @@ function destination(address: string): string {
 	return /[\s()<>]/.test(address) ? `<${address.replace(/[<>]/g, '\\$&')}>` : address;
 }
 
-function inlineElement(element: Element, escape: boolean, inBrackets: boolean): string {
+function inlineElement(element: Element, escape: Escape, inBrackets: boolean): string {
 	const content = () => inline(element.childNodes, escape, inBrackets);
 	switch (element.localName) {
-		case 'br': return escape ? '\\\n' : '\n';
+		case 'br': return escape === 'markup' ? '\\\n' : '\n';
 		case 'strong':
 		case 'b': return mark(content(), '**');
 		case 'em':
@@ -97,7 +101,7 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean): 
 	}
 }
 
-function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false): string {
+function inline(nodes: Iterable<Node>, escape: Escape, inBrackets = false): string {
 	let out = '';
 	for (const node of nodes) {
 		let text = '';
@@ -114,7 +118,7 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false): str
 
 const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`);
 
-function list(element: Element, escape: boolean): string {
+function list(element: Element, escape: Escape): string {
 	const items = [...element.children].filter((child) => child.localName === 'li').map((item) => blocks(item, escape));
 	// As a browser reads it: the digits it starts with, or 1. Markdown has no
 	// number below 0.
@@ -128,7 +132,7 @@ function list(element: Element, escape: boolean): string {
 	}).join(loose ? '\n\n' : '\n');
 }
 
-function table(element: Element, escape: boolean): string[] {
+function table(element: Element, escape: Escape): string[] {
 	const caption = element.querySelector('caption');
 	const rows = [...element.querySelectorAll('tr')].map((row) => [...row.children].map((cell) => blocks(cell, escape).join(' ').replace(/\\?\n/g, ' ').replace(/\|/g, '\\|')));
 	if (!rows.length) return [];
@@ -138,7 +142,7 @@ function table(element: Element, escape: boolean): string[] {
 	return [...(caption ? blocks(caption, escape) : []), [line(head), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join('\n')];
 }
 
-function block(element: Element, escape: boolean): string[] {
+function block(element: Element, escape: Escape): string[] {
 	const name = element.localName;
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
@@ -168,7 +172,7 @@ function block(element: Element, escape: boolean): string[] {
 	}
 }
 
-function blocks(parent: Node, escape: boolean): string[] {
+function blocks(parent: Node, escape: Escape): string[] {
 	const out: string[] = [];
 	let run: Node[] = [];
 	const flush = () => {
@@ -197,7 +201,8 @@ export interface ToMarkdownOptions {
  * plain text it is, so nothing in it gets a backslash: for the clipboard or a
  * plain field. Where the text is read as Markdown again, as in an
  * nldd-rich-text-editor, pass `escape`, so `1. Ja` does not become a list.
+ * A line break then stays a plain one, as the editor writes it itself.
  */
 export function toMarkdown(root: ParentNode & Node, { escape = false }: ToMarkdownOptions = {}): string {
-	return blocks(root, escape || hasMarkup(root)).join('\n\n');
+	return blocks(root, escape ? 'editor' : hasMarkup(root) && 'markup').join('\n\n');
 }

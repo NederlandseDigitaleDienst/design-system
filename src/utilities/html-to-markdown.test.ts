@@ -97,7 +97,18 @@ describe('toMarkdown', () => {
 			expect(marked.parse(markdown, { async: false }), line).toMatch(/^<p>/);
 			expect(text(markdown), line).toBe(line.replace('&gt;', '>'));
 		}
-		expect(escaped('<p>Een<br>Twee</p>')).toBe('Een\\\nTwee');
 		expect(escaped('<p>2 * 3 en aantal_dagen</p>')).toBe('2 * 3 en aantal_dagen');
+	});
+
+	it('keeps a line break a plain one with escape, as the editor writes it, and escapes the line after it', () => {
+		const escaped = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			return toMarkdown(template.content, { escape: true });
+		};
+		expect(escaped('<p>Een<br>Twee</p>')).toBe('Een\nTwee');
+		expect(escaped('<p><b>Een</b><br>- Twee<br>---</p>')).toBe('**Een**\n\\- Twee\n\\---');
+		// Without escape, markup keeps its hard break.
+		expect(convert('<p><b>Een</b><br>Twee</p>')).toBe('**Een**\\\nTwee');
 	});
 });

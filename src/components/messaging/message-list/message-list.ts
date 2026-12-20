@@ -62,7 +62,7 @@
  *
  * @element nldd-message-list
  * @keywords chat, gesprek, conversation, berichten, messages, log
- * @related nldd-messenger, nldd-message, nldd-message-list-marker, nldd-message-composer
+ * @related nldd-messenger, nldd-message, nldd-message-composer, nldd-message-list-marker, nldd-message-quote
  *
  * @attr {'bubble'|'plain'} variant - How the messages look: `bubble` (the default) on a surface of their own, or `plain` without one, under the name and the time, as in a group. A message with a `variant` of its own wins from it.
  * @attr {string} accessible-label - The name of the conversation, such as who it is with
@@ -295,6 +295,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this.renderRoot.querySelector<HTMLElement>('.message-list__latest-button > *')?.focus();
 		}
 		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('_onTinted')) this._group();
+		// The indicator above the messages moves them once it has drawn itself,
+		// and neither of the elements the list observes changes size.
+		if (changed.get('loading') !== undefined) requestAnimationFrame(this._handleResize);
 		if (changed.get('loading') && !this.loading) {
 			// The batch it asked for brought nothing older: the message is not there.
 			if (this._seeking && this.firstElementChild === this._seekFrom) this._stopSeeking();
