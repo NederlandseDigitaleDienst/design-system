@@ -165,7 +165,7 @@ const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	const wraps = composers.map((composer) => composer._textWraps());
 	const scrolls = composers.map((composer) => composer._textScrolls());
 	// Stacked, the text is wider and may not scroll there, so it is measured
-	// beside the controls: it goes back once it has a line to spare there.
+	// beside the controls: it goes back once it would not scroll there.
 	const stacked = composers.map((composer, index) => growsWithText && wraps[index] && composer._stacksOnScroll && composer._scrolled);
 	const rooms = composers.map((composer, index) => (stacked[index] ? composer._roomBeside() : 0));
 	composers.forEach((composer, index) => {
@@ -278,7 +278,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_wraps = false;
 
 	/** @internal The text would scroll beside the send button: it stands above
-	 *  it, until it fits there again with a line to spare. */
+	 *  it, until it fits there again. */
 	@state()
 	_scrolled = false;
 
@@ -725,15 +725,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (probe) probe.style.width = `${width}px`;
 	}
 
-	/** @internal Whether the text, beside the controls, would show whole with
-	 *  a line to spare, so a next line does not make it scroll at once. */
+	/** @internal Whether the text, beside the controls, would show whole. */
 	_textFitsBeside(): boolean {
 		const textarea = this._textarea;
 		const probe = this._besideProbe;
 		if (!textarea || !probe) return false;
-		const style = getComputedStyle(textarea);
-		const line = parseFloat(style.lineHeight) || 0;
-		return probe.getBoundingClientRect().height <= parseFloat(style.maxHeight) - line;
+		return probe.getBoundingClientRect().height <= parseFloat(getComputedStyle(textarea).maxHeight) + 1;
 	}
 
 	/** @internal Both scroll, and both can have less in them than before. */

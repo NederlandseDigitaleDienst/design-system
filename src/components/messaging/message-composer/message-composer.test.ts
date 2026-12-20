@@ -407,7 +407,7 @@ describe('nldd-message-composer', () => {
 			expect(stacked()).toBe(false);
 		});
 
-		it('goes back beside the button only with a line to spare there, so it does not go back and forth', async () => {
+		it('goes back beside the button as soon as it would not scroll there, and stays', async () => {
 			const pane = await fixture<HTMLElement>('<div style="width: 300px"><nldd-message-composer></nldd-message-composer></div>');
 			el = pane.querySelector('nldd-message-composer')! as NLDDMessageComposer;
 			await settle();
@@ -428,6 +428,17 @@ describe('nldd-message-composer', () => {
 			const back = layouts.indexOf(false);
 			expect(back).toBeGreaterThan(0);
 			expect(layouts.slice(back)).not.toContain(true);
+			// One word more would scroll beside the button: no line to spare is kept.
+			const words = text.split(' ');
+			type(el, words.slice(0, words.length - back + 1).join(' '));
+			await settle();
+			await settle();
+			expect([stacked(), el._textFitsBeside()]).toEqual([true, false]);
+			type(el, words.slice(0, words.length - back).join(' '));
+			await settle();
+			await settle();
+			await settle();
+			expect(stacked()).toBe(false);
 			expect(textarea(el).scrollHeight).toBeLessThanOrEqual(textarea(el).clientHeight + 1);
 		});
 
