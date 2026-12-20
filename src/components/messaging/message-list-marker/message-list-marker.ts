@@ -19,7 +19,7 @@
  * screen reader can jump from moment to moment, and to what is new.
  *
  * `system` is small text without a line, centered, for what the app says
- * about the conversation, not a person: "Bram is toegevoegd". It is no
+ * about the conversation, not a person: "Noor Bakker is toegevoegd". It is no
  * heading. With `datetime` its time follows it.
  *
  * `text` replaces what the marker writes itself.

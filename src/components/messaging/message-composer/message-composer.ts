@@ -6,10 +6,11 @@
  * its own that grows with the text and scrolls past ten lines, or past 40% of
  * the nldd-messenger it is in, so the messages stay in view. One line stands
  * between the controls; text that does not fit there gets the full width, with
- * the controls in a row under it, until it fits on one line again. With no
- * controls in `start` and `end` the text stays beside the send button, which
- * stands at the last line, until it scrolls: then it gets the full width too,
- * with the button under it, so the scrollbar stands at the edge.
+ * the controls in a row under it, until it fits on one line again. With only
+ * the send button, without controls in `start` and `end` or `attachable`, the
+ * text stays beside it, with the button at the last line, until it scrolls:
+ * then it gets the full width too, with the button under it, so the
+ * scrollbar stands at the edge.
  *
  * Put an nldd-rich-text-editor in it for formatting, mentions and a toolbar: the
  * composer makes it `embedded`, gives it `enter-sends`, one row to start from

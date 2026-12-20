@@ -266,7 +266,6 @@ export const MetEenEditor = {
 			<nldd-rich-text-editor slot="editor">
 				<nldd-toolbar
 					slot="toolbar"
-					size="sm"
 					accessible-label="Opmaak"
 				>
 					<nldd-toolbar-item slot="start">
@@ -284,7 +283,7 @@ export const MetEenEditor = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet dan dezelfde editor in `editor`, met dezelfde knoppenbalk. Het bericht zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Zolang het bericht niet `editing` is, zie je de editor niet.' } },
+		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet dan dezelfde editor in `editor`, met dezelfde werkbalk. Het bericht geeft die werkbalk de maat `sm`. Het bericht zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Zolang het bericht niet `editing` is, zie je de editor niet.' } },
 	},
 };
 
