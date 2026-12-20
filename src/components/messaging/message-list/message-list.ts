@@ -116,6 +116,9 @@ interface Place {
 	scrollTop: number;
 	element: Element;
 	offset: number;
+	/** What stands under it, to hold on to when the app moves the element away. */
+	next: Element | null;
+	nextOffset: number;
 }
 
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
@@ -428,7 +431,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const scroller = this._active();
 		const top = scroller.getBoundingClientRect().top;
 		const element = [...this.children].find((child) => child.getBoundingClientRect().bottom > top);
-		if (element) this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
+		if (!element) return;
+		const next = element.nextElementSibling;
+		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller), next, nextOffset: next ? this._offsetOf(next, scroller) : 0 };
 	}
 
 	/** Puts the view where the reader is: at the latest message, or on what they
@@ -560,6 +565,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			}
 		}
 		const arrived = new Set([...added].filter((node) => !moved.has(node)));
+		this._letGoOfMoved(moved);
 		const complete = finished.filter((message) => !arrived.has(message));
 		if (arrived.size) complete.push(...this._receive(arrived));
 		// While the messages do not fill the list, nothing changes size.
@@ -568,6 +574,18 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (regroup) this._group();
 		if (arrived.size) this._seek();
 	};
+
+	/** The app moved the message the reader had at the top, such as to sort
+	 *  again: following it would scroll the view away. What stood under it is
+	 *  held instead, so what the reader was reading stays. */
+	private _letGoOfMoved(moved: Set<Node>): void {
+		const place = this._place;
+		if (!place || !moved.has(place.element)) return;
+		const { next } = place;
+		this._place = next?.parentElement === this && !moved.has(next)
+			? { ...place, element: next, offset: place.nextOffset, next: null, nextOffset: 0 }
+			: null;
+	}
 
 	/** Sorts what came in: what has only new elements after it is new itself, and
 	 *  the rest is older. Someone who is typing stays last, so what comes in

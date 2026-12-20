@@ -596,6 +596,19 @@ describe('nldd-message-list', () => {
 		expect([top(), atEnd()]).toEqual([before, false]);
 	});
 
+	it('holds what stood under the message at the top when the app moves that message away', async () => {
+		await make(Array.from({ length: 12 }, (_, i) => message(i % 2 ? 'Bram' : 'Anouk', `Bericht ${i}`)).join(''));
+		const [, , top, under] = messages();
+		scroller().scrollTop = top.offsetTop;
+		await frame();
+		const at = (element: Element): number => Math.round(element.getBoundingClientRect().top - scroller().getBoundingClientRect().top);
+		const before = at(under);
+		el.append(top);
+		await frame();
+		await frame();
+		expect([at(under), atEnd()]).toEqual([before, false]);
+	});
+
 	it('announces each of the messages that come in at the same moment, not a conversation that opens', async () => {
 		await make('');
 		el.append(...['Een', 'Twee'].map((text) => Object.assign(document.createElement('nldd-message'), { author: 'Anouk', textContent: text })));
