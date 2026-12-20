@@ -258,6 +258,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** Scrolls to the message with this id, puts the focus on it and rings it
 	 *  for a moment. Asks for older messages until it is there. */
 	goToMessage(id: string): void {
+		this._toLatest = false;
 		const message = this._messageById(id);
 		if (!message) {
 			this._seeking = id;
@@ -292,8 +293,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	override connectedCallback(): void {
 		super.connectedCallback();
+		if (!this.hasUpdated) return;
+		// Moved with the messenger, it keeps the pane it was lent; moved out, it
+		// scrolls in its own. The messenger is moved first, and lends nothing again.
+		if (this._lent?.contains(this.assignedSlot)) this._listenTo(this._lent, true);
+		else this._lent = null;
 		// Moved in the DOM: `firstUpdated` does not come again.
-		if (this.hasUpdated) this._watch();
+		this._watch();
 	}
 
 	override firstUpdated(): void {
@@ -335,8 +341,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._intersection?.disconnect();
 		this._intersection = null;
 		this._latest = null;
-		this._lent?.removeEventListener('scroll', this._handleScroll);
-		this._lent = null;
+		this._listenTo(this._lent, false);
 		clearTimeout(this._askTimer);
 	}
 
@@ -365,10 +370,19 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  screen. */
 	_scrollIn(scroller: HTMLElement | null): void {
 		if (scroller === this._lent) return;
-		this._lent?.removeEventListener('scroll', this._handleScroll);
+		this._listenTo(this._lent, false);
 		this._lent = scroller;
-		scroller?.addEventListener('scroll', this._handleScroll, { passive: true });
+		this._listenTo(scroller, true);
 		this._handleResize();
+	}
+
+	/** Follows the scroll of a lent pane, and the reader who scrolls it: its
+	 *  scrollbar and the field in it are not in the list. */
+	private _listenTo(pane: HTMLElement | null, listen: boolean): void {
+		if (!pane) return;
+		const method = listen ? 'addEventListener' : 'removeEventListener';
+		pane[method]('scroll', this._handleScroll, { passive: true });
+		for (const type of ['wheel', 'touchstart', 'pointerdown']) pane[method](type, this._handleReaderScroll, { passive: true });
 	}
 
 	private _watch(): void {
@@ -445,7 +459,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._range = scroller.scrollHeight - scroller.clientHeight;
 		// The end can come into view without a scroll: the view grows, what is
 		// under it goes, or another element scrolls the messages now.
-		if (!this._atEnd && this._atLatestEnd(scroller)) this._atEnd = true;
+		if (!this._atEnd && this._atLatestEnd(scroller)) {
+			this._atEnd = true;
+			this._toLatest = false;
+		}
 		this._scrollsItself = this._overflows();
 		this._rememberPlace();
 	}

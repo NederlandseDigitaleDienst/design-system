@@ -262,6 +262,36 @@ describe('nldd-messenger', () => {
 			expect(whole().scrollTop).toBeCloseTo(400, 0);
 		});
 
+		it('follows a new message after it moved in the DOM', async () => {
+			await open(30);
+			const home = messenger().parentElement!;
+			const elsewhere = document.createElement('div');
+			home.after(elsewhere);
+			elsewhere.append(messenger());
+			await settle();
+			whole().scrollTop = whole().scrollHeight;
+			await settle();
+			list().insertAdjacentHTML('beforeend', message('Nieuw'));
+			await settle();
+			expect(whole().scrollTop).toBeCloseTo(whole().scrollHeight - whole().clientHeight, 0);
+			home.append(messenger());
+			elsewhere.remove();
+		});
+
+		it('stops going to the latest when the reader takes the pane, as with its scrollbar', async () => {
+			await open(30);
+			whole().scrollTop = 0;
+			whole().dispatchEvent(new Event('scroll'));
+			await settle();
+			list().scrollToLatest();
+			whole().dispatchEvent(new PointerEvent('pointerdown'));
+			whole().scrollTop = 100;
+			await settle();
+			list().lastElementChild!.insertAdjacentHTML('beforeend', '<p style="height: 60px; margin: 0">Langer</p>');
+			await settle();
+			expect(whole().scrollTop).toBeCloseTo(100, 0);
+		});
+
 		it('hides the button to the latest when it grows and the end is in view', async () => {
 			await open(8);
 			whole().scrollTop = 0;
