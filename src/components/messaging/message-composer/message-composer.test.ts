@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.ts';
 import { loadTokens } from '../../../test-tokens.ts';
 import './message-composer.ts';
@@ -255,7 +256,9 @@ describe('nldd-message-composer', () => {
 		expect(press(inner(attachment.shadowRoot!.querySelector('nldd-icon-button')!))).toBe(true);
 		expect(press(inner(el.shadowRoot!.querySelector('.message-composer__attach-button nldd-icon-button')!))).toBe(true);
 		expect(press(textarea(el))).toBe(false);
-		expect(press(frame(el))).toBe(false);
+		// The frame focuses the field itself, so the caret goes after the text.
+		expect(press(frame(el))).toBe(true);
+		expect(el.shadowRoot!.activeElement).toBe(textarea(el));
 	});
 
 	describe('the send button', () => {
@@ -415,6 +418,63 @@ describe('nldd-message-composer', () => {
 			el.parentElement!.style.width = '200px';
 			await settle();
 			expect(stacked()).toBe(true);
+		});
+	});
+
+	describe('the caret', () => {
+		it('goes after the text on focus(), Tab or a click beside the text', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const end = el.value.length;
+			el.focus();
+			expect([textarea(el).selectionStart, textarea(el).selectionEnd]).toEqual([end, end]);
+			textarea(el).blur();
+			textarea(el).setSelectionRange(0, 0);
+			el.shadowRoot!.querySelector<HTMLElement>('.message-composer__main')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			textarea(el).focus();
+			expect(textarea(el).selectionStart).toBe(end);
+		});
+
+		it('goes after the text when the browser focuses it, with Tab or a click on the counter', async () => {
+			el = await fixture<NLDDMessageComposer>('<div><button>Voor</button><nldd-message-composer maxlength="40" value="Ik stuur de offerte morgen op, samen met"></nldd-message-composer></div>');
+			const composer = el.querySelector('nldd-message-composer')!;
+			await waitForUpdate(composer);
+			const end = composer.value.length;
+			el.querySelector('button')!.focus();
+			await userEvent.tab();
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect([textarea(composer).matches(':focus'), textarea(composer).selectionStart]).toEqual([true, end]);
+			textarea(composer).blur();
+			textarea(composer).setSelectionRange(0, 0);
+			await userEvent.click(composer.shadowRoot!.querySelector('.message-composer__counter')!);
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect([textarea(composer).matches(':focus'), textarea(composer).selectionStart]).toEqual([true, end]);
+			// Clicked again with the focus in the field, the caret stays where it is.
+			textarea(composer).setSelectionRange(3, 3);
+			await userEvent.click(composer.shadowRoot!.querySelector('.message-composer__counter')!);
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect([textarea(composer).matches(':focus'), textarea(composer).selectionStart]).toEqual([true, 3]);
+			// The click left the page in pointer mode: the next tests use the keyboard.
+			await userEvent.keyboard('{Shift}');
+		});
+
+		it('stays where a press in the text puts it', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer>');
+			await waitForUpdate(el);
+			textarea(el).setSelectionRange(0, 0);
+			textarea(el).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			textarea(el).focus();
+			// Safari can focus twice for one press, and then puts the caret.
+			textarea(el).blur();
+			textarea(el).focus();
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect(textarea(el).selectionStart).toBe(0);
+			// The press is over: focus from elsewhere goes after the text again.
+			textarea(el).dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true }));
+			await new Promise((resolve) => setTimeout(resolve));
+			textarea(el).blur();
+			el.focus();
+			expect(textarea(el).selectionStart).toBe(el.value.length);
 		});
 	});
 

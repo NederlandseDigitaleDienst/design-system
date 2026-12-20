@@ -394,6 +394,40 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		measurePass.cancel(this);
 	}
 
+	/** Whether a press in the text itself is going on, which puts the caret
+	 *  where it lands. */
+	private _pressingText = false;
+
+	/** @internal Until the press is over: Safari can fire more than one focus
+	 *  event for one press. */
+	_handleTextPointerDown = (): void => {
+		this._pressingText = true;
+		const release = (): void => {
+			removeEventListener('pointerup', release, true);
+			removeEventListener('pointercancel', release, true);
+			setTimeout(() => {
+				this._pressingText = false;
+			});
+		};
+		addEventListener('pointerup', release, true);
+		addEventListener('pointercancel', release, true);
+	};
+
+	/** @internal Focus from anywhere but a press in the text, such as a click on
+	 *  the counter, Tab or `focus()`, puts the caret after the text: you go on
+	 *  writing. The browser puts it at the start. */
+	_handleTextFocus = (): void => {
+		const textarea = this._textarea;
+		if (this._pressingText || !textarea) return;
+		const toEnd = (): void => textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+		toEnd();
+		// Focused by the browser, it sets the caret only after the focus event,
+		// at the start. Before the next paint, so it never shows there.
+		requestAnimationFrame(() => {
+			if (!this._pressingText && this.shadowRoot?.activeElement === textarea && !textarea.selectionStart && !textarea.selectionEnd) toEnd();
+		});
+	};
+
 	override focus(options?: FocusOptions): void {
 		if (this._editor) this._editor.focus(options);
 		else this._textarea?.focus(options);
@@ -596,11 +630,21 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** A press on a button or link leaves the focus where it is. Safari focuses
 	 *  no button on a press, and delegatesFocus then hands it to the field: on a
 	 *  phone that opens the keyboard. The field and the editor take a press as
-	 *  usual, and so does the frame around them. */
+	 *  usual. A press on the frame around the field, or on the error under it,
+	 *  focuses the field here: delegatesFocus put the caret at the start in
+	 *  Safari, also in a field that had the focus already. */
 	private _handlePress = (event: MouseEvent): void => {
 		const path = event.composedPath();
 		if (this._editor && path.includes(this._editor)) return;
-		if (path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) event.preventDefault();
+		if (path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) {
+			event.preventDefault();
+			return;
+		}
+		if (this._editor || event.button !== 0) return;
+		const inside = path.slice(0, path.indexOf(this));
+		if (inside.some((node) => node instanceof HTMLElement && (node.tabIndex >= 0 || node.isContentEditable))) return;
+		event.preventDefault();
+		this.focus();
 	};
 
 	/** The app removes the attachment, now or later, and focus goes with it. Only
