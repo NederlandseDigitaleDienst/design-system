@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message.js';
 import '../../content/attachment/attachment.js';
@@ -142,6 +142,63 @@ describe('nldd-message', () => {
 			expect(el.shadowRoot!.querySelector('.message__bubble-time')).toBeNull();
 			expect(el.shadowRoot!.querySelector('.message__header .message__time')!.checkVisibility()).toBe(true);
 		});
+
+		describe('in a long conversation', () => {
+			const Message = () => customElements.get('nldd-message') as unknown as typeof NLDDMessage;
+			const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+			afterEach(() => vi.restoreAllMocks());
+
+			it('measures every message once, after all of them rendered, when they come in together', async () => {
+				const measure = Message().prototype._measureTime;
+				let messages: NLDDMessage[] = [];
+				const reads: { message: NLDDMessage; rendered: number }[] = [];
+				vi.spyOn(Message().prototype, '_measureTime').mockImplementation(function (this: NLDDMessage) {
+					reads.push({ message: this, rendered: messages.filter((message) => message.hasUpdated).length });
+					return measure.call(this);
+				});
+				const host = await fixture<HTMLElement>(`<div style="width: 400px">${Array.from({ length: 100 }, (_, index) => `<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Bericht ${index}</p></nldd-message>`).join('')}</div>`);
+				el = host.firstElementChild as NLDDMessage;
+				messages = [...host.querySelectorAll('nldd-message')];
+				await Promise.all(messages.map((message) => waitForUpdate(message)));
+				await frames();
+				await Promise.all(messages.map((message) => message.updateComplete));
+				// Measuring as each rendered, the first would read with one rendered.
+				expect(reads[0].rendered).toBe(100);
+				expect(reads).toHaveLength(100);
+				expect(new Set(reads.map((read) => read.message)).size).toBe(100);
+				expect(messages.every((message) => message._timeFits)).toBe(true);
+			});
+
+			it('does not measure again for an update that moves nothing, such as the pointer over it', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
+				await waitForUpdate(el);
+				await frames();
+				const measure = vi.spyOn(Message().prototype, '_measureTime');
+				el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+				await waitForUpdate(el);
+				expect(el._pointerIn).toBe(true);
+				el.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+				await waitForUpdate(el);
+				await frames();
+				expect(measure).not.toHaveBeenCalled();
+				// What it depends on does.
+				el.toggleAttribute('edited', true);
+				await waitForUpdate(el);
+				expect(measure).toHaveBeenCalledTimes(1);
+			});
+
+			it('formats the time once per language, not once per render', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
+				await waitForUpdate(el);
+				const format = vi.spyOn(Intl, 'DateTimeFormat');
+				el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+				await waitForUpdate(el);
+				el.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+				await waitForUpdate(el);
+				expect(format).not.toHaveBeenCalled();
+			});
+		});
 	});
 
 	describe('deleted', () => {
@@ -257,6 +314,19 @@ describe('nldd-message', () => {
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector('.message__typing-indicator')).toBeNull();
 		expect(article.hasAttribute('aria-busy')).toBe(false);
+	});
+
+	it('pulses its dots only for someone who did not ask for less motion', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy></nldd-message>');
+		const dot = el.shadowRoot!.querySelector('.message__typing-indicator-dot')!;
+		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		expect(getComputedStyle(dot).animationName).toBe(still ? 'none' : 'message-typing-indicator');
+		// Asked for, there is no animation to take away: it only comes without.
+		const rules = el.shadowRoot!.adoptedStyleSheets.flatMap((sheet) => [...sheet.cssRules]);
+		const own = rules.filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && rule.selectorText === '.message__typing-indicator-dot');
+		expect(own.map((rule) => rule.style.animationName)).toEqual(['']);
+		const motion = rules.filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule && rule.conditionText.includes('prefers-reduced-motion') && [...rule.cssRules].some((inner) => inner instanceof CSSStyleRule && inner.selectorText === '.message__typing-indicator-dot'));
+		expect(motion.map((rule) => rule.conditionText)).toEqual(['(prefers-reduced-motion: no-preference)']);
 	});
 
 	it('hides its actions while busy', async () => {
@@ -1589,6 +1659,67 @@ describe('nldd-message', () => {
 				expect(el.editing).toBe(true);
 				editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
 				expect(el.editing).toBe(false);
+			});
+
+			it('leaves Escape to an input method that composes, which drops a candidate with it', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				await begin();
+				editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, composed: true, cancelable: true }));
+				expect(el.editing).toBe(true);
+			});
+
+			describe('put in by the app just after editing turned on', () => {
+				const plain = withEditor.replace('<nldd-rich-text-editor slot="editor"></nldd-rich-text-editor>', '');
+				let outside: HTMLButtonElement;
+				const late = () => {
+					const element = document.createElement('nldd-rich-text-editor');
+					element.slot = 'editor';
+					return element;
+				};
+
+				beforeEach(() => {
+					outside = document.createElement('button');
+					document.body.append(outside);
+					outside.focus();
+				});
+
+				afterEach(() => outside.remove());
+
+				it('takes the focus, put in a microtask later', async () => {
+					el = await fixture<NLDDMessage>(plain);
+					outside.focus();
+					const element = late();
+					el.editing = true;
+					await Promise.resolve();
+					el.append(element);
+					await vi.waitFor(() => expect(element.matches(':focus-within')).toBe(true));
+				});
+
+				it('takes the focus, put in after the update', async () => {
+					el = await fixture<NLDDMessage>(plain);
+					outside.focus();
+					const element = late();
+					el.editing = true;
+					await el.updateComplete;
+					el.append(element);
+					await vi.waitFor(() => expect(element.matches(':focus-within')).toBe(true));
+				});
+			});
+
+			it('takes no focus from the page when it loads editing and the editor comes later', async () => {
+				(deepActiveElement() as HTMLElement | null)?.blur();
+				el = await fixture<NLDDMessage>(withEditor.replace('<nldd-message', '<nldd-message editing').replace('<nldd-rich-text-editor slot="editor"></nldd-rich-text-editor>', ''));
+				await waitForUpdate(el);
+				expect(deepActiveElement()).toBe(document.body);
+				const element = document.createElement('nldd-rich-text-editor');
+				element.slot = 'editor';
+				el.append(element);
+				await customElements.whenDefined('nldd-rich-text-editor');
+				await waitForUpdate(el);
+				await element.updateComplete;
+				await new Promise((resolve) => setTimeout(resolve, 50));
+				expect(element.checkVisibility()).toBe(true);
+				expect(deepActiveElement()).toBe(document.body);
 			});
 		});
 

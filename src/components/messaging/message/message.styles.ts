@@ -532,7 +532,12 @@ export const messageStyles = css`
 		height: var(--_message-typing-indicator-dot-size);
 		border-radius: var(--_message-typing-indicator-dot-corner-radius);
 		background-color: var(--_message-typing-indicator-dot-color);
-		animation: message-typing-indicator var(--_message-typing-indicator-dot-pulse-duration) var(--_message-typing-indicator-dot-pulse-easing) infinite;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.message__typing-indicator-dot {
+			animation: message-typing-indicator var(--_message-typing-indicator-dot-pulse-duration) var(--_message-typing-indicator-dot-pulse-easing) infinite;
+		}
 	}
 
 	.message__typing-indicator-dot:nth-child(2) {
@@ -541,12 +546,6 @@ export const messageStyles = css`
 
 	.message__typing-indicator-dot:nth-child(3) {
 		animation-delay: calc(2 * var(--_message-typing-indicator-dot-pulse-delay));
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.message__typing-indicator-dot {
-			animation: none;
-		}
 	}
 
 	.message__typing-indicator-text {

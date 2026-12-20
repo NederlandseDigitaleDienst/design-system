@@ -195,6 +195,7 @@ import { deepActiveElement } from '../../../utilities/deep-active-element.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { slottedNodes } from '../../../utilities/slot-content.js';
+import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml } from '../../../utilities/plain-html.js';
@@ -294,6 +295,67 @@ function lastLineRects(nodes: Node[]): DOMRect[] {
 	if (!rects.length) return [];
 	const bottom = Math.max(...rects.map((rect) => rect.bottom));
 	return rects.filter((rect) => rect.bottom > bottom - rect.height / 2);
+}
+
+/** Where the time of a bubble stands, as a message measured it. */
+interface TimeFit {
+	/** Beside the last line, and not on a line of its own. */
+	fits: boolean;
+	/** How wide the last line is with the time beside it, in px. */
+	room: number;
+	/** How wide the bubble could be, which the line was measured against. */
+	width: number;
+}
+
+/**
+ * What the time of a bubble and the line it stands on depend on, besides the
+ * text and the width, which a message watches itself. An update of anything
+ * else, such as the pointer over it, measures nothing.
+ */
+const MEASURED = new Set<PropertyKey>([
+	'variant', '_listVariant', 'outgoing', 'author', 'authorRole', 'ai', 'datetime', 'edited', 'deleted',
+	'busy', 'editing', 'unsent', 'continued', 'actions', 'showActions', 'translations',
+	'_hidesAuthor', '_hasAvatar', '_hasText', '_hasQuote', '_hasAttachments', '_menuItems',
+]);
+
+/**
+ * Measures the time of every message that asks in the same tick, reading for
+ * all of them before writing for any: a conversation that opens renders all
+ * its messages, and one that measured as it rendered would lay out the page
+ * again for each of them.
+ */
+const timePass = new LayoutPass<NLDDMessage>((messages) => {
+	const fits = messages.map((message) => message._measureTime());
+	messages.forEach((message, index) => message._fitTime(fits[index]));
+});
+
+/** How wide a bubble can be changes with the width of the conversation. */
+const widthObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) => {
+	for (const message of messages) {
+		// The first report of a probe is of the width it was just measured at.
+		const width = entriesOf(message).at(-1)?.contentRect.width;
+		if (width !== message._measuredWidth) timePass.schedule(message, message.ownerDocument);
+	}
+});
+
+/** The messages in the page, measured again when a font comes in: the text
+ *  takes another width then. */
+const connectedMessages = new Set<NLDDMessage>();
+
+const measureAfterFonts = (): void => {
+	for (const message of connectedMessages) timePass.schedule(message, message.ownerDocument);
+};
+
+/** One format per language: a conversation renders the time of every message. */
+const timeFormats = new Map<string, Intl.DateTimeFormat>();
+
+function timeFormat(locale: string): Intl.DateTimeFormat {
+	let format = timeFormats.get(locale);
+	if (!format) {
+		format = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+		timeFormats.set(locale, format);
+	}
+	return format;
 }
 
 @customElement('nldd-message')
@@ -404,6 +466,19 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  view. */
 	private _focused: FocusInMessage | null = null;
 
+	/** Whether the field that comes in takes the focus, which the update then
+	 *  leaves to it. */
+	private _keepFocus = false;
+
+	/** Whether the field still has to take the focus, after `editing` turned
+	 *  on: an editor the app puts in meanwhile takes it instead. */
+	private _focusPending = false;
+
+	/** Whether the editor of the app had the focus at the last focus event in
+	 *  the message. Taken out of the page with it, it leaves the focus on the
+	 *  body, and no event says where it was. */
+	private _editorFocused = false;
+
 	/**
 	 * What has the focus, when it is in this message: in its shadow root, the
 	 * popovers there and what is in them included, or in what it holds but the
@@ -442,20 +517,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		else if (focused.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
 	}
 
-	/**
-	 * A popup closes with the button it hangs at, such as when the message is
-	 * deleted or busy: open, it would keep the message lit up and offer what it
-	 * no longer does. A button taken out lets go of its popup, which then has
-	 * no anchor.
-	 */
-	private _closeOrphans(): void {
-		for (const popup of [this._overflow?.menu, this._emojiMenu.value, this._watchedPopover]) {
-			if (!popup?.matches(':popover-open') || popup.anchorElement?.checkVisibility()) continue;
-			if (popup.localName === 'nldd-popover') (popup as NLDDPopover).hide();
-			else popup.hidePopover();
-		}
-	}
-
 	/** @internal The editor of the app in `editor`, used while editing in place of the plain field. */
 	@state()
 	_editor: NLDDRichTextEditor | null = null;
@@ -464,16 +525,29 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return this._editor ?? this.renderRoot.querySelector('.message__editor-field nldd-multi-line-text-field');
 	}
 
-	/** Puts the caret at the end of the text, as it would be after typing it. */
+	/**
+	 * Puts the caret at the end of the text, as it would be after typing it.
+	 * The field is read after the update: the app can put its editor in just
+	 * after `editing`, and the slotchange then starts this again for that one.
+	 */
 	private async _focusEditor(): Promise<void> {
-		const editor = this._editor;
-		await customElements.whenDefined(editor ? 'nldd-rich-text-editor' : 'nldd-multi-line-text-field');
 		await this.updateComplete;
 		const field = this._editField;
-		if (!field || !this.editing) return;
+		if (!field || !this.editing) {
+			this._focusPending = false;
+			return;
+		}
+		await customElements.whenDefined(field.localName);
 		await field.updateComplete;
-		if (editor) {
-			editor.focusAtEnd();
+		if (!this.editing) {
+			this._focusPending = false;
+			return;
+		}
+		// Another field came in meanwhile, which the slotchange focuses.
+		if (field !== this._editField) return;
+		this._focusPending = false;
+		if (field === this._editor) {
+			this._editor.focusAtEnd();
 			return;
 		}
 		const textarea = field.shadowRoot?.querySelector('textarea');
@@ -502,6 +576,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this._draft === this._original) this._draft = original;
 		this._original = original;
 		this._editor = editor;
+		this._editorFocused = false;
 		this._watchToolbar(editor);
 		if (!editor) return;
 		editor.enterSends = true;
@@ -519,8 +594,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const editor = (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
 		if (editor === this._editor || !this.editing) return;
 		const active = deepActiveElement();
-		// In the field that goes, or gone with it.
-		const focused = !active || active === document.body || Boolean(this._editor?.matches(':focus-within') || this.shadowRoot!.activeElement?.closest('.message__editor-field'));
+		const gone = this._editor && !this._editor.isConnected;
+		// Still to come in the field, in the field that goes, or gone with it: the
+		// body only counts when the editor that went had it.
+		const focused = this._focusPending
+			|| Boolean(this._editor?.matches(':focus-within') || this.shadowRoot!.activeElement?.closest('.message__editor-field'))
+			|| Boolean(gone && this._editorFocused && (!active || active === document.body));
 		this._draft = this._editField?.value ?? this._draft;
 		this._useEditor(editor);
 		if (focused) {
@@ -528,10 +607,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			void this._focusEditor();
 		}
 	};
-
-	/** Whether the field that comes in takes the focus, which the update then
-	 *  leaves to it. */
-	private _keepFocus = false;
 
 	private _toolbarObserver: MutationObserver | null = null;
 
@@ -582,6 +657,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	_handleEditKeydown = (event: KeyboardEvent): void => {
 		// Taken already, such as by the list of an editor's typeahead.
 		if (event.defaultPrevented) return;
+		// The keys of an input method that composes, such as Escape that drops a
+		// candidate, are for that method.
+		if (event.isComposing || event.keyCode === 229) return;
 		if (event.key === 'Escape') {
 			// The edit stops, not the sheet or dialog around the conversation.
 			event.preventDefault();
@@ -591,7 +669,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		// An editor of the app knows when Enter sends, and says so with `send`.
 		if (this._editor) return;
-		if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return;
+		if (event.key !== 'Enter' || event.shiftKey || event.altKey) return;
 		if (!shortcutsAvailable()) return;
 		event.preventDefault();
 		this._saveEdit();
@@ -734,8 +812,18 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this.addEventListener('click', this._handleClick);
 		this.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') this._pointerIn = true; });
 		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
-		this.addEventListener('focusin', () => { this._focusIn = !isPointerMode(); });
-		this.addEventListener('focusout', () => queueMicrotask(() => { if (!this.matches(':focus-within')) this._focusIn = false; }));
+		this.addEventListener('focusin', (event) => {
+			this._focusIn = !isPointerMode();
+			this._editorFocused = Boolean(this._editor && event.composedPath().includes(this._editor));
+		});
+		this.addEventListener('focusout', () => {
+			const editor = this._editor;
+			queueMicrotask(() => {
+				if (!this.matches(':focus-within')) this._focusIn = false;
+				// Taken out, it keeps what it had.
+				if (editor?.isConnected && editor === this._editor) this._editorFocused = editor.matches(':focus-within');
+			});
+		});
 	}
 
 	/**
@@ -758,47 +846,57 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_timeRoom = 0;
 
-	/** How wide a bubble can be changes with the width of the conversation. */
-	private _widthObserver: ResizeObserver | null = null;
+	/** The probe whose width the shared observer watches for this message. */
 	private _observedWidth: Element | null = null;
+
+	/** @internal How wide the bubble could be at the last measure, in px. */
+	_measuredWidth = -1;
+
+	/** Measures the time in the next pass, with the other messages that ask. */
+	private _scheduleMeasure(): void {
+		timePass.schedule(this, this.ownerDocument);
+	}
 
 	/**
 	 * @internal Measures whether the time of a bubble fits beside its last line,
 	 * as in a chat app: then it stands there, at the bottom, and otherwise on a
-	 * line of its own. CSS cannot tell, as the text is in the light DOM.
+	 * line of its own. CSS cannot tell, as the text is in the light DOM. Reads
+	 * only: the pass writes with `_fitTime`, after reading for every message.
 	 */
-	_measureTime = (): void => {
+	_measureTime(): TimeFit {
 		const content = this.renderRoot.querySelector<HTMLElement>('.message__content');
 		const time = this.renderRoot.querySelector<HTMLElement>('.message__bubble-time');
 		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
-		let room = 0;
-		let fits = false;
+		const fit: TimeFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0 };
 		const deleted = this.renderRoot.querySelector('.message__deleted');
-		if (content && time && probe && (this._hasText || deleted) && time.offsetWidth) {
-			const style = getComputedStyle(content);
-			const rtl = style.direction === 'rtl';
-			const box = content.getBoundingClientRect();
-			const start = rtl ? box.right - parseFloat(style.paddingRight) : box.left + parseFloat(style.paddingLeft);
-			const line = lastLineRects(deleted ? [deleted] : slottedNodes(this));
-			if (line.length) {
-				const reach = rtl ? start - Math.min(...line.map((rect) => rect.left)) : Math.max(...line.map((rect) => rect.right)) - start;
-				// It stands out past the padding by its negative end margin.
-				const width = time.getBoundingClientRect().width + parseFloat(getComputedStyle(time).marginInlineEnd);
-				const free = probe.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-				room = Math.ceil(reach + width);
-				fits = room <= free;
-			}
-		}
+		if (!content || !time || !probe || !(this._hasText || deleted) || !time.offsetWidth) return fit;
+		const style = getComputedStyle(content);
+		const rtl = style.direction === 'rtl';
+		const box = content.getBoundingClientRect();
+		const start = rtl ? box.right - parseFloat(style.paddingRight) : box.left + parseFloat(style.paddingLeft);
+		const line = lastLineRects(deleted ? [deleted] : slottedNodes(this));
+		if (!line.length) return fit;
+		const reach = rtl ? start - Math.min(...line.map((rect) => rect.left)) : Math.max(...line.map((rect) => rect.right)) - start;
+		// It stands out past the padding by its negative end margin.
+		const width = time.getBoundingClientRect().width + parseFloat(getComputedStyle(time).marginInlineEnd);
+		const free = fit.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+		fit.room = Math.ceil(reach + width);
+		fit.fits = fit.room <= free;
+		return fit;
+	}
+
+	/** @internal Puts the time where `_measureTime` found it fits. */
+	_fitTime({ fits, room, width }: TimeFit): void {
+		this._measuredWidth = width;
 		if (this._timeFits !== fits) this._timeFits = fits;
 		if (this._timeRoom !== room) this._timeRoom = room;
-	};
+	}
 
 	private _watchWidth(): void {
 		const probe = this.renderRoot.querySelector('.message__bubble-width');
 		if (probe === this._observedWidth) return;
-		this._widthObserver ??= new ResizeObserver(() => this._measureTime());
-		if (this._observedWidth) this._widthObserver.unobserve(this._observedWidth);
-		if (probe) this._widthObserver.observe(probe);
+		if (this._observedWidth) widthObserver.unobserve(this._observedWidth, this);
+		if (probe) widthObserver.observe(probe, this);
 		this._observedWidth = probe;
 	}
 
@@ -887,11 +985,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		// Moved: the menu is a new one, which the button has to open.
 		if (this.hasUpdated) this.requestUpdate();
 		if (this.editing && this._editor) this._watchToolbar(this._editor);
+		if (!connectedMessages.size) document.fonts?.addEventListener('loadingdone', measureAfterFonts);
+		connectedMessages.add(this);
 	}
 
 	private _readText = (): void => {
 		this._hasText = holdsText(slottedNodes(this));
-		if (this.hasUpdated) this._measureTime();
+		if (this.hasUpdated) this._scheduleMeasure();
 	};
 
 	override disconnectedCallback(): void {
@@ -905,9 +1005,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this._lingering) this._setLingering(false);
 		this._textObserver?.disconnect();
 		this._textObserver = null;
-		this._widthObserver?.disconnect();
-		this._widthObserver = null;
+		timePass.cancel(this);
+		widthObserver.unobserveAll(this);
 		this._observedWidth = null;
+		this._measuredWidth = -1;
+		connectedMessages.delete(this);
+		if (!connectedMessages.size) document.fonts?.removeEventListener('loadingdone', measureAfterFonts);
 		this._watchToolbar(null);
 		this._setTapped(false);
 		this._watchPopover(null);
@@ -955,11 +1058,15 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		this._watchWidth();
-		this._measureTime();
+		// A bare requestUpdate, such as from the translations or a move, too.
+		if (!changed.size || [...changed.keys()].some((key) => MEASURED.has(key))) this._scheduleMeasure();
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
 		// Only when it turns on: one that loads editing takes no focus from the page.
-		if (changed.get('editing') === false && this.editing) void this._focusEditor();
+		if (changed.get('editing') === false && this.editing) {
+			this._focusPending = true;
+			void this._focusEditor();
+		}
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
 		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
 		for (const react of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__add-reaction-button nldd-icon-button')) {
@@ -1106,6 +1213,20 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	get _emojiTarget(): NLDDPopover | NLDDMenu | null {
 		if (this.reactionPopover) return this._appPopover;
 		return this._emojiMenu.value ?? null;
+	}
+
+	/**
+	 * A popup closes with the button it hangs at, such as when the message is
+	 * deleted or busy: open, it would keep the message lit up and offer what it
+	 * no longer does. A button taken out lets go of its popup, which then has
+	 * no anchor.
+	 */
+	private _closeOrphans(): void {
+		for (const popup of [this._overflow?.menu, this._emojiMenu.value, this._watchedPopover]) {
+			if (!popup?.matches(':popover-open') || popup.anchorElement?.checkVisibility()) continue;
+			if (popup.localName === 'nldd-popover') (popup as NLDDPopover).hide();
+			else popup.hidePopover();
+		}
 	}
 
 	/** @internal The name of a button, with whose message it is, as every message has it. */
@@ -1426,7 +1547,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!this.datetime) return '';
 		const date = new Date(this.datetime);
 		if (Number.isNaN(date.getTime())) return '';
-		return new Intl.DateTimeFormat(langOf(this) ?? 'nl-NL', { hour: '2-digit', minute: '2-digit' }).format(date);
+		return timeFormat(langOf(this) ?? 'nl-NL').format(date);
 	}
 
 	/**
