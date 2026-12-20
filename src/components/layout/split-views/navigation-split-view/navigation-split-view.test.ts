@@ -86,6 +86,21 @@ describe('nldd-navigation-split-view – inspector sheet', () => {
 		expect(dialog.classList.contains('is-closing')).toBe(true);
 	});
 
+	it('closes on the dismiss of a title bar, not on that of something in it', async () => {
+		el = await fixtureAllPanes(640);
+		await el.showInspectorSheet();
+		const dialog = el.shadowRoot!.querySelector<HTMLDialogElement>('.navigation-split-view__inspector-sheet')!;
+		const inspector = el.querySelector('[slot="inspector"]')!;
+		const attachment = document.createElement('span');
+		inspector.append(attachment);
+		attachment.dispatchEvent(new CustomEvent('dismiss', { bubbles: true, composed: true }));
+		expect(dialog.classList.contains('is-closing')).toBe(false);
+		const bar = document.createElement('nldd-top-title-bar');
+		inspector.append(bar);
+		bar.dispatchEvent(new CustomEvent('dismiss', { bubbles: true, composed: true }));
+		expect(dialog.classList.contains('is-closing')).toBe(true);
+	});
+
 	it('does not set inspector-auto-hidden when no inspector slotted', async () => {
 		el = await fixture<NLDDNavigationSplitView>(`
 			<nldd-navigation-split-view>
