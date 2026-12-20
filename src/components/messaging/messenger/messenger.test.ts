@@ -335,6 +335,52 @@ describe('nldd-messenger', () => {
 		expect(messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim()).toBe('');
 	});
 
+	it('says it cannot connect after 10 seconds of reconnecting, and counts again from the next time', async () => {
+		await make(markup(1, 'height="400px"'));
+		const composer = messenger().querySelector('nldd-message-composer')!;
+		const line = () => messenger().shadowRoot!.querySelector('.messenger__status nldd-text');
+		const heard = () => messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
+		const reconnect = async (ms: number) => {
+			vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+			try {
+				messenger().reconnecting = true;
+				await messenger().updateComplete;
+				await vi.advanceTimersByTimeAsync(ms);
+			} finally {
+				vi.useRealTimers();
+			}
+			await waitForUpdate(messenger());
+		};
+		await reconnect(9_999);
+		expect(line()!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+		messenger().reconnecting = false;
+		await waitForUpdate(messenger());
+		// Back and lost again: it counts from 0, not on from the last time.
+		await reconnect(9_999);
+		expect(line()!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+		messenger().reconnecting = false;
+		await waitForUpdate(messenger());
+		await reconnect(10_000);
+		expect([line()!.getAttribute('text'), line()!.getAttribute('color')]).toEqual(['Verbinden lukt niet. Probeer het later opnieuw.', 'secondary']);
+		await vi.waitFor(() => expect(heard()).toBe('Verbinden lukt niet. Probeer het later opnieuw.'));
+		// The app's own way around it.
+		messenger().reconnectingFailedText = 'Verbinden lukt niet. Bel 088 123 4567.';
+		await waitForUpdate(messenger());
+		expect(line()!.getAttribute('text')).toBe('Verbinden lukt niet. Bel 088 123 4567.');
+		await vi.waitFor(() => expect(heard()).toBe('Verbinden lukt niet. Bel 088 123 4567.'));
+		// Sent meanwhile: not sent, in red, with the same way around it.
+		composer.value = 'Hallo';
+		await waitForUpdate(composer);
+		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
+		await waitForUpdate(messenger());
+		expect([line()!.getAttribute('text'), line()!.getAttribute('color')]).toEqual(['Niet verstuurd. Verbinden lukt niet. Bel 088 123 4567.', 'critical']);
+		messenger().reconnecting = false;
+		await waitForUpdate(messenger());
+		expect(line()).toBeNull();
+		await reconnect(0);
+		expect(line()!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+	});
+
 	it('keeps the message in the field while it reconnects, and says why again when you send', async () => {
 		await make(markup(1, 'height="400px"'));
 		const composer = messenger().querySelector('nldd-message-composer')!;

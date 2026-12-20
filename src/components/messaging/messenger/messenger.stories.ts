@@ -30,6 +30,7 @@ export default {
 		appearance: undefined,
 		height: '480px',
 		closedText: '',
+		reconnectingFailedText: '',
 		reconnecting: false,
 		closed: false,
 	},
@@ -47,6 +48,10 @@ export default {
 		closedText: {
 			name: 'closed-text',
 			description: 'Waarom het gesprek met `closed` hier stopt. Leeg staat er dat je niet meer kunt reageren.',
+		},
+		reconnectingFailedText: {
+			name: 'reconnecting-failed-text',
+			description: 'Wat de regel na 10 seconden `reconnecting` zegt, zoals een telefoonnummer. Leeg staat er dat verbinden niet lukt en je het later opnieuw kunt proberen.',
 		},
 		reconnecting: {
 			description: 'De verbinding is weg en de app herstelt hem: een regel boven het veld zegt dat, en versturen houdt de tekst in het veld',
@@ -110,11 +115,12 @@ const composer = html`
 	></nldd-message-composer>
 `;
 
-const Template = ({ appearance, height, closedText, reconnecting, closed }: Record<string, unknown>) => html`
+const Template = ({ appearance, height, closedText, reconnectingFailedText, reconnecting, closed }: Record<string, unknown>) => html`
 	<nldd-messenger
 		appearance=${appearance || nothing}
 		height=${height || nothing}
 		closed-text=${closedText || nothing}
+		reconnecting-failed-text=${reconnectingFailedText || nothing}
 		?reconnecting=${reconnecting}
 		?closed=${closed}
 	>
@@ -139,7 +145,7 @@ export const ToestandReconnecting = {
 	render: Template,
 	args: { reconnecting: true },
 	parameters: {
-		docs: { description: { story: 'Terwijl de app de verbinding herstelt, zegt een regel boven het veld waarom versturen even niet gaat. De tekst blijft in het veld staan, en de `send` van het veld komt nergens aan, ook niet bij een listener op het veld zelf zoals `hx-trigger="send"`. Is de verbinding terug, dan verstuurt Enter het alsnog.' } },
+		docs: { description: { story: 'Terwijl de app de verbinding herstelt, zegt een regel boven het veld waarom versturen even niet gaat. De tekst blijft in het veld staan, en de `send` van het veld komt nergens aan, ook niet bij een listener op het veld zelf zoals `hx-trigger="send"`. Is de verbinding terug, dan verstuurt Enter het alsnog. Duurt het herstellen 10 seconden, dan zegt de regel dat verbinden niet lukt; met `reconnecting-failed-text` zet je er een andere weg bij, zoals een telefoonnummer.' } },
 	},
 };
 

@@ -5,6 +5,10 @@ export const nlddMessengerTranslations = {
 	'components.messenger.reconnecting-text': 'Verbinding verbroken. Opnieuw verbinden…',
 	// The same line after the user sent while it reconnects, until the text changes.
 	'components.messenger.unsent-text': 'Niet verstuurd. Opnieuw verbinden…',
+	// The line once it has reconnected for 10 seconds without success.
+	'components.messenger.reconnecting-failed-text': 'Verbinden lukt niet. Probeer het later opnieuw.',
+	// That line after the user sent; {text} is the line.
+	'components.messenger.unsent-failed-text': 'Niet verstuurd. {text}',
 };
 
 export type NLDDMessengerTranslations = typeof nlddMessengerTranslations;

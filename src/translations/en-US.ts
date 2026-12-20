@@ -303,6 +303,8 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.messenger.closed-text': 'You can no longer reply.',
 	'components.messenger.reconnecting-text': 'Connection lost. Reconnecting…',
 	'components.messenger.unsent-text': 'Not sent. Reconnecting…',
+	'components.messenger.reconnecting-failed-text': 'Unable to connect. Try again later.',
+	'components.messenger.unsent-failed-text': 'Not sent. {text}',
 	'components.password-field.show-action': 'Show',
 	'components.password-field.hide-action': 'Hide',
 	'components.password-field.show-accessible-label': 'Show password',

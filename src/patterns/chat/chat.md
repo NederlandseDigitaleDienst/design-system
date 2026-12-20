@@ -124,7 +124,7 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 ## Verbinding
 
-**Zeg het als de verbinding wegvalt.** Zet `reconnecting` op de [`nldd-messenger`](/componenten/messenger/) zolang je app de verbinding herstelt. Wat iemand intussen verstuurt, komt niet bij je app aan en blijft in het veld. Is de verbinding terug, dan verstuurt de gebruiker het zelf opnieuw: probeer het niet automatisch.
+**Zeg het als de verbinding wegvalt.** Zet `reconnecting` op de [`nldd-messenger`](/componenten/messenger/) zolang je app de verbinding herstelt. Wat iemand intussen verstuurt, komt niet bij je app aan en blijft in het veld. Is de verbinding terug, dan verstuurt de gebruiker het zelf opnieuw: probeer het niet automatisch. Lukt het herstellen na 10 seconden nog niet, dan zegt de regel dat. Heeft je app een andere weg, zoals een telefoonnummer, zet die dan in `reconnecting-failed-text`.
 
 **Een gesprek dat elders verdergaat of afgelopen is, is `closed`.** Zet de reden in `closed-text`, zoals "Je bent in een ander tabblad verdergegaan." Kan het gesprek hier weer verder, zet er dan een knop in `closed` bij die dat doet.
 

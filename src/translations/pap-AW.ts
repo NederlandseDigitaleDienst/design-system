@@ -281,6 +281,8 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.messenger.closed-text': 'Bo no por reacciona mas.',
 	'components.messenger.reconnecting-text': 'Conexion a cay. Ta conecta atrobe…',
 	'components.messenger.unsent-text': 'No a wordo manda. Ta conecta atrobe…',
+	'components.messenger.reconnecting-failed-text': 'No ta logra conecta. Purba atrobe mas despues.',
+	'components.messenger.unsent-failed-text': 'No a wordo manda. {text}',
 	'components.password-field.show-action': 'Mustra',
 	'components.password-field.hide-action': 'Sconde',
 	'components.password-field.show-accessible-label': 'Mustra contraseña',

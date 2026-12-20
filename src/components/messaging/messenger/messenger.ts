@@ -35,7 +35,9 @@
  * the text in the field: the `send` of the composer does not reach anything,
  * not even a listener on the composer itself, such as `hx-trigger="send"`. The
  * line then says in red that it was not sent, until the text changes or the
- * connection is back. Once it is, the user sends it again. "Probeer opnieuw"
+ * connection is back. After 10 seconds the line says it cannot connect, with
+ * `reconnecting-failed-text` if the app has a way around it, such as a phone
+ * number. Once it is, the user sends it again. "Probeer opnieuw"
  * under a message that did not arrive is not there meanwhile, and comes back
  * with the connection; a click right as it goes is held as sending is, and its
  * `action` with `retry` does not reach anything. Editing and deleting it go on,
@@ -62,6 +64,7 @@
  * @attr {'simple'|'box-base'|'box-tinted'} appearance - Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block.
  * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
  * @attr {string} closed-text - Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.")
+ * @attr {string} reconnecting-failed-text - What the line says once it has reconnected for 10 seconds, such as "Verbinden lukt niet. Bel 088 123 4567." (default: "Verbinden lukt niet. Probeer het later opnieuw.")
  * @attr {boolean} reconnecting - The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field, with "Niet verstuurd" in red on the line
  * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text. Also without a field, to say you can no longer reply
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
@@ -94,6 +97,9 @@ const LOW = 240;
 
 export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
 
+/** How long it reconnects before the line says it cannot connect. */
+const RECONNECTING_FAILS_AFTER = 10_000;
+
 @customElement('nldd-messenger')
 export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTranslations) {
 	static override styles = messengerStyles;
@@ -106,6 +112,9 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	@property({ type: String, attribute: 'closed-text' })
 	closedText = '';
+
+	@property({ type: String, attribute: 'reconnecting-failed-text' })
+	reconnectingFailedText = '';
 
 	@property({ type: Boolean, reflect: true })
 	reconnecting = false;
@@ -120,6 +129,12 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** @internal Whether the messages and the field scroll as one. */
 	@state()
 	_isLow = false;
+
+	/** @internal It has reconnected for too long: the line says it cannot connect. */
+	@state()
+	_failed = false;
+
+	private _failTimer = 0;
 
 	/** @internal The user sent while it reconnects, and has not changed the text since. */
 	@state()
@@ -224,8 +239,25 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
 	get _statusText(): string {
 		if (this.closed) return this.closedText || this._t('components.messenger.closed-text');
+		if (this.reconnecting && this._failed) {
+			const text = this.reconnectingFailedText || this._t('components.messenger.reconnecting-failed-text');
+			return this._unsent ? this._t('components.messenger.unsent-failed-text', { text }) : text;
+		}
 		if (this.reconnecting) return this._t(this._unsent ? 'components.messenger.unsent-text' : 'components.messenger.reconnecting-text');
 		return '';
+	}
+
+	/** Counts from the moment it reconnects; it starts again once it is back. */
+	private _countReconnecting(): void {
+		clearTimeout(this._failTimer);
+		if (!this.reconnecting) {
+			this._failed = false;
+			return;
+		}
+		if (this._failed || !this.isConnected) return;
+		this._failTimer = window.setTimeout(() => {
+			this._failed = true;
+		}, RECONNECTING_FAILS_AFTER);
 	}
 
 	override connectedCallback(): void {
@@ -234,6 +266,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._lowScreen.addEventListener('change', this._handleResize);
 		// Moved in the DOM: `firstUpdated` does not come again.
 		if (this.hasUpdated) this._watch();
+		this._countReconnecting();
 		whenScrollModeProviderDefined(this, () => this._holdOverscroll());
 	}
 
@@ -250,6 +283,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._resize = null;
 		this._holding?.holdOverscroll(this, false);
 		this._holding = null;
+		clearTimeout(this._failTimer);
 	}
 
 	private get _list(): NLDDMessageList | null {
@@ -304,7 +338,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	override willUpdate(changed: PropertyValues): void {
 		if (changed.has('reconnecting') && !this.reconnecting) this._unsent = false;
-		if (this.hasUpdated && ['reconnecting', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._status.say(this._statusText);
+		if (changed.has('reconnecting') && this.hasUpdated) this._countReconnecting();
+		if (this.hasUpdated && ['reconnecting', '_failed', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._status.say(this._statusText);
 		if (!changed.has('closed')) return;
 		// Focus in what goes out of view goes to what takes its place: the button
 		// that takes the conversation up again, and back to the field.
