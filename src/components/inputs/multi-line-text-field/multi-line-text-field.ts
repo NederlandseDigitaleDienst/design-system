@@ -30,7 +30,7 @@
  *
  * @slot button - One `nldd-button`, `nldd-icon-button` or `nldd-toggle-button` in a row under the text, inside the border: the one action of a form that is only this field (post a reply, add a note), or an aid for filling in the field, such as an `nldd-toggle-button` that starts and stops dictation. The field passes on its corner, so the button's corners follow the field's. The field sets its `size`, `sm` in a field of `md` and `xs` in one of `sm`; a `size` of your own is overwritten. A disabled field disables the button too. Give it `type="submit"` in a form, and its own `text`. A form with more fields keeps its buttons in `nldd-form-actions`.
  *
- * @method focusAtEnd() - Focuses the field with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
+ * @method focusAtEnd() - Focuses the field with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited. Takes the options of `focus()`, such as `preventScroll`.
  *
  * @fires input - When value changes
  * @fires change - When value is committed (blur)
@@ -238,10 +238,10 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	 * typing the text. For a field that opens with text to change in it, such as
 	 * a message in nldd-message that is being edited.
 	 */
-	focusAtEnd(): void {
+	focusAtEnd(options?: FocusOptions): void {
 		const textarea = this._textarea;
 		if (!textarea) return;
-		textarea.focus();
+		textarea.focus(options);
 		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 	}
 
