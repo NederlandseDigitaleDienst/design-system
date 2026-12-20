@@ -577,14 +577,18 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** The app moved the message the reader had at the top, such as to sort
 	 *  again: following it would scroll the view away. What stood under it is
-	 *  held instead, so what the reader was reading stays. */
+	 *  held instead, so what the reader was reading stays. Put back in with what
+	 *  stood under it, as when older messages load, it is held as it was. */
 	private _letGoOfMoved(moved: Set<Node>): void {
 		const place = this._place;
 		if (!place || !moved.has(place.element)) return;
-		const { next } = place;
-		this._place = next?.parentElement === this && !moved.has(next)
-			? { ...place, element: next, offset: place.nextOffset, next: null, nextOffset: 0 }
-			: null;
+		const { element, next } = place;
+		const stays = element.parentElement === this;
+		if (next?.parentElement !== this) {
+			if (!stays) this._place = null;
+		} else if (!stays || element.nextElementSibling !== next) {
+			this._place = { ...place, element: next, offset: place.nextOffset, next: null, nextOffset: 0 };
+		}
 	}
 
 	/** Sorts what came in: what has only new elements after it is new itself, and

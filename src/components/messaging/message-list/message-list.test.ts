@@ -609,6 +609,21 @@ describe('nldd-message-list', () => {
 		expect([at(under), atEnd()]).toEqual([before, false]);
 	});
 
+	it('keeps the message at the top in place when the app puts older messages in front of all of them at once', async () => {
+		await make(Array.from({ length: 12 }, (_, i) => message(i % 2 ? 'Bram' : 'Anouk', `Bericht ${i}`)).join(''));
+		const [, , top] = messages();
+		scroller().scrollTop = top.offsetTop;
+		await frame();
+		const at = (element: Element): number => Math.round(element.getBoundingClientRect().top - scroller().getBoundingClientRect().top);
+		const before = at(top);
+		const template = document.createElement('template');
+		template.innerHTML = Array.from({ length: 4 }, (_, i) => message('Bram', `Ouder ${i}`)).join('');
+		el.replaceChildren(...template.content.children, ...el.children);
+		await frame();
+		await frame();
+		expect([at(top), atEnd()]).toEqual([before, false]);
+	});
+
 	it('announces each of the messages that come in at the same moment, not a conversation that opens', async () => {
 		await make('');
 		el.append(...['Een', 'Twee'].map((text) => Object.assign(document.createElement('nldd-message'), { author: 'Anouk', textContent: text })));
