@@ -361,7 +361,13 @@ const timeFormats = new Map<string, Intl.DateTimeFormat>();
 function timeFormat(locale: string): Intl.DateTimeFormat {
 	let format = timeFormats.get(locale);
 	if (!format) {
-		format = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+		const options: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+		try {
+			format = new Intl.DateTimeFormat(locale, options);
+		} catch {
+			// A `lang` that is no language tag, such as `nl_NL` from a server locale.
+			format = new Intl.DateTimeFormat('nl-NL', options);
+		}
 		timeFormats.set(locale, format);
 	}
 	return format;
@@ -956,7 +962,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		// Before the first slotchange, so the button to copy does not come in later.
 		this._readText();
 		this._textObserver = new MutationObserver(this._readText);
-		this._textObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['text'] });
+		// What the app changes on the text that can move its last line.
+		this._textObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['text', 'style', 'class', 'lang', 'dir', 'hidden'] });
 		// Moved: the menu is a new one, which the button has to open.
 		if (this.hasUpdated) this.requestUpdate();
 		if (!connectedMessages.size) document.fonts?.addEventListener('loadingdone', measureAfterFonts);
@@ -1510,7 +1517,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!this.datetime) return '';
 		const date = new Date(this.datetime);
 		if (Number.isNaN(date.getTime())) return '';
-		return timeFormat(langOf(this) ?? 'nl-NL').format(date);
+		return timeFormat(langOf(this) || 'nl-NL').format(date);
 	}
 
 	/**

@@ -32,18 +32,22 @@ export function sendsOnEnter(event: KeyboardEvent): boolean {
  * `onSend` instead.
  */
 export class EmbeddedEditorController implements ReactiveController {
-	/** The editor in use, or null for the plain field. */
-	editor: NLDDRichTextEditor | null = null;
+	private _editor: NLDDRichTextEditor | null = null;
 
 	private _observer: MutationObserver | null = null;
 
-	constructor(private readonly host: ReactiveControllerHost & HTMLElement, private readonly options: EmbeddedEditorOptions) {
+	constructor(host: ReactiveControllerHost & HTMLElement, private readonly options: EmbeddedEditorOptions) {
 		host.addController(this);
 		host.addEventListener('send', (event) => {
 			if (!this.editor || event.target !== this.editor) return;
 			event.stopImmediatePropagation();
 			this.options.onSend();
 		});
+	}
+
+	/** The editor in use, or null for the plain field. */
+	get editor(): NLDDRichTextEditor | null {
+		return this._editor;
 	}
 
 	/** The editor among what a slot holds. */
@@ -53,7 +57,7 @@ export class EmbeddedEditorController implements ReactiveController {
 
 	/** Uses `editor`, or stops using the one there was with null. */
 	adopt(editor: NLDDRichTextEditor | null): void {
-		this.editor = editor;
+		this._editor = editor;
 		this._watch();
 		if (!editor) return;
 		editor.enterSends = true;

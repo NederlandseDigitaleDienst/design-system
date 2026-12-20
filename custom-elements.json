@@ -63777,12 +63777,12 @@
           "members": [
             {
               "kind": "field",
-              "name": "editor",
+              "name": "_editor",
               "type": {
                 "text": "NLDDRichTextEditor | null"
               },
-              "default": "null",
-              "description": "The editor in use, or null for the plain field."
+              "privacy": "private",
+              "default": "null"
             },
             {
               "kind": "field",
@@ -63792,6 +63792,15 @@
               },
               "privacy": "private",
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "editor",
+              "type": {
+                "text": "NLDDRichTextEditor | null"
+              },
+              "description": "The editor in use, or null for the plain field.",
+              "readonly": true
             },
             {
               "kind": "method",

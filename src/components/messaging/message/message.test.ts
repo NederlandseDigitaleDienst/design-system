@@ -115,6 +115,27 @@ describe('nldd-message', () => {
 			expect(content().getBoundingClientRect().width).toBeLessThanOrEqual(200);
 		});
 
+		it('measures again when the app changes the style of the text', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 260px"><p style="margin: 0">Hallo daar</p></nldd-message>');
+			await waitForUpdate(el);
+			expect(el._timeFits).toBe(true);
+			el.querySelector('p')!.style.fontSize = '40px';
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			await waitForUpdate(el);
+			const own = time().getBoundingClientRect();
+			const line = lastLine();
+			expect(own.left >= line.right - 1 || own.top >= line.bottom - 1).toBe(true);
+		});
+
+		it('shows its time with a lang that is no language tag, as from a server locale', async () => {
+			for (const lang of ['nl_NL', '']) {
+				el = await fixture<NLDDMessage>(`<nldd-message lang="${lang}" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>`);
+				await waitForUpdate(el);
+				expect(time().textContent!.trim()).toBe('14:32');
+				cleanup(el);
+			}
+		});
+
 		it('says "Bewerkt" before it when edited, and names the message with it', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" edited><p style="margin: 0">Hallo</p></nldd-message>');
 			await waitForUpdate(el);
