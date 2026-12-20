@@ -71,6 +71,12 @@ describe('patroon: bericht sturen', () => {
 		expect(editor).not.toBeNull();
 		expect(editor.hasAttribute('embedded')).toBe(true);
 		expect(editor.hasAttribute('enter-sends')).toBe(true);
-		expect(editor.querySelectorAll('nldd-toolbar > nldd-toolbar-item').length).toBeLessThanOrEqual(4);
+		const composer = root.querySelector('nldd-message-composer')!;
+		// Not at the bottom of a messenger: it does not collapse.
+		expect(composer.hasAttribute('no-collapse')).toBe(true);
+		expect(editor.querySelector('nldd-toolbar')).toBeNull();
+		const items = composer.querySelectorAll(':scope > nldd-toolbar[slot="formatting-toolbar"] > nldd-toolbar-item').length;
+		expect(items).toBeGreaterThan(0);
+		expect(items).toBeLessThanOrEqual(4);
 	});
 });

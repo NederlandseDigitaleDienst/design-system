@@ -22,14 +22,15 @@
  * `size` of the toolbar to `sm`, the size of the other controls, and puts it
  * above the text at the full width. It shows while there is text, and from
  * when the focus comes in the text or the toolbar until it leaves the composer
- * and what its controls opened: empty and without focus, the composer is one
- * row, as without an editor. A control such as the paperclip opens nothing.
+ * and a menu, popover or dialog it went into: empty and without focus, the
+ * composer is one row, as without an editor. A control such as the paperclip opens nothing.
  * Tab goes from `start` to the text, which shows the toolbar, then to the
  * toolbar and then to `end`. With only the send button the text stays beside
  * it until it would scroll there, as in the plain field.
  * With controls in `start` or `end`, the text gets the full width once the
  * toolbar shows, and the controls go in a row under it, as in the chat apps
- * with formatting. Past ten rows, or 40% of the messenger, the text scrolls
+ * with formatting; without a toolbar, once the text does not fit on one line
+ * beside them, as in the plain field. Past ten rows, or 40% of the messenger, the text scrolls
  * inside the editor. The ring goes round the composer while the text has
  * focus; a control in the toolbar has its own.
  *
@@ -112,7 +113,7 @@
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
  * @attr {string} error-text - What is wrong with the text, under the field while `invalid`, and its description
- * @attr {boolean} no-collapse - With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom, such as in an nldd-messenger in the flow of the page: collapsed, it grows downward on focus and moves what stands under it.
+ * @attr {boolean} no-collapse - With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom of an nldd-messenger, such as on its own under the messages of a page: collapsed, it grows downward on focus and moves what stands under it.
  * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
  * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
@@ -166,6 +167,19 @@ export interface MessageComposerAttachDetail {
 	files: File[];
 }
 
+/** `closest()` through the shadow roots on the way up, as the focus can be in
+ *  the shadow root of a control in a popover. */
+function closestAcross(node: Node, selector: string): Element | null {
+	let current: Node | null = node;
+	while (current) {
+		const found = current instanceof Element ? current.closest(selector) : null;
+		if (found) return found;
+		const root = current.getRootNode();
+		current = root instanceof ShadowRoot ? root.host : null;
+	}
+	return null;
+}
+
 /** Without it the textarea keeps one line and scrolls: text that scrolled
  *  there stays above the button, or it would go back and forth. */
 let growsWithText: boolean | undefined;
@@ -181,20 +195,25 @@ const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	// beside the controls: it goes back once it would not scroll there. An
 	// editor is given that width for a moment, a textarea a copy of its text.
 	const stacked = composers.map((composer, index) => composer._scrolled && (editors[index] || (growsWithText && wraps[index] && composer._stacksOnScroll)));
-	const rooms = composers.map((composer, index) => (stacked[index] ? composer._roomBeside() : 0));
+	// An editor with other controls and no toolbar stacks as the textarea does,
+	// once its text does not fit on one line beside them.
+	const bare = composers.map((composer) => composer._editor !== null && !composer._hasToolbar && !composer._stacksOnScroll && composer.value !== '');
+	const narrowed = composers.map((composer, index) => (stacked[index] && editors[index]) || (bare[index] && composer._stacked));
+	const rooms = composers.map((composer, index) => (stacked[index] || narrowed[index] ? composer._roomBeside() : 0));
 	composers.forEach((composer, index) => {
-		if (stacked[index]) composer._setBesideWidth(rooms[index], editors[index]);
+		if (stacked[index] || narrowed[index]) composer._setBesideWidth(rooms[index], narrowed[index]);
 	});
 	const fits = composers.map((composer, index) => stacked[index] && (editors[index] ? !composer._editor!._textScrolls() : composer._textFitsBeside()));
+	const editorWraps = composers.map((composer, index) => bare[index] && composer._editor!._textWraps());
 	composers.forEach((composer, index) => {
-		if (stacked[index] && editors[index]) composer._setBesideWidth(null, true);
+		if (narrowed[index]) composer._setBesideWidth(null, true);
 	});
 	// After a change by the user, once the layout holds: the browser put the
 	// caret in view before the field grew or moved, so it is put there again.
 	const following = composers.filter((composer, index) => {
 		const wrapped = composer._wraps;
 		const scrolled = composer._scrolled;
-		composer._wraps = wraps[index];
+		composer._wraps = bare[index] ? editorWraps[index] : wraps[index];
 		composer._scrolled = (editors[index] || wraps[index]) && (scrolled ? !fits[index] : scrolls[index]);
 		return composer._followsCaret && composer._wraps === wrapped && composer._scrolled === scrolled;
 	});
@@ -337,9 +356,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 	/** @internal Whether the text stands above the controls, at the full width.
-	 *  With an editor and controls: once its toolbar shows. */
+	 *  With an editor and controls: once its toolbar shows, or without a
+	 *  toolbar once the text needs a second line, as in the textarea. */
 	get _stacked(): boolean {
-		if (this._editor !== null) return this._stacksOnScroll ? this._scrolled : this._expanded;
+		if (this._editor !== null && this._stacksOnScroll) return this._scrolled;
+		if (this._showsToolbar) return true;
 		if (!this._wraps) return false;
 		return this._stacksOnScroll ? this._scrolled : true;
 	}
@@ -455,7 +476,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
-		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
+		this._stopFollowingOutside();
 		this._focusWithin = false;
 	}
 
@@ -529,30 +550,49 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		addEventListener('pointercancel', release, true);
 	};
 
-	/** The focus left: the toolbar hides, unless it went into a menu or a
-	 *  popover a control of the composer opened, which can stand elsewhere in
-	 *  the page. It hides once the focus leaves that too. */
+	/** The focus left: the toolbar hides, unless it went into an open menu,
+	 *  popover or dialog, such as one a control of the composer opened, which
+	 *  can stand elsewhere in the page. It hides once the focus leaves that too. */
 	private _followFocusOut(target: EventTarget | null): void {
-		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
+		this._stopFollowingOutside();
 		if (target instanceof Node && this._holdsFocus(target)) return;
 		if (target === null && this._pressingWithin) {
 			this._focusLeftInPress = true;
 			return;
 		}
-		if (target instanceof Element && target.closest(':popover-open, dialog[open]')) {
+		if (target instanceof Node && closestAcross(target, ':popover-open, dialog[open]')) {
 			document.addEventListener('focusin', this._handleDocumentFocusIn, true);
+			document.addEventListener('focusout', this._handleDocumentFocusOut, true);
 			return;
 		}
 		this._focusWithin = false;
 	}
 
+	private _stopFollowingOutside(): void {
+		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
+		document.removeEventListener('focusout', this._handleDocumentFocusOut, true);
+	}
+
 	private _handleDocumentFocusIn = (event: FocusEvent): void => {
 		const target = event.composedPath()[0];
 		if (target instanceof Node && this._holdsFocus(target)) {
-			document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
+			this._stopFollowingOutside();
 			return;
 		}
 		this._followFocusOut(target ?? null);
+	};
+
+	/** Out of the menu or popover to nowhere, as a light dismiss or a `blur()`
+	 *  does: no `focusin` follows. */
+	private _handleDocumentFocusOut = (event: FocusEvent): void => {
+		if (event.relatedTarget !== null) return;
+		setTimeout(() => {
+			let active: Element | null = document.activeElement;
+			while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+			if (active && active !== document.body) return;
+			this._stopFollowingOutside();
+			this._focusWithin = false;
+		});
 	};
 
 	/** Whether `node` is in the composer, through the shadow roots on the way. */
@@ -883,7 +923,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const style = getComputedStyle(textarea);
 		measure.style.width = `${textarea.clientWidth}px`;
 		measure.style.padding = `${style.paddingTop} ${style.paddingRight} 0 ${style.paddingLeft}`;
-		measure.textContent = `${textarea.value.slice(0, textarea.selectionEnd)}\u200b`;
+		const caret = textarea.selectionDirection === 'backward' ? textarea.selectionStart : textarea.selectionEnd;
+		measure.textContent = `${textarea.value.slice(0, caret)}\u200b`;
 	}
 
 	/** @internal Where the textarea scrolls to show the caret, or null where it shows. */

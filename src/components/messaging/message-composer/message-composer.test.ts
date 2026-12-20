@@ -679,6 +679,42 @@ describe('nldd-message-composer', () => {
 			expect(toolbar().hasAttribute('hidden')).toBe(false);
 		});
 
+		it('stays open in a popover of controls elsewhere, and closes when the focus leaves it for nowhere', async () => {
+			el = await fixture(`
+				<div>
+					<nldd-message-composer>
+						<nldd-rich-text-editor></nldd-rich-text-editor>
+						${TOOLBAR}
+					</nldd-message-composer>
+					<div popover>
+						<nldd-icon-button icon="bold" text="Vet"></nldd-icon-button>
+					</div>
+				</div>
+			`);
+			const composer = el.querySelector('nldd-message-composer')!;
+			const hidden = () => composer.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden');
+			await waitForUpdate(composer);
+			composer.focus();
+			await waitForUpdate(composer);
+			expect(hidden()).toBe(false);
+			const popover = el.querySelector<HTMLElement>('[popover]')!;
+			popover.showPopover();
+			const button = popover.querySelector<HTMLElement>('nldd-icon-button')!;
+			await waitForUpdate(button);
+			button.focus();
+			await waitForUpdate(composer);
+			// The focus is in the shadow root of the button, in the popover.
+			expect(hidden()).toBe(false);
+			// A light dismiss or blur() takes it to nowhere, without a focusin.
+			let inner: Element | null = document.activeElement;
+			while (inner?.shadowRoot?.activeElement) inner = inner.shadowRoot.activeElement;
+			(inner as HTMLElement).blur();
+			popover.hidePopover();
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			await waitForUpdate(composer);
+			expect(hidden()).toBe(true);
+		});
+
 		it('tabs from start to the text, then to the formatting toolbar the text showed, then to end', async () => {
 			el = await fixture(`
 				<nldd-message-composer attachable>
@@ -933,6 +969,38 @@ describe('nldd-message-composer', () => {
 				el.querySelector<HTMLElement>('nldd-rich-text-editor')!.blur();
 				await waitForUpdate(el);
 				expect(stacked(el)).toBe(false);
+			});
+
+			it('without a toolbar: one row on focus, stacked once the text needs a second line beside the controls', async () => {
+				const pane = await fixture<HTMLElement>(`
+					<div style="width: 360px">
+						<nldd-message-composer attachable>
+							<nldd-rich-text-editor></nldd-rich-text-editor>
+						</nldd-message-composer>
+					</div>
+				`);
+				el = pane.querySelector('nldd-message-composer')!;
+				const composer = el;
+				await waitForUpdate(composer);
+				composer.focus();
+				await waitForUpdate(composer);
+				await settle();
+				expect(stacked(composer)).toBe(false);
+				composer.value = 'Kort';
+				await waitForUpdate(composer);
+				await settle();
+				expect(stacked(composer)).toBe(false);
+				composer.value = 'De offerte van de dakisolatie staat in de bijlage, met een foto van het dak erbij';
+				await waitForUpdate(composer);
+				await settle();
+				await settle();
+				expect(stacked(composer)).toBe(true);
+				// Measured beside the controls, also while it stands above them.
+				composer.value = 'Kort';
+				await waitForUpdate(composer);
+				await settle();
+				await settle();
+				expect(stacked(composer)).toBe(false);
 			});
 
 			it('with no-collapse: the toolbar and the row of controls, also empty and without focus', async () => {

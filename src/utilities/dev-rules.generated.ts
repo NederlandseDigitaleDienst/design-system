@@ -867,9 +867,9 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "rich-text-editor-command-needs-editor",
-		"message": "A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor, inside an element with `rich-text-editor-for`, or in the `formatting-toolbar` of an nldd-message-composer with an editor, or it drives no editor.",
+		"message": "A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor, inside an element with `rich-text-editor-for`, or in the nldd-toolbar in `formatting-toolbar` of an nldd-message-composer with an editor, or it drives no editor.",
 		"context": "[rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
-		"assert": "nldd-rich-text-editor [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"]) [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"])[rich-text-editor-command]:not([rich-text-editor-command=\"\"]), nldd-message-composer:has(> nldd-rich-text-editor) > [slot=\"formatting-toolbar\"] [rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
+		"assert": "nldd-rich-text-editor [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"]) [rich-text-editor-command]:not([rich-text-editor-command=\"\"]), [rich-text-editor-for]:not([rich-text-editor-for=\"\"])[rich-text-editor-command]:not([rich-text-editor-command=\"\"]), nldd-message-composer:has(> nldd-rich-text-editor) > nldd-toolbar[slot=\"formatting-toolbar\"] [rich-text-editor-command]:not([rich-text-editor-command=\"\"])",
 		"properties": [
 			"richTextEditorCommand",
 			"richTextEditorFor"
@@ -891,7 +891,7 @@ export const devRules: DevRule[] = [
 		"context": "nldd-text-editor"
 	},
 	{
-		"id": "rich-text-editor-toolbar-goes-composer",
+		"id": "rich-text-editor-toolbar-goes-in-composer",
 		"message": "In an nldd-message-composer, put the toolbar in slot=\"formatting-toolbar\" of the composer, not in the editor.",
 		"context": "nldd-message-composer > nldd-rich-text-editor > nldd-toolbar[slot=\"toolbar\"]"
 	},

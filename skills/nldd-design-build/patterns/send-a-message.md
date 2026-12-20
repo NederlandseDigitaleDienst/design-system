@@ -23,7 +23,8 @@ nldd-shell
             ├─ nldd-spacer              size="24"
             └─ nldd-message-composer    attachable als er een bestand mee mag
                  ├─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand, describable op een foto
-                 └─ nldd-rich-text-editor    alleen als opmaak nodig is
+                 ├─ nldd-rich-text-editor    alleen als opmaak nodig is
+                 └─ nldd-toolbar        slot="formatting-toolbar", met de editor; de composer krijgt dan no-collapse
 ```
 
 ```html
@@ -222,7 +223,7 @@ nldd-shell
 </nldd-shell>
 ```
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer, en de werkbalk met de opmaak in `slot="formatting-toolbar"` van de composer. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Zet `no-collapse` op de composer: hier staat hij niet onderaan een messenger, dus een composer die bij focus openklapt, groeit naar beneden en duwt weg wat eronder staat. De waarde van de composer is dan Markdown.
+Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer, en de werkbalk met de opmaak in `slot="formatting-toolbar"` van de composer. De waarde van de composer is dan Markdown. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Zet `no-collapse` op de composer: hier staat hij niet onderaan een messenger, dus een composer die bij focus openklapt, groeit naar beneden en duwt weg wat eronder staat.
 
 ## Toegankelijkheid
 
@@ -234,4 +235,4 @@ Wat jij nog moet doen: een `accessible-label` op de composer die zegt aan wie he
 
 `nldd lint` controleert dit:
 
-- `rich-text-editor-toolbar-goes-composer`: In an nldd-message-composer, put the toolbar in slot="formatting-toolbar" of the composer, not in the editor.
+- `rich-text-editor-toolbar-goes-in-composer`: In an nldd-message-composer, put the toolbar in slot="formatting-toolbar" of the composer, not in the editor.

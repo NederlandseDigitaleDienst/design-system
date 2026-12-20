@@ -163,7 +163,7 @@
  *
  * @slot toolbar - An nldd-toolbar above the text, inside the frame. Its controls with `rich-text-editor-command` drive this editor. Sticks to the top of the scroll container, below the page's own bars (`--context-inset-top`), while the editor grows past it; in an `embedded` editor it keeps 8px from that edge while it sticks. No line under it: while it sticks, the text fades under it. With `max-rows` it stays above the text, which scrolls under it and fades there.
  *
- * @globalattr {string} rich-text-editor-command - The command a control runs on its editor: a name from `runCommand()`, with an argument after a colon (`setHeading:2`, `setList:task`). On an nldd-toggle-button, nldd-button, nldd-icon-button, `<button>` or nldd-menu-item, also in a toolbar's overflow menu. On an nldd-segmented-control the command takes the value of the chosen item: `rich-text-editor-command="setList"` with items `none`, `bullet`, `ordered` and `task`, where a second click on the list that is on turns it off. Works inside the editor (its `toolbar` slot) or inside an element with `rich-text-editor-for`. The editor sets `selected` and `disabled` on it, so do not set those yourself. Disabled: undo and redo without history, indent and outdent where the list item cannot move, copy and cut without a selection, the inline formats in code and the block formats in a code block, and everything but copy in a read-only editor. `setHeading` steps out of a code block first, so "Paragraaf" is the way out.
+ * @globalattr {string} rich-text-editor-command - The command a control runs on its editor: a name from `runCommand()`, with an argument after a colon (`setHeading:2`, `setList:task`). On an nldd-toggle-button, nldd-button, nldd-icon-button, `<button>` or nldd-menu-item, also in a toolbar's overflow menu. On an nldd-segmented-control the command takes the value of the chosen item: `rich-text-editor-command="setList"` with items `none`, `bullet`, `ordered` and `task`, where a second click on the list that is on turns it off. Works inside the editor (its `toolbar` slot), inside an element with `rich-text-editor-for`, or in the nldd-toolbar in `formatting-toolbar` of an nldd-message-composer with the editor. The editor sets `selected` and `disabled` on it, so do not set those yourself. Disabled: undo and redo without history, indent and outdent where the list item cannot move, copy and cut without a selection, the inline formats in code and the block formats in a code block, and everything but copy in a read-only editor. `setHeading` steps out of a code block first, so "Paragraaf" is the way out.
  * @globalattr {string} rich-text-editor-for - Set on any element that holds controls for an editor elsewhere on the page, such as an nldd-toolbar in a bar of the page: the editor's id. Its controls with `rich-text-editor-command` drive that editor. The id is looked up in the document, not in a shadow root.
  *
  * @fires input - When the user changes the content (detail: { value }). Setting `value` or calling `applyChanges()` does not fire it.
@@ -936,6 +936,18 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	_textScrolls(): boolean {
 		const scroller = this.view?.scrollDOM;
 		return Boolean(scroller) && scroller!.scrollHeight > scroller!.clientHeight + 1;
+	}
+
+	/** @internal Whether the text takes more than one line at the width it has
+	 *  now: a host sets that width before it asks. */
+	_textWraps(): boolean {
+		const view = this.view;
+		if (!view) return false;
+		if (view.state.doc.lines > 1) return true;
+		const content = view.contentDOM;
+		const style = getComputedStyle(content);
+		const height = content.getBoundingClientRect().height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+		return height > view.defaultLineHeight * 1.5;
 	}
 
 	/** Escape hatch: run a command by name, so a toolbar can carry the name in its

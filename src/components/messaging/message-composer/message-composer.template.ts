@@ -121,7 +121,6 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 	const states = {
 		'has-editor': component._editor !== null,
 		'is-stacked': component._stacked,
-		'has-toolbar': component._showsToolbar,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
 		'is-empty': !component._canSend && !component.busy,
