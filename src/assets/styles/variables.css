@@ -1590,13 +1590,13 @@
 	--semantics-input-fields-is-autofill-background-color: light-dark(var(--primitives-color-mark-50), var(--primitives-color-mark-950));
 	--semantics-input-fields-is-autofill-content-color: light-dark(var(--primitives-color-mark-800), var(--primitives-color-mark-200));
 
-	--semantics-input-fields-xs-text-font: var(--primitives-font-body-xs-regular-flat);
+	--semantics-input-fields-xs-text-font: var(--primitives-font-body-xs-regular-snug);
 	/* Font for an xs <select> on touch: iOS Safari auto-zooms inputs below 16px,
 	   so this must stay >= 16px. */
 	--semantics-input-fields-native-select-font: var(--primitives-font-body-sm-regular-snug);
-	--semantics-input-fields-sm-text-font: var(--primitives-font-body-sm-regular-flat);
+	--semantics-input-fields-sm-text-font: var(--primitives-font-body-sm-regular-snug);
 	--semantics-input-fields-sm-mask-font: 400 var(--primitives-font-size-90)/var(--primitives-line-height-flat) Verdana, system-ui;
-	--semantics-input-fields-md-text-font: var(--primitives-font-body-md-regular-flat);
+	--semantics-input-fields-md-text-font: var(--primitives-font-body-md-regular-snug);
 	--semantics-input-fields-md-mask-font: 400 var(--primitives-font-size-100)/var(--primitives-line-height-flat) Verdana, system-ui;
 
 	--semantics-input-fields-xs-validation-icon-size: var(--primitives-space-16);
