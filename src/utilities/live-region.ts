@@ -9,6 +9,8 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
  */
 export class LiveRegionController implements ReactiveController {
 	private _frame = 0;
+	/** The text that waits for its two frames, written at once if the host leaves. */
+	private _pending: string | null = null;
 
 	constructor(host: ReactiveControllerHost, private _region: () => HTMLElement | null | undefined) {
 		host.addController(this);
@@ -20,9 +22,11 @@ export class LiveRegionController implements ReactiveController {
 		const region = this._region();
 		if (!region) return;
 		region.textContent = '';
+		this._pending = text;
 		this._frame = requestAnimationFrame(() => {
 			this._frame = requestAnimationFrame(() => {
 				this._frame = 0;
+				this._pending = null;
 				region.textContent = text;
 			});
 		});
@@ -40,9 +44,14 @@ export class LiveRegionController implements ReactiveController {
 	cancel(): void {
 		cancelAnimationFrame(this._frame);
 		this._frame = 0;
+		this._pending = null;
 	}
 
+	/** Moved in the DOM, the host would keep an empty region: the text that
+	 *  waits goes in at once, as `show` puts it. */
 	hostDisconnected(): void {
+		const text = this._pending;
 		this.cancel();
+		if (text !== null) this.show(text);
 	}
 }

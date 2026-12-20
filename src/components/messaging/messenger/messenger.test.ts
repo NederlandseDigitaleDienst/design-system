@@ -250,6 +250,16 @@ describe('nldd-messenger', () => {
 			expect(box(composer).bottom).toBeLessThanOrEqual(box(root).bottom);
 		});
 
+		it('opens at the marker for the new messages, with the room the first message has above it', async () => {
+			const marker = '<nldd-message-list-marker variant="new"></nldd-message-list-marker>';
+			await make(`<nldd-messenger height="200px"><nldd-message-list accessible-label="Gesprek">${conversation(10)}${marker}${conversation(10)}</nldd-message-list><nldd-message-composer slot="footer" accessible-label="Bericht"></nldd-message-composer></nldd-messenger>`);
+			await settle();
+			expect(whole().scrollHeight).toBeGreaterThan(whole().clientHeight + 200);
+			const room = box(list().firstElementChild!).top - box(whole()).top + whole().scrollTop;
+			const line = list().querySelector('nldd-message-list-marker')!;
+			expect(box(line).top - box(whole()).top).toBeCloseTo(room, 0);
+		});
+
 		it('follows a new message, and leaves the reader who scrolled back', async () => {
 			await open(30);
 			list().insertAdjacentHTML('beforeend', message('Nieuw'));
@@ -555,6 +565,18 @@ describe('nldd-messenger', () => {
 	it('has the reason in its live region as it loads closed, without announcing it', async () => {
 		await make(markup(1, 'height="400px" closed closed-text="Dit gesprek is gesloten."'));
 		expect(messenger().shadowRoot!.querySelector('[role="status"]')!.textContent).toBe('Dit gesprek is gesloten.');
+	});
+
+	it('keeps the reason in its live region when it moves right as it closes', async () => {
+		await make(markup(1, 'height="400px" closed-text="Dit gesprek is gesloten."'));
+		const region = () => messenger().shadowRoot!.querySelector('[role="status"]')!;
+		messenger().closed = true;
+		await waitForUpdate(messenger());
+		expect(region().textContent).toBe('');
+		messenger().parentElement!.append(messenger());
+		await frame();
+		await frame();
+		expect(region().textContent).toBe('Dit gesprek is gesloten.');
 	});
 
 	it('makes way for the reason when closed, and keeps the text for when it opens again', async () => {

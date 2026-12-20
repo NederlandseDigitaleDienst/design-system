@@ -357,6 +357,72 @@ describe('nldd-message-list', () => {
 			await frame();
 			expect(atEnd()).toBe(true);
 		});
+
+		const fresh = Array.from({ length: 10 }, (_, i) => message('Bram', `Nieuw ${i}`)).join('');
+
+		it('not when the app goes to a message first', async () => {
+			el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="height: 300px">${message('Anouk', 'Eerste', 'id="r1"')}${read}${marker}${fresh}</nldd-message-list>`);
+			await el.updateComplete;
+			el.goToMessage('r1');
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(scroller().scrollTop).toBe(0);
+		});
+
+		it('not at a hidden marker, also once the app shows it', async () => {
+			await make(read + '<nldd-message-list-marker variant="new" hidden></nldd-message-list-marker>' + fresh);
+			expect(atEnd()).toBe(true);
+			scroller().scrollTop = 300;
+			scroller().dispatchEvent(new Event('scroll'));
+			await frame();
+			el.querySelector('nldd-message-list-marker')!.hidden = false;
+			el.insertAdjacentHTML('beforeend', message('Bram', 'Nog een'));
+			await frame();
+			await frame();
+			expect(scroller().scrollTop).toBe(300);
+		});
+
+		it('not after no-scroll, which opens where the page starts', async () => {
+			el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" no-scroll>${read}${marker}${fresh}</nldd-message-list>`);
+			await frame();
+			el.style.height = '300px';
+			el.noScroll = false;
+			await frame();
+			await frame();
+			expect(atEnd()).toBe(true);
+		});
+
+		it('also when the app puts another conversation in its place', async () => {
+			await make(read + read);
+			expect(atEnd()).toBe(true);
+			const template = document.createElement('template');
+			template.innerHTML = read + marker + fresh;
+			el.replaceChildren(...template.content.children);
+			await frame();
+			await frame();
+			const padding = parseFloat(getComputedStyle(scroller()).paddingTop);
+			expect(top(el.querySelector('nldd-message-list-marker')!)).toBeCloseTo(padding, 0);
+		});
+	});
+
+	it('keeps the place of a reader who scrolled back when it moves in the page', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 250;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		const view = (): number => scroller().getBoundingClientRect().top;
+		const first = messages().find((item) => item.getBoundingClientRect().bottom > view())!;
+		const at = (): number => Math.round(first.getBoundingClientRect().top - view());
+		const before = at();
+		const parent = el.parentElement!;
+		parent.append(el);
+		await frame();
+		expect([at(), atEnd()]).toEqual([before, false]);
+		// Out of the page for a moment, and back.
+		el.remove();
+		await frame();
+		parent.append(el);
+		await frame();
+		expect([at(), atEnd()]).toEqual([before, false]);
 	});
 
 	it('leaves a reader who scrolled up where they are, and offers the way back', async () => {
@@ -555,6 +621,21 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	it('asks again for another conversation the app puts in its place', async () => {
+		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		await make('');
+		const more = vi.fn();
+		el.addEventListener('load-more', more);
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Een'));
+		await rest();
+		expect(more).toHaveBeenCalledTimes(1);
+		const other = document.createElement('div');
+		other.innerHTML = message('Bram', 'Twee');
+		el.replaceChildren(...other.children);
+		await rest();
+		expect(more).toHaveBeenCalledTimes(2);
+	});
+
 	it('scrolls by itself with a height of its own, also while its messages still fit', async () => {
 		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" style="height: 300px">${message('Anouk', 'Hallo')}</nldd-message-list><div style="height: 2000px"></div></div>`);
 		el = wrap.querySelector('nldd-message-list')!;
@@ -657,6 +738,22 @@ describe('nldd-message-list', () => {
 		const template = document.createElement('template');
 		template.innerHTML = Array.from({ length: 4 }, (_, i) => message('Bram', `Ouder ${i}`)).join('');
 		el.replaceChildren(...template.content.children, ...el.children);
+		await frame();
+		await frame();
+		expect([at(top), atEnd()]).toEqual([before, false]);
+	});
+
+	it('keeps the message at the top in place when the app puts a message under it in a new render', async () => {
+		await make(Array.from({ length: 12 }, (_, i) => message(i % 2 ? 'Bram' : 'Anouk', `Bericht ${i}`)).join(''));
+		const [, , top] = messages();
+		scroller().scrollTop = top.offsetTop;
+		await frame();
+		const at = (element: Element): number => Math.round(element.getBoundingClientRect().top - scroller().getBoundingClientRect().top);
+		const before = at(top);
+		const template = document.createElement('template');
+		template.innerHTML = message('Bram', 'Tussen');
+		const children = [...el.children];
+		el.replaceChildren(...children.slice(0, 3), ...template.content.children, ...children.slice(3));
 		await frame();
 		await frame();
 		expect([at(top), atEnd()]).toEqual([before, false]);

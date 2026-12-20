@@ -45,9 +45,14 @@ describe('LiveRegionController', () => {
 		expect(region.textContent).toBe('Gesloten');
 	});
 
-	it('says nothing more once the host is gone', async () => {
+	// Moved in the DOM, the host comes back without the frames: the region
+	// would stay empty.
+	it('puts a text that waits in at once when the host goes, and nothing after', async () => {
 		const live = new LiveRegionController(host, () => region);
 		live.say('Nog 1 teken');
+		live.hostDisconnected();
+		expect(region.textContent).toBe('Nog 1 teken');
+		region.textContent = '';
 		live.hostDisconnected();
 		await frame();
 		await frame();
