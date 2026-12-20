@@ -13,10 +13,8 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 		<div class="messenger ${classMap(modifiers)}"
 			style=${height && !fills ? styleMap({ height }) : nothing}
 		>
-			<div class="messenger__scroller ${classMap({ 'is-scrollable': component._isLow })}"
-				@scroll=${component._handleScroll}
-			>
-				<slot></slot>
+			<div class="messenger__scroller ${classMap({ 'is-scrollable': component._isLow })}">
+				<slot @slotchange=${component._handleSlotChange}></slot>
 				<div class="messenger__footer">
 					<div class="messenger__status ${classMap({ 'has-text': Boolean(status) })}">
 						${status ? html`

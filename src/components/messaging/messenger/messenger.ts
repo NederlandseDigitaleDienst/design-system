@@ -290,16 +290,22 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (low !== this._isLow) {
 			this._isLow = low;
 			await this.updateComplete;
-			this._list?._handleResize();
+			this._lend();
 		}
 		// The list follows its own messages, and here the field under them too.
 		// A field higher than the view is left to the browser, which follows the caret.
 		else if (low && this._footer.offsetHeight < height) this._list?._handleResize();
 	};
 
-	/** @internal The list follows the scroll of the messenger on a low screen. */
-	_handleScroll = (): void => {
-		if (this._isLow) this._list?._handleScroll();
+	/** Lends the list the pane that scrolls on a low screen, with the field:
+	 *  the list follows its messages there. Elsewhere it scrolls in its own. */
+	private _lend(): void {
+		this._list?._scrollIn(this._isLow ? this._scroller : null);
+	}
+
+	/** @internal A list that comes in scrolls where the others did. */
+	_handleSlotChange = (): void => {
+		this._lend();
 	};
 
 	override willUpdate(changed: PropertyValues): void {

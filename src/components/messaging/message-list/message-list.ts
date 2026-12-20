@@ -91,7 +91,6 @@ import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { nlddMessageListTranslations } from './message-list.i18n.js';
 import { messageListStyles } from './message-list.styles.js';
 import { messageListTemplate } from './message-list.template.js';
-import type { NLDDMessenger } from '../messenger/messenger.js';
 import type { MessageVariant, NLDDMessage } from '../message/message.js';
 import '../message/message.js';
 import '../message-list-marker/message-list-marker.js';
@@ -185,7 +184,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _range = 0;
 	/** What a reader who scrolled back has at the top of the view. */
 	private _place: Place | null = null;
-	private _messenger: NLDDMessenger | null = null;
+	/** The pane an nldd-messenger lends on a low screen, where the messages and
+	 *  the field scroll as one. */
+	private _lent: HTMLElement | null = null;
 	/** Whether the older messages were asked for, and have not come yet. */
 	private _asked = false;
 	private _askTimer = 0;
@@ -334,6 +335,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._intersection?.disconnect();
 		this._intersection = null;
 		this._latest = null;
+		this._lent?.removeEventListener('scroll', this._handleScroll);
+		this._lent = null;
 		clearTimeout(this._askTimer);
 	}
 
@@ -352,10 +355,20 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 	}
 
-	/** What scrolls the messages: the pane of the list, or on a low screen that of
-	 *  the nldd-messenger, with the field. */
+	/** What scrolls the messages: the pane of the list, or the one it was lent. */
 	private _active(): HTMLElement {
-		return this._messenger?._isLow ? this._messenger._scroller : this._scroller;
+		return this._lent ?? this._scroller;
+	}
+
+	/** @internal Scrolls the messages in `scroller` instead of its own pane, or
+	 *  in its own again with null. The nldd-messenger lends its pane on a low
+	 *  screen. */
+	_scrollIn(scroller: HTMLElement | null): void {
+		if (scroller === this._lent) return;
+		this._lent?.removeEventListener('scroll', this._handleScroll);
+		this._lent = scroller;
+		scroller?.addEventListener('scroll', this._handleScroll, { passive: true });
+		this._handleResize();
 	}
 
 	private _watch(): void {
@@ -369,7 +382,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._intersection?.disconnect();
 		this._intersection = new IntersectionObserver(this._handleIntersection);
 		this._latest = null;
-		this._messenger = this.parentElement?.localName === 'nldd-messenger' ? this.parentElement as NLDDMessenger : null;
 		this._readSurface();
 		this._group();
 		this._atEnd = true;
@@ -487,7 +499,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (entry.isIntersecting) this._newCount = 0;
 	};
 
-	/** @internal Also called by an nldd-messenger that scrolls the messages. */
+	/** @internal */
 	_handleScroll = (): void => {
 		const scroller = this._active();
 		const range = scroller.scrollHeight - scroller.clientHeight;
