@@ -979,6 +979,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._hiddenObserver = null;
 		clearTimeout(this._pointTimer);
 		this._pointed = false;
+		// A removed element gets no pointerleave, its menu no toggle, and in
+		// WebKit and Gecko its focus no focusout: moved, it would stay lit.
+		this._pointerIn = false;
+		this._focusIn = false;
+		this._menuOpen = false;
 		clearTimeout(this._lingerTimer);
 		this._resizing?.cancel();
 		if (this._lingering) this._setLingering(false);

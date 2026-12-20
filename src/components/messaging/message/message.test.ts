@@ -1115,6 +1115,19 @@ describe('nldd-message', () => {
 				expect(fired).toEqual([]);
 			});
 
+			it('lights up no more when it is moved with its menu open', async () => {
+				el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply delete">Hallo</nldd-message>');
+				await waitForUpdate(el);
+				more().focus();
+				await userEvent.keyboard('{Enter}');
+				await vi.waitFor(() => expect(el._overflow!.menu!.matches(':popover-open')).toBe(true));
+				const parent = el.parentElement!;
+				el.remove();
+				parent.append(el);
+				await waitForUpdate(el);
+				expect([el._menuOpen, frame().classList.contains('is-highlighted'), frame().classList.contains('shows-actions')]).toEqual([false, false, false]);
+			});
+
 			it('offers no items of the app once it is unsent or deleted, and closes the menu on delete', async () => {
 				el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing actions="reply"><nldd-menu-item slot="menu" text="Markeer voor later"></nldd-menu-item>Hallo</nldd-message>');
 				await waitForUpdate(el);

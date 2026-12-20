@@ -765,7 +765,8 @@ export const messageStyles = css`
 
 	@media (forced-colors: active) {
 		.message--bubble .message__content {
-			border: 1px solid CanvasText;
+			outline: 1px solid CanvasText;
+			outline-offset: -1px;
 		}
 
 		.message__typing-indicator-dot {
