@@ -179,6 +179,25 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	it('hides the button to the latest when the end comes into view without a scroll', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const button = () => el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const back = async () => {
+			scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - 100;
+			scroller().dispatchEvent(new Event('scroll'));
+			await vi.waitFor(() => expect(button().hidden).toBe(false));
+		};
+		// The view grows, as when the keyboard of a phone closes.
+		await back();
+		el.style.height = '400px';
+		await vi.waitFor(() => expect(button().hidden).toBe(true));
+		// What stood under the view goes, as someone who stops typing.
+		await back();
+		messages().at(-1)!.remove();
+		messages().at(-1)!.remove();
+		await vi.waitFor(() => expect(button().hidden).toBe(true));
+	});
+
 	it('keeps the messages where they are when the loading indicator shows and hides', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		const top = (): number => messages()[5].getBoundingClientRect().top;
@@ -258,9 +277,8 @@ describe('nldd-message-list', () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 250;
 		scroller().dispatchEvent(new Event('scroll'));
-		await el.updateComplete;
 		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
-		expect(button.hidden).toBe(false);
+		await vi.waitFor(() => expect(button.hidden).toBe(false));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
 		await frame();
 		expect(scroller().scrollTop).toBe(250);
@@ -317,7 +335,7 @@ describe('nldd-message-list', () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));
-		await el.updateComplete;
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
 		el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
 		await frame();
@@ -328,7 +346,7 @@ describe('nldd-message-list', () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));
-		await el.updateComplete;
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
 		const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
 		button.focus();
 		expect(el.shadowRoot!.activeElement).toBe(button);
@@ -339,32 +357,42 @@ describe('nldd-message-list', () => {
 		expect(el.shadowRoot!.activeElement).toBe(scroller());
 	});
 
-	it('stays at the latest message while some of it is in view, and follows what comes in', async () => {
+	it('follows within a line of the end, and shows the button once the latest message is out of view', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
-		const latest = messages().at(-1)!.getBoundingClientRect().height;
 		const scrollUp = async (by: number) => {
 			scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - by;
 			scroller().dispatchEvent(new Event('scroll'));
-			await el.updateComplete;
+			await frame();
 		};
-		await scrollUp(latest / 2);
-		expect(button.hidden).toBe(true);
+		await scrollUp(12);
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
 		await frame();
 		expect(atEnd()).toBe(true);
-		await scrollUp(messages().at(-1)!.getBoundingClientRect().height + 20);
-		expect(button.hidden).toBe(false);
+		// Further up it no longer follows, and while some of the latest message
+		// is in view there is no button to it.
+		const latest = messages().at(-1)!.getBoundingClientRect().height;
+		await scrollUp(latest / 2 + 30);
+		await frame();
+		expect(button.hidden).toBe(true);
+		const top = scroller().scrollTop;
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nog een'));
+		await vi.waitFor(() => expect(button.hidden).toBe(false));
+		expect([scroller().scrollTop, button.querySelector('nldd-button')?.getAttribute('text')]).toEqual([top, '1 nieuw bericht']);
 	});
 
-	it('stops following a long latest message after a quarter of the height in view', async () => {
+	it('leaves a reader of a long latest message at its start as it grows, without a button', async () => {
 		await make(`${message('Anouk', 'Bericht')}<nldd-message author="Bram"><p style="height: 600px; margin: 0">Een lang antwoord</p></nldd-message>`);
 		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
-		expect(messages().at(-1)!.getBoundingClientRect().height).toBeGreaterThan(300);
-		scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - 100;
+		const answer = messages().at(-1)!;
+		scroller().scrollTop = answer.offsetTop - 20;
 		scroller().dispatchEvent(new Event('scroll'));
-		await el.updateComplete;
-		expect(button.hidden).toBe(false);
+		await frame();
+		const top = scroller().scrollTop;
+		answer.querySelector('p')!.style.height = '800px';
+		await frame();
+		await frame();
+		expect([scroller().scrollTop, button.hidden]).toEqual([top, true]);
 	});
 
 	it('asks for older messages near the top, and keeps the view when they come', async () => {

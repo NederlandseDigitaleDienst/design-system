@@ -8,13 +8,13 @@
  * `no-scroll`: the list grows with its messages, and the page scrolls.
  *
  * It opens at the latest message and stays there while new ones come in or
- * an answer grows, as long as you are there: while some of the latest message
- * is in view, or a quarter of the height for a long one. Scroll up further to
- * read back and it leaves you where you are, also when something above grows,
- * such as an image that loads, with a button to go back to the latest. Do
- * messages of others come in meanwhile, the button says how many: "2 nieuwe
- * berichten". A message you send yourself (`outgoing`) always takes you to the
- * latest. Near the top it fires `load-more`, and so it does while the messages
+ * an answer grows, as long as you are there: while the end of the latest
+ * message is in view, or within a line of it. Scroll up further to read back
+ * and it leaves you where you are, also when something above grows, such as an
+ * image that loads. Once the latest message is out of view, a button goes back
+ * to it. Do messages of others come in meanwhile, the button says how many:
+ * "2 nieuwe berichten". A message you send yourself (`outgoing`) always takes
+ * you to the latest. Near the top it fires `load-more`, and so it does while the messages
  * do not fill it yet: put the older messages before the first one, with
  * `loading` on while they come, and the messages you were reading stay in
  * place.
@@ -94,11 +94,9 @@ import '../message-list-marker/message-list-marker.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
 const CONTINUE_WITHIN = 5 * 60 * 1000;
-/** How close to the end counts as being at the latest message, at least. */
-const AT_END = 4;
-/** Of the height in view, how much a long latest message may take of the
- *  distance that still counts as being at it: past that you read back. */
-const AT_LONG_END = 0.25;
+/** How far below the view the end of the latest message may be and still
+ *  count as being at it: about a line, so a small scroll keeps following. */
+const AT_END = 24;
 /** How close to the start asks for older messages. */
 const NEAR_START = 200;
 /** How long nothing changes size before the list looks whether it is full: a
@@ -138,9 +136,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@property({ type: Boolean, reflect: true })
 	loading = false;
 
-	/** @internal Whether the latest message is in view. */
+	/** @internal Whether the end of the latest message is in view, so the list
+	 *  follows what comes in. Only the reader scrolls away from it. */
 	@state()
 	_atEnd = true;
+
+	/** @internal Whether some of the latest message is in view, as the browser
+	 *  tells: then there is no button to it. */
+	@state()
+	_latestInView = true;
 
 	/** @internal Whether the list scrolls by itself, with a height of its own. */
 	@state()
@@ -170,6 +174,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _fade = new ScrollFadeController(this, () => this._scroller);
 	private _mutations: MutationObserver | null = null;
 	private _resize: ResizeObserver | null = null;
+	private _intersection: IntersectionObserver | null = null;
+	/** The latest message or marker that takes up room, which the button follows. */
+	private _latest: Element | null = null;
 	/** How far the scroller could scroll when it was last looked at. */
 	private _range = 0;
 	/** What a reader who scrolled back has at the top of the view. */
@@ -281,17 +288,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	override willUpdate(changed: PropertyValues): void {
 		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__latest-button'));
-		if (changed.has('_atEnd') && this._atEnd) {
-			this._newCount = 0;
-			// The button to the latest hides once it is there: the focus it holds
-			// stays in the list instead of falling to the page.
-			if (this._latestHadFocus) this._scroller.focus({ preventScroll: true });
-		}
+		if (changed.has('_atEnd') && this._atEnd) this._newCount = 0;
+		// The button to the latest hides once it is there: the focus it holds
+		// stays in the list instead of falling to the page.
+		const hides = changed.has('_atEnd') || changed.has('_latestInView');
+		if (hides && (this._atEnd || this._latestInView) && this._latestHadFocus) this._scroller.focus({ preventScroll: true });
 	}
 
 	override updated(changed: PropertyValues): void {
 		// A count turns the button into another one: the focus goes along.
-		if (changed.has('_newCount') && this._latestHadFocus && !this._atEnd) {
+		if (changed.has('_newCount') && this._latestHadFocus && !this._atEnd && !this._latestInView) {
 			this.renderRoot.querySelector<HTMLElement>('.message-list__latest-button > *')?.focus();
 		}
 		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('_onTinted')) this._group();
@@ -312,6 +318,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._mutations = null;
 		this._resize?.disconnect();
 		this._resize = null;
+		this._intersection?.disconnect();
+		this._intersection = null;
+		this._latest = null;
 		clearTimeout(this._askTimer);
 	}
 
@@ -343,6 +352,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._resize = new ResizeObserver(this._handleResize);
 		this._resize.observe(this._items);
 		this._resize.observe(this._scroller);
+		this._intersection?.disconnect();
+		this._intersection = new IntersectionObserver(this._handleIntersection);
+		this._latest = null;
 		this._messenger = this.parentElement?.localName === 'nldd-messenger' ? this.parentElement as NLDDMessenger : null;
 		this._readSurface();
 		this._group();
@@ -389,6 +401,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		}
 		const scroller = this._active();
 		const place = this._place;
+		this._watchLatest();
 		if (this._atEnd) scroller.scrollTop = scroller.scrollHeight;
 		else if (place?.element.parentElement === this) {
 			const shift = this._offsetOf(place.element, scroller) - place.offset;
@@ -398,6 +411,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			else if (Math.abs(shift) >= 1) scroller.scrollTop += shift;
 		}
 		this._range = scroller.scrollHeight - scroller.clientHeight;
+		// The end can come into view without a scroll: the view grows, what is
+		// under it goes, or another element scrolls the messages now.
+		if (!this._atEnd && this._atLatestEnd(scroller)) this._atEnd = true;
 		this._scrollsItself = this._overflows();
 		this._rememberPlace();
 	}
@@ -416,21 +432,40 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._asked = near;
 	}
 
-	/**
-	 * How far from the end the view may be and still be at the latest message:
-	 * while some of it is in view, so a small scroll brings no button. A long
-	 * one, such as an answer that is still coming, counts up to a quarter of
-	 * the height in view, so scrolling back to read stops following it.
-	 */
-	private _endDistance(scroller: HTMLElement): number {
+	/** The latest message or marker that takes up room: one that is hidden, such
+	 *  as someone who stopped typing, is not there to read. */
+	private _lastShown(): Element | null {
 		let latest = this.lastElementChild;
 		while (latest && !latest.getBoundingClientRect().height) latest = latest.previousElementSibling;
-		if (!latest) return AT_END;
-		// To the end of the messages: what stands below them, such as the field
-		// on a low screen, covers the view.
-		const below = this._items.getBoundingClientRect().bottom - latest.getBoundingClientRect().top;
-		return Math.max(AT_END, Math.min(below, scroller.clientHeight * AT_LONG_END));
+		return latest;
 	}
+
+	/** Whether the end of the latest message is in view, or within a line of it.
+	 *  A long one, such as an answer that is still coming, you can read from
+	 *  its start without the list following it. */
+	private _atLatestEnd(scroller: HTMLElement): boolean {
+		const latest = this._lastShown();
+		if (!latest) return true;
+		return latest.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom < AT_END;
+	}
+
+	/** Has the browser tell whether the latest message is in view. Until it has
+	 *  told about a new one, what it said about the one before stands. */
+	private _watchLatest(): void {
+		const latest = this._lastShown();
+		if (latest === this._latest) return;
+		if (this._latest) this._intersection?.unobserve(this._latest);
+		this._latest = latest;
+		if (latest) this._intersection?.observe(latest);
+		else this._latestInView = true;
+	}
+
+	private _handleIntersection = (entries: IntersectionObserverEntry[]): void => {
+		const entry = entries.findLast(({ target }) => target === this._latest);
+		if (!entry) return;
+		this._latestInView = entry.isIntersecting;
+		if (entry.isIntersecting) this._newCount = 0;
+	};
 
 	/** @internal Also called by an nldd-messenger that scrolls the messages. */
 	_handleScroll = (): void => {
@@ -439,7 +474,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// With a message or a line more than last time it is the content that
 		// moved, and `_handleResize` follows it later in this frame.
 		const settled = range === this._range;
-		if (range - scroller.scrollTop < this._endDistance(scroller)) this._atEnd = true;
+		if (this._atLatestEnd(scroller)) this._atEnd = true;
 		else if (settled) this._atEnd = false;
 		this._range = range;
 		if (settled) this._rememberPlace();
