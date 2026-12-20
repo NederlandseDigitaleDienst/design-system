@@ -158,6 +158,7 @@ export const MetBijlagen = {
 				text="Foto van het dak.jpg"
 				src=${sampleImage('roof.svg')}
 				dismissible
+				describable
 			></nldd-attachment>
 			<nldd-attachment
 				slot="attachments"
@@ -185,7 +186,7 @@ export const MetBijlagen = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met `attachable` voeg je bestanden toe met de paperclip, door ze op het veld te slepen of door ze te plakken. Alle drie vuren ze `attach` met de bestanden; je app zet er een `nldd-attachment` voor in `attachments`. Passen ze niet naast elkaar, dan scrollt de rij opzij. Met een bijlage kan het bericht ook zonder tekst weg. Het kruisje vuurt `dismiss`, en je app haalt de bijlage weg.',
+				story: 'Met `attachable` voeg je bestanden toe met de paperclip, door ze op het veld te slepen of door ze te plakken. Alle drie vuren ze `attach` met de bestanden; je app zet er een `nldd-attachment` voor in `attachments`. Passen ze niet naast elkaar, dan scrollt de rij opzij. Met een bijlage kan het bericht ook zonder tekst weg. Het kruisje vuurt `dismiss`, en je app haalt de bijlage weg. Een foto krijgt `describable`: met de ALT-knop schrijft de afzender wat erop staat.',
 			},
 		},
 	},

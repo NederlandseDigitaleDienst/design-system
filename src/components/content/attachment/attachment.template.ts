@@ -1,5 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { live } from 'lit/directives/live.js';
 import type { NLDDAttachment } from './attachment.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../status-and-feedback/progress-circle/progress-circle.js';
@@ -136,6 +137,84 @@ function renderDismissButton(component: NLDDAttachment): TemplateResult | typeof
 	`;
 }
 
+/** The button that opens the field for the alt text, with a check once there is one. */
+function renderDescribeButton(component: NLDDAttachment): TemplateResult | typeof nothing {
+	if (!component._describes) return nothing;
+	const described = component.alt.trim() !== '';
+	return html`
+		<div class="attachment__describe-button">
+			<nldd-button
+				appearance="neutral-base"
+				size="xs"
+				text=${component._t('components.attachment.describe-image-action')}
+				start-icon=${described ? 'check-mark-small' : nothing}
+				accessible-label=${component._t(described ? 'components.attachment.change-description-accessible-label' : 'components.attachment.describe-image-accessible-label', { name: component.text })}
+				@click=${component._handleDescribe}
+			></nldd-button>
+		</div>
+	`;
+}
+
+/** The sheet with the image, its name, and the field for its alt text. It stays
+ *  in the DOM while the attachment is describable, so it opens and closes animated. */
+function renderDescribeSheet(component: NLDDAttachment): TemplateResult | typeof nothing {
+	if (!component.describable) return nothing;
+	const title = component._t('components.attachment.describe-image-title');
+	return html`
+		<nldd-sheet
+			?open=${component._describing}
+			@open=${component._handleDescribeOpen}
+			@close=${component._handleDescribeClose}
+		>
+			<nldd-page sticky-header>
+				<nldd-top-title-bar
+					slot="header"
+					text=${title}
+					dismiss-text=${component._t('components.attachment.cancel-description-action')}
+					collapse-anchor="describe-title"
+				></nldd-top-title-bar>
+				<nldd-simple-section>
+					<nldd-title
+						id="describe-title"
+						size="display-2"
+						text=${title}
+						heading-level="1"
+					></nldd-title>
+					<nldd-spacer size="16"></nldd-spacer>
+					<nldd-image
+						src=${component.src}
+						caption=${component.text}
+						decorative
+					></nldd-image>
+					<nldd-spacer size="24"></nldd-spacer>
+					<form class="attachment__describe-form"
+						@submit=${component._handleSaveDescription}
+					>
+						<nldd-form-field
+							label=${component._t('components.attachment.description-label')}
+							help-text=${component._t('components.attachment.description-help-text')}
+						>
+							<nldd-multi-line-text-field
+								rows="3"
+								.value=${live(component._draft)}
+							></nldd-multi-line-text-field>
+						</nldd-form-field>
+						<nldd-form-actions>
+							<nldd-button-group>
+								<nldd-button
+									appearance="primary"
+									type="submit"
+									text=${component._t('components.attachment.save-description-action')}
+								></nldd-button>
+							</nldd-button-group>
+						</nldd-form-actions>
+					</form>
+				</nldd-simple-section>
+			</nldd-page>
+		</nldd-sheet>
+	`;
+}
+
 export function attachmentTemplate(component: NLDDAttachment): TemplateResult {
 	markDownloadTarget(component, component.href ? component.download : null, component.target);
 	const image = component._showsImage;
@@ -157,11 +236,13 @@ export function attachmentTemplate(component: NLDDAttachment): TemplateResult {
 				${renderMain(component)}
 			</nldd-tooltip>
 			${renderDismissButton(component)}
+			${renderDescribeButton(component)}
 			<div class="attachment__status"
 				role="status"
 			>
 				${component.invalid ? `${component.text}: ${component._shownError}` : nothing}
 			</div>
 		</div>
+		${renderDescribeSheet(component)}
 	`;
 }

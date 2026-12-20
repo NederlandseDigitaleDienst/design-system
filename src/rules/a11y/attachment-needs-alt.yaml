@@ -1,0 +1,10 @@
+severity: warn
+context: 'nldd-message nldd-attachment[src]'
+assert: '[alt]'
+message: 'An image in a message needs `alt`: without it a screen reader hears only the file name. Let the sender write it with `describable` on the attachment in the composer, and send it along.'
+wcag: ['1.1.1']
+see: patronen/chat
+examples:
+  passed: ['<nldd-message author="Anouk de Vries"><nldd-attachment slot="attachments" text="Foto van het dak.jpg" src="dak.jpg" alt="Een schuin dak met rode pannen"></nldd-attachment></nldd-message>', '<nldd-message author="Anouk de Vries"><nldd-attachment slot="attachments" text="Offerte.pdf"></nldd-attachment></nldd-message>', '<nldd-message-composer accessible-label="Bericht" attachable><nldd-attachment slot="attachments" text="Foto van het dak.jpg" src="dak.jpg" dismissible describable></nldd-attachment></nldd-message-composer>']
+  failed: ['<nldd-message author="Anouk de Vries"><nldd-attachment slot="attachments" text="Foto van het dak.jpg" src="dak.jpg"></nldd-attachment></nldd-message>', '<nldd-message author="Anouk de Vries"><nldd-attachment slot="attachments" text="Foto van het dak.jpg" src="dak.jpg" alt=""></nldd-attachment></nldd-message>']
+  cantTell: ['<nldd-message author="Anouk de Vries"><nldd-attachment slot="attachments" text="Foto van het dak.jpg" src="dak.jpg" :alt="foto.alt"></nldd-attachment></nldd-message>']

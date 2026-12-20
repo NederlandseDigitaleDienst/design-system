@@ -233,7 +233,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
 
 **Begin met uploaden zodra iemand een bestand kiest.** Meestal is het dan binnen voor iemand op versturen drukt. Houd het bericht tegen zolang er nog een bestand onderweg is, zodat het niet zonder bijlage aankomt. Controleer zelf het type en de grootte: wat de bestandskiezer toestaat, geldt niet voor slepen en plakken.
 
-**Geef een foto een `alt` als je weet wat erop staat.** Zonder hoort een schermlezer de bestandsnaam, en `IMG_2041.jpg` zegt niets. Laat de afzender bijvoorbeeld een omschrijving toevoegen.
+**Laat de afzender zeggen wat er op een foto staat.** Zonder `alt` hoort een schermlezer alleen de bestandsnaam, en `IMG_2041.jpg` zegt niets. Zet `describable` op elke foto die iemand toevoegt: de ALT-knop opent een sheet met de foto en een veld. Wat de afzender bewaart, staat in `alt`. Stuur dat mee, en zet het in het bericht weer op de bijlage.
 
 **Stukken bij een aanvraag zijn geen bijlagen.** Een lijst met stukken is een [`nldd-list`](../../nldd-design/reference.md#nldd-list).
 
@@ -526,3 +526,9 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 Wat je gratis krijgt: het gesprek als log, een nieuw bericht dat één keer wordt voorgelezen als het compleet is, bij elke knop naast een bericht bij welk bericht hij hoort, en de knop naar het nieuwste bericht zodra je terugscrolt.
 
 Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, `landmarks="page"` op de pagina van het gesprek, een `heading-level` op een moment en op "Nieuw", een `alt` bij een foto als je weet wat erop staat, en de focus op de rij van het gesprek na de terugknop en op het bericht na verwijderen, want de knop die het menu opende, is weg.
+
+## Regels
+
+`nldd lint` controleert dit:
+
+- `attachment-needs-alt`: An image in a message needs `alt`: without it a screen reader hears only the file name. Let the sender write it with `describable` on the attachment in the composer, and send it along.

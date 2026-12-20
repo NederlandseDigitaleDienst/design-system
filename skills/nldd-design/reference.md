@@ -618,7 +618,7 @@ A note, tip or warning set apart in running text: what a `:::warning` becomes in
 
 ### `<nldd-attachment>`
 
-A file or an image that goes with something else, such as a message: a small tile, beside others like it. With `src` it is a square with a preview of the image, cropped to fill it, and the file name in a tooltip, with `supporting-text` after it. A screen reader hears the two from a hidden text, and `alt` after them. Without `src`, it is a wide tile with the icon of the format, the name and `supporting-text`. An image the browser cannot show, such as HEIC outside Safari, gets that tile too, so you can set `src` for every image. A name that does not fit is cut before its last characters, so its end and the extension stay in view, and shows whole in a tooltip. In nldd-message-composer it is a file the user added: put the attachments in its `attachments` slot, with `dismissible`. In nldd-message it is a file that was sent: put them in its `attachments` slot, with `href` so a click opens the file. One image on its own can be `size="lg"` there, which shows all of it. While a file uploads, set `loading`: a circle turns on the tile, and a screen reader hears which file. Set `progress` to how far it is, from 0 to 100, as it comes in, and the circle fills; an app that sends the file with `XMLHttpRequest` knows it from `upload.onprogress`. The cross of such a tile fires `dismiss` as always: stop the upload there. When it fails, set `invalid`: the tile is then always the wide one, so the reason in `error-text` can be read, and no link. With `retryable` it gets a button to try again after the reason. Not for a list of documents to read or download: that is nldd-list, with the name in the row. And not for an image that is content of the page: that is nldd-image.
+A file or an image that goes with something else, such as a message: a small tile, beside others like it. With `src` it is a square with a preview of the image, cropped to fill it, and the file name in a tooltip, with `supporting-text` after it. A screen reader hears the two from a hidden text, and `alt` after them. Without `src`, it is a wide tile with the icon of the format, the name and `supporting-text`. An image the browser cannot show, such as HEIC outside Safari, gets that tile too, so you can set `src` for every image. A name that does not fit is cut before its last characters, so its end and the extension stay in view, and shows whole in a tooltip. In nldd-message-composer it is a file the user added: put the attachments in its `attachments` slot, with `dismissible`. In nldd-message it is a file that was sent: put them in its `attachments` slot, with `href` so a click opens the file. One image on its own can be `size="lg"` there, which shows all of it. Without `alt` a screen reader hears only the file name, and `IMG_2041.jpg` says nothing about the photo. Set `describable` on an image the user adds: it gets an ALT button, which opens a sheet with the image, its name and a field for what is on it. Save sets `alt` and fires `describe`; the button then has a check. Send the `alt` along with the image, and leave `describable` off once it is sent. While a file uploads, set `loading`: a circle turns on the tile, and a screen reader hears which file. Set `progress` to how far it is, from 0 to 100, as it comes in, and the circle fills; an app that sends the file with `XMLHttpRequest` knows it from `upload.onprogress`. The cross of such a tile fires `dismiss` as always: stop the upload there. When it fails, set `invalid`: the tile is then always the wide one, so the reason in `error-text` can be read, and no link. With `retryable` it gets a button to try again after the reason. Not for a list of documents to read or download: that is nldd-list, with the name in the row. And not for an image that is content of the page: that is nldd-image.
 
 **Keywords:** bijlage, bestand, file, image, afbeelding, upload, thumbnail, chat.
 
@@ -626,6 +626,7 @@ A file or an image that goes with something else, such as a message: a small til
 
 **Rules** (`nldd lint`)
 
+- `attachment-needs-alt`: An image in a message needs `alt`: without it a screen reader hears only the file name. Let the sender write it with `describable` on the attachment in the composer, and send it along.
 - `download-target-no-effect`: `target` does nothing with `download`, which saves the file instead of opening it. Remove one of the two.
 
 **Attributes**
@@ -639,6 +640,7 @@ A file or an image that goes with something else, such as a message: a small til
 | `src` | `string` | The image to preview. Leave it out for a file that is no image. |
 | `alt` | `string` | What the preview shows, for a screen reader, which hears it after the file name and `supporting-text`. Without it, it hears only those. |
 | `dismissible` | `boolean` | Adds a cross that fires `dismiss`. It stays in view, also without hover. |
+| `describable` | `boolean` | Adds an ALT button to an image, which opens a sheet to write its `alt` in. No effect on a file. |
 | `retryable` | `boolean` | Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only |
 | `error-text` | `string` | Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: "Uploaden mislukt", and "Mislukt" with that button) |
 | `loading` | `boolean` | The file is uploading |
@@ -655,6 +657,7 @@ A file or an image that goes with something else, such as a message: a small til
 | --- | --- |
 | `dismiss` | When the user presses the cross. It bubbles, so the composer around it can keep focus near. Remove the attachment yourself. |
 | `retry` | When the user presses the button to try again. It bubbles. |
+| `describe` | When the user saves the alt text of an image, which the attachment has set as `alt` (detail: { alt }). It bubbles. |
 
 ### `<nldd-avatar>`
 
@@ -4361,6 +4364,10 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 **Keywords:** chat, bericht, chatbericht, bubble, ballon, conversation, gesprek, typing, typt.
 
 **Related:** `<nldd-messenger>`, `<nldd-message-list>`, `<nldd-message-composer>`, `<nldd-message-list-marker>`, `<nldd-message-quote>`, `<nldd-attachment>`.
+
+**Rules** (`nldd lint`)
+
+- `attachment-needs-alt`: An image in a message needs `alt`: without it a screen reader hears only the file name. Let the sender write it with `describable` on the attachment in the composer, and send it along.
 
 **Attributes**
 

@@ -17,6 +17,13 @@
  * opens the file. One image on its own can be `size="lg"` there, which shows
  * all of it.
  *
+ * Without `alt` a screen reader hears only the file name, and `IMG_2041.jpg`
+ * says nothing about the photo. Set `describable` on an image the user adds:
+ * it gets an ALT button, which opens a sheet with the image, its name and a
+ * field for what is on it. Save sets `alt` and fires `describe`; the button
+ * then has a check. Send the `alt` along with the image, and leave
+ * `describable` off once it is sent.
+ *
  * While a file uploads, set `loading`: a circle turns on the tile, and a
  * screen reader hears which file. Set `progress` to how far it is, from 0 to
  * 100, as it comes in, and the circle fills; an app that sends the file with
@@ -41,6 +48,7 @@
  * @attr {string} src - The image to preview. Leave it out for a file that is no image.
  * @attr {string} alt - What the preview shows, for a screen reader, which hears it after the file name and `supporting-text`. Without it, it hears only those.
  * @attr {boolean} dismissible - Adds a cross that fires `dismiss`. It stays in view, also without hover.
+ * @attr {boolean} describable - Adds an ALT button to an image, which opens a sheet to write its `alt` in. No effect on a file.
  * @attr {boolean} retryable - Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only
  * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: "Uploaden mislukt", and "Mislukt" with that button)
  * @attr {boolean} loading - The file is uploading
@@ -55,6 +63,7 @@
  *
  * @fires dismiss - When the user presses the cross. It bubbles, so the composer around it can keep focus near. Remove the attachment yourself.
  * @fires retry - When the user presses the button to try again. It bubbles.
+ * @fires describe - When the user saves the alt text of an image, which the attachment has set as `alt` (detail: { alt }). It bubbles.
  */
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -65,9 +74,16 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { nlddAttachmentTranslations } from './attachment.i18n.js';
 import { attachmentStyles } from './attachment.styles.js';
 import { attachmentTemplate } from './attachment.template.js';
+import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
 
 export type AttachmentSize = 'md' | 'lg';
 export type AttachmentBackground = 'base' | 'tinted';
+
+/** The ALT button and its sheet, loaded once an attachment is describable. */
+let describeParts: Promise<unknown> | undefined;
+function loadDescribe(): Promise<unknown> {
+	return describeParts ??= import('./attachment.describe.js');
+}
 
 /** Every name that may be cut short, in one pass: a message can have many. */
 const nameObserver = sharedResizeObserver<NLDDAttachment>((attachments) => {
@@ -104,6 +120,9 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	dismissible = false;
 
 	@property({ type: Boolean, reflect: true })
+	describable = false;
+
+	@property({ type: Boolean, reflect: true })
 	retryable = false;
 
 	@property({ type: String, attribute: 'error-text' })
@@ -136,11 +155,24 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	@state()
 	private _failedSrc = '';
 
+	/** @internal Whether the sheet with the field for the alt text is open. */
+	@state()
+	_describing = false;
+
+	/** @internal What the field for the alt text starts with as it opens. */
+	@state()
+	_draft = '';
+
 	private _observedName: Element | null = null;
 
 	/** @internal Whether it shows the image itself, and not the tile of a file. */
 	get _showsImage(): boolean {
 		return this.src !== '' && this.src !== this._failedSrc && !this.invalid;
+	}
+
+	/** @internal Whether it shows the button for the alt text: on an image only. */
+	get _describes(): boolean {
+		return this.describable && this._showsImage;
 	}
 
 	/** @internal `progress` from 0 to 100, or null while it is not known. */
@@ -164,6 +196,11 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		super.disconnectedCallback();
 		nameObserver.unobserveAll(this);
 		this._observedName = null;
+	}
+
+	override willUpdate(changed: PropertyValues): void {
+		super.willUpdate(changed);
+		if (changed.has('describable') && this.describable) void loadDescribe();
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -208,6 +245,37 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	_handleRetry = (): void => {
 		this.dispatchEvent(new CustomEvent('retry', { bubbles: true, composed: true }));
 	};
+
+	/** @internal Opens the sheet, with the alt text there is in the field. */
+	_handleDescribe = async (): Promise<void> => {
+		await loadDescribe();
+		this._draft = this.alt;
+		this._describing = true;
+	};
+
+	/** @internal Focuses the field, with the caret after the text, and leaves
+	 *  the sheet at its top: a tall image stays in view from its top edge. */
+	_handleDescribeOpen = (): void => {
+		this._field?.focusAtEnd({ preventScroll: true });
+	};
+
+	/** @internal */
+	_handleDescribeClose = (): void => {
+		this._describing = false;
+	};
+
+	/** @internal */
+	_handleSaveDescription = (event: SubmitEvent): void => {
+		event.preventDefault();
+		const alt = (this._field?.value ?? '').trim();
+		this.alt = alt;
+		this._describing = false;
+		this.dispatchEvent(new CustomEvent('describe', { bubbles: true, composed: true, detail: { alt } }));
+	};
+
+	private get _field(): NLDDMultiLineTextField | null {
+		return this.shadowRoot?.querySelector('nldd-multi-line-text-field') ?? null;
+	}
 
 	override render() {
 		return attachmentTemplate(this);

@@ -216,4 +216,69 @@ describe('nldd-attachment', () => {
 		el.focus();
 		expect(el.shadowRoot!.activeElement?.classList.contains('attachment__retry-button')).toBe(true);
 	});
+
+	describe('describable', () => {
+		const altButton = () => $('.attachment__describe-button nldd-button');
+		const field = () => $<HTMLElement & { value: string; focusAtEnd(options?: FocusOptions): void }>('nldd-multi-line-text-field')!;
+		const sheet = () => $<HTMLElement & { open: boolean; hide(): void }>('nldd-sheet')!;
+		const open = async () => {
+			altButton()!.click();
+			await vi.waitFor(() => expect(sheet().open).toBe(true));
+			await customElements.whenDefined('nldd-multi-line-text-field');
+			await el.updateComplete;
+		};
+		const save = () => $('nldd-button[type="submit"]')!.shadowRoot!.querySelector('button')!.click();
+
+		it('puts an ALT button on an image only, named after the file', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
+			expect(altButton()!.getAttribute('text')).toBe('ALT');
+			expect(altButton()!.getAttribute('accessible-label')).toBe('ALT-tekst toevoegen: Vlinder.jpg');
+			expect(altButton()!.hasAttribute('start-icon')).toBe(false);
+			cleanup(el);
+			el = await fixture('<nldd-attachment text="Offerte.pdf" describable></nldd-attachment>');
+			expect(altButton()).toBeNull();
+		});
+
+		it('sets alt from the sheet, fires describe and has a check after', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
+			const described = vi.fn();
+			document.addEventListener('describe', described);
+			try {
+				await open();
+				field().value = '  Een witte vlinder  ';
+				save();
+				await vi.waitFor(() => expect(sheet().open).toBe(false));
+				expect(el.alt).toBe('Een witte vlinder');
+				expect(described.mock.calls[0][0].detail).toEqual({ alt: 'Een witte vlinder' });
+				await el.updateComplete;
+				expect($('.attachment__image')!.getAttribute('alt')).toBe('Een witte vlinder');
+				expect(altButton()!.getAttribute('start-icon')).toBe('check-mark-small');
+				expect(altButton()!.getAttribute('accessible-label')).toBe('ALT-tekst wijzigen: Vlinder.jpg');
+			} finally {
+				document.removeEventListener('describe', described);
+			}
+		});
+
+		it('focuses the field without scrolling, so a tall image shows from its top', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
+			await customElements.whenDefined('nldd-multi-line-text-field');
+			await el.updateComplete;
+			const focused = vi.spyOn(field(), 'focusAtEnd');
+			await open();
+			await vi.waitFor(() => expect(focused).toHaveBeenCalledWith({ preventScroll: true }));
+			expect(field().hasAttribute('autofocus')).toBe(false);
+		});
+
+		it('opens with the alt there is, also after what was typed and canceled', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" alt="Een vlinder" describable></nldd-attachment>`);
+			await open();
+			expect(field().value).toBe('Een vlinder');
+			field().value = 'Iets anders';
+			sheet().hide();
+			await vi.waitFor(() => expect(el._describing).toBe(false));
+			await open();
+			expect(field().value).toBe('Een vlinder');
+			expect(el.alt).toBe('Een vlinder');
+		});
+	});
 });

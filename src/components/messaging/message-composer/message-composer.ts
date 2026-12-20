@@ -474,22 +474,28 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return !this.disabled && this.checkVisibility();
 	}
 
+	/** Whether it comes from an attachment, such as the sheet for its alt text:
+	 *  a file there is not one to add. */
+	private _fromAttachment(event: Event): boolean {
+		return event.composedPath().some((node) => node instanceof Element && node.localName === 'nldd-attachment');
+	}
+
 	private _handleDragOver = (event: DragEvent): void => {
 		// Left alone when it cannot take it: the window listeners then refuse the drop.
-		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops || this._fromAttachment(event)) return;
 		event.preventDefault();
 		event.dataTransfer!.dropEffect = 'copy';
 	};
 
 	private _handleDrop = (event: DragEvent): void => {
-		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops || this._fromAttachment(event)) return;
 		event.preventDefault();
 		this._attach(looseFiles(event.dataTransfer!));
 	};
 
 	private _handlePaste = (event: ClipboardEvent): void => {
 		const data = event.clipboardData;
-		if (!this.attachable || this.disabled || !data) return;
+		if (!this.attachable || this.disabled || !data || this._fromAttachment(event)) return;
 		// Text copied from an app such as Word brings a picture of itself along.
 		if (data.types.includes('text/html') && data.types.includes('text/plain')) return;
 		const files = looseFiles(data);

@@ -31,6 +31,7 @@ export default {
 		src: '',
 		alt: '',
 		dismissible: false,
+		describable: false,
 		retryable: false,
 		errorText: '',
 		loading: false,
@@ -62,6 +63,9 @@ export default {
 		},
 		dismissible: {
 			description: 'Kruisje dat `dismiss` afvuurt',
+		},
+		describable: {
+			description: 'ALT-knop op een afbeelding, die een sheet opent om de `alt` te schrijven, en `describe` afvuurt',
 		},
 		retryable: {
 			description: '"Probeer opnieuw" achter de reden, een knop die `retry` afvuurt, alleen met `invalid`',
@@ -100,6 +104,7 @@ const Template = ({
 	src,
 	alt,
 	dismissible,
+	describable,
 	retryable,
 	errorText,
 	loading,
@@ -117,6 +122,7 @@ const Template = ({
 		src=${src || nothing}
 		alt=${alt || nothing}
 		?dismissible=${dismissible}
+		?describable=${describable}
 		?retryable=${retryable}
 		error-text=${errorText || nothing}
 		?loading=${loading}
@@ -127,6 +133,7 @@ const Template = ({
 		download=${download || nothing}
 		@dismiss=${action('dismiss')}
 		@retry=${action('retry')}
+		@describe=${action('describe')}
 	></nldd-attachment>
 `;
 
@@ -180,6 +187,40 @@ export const MetDismissible = {
 				supporting-text="240 kB"
 				dismissible
 				@dismiss=${action('dismiss')}
+			></nldd-attachment>
+		</nldd-container>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * De ALT-knop opent een sheet met de afbeelding en een veld voor wat erop
+ * staat. Na bewaren heeft de knop een vinkje, zoals bij de tweede.
+ */
+export const MetDescribable = {
+	name: 'Met describable',
+	render: () => html`
+		<nldd-container
+			layout="wrap"
+			gap="8"
+			list
+		>
+			<nldd-attachment
+				text="Vlinder.jpg"
+				src=${IMAGE}
+				dismissible
+				describable
+				@dismiss=${action('dismiss')}
+				@describe=${action('describe')}
+			></nldd-attachment>
+			<nldd-attachment
+				text="Vlinder.jpg"
+				src=${IMAGE}
+				alt="Een witte vlinder op een paarse bloem"
+				dismissible
+				describable
+				@dismiss=${action('dismiss')}
+				@describe=${action('describe')}
 			></nldd-attachment>
 		</nldd-container>
 	`,

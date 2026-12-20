@@ -22,7 +22,7 @@ nldd-shell
             │         └─ nldd-attachment     slot="attachments", een per bestand of foto
             ├─ nldd-spacer              size="24"
             └─ nldd-message-composer    attachable als er een bestand mee mag
-                 ├─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand
+                 ├─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand, describable op een foto
                  └─ nldd-rich-text-editor    alleen als opmaak nodig is
 ```
 

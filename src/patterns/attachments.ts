@@ -18,7 +18,11 @@ export function fromFile(file: File): HTMLElement {
 	const url = URL.createObjectURL(file);
 	attachment.setAttribute('href', url);
 	attachment.setAttribute('download', file.name);
-	if (file.type.startsWith('image/')) attachment.setAttribute('src', url);
+	if (file.type.startsWith('image/')) {
+		attachment.setAttribute('src', url);
+		// Its ALT button sets `alt`, which goes along with the image.
+		attachment.toggleAttribute('describable', true);
+	}
 	return attachment;
 }
 
@@ -48,6 +52,7 @@ export function wireAttachments(composer: HTMLElement): (message: Element) => vo
 		const attachments = added();
 		for (const attachment of attachments) {
 			attachment.removeAttribute('dismissible');
+			attachment.removeAttribute('describable');
 			// One photo on its own shows whole.
 			if (attachments.length === 1) attachment.setAttribute('size', 'lg');
 		}

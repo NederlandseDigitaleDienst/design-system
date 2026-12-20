@@ -32,6 +32,15 @@ export const devRules: DevRule[] = [
 		"context": "nldd-admonition[collapsible][text]:not([text=\"\"])[heading-level]:not([heading-level=\"\"])"
 	},
 	{
+		"id": "attachment-needs-alt",
+		"message": "An image in a message needs `alt`: without it a screen reader hears only the file name. Let the sender write it with `describable` on the attachment in the composer, and send it along.",
+		"context": "nldd-message nldd-attachment[src]:not([src=\"\"])",
+		"assert": "[alt]:not([alt=\"\"])",
+		"properties": [
+			"alt"
+		]
+	},
+	{
 		"id": "avatar-color-renamed",
 		"message": "`color=\"inherit\"` is now `color=\"content\"`, and the old value does nothing. Rename it here and on every other nldd-avatar.",
 		"context": "nldd-avatar[color=\"inherit\"]"

@@ -825,6 +825,23 @@ describe('nldd-message-composer', () => {
 			expect(added).toEqual([]);
 		});
 
+		it('adds no file pasted or dropped in an attachment, such as in the sheet for its alt text', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const attachment = document.createElement('nldd-attachment');
+			attachment.slot = 'attachments';
+			attachment.setAttribute('text', 'Vlinder.jpg');
+			el.append(attachment);
+			await (attachment as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+			const inside = attachment.shadowRoot!.querySelector('.attachment')!;
+			const added = listen();
+			expect(paste(inside, carrying([pdf()])).defaultPrevented).toBe(false);
+			drag('drop', inside, carrying([pdf()]));
+			expect(added).toEqual([]);
+			drag('drop', el, carrying([pdf()]));
+			paste(textarea(el), carrying([pdf()]));
+			expect(added).toEqual([['Offerte.pdf'], ['Offerte.pdf']]);
+		});
+
 		describe('announces', () => {
 			const announced = () => el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent;
 			const show = (file: File) => {
