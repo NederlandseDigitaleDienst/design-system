@@ -198,6 +198,54 @@ describe('nldd-message-list', () => {
 		await vi.waitFor(() => expect(button().hidden).toBe(true));
 	});
 
+	it('keeps the place of a reader who scrolled back while it is hidden', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		el.hidden = true;
+		await frame();
+		el.hidden = false;
+		await frame();
+		expect(scroller().scrollTop).toBe(100);
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
+	});
+
+	it('goes on to the end when an answer grows while it scrolls to the latest', async () => {
+		await make(`${Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}<nldd-message author="Bram"><p style="height: 40px; margin: 0">Een antwoord</p></nldd-message>`);
+		const answer = el.querySelector<HTMLElement>('nldd-message:last-child p')!;
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		let grow = true;
+		const step = () => {
+			if (!grow) return;
+			answer.style.height = `${answer.offsetHeight + 4}px`;
+			requestAnimationFrame(step);
+		};
+		requestAnimationFrame(step);
+		el.scrollToLatest();
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		grow = false;
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
+		answer.style.height = `${answer.offsetHeight + 200}px`;
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('lets the page keep the place of the reader with no-scroll', async () => {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list no-scroll>${Array.from({ length: 30 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}</nldd-message-list>`);
+		await frame();
+		const target = messages()[20];
+		window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY);
+		await frame();
+		const before = target.getBoundingClientRect().top;
+		messages()[5].insertAdjacentHTML('beforeend', '<p style="height: 200px; margin: 0">Langer</p>');
+		await frame();
+		expect(Math.round(target.getBoundingClientRect().top)).toBe(Math.round(before));
+		window.scrollTo(0, 0);
+	});
+
 	it('keeps the messages where they are when the loading indicator shows and hides', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		const top = (): number => messages()[5].getBoundingClientRect().top;

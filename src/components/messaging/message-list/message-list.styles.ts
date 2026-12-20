@@ -21,6 +21,9 @@ export const messageListStyles = css`
 		display: flex;
 		min-height: 0;
 		flex-direction: column;
+	}
+
+	:host(:not([no-scroll])) {
 		overflow-anchor: none;
 	}
 
@@ -60,6 +63,7 @@ export const messageListStyles = css`
 	}
 
 	:host([no-scroll]) .message-list__scroller {
+		overflow-anchor: auto;
 		overflow-y: visible;
 	}
 

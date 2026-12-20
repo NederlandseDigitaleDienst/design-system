@@ -14,10 +14,14 @@
  * image that loads. Once the latest message is out of view, a button goes back
  * to it. Do messages of others come in meanwhile, the button says how many:
  * "2 nieuwe berichten". A message you send yourself (`outgoing`) always takes
- * you to the latest. Near the top it fires `load-more`, and so it does while the messages
- * do not fill it yet: put the older messages before the first one, with
- * `loading` on while they come, and the messages you were reading stay in
- * place.
+ * you to the latest.
+ *
+ * Give it the latest messages, some 50, and older ones as they are asked for:
+ * every message takes time to draw, and a long history at once keeps a phone
+ * busy for seconds. Near the top it fires `load-more`, and so it does while
+ * the messages do not fill it yet: put the older messages before the first
+ * one, with `loading` on while they come, and the messages you were reading
+ * stay in place.
  *
  * A reply links to the message it replies to: give each message an `id`, and
  * the nldd-message-quote in the reply an `href` of `#` followed by that id,
@@ -190,21 +194,32 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  message there was when it was asked for. */
 	private _seeking: string | null = null;
 	private _seekFrom: Element | null = null;
+	/** Whether it scrolls to the latest message as asked, which an answer that
+	 *  grows meanwhile moves further on. */
+	private _toLatest = false;
+	private _latestHadFocus = false;
 
 	constructor() {
 		super();
 		this.addEventListener('click', this._handleClick);
-		this.addEventListener('wheel', this._stopSeeking, { passive: true });
-		this.addEventListener('touchstart', this._stopSeeking, { passive: true });
+		this.addEventListener('wheel', this._handleReaderScroll, { passive: true });
+		this.addEventListener('touchstart', this._handleReaderScroll, { passive: true });
+		// Such as on the scrollbar, which scrolls without a wheel or a key.
+		this.addEventListener('pointerdown', this._handleReaderScroll);
 		this.addEventListener('keydown', this._handleKeydown);
 	}
 
 	/** The reader scrolls themselves: a message that loads late no longer moves
-	 *  the view. */
-	private _stopSeeking = (): void => {
+	 *  the view, and neither does the way to the latest. */
+	private _handleReaderScroll = (): void => {
+		this._stopSeeking();
+		this._toLatest = false;
+	};
+
+	private _stopSeeking(): void {
 		this._seeking = null;
 		this._seekFrom = null;
-	};
+	}
 
 	/** A scroll key the reader presses, unless what has focus takes it: a
 	 *  field, a menu that moves through its items, a button that Space presses. */
@@ -213,7 +228,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const target = event.composedPath()[0];
 		if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
 		if (event.key === ' ' && target instanceof HTMLElement && target.matches('button, [role="button"]')) return;
-		this._stopSeeking();
+		this._handleReaderScroll();
 	};
 
 	/** A quote that links to a message in the list. Any other link, and a click
@@ -284,8 +299,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._watch();
 	}
 
-	private _latestHadFocus = false;
-
 	override willUpdate(changed: PropertyValues): void {
 		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__latest-button'));
 		if (changed.has('_atEnd') && this._atEnd) this._newCount = 0;
@@ -331,6 +344,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			return;
 		}
 		const scroller = this._active();
+		this._toLatest = scroller.scrollTop < scroller.scrollHeight - scroller.clientHeight - 1;
 		scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
 	}
 
@@ -400,9 +414,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			return;
 		}
 		const scroller = this._active();
+		// Hidden, as in a tab or a pane that is not shown: nothing has a size,
+		// and the place of the reader waits until it shows again.
+		if (!scroller.clientHeight) return;
 		const place = this._place;
 		this._watchLatest();
-		if (this._atEnd) scroller.scrollTop = scroller.scrollHeight;
+		if (this._toLatest && !this._atEnd) {
+			// The end moved on while it scrolled there.
+			if (scroller.scrollHeight - scroller.clientHeight !== this._range) scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
+		} else if (this._atEnd) scroller.scrollTop = scroller.scrollHeight;
 		else if (place?.element.parentElement === this) {
 			const shift = this._offsetOf(place.element, scroller) - place.offset;
 			// On a low screen another element scrolls, from its start.
@@ -474,8 +494,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// With a message or a line more than last time it is the content that
 		// moved, and `_handleResize` follows it later in this frame.
 		const settled = range === this._range;
-		if (this._atLatestEnd(scroller)) this._atEnd = true;
-		else if (settled) this._atEnd = false;
+		if (this._atLatestEnd(scroller)) {
+			this._atEnd = true;
+			this._toLatest = false;
+		} else if (settled && !this._toLatest) this._atEnd = false;
 		this._range = range;
 		if (settled) this._rememberPlace();
 		if (!this._atEnd) this._askForOlder();
