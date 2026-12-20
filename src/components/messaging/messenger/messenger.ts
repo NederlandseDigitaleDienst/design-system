@@ -8,14 +8,16 @@
  * while Safari lets the messages bounce past their end.
  *
  * Where it stands says how it behaves. Straight in an nldd-page it is what the
- * page is about: it takes the room the page has left and shows no frame. The
- * nldd-top-title-bar goes in the header of that page, which keeps the title,
- * the back button and the landmarks. Anywhere else, such as a section of a
- * contact page, it is a block with a border, 640px high and never more than 80%
- * of the screen, so there is page left to scroll by on a phone. `height` and
- * `appearance` change either of the two: `height="full"` for an element of your
- * own between the page and the messenger, `appearance="simple"` in an nldd-card,
- * which has a frame already.
+ * page is about: it takes the room the page has left and shows no frame. While
+ * it is in view, an nldd-shell around it lets the page scroll nested: the
+ * document has nothing to scroll then, and Safari would bounce the field along
+ * with it. The nldd-top-title-bar goes in the header of that page, which
+ * keeps the title, the back button and the landmarks. Anywhere else, such as a
+ * section of a contact page, it is a block with a border, 640px high and never
+ * more than 80% of the screen, so there is page left to scroll by on a phone.
+ * `height` and `appearance` change either of the two: `height="full"` for an
+ * element of your own between the page and the messenger, `appearance="simple"`
+ * in an nldd-card, which has a frame already.
  *
  * On a low screen, such as a phone in landscape or a page zoomed in far, there is
  * no room for both. The messages and the field then scroll as one, so you can
@@ -55,7 +57,7 @@
  *
  * @element nldd-messenger
  * @keywords chat, chatvenster, gesprek, conversation, berichten, messaging
- * @related nldd-message-list, nldd-message-composer, nldd-message
+ * @related nldd-message-list, nldd-message, nldd-message-composer, nldd-message-list-marker, nldd-message-quote
  *
  * @attr {'simple'|'box-base'|'box-tinted'} appearance - Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block.
  * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
@@ -79,6 +81,8 @@ import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
 import { focusAsLastInput } from '../../../utilities/return-focus.js';
+import { findScrollModeProvider, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
+import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
 import '../message-list/message-list.js';
 
 /** A screen this low has no room for the messages and the field apart: every phone
@@ -142,6 +146,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _footer!: HTMLElement;
 
 	private _resize: ResizeObserver | null = null;
+	// The shell it holds in nested scroll mode while it fills the screen.
+	private _holding: ScrollModeProvider | null = null;
 	private _lowScreen = matchMedia(LOW_SCREEN);
 	private _repeatTimer = 0;
 	/** Whether focus was last on what takes the conversation up again: an app
@@ -234,6 +240,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._lowScreen.addEventListener('change', this._handleResize);
 		// Moved in the DOM: `firstUpdated` does not come again.
 		if (this.hasUpdated) this._watch();
+		whenScrollModeProviderDefined(this, () => this._holdScroll());
 	}
 
 	override firstUpdated(): void {
@@ -245,6 +252,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._lowScreen.removeEventListener('change', this._handleResize);
 		this._resize?.disconnect();
 		this._resize = null;
+		this._holding?.holdNestedScroll(this, false);
+		this._holding = null;
 		window.clearTimeout(this._repeatTimer);
 		this._repeating = false;
 	}
@@ -260,7 +269,19 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._resize.observe(this._footer);
 	}
 
+	/** Holds the shell in nested scroll mode while it fills the screen and is
+	 *  in view: the document has nothing to scroll then, and Safari would let
+	 *  the field bounce along with it. */
+	private _holdScroll(): void {
+		const provider = this._fills && this._frame?.offsetHeight ? findScrollModeProvider(this) : null;
+		if (provider === this._holding) return;
+		this._holding?.holdNestedScroll(this, false);
+		this._holding = provider;
+		provider?.holdNestedScroll(this, true);
+	}
+
 	private _handleResize = async (): Promise<void> => {
+		this._holdScroll();
 		const height = this._frame.offsetHeight;
 		// Hidden, or not in the page yet.
 		if (!height) return;
@@ -302,6 +323,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);
+		this._holdScroll();
 		if (changed.has('reconnecting') || changed.has('closed')) {
 			const held = this.reconnecting || this.closed;
 			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = held;

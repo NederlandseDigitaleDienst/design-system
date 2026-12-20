@@ -26,6 +26,12 @@ export interface ScrollModeConsumer {
 export interface ScrollModeProvider {
 	registerScrollConsumer(consumer: ScrollModeConsumer): void;
 	unregisterScrollConsumer(consumer: ScrollModeConsumer): void;
+	/**
+	 * Holds the provider in nested mode while `holder` asks for it, such as an
+	 * nldd-messenger that fills the screen: the document has nothing to scroll
+	 * then, and its rubber-band would only move what stands still.
+	 */
+	holdNestedScroll(holder: Element, hold: boolean): void;
 }
 
 const PROVIDER_SELECTOR = 'nldd-shell, nldd-sheet, nldd-modal-dialog';

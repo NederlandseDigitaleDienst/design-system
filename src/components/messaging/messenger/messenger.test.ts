@@ -6,6 +6,7 @@ import '../message/message.js';
 import '../message-list/message-list.js';
 import '../message-composer/message-composer.js';
 import '../../layout/page/page.js';
+import '../../layout/shell/shell.js';
 import type { NLDDMessenger } from './messenger.js';
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
@@ -125,6 +126,25 @@ describe('nldd-messenger', () => {
 			if (fills) expect(box(messenger()).height, html).toBeCloseTo(500, 0);
 			cleanup(root);
 		}
+	});
+
+	it('holds the shell in nested scroll mode while it fills its page and is in view', async () => {
+		const mode = () => getComputedStyle(root).getPropertyValue('--context-scroll-mode').trim();
+		await make(`<nldd-shell><nldd-page>${markup(1)}</nldd-page></nldd-shell>`);
+		await vi.waitFor(() => expect(mode()).toBe('nested'));
+		expect(document.documentElement.style.overscrollBehavior).toBe('none');
+		// Out of view, as on the other side of a split view on a phone.
+		messenger().hidden = true;
+		await vi.waitFor(() => expect(mode()).toBe('root'));
+		messenger().hidden = false;
+		await vi.waitFor(() => expect(mode()).toBe('nested'));
+		// A block in the page lets the document scroll.
+		messenger().setAttribute('height', '300px');
+		await vi.waitFor(() => expect(mode()).toBe('root'));
+		messenger().removeAttribute('height');
+		await vi.waitFor(() => expect(mode()).toBe('nested'));
+		messenger().remove();
+		await vi.waitFor(() => expect(mode()).toBe('root'));
 	});
 
 	it('follows along when it moves into a page, and out of it', async () => {
