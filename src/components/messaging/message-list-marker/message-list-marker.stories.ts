@@ -23,7 +23,6 @@ export default {
 			file: 'src/components/messaging/message-list-marker/message-list-marker.ts',
 			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
 		},
-		status: { type: 'beta' },
 	},
 	args: {
 		variant: 'moment',

@@ -205,6 +205,6 @@ export const MetEenAssistent = {
 		</nldd-messenger>
 	`,
 	parameters: {
-		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`. Stel een vraag: het antwoord komt binnen met `busy`, de lijst blijft bij het nieuwste woord, en een schermlezer hoort het antwoord als het klaar is.' } },
+		docs: { description: { story: 'De vraag als bubbel, het antwoord `plain` met `ai`. Stel een vraag: het antwoord komt binnen met `busy`, de lijst blijft bij het nieuwste woord, en een schermlezer hoort het antwoord als het klaar is.' } },
 	},
 };

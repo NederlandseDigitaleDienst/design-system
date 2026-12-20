@@ -58,7 +58,7 @@ export default {
 			description: 'Met een eigen vlak, zoals in de berichtenapps, of zonder, onder de naam en de tijd. Leeg neemt hij die van de lijst over, en anders `bubble`',
 		},
 		outgoing: {
-			description: 'Een bericht dat de gebruiker stuurde: als bubble aan de eindkant, in een tint van de themakleur',
+			description: 'Een bericht dat de gebruiker stuurde: als bubbel aan de eindkant, in de kleur die het thema ervoor zet',
 		},
 		authorRole: {
 			name: 'author-role',
@@ -154,7 +154,7 @@ export const Varianten = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubble die je zelf stuurde (`outgoing`) aan de eindkant, in een tint van de themakleur en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd. Met `author-role` staat de rol van de auteur als tag naast de naam.' } },
+		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubbel die je zelf stuurde (`outgoing`) aan de eindkant, in de kleur die het thema ervoor zet en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd. Met `author-role` staat de rol van de auteur als tag naast de naam.' } },
 	},
 };
 
@@ -175,7 +175,7 @@ export const MetActies = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht staat de knop Emoji toevoegen, en een knop met een menu voor de rest. Is er naast `react` maar één andere actie die een knop kan zijn (`reply`, `copy` of `retry`), dan staat die er als knop in plaats van het menu. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze in een rij, elke emoji een knop met het aantal waarmee je meedoet, en aan het eind een knop die dezelfde emoji opent. Onder een bubble valt de rij over de rand. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
+		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht staat de knop Emoji toevoegen, en een knop met een menu voor de rest. Is er naast `react` maar één andere actie die een knop kan zijn (`reply`, `copy` of `retry`), dan staat die er als knop in plaats van het menu. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze in een rij, elke emoji een knop met het aantal waarmee je meedoet, en aan het eind een knop die dezelfde emoji opent. Onder een bubbel valt de rij over de rand. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
 	},
 };
 
@@ -377,6 +377,6 @@ export const AntwoordVanEenAssistent = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'De vraag als bubble, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`. Met `show-actions` staan de acties in een rij onder het antwoord en zijn ze altijd in beeld: vier knoppen, en een menu voor de rest. Met `rate` zijn dat twee duimen die ingedrukt blijven; het bericht houdt de keuze bij in `rating`.' } },
+		docs: { description: { story: 'De vraag als bubbel, het antwoord `plain` met `ai`: het label naast de naam zegt dat een AI het schreef. De bron staat in `footer`. Met `show-actions` staan de acties in een rij onder het antwoord en zijn ze altijd in beeld: vier knoppen, en een menu voor de rest. Met `rate` zijn dat twee duimen die ingedrukt blijven; het bericht houdt de keuze bij in `rating`.' } },
 	},
 };

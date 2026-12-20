@@ -22,7 +22,6 @@ export default {
 			file: 'src/components/content/attachment/attachment.ts',
 			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
 		},
-		status: { type: 'beta' },
 	},
 	args: {
 		background: 'tinted',
@@ -135,7 +134,7 @@ export const Standaard = {
 	render: Template,
 };
 
-/** Op een tinted vlak, zoals de bubble van een bericht, is de tegel base. */
+/** Op een tinted vlak, zoals de bubbel van een bericht, is de tegel base. */
 export const AchtergrondBase = {
 	name: 'Achtergrond base',
 	render: (args: Record<string, any>) => html`
@@ -162,7 +161,8 @@ export const Afbeelding = {
 };
 
 /** Het kruisje staat in het vlak zelf en blijft in beeld, ook op een touchscreen. */
-export const Dismissible = {
+export const MetDismissible = {
+	name: 'Met dismissible',
 	render: () => html`
 		<nldd-container
 			layout="wrap"

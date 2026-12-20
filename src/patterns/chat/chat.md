@@ -128,6 +128,6 @@ Een gesprek met een assistent heeft geen lijst met gesprekken nodig: één pagin
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het gesprek als log met een naam, een nieuw bericht dat één keer wordt voorgelezen als het compleet is, bij elke knop naast een bericht bij welk bericht hij hoort, en de knop naar het nieuwste bericht zodra je terugscrolt.
+Wat je gratis krijgt: het gesprek als log, een nieuw bericht dat één keer wordt voorgelezen als het compleet is, bij elke knop naast een bericht bij welk bericht hij hoort, en de knop naar het nieuwste bericht zodra je terugscrolt.
 
 Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die zegt met wie het gesprek is, `landmarks="page"` op de pagina van het gesprek, een `heading-level` op een moment en op "Nieuw", een `alt` bij een foto als je weet wat erop staat, en de focus op de rij van het gesprek na de terugknop en op het bericht na verwijderen, want de knop die het menu opende, is weg.

@@ -96,7 +96,7 @@
  *
  * @element nldd-message-composer
  * @keywords chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea
- * @related nldd-messenger, nldd-attachment, nldd-rich-text-editor, nldd-multi-line-text-field
+ * @related nldd-messenger, nldd-message-list, nldd-message, nldd-message-list-marker, nldd-message-quote, nldd-attachment, nldd-rich-text-editor, nldd-multi-line-text-field
  *
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-rich-text-editor in it
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.

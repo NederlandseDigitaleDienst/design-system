@@ -26,7 +26,7 @@
  *
  * @element nldd-message-list-marker
  * @keywords dag, datum, nieuw, ongelezen, gebeurtenis, scheiding, divider
- * @related nldd-message-list, nldd-message
+ * @related nldd-messenger, nldd-message-list, nldd-message, nldd-message-composer, nldd-message-quote, nldd-divider
  *
  * @attr {'moment'|'new'|'system'} variant - What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with "Nieuw" above the first unread message; `system`, centered text without a line for what happened, such as someone who was added
  * @attr {string} text - What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `system`.

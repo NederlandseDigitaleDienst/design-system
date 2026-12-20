@@ -3,6 +3,7 @@ import './message-quote.js';
 import '../../layout/box/box.js';
 import '../../layout/container/container.js';
 import '../message/message.js';
+import '../message-list/message-list.js';
 import '../../content/avatar/avatar.js';
 import '../../content/rich-text/rich-text.js';
 
@@ -22,11 +23,10 @@ export default {
 			file: 'src/components/messaging/message-quote/message-quote.ts',
 			repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
 		},
-		status: { type: 'beta' },
 	},
 	args: {
 		background: 'tinted',
-		text: 'Mooi. Wie pakt Aanvraag A-1043 op?',
+		text: 'Mooi. Wie pakt Aanvraag A-1042 op?',
 		author: 'Bram Jansen',
 		dismissible: false,
 		href: '',
@@ -70,7 +70,7 @@ export const Standaard = {
 	render: Template,
 };
 
-/** Op een tinted vlak, zoals de bubble van een bericht, is het citaat base. */
+/** Op een tinted vlak, zoals de bubbel van een bericht, is het citaat base. */
 export const AchtergrondBase = {
 	name: 'Achtergrond base',
 	render: (args: Record<string, unknown>) => html`
@@ -93,7 +93,8 @@ export const LangeTekst = {
 
 /** Boven het veld van een `nldd-message-composer` heeft het `dismissible`: een
  *  kruisje in het citaat, dat het antwoord stopt. */
-export const Dismissible = {
+export const MetDismissible = {
+	name: 'Met dismissible',
 	render: Template,
 	args: { dismissible: true },
 };
@@ -101,37 +102,63 @@ export const Dismissible = {
 /** In `slot="quote"` staat het boven de tekst van het antwoord: in een bubbel
  *  op het vlak van de bubbel, en in een `plain` bericht onder de naam en de tijd. */
 export const InEenBericht = {
+	name: 'In een bericht',
 	render: () => html`
-		<nldd-message
-			author="Bram Jansen"
-			variant="plain"
+		<nldd-message-list
+			accessible-label="Berichten over Dossier D-318"
+			no-scroll
 		>
-			<nldd-avatar
-				slot="avatar"
-				name="Bram Jansen"
-				decorative
-			></nldd-avatar>
-			<nldd-message-quote
-				slot="quote"
-				text="Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet."
+			<nldd-message
+				id="bericht-1"
 				author="Anouk de Vries"
-			></nldd-message-quote>
-			<nldd-rich-text spacing="tight">
-				<p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
-			</nldd-rich-text>
-		</nldd-message>
-		<nldd-message
-			author="Jij"
-			outgoing
-		>
-			<nldd-message-quote
-				slot="quote"
-				text="Mooi. Wie pakt Aanvraag A-1043 op?"
+				variant="plain"
+			>
+				<nldd-avatar
+					slot="avatar"
+					name="Anouk de Vries"
+					decorative
+				></nldd-avatar>
+				<nldd-rich-text spacing="tight">
+					<p>Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet.</p>
+				</nldd-rich-text>
+			</nldd-message>
+			<nldd-message
+				id="bericht-2"
 				author="Bram Jansen"
-			></nldd-message-quote>
-			<nldd-rich-text spacing="tight">
-				<p>Ik pak hem op.</p>
-			</nldd-rich-text>
-		</nldd-message>
+				variant="plain"
+			>
+				<nldd-avatar
+					slot="avatar"
+					name="Bram Jansen"
+					decorative
+				></nldd-avatar>
+				<nldd-message-quote
+					slot="quote"
+					text="Dossier D-318 is compleet. Ik heb Aanvraag A-1042 erbij gezet."
+					author="Anouk de Vries"
+					href="#bericht-1"
+				></nldd-message-quote>
+				<nldd-rich-text spacing="tight">
+					<p>Mooi. Wie pakt Aanvraag A-1042 op?</p>
+				</nldd-rich-text>
+			</nldd-message>
+			<nldd-message
+				author="Jij"
+				outgoing
+			>
+				<nldd-message-quote
+					slot="quote"
+					text="Mooi. Wie pakt Aanvraag A-1042 op?"
+					author="Bram Jansen"
+					href="#bericht-2"
+				></nldd-message-quote>
+				<nldd-rich-text spacing="tight">
+					<p>Ik pak hem op.</p>
+				</nldd-rich-text>
+			</nldd-message>
+		</nldd-message-list>
 	`,
+	parameters: {
+		docs: { description: { story: 'In `slot="quote"` van een `nldd-message` staat het citaat boven het antwoord. Met `href` naar de `id` van het bericht gaat een `nldd-message-list` erheen en licht het even op.' } },
+	},
 };

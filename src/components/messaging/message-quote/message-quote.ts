@@ -28,7 +28,7 @@
  *
  * @element nldd-message-quote
  * @keywords citaat, antwoord, reply
- * @related nldd-message, nldd-message-composer
+ * @related nldd-messenger, nldd-message-list, nldd-message, nldd-message-composer, nldd-message-list-marker, nldd-blockquote
  *
  * @attr {'base'|'tinted'} background - Surface of the quote: `tinted` (default) on a base surface, `base` on a tinted one. In an nldd-message the message sets it.
  * @attr {string} text - The text of the message that is quoted, as plain text: cut off after two lines

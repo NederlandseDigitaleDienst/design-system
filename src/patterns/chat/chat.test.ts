@@ -123,7 +123,7 @@ describe('patroon: chat', () => {
 		const shown = () => vi.waitFor(() => expect(dialog.shadowRoot!.querySelector('dialog')!.open).toBe(true));
 
 		act(bram, 'reply');
-		expect(bar()).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		expect(bar()).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1042 op?']);
 		// The cross is in the quote, and stops the reply.
 		const above = composer.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(':scope > nldd-message-quote[slot="top"]')!;
 		await above.updateComplete;
@@ -134,7 +134,7 @@ describe('patroon: chat', () => {
 		expect(bar()).toEqual([]);
 		const reply = [...root.querySelectorAll('nldd-message:not([busy])')].at(-1)!;
 		const quote = reply.querySelector(':scope > nldd-message-quote[slot="quote"]')!;
-		expect([quote.getAttribute('author'), quote.getAttribute('text')]).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1043 op?']);
+		expect([quote.getAttribute('author'), quote.getAttribute('text')]).toEqual(['Bram Jansen', 'Mooi. Wie pakt Aanvraag A-1042 op?']);
 		expect(quote.hasAttribute('dismissible')).toBe(false);
 		expect(reply.getAttribute('actions')).toBe(own.getAttribute('actions'));
 

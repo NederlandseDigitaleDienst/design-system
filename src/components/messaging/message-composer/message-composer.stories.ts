@@ -305,15 +305,15 @@ export const MetKnoppen = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Knoppen in `attachment-action`, `start` en `end` staan binnen de rand, op de maat die de composer ze geeft. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder. De plus is een eigen knop met een menu in `attachment-action`: hij komt op de plek van de paperclip van `attachable`, en "Bestand toevoegen" roept `showAttachmentPicker()` aan.',
+				story: 'Knoppen in `attachment-action` en `end` staan binnen de rand, op de maat die de composer ze geeft. Voor `start` geldt hetzelfde. De verstuurknop verschijnt zodra je typt, als laatste; wat in `end` staat schuift dan voor hem op. Past de tekst niet meer op één regel, dan krijgt hij de volle breedte en staan de knoppen eronder. De plus is een eigen knop met een menu in `attachment-action`: hij komt op de plek van de paperclip van `attachable`, en "Bestand toevoegen" roept `showAttachmentPicker()` aan.',
 			},
 		},
 	},
 };
 
 const people = [
-	{ id: 'u1', text: 'Sam Jansen' },
-	{ id: 'u2', text: 'Noor de Vries' },
+	{ id: 'u1', text: 'Bram Jansen' },
+	{ id: 'u2', text: 'Anouk de Vries' },
 	{ id: 'u3', text: 'Team Uitvoering' },
 ];
 const findPeople = (query: string) => people.filter((person) => person.text.toLowerCase().includes(query.toLowerCase()));

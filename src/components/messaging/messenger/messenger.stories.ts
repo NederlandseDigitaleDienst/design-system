@@ -181,7 +181,7 @@ export const ZonderBubbels = {
 				<nldd-message author="Bram Jansen" datetime=${`${today}T09:20`}>
 					<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
 					<nldd-rich-text spacing="tight">
-						<p>Mooi. Wie pakt Aanvraag A-1043 op?</p>
+						<p>Mooi. Wie pakt Aanvraag A-1042 op?</p>
 					</nldd-rich-text>
 				</nldd-message>
 				<nldd-message author="Sanne Visser" datetime=${`${today}T09:31`} outgoing>
