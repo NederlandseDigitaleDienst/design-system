@@ -479,10 +479,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._dropping = state === 'over' && this._takesDrops;
 	}
 
-	/** Whether it can take a file now: not while disabled, in a `closed`
-	 *  messenger, or out of view. */
+	/** Whether it can take a file now: not while disabled, or out of view, as
+	 *  in a `closed` messenger. */
 	private get _takesDrops(): boolean {
-		return !this.disabled && !this._dropZone?.matches('nldd-messenger[closed]') && this.checkVisibility();
+		return !this.disabled && this.checkVisibility();
 	}
 
 	private _handleDragOver = (event: DragEvent): void => {

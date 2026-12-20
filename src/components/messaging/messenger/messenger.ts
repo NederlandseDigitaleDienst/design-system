@@ -175,7 +175,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	};
 
 	private _handleSend = (event: Event): void => {
-		if (!this.reconnecting && !this.closed) return;
+		if (!this._holds) return;
 		// Only the composer's own: the `send` of an editor in it is a request the
 		// composer may still turn down, as empty, busy, invalid or too long.
 		if (!(event.target instanceof Element) || event.target.localName !== 'nldd-message-composer') return;
@@ -195,7 +195,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** Trying a message that did not arrive again is sending it: held as `send`
 	 *  is, before any listener on the message. */
 	private _handleAction = (event: Event): void => {
-		if (!this.reconnecting && !this.closed) return;
+		if (!this._holds) return;
 		if ((event as CustomEvent<{ action?: string }>).detail?.action !== 'retry') return;
 		const message = event.target instanceof Element ? event.target.closest<NLDDMessage>('nldd-message') : null;
 		if (!message?.unsent || !this.contains(message)) return;
@@ -213,6 +213,12 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _repeatStatus(): void {
 		if (this.reconnecting && !this.closed) this._unsent = true;
 		this._status.say(this._statusText);
+	}
+
+	/** @internal Whether it cannot send, as it reconnects or is closed: what is
+	 *  sent is held, and a message offers no trying again. */
+	get _holds(): boolean {
+		return this.reconnecting || this.closed;
 	}
 
 	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
@@ -320,8 +326,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.toggleAttribute('data-fills', this._fills);
 		if (changed.has('height') || changed.has('_inPage')) this._holdOverscroll();
 		if (changed.has('reconnecting') || changed.has('closed')) {
-			const held = this.reconnecting || this.closed;
-			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = held;
+			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = this._holds;
 		}
 		// The surface under the messages can be another one now.
 		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();

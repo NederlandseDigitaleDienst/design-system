@@ -205,6 +205,7 @@ import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
+import type { NLDDMessenger } from '../messenger/messenger.js';
 import { messageTemplate } from './message.template.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/tag/tag.js';
@@ -975,7 +976,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super.connectedCallback();
 		// Only as it comes in: a move does not grow it from nothing again.
 		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
-		this._held = Boolean(this.closest('nldd-messenger[reconnecting], nldd-messenger[closed]'));
+		this._held = Boolean(this.closest<NLDDMessenger>('nldd-messenger')?._holds);
 		this._hiddenObserver = new MutationObserver(this._handleHidden);
 		this._hiddenObserver.observe(this, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 		// Before the first slotchange, so the button to copy does not come in later.
