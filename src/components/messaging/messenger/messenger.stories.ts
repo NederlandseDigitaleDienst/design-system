@@ -166,8 +166,8 @@ export const ToestandClosed = {
 	},
 };
 
-export const ZonderBubbels = {
-	name: 'Zonder bubbels',
+export const LijstVariantPlain = {
+	name: 'Lijst variant plain',
 	render: () => html`
 		<nldd-messenger height="480px">
 			<nldd-message-list variant="plain" accessible-label="Gesprek van team Uitvoering">

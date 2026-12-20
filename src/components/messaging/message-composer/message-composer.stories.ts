@@ -142,8 +142,8 @@ export const Standaard = {
 	render: Template,
 };
 
-export const MetBijlagen = {
-	name: 'Met bijlagen',
+export const MetAttachable = {
+	name: 'Met attachable',
 	render: () => html`
 		<nldd-message-composer
 			placeholder="Schrijf een bericht"

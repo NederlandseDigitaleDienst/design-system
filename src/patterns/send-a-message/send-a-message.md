@@ -46,4 +46,4 @@ Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nl
 
 Wat je gratis krijgt: het label en de placeholder op het tekstvak of de editor, de sneltoets in de tooltip van de verstuurknop, en een nieuw bericht van een ander dat een schermlezer één keer hoort.
 
-Wat jij nog moet doen: een `accessible-label` op de composer die zegt aan wie het bericht gaat, en een kop boven de berichten zodat iemand er met een schermlezer naartoe kan springen.
+Wat jij nog moet doen: een `accessible-label` op de composer die zegt aan wie het bericht gaat, een kop boven de berichten zodat iemand er met een schermlezer naartoe kan springen, en `describable` op een foto die iemand toevoegt en de `alt` die hij schrijft op de foto in het bericht.

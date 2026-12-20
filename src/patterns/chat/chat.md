@@ -20,7 +20,7 @@ nldd-shell
                  │    └─ nldd-message    een bericht, met actions
                  │         └─ nldd-attachment slot="attachments", een per bestand of foto
                  └─ nldd-message-composer     slot="footer"
-                      └─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand
+                      └─ nldd-attachment     slot="attachments", dismissible, een per gekozen bestand, describable op een foto
 ```
 
 <!-- voorbeeld: Standaard -->
@@ -64,9 +64,9 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Elk bestand en elke foto is een [`nldd-attachment`](/componenten/attachment/).** Met `attachable` op de composer kies, sleep of plak je ze. Wat iemand toevoegt, staat boven de tekst, en na het versturen in het bericht.
 
-**Begin met uploaden zodra iemand een bestand kiest.** Meestal is het dan binnen voor iemand op versturen drukt. Houd het bericht tegen zolang er nog een bestand onderweg is, zodat het niet zonder bijlage aankomt. Controleer zelf het type en de grootte: wat de bestandskiezer toestaat, geldt niet voor slepen en plakken.
+**Begin met uploaden zodra iemand een bestand kiest.** Meestal is het dan binnen voor iemand op versturen drukt. Wat je dan nog moet tegenhouden en controleren, staat bij [`nldd-message-composer`](/componenten/message-composer/).
 
-**Laat de afzender zeggen wat er op een foto staat.** Zonder `alt` hoort een schermlezer alleen de bestandsnaam, en `IMG_2041.jpg` zegt niets. Zet `describable` op elke foto die iemand toevoegt: de ALT-knop opent een sheet met de foto en een veld. Wat de afzender bewaart, staat in `alt`. Stuur dat mee, en zet het in het bericht weer op de bijlage. Daar heeft de foto dan ook een ALT-knop, die de tekst in een popover toont: wie de foto ziet, kan lezen wat de afzender schreef.
+**Laat de afzender zeggen wat er op een foto staat.** Zet `describable` op elke foto die iemand toevoegt, stuur de `alt` mee en zet hem in het bericht weer op de bijlage. Wat de ALT-knop daarmee doet, staat bij [`nldd-attachment`](/componenten/attachment/).
 
 **Stukken bij een aanvraag zijn geen bijlagen.** Een lijst met stukken is een [`nldd-list`](/componenten/list/).
 
@@ -104,7 +104,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Op je eigen bericht reageer je ook.** Zo werkt het in andere chat-apps, dus zet `react` ook in de `actions` van je eigen berichten.
 
-**Zeg wie er reageerde.** Geef in `reactions` de namen mee die je app kent, in de volgorde waarin de reacties gegeven zijn. Zie [`nldd-message`](/componenten/message/).
+**Zeg wie er reageerde.** Geef in `reactions` de namen mee die je app kent. Zie [`nldd-message`](/componenten/message/).
 
 ## Met een assistent
 

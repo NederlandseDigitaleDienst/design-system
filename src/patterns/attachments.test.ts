@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import '../components/index.js';
 import { fileSize, fromFile, wireAttachments } from './attachments.js';
 
@@ -61,15 +61,32 @@ describe('bijlagen bij een bericht', () => {
 		expect(second.querySelectorAll('nldd-attachment:not([size])')).toHaveLength(2);
 	});
 
-	it('laat bij een foto de ALT-tekst schrijven, en neemt die mee in het bericht', async () => {
+	it('laat bij een foto de ALT-tekst schrijven in de sheet, en neemt die mee in het bericht, zonder sheet', async () => {
 		const { attachTo, pick } = await setup();
 		await pick(pdf(), photo());
 		const [file, image] = [...composer.querySelectorAll<HTMLElement & { alt: string }>('nldd-attachment')];
 		expect([file.hasAttribute('describable'), image.hasAttribute('describable')]).toEqual([false, true]);
-		image.alt = 'Een plat dak met grind';
+		await vi.waitFor(() => expect(image.shadowRoot!.querySelector('.attachment__alt-button nldd-button')).not.toBeNull());
+		image.shadowRoot!.querySelector<HTMLElement>('.attachment__alt-button nldd-button')!.click();
+		const sheet = await vi.waitFor(() => {
+			const open = document.querySelector<HTMLElement & { open: boolean }>('nldd-sheet');
+			expect(open?.open).toBe(true);
+			return open!;
+		});
+		const field = sheet.querySelector<HTMLElement & { value: string }>('nldd-multi-line-text-field')!;
+		field.value = 'Een plat dak met grind';
+		sheet.querySelector('nldd-button[type="submit"]')!.shadowRoot!.querySelector('button')!.click();
+		await vi.waitFor(() => expect(image.alt).toBe('Een plat dak met grind'));
 		const message = document.createElement('nldd-message');
-		attachTo(message);
-		const sent = message.querySelector<HTMLElement & { alt: string }>('nldd-attachment[src]')!;
-		expect([sent.hasAttribute('describable'), sent.alt]).toEqual([false, 'Een plat dak met grind']);
+		document.body.append(message);
+		try {
+			attachTo(message);
+			const sent = message.querySelector<HTMLElement & { alt: string; updateComplete: Promise<boolean> }>('nldd-attachment[src]')!;
+			await sent.updateComplete;
+			expect([sent.hasAttribute('describable'), sent.alt]).toEqual([false, 'Een plat dak met grind']);
+			expect(document.querySelector('nldd-sheet')).toBeNull();
+		} finally {
+			message.remove();
+		}
 	});
 });
