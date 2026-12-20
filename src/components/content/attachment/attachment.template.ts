@@ -142,7 +142,7 @@ function renderDescribeButton(component: NLDDAttachment): TemplateResult | typeo
 	if (!component._describes) return nothing;
 	const described = component.alt.trim() !== '';
 	return html`
-		<div class="attachment__describe-button">
+		<div class="attachment__alt-button">
 			<nldd-button
 				appearance="neutral-base"
 				size="xs"
@@ -151,6 +151,30 @@ function renderDescribeButton(component: NLDDAttachment): TemplateResult | typeo
 				accessible-label=${component._t(described ? 'components.attachment.change-description-accessible-label' : 'components.attachment.describe-image-accessible-label', { name: component.text })}
 				@click=${component._handleDescribe}
 			></nldd-button>
+		</div>
+	`;
+}
+
+/** On an image with alt text that is not describable: a button that shows it. */
+function renderAltButton(component: NLDDAttachment): TemplateResult | typeof nothing {
+	if (!component._showsAlt) return nothing;
+	return html`
+		<div class="attachment__alt-button">
+			<nldd-button
+				appearance="neutral-base"
+				size="xs"
+				text=${component._t('components.attachment.describe-image-action')}
+				accessible-label=${component._t('components.attachment.show-description-accessible-label', { name: component.text })}
+			>
+				<nldd-popover
+					slot="popup"
+					accessible-label=${component._t('components.attachment.description-label')}
+				>
+					<nldd-container padding="16">
+						<nldd-text text=${component.alt}></nldd-text>
+					</nldd-container>
+				</nldd-popover>
+			</nldd-button>
 		</div>
 	`;
 }
@@ -237,6 +261,7 @@ export function attachmentTemplate(component: NLDDAttachment): TemplateResult {
 			</nldd-tooltip>
 			${renderDismissButton(component)}
 			${renderDescribeButton(component)}
+			${renderAltButton(component)}
 			<div class="attachment__status"
 				role="status"
 			>

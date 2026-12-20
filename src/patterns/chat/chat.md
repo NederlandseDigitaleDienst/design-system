@@ -66,7 +66,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-e
 
 **Begin met uploaden zodra iemand een bestand kiest.** Meestal is het dan binnen voor iemand op versturen drukt. Houd het bericht tegen zolang er nog een bestand onderweg is, zodat het niet zonder bijlage aankomt. Controleer zelf het type en de grootte: wat de bestandskiezer toestaat, geldt niet voor slepen en plakken.
 
-**Laat de afzender zeggen wat er op een foto staat.** Zonder `alt` hoort een schermlezer alleen de bestandsnaam, en `IMG_2041.jpg` zegt niets. Zet `describable` op elke foto die iemand toevoegt: de ALT-knop opent een sheet met de foto en een veld. Wat de afzender bewaart, staat in `alt`. Stuur dat mee, en zet het in het bericht weer op de bijlage.
+**Laat de afzender zeggen wat er op een foto staat.** Zonder `alt` hoort een schermlezer alleen de bestandsnaam, en `IMG_2041.jpg` zegt niets. Zet `describable` op elke foto die iemand toevoegt: de ALT-knop opent een sheet met de foto en een veld. Wat de afzender bewaart, staat in `alt`. Stuur dat mee, en zet het in het bericht weer op de bijlage. Daar heeft de foto dan ook een ALT-knop, die de tekst in een popover toont: wie de foto ziet, kan lezen wat de afzender schreef.
 
 **Stukken bij een aanvraag zijn geen bijlagen.** Een lijst met stukken is een [`nldd-list`](/componenten/list/).
 

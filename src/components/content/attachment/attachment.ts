@@ -22,7 +22,9 @@
  * it gets an ALT button, which opens a sheet with the image, its name and a
  * field for what is on it. Save sets `alt` and fires `describe`; the button
  * then has a check. Send the `alt` along with the image, and leave
- * `describable` off once it is sent.
+ * `describable` off once it is sent. An image with `alt` that is not
+ * describable has an ALT button too, which shows the text in a popover, so
+ * whoever sees the image can read what the sender wrote.
  *
  * While a file uploads, set `loading`: a circle turns on the tile, and a
  * screen reader hears which file. Set `progress` to how far it is, from 0 to
@@ -46,7 +48,7 @@
  * @attr {string} text - The file name, with its extension: the icon of the format follows from it
  * @attr {string} supporting-text - A second line under the name of a file, such as its size; for an image it follows the name in the tooltip, and for a screen reader
  * @attr {string} src - The image to preview. Leave it out for a file that is no image.
- * @attr {string} alt - What the preview shows, for a screen reader, which hears it after the file name and `supporting-text`. Without it, it hears only those.
+ * @attr {string} alt - What the preview shows, for a screen reader, which hears it after the file name and `supporting-text`. Without it, it hears only those. On an image that is not `describable` it also adds an ALT button, which shows it in a popover.
  * @attr {boolean} dismissible - Adds a cross that fires `dismiss`. It stays in view, also without hover.
  * @attr {boolean} describable - Adds an ALT button to an image, which opens a sheet to write its `alt` in. No effect on a file.
  * @attr {boolean} retryable - Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only
@@ -83,6 +85,12 @@ export type AttachmentBackground = 'base' | 'tinted';
 let describeParts: Promise<unknown> | undefined;
 function loadDescribe(): Promise<unknown> {
 	return describeParts ??= import('./attachment.describe.js');
+}
+
+/** The ALT button that shows the alt text, loaded once an image shows it. */
+let altParts: Promise<unknown> | undefined;
+function loadAlt(): Promise<unknown> {
+	return altParts ??= import('./attachment.alt.js');
 }
 
 /** Every name that may be cut short, in one pass: a message can have many. */
@@ -175,6 +183,12 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		return this.describable && this._showsImage;
 	}
 
+	/** @internal Whether it shows the button that shows the alt text: on an
+	 *  image that has one and is not describable. */
+	get _showsAlt(): boolean {
+		return !this.describable && this._showsImage && this.alt.trim() !== '';
+	}
+
 	/** @internal `progress` from 0 to 100, or null while it is not known. */
 	get _progress(): number | null {
 		if (this.progress === null || this.progress === undefined) return null;
@@ -201,6 +215,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	override willUpdate(changed: PropertyValues): void {
 		super.willUpdate(changed);
 		if (changed.has('describable') && this.describable) void loadDescribe();
+		if (this._showsAlt) void loadAlt();
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -254,9 +269,13 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	};
 
 	/** @internal Focuses the field, with the caret after the text, and leaves
-	 *  the sheet at its top: a tall image stays in view from its top edge. */
+	 *  the sheet at its top: a tall image stays in view from its top edge.
+	 *  After the sheet's first layout: Safari scrolls a field focused before
+	 *  it into view, `preventScroll` or not. */
 	_handleDescribeOpen = (): void => {
-		this._field?.focusAtEnd({ preventScroll: true });
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			if (this._describing) this._field?.focusAtEnd({ preventScroll: true });
+		}));
 	};
 
 	/** @internal */

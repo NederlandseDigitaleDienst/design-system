@@ -218,7 +218,7 @@ describe('nldd-attachment', () => {
 	});
 
 	describe('describable', () => {
-		const altButton = () => $('.attachment__describe-button nldd-button');
+		const altButton = () => $('.attachment__alt-button nldd-button');
 		const field = () => $<HTMLElement & { value: string; focusAtEnd(options?: FocusOptions): void }>('nldd-multi-line-text-field')!;
 		const sheet = () => $<HTMLElement & { open: boolean; hide(): void }>('nldd-sheet')!;
 		const open = async () => {
@@ -279,6 +279,39 @@ describe('nldd-attachment', () => {
 			await open();
 			expect(field().value).toBe('Een vlinder');
 			expect(el.alt).toBe('Een vlinder');
+		});
+	});
+
+	describe('alt on a sent image', () => {
+		const altButton = () => $('.attachment__alt-button nldd-button');
+		const popover = () => $<HTMLElement & { show(): void }>('nldd-popover');
+
+		it('puts an ALT button on an image with alt, which shows the alt in a popover', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" alt="Een witte vlinder op paarse bloemen"></nldd-attachment>`);
+			expect(altButton()!.getAttribute('text')).toBe('ALT');
+			expect(altButton()!.getAttribute('accessible-label')).toBe('ALT-tekst tonen: Vlinder.jpg');
+			expect(popover()!.getAttribute('slot')).toBe('popup');
+			expect(popover()!.getAttribute('accessible-label')).toBe('ALT-tekst');
+			expect($('nldd-popover nldd-text')!.getAttribute('text')).toBe('Een witte vlinder op paarse bloemen');
+		});
+
+		it('has none without alt, on a file, or while it is describable', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" alt="  "></nldd-attachment>`);
+			expect(popover()).toBeNull();
+			cleanup(el);
+			el = await fixture('<nldd-attachment text="Offerte.pdf" alt="Een offerte"></nldd-attachment>');
+			expect(altButton()).toBeNull();
+			cleanup(el);
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" alt="Een witte vlinder" describable></nldd-attachment>`);
+			expect(popover()).toBeNull();
+			expect(altButton()!.getAttribute('accessible-label')).toBe('ALT-tekst wijzigen: Vlinder.jpg');
+		});
+
+		it('sits beside the link to the file, not in it', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" alt="Een witte vlinder" href="/vlinder.jpg"></nldd-attachment>`);
+			expect($('a.attachment__main')).not.toBeNull();
+			expect($('a.attachment__main nldd-button')).toBeNull();
+			expect(altButton()).not.toBeNull();
 		});
 	});
 });

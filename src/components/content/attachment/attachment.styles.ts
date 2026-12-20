@@ -28,8 +28,7 @@ export const attachmentStyles = css`
 		--_attachment-icon-size: var(--primitives-space-32);
 		--_attachment-file-name-font: var(--primitives-font-body-sm-medium-tight);
 		--_attachment-dismiss-button-size: var(--semantics-controls-xs-min-size);
-		--_attachment-dismiss-button-inset: var(--primitives-space-4);
-		--_attachment-describe-button-inset: var(--primitives-space-4);
+		--_attachment-button-inset: var(--primitives-space-4);
 		--_attachment-describe-form-gap: var(--semantics-forms-sections-gap);
 		--_attachment-supporting-text-color: var(--semantics-content-secondary-color);
 		--_attachment-supporting-text-font: var(--primitives-font-body-xs-regular-tight);
@@ -194,7 +193,7 @@ export const attachmentStyles = css`
 	}
 
 	.attachment--file.is-dismissible .attachment__file-name {
-		margin-inline-end: calc(var(--_attachment-dismiss-button-size) + 2 * var(--_attachment-dismiss-button-inset) - var(--_attachment-file-padding-inline));
+		margin-inline-end: calc(var(--_attachment-dismiss-button-size) + 2 * var(--_attachment-button-inset) - var(--_attachment-file-padding-inline));
 	}
 
 	.attachment__file-name-start {
@@ -288,15 +287,15 @@ export const attachmentStyles = css`
 	.attachment__dismiss-button {
 		display: flex;
 		position: absolute;
-		inset-block-start: var(--_attachment-dismiss-button-inset);
-		inset-inline-end: var(--_attachment-dismiss-button-inset);
+		inset-block-start: var(--_attachment-button-inset);
+		inset-inline-end: var(--_attachment-button-inset);
 	}
 
-	.attachment__describe-button {
+	.attachment__alt-button {
 		display: flex;
 		position: absolute;
-		inset-block-end: var(--_attachment-describe-button-inset);
-		inset-inline-start: var(--_attachment-describe-button-inset);
+		inset-block-end: var(--_attachment-button-inset);
+		inset-inline-start: var(--_attachment-button-inset);
 	}
 
 	.attachment__describe-form {

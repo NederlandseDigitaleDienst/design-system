@@ -54,6 +54,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.attachment.describe-image-action': 'ALT',
 	'components.attachment.describe-image-accessible-label': 'Agrega texto ALT: {name}',
 	'components.attachment.change-description-accessible-label': 'Cambia texto ALT: {name}',
+	'components.attachment.show-description-accessible-label': 'Mustra texto ALT: {name}',
 	'components.attachment.describe-image-title': 'Describi e imagen',
 	'components.attachment.description-label': 'Texto ALT',
 	'components.attachment.description-help-text': 'Pa hende cu no por mira e imagen. Bisa kico tin riba dje y dicon e ta importante. Un of dos frase ta generalmente suficiente.',

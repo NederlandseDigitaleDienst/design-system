@@ -49,6 +49,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.attachment.describe-image-action': 'ALT',
 	'components.attachment.describe-image-accessible-label': 'Add alt text: {name}',
 	'components.attachment.change-description-accessible-label': 'Change alt text: {name}',
+	'components.attachment.show-description-accessible-label': 'Show alt text: {name}',
 	'components.attachment.describe-image-title': 'Describe the image',
 	'components.attachment.description-label': 'Alt text',
 	'components.attachment.description-help-text': 'For people who cannot see the image. Say what is on it and why it matters. One or two sentences is usually enough.',

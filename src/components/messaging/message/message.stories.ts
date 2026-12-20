@@ -349,7 +349,7 @@ export const MetBijlagen = {
 	`,
 	parameters: {
 		controls: { disable: true },
-		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Meer foto\'s staan als tegels naast elkaar en lopen door op de volgende regel. Eén foto kan met `size="lg"` in zijn geheel. Tekst hoeft niet; zonder tekst is er ook niets om te kopiëren.' } },
+		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Meer foto\'s staan als tegels naast elkaar en lopen door op de volgende regel. Eén foto kan met `size="lg"` in zijn geheel. Een foto met `alt` heeft een ALT-knop, die de tekst in een popover toont. Tekst hoeft niet; zonder tekst is er ook niets om te kopiëren.' } },
 	},
 };
 

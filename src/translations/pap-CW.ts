@@ -54,6 +54,7 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.attachment.describe-image-action': 'ALT',
 	'components.attachment.describe-image-accessible-label': 'Agregá teksto ALT: {name}',
 	'components.attachment.change-description-accessible-label': 'Kambia teksto ALT: {name}',
+	'components.attachment.show-description-accessible-label': 'Mustra teksto ALT: {name}',
 	'components.attachment.describe-image-title': 'Deskribí e imágen',
 	'components.attachment.description-label': 'Teksto ALT',
 	'components.attachment.description-help-text': 'Pa hende ku no por mira e imágen. Bisa kiko tin riba dje i dikon e ta importante. Un òf dos frase ta generalmente sufisiente.',

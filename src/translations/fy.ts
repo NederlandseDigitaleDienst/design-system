@@ -52,6 +52,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.attachment.describe-image-action': 'ALT',
 	'components.attachment.describe-image-accessible-label': 'ALT-tekst tafoegje: {name}',
 	'components.attachment.change-description-accessible-label': 'ALT-tekst wizigje: {name}',
+	'components.attachment.show-description-accessible-label': 'ALT-tekst toane: {name}',
 	'components.attachment.describe-image-title': 'Beskriuw de ôfbylding',
 	'components.attachment.description-label': 'ALT-tekst',
 	'components.attachment.description-help-text': "Foar wa't de ôfbylding net sjen kin. Sis wat der op stiet en wêrom't it derta docht. Ien of twa sinnen is meastal genôch.",
