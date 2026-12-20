@@ -7,6 +7,7 @@ import '../message-list/message-list.js';
 import '../message-composer/message-composer.js';
 import '../../layout/page/page.js';
 import '../../layout/shell/shell.js';
+import '../../layout/window/window.js';
 import type { NLDDMessenger } from './messenger.js';
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
@@ -128,23 +129,36 @@ describe('nldd-messenger', () => {
 		}
 	});
 
-	it('holds the shell in nested scroll mode while it fills its page and is in view', async () => {
+	it('keeps the document from bouncing while it fills its page and is in view, in root scroll mode', async () => {
 		const mode = () => getComputedStyle(root).getPropertyValue('--context-scroll-mode').trim();
+		const still = () => document.documentElement.style.overscrollBehavior === 'none';
 		await make(`<nldd-shell><nldd-page>${markup(1)}</nldd-page></nldd-shell>`);
-		await vi.waitFor(() => expect(mode()).toBe('nested'));
-		expect(document.documentElement.style.overscrollBehavior).toBe('none');
+		await vi.waitFor(() => expect(still()).toBe(true));
+		// The mode stays what it is, so nothing changes size.
+		for (let i = 0; i < 4; i++) await frame();
+		expect([mode(), still()]).toEqual(['root', true]);
 		// Out of view, as on the other side of a split view on a phone.
 		messenger().hidden = true;
-		await vi.waitFor(() => expect(mode()).toBe('root'));
+		await vi.waitFor(() => expect(still()).toBe(false));
 		messenger().hidden = false;
-		await vi.waitFor(() => expect(mode()).toBe('nested'));
+		await vi.waitFor(() => expect(still()).toBe(true));
 		// A block in the page lets the document scroll.
 		messenger().setAttribute('height', '300px');
-		await vi.waitFor(() => expect(mode()).toBe('root'));
+		await vi.waitFor(() => expect(still()).toBe(false));
 		messenger().removeAttribute('height');
-		await vi.waitFor(() => expect(mode()).toBe('nested'));
+		await vi.waitFor(() => expect(still()).toBe(true));
 		messenger().remove();
-		await vi.waitFor(() => expect(mode()).toBe('root'));
+		await vi.waitFor(() => expect(still()).toBe(false));
+		expect(mode()).toBe('root');
+	});
+
+	it('leaves the document behind an overlay as it is', async () => {
+		await make(`<nldd-shell><nldd-page><nldd-window height="500px"><nldd-page>${markup(1)}</nldd-page></nldd-window></nldd-page></nldd-shell>`);
+		await customElements.whenDefined('nldd-window');
+		(root.querySelector('nldd-window') as HTMLElement & { show(): void }).show();
+		for (let i = 0; i < 6; i++) await frame();
+		expect(messenger().getBoundingClientRect().height).toBeGreaterThan(0);
+		expect(document.documentElement.style.overscrollBehavior).toBe('');
 	});
 
 	it('follows along when it moves into a page, and out of it', async () => {
@@ -246,6 +260,18 @@ describe('nldd-messenger', () => {
 			list().insertAdjacentHTML('beforeend', message('Nog een'));
 			await settle();
 			expect(whole().scrollTop).toBeCloseTo(400, 0);
+		});
+
+		it('hides the button to the latest when it grows and the end is in view', async () => {
+			await open(8);
+			whole().scrollTop = 0;
+			whole().dispatchEvent(new Event('scroll'));
+			await settle();
+			expect(latest().hidden).toBe(false);
+			messenger().height = '600px';
+			await settle();
+			expect(scroller().scrollHeight - scroller().scrollTop - scroller().clientHeight).toBeLessThan(4);
+			expect(latest().hidden).toBe(true);
 		});
 
 		it('keeps the place of the reader as the height changes, as when a phone turns', async () => {

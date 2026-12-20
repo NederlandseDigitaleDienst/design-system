@@ -9,9 +9,9 @@
  *
  * Where it stands says how it behaves. Straight in an nldd-page it is what the
  * page is about: it takes the room the page has left and shows no frame. While
- * it is in view, an nldd-shell around it lets the page scroll nested: the
- * document has nothing to scroll then, and Safari would bounce the field along
- * with it. The nldd-top-title-bar goes in the header of that page, which
+ * it is in view, an nldd-shell around it keeps the document from bouncing: it
+ * has nothing to scroll then, and Safari would move the field along with it.
+ * The nldd-top-title-bar goes in the header of that page, which
  * keeps the title, the back button and the landmarks. Anywhere else, such as a
  * section of a contact page, it is a block with a border, 640px high and never
  * more than 80% of the screen, so there is page left to scroll by on a phone.
@@ -81,7 +81,7 @@ import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
 import { focusAsLastInput } from '../../../utilities/return-focus.js';
-import { findScrollModeProvider, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
+import { findScrollModeProvider, inOverlay, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
 import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
 import '../message-list/message-list.js';
 
@@ -146,7 +146,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _footer!: HTMLElement;
 
 	private _resize: ResizeObserver | null = null;
-	// The shell it holds in nested scroll mode while it fills the screen.
+	// The shell it keeps from bouncing the document while it fills the screen.
 	private _holding: ScrollModeProvider | null = null;
 	private _lowScreen = matchMedia(LOW_SCREEN);
 	private _repeatTimer = 0;
@@ -240,7 +240,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._lowScreen.addEventListener('change', this._handleResize);
 		// Moved in the DOM: `firstUpdated` does not come again.
 		if (this.hasUpdated) this._watch();
-		whenScrollModeProviderDefined(this, () => this._holdScroll());
+		whenScrollModeProviderDefined(this, () => this._holdOverscroll());
 	}
 
 	override firstUpdated(): void {
@@ -252,7 +252,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._lowScreen.removeEventListener('change', this._handleResize);
 		this._resize?.disconnect();
 		this._resize = null;
-		this._holding?.holdNestedScroll(this, false);
+		this._holding?.holdOverscroll(this, false);
 		this._holding = null;
 		window.clearTimeout(this._repeatTimer);
 		this._repeating = false;
@@ -269,19 +269,20 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._resize.observe(this._footer);
 	}
 
-	/** Holds the shell in nested scroll mode while it fills the screen and is
-	 *  in view: the document has nothing to scroll then, and Safari would let
-	 *  the field bounce along with it. */
-	private _holdScroll(): void {
-		const provider = this._fills && this._frame?.offsetHeight ? findScrollModeProvider(this) : null;
+	/** Keeps the document from bouncing while it fills the screen and is in
+	 *  view: the document has nothing to scroll then, and Safari would move the
+	 *  field along with it. Not in an overlay, which has a page behind it. */
+	private _holdOverscroll(): void {
+		const fills = this._fills && this._frame?.offsetHeight && !inOverlay(this);
+		const provider = fills ? findScrollModeProvider(this) : null;
 		if (provider === this._holding) return;
-		this._holding?.holdNestedScroll(this, false);
+		this._holding?.holdOverscroll(this, false);
 		this._holding = provider;
-		provider?.holdNestedScroll(this, true);
+		provider?.holdOverscroll(this, true);
 	}
 
 	private _handleResize = async (): Promise<void> => {
-		this._holdScroll();
+		this._holdOverscroll();
 		const height = this._frame.offsetHeight;
 		// Hidden, or not in the page yet.
 		if (!height) return;
@@ -323,7 +324,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);
-		this._holdScroll();
+		if (changed.has('height') || changed.has('_inPage')) this._holdOverscroll();
 		if (changed.has('reconnecting') || changed.has('closed')) {
 			const held = this.reconnecting || this.closed;
 			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = held;

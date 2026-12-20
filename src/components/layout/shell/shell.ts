@@ -29,8 +29,6 @@
  * mean the panes do. An app without such a split view is a single column at
  * every width and therefore scrolls the document too. Nested scrolling would
  * cost it the rubber-band and the collapsing browser toolbar on iOS for nothing.
- * While an nldd-messenger in view fills its page, the app scrolls nested: the
- * document has nothing to scroll then, and Safari would bounce the field along.
  * Set `--context-scroll-mode` on the `nldd-shell` itself to override the
  * derived mode, in a media query when it differs by width; an inherited value
  * loses from it. `nested` suits a screen whose sticky footer has to stay still:
@@ -43,7 +41,9 @@
  * scroll target, this prevents iOS rubber-band on the viewport when scroll
  * gestures land outside an `nldd-page` (e.g. on a top-bar). In root scroll mode
  * the document itself is the scroller, so this is lifted to let the native
- * rubber-band happen. Cleared on last disconnect.
+ * rubber-band happen, except while an nldd-messenger in view fills its page:
+ * the document has nothing to scroll then, and Safari would bounce the field
+ * along with it. Cleared on last disconnect.
  *
  * @element nldd-shell
  * @related nldd-page
@@ -111,9 +111,9 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 	// The mode the layers have: the derived one, or what the app set instead.
 	private _pushedMode: ScrollMode | null = null;
 
-	// What holds the app in nested mode while it is in view, such as an
-	// nldd-messenger that fills its page.
-	private _nestedHolders = new Set<Element>();
+	// What keeps the document from rubber-banding while it is in view, such as
+	// an nldd-messenger that fills its page.
+	private _overscrollHolders = new Set<Element>();
 
 	// Reflects --context-scroll-mode to [data-scroll] (the CSS flow branch) and,
 	// on change, re-applies the document overscroll policy below. shell's own
@@ -139,10 +139,10 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 	}
 
 	/** @internal */
-	holdNestedScroll(holder: Element, hold: boolean): void {
-		if (hold) this._nestedHolders.add(holder);
-		else this._nestedHolders.delete(holder);
-		this._evaluateScrollMode();
+	holdOverscroll(holder: Element, hold: boolean): void {
+		if (hold) this._overscrollHolders.add(holder);
+		else this._overscrollHolders.delete(holder);
+		this._applyOverscroll();
 	}
 
 	/** @internal */
@@ -172,10 +172,8 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 	 * split view and push it to every registered layer. Without such a split view
 	 * the app is a single column at any width, so it scrolls the document: nested
 	 * scrolling costs you the rubber-band and the collapsing browser toolbar on
-	 * iOS for nothing. What holds it nested, such as an nldd-messenger that
-	 * fills its page, wins from that. Set `--context-scroll-mode: nested` on
-	 * the `nldd-shell` itself to override (an inherited value loses from the
-	 * derived one).
+	 * iOS for nothing. Set `--context-scroll-mode: nested` on the `nldd-shell`
+	 * itself to override (an inherited value loses from the derived one).
 	 */
 	private _evaluateScrollMode(): void {
 		const splitView = this._outermostSplitView();
@@ -183,8 +181,8 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 		// `single-column-change` event it fires once it has measured itself.
 		if (splitView && typeof splitView.isSingleColumn !== 'boolean') return;
 
-		const next: ScrollMode = this._nestedHolders.size || (splitView && !splitView.isSingleColumn)
-			? 'nested'
+		const next: ScrollMode = splitView
+			? (splitView.isSingleColumn ? 'root' : 'nested')
 			: 'root';
 		if (next === this._derivedMode) return;
 		this._derivedMode = next;
@@ -263,7 +261,7 @@ export class NLDDShell extends LitElement implements ScrollModeProvider {
 	// current owner writes this shared document-level style.
 	private _applyOverscroll(): void {
 		if (_currentOwner() !== this) return;
-		if (this._scrollMode.mode === 'root') {
+		if (this._scrollMode.mode === 'root' && !this._overscrollHolders.size) {
 			document.documentElement.style.removeProperty('overscroll-behavior');
 			document.body.style.removeProperty('overscroll-behavior');
 		} else {
