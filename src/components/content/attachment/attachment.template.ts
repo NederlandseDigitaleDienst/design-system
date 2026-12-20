@@ -43,6 +43,7 @@ function renderImage(component: NLDDAttachment): TemplateResult {
 		<img class="attachment__image"
 			src=${component.src}
 			alt=${component.alt}
+			loading="lazy"
 			decoding="async"
 			draggable="false"
 			@error=${component._handleImageError}

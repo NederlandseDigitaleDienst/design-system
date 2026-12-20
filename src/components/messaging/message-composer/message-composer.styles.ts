@@ -226,12 +226,6 @@ export const messageComposerStyles = css`
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.message-composer__primary-button {
-			transition: none;
-		}
-	}
-
 	.message-composer__input-area {
 		grid-area: input;
 		min-height: calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2);

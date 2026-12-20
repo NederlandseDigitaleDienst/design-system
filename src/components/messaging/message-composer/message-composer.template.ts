@@ -1,6 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDMessageComposer } from './message-composer.js';
+import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
 
@@ -169,6 +170,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								aria-label=${component.accessibleLabel || nothing}
 								aria-invalid=${component.invalid || component._count.tooLong ? 'true' : nothing}
 								aria-describedby=${described || nothing}
+								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
 								@input=${component._handleInput}
 								@keydown=${component._handleKeydown}
 							></textarea>
