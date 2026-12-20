@@ -349,69 +349,83 @@ const formattingToolbar = html`
 	</nldd-toolbar>
 `;
 
+const editorComposer = (noCollapse: boolean) => html`
+	<nldd-message-composer
+		placeholder="Schrijf een bericht aan team Uitvoering"
+		attachable
+		accessible-label="Bericht"
+		?no-collapse=${noCollapse}
+		@attach=${attach}
+		@dismiss=${dismiss}
+		@send=${log}
+	>
+		<nldd-rich-text-editor .mentionSource=${findPeople}></nldd-rich-text-editor>
+		${formattingToolbar}
+		<nldd-icon-button
+			slot="attachment-action"
+			appearance="neutral-transparent"
+			icon="plus"
+			text="Toevoegen"
+			tooltip-timing="never"
+		>
+			<nldd-menu
+				slot="popup"
+				placement="top-start"
+			>
+				<nldd-menu-item
+					text="Bestand toevoegen"
+					icon="paperclip"
+					@select=${openPicker}
+				></nldd-menu-item>
+				<nldd-menu-item
+					text="Foto toevoegen"
+					icon="photo"
+				></nldd-menu-item>
+				<nldd-menu-item
+					text="Foto maken"
+					icon="photo-camera"
+				></nldd-menu-item>
+			</nldd-menu>
+		</nldd-icon-button>
+		<nldd-toggle-button
+			slot="end"
+			appearance="neutral-base"
+			variant="icon"
+			icon="microphone"
+			selected-icon="microphone-on"
+			accessible-label="Dicteer"
+		></nldd-toggle-button>
+	</nldd-message-composer>
+`;
+
+const editorSendOnlyComposer = (noCollapse: boolean) => html`
+	<nldd-message-composer
+		placeholder="Schrijf een bericht aan team Uitvoering"
+		accessible-label="Bericht"
+		?no-collapse=${noCollapse}
+		@send=${log}
+	>
+		<nldd-rich-text-editor .mentionSource=${findPeople}></nldd-rich-text-editor>
+		${formattingToolbar}
+	</nldd-message-composer>
+`;
+
 export const MetEenEditor = {
 	name: 'Met een editor',
 	render: () => html`
-		<nldd-message-composer
-			placeholder="Schrijf een bericht aan team Uitvoering"
-			attachable
-			accessible-label="Bericht"
-			@attach=${attach}
-			@dismiss=${dismiss}
-			@send=${log}
-		>
-			<nldd-rich-text-editor .mentionSource=${findPeople}></nldd-rich-text-editor>
-			${formattingToolbar}
-			<nldd-icon-button
-				slot="attachment-action"
-				appearance="neutral-transparent"
-				icon="plus"
-				text="Toevoegen"
-				tooltip-timing="never"
-			>
-				<nldd-menu
-					slot="popup"
-					placement="top-start"
-				>
-					<nldd-menu-item
-						text="Bestand toevoegen"
-						icon="paperclip"
-						@select=${openPicker}
-					></nldd-menu-item>
-					<nldd-menu-item
-						text="Foto toevoegen"
-						icon="photo"
-					></nldd-menu-item>
-					<nldd-menu-item
-						text="Foto maken"
-						icon="photo-camera"
-					></nldd-menu-item>
-				</nldd-menu>
-			</nldd-icon-button>
-			<nldd-toggle-button
-				slot="end"
-				appearance="neutral-base"
-				variant="icon"
-				icon="microphone"
-				selected-icon="microphone-on"
-				accessible-label="Dicteer"
-			></nldd-toggle-button>
-		</nldd-message-composer>
+		${editorComposer(false)}
 		<nldd-spacer size="24"></nldd-spacer>
-		<nldd-message-composer
-			placeholder="Schrijf een bericht aan team Uitvoering"
-			accessible-label="Bericht"
-			@send=${log}
-		>
-			<nldd-rich-text-editor .mentionSource=${findPeople}></nldd-rich-text-editor>
-			${formattingToolbar}
-		</nldd-message-composer>
+		${editorSendOnlyComposer(false)}
+		<nldd-spacer size="24"></nldd-spacer>
+		${editorComposer(true)}
+		<nldd-spacer size="24"></nldd-spacer>
+		${editorSendOnlyComposer(true)}
 	`,
 	parameters: {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met een `nldd-rich-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De werkbalk staat in `formatting-toolbar` van de composer, op maat sm boven de tekst, en de composer koppelt hem aan de editor. Met focus of tekst krijgt de tekst de volle breedte, en staan de knoppen in een rij eronder. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Leeg en zonder focus laat de composer de werkbalk weg en is hij één rij, zoals zonder editor. De tweede heeft alleen een verstuurknop: de tekst staat dan naast de knop tot hij daar zou scrollen. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
+				story: 'Met een `nldd-rich-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De werkbalk staat in `formatting-toolbar` van de composer, op maat sm boven de tekst, en de composer koppelt hem aan de editor. Met tekst, of zodra de focus in de tekst komt, krijgt de tekst de volle breedte en staan de knoppen in een rij eronder; de plus en de microfoon klappen hem niet open. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Leeg en zonder focus laat de composer de werkbalk weg en is hij één rij, zoals zonder editor. De tweede heeft alleen een verstuurknop: de tekst staat dan naast de knop tot hij daar zou scrollen. De onderste twee hebben `no-collapse` en blijven open, ook leeg en zonder focus: voor een composer die niet onderaan staat. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
 			},
 		},
 	},
