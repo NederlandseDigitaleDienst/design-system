@@ -403,9 +403,10 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'has-time': Boolean(time || component._isEdited),
 		'has-inline-time': component._timeFits,
 		// Shown: your own bubble has none, as its side says whose it is.
-		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !(component.outgoing && !plain),
+		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !component._hidesAvatar && !(component.outgoing && !plain),
 		'hides-author': hidesAuthor,
 		'has-actions': hasActions && !row,
+		'has-corner': plain && ((hasActions && !row) || component._cornerTime),
 		'has-action-row': hasActions && row,
 		'has-wide-actions': !row && layout.buttons.length + (layout.more ? 1 : 0) > 1,
 		'is-highlighted': opened,
@@ -424,22 +425,13 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		>
 			<div class="message__avatar">
 				<slot name="avatar" @slotchange=${component._handleNamedSlotChange}>
-					${plain ? html`
+					${plain && !component._hidesAvatar ? html`
 						<nldd-avatar
 							name=${component.author || nothing}
 							decorative
 						></nldd-avatar>
 					` : nothing}
 				</slot>
-				${plain && component.continued && time ? html`
-					<span class="message__gutter-time"
-						aria-hidden="true"
-					>
-						<span class="message__gutter-time-text">
-							${time}
-						</span>
-					</span>
-				` : nothing}
 			</div>
 			<div class="message__body">
 				${renderHeader(component, time)}
@@ -495,7 +487,20 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				</div>
 				${row && hasActions ? renderActions(component, layout) : nothing}
 			</div>
-			${plain && !row && hasActions ? renderActions(component, layout) : nothing}
+			${plain && ((!row && hasActions) || component._cornerTime) ? html`
+				<div class="message__corner">
+					<div class="message__corner-content">
+						${component._cornerTime ? html`
+							<span class="message__corner-time"
+								aria-hidden="true"
+							>
+								${time}
+							</span>
+						` : nothing}
+						${!row && hasActions ? renderActions(component, layout) : nothing}
+					</div>
+				</div>
+			` : nothing}
 			<div class="message__menu-items">
 				<slot name="menu" @slotchange=${component._handleNamedSlotChange}></slot>
 			</div>

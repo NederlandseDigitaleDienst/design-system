@@ -34,6 +34,7 @@ export default {
 		variant: 'bubble',
 		accessibleLabel: 'Gesprek met Anouk de Vries',
 		hideAuthors: false,
+		noAvatars: false,
 		noScroll: false,
 		loading: false,
 	},
@@ -66,12 +67,13 @@ const own = (text: string, datetime: string, plain = false) => html`
 	</nldd-message>
 `;
 
-const Template = ({ variant, accessibleLabel, hideAuthors, noScroll, loading }: Record<string, unknown>) => html`
+const Template = ({ variant, accessibleLabel, hideAuthors, noAvatars, noScroll, loading }: Record<string, unknown>) => html`
 	<nldd-message-list
 		variant=${variant || nothing}
 		style=${noScroll ? nothing : 'height: 480px'}
 		accessible-label=${accessibleLabel}
 		?hide-authors=${hideAuthors}
+		?no-avatars=${noAvatars}
 		?no-scroll=${noScroll}
 		?loading=${loading}
 	>
@@ -104,6 +106,15 @@ export const MetHideAuthors = {
 	args: { hideAuthors: true },
 	parameters: {
 		docs: { description: { story: 'Met `hide-authors` staan er geen naam en avatar bij de bubbels, voor een gesprek met één persoon. Een schermlezer hoort de naam nog.' } },
+	},
+};
+
+export const MetNoAvatars = {
+	name: 'Met no-avatars',
+	render: Template,
+	args: { variant: 'plain', accessibleLabel: 'Gesprek van team Uitvoering', noAvatars: true },
+	parameters: {
+		docs: { description: { story: 'Met `no-avatars` staat er bij geen enkel bericht een avatar, en begint de tekst aan de rand. Voor een gesprek waarin de naam genoeg zegt, zoals met één team of een assistent. De tijd van een vervolgbericht staat bij hover in de hoek, bij de acties.' } },
 	},
 };
 

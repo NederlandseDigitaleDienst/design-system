@@ -165,11 +165,11 @@
  * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, canceling `edit-cancel`; both take it away.
  * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
  * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `unsent` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
- * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time in the place of the avatar on hover and focus, with its actions.
+ * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time over its top corner on hover and focus, with its actions, also when it has none.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
- * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, on every screen. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column.
+ * @slot avatar - An nldd-avatar of the author, beside the message. Leave its `size` off: the message makes it 32px, on every screen. Not shown for an `outgoing` bubble. A `plain` message without one shows the initials of `author`, so every text starts in the same column. `no-avatars` on the list shows none.
  * @slot quote - The message this one replies to, above its attachments and text: an nldd-message-quote. The message sets its `background`.
  * @slot attachments - The files and images of the message, above its text: one or more nldd-attachments
  * @slot menu - Actions of your own, as nldd-menu-items: in the menu of the message, after those of `actions` and above `delete`. Each fires its own `select`.
@@ -325,7 +325,7 @@ interface TimeFit {
 const MEASURED = new Set<PropertyKey>([
 	'variant', '_listVariant', 'outgoing', 'author', 'authorRole', 'ai', 'datetime', 'edited', 'deleted',
 	'busy', 'editing', 'unsent', 'continued', 'actions', 'showActions', 'translations',
-	'_hidesAuthor', '_hasAvatar', '_hasText', '_hasQuote', '_hasAttachments', '_menuItems',
+	'_hidesAuthor', '_hidesAvatar', '_hasAvatar', '_hasText', '_hasQuote', '_hasAttachments', '_menuItems',
 ]);
 
 /**
@@ -438,6 +438,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Set by an nldd-message-list with `hide-authors`. */
 	@state()
 	_hidesAuthor = false;
+
+	/** @internal Set by an nldd-message-list with `no-avatars`. */
+	@state()
+	_hidesAvatar = false;
 
 	/** @internal Set by an nldd-message-list that stands on the tinted surface. */
 	@state()
@@ -1008,6 +1012,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._listVariant = undefined;
 		this._listOnTinted = false;
 		this._hidesAuthor = false;
+		this._hidesAvatar = false;
 	}
 
 	override willUpdate(changed: PropertyValues): void {
@@ -1026,7 +1031,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._reactionsFromRow = false;
 		}
 		if (!partsLoaded && this._needsParts) void loadParts().then(() => this.requestUpdate());
-		if (this._shownVariant === 'plain' && !customElements.get('nldd-avatar')) void loadAvatar();
+		if (this._shownVariant === 'plain' && !this._hidesAvatar && !customElements.get('nldd-avatar')) void loadAvatar();
 		if (this._actionLayout.more && !this._overflow) {
 			this._overflow = new OverflowMenu(this, {
 				id: 'nldd-message-menu',
@@ -1496,7 +1501,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** For a finger: with a keyboard, focus on an action shows them. */
 	private _handleClick = (event: Event): void => {
 		const layout = this._actionLayout;
-		if (!['touch', 'pen'].includes(this._pointerType) || this.showActions || !(layout.buttons.length || layout.more)) return;
+		if (!['touch', 'pen'].includes(this._pointerType) || !((!this.showActions && (layout.buttons.length || layout.more)) || this._cornerTime)) return;
 		const path = event.composedPath();
 		const inside = path.slice(0, path.indexOf(this));
 		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
@@ -1517,6 +1522,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal The variant it shows: its own, or else that of the list. */
 	get _shownVariant(): MessageVariant {
 		return this.variant || this._listVariant || 'bubble';
+	}
+
+	/** @internal A continued plain message shows its time over its top corner,
+	 *  with its actions, as its line with the name and the time steps aside. */
+	get _cornerTime(): boolean {
+		return this._shownVariant === 'plain' && this.continued && !this.editing && this._time !== '';
 	}
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */

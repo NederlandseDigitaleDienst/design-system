@@ -102,6 +102,32 @@ describe('nldd-message-list', () => {
 		gone.remove();
 	});
 
+	it('shows no avatar and no initials with no-avatars, the text at the edge, until a message leaves', async () => {
+		const avatar = '<span slot="avatar">AV</span>';
+		await make([
+			`<nldd-message author="Anouk">${avatar}Een</nldd-message>`,
+			'<nldd-message author="Bram" variant="plain">Twee</nldd-message>',
+		].join(''));
+		const [bubble, plain] = messages();
+		const avatarShown = (message: NLDDMessage) => message.shadowRoot!.querySelector('.message__avatar')!.getBoundingClientRect().width > 1;
+		const textStart = (message: NLDDMessage) => message.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().left - message.getBoundingClientRect().left;
+		expect([avatarShown(bubble), avatarShown(plain)]).toEqual([true, true]);
+		expect(textStart(plain)).toBeGreaterThan(0);
+
+		el.noAvatars = true;
+		await frame();
+		expect([avatarShown(bubble), avatarShown(plain)]).toEqual([false, false]);
+		expect(textStart(plain)).toBe(0);
+		expect(plain.shadowRoot!.querySelector('nldd-avatar')).toBeNull();
+		// Its name and its time stay.
+		expect(plain.shadowRoot!.querySelector('.message__author')!.getBoundingClientRect().width).toBeGreaterThan(1);
+
+		document.body.append(plain);
+		await frame();
+		expect(avatarShown(plain)).toBe(true);
+		plain.remove();
+	});
+
 	it('shows no author beside the bubbles with hide-authors, though it still names them', async () => {
 		const avatar = '<span slot="avatar">AV</span>';
 		await make([
@@ -950,6 +976,23 @@ describe('nldd-message-list', () => {
 			await frame();
 			await frame();
 			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('stops looking when another conversation takes its place', async () => {
+			await make(reply('vraag'));
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => asked.push((event as CustomEvent).detail));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			expect(asked).toEqual([{ id: 'vraag' }]);
+			el.replaceChildren();
+			el.insertAdjacentHTML('beforeend', message('Anouk', 'Ander gesprek'));
+			await frame();
+			await frame();
+			el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder'));
+			await frame();
+			await frame();
+			expect(asked.filter((detail) => (detail as { id?: string } | null)?.id === 'vraag')).toEqual([{ id: 'vraag' }]);
 		});
 
 		it('goes to an id that is no valid escape as it is written', async () => {

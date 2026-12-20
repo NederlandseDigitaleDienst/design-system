@@ -441,16 +441,22 @@ describe('nldd-message', () => {
 			const [height, width] = await measure('reply copy');
 			expect(height).toBeCloseTo(without[0], 0);
 			expect(width).toBeCloseTo(without[1], 0);
-			expect(getComputedStyle(el.shadowRoot!.querySelector('.message__actions')!, '::before').boxShadow).not.toBe('none');
+			expect(getComputedStyle(el.shadowRoot!.querySelector('.message__corner-content')!, '::before').boxShadow).not.toBe('none');
 			el._reactionsOpen = true;
 			await waitForUpdate(el);
 			const message = el.shadowRoot!.querySelector('.message')!;
+			// Its surface goes over the corner of a neighbor that stays.
+			expect(Number(getComputedStyle(message).zIndex)).toBeGreaterThan(Number(getComputedStyle(el, null).zIndex) || 1);
 			const box = message.getBoundingClientRect();
 			const surface = getComputedStyle(message, '::before');
 			const button = buttons().at(-1)!.getBoundingClientRect();
 			// Over the text, they keep their own height.
 			expect(button.height).toBeGreaterThanOrEqual(24);
-			expect(button.top - box.top - parseFloat(surface.top)).toBeCloseTo(attributes ? 0 : 4, 0);
+			// At the top with an inset of 4px where that fits, else centered.
+			const top = box.top + parseFloat(surface.top);
+			const surfaceHeight = box.bottom - parseFloat(surface.bottom) - top;
+			expect(button.top - top).toBeCloseTo(Math.min(4, (surfaceHeight - button.height) / 2), 0);
+			if (attributes && !text.includes('<br>')) expect(button.top - top).toBeLessThan(4);
 			expect(box.right - parseFloat(surface.right) - button.right).toBeCloseTo(4, 0);
 			cleanup(el);
 		}
@@ -521,21 +527,42 @@ describe('nldd-message', () => {
 		expect([await gap('bubble'), await gap('plain')]).toEqual(['2px', '4px']);
 	});
 
-	it('shows the time of a continued plain message beside its first line, only with its actions, and keeps it out of the accessibility tree', async () => {
-		el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02" continued>Hallo</nldd-message>');
-		await waitForUpdate(el);
-		const gutter = el.shadowRoot!.querySelector<HTMLElement>('.message__gutter-time')!;
-		expect(gutter.getAttribute('aria-hidden')).toBe('true');
-		expect(gutter.textContent!.trim()).toBe(el.shadowRoot!.querySelector('.message__time')!.textContent!.trim());
-		expect(gutter.getBoundingClientRect().top).toBe(el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().top);
-		expect(getComputedStyle(gutter).opacity).toBe('0');
-		el.shadowRoot!.querySelector('article')!.classList.add('shows-actions');
-		expect(getComputedStyle(gutter).opacity).toBe('1');
-		cleanup(el);
-		for (const markup of ['<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02">Hallo</nldd-message>', '<nldd-message author="Anouk" datetime="2026-03-05T16:02" continued>Hallo</nldd-message>']) {
+	it('shows the time of a continued plain message over its top corner, before its actions and only with them, and keeps it out of the accessibility tree', async () => {
+		for (const actions of [' actions=""', ' actions="copy"']) {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02" continued${actions} style="width: 400px"><span slot="avatar">AV</span>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const article = el.shadowRoot!.querySelector('article')!;
+			const corner = el.shadowRoot!.querySelector<HTMLElement>('.message__corner')!;
+			const time = corner.querySelector('.message__corner-time')!;
+			expect(time.getAttribute('aria-hidden')).toBe('true');
+			expect(time.textContent!.trim()).toBe(el.shadowRoot!.querySelector('.message__time')!.textContent!.trim());
+			expect(corner.querySelector('.message__corner-content')!.firstElementChild).toBe(time);
+			expect(corner.querySelector('.message__actions') !== null).toBe(actions.includes('copy'));
+			// In the corner, not in the column of the avatar.
+			expect(Math.round(corner.getBoundingClientRect().right)).toBeGreaterThan(Math.round(el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().left) + 200);
+			expect(getComputedStyle(corner).opacity).toBe('0');
+			article.classList.add('shows-actions');
+			expect(getComputedStyle(corner).opacity).toBe('1');
+			// The fade stops where the surface of the message stops.
+			const surface = el.shadowRoot!.querySelector('.message')!.getBoundingClientRect();
+			const surfaceStyle = getComputedStyle(el.shadowRoot!.querySelector('.message')!, '::before');
+			const box = corner.getBoundingClientRect();
+			expect(getComputedStyle(corner).overflow).toBe('clip');
+			// Without actions there is no surface: nothing to do with the message.
+			if (!actions.includes('copy')) {
+				expect(article.classList.contains('has-actions')).toBe(false);
+				cleanup(el);
+				continue;
+			}
+			expect(box.top).toBeCloseTo(surface.top + parseFloat(surfaceStyle.top), 0);
+			expect(box.bottom).toBeCloseTo(surface.bottom - parseFloat(surfaceStyle.bottom), 0);
+			expect(box.right).toBeCloseTo(surface.right - parseFloat(surfaceStyle.right), 0);
+			cleanup(el);
+		}
+		for (const markup of ['<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02">Hallo</nldd-message>', '<nldd-message author="Anouk" datetime="2026-03-05T16:02" continued>Hallo</nldd-message>', '<nldd-message variant="plain" author="Anouk" continued>Hallo</nldd-message>']) {
 			el = await fixture<NLDDMessage>(markup);
 			await waitForUpdate(el);
-			expect(el.shadowRoot!.querySelector('.message__gutter-time')).toBeNull();
+			expect(el.shadowRoot!.querySelector('.message__corner-time')).toBeNull();
 			cleanup(el);
 		}
 	});

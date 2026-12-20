@@ -38,9 +38,10 @@
  * puts the focus on it, so Tab goes on to its actions, and rings it for a
  * moment. Is it not there yet, the list fires `load-more` with its id in
  * `detail.id`, and again as each batch of older messages comes in, until it is
- * there. It stops looking when the reader scrolls themselves, or when a batch
- * brings no older messages: `loading` goes off and the first message is still
- * the same. `goToMessage()` does the same from your own code, such as for a
+ * there. It stops looking when the reader scrolls themselves, when a batch
+ * brings no older messages (`loading` goes off and the first message is still
+ * the same), or when another conversation takes the place of this one.
+ * `goToMessage()` does the same from your own code, such as for a
  * search result.
  *
  * A message that follows one of the same author, within five minutes when
@@ -81,6 +82,7 @@
  * @attr {'bubble'|'plain'} variant - How the messages look: `bubble` (the default) on a surface of their own, or `plain` without one, under the name and the time, as in a group. A message with a `variant` of its own wins from it.
  * @attr {string} accessible-label - The name of the conversation, such as who it is with
  * @attr {boolean} hide-authors - Shows no name and no avatar beside the bubbles, for a personal conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it.
+ * @attr {boolean} no-avatars - Shows no avatar beside any message, also when it has one in `avatar`, and a `plain` message no initials: its text starts at the edge, under its name and time. For a conversation where the name says enough, such as with one team or an assistant.
  * @attr {boolean} no-scroll - Grows with its messages instead of scrolling them, for messages that scroll with the page
  * @attr {boolean} loading - Older messages are loading: shows an indicator above the first message
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
@@ -145,6 +147,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	@property({ type: Boolean, reflect: true, attribute: 'hide-authors' })
 	hideAuthors = false;
+
+	@property({ type: Boolean, reflect: true, attribute: 'no-avatars' })
+	noAvatars = false;
 
 	@property({ type: Boolean, reflect: true, attribute: 'no-scroll' })
 	noScroll = false;
@@ -345,7 +350,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (changed.has('_newCount') && this._latestHadFocus && !this._atEnd && !this._latestInView) {
 			this.renderRoot.querySelector<HTMLElement>('.message-list__latest-button > *')?.focus();
 		}
-		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('_onTinted')) this._group();
+		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('noAvatars') || changed.has('_onTinted')) this._group();
 		// The indicator above the messages moves them once it has drawn itself,
 		// and neither of the elements the list observes changes size.
 		if (changed.get('loading') !== undefined) requestAnimationFrame(this._handleResize);
@@ -652,10 +657,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			if (last < 0 || own) this._atEnd = true;
 			else if (children.slice(0, last).some((child) => added.has(child))) this._asked = false;
 			// Another conversation in its place opens as the first one did, and
-			// has older messages of its own to ask for.
+			// has older messages of its own to ask for. The message a quote
+			// linked to is not in it.
 			if (last < 0) {
 				this._opening = true;
 				this._asked = false;
+				this._stopSeeking();
 			}
 			return [];
 		}
@@ -695,6 +702,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			}
 			child._listVariant = this.variant;
 			child._hidesAuthor = this.hideAuthors;
+			child._hidesAvatar = this.noAvatars;
 			child._listOnTinted = this._onTinted;
 			// One that is hidden, such as someone who stopped typing, is not there
 			// to follow, and keeps how it looked while it closes.

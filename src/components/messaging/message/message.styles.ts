@@ -24,9 +24,11 @@ export const messageStyles = css`
 		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
 		--_message-plain-focus-ring-outline-offset: calc(-1 * var(--primitives-border-width-regular));
 		--_message-avatar-z-index: 1;
+		--_message-plain-highlighted-z-index: 2;
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-time-color: var(--semantics-content-secondary-color);
-		--_message-gutter-time-font: var(--primitives-font-body-xs-regular-tight);
+		--_message-corner-time-padding-inline: var(--primitives-space-4);
+		--_message-corner-time-font: var(--primitives-font-body-xs-regular-tight);
 		--_message-body-gap: var(--primitives-space-2);
 		--_message-header-gap: var(--primitives-space-8);
 		--_message-author-color: var(--semantics-content-color);
@@ -132,7 +134,7 @@ export const messageStyles = css`
 
 	/* ## Highlight */
 
-	.message--plain.has-actions:not(.is-busy) {
+	.message--plain:is(.has-actions, .has-corner):not(.is-busy) {
 		position: relative;
 		isolation: isolate;
 	}
@@ -152,8 +154,12 @@ export const messageStyles = css`
 		inset-block: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset)) calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
+	/* Over a neighbor, whose surface it overlaps and whose corner can stay,
+	   also one with focus in it, which its host raises. */
 	.message--plain.has-actions.is-highlighted:not(.is-busy) {
 		--context-background-color: var(--_message-plain-indicator-background-color);
+
+		z-index: var(--_message-plain-highlighted-z-index);
 	}
 
 	.message--plain.has-actions.is-highlighted:not(.is-busy)::before {
@@ -163,6 +169,8 @@ export const messageStyles = css`
 	@media (any-hover: hover) {
 		.message--plain.has-actions:not(.is-busy):hover {
 			--context-background-color: var(--_message-plain-indicator-background-color);
+
+			z-index: var(--_message-plain-highlighted-z-index);
 		}
 
 		.message--plain.has-actions:not(.is-busy):hover::before {
@@ -224,40 +232,6 @@ export const messageStyles = css`
 		position: relative;
 		visibility: hidden;
 		height: 0;
-	}
-
-	.message__gutter-time {
-		display: none;
-	}
-
-	.message--plain.is-continued .message__gutter-time {
-		display: flex;
-		position: absolute;
-		inset-block-start: 0;
-		inset-inline: 0;
-		visibility: visible;
-		opacity: 0;
-		height: 1lh;
-		justify-content: center;
-		align-items: center;
-		font: var(--_message-content-font);
-	}
-
-	.message--plain.is-continued:is(.has-focus, .shows-actions) .message__gutter-time {
-		opacity: 1;
-	}
-
-	@media (any-hover: hover) {
-		.message--plain.is-continued:hover .message__gutter-time {
-			opacity: 1;
-		}
-	}
-
-	.message__gutter-time-text {
-		color: var(--_message-time-color);
-		--context-content-color: var(--_message-time-color);
-		font: var(--_message-gutter-time-font);
-		white-space: nowrap;
 	}
 
 
@@ -586,43 +560,71 @@ export const messageStyles = css`
 		font: var(--_message-content-font);
 	}
 
-	.message--plain.has-actions .message__actions {
+	.message__corner {
+		display: none;
+	}
+
+	.message--plain.has-corner:not(.is-busy) .message__corner {
+		display: flex;
 		position: absolute;
-		inset-block-start: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset) + var(--_message-plain-indicator-actions-inset));
-		inset-inline-end: calc(var(--_message-plain-indicator-actions-inset) - var(--_message-plain-indicator-inline-inset));
+		inset-block: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset)) calc(-1 * var(--_message-plain-indicator-block-inset));
+		inset-inline-end: calc(-1 * var(--_message-plain-indicator-inline-inset));
 		z-index: var(--_message-plain-actions-z-index);
+		pointer-events: none;
+		overflow: clip;
+		padding-inline: calc(2 * var(--_message-plain-actions-fade-size)) var(--_message-plain-indicator-actions-inset);
+		flex-direction: column;
+		justify-content: center;
+		align-items: flex-end;
 	}
 
-	.message--plain.has-actions.is-continued .message__actions {
-		inset-block-start: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset));
+	.message--plain.has-corner.is-continued .message__corner {
+		inset-block: calc(var(--_message-continued-gap) - var(--_message-plain-indicator-continued-block-inset)) calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
-	/* Clipped, so the fade does not spill over the message above. */
-	.message--plain.has-actions .message__actions::before {
+	/* At the top with its inset where it fits; centered where it does not,
+	   as the auto margin takes no negative space. */
+	.message__corner-content {
+		display: flex;
+		position: relative;
+		margin-block-end: auto;
+		pointer-events: auto;
+		padding-block: var(--_message-plain-indicator-actions-inset);
+		align-items: center;
+		gap: var(--_message-main-gap);
+	}
+
+	.message__corner-content::before {
 		content: '';
 		position: absolute;
-		inset: 0;
+		inset-block: var(--_message-plain-indicator-actions-inset);
+		inset-inline: 0;
 		z-index: -1;
 		box-shadow: 0 0 var(--_message-plain-actions-fade-size) var(--_message-plain-actions-fade-spread) var(--context-background-color);
 		background-color: var(--context-background-color);
 		pointer-events: none;
-		clip-path: inset(calc(-1 * var(--_message-plain-indicator-actions-inset)) calc(-1 * var(--_message-plain-indicator-actions-inset)) calc(-2 * var(--_message-plain-actions-fade-size)) calc(-2 * var(--_message-plain-actions-fade-size)));
 	}
 
-	.message--plain.has-actions .message__actions:dir(rtl)::before {
-		clip-path: inset(calc(-1 * var(--_message-plain-indicator-actions-inset)) calc(-2 * var(--_message-plain-actions-fade-size)) calc(-2 * var(--_message-plain-actions-fade-size)) calc(-1 * var(--_message-plain-indicator-actions-inset)));
+	.message__corner-time {
+		padding-inline: var(--_message-corner-time-padding-inline);
+		color: var(--_message-time-color);
+		--context-content-color: var(--_message-time-color);
+		font: var(--_message-corner-time-font);
+		white-space: nowrap;
 	}
 
 	/* No pointer events either: the first tap shows them, and must not press one
 	   that was not in view. Focus shows them only from the keyboard (has-focus). */
-	.message.has-actions:not(:hover, .has-focus, .shows-actions) .message__actions {
+	.message.has-actions:not(:hover, .has-focus, .shows-actions) .message__actions,
+	.message.has-corner:not(:hover, .has-focus, .shows-actions) .message__corner {
 		opacity: 0;
 		pointer-events: none;
 	}
 
 	/* A finger leaves :hover behind where it tapped. */
 	@media (any-hover: none) {
-		.message.has-actions:hover:not(.has-focus, .shows-actions) .message__actions {
+		.message.has-actions:hover:not(.has-focus, .shows-actions) .message__actions,
+		.message.has-corner:hover:not(.has-focus, .shows-actions) .message__corner {
 			opacity: 0;
 			pointer-events: none;
 		}
