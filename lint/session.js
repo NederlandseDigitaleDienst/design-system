@@ -8,7 +8,7 @@
 
 import { lstatSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, relative, resolve, sep } from 'node:path';
-import { applyFixes, linesNaming, renameReferences } from './fix.js';
+import { applyFixes, attributesOf, linesNaming, renameReferences } from './fix.js';
 import { BUILT_IN_RULES, GROUPS, OPT_IN_GROUPS } from './rule-data.js';
 import { DEFAULT_EXTENSIONS, findFiles, IGNORED_DIRECTORIES, partialExcludes, isBundle, isRelevant, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
 
@@ -41,16 +41,18 @@ export async function fixUntilStable(linter, original, filename, options) {
 	let source = original;
 	let fixed = 0;
 	const renamedTags = new Map();
+	const renamedAttributes = new Set();
 	for (let pass = 0; pass < MAX_FIX_PASSES; pass++) {
 		const { findings } = await linter.lintSource(source, filename, options);
 		const change = applyFixes(source, findings);
-		if (change.fixed === 0) return { source, fixed, renamedTags, findings, unstable: false };
+		if (change.fixed === 0) return { source, fixed, renamedTags, renamedAttributes, findings, unstable: false };
 		source = change.source;
 		fixed += change.fixed;
 		for (const [from, to] of change.renamedTags) renamedTags.set(from, to);
+		for (const name of change.renamedAttributes) renamedAttributes.add(name);
 	}
 	const { findings } = await linter.lintSource(source, filename, options);
-	return { source, fixed, renamedTags, findings, unstable: applyFixes(source, findings).fixed > 0 };
+	return { source, fixed, renamedTags, renamedAttributes, findings, unstable: applyFixes(source, findings).fixed > 0 };
 }
 
 const isUnread = (filename) => UNREAD_EXTENSIONS.includes(extname(filename));
@@ -66,8 +68,8 @@ const isBuilt = (file, root) => relative(root, file).split(sep).some((part) => I
  */
 const isBuiltScript = (file, root) => /\.[cm]?js$/.test(file) && isBuilt(file, root);
 
-/** The tag is gone from the markup; what still names it would break or stop matching. */
-function fixReferences(renamedTags, paths, root, exclude) {
+/** The old names are gone from the markup; what still uses them would break or stop matching. */
+function fixReferences(renamedTags, renamedAttributes, paths, root, exclude) {
 	const inMarkup = findFiles(paths, root, exclude);
 	const elsewhere = findFiles(paths, root, exclude, REFERENCE_EXTENSIONS).filter((file) => REFERENCE_EXTENSIONS.includes(extname(file)) && !inMarkup.includes(file));
 	let fixed = 0;
@@ -79,13 +81,13 @@ function fixReferences(renamedTags, paths, root, exclude) {
 			const source = readFileSync(filename, 'utf8');
 			// The lint pass skips a bundle, so a rename leaves it alone too.
 			if (isBundle(filename, source)) continue;
-			const change = isBuilt(filename, root) ? { source, fixed: 0 } : renameReferences(source, renamedTags, kindOf(filename));
+			const change = isBuilt(filename, root) ? { source, fixed: 0 } : renameReferences(source, renamedTags, renamedAttributes, kindOf(filename));
 			if (change.fixed > 0 && !isSymlink(filename) && isUtf8(filename)) {
 				writeFileSync(filename, change.source);
 				fixed += change.fixed;
 				files += 1;
 			}
-			for (const line of linesNaming(change.source, renamedTags)) remaining.push(`${relative(root, filename)}:${line}`);
+			for (const line of linesNaming(change.source, renamedTags, renamedAttributes)) remaining.push(`${relative(root, filename)}:${line}`);
 		}
 	}
 	return { fixed, files, remaining };
@@ -138,6 +140,7 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	const symlinks = [];
 	const unstable = [];
 	const renamedTags = new Map();
+	const renamedInMarkup = new Set();
 	let fixed = 0;
 	let fixedFiles = 0;
 	if (relevant.length > 0) {
@@ -160,11 +163,13 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 				fixed += change.fixed;
 				fixedFiles += 1;
 				for (const [from, to] of change.renamedTags) renamedTags.set(from, to);
+				for (const name of change.renamedAttributes) renamedInMarkup.add(name);
 			}
 			results.push({ filename, source: change.source, findings: change.findings });
 		}
 	}
-	const references = renamedTags.size > 0 ? fixReferences(renamedTags, paths, root, config.exclude) : undefined;
+	const renamedAttributes = attributesOf(data.rules, renamedTags, renamedInMarkup);
+	const references = renamedTags.size > 0 || renamedAttributes.size > 0 ? fixReferences(renamedTags, renamedAttributes, paths, root, config.exclude) : undefined;
 	// Not in `files`: what has our markup and was not read, so the summary can say so.
 	// Counted on the markup, so a suppressed `file-not-read` does not make it read.
 	const unread = inputs.filter(({ filename, source }) => isUnread(filename) && hasOurMarkup(source)).length;

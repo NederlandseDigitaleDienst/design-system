@@ -822,7 +822,7 @@ describe('--fix', () => {
 			assert.equal(read(root, 'main.ts'), "import { NLDDShell } from '@nldd/design-system/shell';\nconst a = html`<nldd-shell></nldd-shell>`;");
 			assert.equal(read(root, 'style.css'), 'nldd-shell { color: red; }');
 			assert.equal(read(root, 'unrelated.ts'), 'const a = 1;');
-			assert.match(stderr, /Renamed 6 imports, classes and selectors of old tags in 3 files/);
+			assert.match(stderr, /Renamed 6 imports, classes, selectors and attributes with an old name in 3 files/);
 		});
 
 		it('leaves what only looks like the tag', () => {
@@ -860,7 +860,7 @@ describe('--fix', () => {
 
 		it('points at a translation key: its catalog may be anywhere', () => {
 			const root = project({ 'a.html': '<nldd-step-indicator accessible-label="a"></nldd-step-indicator>', 'b.ts': "t('components.step-indicator.label');" });
-			assert.match(run(root, 'lint', '--fix').stderr, /Still names an old tag: b\.ts:1/);
+			assert.match(run(root, 'lint', '--fix').stderr, /Still uses an old name: b\.ts:1/);
 			assert.equal(read(root, 'b.ts'), "t('components.step-indicator.label');");
 		});
 
@@ -884,8 +884,26 @@ describe('--fix', () => {
 			const root = project({ 'a.vue': '<template><nldd-app-view></nldd-app-view></template>\n<style>nldd-app-view { color: red; }</style>', 'b.ts': lit });
 			const { stderr } = run(root, 'lint', '--fix');
 			assert.equal(read(root, 'b.ts'), lit);
-			assert.match(stderr, /Still names an old tag: a\.vue:2/);
-			assert.match(stderr, /Still names an old tag: b\.ts:2/);
+			assert.match(stderr, /Still uses an old name: a\.vue:2/);
+			assert.match(stderr, /Still uses an old name: b\.ts:2/);
+		});
+
+		it('takes the attributes named after the tag along in scripts and stylesheets', () => {
+			const script = "const a = html`<nldd-text-editor></nldd-text-editor><nldd-button text-editor-for=\"e\" text-editor-command=${name}></nldd-button>`;\nb.querySelectorAll('[text-editor-command=\"bold\"]');\nb.setAttribute('text-editor-for', 'e');\nlocalStorage.setItem('text-editor-command', 1);\nb.dataset['data-text-editor-for'];";
+			const markup = '<nldd-text-editor id="e" accessible-label="a"></nldd-text-editor>';
+			for (const html of [markup, '<nldd-button text="Vet" text-editor-for="e" text-editor-command="bold"></nldd-button>']) {
+				const root = project({ 'a.html': html, 'b.ts': script, 'c.css': '[text-editor-command] { margin: 0; }' });
+				const { stderr } = run(root, 'lint', '--fix');
+				const fixed = read(root, 'b.ts').split('\n');
+				assert.match(fixed[0], /rich-text-editor-for="e" rich-text-editor-command=\$\{name\}/);
+				assert.equal(fixed[1], "b.querySelectorAll('[rich-text-editor-command=\"bold\"]');");
+				assert.equal(fixed[2], "b.setAttribute('rich-text-editor-for', 'e');");
+				assert.equal(fixed[3], "localStorage.setItem('text-editor-command', 1);");
+				assert.equal(fixed[4], "b.dataset['data-text-editor-for'];");
+				assert.match(stderr, /Still uses an old name: b\.ts:4/);
+				assert.doesNotMatch(stderr, /b\.ts:5/);
+				assert.equal(read(root, 'c.css'), '[rich-text-editor-command] { margin: 0; }');
+			}
 		});
 
 		it('keeps a longer name that starts the same', () => {
