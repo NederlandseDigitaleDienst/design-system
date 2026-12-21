@@ -28,6 +28,17 @@ describe('toMarkdown', () => {
 		['code with a fence in it', '<pre><code>```\na\n```</code></pre>', '````\n```\na\n```\n````'],
 		['a table', '<table><thead><tr><th>Stuk</th><th>Stand</th></tr></thead><tbody><tr><td>A|B</td><td><strong>Mist</strong></td></tr><tr><td>C</td></tr></tbody></table>', '| Stuk | Stand |\n| --- | --- |\n| A\\|B | **Mist** |\n| C |  |'],
 		['a definition list', '<dl><dt>Status</dt><dd>Open</dd><dt>Team</dt><dd>Beleid</dd><dd>Uitvoering</dd></dl>', '- **Status**: Open\n- **Team**: Beleid Uitvoering'],
+		['a list straight in a list', '<ul><li>Stukken</li><ul><li>Offerte</li></ul><li>Foto</li></ul>', '- Stukken\n  - Offerte\n- Foto'],
+		['a list that starts with a list', '<ul><ul><li>Offerte</li></ul></ul>', '- - Offerte'],
+		['a text and a paragraph in an item', '<ul><li><b>Titel</b><p>Uitleg</p></li></ul>', '- **Titel**\n\n  Uitleg'],
+		['a rule in an item', '<ul><li>Een<hr>Twee</li></ul>', '- Een\n\n  ---\n\n  Twee'],
+		['a line break in code', '<pre><code>npm ci<br>npm test</code></pre>', '```\nnpm ci\nnpm test\n```'],
+		['a line break at the end of a link', '<p>Zie <a href="https://voorbeeld.nl/a">het dossier<br></a></p>', 'Zie [het dossier](https://voorbeeld.nl/a)'],
+		['a definition list after a list', '<ul><li>Een</li></ul><dl><dt>Status</dt><dd>Open</dd></dl>', '- Een\n\n* **Status**: Open'],
+		['bold that ends in a sign against a word', '<p><b>Let op:</b>de termijn</p>', '**Let op**:de termijn'],
+		['bold twice in a row', '<p><b>Een</b><b>Twee</b></p>', '**EenTwee**'],
+		['a struck text with a ~', '<p><s>~300 euro</s></p><p>Vrijdag</p>', '~~\\~300 euro~~\n\nVrijdag'],
+		['a line of only dashes before a line break', '<p><b>Kop</b><br>---<br></p>', '**Kop**\\\n\\---'],
 		['details', '<details><summary>Meer</summary><p>Uitleg</p></details>', '**Meer**\n\nUitleg'],
 		['a line break', '<p><b>Een</b><br>Twee</p>', '**Een**\\\nTwee'],
 		['an image and a line', '<p><img src="a.png" alt="Dak"></p><hr>', '![Dak](a.png)\n\n---'],
@@ -223,6 +234,13 @@ describe('toMarkdown', () => {
 		expect(hrefs('<p><b>Zie</b> *https://x.nl* en _https://x.nl_</p>')).toEqual(['https://x.nl', 'https://x.nl']);
 		expect(convert('<p><b>Zie</b> *https://x.nl*</p>')).toBe('**Zie** \\*https://x.nl*');
 		expect(convert('<p><a href="https://x.nl/a">Zaak</a><br>Groet</p>')).toBe('[Zaak](https://x.nl/a)\\\nGroet');
+	});
+
+	it('keeps a tag right after a web address text', () => {
+		const template = document.createElement('template');
+		template.innerHTML = marked.parse(convert('<p><b>Zie</b> https://x.nl/a&lt;img src=x&gt;</p>'), { async: false });
+		expect(template.content.querySelector('img')).toBeNull();
+		expect(template.content.querySelector('a')!.getAttribute('href')).toBe('https://x.nl/a');
 	});
 
 	it('writes a checkbox in an item as a task', () => {

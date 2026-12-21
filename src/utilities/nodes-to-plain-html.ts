@@ -1,3 +1,4 @@
+import { textWithBreaks } from './html-to-markdown.js';
 import { sanitizeUrl } from './sanitize-url.js';
 
 /** The elements that mean the same in any app you paste in, with the attributes
@@ -38,7 +39,7 @@ function code(element: Element, language: string): Element {
 	const block = document.createElement('pre');
 	const inner = document.createElement('code');
 	if (language) inner.className = `language-${language}`;
-	inner.textContent = element.textContent!.replace(/^\n|\n$/g, '');
+	inner.textContent = textWithBreaks(element).replace(/^\n|\n$/g, '');
 	block.append(inner);
 	return block;
 }
