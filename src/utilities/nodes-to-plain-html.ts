@@ -93,7 +93,7 @@ function convert(node: Node): Node | null {
 		box.toggleAttribute('checked', (node as HTMLInputElement).checked);
 		return box;
 	}
-	if (SKIPPED.has(name) || node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true') return null;
+	if (SKIPPED.has(name) || node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true' || getComputedStyle(node).display === 'none') return null;
 	if (name in COMPONENTS) return COMPONENTS[name](node);
 	if (name === 'pre') return code(node, /\blanguage-([\w+#-]+)/.exec(node.querySelector('code')?.className ?? '')?.[1] ?? '');
 	// Not in KEPT with the rest: in a `pre` it is part of the block above.

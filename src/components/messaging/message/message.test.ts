@@ -82,6 +82,21 @@ describe('nldd-message', () => {
 			expect(await inline(`<p style="margin: 0">Kijk ${image(120)}</p>`)).toBe(false);
 			expect(await inline('<nldd-rich-text spacing="tight"><p>Zo</p><pre><code>const a = 1;</code></pre></nldd-rich-text>')).toBe(false);
 			expect(await inline('<nldd-rich-text spacing="tight"><p>Zo</p></nldd-rich-text>')).toBe(true);
+			expect(await inline('<p style="margin: 0">Zo</p><details><summary>Meer</summary>Tekst</details>')).toBe(false);
+		});
+
+		it('counts the text you see, not the hint of a link in a new tab', async () => {
+			const width = async (target: string) => {
+				el = await fixture<NLDDMessage>(`<div style="width: 600px"><nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Zie <nldd-link href="/zaak" text="deze" ${target}></nldd-link></p></nldd-message></div>`);
+				const message = el.querySelector('nldd-message') as NLDDMessage;
+				await waitForUpdate(message);
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				const room = message._metadataRoom;
+				const icon = message.querySelector('nldd-link')!.getBoundingClientRect().width;
+				cleanup(el);
+				return room - icon;
+			};
+			expect(Math.abs(await width('target="_blank"') - await width(''))).toBeLessThan(2);
 		});
 
 		it('stands in the bubble, not above it, and still names the message', async () => {
@@ -964,7 +979,7 @@ describe('nldd-message', () => {
 			});
 
 			it('stops when there is nothing left to read or no button to stop it', async () => {
-				for (const change of [{ deleted: true }, { busy: true }, { unsent: true }, { actions: 'copy' }]) {
+				for (const change of [{ deleted: true }, { busy: true }, { unsent: true }, { editing: true }, { actions: 'copy' }]) {
 					el = await fixture<NLDDMessage>('<nldd-message actions="read-aloud">Hallo</nldd-message>');
 					choose(el, 'Lees voor');
 					await waitForUpdate(el);

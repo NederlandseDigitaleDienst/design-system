@@ -355,6 +355,20 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	it('keeps the place of the reader when the app replaces the question while the answer still comes', async () => {
+		await make(message('Jij', 'Vraag', 'outgoing') + `<nldd-message author="Assistent" ai busy>${'<p>Een regel van het antwoord</p>'.repeat(40)}</nldd-message>`);
+		await frame();
+		scroller().scrollTop = 200;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		const template = document.createElement('template');
+		template.innerHTML = message('Jij', 'Vraag', 'outgoing');
+		messages()[0].replaceWith(template.content);
+		await frame();
+		await frame();
+		expect(Math.abs(scroller().scrollTop - 200)).toBeLessThan(2);
+	});
+
 	it('holds the wheel only when it scrolls by itself', async () => {
 		await make(message('Anouk', 'Hallo'));
 		expect(getComputedStyle(scroller()).overscrollBehaviorY).toBe('auto');
@@ -687,6 +701,15 @@ describe('nldd-message-list', () => {
 		messages().at(-1)!.style.paddingBottom = '150px';
 		await frame();
 		expect(scroller().scrollTop).toBe(top);
+	});
+
+	it('asks for older messages past a first child that is hidden', async () => {
+		el = await fixture<NLDDMessageList>('<nldd-message-list accessible-label="Gesprek" style="height: 300px"></nldd-message-list>');
+		const more = vi.fn();
+		el.addEventListener('load-more', more);
+		el.innerHTML = `<nldd-message author="Noor" busy hidden></nldd-message>${message('Anouk', 'Een')}`;
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		expect(more).toHaveBeenCalledTimes(1);
 	});
 
 	it('asks for older messages until they fill the list, and opens at the latest', async () => {
@@ -1115,6 +1138,21 @@ describe('nldd-message-list', () => {
 			// Stays there as the messages settle.
 			await new Promise((resolve) => setTimeout(resolve, 600));
 			expect(inView(target)).toBe(true);
+			expect(atEnd()).toBe(false);
+		});
+
+		it('goes to a message that loads later, when the app asks before the list has drawn', async () => {
+			const parent = await fixture<HTMLElement>('<div></div>');
+			el = document.createElement('nldd-message-list');
+			el.style.height = '300px';
+			el.innerHTML = '<nldd-message author="Noor" busy hidden></nldd-message>';
+			parent.append(el);
+			el.goToMessage('vraag');
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			el.insertAdjacentHTML('afterbegin', [...others.slice(0, 6), quoted('vraag'), ...others].join(''));
+			const target = messages()[6];
+			await vi.waitFor(() => expect(pointed(target)).toBe(true));
+			await vi.waitFor(() => expect(inView(target)).toBe(true));
 			expect(atEnd()).toBe(false);
 		});
 

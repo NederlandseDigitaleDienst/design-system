@@ -146,6 +146,8 @@ interface Going {
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
 /** Whether it is a message there is something to read of: not someone typing. */
 const isReadable = (el: Element): boolean => isMessage(el) && !el.busy && !el.hidden;
+/** Whether it stands for someone who is typing, or an answer of which no text came yet. */
+const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (el.hidden || !el._hasText);
 
 @customElement('nldd-message-list')
 export class NLDDMessageList extends withTranslations(LitElement, nlddMessageListTranslations) {
@@ -432,7 +434,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	override firstUpdated(): void {
-		this._opening = true;
+		// Unless the app already went to a message in it.
+		this._opening = !this._seeking;
 		this._fresh = true;
 		this._watch();
 	}
@@ -650,7 +653,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  once, until older ones came or the reader went away and back. */
 	private _askForOlder(): void {
 		const scroller = this._active();
-		const first = this.firstElementChild;
+		// The first one that takes up room: a hidden one has no place.
+		const first = [...this.children].find((child) => child.getBoundingClientRect().height);
 		if (this.noScroll || this.loading || !first || !scroller.clientHeight) return;
 		const start = this._items.getBoundingClientRect().top;
 		const near = scroller.scrollHeight > scroller.clientHeight + 1
@@ -775,16 +779,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** Sorts what came in: what has only new elements after it is new itself, and
 	 *  the rest is older. Someone who is typing stays last, so what comes in
-	 *  before a `busy` message there is new too. `left` says that messages to read
-	 *  went at the same moment. Returns the messages that are complete as they
-	 *  come. */
+	 *  before a `busy` message without text there is new too. `left` says that
+	 *  messages to read went at the same moment. Returns the messages that are
+	 *  complete as they come. */
 	private _receive(added: Set<Node>, left: boolean): NLDDMessage[] {
 		const children = [...this.children];
 		// Nothing to read yet, or only someone who is typing: the conversation
 		// opens or loads, and what comes in is no news. Before a `busy` message
 		// that stands alone it is older, and the view stays where it is, unless it
 		// takes the place of what was there, or nothing was open yet.
-		if (!children.some((child) => !added.has(child) && isMessage(child) && !child.busy)) {
+		if (!children.some((child) => !added.has(child) && isMessage(child) && !isTyping(child))) {
 			const last = children.findLastIndex((child) => !added.has(child));
 			if (last < 0 || left || this._opening) {
 				// What was counted came in the conversation before, and so did the
@@ -809,7 +813,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			else if (children.slice(0, last).some((child) => added.has(child))) this._asked = false;
 			return [];
 		}
-		const known = children.findLastIndex((child) => !added.has(child) && !(isMessage(child) && child.busy));
+		const known = children.findLastIndex((child) => !added.has(child) && !isTyping(child));
 		const fresh = children.slice(known + 1).filter((child): child is NLDDMessage => added.has(child) && isMessage(child));
 		if (children.slice(0, known + 1).some((child) => added.has(child))) this._asked = false;
 		// The reader wrote it, so that is where they are now.

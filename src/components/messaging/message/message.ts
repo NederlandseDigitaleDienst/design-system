@@ -277,7 +277,7 @@ function holdsText(nodes: readonly Node[]): boolean {
 }
 
 /** What fills a box of its own, over which nothing can stand. */
-const SOLID = 'img, picture, svg, video, canvas, iframe, object, pre, table, nldd-code-viewer, nldd-table';
+const SOLID = 'img, picture, svg, video, canvas, iframe, object, pre, table, details, nldd-code-viewer, nldd-table';
 
 /**
  * The boxes of the last line of text in these nodes, also of text an element
@@ -291,6 +291,10 @@ function lastLineRects(nodes: Node[]): DOMRect[] {
 	const range = document.createRange();
 	const collect = (root: Node): void => {
 		if (root.nodeType === Node.TEXT_NODE) {
+			// For a screen reader only, such as that a link opens in a new tab: the
+			// text is cut off at a pixel, and has its full width all the same.
+			const width = root.parentElement?.getBoundingClientRect().width ?? 0;
+			if (width > 0 && width <= 1) return;
 			range.selectNodeContents(root);
 			for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
 			return;
@@ -1042,7 +1046,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		// Nothing is left to edit.
 		if (this.deleted && this.editing) this.editing = false;
 		// Nor to read aloud, and the button to stop it is gone.
-		if (this._speaking && (this.busy || !this._actionList.includes('read-aloud'))) this._stopReading();
+		if (this._speaking && (this.busy || this.editing || !this._actionList.includes('read-aloud'))) this._stopReading();
 		this._readFocus();
 		if (changed.has('editing') && this.editing) this._startEditor();
 		else if (changed.has('editing')) this._embedded.adopt(null);

@@ -29,6 +29,10 @@ describe('toPlainHtml', () => {
 			.toBe('<p>Een <strong>twee</strong></p>');
 	});
 
+	it('leaves out what a style hides', async () => {
+		expect(await convert('<p>Een</p><p style="display: none">Weg</p><p>Twee <span style="display: none">weg</span></p>')).toBe('<p>Een</p><p>Twee</p>');
+	});
+
 	it('gives a link its whole address, and drops a script', async () => {
 		expect(await convert('<a href="/a" target="_blank">A</a><a href="javascript:x()">B</a>')).toBe(`<a href="${location.origin}/a">A</a><a>B</a>`);
 	});
