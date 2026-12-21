@@ -362,13 +362,36 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		this._watchSteps();
 	}
 
+	private _scrollTop = 0;
+	/** How far the page was scrolled in the scroller it leaves behind. */
+	private _leftScrollTop: number | null = null;
+
+	override willUpdate(changed: PropertyValues) {
+		if (!this.hasUpdated || this._isRoot) return;
+		const header = changed.has('stickyHeader') ? changed.get('stickyHeader') : this.stickyHeader;
+		const footer = changed.has('stickyFooter') ? changed.get('stickyFooter') : this.stickyFooter;
+		const inside = Boolean(header || footer);
+		const redrawn = inside && this._renderedRegion !== this._isRegion;
+		if (inside === this._scrollsInside && !redrawn) return;
+		// With the attribute set the CSS has taken its scroll away by now.
+		this._leftScrollTop = ((inside && this._scrollEl) || this).scrollTop || this._scrollTop;
+	}
+
 	override updated(changed: PropertyValues) {
 		// A switch between page and region renders new chrome, so the observer
 		// and listeners still hold the old elements.
 		const retagged = this._renderedRegion !== null && this._renderedRegion !== this._isRegion;
 		this._renderedRegion = this._isRegion;
 		if (retagged) this._setupMainSlotListener();
-		if (changed.has('stickyHeader') || changed.has('stickyFooter') || (retagged && this._scrollConfigured)) this._configureScroll();
+		if (changed.has('stickyHeader') || changed.has('stickyFooter') || (retagged && this._scrollConfigured)) {
+			// The header stays as it is when only the footer changes, and scrolled
+			// down it could not be measured again.
+			this._configureScroll({ keepsHeader: !changed.has('stickyHeader') && !retagged });
+		}
+		if (this._leftScrollTop !== null) {
+			this.scrollTarget.scrollTop = this._leftScrollTop;
+			this._leftScrollTop = null;
+		}
 		this._syncSecondMain();
 		if (changed.has('parent')) this._watchSteps();
 		// Not reflected, so the observer of a step does not see it change.
@@ -471,11 +494,11 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	}
 
 	/** @internal (Re)wires the scroll listener and inset observer for the current mode. */
-	_configureScroll() {
+	_configureScroll({ keepsHeader = false } = {}) {
 		this._scrollConfigured = true;
 		this._teardownScrollListener();
 		this._setupScrollListener();
-		this._headerFullHeight = 0;
+		if (!keepsHeader) this._headerFullHeight = 0;
 		this._setupInsetObserver();
 		// The scroll state is read in the first measurement, with the other pages.
 		firstMeasurement.schedule(this, this.ownerDocument);
@@ -646,7 +669,8 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 			return;
 		}
 		const scroller = (this._scrollsInside ? this._scrollEl : this) as HTMLElement | null;
-		this._scrolled = (scroller?.scrollTop ?? 0) > 0;
+		this._scrollTop = scroller?.scrollTop ?? 0;
+		this._scrolled = this._scrollTop > 0;
 		this._atEnd = !scroller || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
 	};
 

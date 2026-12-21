@@ -181,6 +181,30 @@ describe('nldd-page', () => {
 		}
 	});
 
+	it('keeps the place of the reader and the room of the header when a footer turns sticky', async () => {
+		for (const header of ['', 'sticky-header']) {
+			el = await fixture(`<nldd-page ${header} style="height: 300px;"><div slot="header" style="height: 80px;">Header</div><div class="content" style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>`);
+			await waitForUpdate(el);
+			await nextFrames();
+			const page = el as unknown as { scrollTarget: HTMLElement };
+			page.scrollTarget.scrollTop = 200;
+			await nextFrames();
+			const top = () => Math.round(el.querySelector('.content')!.getBoundingClientRect().top - el.getBoundingClientRect().top);
+			const before = top();
+			for (const sticky of [true, false]) {
+				el.toggleAttribute('sticky-footer', sticky);
+				await waitForUpdate(el);
+				await nextFrames();
+				expect(page.scrollTarget.scrollTop, `${header} ${sticky}`).toBe(200);
+				expect(top(), `${header} ${sticky}`).toBe(before);
+			}
+			page.scrollTarget.scrollTop = 0;
+			await nextFrames();
+			expect(top(), header).toBe(80);
+			cleanup(el);
+		}
+	});
+
 	it('moves the scroller along when a footer turns sticky', async () => {
 		el = await fixture('<nldd-page style="height: 300px;"><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>');
 		await waitForUpdate(el);
