@@ -46,7 +46,9 @@
  * not sent: the press puts focus in the field. A press on another button,
  * such as the paperclip or the cross of an attachment, leaves the focus where
  * it is, so on a phone it does not open the keyboard. In a form, sending
- * submits the form, with the text under `name`, before the field is emptied.
+ * submits the form, with the text under `name`, before the field is emptied. A
+ * form with another field that is not valid sends nothing: it shows what is
+ * wrong there, and the text stays.
  *
  * With `attachable` you can add files: with a paperclip before the text, by
  * dropping them, and by pasting them, such as a screenshot. Inside an
@@ -167,38 +169,47 @@ export interface MessageComposerAttachDetail {
 	files: File[];
 }
 
-/** `closest()` through the shadow roots on the way up, as the focus can be in
- *  the shadow root of a control in a popover. */
-function closestAcross(node: Node, selector: string): Element | null {
+/** `node` and everything it is drawn in, up to the page: out of a slot into the
+ *  shadow root that has it, as the `dialog` of an nldd-sheet stands in its own
+ *  shadow root, around what the app puts in the sheet. */
+function* drawnIn(node: Node): Generator<Node> {
 	let current: Node | null = node;
 	while (current) {
-		const found = current instanceof Element ? current.closest(selector) : null;
-		if (found) return found;
-		const root = current.getRootNode();
-		current = root instanceof ShadowRoot ? root.host : null;
+		yield current;
+		const slot: Node | null = current instanceof Element || current instanceof Text ? current.assignedSlot : null;
+		current = slot ?? current.parentNode ?? (current instanceof ShadowRoot ? current.host : null);
 	}
+}
+
+/** `closest()` through the shadow roots and the slots on the way up. */
+function closestAcross(node: Node, selector: string): Element | null {
+	for (const around of drawnIn(node)) if (around instanceof Element && around.matches(selector)) return around;
 	return null;
 }
 
-/** Whether `node` is `ancestor` or in it, through the shadow roots on the way up. */
+/** Whether `node` is `ancestor` or in it, through the shadow roots and the slots. */
 function isWithinAcross(node: Node, ancestor: Element): boolean {
-	let current: Node | null = node;
-	while (current) {
-		if (ancestor.contains(current)) return true;
-		const root = current.getRootNode();
-		current = root instanceof ShadowRoot ? root.host : null;
-	}
+	for (const around of drawnIn(node)) if (around === ancestor) return true;
 	return false;
 }
 
-/** Whether the focus is on an element, down through the shadow roots. */
-function focusIsSomewhere(): boolean {
+/** The element with the focus, down through the shadow roots. */
+function focusedElement(): Element | null {
 	let active: Element | null = document.activeElement;
 	while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+	return active;
+}
+
+/** Whether the focus is on an element, and not nowhere. */
+function focusIsSomewhere(): boolean {
+	const active = focusedElement();
 	return active !== null && active !== document.body;
 }
 
 const OVERLAY = ':popover-open, dialog[open]';
+
+/** What a press in the formatting toolbar is for. */
+const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
 
 /** Without it the textarea keeps one line and scrolls: text that scrolled
  *  there stays above the button, or it would go back and forth. */
@@ -463,7 +474,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		});
 		this.addEventListener('focusout', (event) => {
 			this._editorTextFocused = false;
-			this._followFocusOut(event.relatedTarget);
+			const to = event.relatedTarget;
+			// Of what is in a shadow root it names the host only, such as the
+			// nldd-sheet whose `dialog` takes the focus. The focusin that follows
+			// at once has the element itself.
+			if (to instanceof Element && to.shadowRoot && !isWithinAcross(to, this)) {
+				this._stopFollowingOutside();
+				document.addEventListener('focusin', this._handleDocumentFocusIn, true);
+				return;
+			}
+			this._followFocusOut(to);
 		});
 		this.addEventListener('dismiss', this._handleAttachmentDismiss);
 		this.addEventListener('mousedown', this._handlePress, true);
@@ -494,7 +514,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
 		this._stopFollowingOutside();
+		// Safari fires no focusout for what leaves the page with the focus in it.
 		this._focusWithin = false;
+		this._editorTextFocused = false;
 	}
 
 	/** Whether a press in the text itself is focusing it, which puts the caret
@@ -559,9 +581,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 				this._pressingWithin = false;
 				if (!this._focusLeftInPress) return;
 				this._focusLeftInPress = false;
-				let active: Element | null = document.activeElement;
-				while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-				if (!active || !this._holdsFocus(active)) this._focusWithin = false;
+				if (!this._hasFocus()) this._focusWithin = false;
 			});
 		};
 		addEventListener('pointerup', release, true);
@@ -573,9 +593,18 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  can stand elsewhere in the page. It hides once the focus leaves that too. */
 	private _followFocusOut(target: EventTarget | null): void {
 		this._stopFollowingOutside();
-		if (target instanceof Node && this._holdsFocus(target)) return;
+		if (target instanceof Node && isWithinAcross(target, this)) return;
 		if (target === null && this._pressingWithin) {
 			this._focusLeftInPress = true;
+			return;
+		}
+		// The window lost the focus, not the composer: it comes back where it was,
+		// which has to be in view for that. Chromium also says so before it takes
+		// an element out, so look again after.
+		if (target === null && this._hasFocus()) {
+			queueMicrotask(() => {
+				if (!this._hasFocus()) this._focusWithin = false;
+			});
 			return;
 		}
 		// A popover or dialog the composer itself stands in is no place it opened.
@@ -602,7 +631,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _handleDocumentFocusIn = (event: FocusEvent): void => {
 		const target = event.composedPath()[0];
-		if (target instanceof Node && this._holdsFocus(target)) {
+		if (target instanceof Node && isWithinAcross(target, this)) {
 			this._stopFollowingOutside();
 			return;
 		}
@@ -639,14 +668,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		});
 	};
 
-	/** Whether `node` is in the composer, through the shadow roots on the way. */
-	private _holdsFocus(node: Node): boolean {
-		let current: Node | null = node;
-		while (current) {
-			if (current === this) return true;
-			current = current.parentNode ?? (current instanceof ShadowRoot ? current.host : null);
-		}
-		return false;
+	/** Whether the focus is in the composer now. */
+	private _hasFocus(): boolean {
+		const active = focusedElement();
+		return active !== null && isWithinAcross(active, this);
 	}
 
 	override focus(options?: FocusOptions): void {
@@ -685,7 +710,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		}
 		const editor = this._editor;
 		if (!editor) return;
-		if (changed.has('value') && editor.value !== this.value) editor.value = this.value;
+		if (changed.has('value') && editor.value !== this.value) {
+			editor.value = this.value;
+			// The editor draws the text in its own update, so measure after that.
+			void editor.updateComplete.then(() => measurePass.schedule(this));
+		}
 		if (changed.has('_editor') || changed.has('accessibleLabel')) {
 			if (this.accessibleLabel) editor.accessibleLabel = this.accessibleLabel;
 		}
@@ -715,6 +744,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			withdrawInputDescribedBy(this._editor, this);
 		}
 		this._editor = editor;
+		// Safari fires no focusout for an editor taken out with the focus in it.
+		if (!this._hasFocus()) {
+			this._editorTextFocused = false;
+			if (!this._followedOverlay) this._focusWithin = false;
+		}
 		this._embedded.adopt(editor);
 		if (!editor) return;
 		editor.embedded = true;
@@ -1104,11 +1138,19 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (event.button !== 0 || !(target instanceof HTMLElement)) return;
 		// Room around the controls, not the scrollbar of the attachments.
 		const room = target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
-			|| (target.matches('.message-composer__attachments') && event.offsetY < target.clientHeight);
+			|| (target.matches('.message-composer__attachments') && event.offsetY < target.clientHeight)
+			|| this._isBesideToolbarControls(event);
 		if (!room && !target.closest('.message-composer__validation')) return;
 		event.preventDefault();
 		this.focus();
 	};
+
+	/** Whether a press lands in the formatting toolbar, but on no control in it. */
+	private _isBesideToolbarControls(event: Event): boolean {
+		const path = event.composedPath();
+		const at = this._formattingToolbar ? path.indexOf(this._formattingToolbar) : -1;
+		return at >= 0 && !path.slice(0, at).some((node) => node instanceof Element && (node.matches(CONTROL) || node.shadowRoot?.delegatesFocus));
+	}
 
 	/** @internal */
 	_handleSendClick = (): void => {
@@ -1142,6 +1184,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			}
 			return;
 		}
+		// A form that would refuse to submit, such as for an empty field before
+		// this one, says so itself; the text stays here.
+		if (this.form && !this.form.noValidate && !this.form.reportValidity()) return;
 		const send = new CustomEvent<MessageComposerSendDetail>('send', {
 			detail: { value },
 			bubbles: true,

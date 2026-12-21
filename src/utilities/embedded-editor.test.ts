@@ -61,6 +61,17 @@ describe('EmbeddedEditorController', () => {
 		expect(editor.maxRows).toBeUndefined();
 	});
 
+	it('leaves them too when the app set the properties, as a framework does', async () => {
+		await mount();
+		const editor = Object.assign(editorIn(host), { rows: 3, maxRows: 6 });
+		host.embedded.adopt(editor);
+		expect([editor.rows, editor.maxRows]).toEqual([3, 6]);
+		// The values an editor has by itself say nothing.
+		const other = Object.assign(editorIn(host), { rows: 6, maxRows: 0 });
+		host.embedded.adopt(other);
+		expect([other.rows, other.maxRows]).toEqual([1, 10]);
+	});
+
 	it('sizes the toolbar sm, also one put in later, and says whether there is one', async () => {
 		await mount();
 		const editor = editorIn(host);

@@ -947,7 +947,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		if (!view) return false;
 		if (view.state.doc.lines > 1) return true;
 		// By where the text starts and ends, not by its height: a heading or
-		// \`rows\` makes one line taller.
+		// `rows` makes one line taller.
 		const start = view.coordsAtPos(0, 1);
 		const end = view.coordsAtPos(view.state.doc.length, -1);
 		if (!start || !end) return false;

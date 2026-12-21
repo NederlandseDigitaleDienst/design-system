@@ -4,6 +4,10 @@ import { shortcutsAvailable } from './shortcut.js';
 
 /** The most rows an embedded editor shows, as the plain field does. */
 const MAX_ROWS = 10;
+/** What an editor has when nobody sets them: a framework sets the property and
+ *  not the attribute, so the value says whether the app did. */
+const DEFAULT_ROWS = 6;
+const DEFAULT_MAX_ROWS = 0;
 
 interface EmbeddedEditorOptions {
 	/** The editor asks to send, with Enter or Cmd/Ctrl+Enter. */
@@ -61,8 +65,8 @@ export class EmbeddedEditorController implements ReactiveController {
 		this._watch();
 		if (!editor) return;
 		editor.enterSends = true;
-		if (!editor.hasAttribute('rows')) editor.rows = 1;
-		if (!editor.hasAttribute('max-rows')) editor.maxRows = MAX_ROWS;
+		if (!editor.hasAttribute('rows') && (editor.rows ?? DEFAULT_ROWS) === DEFAULT_ROWS) editor.rows = 1;
+		if (!editor.hasAttribute('max-rows') && (editor.maxRows ?? DEFAULT_MAX_ROWS) === DEFAULT_MAX_ROWS) editor.maxRows = MAX_ROWS;
 	}
 
 	hostConnected(): void {

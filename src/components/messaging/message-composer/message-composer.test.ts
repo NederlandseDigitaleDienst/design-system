@@ -10,6 +10,7 @@ import '../../inputs/toggle-button/toggle-button.ts';
 import '../../actions/menu/menu.ts';
 import '../../content/attachment/attachment.ts';
 import '../../layout/container/container.ts';
+import '../../layout/sheet/sheet.ts';
 import '../messenger/messenger.ts';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.ts';
 import type { NLDDMessageComposer } from './message-composer.ts';
@@ -235,6 +236,24 @@ describe('nldd-message-composer', () => {
 		pressEnter(textarea(el));
 		expect(submitted).toBe('Hallo');
 		expect(el.value).toBe('');
+		cleanup(form);
+	});
+
+	it('sends nothing and keeps the text while another field of the form is not valid', async () => {
+		const form = await fixture<HTMLFormElement>('<form><input required><nldd-message-composer name="bericht"></nldd-message-composer></form>');
+		el = form.querySelector('nldd-message-composer')!;
+		await el.updateComplete;
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		const submitted = vi.fn((event: Event) => event.preventDefault());
+		form.addEventListener('submit', submitted);
+		type(el, 'Hallo');
+		await el.updateComplete;
+		pressEnter(textarea(el));
+		expect([sent.mock.calls.length, submitted.mock.calls.length, el.value]).toEqual([0, 0, 'Hallo']);
+		form.noValidate = true;
+		pressEnter(textarea(el));
+		expect([sent.mock.calls.length, submitted.mock.calls.length, el.value]).toEqual([1, 1, '']);
 		cleanup(form);
 	});
 
@@ -727,6 +746,113 @@ describe('nldd-message-composer', () => {
 			expect(hidden()).toBe(true);
 		});
 
+		const isHidden = (composer: NLDDMessageComposer) => composer.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden');
+
+		it('stays open in an nldd-sheet that a control opened, and gets the focus back', async () => {
+			el = await fixture(`
+				<div>
+					<nldd-message-composer>
+						<nldd-rich-text-editor></nldd-rich-text-editor>
+						${TOOLBAR}
+					</nldd-message-composer>
+					<nldd-sheet accessible-label="Link">
+						<input>
+					</nldd-sheet>
+				</div>
+			`);
+			const composer = el.querySelector('nldd-message-composer')!;
+			await waitForUpdate(composer);
+			composer.focus();
+			await waitForUpdate(composer);
+			const control = el.querySelector<HTMLElement>('nldd-toolbar nldd-icon-button, nldd-toolbar nldd-toggle-button')!;
+			control.focus();
+			await waitForUpdate(composer);
+			const sheet = el.querySelector('nldd-sheet')!;
+			sheet.show();
+			await waitForUpdate(sheet);
+			// WebKit gives the focus to the dialog, in the shadow root of the sheet.
+			sheet.shadowRoot!.querySelector('dialog')!.focus();
+			await waitForUpdate(composer);
+			expect(isHidden(composer)).toBe(false);
+			sheet.querySelector('input')!.focus();
+			await waitForUpdate(composer);
+			expect(isHidden(composer)).toBe(false);
+			sheet.hide();
+			await vi.waitFor(() => expect(sheet.shadowRoot!.querySelector('dialog')!.open).toBe(false));
+			await waitForUpdate(composer);
+			expect(isHidden(composer)).toBe(false);
+			expect(document.activeElement).toBe(control);
+		});
+
+		it('takes a press beside the controls of the formatting toolbar to the text, not one on a control', async () => {
+			el = await fixture(`
+				<nldd-message-composer style="width: 600px">
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+					${TOOLBAR}
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			el.focus();
+			await waitForUpdate(el);
+			const press = (target: Element): boolean => {
+				const event = new PointerEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, button: 0 });
+				target.dispatchEvent(event);
+				dispatchEvent(new PointerEvent('pointerup'));
+				return event.defaultPrevented;
+			};
+			const toolbar = el.querySelector('nldd-toolbar')!;
+			expect(press(toolbar.shadowRoot!.querySelector('.toolbar__items')!)).toBe(true);
+			const control = toolbar.querySelector('nldd-icon-button, nldd-toggle-button')!;
+			expect(press(control.shadowRoot!.querySelector('button')!)).toBe(false);
+		});
+
+		it('stays open while the window loses the focus, and not once the focus is gone', async () => {
+			el = await fixture(`
+				<nldd-message-composer>
+					<nldd-rich-text-editor></nldd-rich-text-editor>
+					${TOOLBAR}
+				</nldd-message-composer>
+			`);
+			await waitForUpdate(el);
+			el.focus();
+			await waitForUpdate(el);
+			const control = el.querySelector<HTMLElement>('nldd-toolbar nldd-icon-button, nldd-toolbar nldd-toggle-button')!;
+			control.focus();
+			await waitForUpdate(el);
+			// As the browser tells it: the focus goes nowhere, and stays where it is.
+			control.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true, relatedTarget: null }));
+			await waitForUpdate(el);
+			expect(isHidden(el)).toBe(false);
+			expect(document.activeElement).toBe(control);
+			control.shadowRoot!.querySelector('button')!.blur();
+			await waitForUpdate(el);
+			expect(isHidden(el)).toBe(true);
+		});
+
+		it('forgets the focus of an editor that is taken out or moves, also when no focusout says so', async () => {
+			// Safari fires none for what leaves the page.
+			const silence = (event: Event): void => event.stopImmediatePropagation();
+			for (const leave of ['remove', 'move'] as const) {
+				el = await fixture(`
+					<nldd-message-composer>
+						<nldd-rich-text-editor></nldd-rich-text-editor>
+						${TOOLBAR}
+					</nldd-message-composer>
+				`);
+				await waitForUpdate(el);
+				el.focus();
+				await waitForUpdate(el);
+				expect([el._editorTextFocused, el._focusWithin]).toEqual([true, true]);
+				addEventListener('focusout', silence, true);
+				if (leave === 'remove') el.querySelector('nldd-rich-text-editor')!.remove();
+				else el.parentElement!.append(el);
+				removeEventListener('focusout', silence, true);
+				await waitForUpdate(el);
+				expect([el._editorTextFocused, el._focusWithin]).toEqual([false, false]);
+				cleanup(el);
+			}
+		});
+
 		it('in a popover or dialog itself, closes when the focus goes to another control in it', async () => {
 			for (const overlay of ['div popover', 'dialog']) {
 				const tag = overlay.split(' ')[0];
@@ -1058,6 +1184,16 @@ describe('nldd-message-composer', () => {
 				// it has to fit beside the controls in a wide fallback font too.
 				composer.value = '# Kop';
 				await waitForUpdate(composer);
+				await settle();
+				await settle();
+				expect(stacked(composer)).toBe(false);
+				// Both on one line at the full width, so nothing changes size when
+				// the app sets the shorter one.
+				composer.value = 'De offerte van de dakisolatie staat in';
+				await settle();
+				await settle();
+				expect(stacked(composer)).toBe(true);
+				composer.value = 'Akkoord';
 				await settle();
 				await settle();
 				expect(stacked(composer)).toBe(false);
