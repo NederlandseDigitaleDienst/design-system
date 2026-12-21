@@ -24,7 +24,7 @@ export const attachmentStyles = css`
 		--_attachment-file-gap: var(--primitives-space-6);
 		--_attachment-image-lg-max-width: var(--primitives-area-320);
 		--_attachment-image-lg-max-height: var(--primitives-area-240);
-		--_attachment-loading-opacity: var(--primitives-opacity-40);
+		--_attachment-is-loading-image-opacity: var(--primitives-opacity-40);
 		--_attachment-icon-size: var(--primitives-space-32);
 		--_attachment-file-name-font: var(--primitives-font-body-sm-medium-tight);
 		--_attachment-dismiss-button-size: var(--semantics-controls-xs-min-size);
@@ -150,11 +150,11 @@ export const attachmentStyles = css`
 	}
 
 	.attachment.is-loading .attachment__image {
-		opacity: var(--_attachment-loading-opacity);
+		opacity: var(--_attachment-is-loading-image-opacity);
 	}
 
 
-	/* # Icon and activity indicator */
+	/* # Icon and progress circle */
 
 	.attachment__icon,
 	.attachment__progress-circle {
