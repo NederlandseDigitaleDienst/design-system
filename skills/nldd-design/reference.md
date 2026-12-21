@@ -5302,7 +5302,7 @@ Exports both NLDDProgressBar and NLDDProgressBarSegmentIndicator. A progress bar
 | `thickness` | `'sm'\|'md'\|'lg'` | How thick the bar is: 4, 8 or 16px (default: 'md') |
 | `text` | `string` | The label above the bar, and the name a screen reader hears for it |
 | `hide-text` | `boolean` | Leaves the label out of view: `text` is then only the name for a screen reader |
-| `value-text` | `string` | The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as "2 van 3 stappen" |
+| `value-text` | `string` | The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as "2 van 3 stappen". With named segments, or as a `distribution`, a screen reader hears the segments before it |
 | `value-format` | `'percentage'\|'absolute'\|'fraction'` | Format of the value: what shows, and what a screen reader hears with "voltooid" after it (default: 'percentage') |
 | `value-display` | `'inline'\|'tooltip'\|'none'` | Where the value shows: inline in the caption, in a tooltip on the bar, or hidden (default: 'inline'). Inline, the value stays on one line, at the end of the last line of the text, and the text breaks beside it, a word of at least 12 letters by syllable |
 | `indeterminate` | `boolean` | Shows a sliding indicator animation (only without segments) |
@@ -5350,7 +5350,7 @@ Exports both NLDDProgressCircle and NLDDProgressCircleSegmentIndicator. A circul
 | `icon-aligned` | `boolean` | Draws the ring at 5/6 of `size`, centered, with the line as thick as at `size`, so it lines up with an icon on the same grid, as nldd-activity-indicator does and `icon-aligned` on nldd-avatar |
 | `text` | `string` | The label below the circle, and the name a screen reader hears for it |
 | `hide-text` | `boolean` | Leaves the label out of view: `text` is then only the name for a screen reader |
-| `value-text` | `string` | The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes |
+| `value-text` | `string` | The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes. With named segments, or as a `distribution`, a screen reader hears the segments before it |
 | `value-format` | `'percentage'\|'absolute'\|'fraction'` | Format of the value: what shows, and what a screen reader hears with "voltooid" after it (default: 'percentage') |
 | `value-display` | `'inline'\|'tooltip'\|'none'` | Where the value shows: inline below the label, in a tooltip, or hidden (default: 'tooltip') |
 | `indeterminate` | `boolean` | Renders the rotating elastic arc animation |

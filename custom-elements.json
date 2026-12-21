@@ -59994,7 +59994,7 @@
               },
               "default": "''",
               "fieldName": "valueText",
-              "description": "The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as \"2 van 3 stappen\""
+              "description": "The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as \"2 van 3 stappen\". With named segments, or as a `distribution`, a screen reader hears the segments before it"
             },
             {
               "name": "value-format",
@@ -60455,7 +60455,7 @@
               },
               "default": "''",
               "fieldName": "valueText",
-              "description": "The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes"
+              "description": "The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes. With named segments, or as a `distribution`, a screen reader hears the segments before it"
             },
             {
               "name": "value-format",
@@ -61366,6 +61366,16 @@
                 "text": "boolean"
               },
               "description": "Whether there is a limit to count against.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_length",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "description": "A framework can have no text yet, and says so with null.",
               "readonly": true
             },
             {
@@ -64067,7 +64077,7 @@
               }
             }
           ],
-          "description": "The text of a control, with each emoji in an element of its own, so\nemojiText can put it in the middle of its place. A text without an\nemoji comes back as it is."
+          "description": "The text of a control, with each emoji in an element of its own, so\nemojiText can put it in the middle of its place. A text without an\nemoji comes back as it is, and so does what a framework sets that is no text,\nsuch as a number: Lit renders it."
         },
         {
           "kind": "variable",
@@ -66807,9 +66817,31 @@
               "type": {
                 "text": "Iterable<Node>"
               }
+            },
+            {
+              "name": "{ tasks = false }",
+              "default": "{}"
             }
           ],
-          "description": "What these nodes say, as HTML without anything of the page: no classes,\nstyles, controls or components, for the clipboard or for `toMarkdown()`. Of a\ncomponent it takes what is drawn, through its shadow root."
+          "description": "What these nodes say, as HTML without anything of the page: no classes,\nstyles, controls or components, for the clipboard or for `toMarkdown()`. Of a\ncomponent it takes what is drawn, through its shadow root. The box of a task is\nthe character for it, or with `tasks` a checkbox, which `toMarkdown()` writes\nas `[x]`."
+        },
+        {
+          "kind": "function",
+          "name": "toPlainText",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "nodes",
+              "type": {
+                "text": "Iterable<Node>"
+              }
+            }
+          ],
+          "description": "What these nodes say as one line of text, for a voice: an image says its\n`alt`."
         }
       ],
       "exports": [
@@ -66818,6 +66850,14 @@
           "name": "toPlainHtml",
           "declaration": {
             "name": "toPlainHtml",
+            "module": "src/utilities/nodes-to-plain-html.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "toPlainText",
+          "declaration": {
+            "name": "toPlainText",
             "module": "src/utilities/nodes-to-plain-html.ts"
           }
         }
