@@ -156,7 +156,8 @@ const DOCS = 'Documentatie';
 /** The sections on a page of their own, with nothing chosen yet. */
 const DOCS_PATH = '/documentatie/';
 
-/** Where the guides were before they moved under /handleidingen/. */
+/** Where the guides were before they moved under /handleidingen/, and a
+ *  component before it got another name. */
 const MOVED = {
 	'/aan-de-slag/': '/handleidingen/aan-de-slag/',
 	'/aan-de-slag/ai-assistent/': '/handleidingen/ai-assistent/',
@@ -167,6 +168,10 @@ const MOVED = {
 	'/vertalingen/': '/handleidingen/vertalingen/',
 	'/toegankelijkheid/': '/handleidingen/toegankelijkheid/',
 	'/handleidingen/': DOCS_PATH,
+	'/componenten/text-editor/': '/componenten/rich-text-editor/',
+	'/componenten/text-editor/voorbeelden/': '/componenten/rich-text-editor/voorbeelden/',
+	'/componenten/text-editor/api/': '/componenten/rich-text-editor/api/',
+	'/componenten/text-editor/lintregels/': '/componenten/rich-text-editor/lintregels/',
 };
 
 /** The section a page belongs to: the one whose path is the longest start of it. */
@@ -1629,7 +1634,9 @@ export function buildPages({ base = '/' } = {}) {
 				{ text: group.name, href: `/lintregels/${group.slug}/`, always: true },
 			);
 			// A rule had its page under the linter, and links to it are out there.
-			pages[`linter/${rule.id}/index.html`] = redirect(`${base === '/' ? '' : base.replace(/\/$/, '')}${rulePath(rule)}`);
+			const moved = redirect(`${base === '/' ? '' : base.replace(/\/$/, '')}${rulePath(rule)}`);
+			pages[`linter/${rule.id}/index.html`] = moved;
+			for (const alias of rule.aliases ?? []) pages[`lintregels/${alias}/index.html`] = moved;
 		}
 	}
 	const prefix = base === '/' ? '' : base.replace(/\/$/, '');

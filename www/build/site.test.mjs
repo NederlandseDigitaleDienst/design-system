@@ -26,7 +26,7 @@ test('every component with stories gets a page', () => {
 	// the icons page.
 	const files = storyFiles(resolve(repoRoot, 'src/components')).filter((file) => !file.endsWith('icon-gallery.stories.ts'));
 	assert.equal(counts.components, files.length);
-	const componentPages = Object.keys(pages).filter((path) => /^componenten\/[^/]+\/index\.html$/.test(path));
+	const componentPages = Object.keys(pages).filter((path) => /^componenten\/[^/]+\/index\.html$/.test(path) && !pages[path].includes('http-equiv="refresh"'));
 	assert.equal(componentPages.length, files.length);
 });
 
@@ -230,6 +230,12 @@ test('the lint rules are a section of their own, with the groups as its list', (
 	// A guide that moved under /handleidingen/ sends the reader on, to the same heading.
 	assert.match(pages['richtlijnen/index.html'], /location\.replace\("\/handleidingen\/richtlijnen\/" \+ location\.hash\)/);
 	assert.match(pages['aan-de-slag/ai-assistent/index.html'], /url=\/handleidingen\/ai-assistent\/"/);
+	// So do a component and a rule that got another name.
+	for (const tab of ['', 'voorbeelden/', 'api/', 'lintregels/']) {
+		assert.ok(pages[`componenten/rich-text-editor/${tab}index.html`], tab);
+		assert.ok(pages[`componenten/text-editor/${tab}index.html`].includes(`url=/componenten/rich-text-editor/${tab}"`), tab);
+	}
+	assert.match(pages['lintregels/text-editor-command-not-found/index.html'], /url=\/lintregels\/rich-text-editor-command-not-found\/"/);
 	// The guide about the linter ends with the way to every rule.
 	assert.match(pages['handleidingen/linter/index.html'], /href="\/lintregels\/"/);
 });
