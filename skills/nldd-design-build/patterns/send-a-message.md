@@ -17,7 +17,7 @@ nldd-shell
             ├─ nldd-title               slot="header", waar het over gaat
             ├─ nldd-title               heading-level="2", "Berichten"
             ├─ nldd-spacer              size="16"
-            ├─ nldd-message-list        variant="plain", no-scroll
+            ├─ nldd-message-list        variant="plain", no-scroll, no-avatars
             │    └─ nldd-message        een per bericht
             │         └─ nldd-attachment     slot="attachments", een per bestand of foto
             ├─ nldd-spacer              size="24"
