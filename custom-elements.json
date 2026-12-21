@@ -26757,6 +26757,24 @@
         },
         {
           "kind": "function",
+          "name": "typeaheadOpen",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "state",
+              "type": {
+                "text": "EditorState"
+              }
+            }
+          ],
+          "description": "Whether a list shows. Right after each letter its status is pending for a\nmoment, with nothing in view: Enter then sends, and Escape is for what is\naround the editor."
+        },
+        {
+          "kind": "function",
           "name": "typeaheads",
           "return": {
             "type": {
@@ -26816,6 +26834,14 @@
           "name": "typeaheadQueryAt",
           "declaration": {
             "name": "typeaheadQueryAt",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.mentions.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "typeaheadOpen",
+          "declaration": {
+            "name": "typeaheadOpen",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.mentions.ts"
           }
         },
@@ -68991,6 +69017,16 @@
               "description": "Hands focus back once `overlay` has closed."
             }
           ]
+        },
+        {
+          "kind": "function",
+          "name": "ignoreHeldKey",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "description": "Drops the repeats of a key that is still held down. For a component that\nmoves focus on the press of a key: held a moment longer, Enter would press\nthe control the focus went to as well, or send the text of a field."
         }
       ],
       "exports": [
@@ -69031,6 +69067,14 @@
           "name": "FocusReturn",
           "declaration": {
             "name": "FocusReturn",
+            "module": "src/utilities/return-focus.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ignoreHeldKey",
+          "declaration": {
+            "name": "ignoreHeldKey",
             "module": "src/utilities/return-focus.ts"
           }
         }
