@@ -13,6 +13,19 @@
  */
 import { nlddFileLevelJsdoc } from './scripts/lib/cem-nldd-jsdoc.js';
 
+/** An event that components send each other is dispatched under a constant, which
+ *  the analyzer lists by the name of that constant. */
+function withoutInternalEvents() {
+	return {
+		name: 'nldd-without-internal-events',
+		packageLinkPhase({ customElementsManifest }) {
+			for (const declaration of customElementsManifest.modules.flatMap((module) => module.declarations ?? [])) {
+				if (declaration.events) declaration.events = declaration.events.filter(({ name }) => !/^[A-Z_]+$/.test(name));
+			}
+		},
+	};
+}
+
 export default {
 	// The editors inherit their form API from the CodeMirror input base, so the
 	// manifest has to read that file to list it on them.
@@ -43,5 +56,5 @@ export default {
 	outdir: '.',
 	litelement: true,
 	dev: false,
-	plugins: [nlddFileLevelJsdoc()],
+	plugins: [nlddFileLevelJsdoc(), withoutInternalEvents()],
 };

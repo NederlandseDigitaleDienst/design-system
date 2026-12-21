@@ -81,7 +81,7 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, exclude) {
 			const source = readFileSync(filename, 'utf8');
 			// The lint pass skips a bundle, so a rename leaves it alone too.
 			if (isBundle(filename, source)) continue;
-			const change = isBuilt(filename, root) ? { source, fixed: 0 } : renameReferences(source, renamedTags, renamedAttributes, kindOf(filename));
+			const change = isBuilt(filename, root) ? { source, fixed: 0 } : renameReferences(source, renamedTags, kindOf(filename));
 			if (change.fixed > 0 && !isSymlink(filename) && isUtf8(filename)) {
 				writeFileSync(filename, change.source);
 				fixed += change.fixed;
@@ -169,7 +169,7 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 		}
 	}
 	const renamedAttributes = attributesOf(data.rules, renamedTags, renamedInMarkup);
-	const references = renamedTags.size > 0 || renamedAttributes.size > 0 ? fixReferences(renamedTags, renamedAttributes, paths, root, config.exclude) : undefined;
+	const references = renamedTags.size > 0 || renamedAttributes.length > 0 ? fixReferences(renamedTags, renamedAttributes, paths, root, config.exclude) : undefined;
 	// Not in `files`: what has our markup and was not read, so the summary can say so.
 	// Counted on the markup, so a suppressed `file-not-read` does not make it read.
 	const unread = inputs.filter(({ filename, source }) => isUnread(filename) && hasOurMarkup(source)).length;

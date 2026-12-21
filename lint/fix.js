@@ -377,28 +377,6 @@ function renameInScript(source, tag, to) {
 	return { text, count };
 }
 
-/** Whether an attribute at `at` is on an element of HTML or of the design system,
- *  that does not have the new name `to` yet. On a component of the app it is a
- *  prop, which that component declares. */
-function takesAttribute(source, at, to) {
-	const open = source.lastIndexOf('<', at);
-	const tag = open === -1 ? null : /^<([a-z][a-z\d]*|nldd-[a-z\d-]+)(?=\s)/.exec(source.slice(open, at));
-	if (!tag) return false;
-	// A `>` that is no arrow and stands in no value: the tag closed before it.
-	if (source.slice(open, at).replace(/"[^"]*"|'[^']*'|=>/g, '').includes('>')) return false;
-	const next = source.indexOf('<', at);
-	return source.slice(open, next === -1 ? undefined : next).search(nameIn(to)) === -1;
-}
-
-/** An attribute any element takes, where it can be nothing else: in markup, in a
- *  selector, or in a call that sets or reads it. */
-function renameAttribute(source, name, to) {
-	const inMarkup = replaceAll(source, new RegExp(`(?<=\\s)${escaped(name)}(?==)`, 'g'), to, (at) => takesAttribute(source, at, to));
-	const certain = `(?<=\\[\\s*)${escaped(name)}(?=\\s*[\\]=~|^$*])|(?<=\\b(?:[sg]et|has|remove|toggle)Attribute\\(\\s*["'\`])${escaped(name)}(?=["'\`])`;
-	const inCode = replaceAll(inMarkup.text, new RegExp(certain, 'g'), to);
-	return { text: inCode.text, count: inMarkup.count + inCode.count };
-}
-
 /** A selector stands before the brace of a rule, or on a line of a list that ends in a comma. */
 function renameInStyles(source, tag, to) {
 	let count = 0;
@@ -419,10 +397,9 @@ function renameInStyles(source, tag, to) {
 	return { text, count };
 }
 
-function replaceAll(source, pattern, to, applies = () => true) {
+function replaceAll(source, pattern, to) {
 	let count = 0;
-	const text = source.replace(pattern, (match, ...rest) => {
-		if (!applies(rest.find((part) => typeof part === 'number'))) return match;
+	const text = source.replace(pattern, () => {
 		count += 1;
 		return to;
 	});
@@ -434,11 +411,10 @@ function replaceAll(source, pattern, to, applies = () => true) {
  * import and a class anywhere, a tag in a stylesheet, in a selector call or in
  * markup in a script. Not in a file with a suppression, which may be about that
  * tag, or one that defines the old tag. The rest, `linesNaming` points at.
- * @param {Map<string, string>} renamedAttributes - what went along with a tag, from `attributesOf`
  * @param {'markup' | 'script' | 'styles'} kind
  * @returns {{ source: string, fixed: number }}
  */
-export function renameReferences(source, renamedTags, renamedAttributes, kind) {
+export function renameReferences(source, renamedTags, kind) {
 	let text = source;
 	let fixed = 0;
 	const apply = ({ text: changed, count }) => {
@@ -454,31 +430,30 @@ export function renameReferences(source, renamedTags, renamedAttributes, kind) {
 		if (kind === 'script') apply(renameInScript(text, from, to));
 		if (kind === 'styles') apply(renameInStyles(text, from, to));
 	}
-	if (!source.includes('nldd-lint-disable')) for (const [from, to] of renamedAttributes) apply(renameAttribute(text, from, to));
 	return { source: text, fixed };
 }
 
 /**
  * The attributes named after a tag that got another name, which stand on any
  * element, such as `text-editor-command` on the buttons of nldd-text-editor.
- * They are renamed elsewhere when that tag is, or when they were in the markup.
- * @returns {Map<string, string>}
+ * Elsewhere they can stand on a component of the app, so `linesNaming` only
+ * points at them, when that tag was renamed or they were in the markup.
+ * @returns {string[]}
  */
 export function attributesOf(rules, renamedTags, renamedInMarkup) {
 	const tags = rules.flatMap(({ fix, removed }) => (fix?.tag ? removed ?? [] : []));
-	const attributes = new Map();
-	for (const [from, to] of rules.flatMap(({ fix }) => Object.entries(fix?.rename ?? {}))) {
-		const tag = tags.find((name) => from.startsWith(`${name.replace(/^nldd-/, '')}-`));
-		if (tag && (renamedTags.has(tag) || renamedInMarkup.has(from))) attributes.set(from, to);
-	}
-	return attributes;
+	const attributes = rules.flatMap(({ fix }) => Object.keys(fix?.rename ?? {}));
+	return attributes.filter((name) => {
+		const tag = tags.find((old) => name.startsWith(`${old.replace(/^nldd-/, '')}-`));
+		return tag && (renamedTags.has(tag) || renamedInMarkup.has(name));
+	});
 }
 
 /** Lines that still name a renamed tag, its attributes or its translation keys, for someone to look at. */
 export function linesNaming(source, renamedTags, renamedAttributes) {
 	const names = [
 		...[...renamedTags.keys()].flatMap((tag) => [new RegExp(tagName(tag)), nameIn(translationKey(tag))]),
-		...[...renamedAttributes.keys()].map(nameIn),
+		...renamedAttributes.map(nameIn),
 	];
 	return source.split('\n').flatMap((line, index) => (names.some((name) => line.search(name) !== -1) ? [index + 1] : []));
 }

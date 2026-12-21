@@ -888,33 +888,19 @@ describe('--fix', () => {
 			assert.match(stderr, /Still uses an old name: b\.ts:2/);
 		});
 
-		it('takes the attributes named after the tag along in scripts and stylesheets', () => {
-			const script = "const a = html`<nldd-text-editor></nldd-text-editor><nldd-button text-editor-for=\"e\" text-editor-command=${name}></nldd-button>`;\nb.querySelectorAll('[text-editor-command=\"bold\"]');\nb.setAttribute('text-editor-for', 'e');\nlocalStorage.setItem('text-editor-command', 1);\nb.dataset['data-text-editor-for'];";
+		it('points at the attributes named after the tag in scripts and stylesheets', () => {
+			const script = "b.querySelectorAll('[text-editor-command]');\nb.dataset['data-text-editor-for'];";
+			const styles = '[text-editor-command] { margin: 0; }';
 			const markup = '<nldd-text-editor id="e" accessible-label="a"></nldd-text-editor>';
 			for (const html of [markup, '<nldd-button text="Vet" text-editor-for="e" text-editor-command="bold"></nldd-button>']) {
-				const root = project({ 'a.html': html, 'b.ts': script, 'c.css': '[text-editor-command] { margin: 0; }' });
+				const root = project({ 'a.html': html, 'b.ts': script, 'c.css': styles });
 				const { stderr } = run(root, 'lint', '--fix');
-				const fixed = read(root, 'b.ts').split('\n');
-				assert.match(fixed[0], /rich-text-editor-for="e" rich-text-editor-command=\$\{name\}/);
-				assert.equal(fixed[1], "b.querySelectorAll('[rich-text-editor-command=\"bold\"]');");
-				assert.equal(fixed[2], "b.setAttribute('rich-text-editor-for', 'e');");
-				assert.equal(fixed[3], "localStorage.setItem('text-editor-command', 1);");
-				assert.equal(fixed[4], "b.dataset['data-text-editor-for'];");
-				assert.match(stderr, /Still uses an old name: b\.ts:4/);
-				assert.doesNotMatch(stderr, /b\.ts:5/);
-				assert.equal(read(root, 'c.css'), '[rich-text-editor-command] { margin: 0; }');
+				assert.equal(read(root, 'b.ts'), script);
+				assert.equal(read(root, 'c.css'), styles);
+				assert.match(stderr, /Still uses an old name: b\.ts:1/);
+				assert.match(stderr, /Still uses an old name: c\.css:1/);
+				assert.doesNotMatch(stderr, /b\.ts:2/);
 			}
-		});
-
-		it('leaves the attributes on a component of the app, and an element that has both names, and points at them', () => {
-			const page = '<template>\n\t<nldd-text-editor id="e" accessible-label="a"></nldd-text-editor>\n\t<EditorToolbar text-editor-for="e" />\n\t<editor-toolbar text-editor-for="e"></editor-toolbar>\n</template>';
-			const both = 'const a = html`<nldd-button text-editor-command="bold" rich-text-editor-command="italic"></nldd-button>`;';
-			const root = project({ 'a.vue': page, 'b.ts': both, 'c.tsx': 'const a = <EditorToolbar text-editor-for="e" />;' });
-			const { stderr } = run(root, 'lint', '--fix');
-			assert.equal(read(root, 'a.vue'), page.replaceAll('nldd-text-editor', 'nldd-rich-text-editor'));
-			assert.equal(read(root, 'b.ts'), both);
-			assert.equal(read(root, 'c.tsx'), 'const a = <EditorToolbar text-editor-for="e" />;');
-			for (const line of ['a\\.vue:3', 'a\\.vue:4', 'b\\.ts:1', 'c\\.tsx:1']) assert.match(stderr, new RegExp(`Still uses an old name: ${line}`));
 		});
 
 		it('keeps a longer name that starts the same', () => {
