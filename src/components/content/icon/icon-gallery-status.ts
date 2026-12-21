@@ -42,6 +42,8 @@ export const NEW_ICONS = new Set([
 	'app-window',
 	'arrow-turn-up-left',
 	'arrow-turn-up-right',
+	'bird',
+	'bird-light',
 	'business-suitcase-light',
 	'component',
 	'cookie',

@@ -375,6 +375,8 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'tulip-light',
 		'bug',
 		'flower',
+		'bird',
+		'bird-light',
 	],
 	'Kaarten en plaatsen': [
 		'apartment-building',
