@@ -51,7 +51,7 @@ describe('toMarkdown', () => {
 	it('escapes only what would read as markup', () => {
 		const escaped = (text: string) => convert(`<p>${text}</p><hr>`).replace(/\n\n---$/, '');
 		expect(escaped('2 * 3, aantal_dagen, 1.5, - en C#')).toBe('2 * 3, aantal_dagen, 1.5, - en C#');
-		expect(escaped('*ster* _streep_ `code` ~~weg~~')).toBe('\\*ster\\* \\_streep\\_ \\`code\\` \\~~weg\\~~');
+		expect(escaped('*ster* _streep_ `code` ~~weg~~')).toBe('\\*ster\\* \\_streep\\_ \\`code\\` \\~\\~weg\\~\\~');
 		expect(escaped('[a](b) [los] &lt;b&gt; a &lt; b')).toBe('\\[a](b) [los] \\<b> a < b');
 		expect(escaped('# Kop')).toBe('\\# Kop');
 		expect(escaped('- Punt')).toBe('\\- Punt');
@@ -59,6 +59,14 @@ describe('toMarkdown', () => {
 		expect(escaped('&gt; Citaat')).toBe('\\> Citaat');
 		expect(escaped('==licht== a == b, a==b en ===')).toBe('\\==licht\\== a == b, a==b en ===');
 		expect(escaped('[los] en ]')).toBe('[los] en ]');
+	});
+
+	it('escapes a tilde only when two of them could strike the text between them', () => {
+		const escaped = (text: string) => convert(`<p>${text}</p><hr>`).replace(/\n\n---$/, '');
+		expect(escaped('~een~')).toBe('\\~een\\~');
+		expect(escaped('ongeveer ~5 euro')).toBe('ongeveer ~5 euro');
+		expect(escaped('a ~ b ~ c')).toBe('a ~ b ~ c');
+		expect(escaped('~~~')).toBe('\\~\\~\\~');
 	});
 
 	it('keeps an entity someone typed as text, and leaves any other ampersand', () => {
