@@ -49,6 +49,7 @@ import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { buttonStyles } from './button.styles.js';
+import { emojiText } from '../../../utilities/emoji-text.js';
 import { template } from './button.template.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
@@ -82,7 +83,7 @@ type PopupType = 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid';
 
 @customElement('nldd-button')
 export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddButtonTranslations)) {
-	static override styles = buttonStyles;
+	static override styles = [buttonStyles, emojiText];
 
 	// Form-associated so a type="submit"/"reset" button can drive its form.
 	// The inner <button> lives in the shadow root and has no form owner across

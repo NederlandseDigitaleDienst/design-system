@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit';
 import type { NLDDTag } from './tag.js';
+import { withEmoji } from '../../../utilities/emoji-text.js';
 
 export function template(component: NLDDTag) {
 	const variant = component._effectiveVariant;
@@ -25,7 +26,7 @@ export function template(component: NLDDTag) {
 			` : nothing}
 			${showText ? html`
 				<span class="tag__text">
-					${component._hasSlotText ? nothing : component.text}<slot></slot>
+					${component._hasSlotText ? nothing : withEmoji(component.text)}<slot></slot>
 				</span>
 			` : nothing}
 		</span>

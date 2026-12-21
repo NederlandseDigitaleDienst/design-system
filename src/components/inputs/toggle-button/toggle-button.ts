@@ -55,6 +55,7 @@ import type { RadioPosition } from '../../../utilities/radio-position.js';
 import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
 import { submitOnEnter } from '../../../utilities/implicit-submission.js';
 import { toggleButtonStyles } from './toggle-button.styles.js';
+import { emojiText } from '../../../utilities/emoji-text.js';
 import { toggleButtonTemplate } from './toggle-button.template.js';
 import './../../content/icon/icon.js';
 import type { NLDDTooltip } from '../../content/tooltip/tooltip.js';
@@ -72,7 +73,7 @@ export type ToggleButtonVariant = 'text' | 'icon' | 'icon-and-text';
 @customElement('nldd-toggle-button')
 export class NLDDToggleButton extends DescribedBy(FormAssociated(LitElement)) {
 
-	static override styles = toggleButtonStyles;
+	static override styles = [toggleButtonStyles, emojiText];
 
 	static formProperties = ['selected'];
 

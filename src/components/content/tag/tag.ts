@@ -28,6 +28,7 @@ import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { tagStyles } from './tag.styles.js';
+import { emojiText } from '../../../utilities/emoji-text.js';
 import { template } from './tag.template.js';
 import './../icon/icon.js';
 import { setState } from '../../../utilities/element-state.js';
@@ -63,7 +64,7 @@ type Variant = 'text' | 'icon' | 'icon-and-text';
 
 @customElement('nldd-tag')
 export class NLDDTag extends LitElement {
-	static override styles = tagStyles;
+	static override styles = [tagStyles, emojiText];
 
 	@property({ reflect: true, converter: reflectNonDefault<Variant | ''>('') })
 	variant: Variant | '' = '';

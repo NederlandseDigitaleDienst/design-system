@@ -2,6 +2,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDToggleButton } from './toggle-button.js';
 import { hasShortcut, shortcutLabel } from '../../../utilities/shortcut.js';
+import { withEmoji } from '../../../utilities/emoji-text.js';
 import '../../content/tooltip/tooltip.js';
 
 
@@ -61,7 +62,7 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 	};
 
 	const textContent = showText
-		? html`<span class="toggle-button__text">${component.text}</span>`
+		? html`<span class="toggle-button__text">${withEmoji(component.text)}</span>`
 		: nothing;
 
 	let result: TemplateResult;
