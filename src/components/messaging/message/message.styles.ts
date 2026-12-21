@@ -67,8 +67,9 @@ export const messageStyles = css`
 		--_message-typing-indicator-dot-pulse-opacity: var(--primitives-opacity-100);
 		--_message-plain-indicator-actions-inset: var(--primitives-space-4);
 		--_message-plain-actions-z-index: 1;
-		--_message-plain-actions-fade-size: var(--primitives-space-16);
-		--_message-plain-actions-fade-spread: var(--primitives-space-4);
+		--_message-plain-actions-fade-size: var(--primitives-space-20);
+		--_message-corner-surface-corner-radius: var(--primitives-space-12);
+		--_message-corner-surface-height: calc(var(--_message-plain-indicator-actions-inset) + var(--semantics-controls-sm-min-size));
 		--_message-action-row-padding-block-start: var(--primitives-space-4);
 		--_message-footer-padding-block-start: var(--primitives-space-2);
 		--_message-reactions-gap: var(--primitives-space-4);
@@ -571,11 +572,32 @@ export const messageStyles = css`
 		inset-inline-end: calc(-1 * var(--_message-plain-indicator-inline-inset));
 		z-index: var(--_message-plain-actions-z-index);
 		pointer-events: none;
-		overflow: clip;
-		padding-inline: calc(2 * var(--_message-plain-actions-fade-size)) var(--_message-plain-indicator-actions-inset);
+		padding-inline: var(--_message-plain-actions-fade-size) var(--_message-plain-indicator-actions-inset);
 		flex-direction: column;
 		justify-content: center;
 		align-items: flex-end;
+	}
+
+	/* The surface behind the actions. It clips at the edges of the indicator, so
+	   that the corner does not have to: that would cut the focus ring of a button. */
+	.message__corner-surface {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		overflow: clip;
+	}
+
+	/* It ends where the actions do. With a spread as large as its blur, the
+	   shadow starts at the full color, which is room enough around them. */
+	.message__corner-surface::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: var(--_message-plain-actions-fade-size) 0;
+		border-end-start-radius: var(--_message-corner-surface-corner-radius);
+		box-shadow: 0 0 calc(var(--_message-plain-actions-fade-size) / 2) calc(var(--_message-plain-actions-fade-size) / 2) var(--context-background-color);
+		background-color: var(--context-background-color);
+		height: var(--_message-corner-surface-height);
 	}
 
 	.message--plain.has-corner.is-continued .message__corner {
@@ -586,23 +608,11 @@ export const messageStyles = css`
 	   as the auto margin takes no negative space. */
 	.message__corner-content {
 		display: flex;
-		position: relative;
 		margin-block-end: auto;
 		pointer-events: auto;
 		padding-block: var(--_message-plain-indicator-actions-inset);
 		align-items: center;
 		gap: var(--_message-main-gap);
-	}
-
-	.message__corner-content::before {
-		content: '';
-		position: absolute;
-		inset-block: var(--_message-plain-indicator-actions-inset);
-		inset-inline: 0;
-		z-index: -1;
-		box-shadow: 0 0 var(--_message-plain-actions-fade-size) var(--_message-plain-actions-fade-spread) var(--context-background-color);
-		background-color: var(--context-background-color);
-		pointer-events: none;
 	}
 
 	.message__corner-time {
@@ -616,7 +626,8 @@ export const messageStyles = css`
 	/* No pointer events either: the first tap shows them, and must not press one
 	   that was not in view. Focus shows them only from the keyboard (has-focus). */
 	.message.has-actions:not(:hover, .has-focus, .shows-actions) .message__actions,
-	.message.has-corner:not(:hover, .has-focus, .shows-actions) .message__corner {
+	.message.has-corner:not(:hover, .has-focus, .shows-actions) .message__corner,
+	.message.has-corner:not(:hover, .has-focus, .shows-actions) .message__corner-content {
 		opacity: 0;
 		pointer-events: none;
 	}
@@ -624,7 +635,8 @@ export const messageStyles = css`
 	/* A finger leaves :hover behind where it tapped. */
 	@media (any-hover: none) {
 		.message.has-actions:hover:not(.has-focus, .shows-actions) .message__actions,
-		.message.has-corner:hover:not(.has-focus, .shows-actions) .message__corner {
+		.message.has-corner:hover:not(.has-focus, .shows-actions) .message__corner,
+		.message.has-corner:hover:not(.has-focus, .shows-actions) .message__corner-content {
 			opacity: 0;
 			pointer-events: none;
 		}

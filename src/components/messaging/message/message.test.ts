@@ -441,7 +441,11 @@ describe('nldd-message', () => {
 			const [height, width] = await measure('reply copy');
 			expect(height).toBeCloseTo(without[0], 0);
 			expect(width).toBeCloseTo(without[1], 0);
-			expect(getComputedStyle(el.shadowRoot!.querySelector('.message__corner-content')!, '::before').boxShadow).not.toBe('none');
+			// As high as the actions, not as the message: over a quote or a next line
+			// it would hide what no action stands over.
+			const fade = getComputedStyle(el.shadowRoot!.querySelector('.message__corner-surface')!, '::before');
+			expect(parseFloat(fade.height)).toBeCloseTo(4 + buttons().at(-1)!.getBoundingClientRect().height, 0);
+			expect(fade.boxShadow).not.toBe('none');
 			el._reactionsOpen = true;
 			await waitForUpdate(el);
 			const message = el.shadowRoot!.querySelector('.message')!;
@@ -540,14 +544,22 @@ describe('nldd-message', () => {
 			expect(corner.querySelector('.message__actions') !== null).toBe(actions.includes('copy'));
 			// In the corner, not in the column of the avatar.
 			expect(Math.round(corner.getBoundingClientRect().right)).toBeGreaterThan(Math.round(el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().left) + 200);
+			const content = corner.querySelector('.message__corner-content')!;
+			// Hidden, it takes no tap: the first one shows it, over the text below.
 			expect(getComputedStyle(corner).opacity).toBe('0');
+			expect(getComputedStyle(content).pointerEvents).toBe('none');
 			article.classList.add('shows-actions');
 			expect(getComputedStyle(corner).opacity).toBe('1');
+			expect(getComputedStyle(content).pointerEvents).toBe('auto');
 			// The fade stops where the surface of the message stops.
 			const surface = el.shadowRoot!.querySelector('.message')!.getBoundingClientRect();
 			const surfaceStyle = getComputedStyle(el.shadowRoot!.querySelector('.message')!, '::before');
 			const box = corner.getBoundingClientRect();
-			expect(getComputedStyle(corner).overflow).toBe('clip');
+			// The fade fills the corner; the corner does not clip the focus ring
+			// of a button that is taller than the surface.
+			expect(getComputedStyle(corner).overflow).toBe('visible');
+			const clip = getComputedStyle(corner.querySelector('.message__corner-surface')!);
+			expect([clip.overflow, clip.inset]).toEqual(['clip', '0px']);
 			// Without actions there is no surface: nothing to do with the message.
 			if (!actions.includes('copy')) {
 				expect(article.classList.contains('has-actions')).toBe(false);

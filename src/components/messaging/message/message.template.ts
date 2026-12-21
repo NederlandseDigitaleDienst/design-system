@@ -489,6 +489,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 			</div>
 			${plain && ((!row && hasActions) || component._cornerTime) ? html`
 				<div class="message__corner">
+					<div class="message__corner-surface"></div>
 					<div class="message__corner-content">
 						${component._cornerTime ? html`
 							<span class="message__corner-time"
