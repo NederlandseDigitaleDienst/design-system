@@ -144,6 +144,12 @@ export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLD
 		this.reconfigure(this._attrsCompartment, this._attrsExtension());
 	}
 
+	override willUpdate(changed: PropertyValues): void {
+		super.willUpdate(changed);
+		// Null, which React and Vue pass on, is no text, as on a native field.
+		this.value ??= '';
+	}
+
 	override firstUpdated(): void {
 		this._initialValue = this.value;
 		this.style.setProperty(this.rowsProperty, String(this.rows));
@@ -223,7 +229,7 @@ export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLD
 	};
 
 	override formValue(): FormValue {
-		return this.value;
+		return this.value ?? '';
 	}
 
 	formResetCallback(): void {

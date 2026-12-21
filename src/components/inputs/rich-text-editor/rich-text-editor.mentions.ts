@@ -1,5 +1,7 @@
 import {
 	autocompletion,
+	closeCompletion,
+	completionKeymap,
 	completionStatus,
 	currentCompletions,
 	startCompletion,
@@ -351,6 +353,24 @@ const emptyMessageField = StateField.define<EmptyMessage | null>({
 	}),
 });
 
+/** Whether a list shows. Right after each letter its status is pending for a
+ *  moment, with nothing in view: Enter then sends, and Escape is for what is
+ *  around the editor. */
+export function typeaheadOpen(state: EditorState): boolean {
+	return completionStatus(state) === 'active' || currentCompletions(state).length > 0;
+}
+
+/** The keys of a list, as CodeMirror has them, except that Escape only stays
+ *  here when there is a list to close. */
+const completionKeys = Prec.highest(keymap.of(completionKeymap.map((binding) => (binding.key !== 'Escape' ? binding : {
+	...binding,
+	run: (view: EditorView): boolean => {
+		const open = typeaheadOpen(view.state);
+		closeCompletion(view);
+		return open;
+	},
+}))));
+
 const emptyMessageClose = [
 	Prec.high(keymap.of([{
 		key: 'Escape',
@@ -490,10 +510,12 @@ export function typeaheads(
 		autocompletion({
 			override: [completionSource(getTypeaheads, onChoose, defaultEmptyText)],
 			icons: false,
+			defaultKeymap: false,
 			// Before the row's text (50): its avatar, icon or symbol.
 			addToOptions: [{ position: 20, render: renderLead }],
 			optionClass: rowClass,
 		}),
+		completionKeys,
 		reopenOnDelete,
 		emptyMessageField,
 		emptyMessageClose,

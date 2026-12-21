@@ -1,15 +1,17 @@
 import { EditorState, Transaction } from '@codemirror/state';
 
-/* Keeps an ordered list's numbers running in sequence. Markdown renders `1. 3. 5.`
- * as 1, 2, 3 regardless, but the *source* reads better when the digits actually
- * follow each other — so as soon as a line is recognized as an ordered item, the
- * whole list is renumbered. Every ordered list starts at 1 and each item increments.
- * An item is nested when it is indented at least as far as the text of the item
- * above (3 spaces under `1. `), as in CommonMark; less is the next item of the same
- * list. Nested lists number independently; returning to the parent indent
- * resumes its count. A run stays one list across a single blank line (a loose list),
- * but two or more blank lines end it — the next item starts a fresh list at 1, matching
- * CommonMark. Fenced code blocks are skipped (a `1.` there is literal).
+/* Keeps an ordered list's numbers running in sequence. Markdown renders
+ * `1. 3. 5.` as 1, 2, 3 regardless, but the *source* reads better when the
+ * digits actually follow each other — so as soon as a line is recognized as an
+ * ordered item, the whole list is renumbered. Every ordered list starts at 1
+ * and each item increments. An item is nested when it is indented at least as
+ * far as the text of the item above (3 spaces under `1. `), as in CommonMark;
+ * less is the next item of the same list. Nested lists number independently;
+ * returning to the parent indent resumes its count. A run stays one list across
+ * a single blank line (a loose list), but two or more blank lines end it — the
+ * next item starts a fresh list at 1. So does an item with the other sign after
+ * its number (`1)` after `1.`), as in CommonMark. Fenced code blocks are
+ * skipped (a `1.` there is literal).
  *
  * A line indented four spaces or more past the text of the item it is in (or
  * past the margin) is text, not an item, as the editor shows it.
@@ -28,7 +30,7 @@ import { EditorState, Transaction } from '@codemirror/state';
 // or the line end (an empty item). The lookahead keeps the marker out of the match
 // so only the digits are captured for a minimal, caret-friendly replacement. Applied
 // to the line *after* stripping any blockquote marker prefix.
-const ORDERED_RE = /^(\s*)(\d+)[.)](?=\s|$)/;
+const ORDERED_RE = /^(\s*)(\d+)([.)])(?=\s|$)/;
 // Leading blockquote markers: each level is up to 3 spaces + `>` + an optional single
 // space. Nested quotes repeat. Deliberately does NOT swallow the content indent after
 // the last `>`, so a nested list inside a quote keeps its own indent.
@@ -52,11 +54,12 @@ export interface RenumberChange {
  *  items run in sequence. Empty when everything is already in order. */
 export function renumberOrderedLists(doc: string): RenumberChange[] {
 	const changes: RenumberChange[] = [];
-	// A stack of the open list levels, deepest last: the (effective) indent of its marker,
-	// the column where the text of its last item starts (a line indented that far is
-	// inside the item), and the number its next item should take. The effective indent folds in the
-	// blockquote depth (BQ_UNIT per `>`) so quoted and unquoted lists never conflate.
-	const levels: { indent: number; content: number; next: number }[] = [];
+	// A stack of the open list levels, deepest last: the (effective) indent of its
+	// marker, the column where the text of its last item starts (a line indented
+	// that far is inside the item), the number its next item should take, and the
+	// sign after its numbers. The effective indent folds in the blockquote depth
+	// (BQ_UNIT per `>`) so quoted and unquoted lists never conflate.
+	const levels: { indent: number; content: number; next: number; sign: string }[] = [];
 	// The levels a line at this effective indent stays inside: those whose item text
 	// it reaches.
 	const inside = (indent: number): number => {
@@ -131,8 +134,9 @@ export function renumberOrderedLists(doc: string): RenumberChange[] {
 		// Inside every item it reaches: a new list under the deepest. Otherwise the next
 		// item of the first list whose item text it does not reach.
 		const k = inside(indent);
+		const sign = match[3];
 		let target: number;
-		if (k < levels.length) {
+		if (levels[k]?.sign === sign) {
 			levels.length = k + 1;
 			const level = levels[k];
 			target = level.next;
@@ -142,7 +146,8 @@ export function renumberOrderedLists(doc: string): RenumberChange[] {
 		} else {
 			// First item of a new (sub)list: every ordered list starts at 1.
 			target = 1;
-			levels.push({ indent, content: contentCol, next: 2 });
+			levels.length = k;
+			levels.push({ indent, content: contentCol, next: 2, sign });
 		}
 
 		const targetStr = String(target);

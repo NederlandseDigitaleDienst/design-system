@@ -351,6 +351,22 @@ describe('nldd-rich-text-editor typeahead without candidates', () => {
 		expect(message()).toBeNull();
 	});
 
+	it('leaves Escape to what is around the editor while no list shows yet', async () => {
+		el = await make('hoi @an', [], () => people);
+		const escape = () => {
+			const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+			el.view.contentDOM.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		startCompletion(el.view);
+		expect(completionStatus(el.view.state)).toBe('pending');
+		expect(escape()).toBe(false);
+		expect(completionStatus(el.view.state)).toBeNull();
+		await openList(el);
+		expect(escape()).toBe(true);
+		expect(completionStatus(el.view.state)).toBeNull();
+	});
+
 	it('works for your own lists too', async () => {
 		el = await make('zie #xyz', [{ trigger: '#', source: () => [], emptyText: () => 'Kies eerst een kanaal bij Aan' }]);
 		startCompletion(el.view);

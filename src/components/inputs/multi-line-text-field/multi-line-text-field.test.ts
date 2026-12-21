@@ -624,3 +624,15 @@ describe('nldd-multi-line-text-field – counter', () => {
 		expect(region.textContent).toBe('');
 	});
 });
+
+describe('nldd-multi-line-text-field without a value', () => {
+	it('stays in the form with no text when the app sets null', async () => {
+		const form = await fixture<HTMLFormElement>('<form><nldd-multi-line-text-field name="bericht" value="Hallo"></nldd-multi-line-text-field></form>');
+		const field = form.querySelector('nldd-multi-line-text-field')!;
+		await waitForUpdate(field);
+		(field as { value: string | null }).value = null;
+		await field.updateComplete;
+		expect([...new FormData(form)]).toEqual([['bericht', '']]);
+		cleanup(form);
+	});
+});

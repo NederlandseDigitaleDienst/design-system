@@ -253,7 +253,8 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	}
 
 	override formValue(): FormValue {
-		return this.value;
+		// Null, which React and Vue pass on, is no text, as on a native field.
+		return this.value ?? '';
 	}
 
 	public _handleInput(e: Event): void {

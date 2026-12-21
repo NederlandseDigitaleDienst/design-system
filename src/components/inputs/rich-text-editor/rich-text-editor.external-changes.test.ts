@@ -46,6 +46,17 @@ describe('nldd-rich-text-editor changes from outside', () => {
 		expect(el.view.state.sliceDoc(from, to)).toBe('Hallo');
 	});
 
+	it('takes null as no text', async () => {
+		const form = await fixture<HTMLFormElement>('<form><nldd-rich-text-editor name="bericht" accessible-label="t"></nldd-rich-text-editor></form>');
+		const editor = form.querySelector('nldd-rich-text-editor') as El;
+		editor.value = 'Hallo';
+		await editor.updateComplete;
+		(editor as { value: string | null }).value = null;
+		await editor.updateComplete;
+		expect([editor.value, editor.view.state.doc.toString(), ...new FormData(form)]).toEqual(['', '', ['bericht', '']]);
+		cleanup(form);
+	});
+
 	it('keeps a value set from outside out of the undo history', async () => {
 		el = await editor();
 		type(el, 12, '!');

@@ -1,22 +1,16 @@
 import { keymap, type EditorView } from '@codemirror/view';
 import { Prec, type EditorState, type Extension } from '@codemirror/state';
-import { completionStatus, currentCompletions } from '@codemirror/autocomplete';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { CODE_BLOCK_NODES, enclosingNamed } from './rich-text-editor.syntax.js';
 import { continueMarkup } from './rich-text-editor.list-input.js';
 import { selectsTask } from './rich-text-editor.tasks.js';
+import { typeaheadOpen } from './rich-text-editor.mentions.js';
 
 /** Whether the caret is in a code block, where Enter stays a new line. Looks at
  *  the node that ends at the caret: an unclosed fence runs to the end of the
  *  text, with the caret after its last character. */
 function caretInCodeBlock(state: EditorState): boolean {
 	return enclosingNamed(state, state.selection.main.head, -1, CODE_BLOCK_NODES) !== null;
-}
-
-/** Whether a typeahead shows. Right after each letter its status is pending for
- *  a moment, with nothing in view, and Enter then sends. */
-function typeaheadOpen(state: EditorState): boolean {
-	return completionStatus(state) === 'active' || currentCompletions(state).length > 0;
 }
 
 /**
