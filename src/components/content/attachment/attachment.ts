@@ -78,7 +78,7 @@ import { attachmentStyles } from './attachment.styles.js';
 import { attachmentTemplate, describeSheetTemplate } from './attachment.template.js';
 import { carryContext } from '../../../utilities/carried-context.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
-import { focusAsLastInput } from '../../../utilities/return-focus.js';
+import { focusAsLastInput, ignoreHeldKey } from '../../../utilities/return-focus.js';
 import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
 
 export type AttachmentSize = 'md' | 'lg';
@@ -276,7 +276,9 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	 *  the keyboard. */
 	private _handOnFocus(): void {
 		const target = this._focusTarget() ?? (isTouchMode() ? null : this.closest<HTMLElement>('nldd-message-composer'));
-		if (target) focusAsLastInput(target);
+		if (!target) return;
+		focusAsLastInput(target);
+		ignoreHeldKey();
 	}
 
 	private _focusTarget(): HTMLElement | undefined {

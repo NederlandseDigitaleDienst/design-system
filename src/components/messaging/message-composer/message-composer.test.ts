@@ -1533,6 +1533,21 @@ describe('nldd-message-composer', () => {
 			expect(frame(el).classList.contains('is-empty')).toBe(true);
 		});
 
+		it('leaves the focus alone after it moved in the page', async () => {
+			el = await fixture('<nldd-message-composer><button slot="top">Vraag</button></nldd-message-composer>');
+			await waitForUpdate(el);
+			const button = el.querySelector('button')!;
+			// @ts-expect-error lib.dom lacks focusVisible
+			button.focus({ focusVisible: true });
+			const wrapper = el.parentElement!;
+			const elsewhere = document.createElement('div');
+			wrapper.append(elsewhere);
+			elsewhere.append(el);
+			button.remove();
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBeNull();
+		});
+
 		it('does not count what else is in top', async () => {
 			el = await fixture('<nldd-message-composer><nldd-container slot="top"><button>Vraag</button></nldd-container></nldd-message-composer>');
 			await waitForUpdate(el);
@@ -1803,6 +1818,37 @@ describe('nldd-message-composer', () => {
 					el.append(attachment);
 				}
 				await vi.waitFor(() => expect(announced()).toBe('Een.pdf toegevoegd, Twee.pdf toegevoegd'));
+			});
+
+			it('why a file is refused, for one that arrives refused', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				el.addEventListener('attach', (event) => {
+					for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+						const attachment = document.createElement('nldd-attachment');
+						attachment.slot = 'attachments';
+						attachment.text = file.name;
+						attachment.invalid = true;
+						attachment.errorText = 'Groter dan 10 MB';
+						el.append(attachment);
+					}
+				});
+				paste(textarea(el), carrying([pdf()]));
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf: Groter dan 10 MB'));
+			});
+
+			it('nothing for a draft that comes back after a file the app refused', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				paste(textarea(el), carrying([new File(['a'], 'Archief.zip'), pdf()]));
+				show(pdf());
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf toegevoegd'));
+				el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent = '';
+				const now = performance.now() + 60_000;
+				const clock = vi.spyOn(performance, 'now').mockReturnValue(now);
+				show(new File(['a'], 'Concept.pdf'));
+				await waitForUpdate(el);
+				clock.mockRestore();
+				await new Promise((resolve) => setTimeout(resolve, 100));
+				expect(announced()).toBe('');
 			});
 
 			it('nothing for attachments the app puts there itself, such as a draft', async () => {

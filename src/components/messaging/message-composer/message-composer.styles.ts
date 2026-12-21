@@ -309,14 +309,13 @@ export const messageComposerStyles = css`
 
 	${scrollFade('.message-composer__input')}
 
+	/* An empty field is one line, however long the placeholder is. Not on the
+	   field itself: WebKit pastes text into a field that does not wrap with the
+	   line breaks and spaces of its own. */
 	.message-composer__input::placeholder {
+		overflow: hidden;
 		--context-content-color: var(--_message-composer-input-placeholder-color);
 		color: var(--_message-composer-input-placeholder-color);
-	}
-
-	/* An empty field is one line, however long the placeholder is. */
-	.message-composer__input:placeholder-shown {
-		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

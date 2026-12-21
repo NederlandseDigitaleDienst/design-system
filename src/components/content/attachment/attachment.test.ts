@@ -30,6 +30,22 @@ describe('nldd-attachment', () => {
 		}
 	});
 
+	it('presses nothing else while Enter is held on the button to try again', async () => {
+		const composer = await fixture<HTMLElement>('<nldd-message-composer><nldd-attachment slot="attachments" text="Offerte.pdf" invalid retryable dismissible></nldd-attachment></nldd-message-composer>');
+		el = composer.querySelector('nldd-attachment')!;
+		await waitForUpdate(el);
+		$('.attachment__retry-button')!.focus();
+		el.invalid = false;
+		await waitForUpdate(el);
+		const press = (repeat: boolean) => {
+			const event = new KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, composed: true, cancelable: true });
+			$('.attachment__dismiss-button nldd-icon-button')!.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		expect([press(true), press(true), press(false), press(true)]).toEqual([true, true, false, false]);
+		cleanup(composer);
+	});
+
 	it('renders without errors', async () => {
 		el = await fixture('<nldd-attachment></nldd-attachment>');
 		expect(el.shadowRoot).not.toBeNull();

@@ -153,6 +153,7 @@ import { releaseScrollFade, scrollFadeSize } from '../../../assets/styles/scroll
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
+import { ignoreHeldKey } from '../../../utilities/return-focus.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
@@ -207,6 +208,10 @@ function focusIsSomewhere(): boolean {
 	const active = focusedElement();
 	return active !== null && active !== document.body;
 }
+
+/** How long after the user added a file an attachment with another name still
+ *  counts as that file. */
+const AWAITED_DURATION_MS = 10_000;
 
 const OVERLAY = ':popover-open, dialog[open]';
 
@@ -424,9 +429,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The attachments the last sync saw, to tell which came and which went. */
 	private _knownAttachments: HTMLElement[] = [];
 
-	/** How many files the user added that have no attachment yet. Only those
-	 *  are announced: not the ones of a draft the app puts back. */
-	private _awaitedAttachments = 0;
+	/** The files the user added that have no attachment yet. Only those are
+	 *  announced: not the ones of a draft the app puts back. */
+	private _awaitedFiles: { name: string; since: number }[] = [];
 
 	/** Attachments the user dismissed, announced once the app removes them, and
 	 *  not the ones the app clears after sending. */
@@ -538,6 +543,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// Safari fires no focusout for what leaves the page with the focus in it.
 		this._focusWithin = false;
 		this._editorTextFocused = false;
+		this._focusInTop = null;
 	}
 
 	/** Whether a press in the text itself is focusing it, which puts the caret
@@ -923,7 +929,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _attach(files: File[]): void {
 		if (!files.length) return;
-		this._awaitedAttachments += files.length;
+		this._awaitedFiles.push(...files.map(({ name }) => ({ name, since: performance.now() })));
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them.
@@ -950,18 +956,36 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		sync();
 	}
 
+	/** Whether an attachment with this name shows a file the user added. An app
+	 *  can give it another name, so any file of a moment ago will do. A file it
+	 *  refused gets no attachment, and would stand for one that comes later. */
+	private _takeAwaited(name: string): boolean {
+		const recent = performance.now() - AWAITED_DURATION_MS;
+		const named = this._awaitedFiles.findIndex((file) => file.name === name);
+		const index = named >= 0 ? named : this._awaitedFiles.findIndex((file) => file.since > recent);
+		if (index < 0) return false;
+		this._awaitedFiles.splice(index, 1);
+		return true;
+	}
+
 	/** Tells a screen reader which attachments the user added or removed: one
 	 *  added by a drop or a paste shows nowhere near the focus, and one removed
 	 *  leaves no trace. */
 	private _announceAttachments(attachments: HTMLElement[]): void {
 		const before = this._knownAttachments;
 		this._knownAttachments = attachments;
-		const added = attachments.filter((attachment) => !before.includes(attachment)).slice(0, this._awaitedAttachments);
-		this._awaitedAttachments -= added.length;
-		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
 		const name = (attachment: Element): string => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || '';
+		// One that is refused says why. Its own live region arrives with that text
+		// already in it, and a screen reader skips that.
+		const addedText = (attachment: Element): string => {
+			const { invalid, _shownError } = attachment as Partial<NLDDAttachment>;
+			if (invalid) return `${name(attachment)}: ${_shownError}`;
+			return this._t('components.message-composer.attachment-added-text', { name: name(attachment) });
+		};
+		const added = attachments.filter((attachment) => !before.includes(attachment) && this._takeAwaited(name(attachment)));
+		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
 		const message = [
-			...added.filter(name).map((attachment) => this._t('components.message-composer.attachment-added-text', { name: name(attachment) })),
+			...added.filter(name).map(addedText),
 			...removed.filter(name).map((attachment) => this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })),
 		].join(', ');
 		if (message) this._live.say(message);
@@ -1030,6 +1054,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// Focus that the app or the user put somewhere else in the meantime stays there.
 		if (document.activeElement && document.activeElement !== document.body) return;
 		(neighbors.find((neighbor) => neighbor.isConnected) ?? this).focus();
+		ignoreHeldKey();
 	}
 
 	/** Follows what decides whether the text fits on one line: the room, the
@@ -1292,7 +1317,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			cancelable: true,
 		});
 		if (!this.dispatchEvent(send)) return;
-		this._awaitedAttachments = 0;
+		this._awaitedFiles = [];
 		// A listener can have changed the text that the form submits.
 		this.commitFormValue();
 		this.form?.requestSubmit();

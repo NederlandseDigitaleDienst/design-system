@@ -146,3 +146,20 @@ export class FocusReturn {
 		returnFocus(target, overlay);
 	}
 }
+
+/**
+ * Drops the repeats of a key that is still held down. For a component that
+ * moves focus on the press of a key: held a moment longer, Enter would press
+ * the control the focus went to as well, or send the text of a field.
+ */
+export function ignoreHeldKey(): void {
+	const stop = (event: KeyboardEvent): void => {
+		if (!event.repeat) {
+			window.removeEventListener('keydown', stop, true);
+			return;
+		}
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	};
+	window.addEventListener('keydown', stop, true);
+}
