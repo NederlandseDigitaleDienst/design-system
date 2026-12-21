@@ -35,6 +35,7 @@ export const fileFieldStyles = css`
 		--_file-field-file-icon-size: var(--primitives-space-24);
 		--_file-field-file-icon-gap: var(--primitives-space-8);
 		--_file-field-button-group-gap: var(--primitives-space-6);
+		--_file-field-text-block-padding: var(--primitives-space-8);
 		--_file-field-choose-text-color: var(--semantics-controls-is-selected-indicator-color);
 		--_file-field-choose-button-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
 		--_file-field-choose-button-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
@@ -75,6 +76,7 @@ export const fileFieldStyles = css`
 		--_file-field-validation-icon-size: var(--semantics-input-fields-sm-validation-icon-size);
 		--_file-field-file-icon-size: var(--primitives-space-20);
 		--_file-field-file-icon-gap: var(--primitives-space-6);
+		--_file-field-text-block-padding: var(--primitives-space-4);
 		--_file-field-choose-text-font: var(--semantics-buttons-sm-primary-text-font);
 		--_file-field-area-icon-size: var(--primitives-space-32);
 		--_file-field-area-min-height: var(--primitives-area-120);
@@ -243,7 +245,7 @@ export const fileFieldStyles = css`
 	}
 
 	.file-field__text {
-		padding-block: var(--primitives-space-8);
+		padding-block: var(--_file-field-text-block-padding);
 		white-space: normal;
 		${wrapUiText}
 		text-wrap: balance;

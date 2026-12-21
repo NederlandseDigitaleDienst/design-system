@@ -13,6 +13,14 @@ const ELLIPSIS = '…';
 /** Characters kept in view before `end`. */
 const END_LENGTH = 8;
 
+/** By what reads as one character: an emoji or a letter with a separate accent,
+ *  as a file name from a Mac can have, is more than one in a string. */
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+function charactersOf(text: string): string[] {
+	return Array.from(segmenter.segment(text), ({ segment }) => segment);
+}
+
 /** `end` when the text ends in it, otherwise nothing. */
 function endOf(text: string, end: string): string {
 	return end && text.endsWith(end) ? end : '';
@@ -20,7 +28,7 @@ function endOf(text: string, end: string): string {
 
 /** Where the characters that stay begin. A space goes with the start, so it does
  *  not show beside the ellipsis. */
-function tailIndex(base: string): number {
+function tailIndex(base: string[]): number {
 	let cut = Math.max(0, base.length - END_LENGTH);
 	while (cut < base.length && base[cut] === ' ') cut += 1;
 	return cut;
@@ -30,18 +38,18 @@ function tailIndex(base: string): number {
  *  end, the last characters and `end`, that stays. */
 export function splitForTruncation(text: string, end = ''): [string, string] {
 	const kept = endOf(text, end);
-	const base = text.slice(0, text.length - kept.length);
+	const base = charactersOf(text.slice(0, text.length - kept.length));
 	const cut = tailIndex(base);
-	return [base.slice(0, cut), base.slice(cut) + kept];
+	return [base.slice(0, cut).join(''), base.slice(cut).join('') + kept];
 }
 
 /** `kept` characters of `base` around an ellipsis: the start shortened first,
  *  and only when it is gone, the characters at the end. */
-function compose(base: string, end: string, kept: number): string {
+function compose(base: string[], end: string, kept: number): string {
 	const cut = tailIndex(base);
 	const tailLength = base.length - cut;
-	if (kept >= tailLength) return `${base.slice(0, kept - tailLength).trimEnd()}${ELLIPSIS}${base.slice(cut)}${end}`;
-	return `${ELLIPSIS}${base.slice(base.length - kept).trimStart()}${end}`;
+	if (kept >= tailLength) return `${base.slice(0, kept - tailLength).join('').trimEnd()}${ELLIPSIS}${base.slice(cut).join('')}${end}`;
+	return `${ELLIPSIS}${base.slice(base.length - kept).join('').trimStart()}${end}`;
 }
 
 /**
@@ -56,7 +64,7 @@ export function truncateMiddleToFit(
 ): { text: string; truncated: boolean } {
 	if (fits(text)) return { text, truncated: false };
 	const kept = endOf(text, end);
-	const base = text.slice(0, text.length - kept.length);
+	const base = charactersOf(text.slice(0, text.length - kept.length));
 	let low = 0;
 	let high = base.length - 1;
 	while (low < high) {

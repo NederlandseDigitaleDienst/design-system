@@ -37,6 +37,14 @@ describe('splitForTruncation', () => {
 		expect(splitForTruncation('Aanvraag dakisolatie A-1042')).toEqual(['Aanvraag dakisolati', 'e A-1042']);
 	});
 
+	it('cuts between characters, not in an emoji or before a separate accent', () => {
+		expect(splitForTruncation('Vakantie 😀1234567.pdf', '.pdf')).toEqual(['Vakantie ', '😀1234567.pdf']);
+		expect(splitForTruncation('Notulen cafe\u0301bezoekt.pdf', '.pdf')).toEqual(['Notulen caf', 'e\u0301bezoekt.pdf']);
+		for (let width = 5; width < 22; width++) {
+			expect(truncateMiddleToFit('Vakantie 😀👩‍💻1234567.pdf', within(width), { end: '.pdf' }).text).not.toMatch(/\p{Surrogate}/u);
+		}
+	});
+
 	it('ignores an end the text does not end in', () => {
 		expect(splitForTruncation('notities', '.pdf')).toEqual(['', 'notities']);
 	});
