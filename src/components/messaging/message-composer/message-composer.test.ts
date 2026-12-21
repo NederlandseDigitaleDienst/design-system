@@ -1052,8 +1052,9 @@ describe('nldd-message-composer', () => {
 				expect(padding()).not.toBe(above);
 				composer._setBesideWidth(null, true);
 				expect(padding()).toBe(above);
-				// A heading makes the line taller, not a second one.
-				composer.value = '# Dakisolatie';
+				// A heading makes the line taller, not a second one. A short one, as
+				// it has to fit beside the controls in a wide fallback font too.
+				composer.value = '# Kop';
 				await waitForUpdate(composer);
 				await settle();
 				await settle();
