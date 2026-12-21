@@ -1,5 +1,5 @@
 import { Marked } from 'marked';
-import { toPlainHtml } from '../utilities/plain-html.js';
+import { toPlainHtml } from '../utilities/nodes-to-plain-html.js';
 
 function richText(...content: Node[]): HTMLElement {
 	const text = document.createElement('nldd-rich-text');

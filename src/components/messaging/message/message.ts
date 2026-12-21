@@ -199,7 +199,7 @@ import { slottedNodes } from '../../../utilities/slot-content.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
-import { toPlainHtml } from '../../../utilities/plain-html.js';
+import { toPlainHtml } from '../../../utilities/nodes-to-plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
 import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
 import { messageStyles } from './message.styles.js';

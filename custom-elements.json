@@ -66718,6 +66718,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/nodes-to-plain-html.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "toPlainHtml",
+          "return": {
+            "type": {
+              "text": "DocumentFragment"
+            }
+          },
+          "parameters": [
+            {
+              "name": "nodes",
+              "type": {
+                "text": "Iterable<Node>"
+              }
+            }
+          ],
+          "description": "What these nodes say, as HTML without anything of the page: no classes,\nstyles, controls or components, for the clipboard or for `toMarkdown()`. Of a\ncomponent it takes what is drawn, through its shadow root."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "toPlainHtml",
+          "declaration": {
+            "name": "toPlainHtml",
+            "module": "src/utilities/nodes-to-plain-html.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/os.ts",
       "declarations": [
         {
@@ -68004,40 +68038,6 @@
           "declaration": {
             "name": "PickerPopoverController",
             "module": "src/utilities/picker-popover-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/plain-html.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "toPlainHtml",
-          "return": {
-            "type": {
-              "text": "DocumentFragment"
-            }
-          },
-          "parameters": [
-            {
-              "name": "nodes",
-              "type": {
-                "text": "Iterable<Node>"
-              }
-            }
-          ],
-          "description": "What these nodes say, as HTML without anything of the page: no classes,\nstyles, controls or components, for the clipboard or for `toMarkdown()`. Of a\ncomponent it takes what is drawn, through its shadow root."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "toPlainHtml",
-          "declaration": {
-            "name": "toPlainHtml",
-            "module": "src/utilities/plain-html.ts"
           }
         }
       ]
