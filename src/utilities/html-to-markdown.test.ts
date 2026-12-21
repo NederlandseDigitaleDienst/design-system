@@ -185,6 +185,46 @@ describe('toMarkdown', () => {
 		expect([nested.getAttribute('start'), nested.textContent!.trim()]).toEqual(['3', 'Drie']);
 	});
 
+	it('keeps lists apart that stand in elements of their own, or with an empty one between them', () => {
+		expect(convert('<ol><li>a</li></ol><p></p><ol><li>b</li></ol>')).toBe('1. a\n\n1) b');
+		expect(convert('<div><ol><li>a</li></ol></div><div><ol><li>b</li></ol></div>')).toBe('1. a\n\n1) b');
+		expect(convert('<div><ul><li>a</li></ul></div><div>tussen</div><div><ul><li>b</li></ul></div>')).toBe('- a\n\ntussen\n\n- b');
+	});
+
+	it('keeps text after a nested list, quote or table out of that block', () => {
+		const items = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = marked.parse(convert(html), { async: false });
+			return template.content;
+		};
+		for (const inner of ['<ul><li>Offerte</li></ul>', '<blockquote>Offerte</blockquote>', '<table><tr><th>Offerte</th></tr></table>']) {
+			const content = items(`<ul><li>Stukken${inner}Graag voor vrijdag</li><li>Foto</li></ul>`);
+			expect(content.querySelector('li li, blockquote, table')!.textContent!.trim(), inner).toBe('Offerte');
+			expect(content.querySelectorAll('ul:not(ul ul) > li').length, inner).toBe(2);
+		}
+		expect(convert('<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>')).toBe('- a\n  - b\n- c');
+	});
+
+	it('puts a mark around the words, and not around a line break at their edge', () => {
+		expect(convert('<p><b>Kop<br></b>tekst</p>')).toBe('**Kop**\\\ntekst');
+		expect(convert('<p>tekst<i><br>nadruk</i></p>')).toBe('tekst\\\n*nadruk*');
+	});
+
+	it('keeps a web address whole', () => {
+		const hrefs = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = marked.parse(convert(html), { async: false });
+			return [...template.content.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+		};
+		for (const address of ['https://x.nl/a', 'https://nl.wikipedia.org/wiki/Foo_(bar)', 'https://x.nl/~jan', 'https://x.nl/*a*/b']) {
+			expect(hrefs(`<p>Zie ${address}<br>Groet, <b>Anouk</b></p>`), address).toEqual([address]);
+			expect(hrefs(`<p>Zie <a href="${address}">${address}</a><br>Groet</p>`), address).toEqual([address]);
+		}
+		expect(hrefs('<p><b>Zie</b> *https://x.nl* en _https://x.nl_</p>')).toEqual(['https://x.nl', 'https://x.nl']);
+		expect(convert('<p><b>Zie</b> *https://x.nl*</p>')).toBe('**Zie** \\*https://x.nl*');
+		expect(convert('<p><a href="https://x.nl/a">Zaak</a><br>Groet</p>')).toBe('[Zaak](https://x.nl/a)\\\nGroet');
+	});
+
 	it('writes a checkbox in an item as a task', () => {
 		expect(convert('<ul><li><input type="checkbox" checked>Klaar</li><li><input type="checkbox">Open</li></ul>')).toBe('- [x] Klaar\n- [ ] Open');
 	});

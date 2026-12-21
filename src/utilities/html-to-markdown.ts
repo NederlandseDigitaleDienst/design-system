@@ -17,18 +17,25 @@ export function hasMarkup(root: ParentNode): boolean {
 	return root.querySelector(MARKUP) !== null;
 }
 
+/** A web address without markup of its own, which a renderer makes a link of.
+ *  With a sign right after it: a backslash before that would go along. */
+const ADDRESS = /(?<=^|[\s*_~(])(?:https?:\/\/|www\.)[^\s<]*[^\s<\\]/gi;
+
 /** A backslash before what would read as markup, and before nothing else: a
  *  name like `aantal_dagen` or a sum like `2 * 3` stays as it is, and so does
  *  an ampersand that starts no entity (`&nbsp;`). A backslash at the end gets
  *  one too, as what comes after it is not known here: a mark, or a line break
  *  that it would take away. In the text of a link or an image a bracket of
- *  either kind would end or start it, so there every bracket gets one. `strikes`
+ *  either kind would end or start it, so there every bracket gets one. A web
+ *  address elsewhere stays whole: a backslash in it would be part of it. `strikes`
  *  says that another `~` stands elsewhere in the same block. */
 function escapeText(text: string, inBrackets = false, strikes = false): string {
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
+	const addresses = inBrackets ? [] : [...text.matchAll(ADDRESS)].map(({ 0: address, index }) => [index, index + address.length]);
 	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<]|~+|={2,}|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
 		if (match === ']' && !inBrackets) return match;
+		if (addresses.some(([start, end]) => at >= start && at < end)) return match;
 		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
 		const before = text[at - 1];
 		const after = text[at + match.length];
@@ -59,9 +66,10 @@ function escapeLine(line: string): string {
 	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>|^_(?=(\s*_){2,}$)/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
 
-/** The mark goes against the words: `** tekst**` is not bold. */
+/** The mark goes against the words: `** tekst**` is not bold, and neither is a
+ *  line break with its backslash. */
 function mark(text: string, sign: string): string {
-	const [, before, words, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)!;
+	const [, before, words, after] = /^((?:\\\n|\s)*)([\s\S]*?)((?:\\\n|\s)*)$/.exec(text)!;
 	return words ? `${before}${sign}${words}${sign}${after}` : text;
 }
 
@@ -147,6 +155,11 @@ function itemParts(item: Element, escape: Escape): string[] {
 	return [box ? `[${box.checked ? 'x' : ' '}] ${text}` : text, ...rest];
 }
 
+/** A part of an item that takes the line under it along, as if that were its own. */
+const TAKES_NEXT_LINE = /^(?:[-*] |\d+[.)] |>|\|)/;
+/** A part that starts a block of its own, whatever stands above it. */
+const STARTS_BLOCK = /^(?:[-*] |\d+[.)] |#{1,6} |```)/;
+
 /** `other` takes the other marker: with the same one it would go on with the
  *  list before it. */
 function list(element: Element, escape: Escape, other = false): string {
@@ -159,8 +172,11 @@ function list(element: Element, escape: Escape, other = false): string {
 	const loose = [...element.children].some((item) => item.querySelectorAll(':scope > p').length > 1);
 	return items.map((parts) => {
 		const marker = element.localName === 'ol' ? `${number++}${other ? ')' : '.'} ` : `${other ? '*' : '-'} `;
-		// Right under a text, only a list that starts at 1 is one.
-		const content = parts.reduce((all, part) => `${all}${loose || /^(?!1[.)])\d+[.)] /.test(part) ? '\n\n' : '\n'}${part}`);
+		const content = parts.reduce((all, part, index) => {
+			// Right under a text, only a list that starts at 1 is one.
+			const air = loose || /^(?!1[.)])\d+[.)] /.test(part) || (TAKES_NEXT_LINE.test(parts[index - 1]) && !STARTS_BLOCK.test(part));
+			return `${all}${air ? '\n\n' : '\n'}${part}`;
+		});
 		return marker + indent(content, ' '.repeat(marker.length));
 	}).join(loose ? '\n\n' : '\n');
 }
@@ -175,7 +191,7 @@ function table(element: Element, escape: Escape): string[] {
 	return [...(caption ? blocks(caption, escape) : []), [line(head), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join('\n')];
 }
 
-function block(element: Element, escape: Escape): string[] {
+function block(element: Element, escape: Escape, last: LastWritten): string[] {
 	const name = element.localName;
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
@@ -199,19 +215,25 @@ function block(element: Element, escape: Escape): string[] {
 			return [lines.join('\n')];
 		}
 		case 'summary': return [mark(inline(element.childNodes, escape), '**').trim()];
-		default: return blocks(element, escape);
+		default: return blocks(element, escape, last);
 	}
 }
 
-function blocks(parent: Node, escape: Escape): string[] {
+/** The list that was written last, when nothing was written after it. Shared with
+ *  what an element without a meaning of its own holds, such as a `div`. */
+interface LastWritten {
+	list: { name: string; other: boolean } | null;
+}
+
+function blocks(parent: Node, escape: Escape, last: LastWritten = { list: null }): string[] {
 	const out: string[] = [];
 	let run: Node[] = [];
-	let previous = null as { name: string; other: boolean } | null;
 	const flush = () => {
-		const text = inline(run, escape).split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n').replace(/^(\\?\n)+|(\\?\n)+$/g, '').trim();
+		// A web address takes the backslash of a line break right after it along.
+		const text = inline(run, escape).replace(/(?<!\]\(<?)((?:https?:\/\/|www\.)[^\s<]*)\\\n/gi, '$1 \\\n').split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n').replace(/^(\\?\n)+|(\\?\n)+$/g, '').trim();
 		if (text) {
 			out.push(text);
-			previous = null;
+			last.list = null;
 		}
 		run = [];
 	};
@@ -219,12 +241,16 @@ function blocks(parent: Node, escape: Escape): string[] {
 		if (isBlock(node)) {
 			flush();
 			if (node.localName === 'ul' || node.localName === 'ol') {
-				const other: boolean = previous?.name === node.localName && !previous.other;
-				out.push(list(node, escape, other));
-				previous = { name: node.localName, other };
+				const other = last.list?.name === node.localName && !last.list.other;
+				const text = list(node, escape, other);
+				if (!text) continue;
+				out.push(text);
+				last.list = { name: node.localName, other };
 			} else {
-				out.push(...block(node, escape));
-				previous = null;
+				const before = last.list;
+				const written = block(node, escape, last);
+				out.push(...written);
+				if (last.list === before && written.some(Boolean)) last.list = null;
 			}
 		} else run.push(node);
 	}
