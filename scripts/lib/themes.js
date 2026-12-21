@@ -724,14 +724,15 @@ function accentTextTokens(name, button) {
 /**
  * Status-theme tokens on a light tint that take the theme color in dark mode
  * only: in light mode light red reads as pink, so there they stay gray. The
- * accent-tinted surface is not among them: in dark mode it would match the
- * critical-tinted one, and an accent banner would read as an error.
+ * accent-tinted surface at rest is not among them, only its hover and press:
+ * in dark mode it would match the critical-tinted one, and an accent banner
+ * would read as an error.
  */
 export const STATUS_TINT_IN_DARK = new Set([
-	'--components-card-is-hovered-background-color',
-	'--components-card-is-hovered-highlight-border-color',
-	'--components-card-is-active-background-color',
-	'--components-card-is-active-highlight-border-color',
+	'--semantics-surfaces-accent-tinted-is-hovered-background-color',
+	'--semantics-surfaces-accent-tinted-is-hovered-highlight-border-color',
+	'--semantics-surfaces-accent-tinted-is-active-background-color',
+	'--semantics-surfaces-accent-tinted-is-active-highlight-border-color',
 	'--components-message-outgoing-background-color',
 	'--components-rich-text-editor-drag-ghost-background-color',
 ]);
@@ -792,7 +793,6 @@ const SECTIONS = [
 	['# Components', null],
 	['## Badge', '--components-badge-'],
 	['## Banner', '--components-banner-'],
-	['## Card', '--components-card-'],
 	['## Code editor', '--components-code-editor-'],
 	['## Date picker', '--components-date-picker-'],
 	['## Inline dialog', '--components-inline-dialog-'],

@@ -12,10 +12,10 @@ export const cardStyles = css`
 	:host {
 		--_card-background-color: var(--semantics-surfaces-base-background-color);
 		--_card-highlight-border-color: var(--semantics-surfaces-base-highlight-border-color);
-		--_card-is-hovered-background-color: light-dark(var(--primitives-color-neutral-25), var(--primitives-color-neutral-150));
-		--_card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
-		--_card-is-active-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-200));
-		--_card-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
+		--_card-is-hovered-background-color: var(--semantics-surfaces-base-is-hovered-background-color);
+		--_card-is-hovered-highlight-border-color: var(--semantics-surfaces-base-is-hovered-highlight-border-color);
+		--_card-is-active-background-color: var(--semantics-surfaces-base-is-active-background-color);
+		--_card-is-active-highlight-border-color: var(--semantics-surfaces-base-is-active-highlight-border-color);
 		--_card-corner-radius: var(--semantics-surfaces-corner-radius);
 		--_card-box-shadow: none;
 		--_card-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
@@ -37,19 +37,19 @@ export const cardStyles = css`
 	:host([background="tinted"]) {
 		--_card-background-color: var(--semantics-surfaces-tinted-background-color);
 		--_card-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
-		--_card-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-100));
-		--_card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
-		--_card-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-150));
-		--_card-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
+		--_card-is-hovered-background-color: var(--semantics-surfaces-tinted-is-hovered-background-color);
+		--_card-is-hovered-highlight-border-color: var(--semantics-surfaces-tinted-is-hovered-highlight-border-color);
+		--_card-is-active-background-color: var(--semantics-surfaces-tinted-is-active-background-color);
+		--_card-is-active-highlight-border-color: var(--semantics-surfaces-tinted-is-active-highlight-border-color);
 	}
 
 	:host([background="accent-tinted"]) {
 		--_card-background-color: var(--semantics-surfaces-accent-tinted-background-color);
 		--_card-highlight-border-color: var(--semantics-surfaces-accent-tinted-highlight-border-color);
-		--_card-is-hovered-background-color: var(--components-card-is-hovered-background-color);
-		--_card-is-hovered-highlight-border-color: var(--components-card-is-hovered-highlight-border-color);
-		--_card-is-active-background-color: var(--components-card-is-active-background-color);
-		--_card-is-active-highlight-border-color: var(--components-card-is-active-highlight-border-color);
+		--_card-is-hovered-background-color: var(--semantics-surfaces-accent-tinted-is-hovered-background-color);
+		--_card-is-hovered-highlight-border-color: var(--semantics-surfaces-accent-tinted-is-hovered-highlight-border-color);
+		--_card-is-active-background-color: var(--semantics-surfaces-accent-tinted-is-active-background-color);
+		--_card-is-active-highlight-border-color: var(--semantics-surfaces-accent-tinted-is-active-highlight-border-color);
 	}
 
 

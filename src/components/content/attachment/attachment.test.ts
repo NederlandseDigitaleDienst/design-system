@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDAttachment } from './attachment.js';
@@ -17,6 +18,28 @@ describe('nldd-attachment', () => {
 	it('renders without errors', async () => {
 		el = await fixture('<nldd-attachment></nldd-attachment>');
 		expect(el.shadowRoot).not.toBeNull();
+	});
+
+	it.each(['tinted', 'base'])('steps the %s surface and its border up on hover when it is a link, as a card does', async (background) => {
+		const unload = loadTokens();
+		try {
+			el = await fixture(`<nldd-attachment text="Offerte.pdf" href="/offerte.pdf" background="${background}"></nldd-attachment>`);
+			const main = $('a.attachment__main')!;
+			const look = () => [getComputedStyle(main).backgroundColor, getComputedStyle(main, '::after').borderTopColor];
+			const probe = document.createElement('div');
+			el.after(probe);
+			const color = (name: string) => {
+				probe.style.color = `var(--semantics-surfaces-${background}-${name})`;
+				return getComputedStyle(probe).color;
+			};
+			expect(look()).toEqual([color('background-color'), color('highlight-border-color')]);
+			await userEvent.hover(main);
+			expect(look()).toEqual([color('is-hovered-background-color'), color('is-hovered-highlight-border-color')]);
+			probe.remove();
+		} finally {
+			await userEvent.unhover(document.body);
+			unload();
+		}
 	});
 
 	it('pairs its border with its surface', async () => {

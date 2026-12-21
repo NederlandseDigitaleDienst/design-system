@@ -951,13 +951,22 @@
 	--semantics-surfaces-ring-thickness: var(--primitives-border-width-regular);
 	--semantics-surfaces-base-background-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-neutral-100));
 	--semantics-surfaces-base-highlight-border-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-200));
-	--semantics-surfaces-base-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-150));
+	--semantics-surfaces-base-is-hovered-background-color: light-dark(var(--primitives-color-neutral-25), var(--primitives-color-neutral-150));
+	--semantics-surfaces-base-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
+	--semantics-surfaces-base-is-active-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-200));
+	--semantics-surfaces-base-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
 	--semantics-surfaces-tinted-background-color: light-dark(var(--primitives-color-neutral-25), var(--primitives-color-neutral-75));
 	--semantics-surfaces-tinted-highlight-border-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-200));
-	--semantics-surfaces-tinted-is-hovered-background-color: var(--primitives-color-neutral-50);
+	--semantics-surfaces-tinted-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-100));
+	--semantics-surfaces-tinted-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
+	--semantics-surfaces-tinted-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-150));
+	--semantics-surfaces-tinted-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
 	--semantics-surfaces-accent-tinted-background-color: light-dark(var(--primitives-color-accent-25), var(--primitives-color-accent-75));
 	--semantics-surfaces-accent-tinted-highlight-border-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-200));
-	--semantics-surfaces-accent-tinted-is-hovered-background-color: var(--primitives-color-accent-50);
+	--semantics-surfaces-accent-tinted-is-hovered-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-100));
+	--semantics-surfaces-accent-tinted-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
+	--semantics-surfaces-accent-tinted-is-active-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
+	--semantics-surfaces-accent-tinted-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-300));
 	--semantics-surfaces-accent-filled-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-250));
 	--semantics-surfaces-accent-filled-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-300));
 	--semantics-surfaces-success-tinted-background-color: light-dark(var(--primitives-color-success-50), var(--primitives-color-success-75));
@@ -1820,14 +1829,6 @@
 	/* ## Banner */
 
 	--components-banner-accent-icon-color: var(--primitives-color-accent-700);
-
-
-	/* ## Card */
-
-	--components-card-is-hovered-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-100));
-	--components-card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
-	--components-card-is-active-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
-	--components-card-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-300));
 
 
 	/* ## Date picker */

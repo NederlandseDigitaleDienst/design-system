@@ -42,6 +42,9 @@ export const attachmentStyles = css`
 		--_attachment-is-hovered-background-color: var(--_attachment-tinted-is-hovered-background-color);
 		--_attachment-tinted-is-hovered-background-color: var(--semantics-surfaces-tinted-is-hovered-background-color);
 		--_attachment-base-is-hovered-background-color: var(--semantics-surfaces-base-is-hovered-background-color);
+		--_attachment-is-hovered-highlight-border-color: var(--_attachment-tinted-is-hovered-highlight-border-color);
+		--_attachment-tinted-is-hovered-highlight-border-color: var(--semantics-surfaces-tinted-is-hovered-highlight-border-color);
+		--_attachment-base-is-hovered-highlight-border-color: var(--semantics-surfaces-base-is-hovered-highlight-border-color);
 
 		${inheritedTextReset}
 		display: block;
@@ -54,6 +57,7 @@ export const attachmentStyles = css`
 		--_attachment-background-color: var(--_attachment-base-background-color);
 		--_attachment-highlight-border-color: var(--_attachment-base-highlight-border-color);
 		--_attachment-is-hovered-background-color: var(--_attachment-base-is-hovered-background-color);
+		--_attachment-is-hovered-highlight-border-color: var(--_attachment-base-is-hovered-highlight-border-color);
 	}
 
 	:host([invalid]) {
@@ -278,6 +282,10 @@ export const attachmentStyles = css`
 			--context-background-color: var(--_attachment-is-hovered-background-color);
 			background-color: var(--_attachment-is-hovered-background-color);
 		}
+
+		a.attachment__main:hover::after {
+			border-color: var(--_attachment-is-hovered-highlight-border-color);
+		}
 	}
 
 
@@ -305,7 +313,8 @@ export const attachmentStyles = css`
 			border-color: CanvasText;
 		}
 
-		a.attachment__main::after {
+		a.attachment__main::after,
+		a.attachment__main:hover::after {
 			border-color: LinkText;
 		}
 

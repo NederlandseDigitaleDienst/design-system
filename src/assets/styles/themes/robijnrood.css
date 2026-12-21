@@ -72,7 +72,10 @@
 
 	--semantics-surfaces-accent-tinted-background-color: light-dark(var(--primitives-color-neutral-25), var(--primitives-color-neutral-75));
 	--semantics-surfaces-accent-tinted-highlight-border-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-200));
-	--semantics-surfaces-accent-tinted-is-hovered-background-color: var(--primitives-color-neutral-50);
+	--semantics-surfaces-accent-tinted-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-accent-100));
+	--semantics-surfaces-accent-tinted-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
+	--semantics-surfaces-accent-tinted-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
+	--semantics-surfaces-accent-tinted-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
 	--semantics-surfaces-accent-filled-background-color: light-dark(var(--primitives-color-accent-550), var(--primitives-color-accent-450));
 	--semantics-surfaces-accent-filled-highlight-border-color: light-dark(var(--primitives-color-accent-600), var(--primitives-color-accent-500));
 
@@ -202,14 +205,6 @@
 	/* ## Banner */
 
 	--components-banner-accent-icon-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-neutral-975));
-
-
-	/* ## Card */
-
-	--components-card-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-accent-100));
-	--components-card-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-250));
-	--components-card-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
-	--components-card-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-300));
 
 
 	/* ## Date picker */
