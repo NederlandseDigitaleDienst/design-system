@@ -668,7 +668,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		// a button Enter presses it.
 		if (this._editor || !event.composedPath().includes(this._editField!) || !sendsOnEnter(event)) return;
 		event.preventDefault();
-		this._saveEdit();
+		// Held down on the item that started the edit, it saves nothing.
+		if (!event.repeat) this._saveEdit();
 	};
 
 	/** @internal */
@@ -938,10 +939,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
-	/** Grows from nothing, once it has rendered. The list follows the height. */
+	/** Grows from nothing, once it has rendered. The list follows the height. Not
+	 *  with text in it, such as an answer that was coming when the conversation
+	 *  opened: the list looks where to open while it would still be small. */
 	private async _open(): Promise<void> {
 		await this.updateComplete;
-		if (this._still || this.hidden || !this.isConnected) return;
+		if (this._still || this.hidden || this._hasText || !this.isConnected) return;
 		const height = this.getBoundingClientRect().height;
 		this._resizing?.cancel();
 		this._resizing = this.animate(

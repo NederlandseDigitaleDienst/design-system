@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fromMarkdown, fromTyped, now } from './message-text.js';
+import { fromMarkdown, fromTyped, now, streamAnswer } from './message-text.js';
 
 describe('de tekst van een bericht', () => {
 	it('houdt de regeleinden en alinea\'s van wat iemand typt', () => {
@@ -16,6 +16,16 @@ describe('de tekst van een bericht', () => {
 		expect(fromMarkdown('Er **mist**\nnog een foto').innerHTML.trim()).toBe('<p>Er <strong>mist</strong><br>nog een foto</p>');
 		const unsafe = fromMarkdown('[a](javascript:alert(1)) <img src="/x" onerror="alert(1)"> <script>alert(1)</script>');
 		expect(unsafe.querySelector('script, [onerror], [href]')).toBeNull();
+	});
+
+	it('sluit het vorige antwoord af als er een nieuw komt', () => {
+		const make = () => Object.assign(document.createElement('div'), { busy: true });
+		const composer = Object.assign(document.createElement('div'), { busy: false });
+		const [first, second] = [make(), make()];
+		streamAnswer(first, composer, 'Een lang antwoord');
+		streamAnswer(second, composer, 'Nog een antwoord');
+		expect([first.busy, second.busy, composer.busy]).toEqual([false, true, true]);
+		composer.busy = false;
 	});
 
 	it('geeft de tijd van nu als de lokale datetime van een bericht, op de minuut', () => {

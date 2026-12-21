@@ -46,8 +46,8 @@ export function now(date = new Date()): string {
 
 type Busy = HTMLElement & { busy: boolean };
 
-/** The answer each composer is writing now, so a new one stops it. */
-const streams = new WeakMap<Busy, number>();
+/** The answer that comes in for each composer, so a new one ends it. */
+const streams = new WeakMap<Busy, { answer: Busy; timer: number }>();
 
 /**
  * Writes `text` into an answer that came in `busy`, word by word, the way a
@@ -58,16 +58,21 @@ export function streamAnswer(answer: Busy, composer: Busy, text: string): void {
 	const words = text.split(' ');
 	const content = fromTyped('');
 	let shown = 0;
-	window.clearInterval(streams.get(composer));
+	const before = streams.get(composer);
+	if (before) {
+		window.clearInterval(before.timer);
+		before.answer.busy = false;
+	}
 	composer.busy = true;
-	streams.set(composer, window.setInterval(() => {
+	const timer = window.setInterval(() => {
 		if (shown === 0) answer.append(content);
 		shown += 1;
 		content.firstElementChild!.textContent = words.slice(0, shown).join(' ');
 		if (shown === words.length || !composer.busy) {
-			window.clearInterval(streams.get(composer));
+			window.clearInterval(timer);
 			answer.busy = false;
 			composer.busy = false;
 		}
-	}, 120));
+	}, 120);
+	streams.set(composer, { answer, timer });
 }

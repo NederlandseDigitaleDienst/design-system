@@ -87,6 +87,11 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		if (this.hasUpdated) this.requestUpdate();
 	}
 
+	override willUpdate(): void {
+		// Null and undefined, which a framework passes on, are no moment.
+		this.datetime ??= '';
+	}
+
 	override updated(): void {
 		this._watchMidnight();
 	}

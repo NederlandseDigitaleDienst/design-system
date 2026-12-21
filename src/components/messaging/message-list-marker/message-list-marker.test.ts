@@ -163,6 +163,17 @@ describe('nldd-message-list-marker', () => {
 			expect(shadow.querySelector('p')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Noor Bakker is toegevoegd 09:10');
 		});
 
+		it('takes null and undefined as no moment', async () => {
+			for (const datetime of [null, undefined]) {
+				await make('variant="system" text="Noor Bakker is toegevoegd"');
+				(el as unknown as { datetime: unknown }).datetime = datetime;
+				el.text = 'Bram is weg';
+				await el.updateComplete;
+				expect(text()).toBe('Bram is weg');
+				cleanup(el);
+			}
+		});
+
 		it('shows no time for a date alone', async () => {
 			const shadow = await make(`variant="system" text="Het gesprek is gesloten" datetime="${daysAgo(0)}"`);
 			expect(shadow.querySelector('time')).toBeNull();

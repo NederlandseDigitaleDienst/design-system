@@ -445,6 +445,26 @@ describe('nldd-message-list', () => {
 
 		const fresh = Array.from({ length: 10 }, (_, i) => message('Bram', `Nieuw ${i}`)).join('');
 
+		it('also with a marker whose variant is set as a property, and an answer that is still coming', async () => {
+			for (const after of [fresh, `<nldd-message author="AI" ai busy><div style="height: 900px">Antwoord</div></nldd-message>`]) {
+				const list = document.createElement('nldd-message-list');
+				list.style.height = '300px';
+				list.innerHTML = read;
+				const line = document.createElement('nldd-message-list-marker');
+				line.variant = 'new';
+				list.append(line);
+				list.insertAdjacentHTML('beforeend', after);
+				el = await fixture<NLDDMessageList>('<nldd-message-list></nldd-message-list>');
+				const host = el.parentElement!;
+				el.replaceWith(list);
+				el = list;
+				await frame();
+				await frame();
+				expect(top(line)).toBeCloseTo(parseFloat(getComputedStyle(scroller()).paddingTop), 0);
+				host.remove();
+			}
+		});
+
 		it('not when the app goes to a message first', async () => {
 			el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="height: 300px">${message('Anouk', 'Eerste', 'id="r1"')}${read}${marker}${fresh}</nldd-message-list>`);
 			await el.updateComplete;
@@ -960,6 +980,63 @@ describe('nldd-message-list', () => {
 		el.loading = true;
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector('nldd-activity-indicator')!.getAttribute('text')).toBe('Oudere berichten laden');
+	});
+
+	it('goes to the latest when asked before it has rendered, instead of to the new messages', async () => {
+		const list = document.createElement('nldd-message-list');
+		expect(() => list.scrollToLatest()).not.toThrow();
+		list.style.height = '300px';
+		const many = Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
+		list.innerHTML = `${many}<nldd-message-list-marker variant="new"></nldd-message-list-marker>${many}`;
+		el = await fixture<NLDDMessageList>('<nldd-message-list></nldd-message-list>');
+		el.replaceWith(list);
+		el = list;
+		await frame();
+		await frame();
+		expect(atEnd()).toBe(true);
+	});
+
+	it('goes where the app asked while it was not shown', async () => {
+		const many = Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`, `id="b${i}"`)).join('');
+		await make(many);
+		const pane = el.parentElement!;
+		pane.style.display = 'none';
+		await frame();
+		el.goToMessage('b2');
+		await frame();
+		pane.style.display = '';
+		const box = (element: Element) => element.getBoundingClientRect();
+		await vi.waitFor(() => {
+			expect(box(messages()[2]).top).toBeGreaterThanOrEqual(box(scroller()).top);
+			expect(box(messages()[2]).bottom).toBeLessThanOrEqual(box(scroller()).bottom);
+		});
+		pane.style.display = 'none';
+		await frame();
+		el.scrollToLatest();
+		await frame();
+		pane.style.display = '';
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
+	});
+
+	it('lets a reader scroll up while an answer grows with every frame', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + '<nldd-message author="AI" ai busy><p>Antwoord</p></nldd-message>');
+		expect(atEnd()).toBe(true);
+		const answer = messages().at(-1)!;
+		const grow = setInterval(() => answer.insertAdjacentHTML('beforeend', '<p style="height: 20px; margin: 0">Regel</p>'), 40);
+		const left = (): number => scroller().scrollHeight - scroller().clientHeight - scroller().scrollTop;
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		// A line can be in that the list follows in the next frame.
+		expect(left()).toBeLessThanOrEqual(40);
+		for (let i = 0; i < 6; i++) {
+			scroller().dispatchEvent(new WheelEvent('wheel', { deltaY: -40, bubbles: true, composed: true }));
+			scroller().scrollTop -= 40;
+			await new Promise((resolve) => setTimeout(resolve, 40));
+		}
+		const place = scroller().scrollTop;
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		clearInterval(grow);
+		expect(scroller().scrollTop).toBeCloseTo(place, -1);
+		expect(atEnd()).toBe(false);
 	});
 
 	describe('a quote that links to a message', () => {
