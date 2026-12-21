@@ -28,8 +28,8 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 				</div>
 			</div>
 			${component.noScroll ? nothing : html`
-				<div class="message-list__latest-button-anchor">
-					<div class="message-list__latest-button"
+				<div class="message-list__go-to-latest-button-anchor">
+					<div class="message-list__go-to-latest-button"
 						?hidden=${component._atEnd || component._latestInView}
 					>
 						${component._newCount ? html`

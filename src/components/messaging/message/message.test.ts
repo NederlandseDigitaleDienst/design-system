@@ -56,7 +56,7 @@ describe('nldd-message', () => {
 	});
 
 	describe('the time of a bubble', () => {
-		const time = () => el.shadowRoot!.querySelector<HTMLElement>('.message__bubble-time')!;
+		const time = () => el.shadowRoot!.querySelector<HTMLElement>('.message__bubble-metadata')!;
 		const content = () => el.shadowRoot!.querySelector<HTMLElement>('.message__content')!;
 		const lastLine = () => {
 			const range = document.createRange();
@@ -75,7 +75,7 @@ describe('nldd-message', () => {
 			expect(own.top).toBeGreaterThanOrEqual(box.top);
 			expect(own.bottom).toBeLessThanOrEqual(box.bottom);
 			// The header still has it, for the name of the article, out of view.
-			expect(el.shadowRoot!.querySelector('.message__header .message__time')!.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+			expect(el.shadowRoot!.querySelector('.message__header .message__header-time')!.getBoundingClientRect().width).toBeLessThanOrEqual(1);
 		});
 
 		it('stands on the last line, at its end, where it fits', async () => {
@@ -83,7 +83,7 @@ describe('nldd-message', () => {
 			await waitForUpdate(el);
 			const line = lastLine();
 			const own = time().getBoundingClientRect();
-			expect(el._timeFits).toBe(true);
+			expect(el._metadataFits).toBe(true);
 			expect(own.left).toBeGreaterThanOrEqual(line.right);
 			expect(own.top).toBeLessThan(line.bottom);
 			expect(own.bottom).toBeLessThanOrEqual(content().getBoundingClientRect().bottom);
@@ -99,14 +99,14 @@ describe('nldd-message', () => {
 			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 300px"><p style="margin: 0; text-align-last: justify">${'Een lange regel tekst die de bubbel vult. '.repeat(4)}</p></nldd-message>`);
 			await waitForUpdate(el);
 			const own = time().getBoundingClientRect();
-			expect(el._timeFits).toBe(false);
+			expect(el._metadataFits).toBe(false);
 			expect(own.top).toBeGreaterThanOrEqual(lastLine().bottom - 1);
 		});
 
 		it('measures again when the conversation gets narrower', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 800px"><p style="margin: 0">Ja, graag. Dan kan team Uitvoering verder.</p></nldd-message>');
 			await waitForUpdate(el);
-			expect(el._timeFits).toBe(true);
+			expect(el._metadataFits).toBe(true);
 			el.style.width = '200px';
 			await new Promise((resolve) => setTimeout(resolve, 100));
 			await waitForUpdate(el);
@@ -118,7 +118,7 @@ describe('nldd-message', () => {
 		it('measures again when the app changes the style of the text', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 260px"><p style="margin: 0">Hallo daar</p></nldd-message>');
 			await waitForUpdate(el);
-			expect(el._timeFits).toBe(true);
+			expect(el._metadataFits).toBe(true);
 			el.querySelector('p')!.style.fontSize = '40px';
 			await new Promise((resolve) => setTimeout(resolve, 100));
 			await waitForUpdate(el);
@@ -136,7 +136,7 @@ describe('nldd-message', () => {
 				el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
 				await waitForUpdate(el);
 				for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
-				const measure = vi.spyOn(el, '_measureTime');
+				const measure = vi.spyOn(el, '_measureMetadata');
 				delete (document.fonts as { status?: string }).status;
 				loaded();
 				await vi.waitFor(() => expect(measure).toHaveBeenCalled());
@@ -159,7 +159,7 @@ describe('nldd-message', () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" edited><p style="margin: 0">Hallo</p></nldd-message>');
 			await waitForUpdate(el);
 			expect(time().textContent!.replace(/\s+/g, ' ').trim()).toBe('Bewerkt 14:32');
-			expect(el._timeFits).toBe(true);
+			expect(el._metadataFits).toBe(true);
 			const header = el.shadowRoot!.getElementById(el.shadowRoot!.querySelector('article')!.getAttribute('aria-labelledby')!)!;
 			expect(header.textContent!.replace(/\s+/g, ' ').trim()).toBe('Anouk Bewerkt 14:32');
 			// Without a time, it still says so.
@@ -171,16 +171,16 @@ describe('nldd-message', () => {
 		it('says "Bewerkt" in the header of a plain message, before the time', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" variant="plain" author="Anouk" datetime="2026-12-10T14:32" edited>Hallo</nldd-message>');
 			await waitForUpdate(el);
-			const edited = el.shadowRoot!.querySelector('.message__header .message__edited')!;
+			const edited = el.shadowRoot!.querySelector('.message__header .message__header-edited-label')!;
 			expect(edited.checkVisibility()).toBe(true);
-			expect(edited.compareDocumentPosition(el.shadowRoot!.querySelector('.message__time')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+			expect(edited.compareDocumentPosition(el.shadowRoot!.querySelector('.message__header-time')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		});
 
 		it('is not in a plain message, which has it in its header', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Anouk" datetime="2026-12-10T14:32">Hallo</nldd-message>');
 			await waitForUpdate(el);
-			expect(el.shadowRoot!.querySelector('.message__bubble-time')).toBeNull();
-			expect(el.shadowRoot!.querySelector('.message__header .message__time')!.checkVisibility()).toBe(true);
+			expect(el.shadowRoot!.querySelector('.message__bubble-metadata')).toBeNull();
+			expect(el.shadowRoot!.querySelector('.message__header .message__header-time')!.checkVisibility()).toBe(true);
 		});
 
 		describe('in a long conversation', () => {
@@ -190,10 +190,10 @@ describe('nldd-message', () => {
 			afterEach(() => vi.restoreAllMocks());
 
 			it('measures every message once, after all of them rendered, when they come in together', async () => {
-				const measure = Message().prototype._measureTime;
+				const measure = Message().prototype._measureMetadata;
 				let messages: NLDDMessage[] = [];
 				const reads: { message: NLDDMessage; rendered: number }[] = [];
-				vi.spyOn(Message().prototype, '_measureTime').mockImplementation(function (this: NLDDMessage) {
+				vi.spyOn(Message().prototype, '_measureMetadata').mockImplementation(function (this: NLDDMessage) {
 					reads.push({ message: this, rendered: messages.filter((message) => message.hasUpdated).length });
 					return measure.call(this);
 				});
@@ -207,14 +207,14 @@ describe('nldd-message', () => {
 				expect(reads[0].rendered).toBe(100);
 				expect(reads).toHaveLength(100);
 				expect(new Set(reads.map((read) => read.message)).size).toBe(100);
-				expect(messages.every((message) => message._timeFits)).toBe(true);
+				expect(messages.every((message) => message._metadataFits)).toBe(true);
 			});
 
 			it('does not measure again for an update that moves nothing, such as the pointer over it', async () => {
 				el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
 				await waitForUpdate(el);
 				await frames();
-				const measure = vi.spyOn(Message().prototype, '_measureTime');
+				const measure = vi.spyOn(Message().prototype, '_measureMetadata');
 				el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
 				await waitForUpdate(el);
 				expect(el._pointerIn).toBe(true);
@@ -251,13 +251,13 @@ describe('nldd-message', () => {
 			</nldd-message>`);
 			await waitForUpdate(el);
 			const shadow = el.shadowRoot!;
-			expect(shadow.querySelector('.message__deleted')!.textContent!.trim()).toBe('Dit bericht is verwijderd');
+			expect(shadow.querySelector('.message__deleted-text')!.textContent!.trim()).toBe('Dit bericht is verwijderd');
 			expect(el.querySelector('p')!.checkVisibility()).toBe(false);
 			for (const part of ['.message__quote', '.message__footer', '.message__error', '.message__actions', '.message__reactions']) {
 				expect(shadow.querySelector<HTMLElement>(part)?.checkVisibility() ?? false, part).toBe(false);
 			}
-			expect(shadow.querySelector('.message__edited')).toBeNull();
-			expect(shadow.querySelector('.message__bubble-time')!.textContent!.trim()).toBe('14:32');
+			expect(shadow.querySelector('.message__header-edited-label')).toBeNull();
+			expect(shadow.querySelector('.message__bubble-metadata')!.textContent!.trim()).toBe('14:32');
 			const header = shadow.getElementById(shadow.querySelector('article')!.getAttribute('aria-labelledby')!)!;
 			expect(header.textContent!.replace(/\s+/g, ' ').trim()).toBe('Anouk 14:32');
 		});
@@ -268,7 +268,7 @@ describe('nldd-message', () => {
 			el.toggleAttribute('deleted', true);
 			await waitForUpdate(el);
 			expect(el.editing).toBe(false);
-			expect(el._timeFits).toBe(true);
+			expect(el._metadataFits).toBe(true);
 		});
 
 		it('puts the focus on itself when the button of its menu goes with deleted', async () => {
@@ -443,7 +443,7 @@ describe('nldd-message', () => {
 			expect(width).toBeCloseTo(without[1], 0);
 			// As high as the actions, not as the message: over a quote or a next line
 			// it would hide what no action stands over.
-			const fade = getComputedStyle(el.shadowRoot!.querySelector('.message__corner-surface')!, '::before');
+			const fade = getComputedStyle(el.shadowRoot!.querySelector('.message__plain-corner-surface')!, '::before');
 			expect(parseFloat(fade.height)).toBeCloseTo(4 + buttons().at(-1)!.getBoundingClientRect().height, 0);
 			expect(fade.boxShadow).not.toBe('none');
 			el._reactionsOpen = true;
@@ -536,15 +536,15 @@ describe('nldd-message', () => {
 			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02" continued${actions} style="width: 400px"><span slot="avatar">AV</span>Hallo</nldd-message>`);
 			await waitForUpdate(el);
 			const article = el.shadowRoot!.querySelector('article')!;
-			const corner = el.shadowRoot!.querySelector<HTMLElement>('.message__corner')!;
-			const time = corner.querySelector('.message__corner-time')!;
+			const corner = el.shadowRoot!.querySelector<HTMLElement>('.message__plain-corner')!;
+			const time = corner.querySelector('.message__plain-corner-time')!;
 			expect(time.getAttribute('aria-hidden')).toBe('true');
-			expect(time.textContent!.trim()).toBe(el.shadowRoot!.querySelector('.message__time')!.textContent!.trim());
-			expect(corner.querySelector('.message__corner-content')!.firstElementChild).toBe(time);
+			expect(time.textContent!.trim()).toBe(el.shadowRoot!.querySelector('.message__header-time')!.textContent!.trim());
+			expect(corner.querySelector('.message__plain-corner-content')!.firstElementChild).toBe(time);
 			expect(corner.querySelector('.message__actions') !== null).toBe(actions.includes('copy'));
 			// In the corner, not in the column of the avatar.
 			expect(Math.round(corner.getBoundingClientRect().right)).toBeGreaterThan(Math.round(el.shadowRoot!.querySelector('.message__body')!.getBoundingClientRect().left) + 200);
-			const content = corner.querySelector('.message__corner-content')!;
+			const content = corner.querySelector('.message__plain-corner-content')!;
 			// Hidden, it takes no tap: the first one shows it, over the text below.
 			expect(getComputedStyle(corner).opacity).toBe('0');
 			expect(getComputedStyle(content).pointerEvents).toBe('none');
@@ -558,7 +558,7 @@ describe('nldd-message', () => {
 			// The fade fills the corner; the corner does not clip the focus ring
 			// of a button that is taller than the surface.
 			expect(getComputedStyle(corner).overflow).toBe('visible');
-			const clip = getComputedStyle(corner.querySelector('.message__corner-surface')!);
+			const clip = getComputedStyle(corner.querySelector('.message__plain-corner-surface')!);
 			expect([clip.overflow, clip.inset]).toEqual(['clip', '0px']);
 			// Without actions there is no surface: nothing to do with the message.
 			if (!actions.includes('copy')) {
@@ -574,7 +574,7 @@ describe('nldd-message', () => {
 		for (const markup of ['<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02">Hallo</nldd-message>', '<nldd-message author="Anouk" datetime="2026-03-05T16:02" continued>Hallo</nldd-message>', '<nldd-message variant="plain" author="Anouk" continued>Hallo</nldd-message>']) {
 			el = await fixture<NLDDMessage>(markup);
 			await waitForUpdate(el);
-			expect(el.shadowRoot!.querySelector('.message__corner-time')).toBeNull();
+			expect(el.shadowRoot!.querySelector('.message__plain-corner-time')).toBeNull();
 			cleanup(el);
 		}
 	});

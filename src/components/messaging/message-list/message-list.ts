@@ -347,7 +347,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	override willUpdate(changed: PropertyValues): void {
-		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__latest-button'));
+		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__go-to-latest-button'));
 		if (changed.has('_atEnd') && this._atEnd) this._newCount = 0;
 		// The button to the latest hides once it is there: the focus it holds
 		// stays in the list instead of falling to the page.
@@ -358,7 +358,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	override updated(changed: PropertyValues): void {
 		// A count turns the button into another one: the focus goes along.
 		if (changed.has('_newCount') && this._latestHadFocus && !this._atEnd && !this._latestInView) {
-			this.renderRoot.querySelector<HTMLElement>('.message-list__latest-button > *')?.focus();
+			this.renderRoot.querySelector<HTMLElement>('.message-list__go-to-latest-button > *')?.focus();
 		}
 		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('noAvatars') || changed.has('_onTinted')) this._group();
 		// The indicator above the messages moves them once it has drawn itself,

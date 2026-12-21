@@ -307,18 +307,18 @@ function lastLineRects(nodes: Node[]): DOMRect[] {
 	return rects.filter((rect) => rect.bottom > bottom - rect.height / 2);
 }
 
-/** Where the time of a bubble stands, as a message measured it. */
-interface TimeFit {
+/** Where the metadata of a bubble stands, as a message measured it. */
+interface MetadataFit {
 	/** Beside the last line, and not on a line of its own. */
 	fits: boolean;
-	/** How wide the last line is with the time beside it, in px. */
+	/** How wide the last line is with the metadata beside it, in px. */
 	room: number;
 	/** How wide the bubble could be, which the line was measured against. */
 	width: number;
 }
 
 /**
- * What the time of a bubble and the line it stands on depend on, besides the
+ * What the metadata of a bubble and the line it stands on depend on, besides the
  * text and the width, which a message watches itself. An update of anything
  * else, such as the pointer over it, measures nothing.
  */
@@ -329,14 +329,14 @@ const MEASURED = new Set<PropertyKey>([
 ]);
 
 /**
- * Measures the time of every message that asks in the same tick, reading for
+ * Measures the metadata of every message that asks in the same tick, reading for
  * all of them before writing for any: a conversation that opens renders all
  * its messages, and one that measured as it rendered would lay out the page
  * again for each of them.
  */
-const timePass = new LayoutPass<NLDDMessage>((messages) => {
-	const fits = messages.map((message) => message._measureTime());
-	messages.forEach((message, index) => message._fitTime(fits[index]));
+const metadataPass = new LayoutPass<NLDDMessage>((messages) => {
+	const fits = messages.map((message) => message._measureMetadata());
+	messages.forEach((message, index) => message._fitMetadata(fits[index]));
 	measureWhenFontsLoad();
 });
 
@@ -345,7 +345,7 @@ const widthObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) =>
 	for (const message of messages) {
 		// The first report of a probe is of the width it was just measured at.
 		const width = entriesOf(message).at(-1)?.contentRect.width;
-		if (width !== message._measuredWidth) timePass.schedule(message, message.ownerDocument);
+		if (width !== message._measuredWidth) metadataPass.schedule(message, message.ownerDocument);
 	}
 });
 
@@ -354,7 +354,7 @@ const widthObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) =>
 const connectedMessages = new Set<NLDDMessage>();
 
 const measureAfterFonts = (): void => {
-	for (const message of connectedMessages) timePass.schedule(message, message.ownerDocument);
+	for (const message of connectedMessages) metadataPass.schedule(message, message.ownerDocument);
 };
 
 let waitingForFonts = false;
@@ -820,13 +820,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** Text can come into an element that is there already, without a slotchange. */
 	private _textObserver: MutationObserver | null = null;
 
-	/** @internal Whether the time of a bubble fits on its last line. */
+	/** @internal Whether the metadata of a bubble fits on its last line. */
 	@state()
-	_timeFits = false;
+	_metadataFits = false;
 
-	/** @internal How wide the last line is with the time beside it, in px. */
+	/** @internal How wide the last line is with the metadata beside it, in px. */
 	@state()
-	_timeRoom = 0;
+	_metadataRoom = 0;
 
 	/** The probe whose width the shared observer watches for this message. */
 	private _observedWidth: Element | null = null;
@@ -834,24 +834,25 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal How wide the bubble could be at the last measure, in px. */
 	_measuredWidth = -1;
 
-	/** Measures the time in the next pass, with the other messages that ask. */
+	/** Measures the metadata in the next pass, with the other messages that ask. */
 	private _scheduleMeasure(): void {
-		timePass.schedule(this, this.ownerDocument);
+		metadataPass.schedule(this, this.ownerDocument);
 	}
 
 	/**
-	 * @internal Measures whether the time of a bubble fits beside its last line,
-	 * as in a chat app: then it stands there, at the bottom, and otherwise on a
-	 * line of its own. CSS cannot tell, as the text is in the light DOM. Reads
-	 * only: the pass writes with `_fitTime`, after reading for every message.
+	 * @internal Measures whether the metadata of a bubble, its time and "edited",
+	 * fits beside its last line, as in a chat app: then it stands there, at the
+	 * bottom, and otherwise on a line of its own. CSS cannot tell, as the text is
+	 * in the light DOM. Reads only: the pass writes with `_fitMetadata`, after
+	 * reading for every message.
 	 */
-	_measureTime(): TimeFit {
+	_measureMetadata(): MetadataFit {
 		const content = this.renderRoot.querySelector<HTMLElement>('.message__content');
-		const time = this.renderRoot.querySelector<HTMLElement>('.message__bubble-time');
+		const metadata = this.renderRoot.querySelector<HTMLElement>('.message__bubble-metadata');
 		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
-		const fit: TimeFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0 };
-		const deleted = this.renderRoot.querySelector('.message__deleted');
-		if (!content || !time || !probe || !(this._hasText || deleted) || !time.offsetWidth) return fit;
+		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0 };
+		const deleted = this.renderRoot.querySelector('.message__deleted-text');
+		if (!content || !metadata || !probe || !(this._hasText || deleted) || !metadata.offsetWidth) return fit;
 		const style = getComputedStyle(content);
 		const rtl = style.direction === 'rtl';
 		const box = content.getBoundingClientRect();
@@ -860,18 +861,18 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!line.length) return fit;
 		const reach = rtl ? start - Math.min(...line.map((rect) => rect.left)) : Math.max(...line.map((rect) => rect.right)) - start;
 		// It stands out past the padding by its negative end margin.
-		const width = time.getBoundingClientRect().width + parseFloat(getComputedStyle(time).marginInlineEnd);
+		const width = metadata.getBoundingClientRect().width + parseFloat(getComputedStyle(metadata).marginInlineEnd);
 		const free = fit.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
 		fit.room = Math.ceil(reach + width);
 		fit.fits = fit.room <= free;
 		return fit;
 	}
 
-	/** @internal Puts the time where `_measureTime` found it fits. */
-	_fitTime({ fits, room, width }: TimeFit): void {
+	/** @internal Puts the metadata where `_measureMetadata` found it fits. */
+	_fitMetadata({ fits, room, width }: MetadataFit): void {
 		this._measuredWidth = width;
-		if (this._timeFits !== fits) this._timeFits = fits;
-		if (this._timeRoom !== room) this._timeRoom = room;
+		if (this._metadataFits !== fits) this._metadataFits = fits;
+		if (this._metadataRoom !== room) this._metadataRoom = room;
 	}
 
 	private _watchWidth(): void {
@@ -996,7 +997,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this._lingering) this._setLingering(false);
 		this._textObserver?.disconnect();
 		this._textObserver = null;
-		timePass.cancel(this);
+		metadataPass.cancel(this);
 		widthObserver.unobserveAll(this);
 		this._observedWidth = null;
 		this._measuredWidth = -1;

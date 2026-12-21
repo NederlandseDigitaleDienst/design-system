@@ -36,8 +36,8 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 					></nldd-tag>
 				</span>
 			` : nothing}
-			${component._isEdited ? html`<span class="message__edited">${component._t('components.message.edited-label')}</span>` : nothing}
-			${time ? html`<time class="message__time" datetime=${component.datetime}>${time}</time>` : nothing}
+			${component._isEdited ? html`<span class="message__header-edited-label">${component._t('components.message.edited-label')}</span>` : nothing}
+			${time ? html`<time class="message__header-time" datetime=${component.datetime}>${time}</time>` : nothing}
 		</div>
 	`;
 }
@@ -379,12 +379,13 @@ function renderEmojiMenu(component: NLDDMessage): TemplateResult | typeof nothin
 export function messageTemplate(component: NLDDMessage): TemplateResult {
 	const time = component._time;
 	const plain = component._shownVariant === 'plain';
+	const bubble = !plain;
 	const modifiers = {
-		'message--bubble': !plain,
+		'message--bubble': bubble,
 		'message--plain': plain,
 	};
 	// Plain, nothing but the name and the avatar says who wrote it.
-	const hidesAuthor = component._hidesAuthor && !plain;
+	const hidesAuthor = bubble && component._hidesAuthor;
 	const layout = component._actionLayout;
 	// While editing, the field and its two buttons are all there is to do.
 	const hasActions = !component.editing && (layout.buttons.length > 0 || layout.more);
@@ -400,10 +401,10 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'is-on-tinted': component._listOnTinted,
 		// A bubble has its time in it, and a header only for who wrote it.
 		'has-header': Boolean(component.author || component.ai || component.authorRole || (plain && (time || component._isEdited))),
-		'has-time': Boolean(time || component._isEdited),
-		'has-inline-time': component._timeFits,
+		'has-metadata': Boolean(time || component._isEdited),
+		'has-inline-metadata': component._metadataFits,
 		// Shown: your own bubble has none, as its side says whose it is.
-		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !component._hidesAvatar && !(component.outgoing && !plain),
+		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !component._hidesAvatar && !(bubble && component.outgoing),
 		'hides-author': hidesAuthor,
 		'has-actions': hasActions && !row,
 		'has-corner': plain && ((hasActions && !row) || component._cornerTime),
@@ -437,7 +438,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				${renderHeader(component, time)}
 				<div class="message__main">
 					<div class="message__content"
-						style=${styleMap({ '--_message-bubble-time-room': component._timeFits ? `${component._timeRoom}px` : null })}
+						style=${styleMap({ '--_message-bubble-metadata-room': component._metadataFits ? `${component._metadataRoom}px` : null })}
 					>
 						<div class="message__quote">
 							<slot name="quote" @slotchange=${component._handleNamedSlotChange}></slot>
@@ -449,12 +450,12 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 							@slotchange=${component._handleSlotChange}
 						></slot>
 						${component.deleted ? html`
-							<span class="message__deleted">
+							<span class="message__deleted-text">
 								${component._t('components.message.deleted-text')}
 							</span>
 						` : nothing}
-						${(time || component._isEdited) && !plain ? html`
-							<span class="message__bubble-time"
+						${bubble && (time || component._isEdited) ? html`
+							<span class="message__bubble-metadata"
 								aria-hidden="true"
 							>
 								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
@@ -474,7 +475,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						` : nothing}
 					</div>
 					${plain || row || !hasActions ? nothing : renderActions(component, layout)}
-					${(time || component._isEdited) && !plain ? html`
+					${bubble && (time || component._isEdited) ? html`
 						<span class="message__bubble-width"
 							aria-hidden="true"
 						></span>
@@ -488,11 +489,11 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				${row && hasActions ? renderActions(component, layout) : nothing}
 			</div>
 			${plain && ((!row && hasActions) || component._cornerTime) ? html`
-				<div class="message__corner">
-					<div class="message__corner-surface"></div>
-					<div class="message__corner-content">
+				<div class="message__plain-corner">
+					<div class="message__plain-corner-surface"></div>
+					<div class="message__plain-corner-content">
 						${component._cornerTime ? html`
-							<span class="message__corner-time"
+							<span class="message__plain-corner-time"
 								aria-hidden="true"
 							>
 								${time}

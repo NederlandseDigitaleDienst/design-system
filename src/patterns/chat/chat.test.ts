@@ -163,7 +163,7 @@ describe('patroon: chat', () => {
 		expect([...own.children].map((child) => child.getAttribute('slot'))).toEqual(['avatar']);
 		expect(own.hasAttribute('deleted')).toBe(true);
 		await waitForUpdate(own);
-		expect(own.shadowRoot!.querySelector('.message__deleted')!.textContent!.trim()).toBe('Dit bericht is verwijderd');
+		expect(own.shadowRoot!.querySelector('.message__deleted-text')!.textContent!.trim()).toBe('Dit bericht is verwijderd');
 		expect(own.shadowRoot!.querySelector('.message__actions nldd-icon-button')).toBeNull();
 		await vi.waitFor(() => expect(document.activeElement).toBe(own));
 	});

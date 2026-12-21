@@ -13,9 +13,9 @@ export const messageListStyles = css`
 		--_message-list-focus-ring-z-index: 1;
 		--_message-list-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
-		--_message-list-latest-button-inset: var(--primitives-space-24);
-		--_message-list-latest-button-border-radius: var(--semantics-controls-sm-corner-radius);
-		--_message-list-latest-button-box-shadow: var(--semantics-overlays-box-shadow);
+		--_message-list-go-to-latest-button-inset: var(--primitives-space-24);
+		--_message-list-go-to-latest-button-border-radius: var(--semantics-controls-sm-corner-radius);
+		--_message-list-go-to-latest-button-box-shadow: var(--semantics-overlays-box-shadow);
 
 		${inheritedTextReset}
 		display: flex;
@@ -104,24 +104,24 @@ export const messageListStyles = css`
 
 	/* # Latest button */
 
-	.message-list__latest-button-anchor {
+	.message-list__go-to-latest-button-anchor {
 		position: sticky;
 		inset-block-end: 0;
 		height: 0;
 		flex-shrink: 0;
 	}
 
-	.message-list__latest-button {
+	.message-list__go-to-latest-button {
 		position: absolute;
-		inset-block-end: var(--_message-list-latest-button-inset);
+		inset-block-end: var(--_message-list-go-to-latest-button-inset);
 		inset-inline: 0;
 		margin-inline: auto;
-		border-radius: var(--_message-list-latest-button-border-radius);
-		box-shadow: var(--_message-list-latest-button-box-shadow);
+		border-radius: var(--_message-list-go-to-latest-button-border-radius);
+		box-shadow: var(--_message-list-go-to-latest-button-box-shadow);
 		width: fit-content;
 	}
 
-	.message-list__latest-button[hidden] {
+	.message-list__go-to-latest-button[hidden] {
 		display: none;
 	}
 

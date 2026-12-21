@@ -37,7 +37,7 @@ describe('nldd-messenger', () => {
 	const messenger = (): NLDDMessenger => (root.matches('nldd-messenger') ? root as NLDDMessenger : root.querySelector('nldd-messenger')!);
 	const list = () => messenger().querySelector('nldd-message-list')!;
 	const scroller = (): HTMLElement => list().shadowRoot!.querySelector('.message-list__scroller')!;
-	const latest = (): HTMLElement => list().shadowRoot!.querySelector('.message-list__latest-button')!;
+	const latest = (): HTMLElement => list().shadowRoot!.querySelector('.message-list__go-to-latest-button')!;
 	const box = (el: Element) => el.getBoundingClientRect();
 	const make = async (html: string) => {
 		root = await fixture(html);

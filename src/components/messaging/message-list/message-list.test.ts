@@ -135,7 +135,7 @@ describe('nldd-message-list', () => {
 			`<nldd-message author="Anouk" variant="plain">${avatar}Twee</nldd-message>`,
 		].join(''));
 		// A bubble has its time in it, and in its header only for its name.
-		const shows = (message: NLDDMessage) => ['author', 'avatar', 'time'].filter((part) => [...message.shadowRoot!.querySelectorAll(part === 'time' ? '.message__time, .message__bubble-time' : `.message__${part}`)]
+		const shows = (message: NLDDMessage) => ['author', 'avatar', 'time'].filter((part) => [...message.shadowRoot!.querySelectorAll(part === 'time' ? '.message__header-time, .message__bubble-metadata' : `.message__${part}`)]
 			.some((element) => element.getBoundingClientRect().width > 1));
 		const set = async (on: boolean) => {
 			el.hideAuthors = on;
@@ -207,7 +207,7 @@ describe('nldd-message-list', () => {
 
 	it('hides the button to the latest when the end comes into view without a scroll', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
-		const button = () => el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const button = () => el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;
 		const back = async () => {
 			scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - 100;
 			scroller().dispatchEvent(new Event('scroll'));
@@ -234,7 +234,7 @@ describe('nldd-message-list', () => {
 		el.hidden = false;
 		await frame();
 		expect(scroller().scrollTop).toBe(100);
-		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!.hidden).toBe(false));
 	});
 
 	it('goes on to the end when an answer grows while it scrolls to the latest', async () => {
@@ -364,7 +364,7 @@ describe('nldd-message-list', () => {
 			await frame();
 			await frame();
 			expect(top(line)).toBeCloseTo(padding, 0);
-			await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
+			await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!.hidden).toBe(false));
 		});
 
 		it('at the latest when they all fit, without a marker, and after a move', async () => {
@@ -455,7 +455,7 @@ describe('nldd-message-list', () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 250;
 		scroller().dispatchEvent(new Event('scroll'));
-		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;
 		await vi.waitFor(() => expect(button.hidden).toBe(false));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
 		await frame();
@@ -470,7 +470,7 @@ describe('nldd-message-list', () => {
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));
 		await el.updateComplete;
-		const shown = () => el.shadowRoot!.querySelector('.message-list__latest-button > *')!;
+		const shown = () => el.shadowRoot!.querySelector('.message-list__go-to-latest-button > *')!;
 		expect(shown().localName).toBe('nldd-icon-button');
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
 		await frame();
@@ -496,7 +496,7 @@ describe('nldd-message-list', () => {
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));
 		await el.updateComplete;
-		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
 		await frame();
 		const one = button.getBoundingClientRect().height;
@@ -513,7 +513,7 @@ describe('nldd-message-list', () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));
-		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!.hidden).toBe(false));
 		el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
 		await frame();
@@ -524,20 +524,20 @@ describe('nldd-message-list', () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));
-		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(false));
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!.hidden).toBe(false));
 		const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!;
 		button.focus();
 		expect(el.shadowRoot!.activeElement).toBe(button);
 		scroller().scrollTop = scroller().scrollHeight;
 		scroller().dispatchEvent(new Event('scroll'));
 		await el.updateComplete;
-		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(true);
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!.hidden).toBe(true);
 		expect(el.shadowRoot!.activeElement).toBe(scroller());
 	});
 
 	it('follows within a line of the end, and shows the button once the latest message is out of view', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
-		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;
 		const scrollUp = async (by: number) => {
 			scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - by;
 			scroller().dispatchEvent(new Event('scroll'));
@@ -561,7 +561,7 @@ describe('nldd-message-list', () => {
 
 	it('leaves a reader of a long latest message at its start as it grows, without a button', async () => {
 		await make(`${message('Anouk', 'Bericht')}<nldd-message author="Bram"><p style="height: 600px; margin: 0">Een lang antwoord</p></nldd-message>`);
-		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!;
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;
 		const answer = messages().at(-1)!;
 		scroller().scrollTop = answer.offsetTop - 20;
 		scroller().dispatchEvent(new Event('scroll'));
@@ -667,7 +667,7 @@ describe('nldd-message-list', () => {
 		el = wrap.querySelector('nldd-message-list')!;
 		for (let i = 0; i < 4; i++) await frame();
 		expect(window.scrollY).toBe(0);
-		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__latest-button')!.hidden).toBe(true);
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!.hidden).toBe(true);
 		el.insertAdjacentHTML('beforeend', message('Jij', 'Dag', 'outgoing'));
 		await frame();
 		expect(window.scrollY).toBe(0);
@@ -684,7 +684,7 @@ describe('nldd-message-list', () => {
 		for (let i = 0; i < 4; i++) await frame();
 		expect(el.getBoundingClientRect().height).toBeGreaterThan(480);
 		expect(scroller().scrollHeight).toBeLessThanOrEqual(scroller().clientHeight + 1);
-		expect([scroller().hasAttribute('tabindex'), el.shadowRoot!.querySelector('.message-list__latest-button')]).toEqual([false, null]);
+		expect([scroller().hasAttribute('tabindex'), el.shadowRoot!.querySelector('.message-list__go-to-latest-button')]).toEqual([false, null]);
 		expect(messages().map((m) => m.continued)).toEqual([false, true, true, true, true, true, true, true]);
 		el.insertAdjacentHTML('beforeend', message('Jij', 'Dag', 'outgoing'));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi'));
