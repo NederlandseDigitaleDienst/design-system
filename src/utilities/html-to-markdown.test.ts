@@ -61,6 +61,19 @@ describe('toMarkdown', () => {
 		expect(escaped('[los] en ]')).toBe('[los] en ]');
 	});
 
+	it('keeps an entity someone typed as text, and leaves any other ampersand', () => {
+		for (const text of ['Typ &nbsp; of &#160; of &#xA0;', 'Jansen & Zn; R&D']) {
+			const paragraph = document.createElement('p');
+			paragraph.textContent = text;
+			const whole = document.createDocumentFragment();
+			whole.append(paragraph);
+			const template = document.createElement('template');
+			template.innerHTML = marked.parse(toMarkdown(whole, { escape: true }), { async: false });
+			expect(template.content.textContent!.trim()).toBe(text);
+		}
+		expect(convert('<p>Jansen & Zn; <b>R&D</b></p>')).toBe('Jansen & Zn; **R&D**');
+	});
+
 	it('keeps a backslash at the end of a text from taking what comes after it', () => {
 		const escaped = (html: string) => {
 			const template = document.createElement('template');
