@@ -63,4 +63,12 @@ describe('toPlainHtml', () => {
 	it('writes the @ of a mention and the box of a task', async () => {
 		expect(await convert('<nldd-rich-text><p><span data-mention>Anouk</span></p><ul><li><input type="checkbox" checked>Klaar</li></ul></nldd-rich-text>')).toContain('<p>@Anouk</p><ul><li>☑ Klaar</li></ul>');
 	});
+
+	it('keeps the box of a task with tasks, for an editor', async () => {
+		const list = await fixture<HTMLElement>('<ul><li><input type="checkbox" checked>Klaar</li></ul>');
+		const box = document.createElement('div');
+		box.append(toPlainHtml([list], { tasks: true }));
+		expect(box.innerHTML).toBe('<ul><li><input type="checkbox" checked="">Klaar</li></ul>');
+		cleanup(list);
+	});
 });

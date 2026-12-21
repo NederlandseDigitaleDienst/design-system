@@ -15,6 +15,9 @@ const SKIPPED = new Set(['style', 'script', 'template', 'button', 'input', 'sele
 
 const BLOCK = 'h1, h2, h3, h4, h5, h6, p, hr, ul, ol, dl, blockquote, figure, details, table, pre';
 
+/** What stands apart from the words before and after it. */
+const APART = `${BLOCK}, br, div, li, dt, dd, th, td, caption, figcaption, summary`;
+
 function contentOf(element: Element): Node[] {
 	if (element instanceof HTMLSlotElement) {
 		const assigned = element.assignedNodes({ flatten: true });
@@ -49,9 +52,9 @@ function lines(text: string): DocumentFragment {
 
 /** The components whose shadow root says something else than what they mean. */
 const COMPONENTS: Record<string, (element: Element) => Node> = {
-	'nldd-text': (element) => wrap('p', element.textContent!.trim() ? toPlainHtml(element.childNodes) : lines(element.getAttribute('text') ?? '')),
+	'nldd-text': (element) => wrap('p', element.textContent!.trim() ? convertAll(element.childNodes) : lines(element.getAttribute('text') ?? '')),
 	'nldd-link': (element) => {
-		const content = element.textContent!.trim() ? toPlainHtml(element.childNodes) : lines(element.getAttribute('text') ?? '');
+		const content = element.textContent!.trim() ? convertAll(element.childNodes) : lines(element.getAttribute('text') ?? '');
 		const href = element.getAttribute('href');
 		if (!href || content.querySelector('a')) return content;
 		const link = wrap('a', content) as HTMLAnchorElement;
@@ -61,7 +64,7 @@ const COMPONENTS: Record<string, (element: Element) => Node> = {
 	'nldd-code-viewer': (element) => code(element, element.getAttribute('language') ?? ''),
 	'nldd-table': (element) => {
 		const rows = [...element.querySelectorAll('nldd-table-row')];
-		return wrap('table', fragmentOf(rows.map((row) => wrap('tr', fragmentOf([...row.children].map((cell) => wrap(row.slot === 'header' ? 'th' : 'td', toPlainHtml([cell]))))))));
+		return wrap('table', fragmentOf(rows.map((row) => wrap('tr', fragmentOf([...row.children].map((cell) => wrap(row.slot === 'header' ? 'th' : 'td', convertAll([cell]))))))));
 	},
 };
 
@@ -84,13 +87,18 @@ function convert(node: Node): Node | null {
 	if (!(node instanceof Element)) return null;
 	const name = node.localName;
 	// A list with boxes from a Markdown renderer.
-	if (name === 'input' && (node as HTMLInputElement).type === 'checkbox') return new Text((node as HTMLInputElement).checked ? '☑ ' : '☐ ');
+	if (name === 'input' && (node as HTMLInputElement).type === 'checkbox') {
+		const box = document.createElement('input');
+		box.type = 'checkbox';
+		box.toggleAttribute('checked', (node as HTMLInputElement).checked);
+		return box;
+	}
 	if (SKIPPED.has(name) || node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true') return null;
 	if (name in COMPONENTS) return COMPONENTS[name](node);
 	if (name === 'pre') return code(node, /\blanguage-([\w+#-]+)/.exec(node.querySelector('code')?.className ?? '')?.[1] ?? '');
 	// Not in KEPT with the rest: in a `pre` it is part of the block above.
 	if (name === 'code') return wrap('code', fragmentOf([new Text(node.textContent!)]));
-	const content = toPlainHtml(contentOf(node));
+	const content = convertAll(contentOf(node));
 	// The rich text draws the @ in front of a mention.
 	if (node.hasAttribute('data-mention')) content.prepend('@');
 	const attributes = KEPT[name];
@@ -112,11 +120,33 @@ function convert(node: Node): Node | null {
 	return kept;
 }
 
+function convertAll(nodes: Iterable<Node>): DocumentFragment {
+	return fragmentOf([...nodes].map(convert).filter((node) => node !== null));
+}
+
 /**
  * What these nodes say, as HTML without anything of the page: no classes,
  * styles, controls or components, for the clipboard or for `toMarkdown()`. Of a
- * component it takes what is drawn, through its shadow root.
+ * component it takes what is drawn, through its shadow root. The box of a task is
+ * the character for it, or with `tasks` a checkbox, which `toMarkdown()` writes
+ * as `[x]`.
  */
-export function toPlainHtml(nodes: Iterable<Node>): DocumentFragment {
-	return fragmentOf([...nodes].map(convert).filter((node) => node !== null));
+export function toPlainHtml(nodes: Iterable<Node>, { tasks = false } = {}): DocumentFragment {
+	const content = convertAll(nodes);
+	for (const box of content.querySelectorAll('input')) {
+		if (!tasks || !box.closest('li')) box.replaceWith(box.checked ? '☑ ' : '☐ ');
+	}
+	return content;
+}
+
+/** What these nodes say as one line of text, for a voice: an image says its
+ *  `alt`. */
+export function toPlainText(nodes: Iterable<Node>): string {
+	const words = (node: Node): string => {
+		if (node.nodeType === Node.TEXT_NODE) return node.textContent!;
+		if (node instanceof HTMLImageElement) return ` ${node.alt} `;
+		const text = [...node.childNodes].map(words).join('');
+		return node instanceof Element && node.matches(APART) ? ` ${text} ` : text;
+	};
+	return words(toPlainHtml(nodes)).replace(/\s+/g, ' ').trim();
 }

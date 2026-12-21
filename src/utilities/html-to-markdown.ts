@@ -22,8 +22,9 @@ export function hasMarkup(root: ParentNode): boolean {
  *  an ampersand that starts no entity (`&nbsp;`). A backslash at the end gets
  *  one too, as what comes after it is not known here: a mark, or a line break
  *  that it would take away. In the text of a link or an image a bracket of
- *  either kind would end or start it, so there every bracket gets one. */
-function escapeText(text: string, inBrackets = false): string {
+ *  either kind would end or start it, so there every bracket gets one. `strikes`
+ *  says that another `~` stands elsewhere in the same block. */
+function escapeText(text: string, inBrackets = false, strikes = false): string {
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
 	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<]|~+|={2,}|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
@@ -36,14 +37,14 @@ function escapeText(text: string, inBrackets = false): string {
 		// One marks text as well as two, as long as another one can end it. Three
 		// or more at the start of a line would open a code block.
 		if (match[0] === '~') {
-			const alone = text.indexOf('~') === at && !text.includes('~', at + match.length);
+			const alone = !strikes && text.indexOf('~') === at && !text.includes('~', at + match.length);
 			if (match.length < 3 && (alone || (isSpace(before) && isSpace(after)))) return match;
 			return match.replaceAll('~', '\\~');
 		}
 		// Only two at a time mark text, and like `_` not inside a word nor between
 		// spaces.
 		if (match[0] === '=' && (match.length > 2 || (isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
-		if (match === '<' && !/[a-z/!]/i.test(after ?? '')) return match;
+		if (match === '<' && !/[a-z/!?]/i.test(after ?? '')) return match;
 		return `\\${match}`;
 	});
 }
@@ -55,7 +56,7 @@ function escapeText(text: string, inBrackets = false): string {
 function escapeLine(line: string): string {
 	if (/^(-{2,}|=+)$/.test(line)) return `\\${line}`;
 	if (/^\[(?:\\.|[^\\\]])*\]:/.test(line)) return `\\${line}`;
-	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
+	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>|^_(?=(\s*_){2,}$)/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
 
 /** The mark goes against the words: `** tekst**` is not bold. */
@@ -111,13 +112,22 @@ function inlineElement(element: Element, escape: Escape, inBrackets: boolean): s
 	}
 }
 
+/** Whether the block a text is in has a `~` outside that text too. */
+function strikesElsewhere(node: Node): boolean {
+	if (!node.textContent!.includes('~')) return false;
+	let block = node.parentNode;
+	while (block?.parentNode && !isBlock(block)) block = block.parentNode;
+	const count = (text: string) => text.split('~').length;
+	return count(block?.textContent ?? '') > count(node.textContent!);
+}
+
 function inline(nodes: Iterable<Node>, escape: Escape, inBrackets = false): string {
 	let out = '';
 	for (const node of nodes) {
 		let text = '';
 		if (node.nodeType === Node.TEXT_NODE) {
 			const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
-			text = escape ? escapeText(collapsed, inBrackets) : collapsed;
+			text = escape ? escapeText(collapsed, inBrackets, strikesElsewhere(node)) : collapsed;
 		} else if (isElement(node)) text = inlineElement(node, escape, inBrackets);
 		// Whitespace collapses across elements too.
 		if (/^ /.test(text) && /\s$/.test(out)) text = text.slice(1);
@@ -128,8 +138,19 @@ function inline(nodes: Iterable<Node>, escape: Escape, inBrackets = false): stri
 
 const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`);
 
-function list(element: Element, escape: Escape): string {
-	const items = [...element.children].filter((child) => child.localName === 'li').map((item) => blocks(item, escape));
+/** The parts of an item. The box of a task goes before its text; words that only
+ *  look like one get a backslash. */
+function itemParts(item: Element, escape: Escape): string[] {
+	const [first = '', ...rest] = blocks(item, escape);
+	const box = [...item.querySelectorAll('input')].find((input) => input.closest('li') === item);
+	const text = escape ? first.replace(/^\[[ x]\](?=\s|$)/i, '\\$&') : first;
+	return [box ? `[${box.checked ? 'x' : ' '}] ${text}` : text, ...rest];
+}
+
+/** `other` takes the other marker: with the same one it would go on with the
+ *  list before it. */
+function list(element: Element, escape: Escape, other = false): string {
+	const items = [...element.children].filter((child) => child.localName === 'li').map((item) => itemParts(item, escape));
 	// As a browser reads it: the digits it starts with, or 1. Markdown has no
 	// number below 0.
 	const start = Number.parseInt(element.getAttribute('start') ?? '', 10);
@@ -137,8 +158,10 @@ function list(element: Element, escape: Escape): string {
 	// An item with paragraphs of its own asks for air between them all.
 	const loose = [...element.children].some((item) => item.querySelectorAll(':scope > p').length > 1);
 	return items.map((parts) => {
-		const marker = element.localName === 'ol' ? `${number++}. ` : '- ';
-		return marker + indent(parts.join(loose ? '\n\n' : '\n'), ' '.repeat(marker.length));
+		const marker = element.localName === 'ol' ? `${number++}${other ? ')' : '.'} ` : `${other ? '*' : '-'} `;
+		// Right under a text, only a list that starts at 1 is one.
+		const content = parts.reduce((all, part) => `${all}${loose || /^(?!1[.)])\d+[.)] /.test(part) ? '\n\n' : '\n'}${part}`);
+		return marker + indent(content, ' '.repeat(marker.length));
 	}).join(loose ? '\n\n' : '\n');
 }
 
@@ -156,10 +179,8 @@ function block(element: Element, escape: Escape): string[] {
 	const name = element.localName;
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
-			return [`${'#'.repeat(Number(name[1]))} ${inline(element.childNodes, escape).replace(/\\?\n/g, ' ').trim()}`];
+			return [`${'#'.repeat(Number(name[1]))} ${inline(element.childNodes, escape).replace(/\\?\n/g, ' ').trim().replace(/(?<=^|\s)#+$/, (marks) => (escape ? `\\${marks}` : marks))}`];
 		case 'hr': return ['---'];
-		case 'ul':
-		case 'ol': return [list(element, escape)];
 		case 'table': return table(element, escape);
 		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/ $/gm, '')];
 		case 'pre': {
@@ -185,15 +206,26 @@ function block(element: Element, escape: Escape): string[] {
 function blocks(parent: Node, escape: Escape): string[] {
 	const out: string[] = [];
 	let run: Node[] = [];
+	let previous = null as { name: string; other: boolean } | null;
 	const flush = () => {
 		const text = inline(run, escape).split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n').replace(/^(\\?\n)+|(\\?\n)+$/g, '').trim();
-		if (text) out.push(text);
+		if (text) {
+			out.push(text);
+			previous = null;
+		}
 		run = [];
 	};
 	for (const node of parent.childNodes) {
 		if (isBlock(node)) {
 			flush();
-			out.push(...block(node, escape));
+			if (node.localName === 'ul' || node.localName === 'ol') {
+				const other: boolean = previous?.name === node.localName && !previous.other;
+				out.push(list(node, escape, other));
+				previous = { name: node.localName, other };
+			} else {
+				out.push(...block(node, escape));
+				previous = null;
+			}
 		} else run.push(node);
 	}
 	flush();

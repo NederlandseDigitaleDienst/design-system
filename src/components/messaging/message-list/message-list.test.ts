@@ -73,6 +73,14 @@ describe('nldd-message-list', () => {
 		expect(messages()[2].continued).toBe(false);
 	});
 
+	it('goes on with a run past a marker that is hidden', async () => {
+		await make(`${message('Anouk', 'Een')}<nldd-message-list-marker text="Vandaag" hidden></nldd-message-list-marker>${message('Anouk', 'Twee')}`);
+		expect(messages().map((m) => m.continued)).toEqual([false, true]);
+		el.querySelector('nldd-message-list-marker')!.hidden = false;
+		await frame();
+		expect(messages().map((m) => m.continued)).toEqual([false, false]);
+	});
+
 	it('starts a new run after a marker, or after five minutes', async () => {
 		await make([
 			message('Anouk', 'Een', 'datetime="2026-12-10T14:00"'),
@@ -454,6 +462,28 @@ describe('nldd-message-list', () => {
 			expect(atEnd()).toBe(true);
 		});
 
+		it('also with someone who is typing kept in the list, hidden or not', async () => {
+			const conversation = (name: string) => `${Array.from({ length: 6 }, (_, i) => message(name, `${name} ${i}`)).join('')}<nldd-message-list-marker variant="new" text="Nieuw"></nldd-message-list-marker>${Array.from({ length: 8 }, (_, i) => message(name, `Nieuw ${i}`)).join('')}`;
+			for (const typing of ['<nldd-message author="Noor" busy hidden></nldd-message>', '<nldd-message author="Noor" busy></nldd-message>']) {
+				await make(typing);
+				const put = async (name: string) => {
+					el.querySelectorAll(':scope > :not([busy])').forEach((child) => child.remove());
+					el.insertAdjacentHTML('afterbegin', conversation(name));
+					await frame();
+					await frame();
+				};
+				for (const name of ['Anouk', 'Bram']) {
+					await put(name);
+					const marker = el.querySelector('nldd-message-list-marker')!;
+					const offset = marker.getBoundingClientRect().top - scroller().getBoundingClientRect().top;
+					expect(offset, `${name} ${typing}`).toBeGreaterThanOrEqual(0);
+					expect(offset, `${name} ${typing}`).toBeLessThan(40);
+					expect(announcer()).toBe('');
+				}
+				cleanup(el);
+			}
+		});
+
 		it('also when the app puts another conversation in its place', async () => {
 			await make(read + read);
 			expect(atEnd()).toBe(true);
@@ -731,6 +761,15 @@ describe('nldd-message-list', () => {
 		cleanup(wrap);
 	});
 
+	it('goes to the latest message with no-scroll, past one that is hidden', async () => {
+		await make(`${Array.from({ length: 30 }, (_, i) => message('Anouk', `${i}`)).join('')}<nldd-message author="Bram" busy hidden></nldd-message>`, '');
+		el.noScroll = true;
+		await frame();
+		const scroll = vi.spyOn(messages().at(-2)!, 'scrollIntoView');
+		el.scrollToLatest();
+		expect(scroll).toHaveBeenCalledOnce();
+	});
+
 	it('scrolls the page to a quoted message with no-scroll', async () => {
 		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" no-scroll>${message('Anouk', 'Hallo', 'id="eerste"')}${message('Bram', 'Dag')}</nldd-message-list>`);
 		await frame();
@@ -754,6 +793,14 @@ describe('nldd-message-list', () => {
 	});
 
 	// A move is a removal and an add in the same batch: the message was there.
+	it('announces no hidden message, and says of a deleted one that it is', async () => {
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Weg', 'hidden') + message('Noor', 'geheim', 'deleted'));
+		await frame();
+		await frame();
+		expect(announcer().replace(/\s+/g, ' ')).toBe('Noor: Dit bericht is verwijderd');
+	});
+
 	it('takes a message moved within the list as no news, but groups again', async () => {
 		await make([
 			message('Jij', 'Van mij', 'outgoing'),
@@ -962,6 +1009,21 @@ describe('nldd-message-list', () => {
 			await frame();
 			await frame();
 			expect(messages()[0].shadowRoot!.querySelector('.message')!.classList.contains('is-pointed')).toBe(false);
+		});
+
+		it('stops looking once the reader sends a message or goes to the latest', async () => {
+			for (const leave of [() => el.insertAdjacentHTML('beforeend', message('Bram', 'Van mij', 'outgoing')), () => el.scrollToLatest()]) {
+				await make(Array.from({ length: 8 }, (_, i) => message('Anouk', `${i}`)).join(''));
+				el.goToMessage('ouder');
+				leave();
+				await frame();
+				el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder', 'id="ouder"'));
+				await frame();
+				await new Promise((resolve) => setTimeout(resolve, 400));
+				expect(document.activeElement?.id).not.toBe('ouder');
+				expect(atEnd()).toBe(true);
+				cleanup(el);
+			}
 		});
 
 		it('stops looking after a key that scrolls', async () => {

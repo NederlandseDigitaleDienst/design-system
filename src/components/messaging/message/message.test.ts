@@ -66,6 +66,24 @@ describe('nldd-message', () => {
 			return rects[rects.length - 1];
 		};
 
+		it('stands under an image or a block of code that ends the message, and beside an icon in its last line', async () => {
+			const inline = async (content: string) => {
+				el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32">${content}</nldd-message>`);
+				await waitForUpdate(el);
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				const fits = frame().classList.contains('has-inline-metadata');
+				cleanup(el);
+				return fits;
+			};
+			const image = (size: number) => `<svg width="${size}" height="${size}" style="vertical-align: middle"></svg>`;
+			expect(await inline('<p style="margin: 0">Kijk</p>')).toBe(true);
+			expect(await inline(`<p style="margin: 0">Kijk ${image(16)}</p>`)).toBe(true);
+			expect(await inline(`<p style="margin: 0">Kijk</p><p style="margin: 0">${image(120)}</p>`)).toBe(false);
+			expect(await inline(`<p style="margin: 0">Kijk ${image(120)}</p>`)).toBe(false);
+			expect(await inline('<nldd-rich-text spacing="tight"><p>Zo</p><pre><code>const a = 1;</code></pre></nldd-rich-text>')).toBe(false);
+			expect(await inline('<nldd-rich-text spacing="tight"><p>Zo</p></nldd-rich-text>')).toBe(true);
+		});
+
 		it('stands in the bubble, not above it, and still names the message', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
 			await waitForUpdate(el);
@@ -320,7 +338,7 @@ describe('nldd-message', () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" ai>Antwoord</nldd-message>');
 		const tag = el.shadowRoot!.querySelector('nldd-tag')!;
 		expect(tag.getAttribute('text')).toBe('AI');
-		expect(tag.getAttribute('accessible-label')).toBe('Gemaakt met AI');
+		expect(el.shadowRoot!.querySelector('.message__author-tag-text')!.textContent).toBe('Gemaakt met AI');
 	});
 
 	it('shows the role of the author as a tag after the one of ai, and reads it with the name', async () => {
@@ -945,6 +963,19 @@ describe('nldd-message', () => {
 				expect(message._overflow!.menu!.querySelector('nldd-menu-item')!.getAttribute('text')).toBe('Lees voor');
 			});
 
+			it('stops when there is nothing left to read or no button to stop it', async () => {
+				for (const change of [{ deleted: true }, { busy: true }, { unsent: true }, { actions: 'copy' }]) {
+					el = await fixture<NLDDMessage>('<nldd-message actions="read-aloud">Hallo</nldd-message>');
+					choose(el, 'Lees voor');
+					await waitForUpdate(el);
+					expect(spoken.length).toBe(1);
+					Object.assign(el, change);
+					await waitForUpdate(el);
+					expect([el._speaking, spoken.length], JSON.stringify(change)).toEqual([false, 0]);
+					cleanup(el);
+				}
+			});
+
 			it('reads one message at a time', async () => {
 				el = await fixture<NLDDMessage>('<div><nldd-message actions="read-aloud">Eerste</nldd-message><nldd-message actions="read-aloud">Tweede</nldd-message></div>');
 				const [first, second] = el.querySelectorAll('nldd-message');
@@ -1486,6 +1517,32 @@ describe('nldd-message', () => {
 		expect(el.shadowRoot!.querySelector('.message__copy-button')).not.toBeNull();
 	});
 
+	it('says once what an element draws, the alt of an image, and nothing that is hidden', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Noor"><p>Een</p><p>twee<br>drie</p><p hidden>weg</p><img alt="Een dak" src="data:,"><pre><code>const a = 1;</code></pre></nldd-message>');
+		await waitForUpdate(el);
+		expect(el._spokenText).toBe('Een twee drie Een dak const a = 1;');
+		el.deleted = true;
+		expect(el._spokenText).toBe('Dit bericht is verwijderd');
+	});
+
+	it('tells a screen reader what the AI tag stands for', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" ai variant="plain">Hallo</nldd-message>');
+		await waitForUpdate(el);
+		const header = el.shadowRoot!.getElementById('header')!;
+		expect(header.querySelector('nldd-tag')!.closest('[aria-hidden="true"]')).not.toBeNull();
+		expect(header.querySelector('.message__author-tag-text')!.textContent).toBe('Gemaakt met AI');
+	});
+
+	it('leaves the buttons beside a bubble inside a very narrow list', async () => {
+		el = await fixture<NLDDMessage>('<div style="width: 240px"><nldd-message author="Noor" datetime="2026-12-10T14:32" actions="copy react reply"><p style="margin: 0">Een wat langere zin die hier over meer regels loopt</p></nldd-message></div>');
+		const message = el.querySelector('nldd-message')!;
+		await waitForUpdate(message);
+		await waitForUpdate(message);
+		const buttons = message.shadowRoot!.querySelector('.message__actions')!.getBoundingClientRect();
+		expect(buttons.width).toBeGreaterThan(60);
+		expect(buttons.right).toBeLessThanOrEqual(message.getBoundingClientRect().right + 0.5);
+	});
+
 	it('reads the names of the attachments with the text', async () => {
 		el = await fixture('<nldd-message author="Anouk"><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment><nldd-attachment slot="attachments" text="dak.jpg" alt="Een dak"></nldd-attachment>Zie de bijlagen</nldd-message>');
 		expect((el as unknown as { _spokenText: string })._spokenText).toBe('offerte.pdf. Een dak. Zie de bijlagen');
@@ -1677,6 +1734,21 @@ describe('nldd-message', () => {
 			textarea().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
 			el.shadowRoot!.querySelector<HTMLElement>('.message__editor-actions nldd-button:first-child')!.click();
 			expect([fired, el.editing]).toEqual([1, true]);
+		});
+
+		it('cancels with Escape on its buttons too, where Enter presses the button', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Bram" outgoing editing>Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const [save] = el.shadowRoot!.querySelectorAll('.message__editor-actions nldd-button');
+			const press = (key: string) => {
+				const event = new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true });
+				save.dispatchEvent(event);
+				return event.defaultPrevented;
+			};
+			expect(press('Enter')).toBe(false);
+			expect(el.editing).toBe(true);
+			expect(press('Escape')).toBe(true);
+			expect(el.editing).toBe(false);
 		});
 
 		it('cancels with Escape, and when the text did not change, without closing what is around it', async () => {

@@ -43,7 +43,7 @@ export const messageStyles = css`
 		--_message-bubble-free-width: var(--primitives-space-48);
 		--_message-bubble-padding-block: var(--primitives-space-6);
 		--_message-bubble-padding-inline: var(--primitives-space-12);
-		--_message-bubble-actions-free-width: 20%;
+		--_message-bubble-actions-free-width: max(20%, 2 * var(--semantics-controls-sm-min-size) + 2 * var(--_message-main-gap));
 		--_message-bubble-metadata-room: 0px;
 		--_message-bubble-metadata-margin-inline-end: calc(-1 * var(--primitives-space-4));
 		--_message-bubble-metadata-gap: var(--primitives-space-8);
@@ -284,6 +284,10 @@ export const messageStyles = css`
 	.message__author-tag {
 		display: inline-flex;
 		align-self: center;
+	}
+
+	.message__author-tag-text {
+		${visuallyHidden}
 	}
 
 	.message__header-time,

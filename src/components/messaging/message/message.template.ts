@@ -18,14 +18,16 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 		>
 			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
 			${component.ai ? html`
-				<span class="message__author-tag">
+				<span class="message__author-tag"
+					aria-hidden="true"
+				>
 					<nldd-tag
 						size="sm"
 						color="neutral"
 						text=${component._t('components.message.ai-label')}
-						accessible-label=${component._t('components.message.ai-accessible-label')}
 					></nldd-tag>
 				</span>
+				<span class="message__author-tag-text">${component._t('components.message.ai-accessible-label')}</span>
 			` : nothing}
 			${component.authorRole ? html`
 				<span class="message__author-tag">
@@ -156,12 +158,11 @@ function renderActions(component: NLDDMessage, layout: MessageActionLayout): Tem
 /** The field a message turns into with `editing`, with its two buttons. */
 function renderEditor(component: NLDDMessage): TemplateResult {
 	return html`
-		<div class="message__editor">
+		<div class="message__editor"
+			@keydown=${component._handleEditKeydown}
+		>
 			<div class="message__editor-field">
-				<slot name="editor"
-					@keydown=${component._handleEditKeydown}
-					@slotchange=${component._handleEditorSlotChange}
-				></slot>
+				<slot name="editor" @slotchange=${component._handleEditorSlotChange}></slot>
 				${component._editor ? nothing : html`
 					<nldd-multi-line-text-field
 						rows="1"
@@ -169,7 +170,6 @@ function renderEditor(component: NLDDMessage): TemplateResult {
 						accessible-label=${component._t('components.message.editor-accessible-label')}
 						.value=${component._draft}
 						@input=${component._handleEditInput}
-						@keydown=${component._handleEditKeydown}
 					></nldd-multi-line-text-field>
 				`}
 			</div>

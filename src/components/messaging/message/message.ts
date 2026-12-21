@@ -203,7 +203,7 @@ import { slottedNodes } from '../../../utilities/slot-content.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
-import { toPlainHtml } from '../../../utilities/nodes-to-plain-html.js';
+import { toPlainHtml, toPlainText } from '../../../utilities/nodes-to-plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
 import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
@@ -212,6 +212,7 @@ import type { NLDDMenu } from '../../actions/menu/menu.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
 import type { NLDDMessenger } from '../messenger/messenger.js';
+import type { NLDDAttachment } from '../../content/attachment/attachment.js';
 import { messageTemplate } from './message.template.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/tag/tag.js';
@@ -275,31 +276,28 @@ function holdsText(nodes: readonly Node[]): boolean {
 		|| (node instanceof Element && (node.matches(SHOWN) || node.querySelector(SHOWN) !== null)));
 }
 
-/** The text of a node in the flat tree: into shadow roots, through their slots. */
-function readText(node: Node): string {
-	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
-	if (!(node instanceof Element) || ['STYLE', 'SCRIPT', 'TEMPLATE'].includes(node.tagName)) return '';
-	if (node.getAttribute('aria-hidden') === 'true' || (node.hasAttribute('slot') && node.parentElement?.localName === 'nldd-message')) return '';
-	if (node instanceof HTMLSlotElement) {
-		const assigned = node.assignedNodes({ flatten: true });
-		return (assigned.length ? assigned : [...node.childNodes]).map(readText).join(' ');
-	}
-	const children = node.shadowRoot ? [...node.shadowRoot.childNodes] : [...node.childNodes];
-	return children.map(readText).join(' ');
-}
+/** What fills a box of its own, over which nothing can stand. */
+const SOLID = 'img, picture, svg, video, canvas, iframe, object, pre, table, nldd-code-viewer, nldd-table';
 
 /**
  * The boxes of the last line of text in these nodes, also of text an element
  * keeps in its shadow root, such as an nldd-text with `text`. Only the text
- * counts, not the box it is in: that grows with the bubble.
+ * counts, not the box it is in: that grows with the bubble. None when the text
+ * does not end at that line, as with an image or a block of code under it.
  */
 function lastLineRects(nodes: Node[]): DOMRect[] {
 	const rects: DOMRect[] = [];
+	const solid: DOMRect[] = [];
 	const range = document.createRange();
 	const collect = (root: Node): void => {
 		if (root.nodeType === Node.TEXT_NODE) {
 			range.selectNodeContents(root);
 			for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
+			return;
+		}
+		if (root instanceof Element && root.matches(SOLID)) {
+			const rect = root.getBoundingClientRect();
+			if (rect.width > 0 && rect.height > 0) solid.push(rect);
 			return;
 		}
 		if (root instanceof Element && root.shadowRoot) collect(root.shadowRoot);
@@ -308,7 +306,14 @@ function lastLineRects(nodes: Node[]): DOMRect[] {
 	for (const node of nodes) collect(node);
 	if (!rects.length) return [];
 	const bottom = Math.max(...rects.map((rect) => rect.bottom));
-	return rects.filter((rect) => rect.bottom > bottom - rect.height / 2);
+	const line = rects.filter((rect) => rect.bottom > bottom - rect.height / 2);
+	const height = Math.max(...line.map((rect) => rect.height));
+	const beside = solid.filter((rect) => rect.bottom > bottom - height / 2);
+	// An icon in the line is part of it.
+	if (beside.some((rect) => rect.height > 1.5 * height)) return [];
+	const boxes = nodes.filter((node) => node instanceof Element).map((element) => element.getBoundingClientRect().bottom);
+	if (Math.max(...boxes, bottom) - bottom > height / 2) return [];
+	return [...line, ...beside];
 }
 
 /** Where the metadata of a bubble stands, as a message measured it. */
@@ -594,7 +599,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  not changed yet starts again as that field reads it; a changed one moves
 	 *  with it as it is. */
 	private _useEditor(editor: NLDDRichTextEditor | null): void {
-		const original = toMarkdown(toPlainHtml(this._content), { escape: Boolean(editor) });
+		const original = toMarkdown(toPlainHtml(this._content, { tasks: Boolean(editor) }), { escape: Boolean(editor) });
 		if (this._draft === this._original) this._draft = original;
 		this._original = original;
 		this._editor = editor;
@@ -655,8 +660,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._cancelEdit();
 			return;
 		}
-		// An editor of the app knows when Enter sends, and says so with `send`.
-		if (this._editor || !sendsOnEnter(event)) return;
+		// An editor of the app knows when Enter sends, and says so with `send`. On
+		// a button Enter presses it.
+		if (this._editor || !event.composedPath().includes(this._editField!) || !sendsOnEnter(event)) return;
 		event.preventDefault();
 		this._saveEdit();
 	};
@@ -1035,6 +1041,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super.willUpdate(changed);
 		// Nothing is left to edit.
 		if (this.deleted && this.editing) this.editing = false;
+		// Nor to read aloud, and the button to stop it is gone.
+		if (this._speaking && (this.busy || !this._actionList.includes('read-aloud'))) this._stopReading();
 		this._readFocus();
 		if (changed.has('editing') && this.editing) this._startEditor();
 		else if (changed.has('editing')) this._embedded.adopt(null);
@@ -1269,9 +1277,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	private _readAloud(): void {
 		const synthesis = 'speechSynthesis' in window ? window.speechSynthesis : null;
 		if (!this._emit({ action: 'read-aloud' }, true) || !synthesis) return;
-		const box = document.createElement('div');
-		box.append(toPlainHtml(this._content));
-		const text = (box.textContent ?? '').replace(/\s+/g, ' ').trim();
+		const text = toPlainText(this._content);
 		if (!text) return;
 		synthesis.cancel();
 		const utterance = new SpeechSynthesisUtterance(text);
@@ -1568,9 +1574,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * of the elements in it: an nldd-text with `text` keeps its words there.
 	 */
 	get _spokenText(): string {
+		if (this.deleted) return this._t('components.message.deleted-text');
 		const attachments = [...this.querySelectorAll(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')]
-			.map((attachment) => attachment.getAttribute('alt') || attachment.getAttribute('text') || '');
-		return [...attachments.filter(Boolean).map((name) => `${name}.`), ...this._content.map(readText)].join(' ').replace(/\s+/g, ' ').trim();
+			.map((attachment) => {
+				const { alt, text } = attachment as Partial<NLDDAttachment>;
+				return alt || attachment.getAttribute('alt') || text || attachment.getAttribute('text') || '';
+			});
+		return [...attachments.filter(Boolean).map((name) => `${name}.`), toPlainText(this._content)].join(' ').trim();
 	}
 
 	/** @internal */

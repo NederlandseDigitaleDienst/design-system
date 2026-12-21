@@ -144,6 +144,8 @@ interface Going {
 }
 
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
+/** Whether it is a message there is something to read of: not someone typing. */
+const isReadable = (el: Element): boolean => isMessage(el) && !el.busy && !el.hidden;
 
 @customElement('nldd-message-list')
 export class NLDDMessageList extends withTranslations(LitElement, nlddMessageListTranslations) {
@@ -477,10 +479,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** Scrolls to the latest message. */
 	scrollToLatest(): void {
+		this._stopSeeking();
 		this._stopGoing();
 		this._opening = false;
 		if (this.noScroll) {
-			this.lastElementChild?.scrollIntoView({ block: 'end', behavior: this._behavior() });
+			this._lastShown()?.scrollIntoView({ block: 'end', behavior: this._behavior() });
 			return;
 		}
 		const scroller = this._active();
@@ -582,7 +585,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const reattached = this._reattached;
 		this._reattached = false;
 		this._watchLatest();
-		if (this._opening && this.firstElementChild) this._openAtNew(scroller);
+		// Someone who is typing is no conversation to open yet.
+		if (this._opening && [...this.children].some(isReadable)) this._openAtNew(scroller);
 		if (!this._seeking) this._fresh = false;
 		const going = this._going?.message.parentElement === this ? this._going : null;
 		if (going) {
@@ -736,12 +740,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 				const message = target as NLDDMessage;
 				if (attributeName !== 'busy') regroup = true;
 				else if (oldValue !== null && !message.hasAttribute('busy')) finished.push(message);
-			}
+			} else if (attributeName === 'hidden' && target.parentNode === this) regroup = true;
 		}
 		const arrived = new Set([...added].filter((node) => !moved.has(node)));
 		this._letGoOfMoved(moved, arrived);
 		const complete = finished.filter((message) => !arrived.has(message));
-		if (arrived.size) complete.push(...this._receive(arrived));
+		const left = [...moved].some((node) => node.parentNode !== this && isReadable(node as Element));
+		if (arrived.size) complete.push(...this._receive(arrived, left));
 		// While the messages do not fill the list, nothing changes size.
 		if (added.size) requestAnimationFrame(this._handleResize);
 		this._announce(complete);
@@ -770,16 +775,18 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** Sorts what came in: what has only new elements after it is new itself, and
 	 *  the rest is older. Someone who is typing stays last, so what comes in
-	 *  before a `busy` message there is new too. Returns the messages that are
-	 *  complete as they come. */
-	private _receive(added: Set<Node>): NLDDMessage[] {
+	 *  before a `busy` message there is new too. `left` says that messages to read
+	 *  went at the same moment. Returns the messages that are complete as they
+	 *  come. */
+	private _receive(added: Set<Node>, left: boolean): NLDDMessage[] {
 		const children = [...this.children];
 		// Nothing to read yet, or only someone who is typing: the conversation
 		// opens or loads, and what comes in is no news. Before a `busy` message
-		// that stands alone it is older, and the view stays where it is.
+		// that stands alone it is older, and the view stays where it is, unless it
+		// takes the place of what was there, or nothing was open yet.
 		if (!children.some((child) => !added.has(child) && isMessage(child) && !child.busy)) {
 			const last = children.findLastIndex((child) => !added.has(child));
-			if (last < 0) {
+			if (last < 0 || left || this._opening) {
 				// What was counted came in the conversation before, and so did the
 				// message it still scrolled to.
 				this._newCount = 0;
@@ -811,12 +818,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	private _goToEnd(): void {
+		this._stopSeeking();
 		this._stopGoing();
 		this._atEnd = true;
 	}
 
 	private _announce(messages: NLDDMessage[]): void {
-		const others = messages.filter((message) => !message.outgoing);
+		const others = messages.filter((message) => !message.outgoing && !message.hidden);
 		if (!others.length) return;
 		if (!this._atEnd) this._newCount += others.length;
 		// Cleared first, so the same words said twice are heard twice. Read a
@@ -838,7 +846,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		let previous: NLDDMessage | null = null;
 		for (const child of this.children) {
 			if (!isMessage(child)) {
-				previous = null;
+				if (!(child as HTMLElement).hidden) previous = null;
 				continue;
 			}
 			child._listVariant = this.variant;

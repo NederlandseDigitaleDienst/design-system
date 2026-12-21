@@ -151,4 +151,41 @@ describe('toMarkdown', () => {
 		// Without escape, markup keeps its hard break.
 		expect(convert('<p><b>Een</b><br>Twee</p>')).toBe('**Een**\\\nTwee');
 	});
+
+	it('escapes what a renderer would take out of the text or read as a mark', () => {
+		const back = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const markdown = toMarkdown(template.content, { escape: true });
+			template.innerHTML = marked.parse(markdown, { async: false });
+			return template.innerHTML.trim();
+		};
+		for (const html of [
+			'<p>&lt;?php echo 1; ?&gt;</p>',
+			'<h2>Taal C #</h2>',
+			'<h2>#</h2>',
+			'<p>_ _ _</p>',
+			'<p>~5 <strong>en</strong> 6~</p>',
+		]) expect(back(html), html).toBe(html);
+		expect(back('<ul><li>[x] letterlijk</li></ul>')).not.toContain('<input');
+		expect(convert('<p>~5 <strong>km</strong></p>')).toBe('~5 **km**');
+	});
+
+	it('keeps lists apart that follow each other, and a nested list that does not start at 1', () => {
+		const back = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = marked.parse(convert(html), { async: false });
+			return template.content;
+		};
+		expect(convert('<ul><li>a</li></ul><ul><li>b</li></ul><ul><li>c</li></ul>')).toBe('- a\n\n* b\n\n- c');
+		expect(back('<ul><li>a</li></ul><ul><li>b</li></ul>').querySelectorAll('ul').length).toBe(2);
+		expect(back('<ol><li>a</li></ol><ol><li>b</li></ol>').querySelectorAll('ol').length).toBe(2);
+		expect(convert('<ul><li>a</li></ul><p>tussen</p><ul><li>b</li></ul>')).toBe('- a\n\ntussen\n\n- b');
+		const nested = back('<ul><li>Stap<ol start="3"><li>Drie</li></ol></li></ul>').querySelector('li ol')!;
+		expect([nested.getAttribute('start'), nested.textContent!.trim()]).toEqual(['3', 'Drie']);
+	});
+
+	it('writes a checkbox in an item as a task', () => {
+		expect(convert('<ul><li><input type="checkbox" checked>Klaar</li><li><input type="checkbox">Open</li></ul>')).toBe('- [x] Klaar\n- [ ] Open');
+	});
 });
