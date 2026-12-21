@@ -861,6 +861,7 @@ Gebruik BEM (Block Element Modifier) + state classes:
 
 - Block: logische naam (`.pagination`, `.checkbox`, `.button`)
 - Element: na dubbele underscore `__` (`.pagination__page-button`)
+- Een element zegt wat het hier doet, niet alleen welk component erin zit. Zet de context voor de volledige componentnaam: `.attachment__upload-progress-circle`, niet `.attachment__progress-circle`. Is de naam ook een attribuut of slot van het component, dan is dat de context al: `.badge__icon`, `.message__avatar`
 - Modifier: na dubbele hyphen `--` (`.button--primary`)
 - Geen nesting: niet `.block__element__subelement`
 - **Subcomponent van een block** (`nldd-{block}-{sub}`, geleverd bij en gebruikt binnen `nldd-{block}`): de shadow root gebruikt het ouder-block — root-element `.{block}__{sub}`, diepere elementen geplat met een streepje: `.{block}__{sub}-{element}`. Voorbeelden: `.menu__group-title` in `nldd-menu-group`, `.progress-bar__segment-indicator-tooltip-area` in `nldd-progress-bar-segment-indicator`. Zelfstandige componenten blijven hun eigen block (`.menu-bar-item`, `.text-cell`).
