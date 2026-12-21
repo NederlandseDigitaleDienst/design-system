@@ -39,14 +39,19 @@ export class CharacterCountController implements ReactiveController {
 		return typeof max === 'number' && max >= 0;
 	}
 
+	/** A framework can have no text yet, and says so with null. */
+	private get _length(): number {
+		return (this._options.value() ?? '').length;
+	}
+
 	/** Characters left; below zero, how many are too many. */
 	get remaining(): number {
-		return (this._options.max() ?? 0) - this._options.value().length;
+		return (this._options.max() ?? 0) - this._length;
 	}
 
 	/** From 80% of the limit on, where the count is read. */
 	get nearLimit(): boolean {
-		return this.counting && this._options.value().length >= this._options.max()! * ANNOUNCE_FROM;
+		return this.counting && this._length >= this._options.max()! * ANNOUNCE_FROM;
 	}
 
 	/** Past the limit. */

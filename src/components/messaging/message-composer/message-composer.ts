@@ -160,6 +160,7 @@ import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../u
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
+import type { NLDDAttachment } from '../../content/attachment/attachment.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
 export interface MessageComposerSendDetail {
@@ -208,6 +209,9 @@ function focusIsSomewhere(): boolean {
 }
 
 const OVERLAY = ':popover-open, dialog[open]';
+
+/** How long after a tap the browser can still focus the text for it. */
+const TAP_FOCUS_MS = 500;
 
 /** What a press in the formatting toolbar is for. */
 const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
@@ -474,13 +478,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			// it leaves the composer as it is.
 			if (this._editorTextFocused || (this._formattingToolbar !== null && path.includes(this._formattingToolbar))) this._focusWithin = true;
 			this._focusLeftInPress = false;
+			const [focused] = path;
+			this._focusInTop = focused instanceof Element && this._inTop(event.target as Element) && focused.matches(':focus-visible') ? event.target as Element : null;
 		});
 		this.addEventListener('focusout', (event) => {
 			// Chromium says so before it takes the editor out, and the slotchange
 			// after it asks what had the focus.
 			this._editorHadFocus = this._editorTextFocused;
+			const inTop = this._focusInTop;
 			setTimeout(() => {
 				this._editorHadFocus = false;
+				if (this._focusInTop === inTop) this._focusInTop = null;
 			});
 			this._editorTextFocused = false;
 			const to = event.relatedTarget;
@@ -513,6 +521,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 	override firstUpdated(): void {
+		// Taken out again before it rendered: it watches once it comes back.
+		if (!this.isConnected) return;
 		this._watchAttachments();
 		this._watchSize();
 	}
@@ -539,19 +549,32 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _selection: { start: number; end: number; direction: 'forward' | 'backward' | 'none' } | null = null;
 
 	/** @internal Until the press is over: Safari can fire more than one focus
-	 *  event for one press, and a press that scrolls focuses nothing. */
-	_handleTextPointerDown = (): void => {
+	 *  event for one press, and a press that scrolls focuses nothing. A tap
+	 *  focuses the text only after the finger is up, just before its click. */
+	_handleTextPointerDown = (event: PointerEvent): void => {
+		this._endTextPress?.abort();
+		const press = this._endTextPress = new AbortController();
 		this._pressingText = true;
-		const release = (): void => {
-			removeEventListener('pointerup', release, true);
-			removeEventListener('pointercancel', release, true);
+		const end = (): void => {
 			setTimeout(() => {
+				if (press.signal.aborted) return;
+				press.abort();
 				this._pressingText = false;
 			});
 		};
-		addEventListener('pointerup', release, true);
-		addEventListener('pointercancel', release, true);
+		const options = { capture: true, signal: press.signal };
+		addEventListener('pointercancel', end, options);
+		addEventListener('pointerup', () => {
+			if (event.pointerType !== 'touch') {
+				end();
+				return;
+			}
+			addEventListener('click', end, options);
+			setTimeout(end, TAP_FOCUS_MS);
+		}, options);
 	};
+
+	private _endTextPress: AbortController | null = null;
 
 	/** @internal Focus from anywhere but a press in the text, such as a click on
 	 *  the counter, Tab or `focus()`, puts the caret back where it was, or after
@@ -717,11 +740,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this.value;
 	}
 
-	/** The send and the stop button take each other's place, focus and all. Not
-	 *  after a tap: focus in the field would open the keyboard. */
+	/** The send and the stop button take each other's place, focus and all, and
+	 *  the send button goes when there is nothing left to send. Not after a tap:
+	 *  focus in the field would open the keyboard. */
 	override willUpdate(changed: PropertyValues): void {
+		// A framework can have no text yet, and says so with null.
+		this.value ??= '';
 		super.willUpdate(changed);
-		if (changed.has('busy') && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
+		const leaves = changed.has('busy') || (!this.busy && !this._canSend);
+		if (leaves && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -750,10 +777,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			void editor.updateComplete.then(() => measurePass.schedule(this));
 		}
 		if (changed.has('_editor') || changed.has('accessibleLabel')) {
-			if (this.accessibleLabel) editor.accessibleLabel = this.accessibleLabel;
+			if (this.accessibleLabel || editor.accessibleLabel === changed.get('accessibleLabel')) editor.accessibleLabel = this.accessibleLabel;
 		}
 		if (changed.has('_editor') || changed.has('placeholder')) {
-			if (this.placeholder) editor.placeholder = this.placeholder;
+			if (this.placeholder || editor.placeholder === changed.get('placeholder')) editor.placeholder = this.placeholder;
 		}
 		if (changed.has('_editor') || changed.has('disabled')) editor.disabled = this.disabled;
 		if (changed.has('_editor') || changed.has('invalid') || changed.has('value') || changed.has('maxlength')) editor.invalid = this.invalid || this._count.tooLong;
@@ -820,7 +847,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Takes files dropped on the conversation, while `attachable`. */
 	private _watchDrops(): void {
 		this._unwatchDrops();
-		if (!this.attachable) return;
+		if (!this.attachable || !this.isConnected) return;
 		this._dropZone = this.closest<HTMLElement>('nldd-messenger') ?? this;
 		this._dropZone.addEventListener('dragover', this._handleDragOver, true);
 		this._dropZone.addEventListener('drop', this._handleDrop, true);
@@ -896,7 +923,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _attach(files: File[]): void {
 		if (!files.length) return;
-		this._awaitedAttachments = files.length;
+		this._awaitedAttachments += files.length;
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them.
@@ -915,6 +942,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._hasAttachments = attachments.length > 0;
 			this._announceAttachments(attachments);
 			this._focusAfterDismiss();
+			this._focusAfterTop();
 		};
 		this._attachmentsObserver = new MutationObserver(sync);
 		this._attachmentsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
@@ -931,7 +959,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const added = attachments.filter((attachment) => !before.includes(attachment)).slice(0, this._awaitedAttachments);
 		this._awaitedAttachments -= added.length;
 		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
-		const name = (attachment: Element): string => attachment.getAttribute('text') ?? '';
+		const name = (attachment: Element): string => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || '';
 		const message = [
 			...added.filter(name).map((attachment) => this._t('components.message-composer.attachment-added-text', { name: name(attachment) })),
 			...removed.filter(name).map((attachment) => this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })),
@@ -982,6 +1010,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Whether `element` stands in `top`, itself or in an element of the app there. */
 	private _inTop(element: Element): boolean {
 		return [...this.children].some((child) => child.slot === 'top' && child.contains(element));
+	}
+
+	/** What has the focus of the keyboard in `top`. */
+	private _focusInTop: Element | null = null;
+
+	/** What the app takes out of `top` with the focus on it, such as a suggestion
+	 *  that was chosen, leaves the focus to the field. */
+	private _focusAfterTop(): void {
+		if (!this._focusInTop || this._focusInTop.isConnected) return;
+		this._focusInTop = null;
+		if (!focusIsSomewhere()) this.focus();
 	}
 
 	private _focusAfterDismiss(): void {
@@ -1253,6 +1292,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			cancelable: true,
 		});
 		if (!this.dispatchEvent(send)) return;
+		this._awaitedAttachments = 0;
 		// A listener can have changed the text that the form submits.
 		this.commitFormValue();
 		this.form?.requestSubmit();

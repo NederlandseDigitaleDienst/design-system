@@ -1,5 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { live } from 'lit/directives/live.js';
 import type { NLDDMultiLineTextField } from './multi-line-text-field.js';
 import './../../content/icon/icon.js';
 
@@ -50,7 +51,7 @@ export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): T
 				rows=${component.rows}
 				inputmode=${component.keyboard || nothing}
 				enterkeyhint=${component.enterKey || nothing}
-				.value=${component.value}
+				.value=${live(component.value ?? '')}
 				placeholder=${component.placeholder || nothing}
 				?disabled=${component.disabled}
 				?readonly=${component.readonly}

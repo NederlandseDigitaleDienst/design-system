@@ -314,6 +314,13 @@ export const messageComposerStyles = css`
 		color: var(--_message-composer-input-placeholder-color);
 	}
 
+	/* An empty field is one line, however long the placeholder is. */
+	.message-composer__input:placeholder-shown {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	.message-composer:not(.is-stacked, .is-empty) .message-composer__input,
 	.message-composer.has-end:not(.is-stacked) .message-composer__input {
 		padding-inline-end: var(--_message-composer-text-controls-gap);

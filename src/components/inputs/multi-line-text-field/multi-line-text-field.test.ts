@@ -472,6 +472,19 @@ describe('nldd-multi-line-text-field – counter', () => {
 		expect(counter()).toBeNull();
 	});
 
+	it('counts null as no text, and shows the text the app keeps', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10" value="Hallo"></nldd-multi-line-text-field>');
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		el.addEventListener('input', () => { (el as unknown as { value: string }).value = 'Hallo'; });
+		textarea.value = 'Hallo daar';
+		textarea.dispatchEvent(new Event('input', { bubbles: true }));
+		await waitForUpdate(el);
+		expect(textarea.value).toBe('Hallo');
+		(el as unknown as { value: unknown }).value = undefined;
+		await waitForUpdate(el);
+		expect(textarea.value).toBe('');
+	});
+
 	it('shows nothing with counter but no maxlength', async () => {
 		el = await fixture('<nldd-multi-line-text-field counter></nldd-multi-line-text-field>');
 		await waitForUpdate(el);

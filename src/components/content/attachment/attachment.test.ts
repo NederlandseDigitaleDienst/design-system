@@ -4,6 +4,7 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDAttachment } from './attachment.js';
 import './attachment.js';
+import '../../messaging/message-composer/message-composer.js';
 
 const IMAGE = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'600\'%3E%3Crect width=\'800\' height=\'600\'/%3E%3C/svg%3E';
 
@@ -13,6 +14,20 @@ describe('nldd-attachment', () => {
 
 	afterEach(() => {
 		if (el) cleanup(el);
+	});
+
+	it('hands the focus on when the button to try again goes', async () => {
+		for (const dismissible of [true, false]) {
+			const composer = await fixture<HTMLElement>(`<nldd-message-composer><nldd-attachment slot="attachments" text="Offerte.pdf" invalid retryable ${dismissible ? 'dismissible' : ''}></nldd-attachment></nldd-message-composer>`);
+			el = composer.querySelector('nldd-attachment')!;
+			await waitForUpdate(el);
+			$('.attachment__retry-button')!.focus();
+			el.invalid = false;
+			await waitForUpdate(el);
+			if (dismissible) expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
+			else expect(composer.shadowRoot!.activeElement?.localName).toBe('textarea');
+			cleanup(composer);
+		}
 	});
 
 	it('renders without errors', async () => {

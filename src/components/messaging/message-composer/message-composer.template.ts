@@ -1,5 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { live } from 'lit/directives/live.js';
 import type { NLDDMessageComposer } from './message-composer.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import '../../actions/icon-button/icon-button.js';
@@ -166,7 +167,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 						: html`
 							<textarea class="message-composer__input"
 								rows="1"
-								.value=${component.value}
+								.value=${live(component.value)}
 								placeholder=${component.placeholder || nothing}
 								?disabled=${component.disabled}
 								aria-label=${component.accessibleLabel || nothing}
