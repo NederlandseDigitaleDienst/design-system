@@ -38,7 +38,9 @@ export const richTextEditorKeymap: Extension = [
 		// spelling marks on the line stay (see leaveDeletionToBrowser).
 		{ key: 'Backspace', run: (view) => !leaveDeletionToBrowser(view, 'Backspace') && deleteCharBackward(view), shift: deleteCharBackward },
 		{ key: 'Delete', run: (view) => !leaveDeletionToBrowser(view, 'Delete') && deleteCharForward(view) },
-		...defaultKeymap.filter((binding) => binding.key !== 'Backspace' && binding.key !== 'Delete'),
+		// Escape would drop the selection first. As in a native field, it is for
+		// what is around the editor: an edit that stops, or a sheet that closes.
+		...defaultKeymap.filter(({ key }) => key !== 'Backspace' && key !== 'Delete' && key !== 'Escape'),
 		...historyKeymap,
 	]),
 ];

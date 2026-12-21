@@ -1,4 +1,4 @@
-import { keymap, type EditorView } from '@codemirror/view';
+import { EditorView, keymap } from '@codemirror/view';
 import { Prec, type EditorState, type Extension } from '@codemirror/state';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { CODE_BLOCK_NODES, enclosingNamed } from './rich-text-editor.syntax.js';
@@ -21,14 +21,23 @@ function caretInCodeBlock(state: EditorState): boolean {
  * code block for a new line. Shift+Enter is a new line that continues a list or
  * a quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from
  * a code block or a typeahead, except on a task line, where it checks the task.
+ * Held down it sends no more than once: the repeats do nothing.
  */
 export function sendOnEnter(enabled: () => boolean, send: () => void): Extension {
 	const applies = (view: EditorView): boolean => enabled() && shortcutsAvailable() && !view.composing;
-	return Prec.highest(keymap.of([
+	const enterSends = (view: EditorView): boolean => applies(view) && !typeaheadOpen(view.state) && !caretInCodeBlock(view.state);
+	const modEnterSends = (view: EditorView): boolean => applies(view) && !selectsTask(view.state);
+	// Also after a press that brought the focus here or chose from a list. The
+	// keymap does not say whether a key repeats.
+	const ignoreRepeats = EditorView.domEventHandlers({
+		keydown: (event, view) => event.key === 'Enter' && event.repeat && !event.shiftKey && !event.altKey
+			&& (event.metaKey || event.ctrlKey ? modEnterSends(view) : enterSends(view)),
+	});
+	return Prec.highest([ignoreRepeats, keymap.of([
 		{
 			key: 'Enter',
 			run: (view) => {
-				if (!applies(view) || typeaheadOpen(view.state) || caretInCodeBlock(view.state)) return false;
+				if (!enterSends(view)) return false;
 				send();
 				return true;
 			},
@@ -40,10 +49,10 @@ export function sendOnEnter(enabled: () => boolean, send: () => void): Extension
 		{
 			key: 'Mod-Enter',
 			run: (view) => {
-				if (!applies(view) || selectsTask(view.state)) return false;
+				if (!modEnterSends(view)) return false;
 				send();
 				return true;
 			},
 		},
-	]));
+	])]);
 }

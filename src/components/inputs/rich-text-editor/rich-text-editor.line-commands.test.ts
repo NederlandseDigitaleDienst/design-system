@@ -47,6 +47,15 @@ describe('nldd-rich-text-editor line commands', () => {
 		cleanup(el);
 	});
 
+	it('leaves Escape with a selection to what is around the editor', async () => {
+		const el = await withValue('Een tekst');
+		el.view.dispatch({ selection: { anchor: 0, head: 3 } });
+		const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		el.view.contentDOM.dispatchEvent(escape);
+		expect(escape.defaultPrevented).toBe(false);
+		cleanup(el);
+	});
+
 	it('toggleBulletList doet hetzelfde op een leeg document', async () => {
 		const el = await withValue('');
 		el.view.dispatch({ selection: { anchor: 0 } });
@@ -116,6 +125,53 @@ describe('nldd-rich-text-editor line commands', () => {
 		await waitForUpdate(el);
 		expect(el.value).toBe('- foo\n- bar');
 		cleanup(el);
+	});
+
+	describe('a list numbered with 1)', () => {
+		const list = '1) een\n2) twee\n3) drie';
+		const after = (el: Api, text: string) => el.view.dispatch({ selection: { anchor: el.value.indexOf(text) + text.length } });
+
+		it('keeps its sign when an item is set to a list again, by way of another type or not', async () => {
+			for (const types of [['ordered'], ['none', 'ordered'], ['bullet', 'ordered'], ['task', 'ordered']] as const) {
+				for (const item of ['een', 'twee', 'drie']) {
+					const el = await withValue(list);
+					after(el, item);
+					for (const type of types) el.setList(type);
+					await waitForUpdate(el);
+					expect([types, item, el.value]).toEqual([types, item, list]);
+					cleanup(el);
+				}
+			}
+		});
+
+		it('gives its sign to lines that join it, and to none after other text', async () => {
+			let el = await withValue(`${list}\nvier\nvijf`);
+			el.view.dispatch({ selection: { anchor: el.value.indexOf('vier'), head: el.value.length } });
+			el.setList('ordered');
+			await waitForUpdate(el);
+			expect(el.value).toBe(`${list}\n4) vier\n5) vijf`);
+			cleanup(el);
+			el = await withValue('1) een\n\nTekst\n\nregel');
+			after(el, 'regel');
+			el.setList('ordered');
+			await waitForUpdate(el);
+			expect(el.value).toBe('1) een\n\nTekst\n\n1. regel');
+			cleanup(el);
+		});
+
+		it('takes the sign of the level an item moves to', async () => {
+			for (const [value, command, result] of [
+				['1. een\n   1) sub\n2. twee', 'outdentListItems', '1. een\n2. sub\n3. twee'],
+				['1. een\n   1) sub\n2. twee', 'indentListItems', '1. een\n   1) sub\n   2) twee'],
+			] as const) {
+				const el = await withValue(value);
+				after(el, command === 'outdentListItems' ? 'sub' : 'twee');
+				(el as unknown as Record<string, () => void>)[command === 'outdentListItems' ? 'outdent' : 'indent']();
+				await waitForUpdate(el);
+				expect(el.value).toBe(result);
+				cleanup(el);
+			}
+		});
 	});
 
 	describe('toggleTaskList', () => {

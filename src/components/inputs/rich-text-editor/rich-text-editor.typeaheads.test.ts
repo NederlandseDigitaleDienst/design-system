@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import type { EditorView } from '@codemirror/view';
 import { acceptCompletion, closeCompletion, completionStatus, moveCompletionSelection, startCompletion } from '@codemirror/autocomplete';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
@@ -365,6 +365,38 @@ describe('nldd-rich-text-editor typeahead without candidates', () => {
 		await openList(el);
 		expect(escape()).toBe(true);
 		expect(completionStatus(el.view.state)).toBeNull();
+	});
+
+	it('keeps Escape while the list of the letter before is still there', async () => {
+		el = await make('hoi @a', [], byLabel(people));
+		await openList(el);
+		el.view.dispatch({ changes: { from: 6, insert: 'n' }, selection: { anchor: 7 }, userEvent: 'input.type' });
+		expect(completionStatus(el.view.state)).toBe('pending');
+		expect(el.shadowRoot.querySelector('.cm-tooltip-autocomplete')).not.toBeNull();
+		const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		el.view.contentDOM.dispatchEvent(event);
+		expect(event.defaultPrevented).toBe(true);
+		expect(completionStatus(el.view.state)).toBeNull();
+	});
+
+	it('says nothing and opens nothing once Escape or a blur came before the answer', async () => {
+		for (const [leave, answer] of [['Escape', []], ['blur', []], ['blur', people]] as const) {
+			let resolve!: (candidates: TypeaheadCandidate[]) => void;
+			el = await make('hoi @x', [], () => new Promise<TypeaheadCandidate[]>((done) => { resolve = done; }));
+			el.view.contentDOM.focus();
+			startCompletion(el.view);
+			await vi.waitFor(() => expect(resolve).toBeDefined());
+			if (leave === 'blur') el.view.contentDOM.blur();
+			else el.view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			await new Promise((done) => setTimeout(done, 20));
+			resolve([...answer]);
+			await new Promise((done) => setTimeout(done, 150));
+			expect(message()).toBeNull();
+			expect(el.shadowRoot.querySelector('.cm-tooltip-autocomplete')).toBeNull();
+			expect(announcer().textContent).toBe('');
+			cleanup(el);
+		}
+		el = await make('', []);
 	});
 
 	it('works for your own lists too', async () => {

@@ -75,6 +75,47 @@ describe('nldd-rich-text-editor – enter-sends', () => {
 		expect(sent).toHaveBeenCalledOnce();
 	});
 
+	it('sends no more than once while Enter is held, with or without Cmd/Ctrl', async () => {
+		el = await editor('Hallo');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		for (const init of [{}, mod]) {
+			expect(press(el, { ...init, repeat: true })).toBe(false);
+			expect(sent).not.toHaveBeenCalled();
+		}
+		expect(el.value).toBe('Hallo');
+		el.enterSends = false;
+		await el.updateComplete;
+		press(el, { repeat: true });
+		expect(el.value).toBe('Hallo\n');
+	});
+
+	it('neither sends nor breaks the line on Enter while the list of the letter before is still there', async () => {
+		el = await editor('');
+		const sent = vi.fn();
+		el.addEventListener('send', sent);
+		(el as unknown as { mentionSource: () => unknown[] }).mentionSource = () => [{ id: 'anouk', text: 'Anouk' }];
+		await el.updateComplete;
+		const type = (insert: string) => {
+			const { length } = el.view.state.doc;
+			el.view.dispatch({ changes: { from: length, insert }, selection: { anchor: length + insert.length }, userEvent: 'input.type' });
+		};
+		el.view.contentDOM.focus();
+		type('@A');
+		await vi.waitFor(() => expect(el.shadowRoot!.querySelector('.cm-tooltip-autocomplete')).not.toBeNull());
+		// Right after it opens, CodeMirror takes no choice yet.
+		press(el);
+		expect([el.value, sent.mock.calls.length]).toEqual(['@A', 0]);
+		type('n');
+		press(el);
+		expect([el.value, sent.mock.calls.length]).toEqual(['@An', 0]);
+		await vi.waitFor(() => {
+			press(el);
+			expect(el.value).toBe('[@Anouk](user:anouk) ');
+		});
+		expect(sent).not.toHaveBeenCalled();
+	});
+
 	it('starts a new line on Shift+Enter, continuing a list', async () => {
 		el = await editor('- een');
 		const sent = vi.fn();

@@ -289,10 +289,11 @@ function completionSource(
 			}
 		});
 		// Nothing to choose: say why, if a list knows, rather than close in silence.
-		// The answer may come after the text moved on; then it is no longer ours.
+		// The answer may come after the text moved on, or after Escape; then it is no
+		// longer ours.
 		const message = options.length ? null : emptyMessageFor(onTrigger, match.query, defaultEmptyText);
 		const view = context.view;
-		if (view && !context.aborted && view.state.doc === context.state.doc) {
+		if (view && !context.aborted && completionStatus(view.state) === 'pending' && view.state.doc === context.state.doc) {
 			const current = view.state.field(emptyMessageField, false);
 			const next = message === null ? null : { from: match.from, text: message };
 			if (current?.text !== next?.text || current?.from !== next?.from) view.dispatch({ effects: setEmptyMessage.of(next) });
@@ -353,23 +354,55 @@ const emptyMessageField = StateField.define<EmptyMessage | null>({
 	}),
 });
 
-/** Whether a list shows. Right after each letter its status is pending for a
- *  moment, with nothing in view: Enter then sends, and Escape is for what is
+/** Whether a list is in view. After each letter the status is pending until the
+ *  source has answered: after the first with nothing in view yet, and after the
+ *  next with the list of the letter before still there. */
+const listInViewField = StateField.define<boolean>({
+	create: (state) => completionStatus(state) === 'active',
+	update: (inView, tr) => {
+		const status = completionStatus(tr.state);
+		return status === 'active' || (status === 'pending' && inView);
+	},
+});
+
+/** Whether a list shows. Without one Enter sends, and Escape is for what is
  *  around the editor. */
 export function typeaheadOpen(state: EditorState): boolean {
-	return completionStatus(state) === 'active' || currentCompletions(state).length > 0;
+	return state.field(listInViewField, false) ?? false;
 }
 
-/** The keys of a list, as CodeMirror has them, except that Escape only stays
- *  here when there is a list to close. */
-const completionKeys = Prec.highest(keymap.of(completionKeymap.map((binding) => (binding.key !== 'Escape' ? binding : {
-	...binding,
-	run: (view: EditorView): boolean => {
-		const open = typeaheadOpen(view.state);
-		closeCompletion(view);
-		return open;
+/** The keys of a list, as CodeMirror has them, with two exceptions. Escape only
+ *  stays here when there is a list to close. And Enter always does: a list that
+ *  waits for its source, or opened a moment ago, takes no choice yet, and a line
+ *  break or half a message is not what someone meant. */
+const completionKeys = Prec.highest(keymap.of(completionKeymap.map((binding) => {
+	const { run } = binding;
+	if (binding.key === 'Escape') {
+		return {
+			...binding,
+			run: (view: EditorView): boolean => {
+				const open = typeaheadOpen(view.state);
+				closeCompletion(view);
+				return open;
+			},
+		};
+	}
+	if (binding.key === 'Enter') return { ...binding, run: (view: EditorView): boolean => run!(view) || typeaheadOpen(view.state) };
+	return binding;
+})));
+
+/** Drops a question to a source that is still out when the focus leaves: its
+ *  answer would open a list, or say that there is none, in an editor that no
+ *  one is in. CodeMirror does so only for a list in view. */
+const closeOnBlur = EditorView.domEventHandlers({
+	blur: (_event, view) => {
+		if (completionStatus(view.state) !== 'pending' || typeaheadOpen(view.state)) return;
+		// Not during the update that can have moved the focus.
+		queueMicrotask(() => {
+			if (!view.hasFocus) closeCompletion(view);
+		});
 	},
-}))));
+});
 
 const emptyMessageClose = [
 	Prec.high(keymap.of([{
@@ -515,7 +548,9 @@ export function typeaheads(
 			addToOptions: [{ position: 20, render: renderLead }],
 			optionClass: rowClass,
 		}),
+		listInViewField,
 		completionKeys,
+		closeOnBlur,
 		reopenOnDelete,
 		emptyMessageField,
 		emptyMessageClose,
