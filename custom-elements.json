@@ -9352,7 +9352,7 @@
               "expandedType": {
                 "text": "'delay' | 'instant' | 'never'"
               },
-              "description": "When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus shows it at once, except the focus a press gives a button, so a click does not flash it up."
+              "description": "When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus from the keyboard shows it at once; focus from a mouse or a finger does not show it."
             },
             {
               "name": "open",
@@ -25164,7 +25164,7 @@
               }
             }
           ],
-          "description": "Set the selected lines to a list of `type`, replacing any existing list\nmarker; `'none'` strips it. Ordered items are numbered within the selection,\nwith the sign (`.` or `)`) of the list they are in or come to stand in.\nUnlike the toggles, this cleanly switches between list types (for a picker)."
+          "description": "Set the selected lines to a list of `type`, replacing any existing list\nmarker; `'none'` strips it. Ordered items are numbered within the selection.\nUnlike the toggles, this cleanly switches between list types (for a picker)."
         },
         {
           "kind": "function",
@@ -26212,66 +26212,6 @@
           "description": "The list items above `lineNumber` that a new item can sit under or next to,\nnearest first, each less indented than the one before: the item above, its\nparent, and so on. Stops where the list ends (two blank lines, or text\nwithout indent after a blank line)."
         },
         {
-          "kind": "function",
-          "name": "signAbove",
-          "return": {
-            "type": {
-              "text": "string | null"
-            }
-          },
-          "parameters": [
-            {
-              "name": "state",
-              "type": {
-                "text": "EditorState"
-              }
-            },
-            {
-              "name": "lineNumber",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "col",
-              "type": {
-                "text": "number"
-              }
-            }
-          ],
-          "description": "The sign after the numbers (`.` or `)`) of the ordered list above that an item\nat `col` goes on with, or null when it does not follow one."
-        },
-        {
-          "kind": "function",
-          "name": "signChange",
-          "return": {
-            "type": {
-              "text": "{ from: number; to: number; insert: string }[]"
-            }
-          },
-          "parameters": [
-            {
-              "name": "state",
-              "type": {
-                "text": "EditorState"
-              }
-            },
-            {
-              "name": "lineNumber",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "col",
-              "type": {
-                "text": "number"
-              }
-            }
-          ],
-          "description": "What a numbered item that moves to `col` changes about its sign, to go on with\nthe list there: with the other sign it would start a list of its own."
-        },
-        {
           "kind": "variable",
           "name": "listMarkerInput",
           "type": {
@@ -26310,22 +26250,6 @@
           "name": "itemsAbove",
           "declaration": {
             "name": "itemsAbove",
-            "module": "src/components/inputs/rich-text-editor/rich-text-editor.list-input.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "signAbove",
-          "declaration": {
-            "name": "signAbove",
-            "module": "src/components/inputs/rich-text-editor/rich-text-editor.list-input.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "signChange",
-          "declaration": {
-            "name": "signChange",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.list-input.ts"
           }
         },
@@ -26951,7 +26875,7 @@
               }
             }
           ],
-          "description": "Minimal digit-only changes that renumber every ordered list in `doc` so its\nitems run in sequence. Empty when everything is already in order."
+          "description": "Minimal changes to the numbers, and the sign after them, that make the items of\nevery ordered list in `doc` run in sequence. Empty when all are in order."
         },
         {
           "kind": "variable",
@@ -47251,14 +47175,7 @@
               "readonly": true
             }
           ],
-          "events": [
-            {
-              "name": "SCROLLER_CHANGE_EVENT",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
+          "events": [],
           "attributes": [
             {
               "name": "background",
@@ -48387,14 +48304,7 @@
               "name": "hideInspectorSheet"
             }
           ],
-          "events": [
-            {
-              "name": "SINGLE_COLUMN_CHANGE_EVENT",
-              "type": {
-                "text": "CustomEvent"
-              }
-            }
-          ],
+          "events": [],
           "attributes": [
             {
               "name": "inspector-as-sheet",
@@ -48534,14 +48444,7 @@
               "reflects": true
             }
           ],
-          "events": [
-            {
-              "name": "SINGLE_COLUMN_CHANGE_EVENT",
-              "type": {
-                "text": "CustomEvent"
-              }
-            }
-          ],
+          "events": [],
           "attributes": [
             {
               "name": "background",
@@ -65415,7 +65318,7 @@
               }
             }
           ],
-          "description": "The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.\nHTML without any markup, only paragraphs and line breaks, comes out as the\nplain text it is, so nothing in it gets a backslash: for the clipboard or a\nplain field. Where the text is read as Markdown again, as in an\nnldd-rich-text-editor, pass `escape`, so `1. Ja` does not become a list.\nA line break then stays a plain one, as the editor writes it itself."
+          "description": "The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.\nHTML without any markup, only paragraphs and line breaks, comes out as the\nplain text it is, so nothing in it gets a backslash: for the clipboard or a\nplain field. Where the text is read as Markdown again, as in an\nnldd-rich-text-editor, pass `escape`, so `1. Ja` does not become a list.\nA line break is a plain one, as the editor writes it and chats read it."
         }
       ],
       "exports": [
@@ -69043,16 +68946,6 @@
         },
         {
           "kind": "function",
-          "name": "isHandedFocus",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "description": "Whether focus is being handed to a control after a mouse or a finger, without\na ring. The user did not move there, so a tooltip on it stays shut."
-        },
-        {
-          "kind": "function",
           "name": "focusAsLastInput",
           "return": {
             "type": {
@@ -69191,14 +69084,6 @@
           "name": "returnFocus",
           "declaration": {
             "name": "returnFocus",
-            "module": "src/utilities/return-focus.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "isHandedFocus",
-          "declaration": {
-            "name": "isHandedFocus",
             "module": "src/utilities/return-focus.ts"
           }
         },
