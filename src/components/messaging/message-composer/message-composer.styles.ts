@@ -302,6 +302,8 @@ export const messageComposerStyles = css`
 		color: var(--_message-composer-input-color);
 		caret-color: var(--_message-composer-caret-color);
 		font: var(--_message-composer-text-font);
+		/* For the placeholder: Chromium reads it here, and not on ::placeholder. */
+		text-overflow: ellipsis;
 		appearance: none;
 		resize: none;
 		field-sizing: content;

@@ -1,3 +1,4 @@
+/* eslint-disable lit-a11y/click-events-have-key-events -- a tap on the frame focuses the text, which Tab reaches itself */
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { live } from 'lit/directives/live.js';
@@ -89,6 +90,7 @@ function renderValidation(component: NLDDMessageComposer): TemplateResult {
 		<div class="message-composer__validation"
 			?hidden=${!error && !component._count.nearLimit}
 			@pointerdown=${component._handleFramePointerDown}
+			@click=${component._handleFrameClick}
 		>
 			${error ? html`
 				<div class="message-composer__error"
@@ -131,6 +133,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 	return html`
 		<div class="message-composer ${classMap(states)}"
 			@pointerdown=${component._handleFramePointerDown}
+			@click=${component._handleFrameClick}
 		>
 			<div class="message-composer__top"
 				?hidden=${!component._hasTop}
@@ -140,6 +143,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			<div class="message-composer__attachments"
 				role="list"
 				?hidden=${!component._hasAttachments}
+				?inert=${component.disabled}
 			>
 				<slot name="attachments" @slotchange=${component._handleAttachmentsSlotChange}></slot>
 			</div>

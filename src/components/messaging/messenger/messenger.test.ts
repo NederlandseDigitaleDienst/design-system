@@ -617,6 +617,26 @@ describe('nldd-messenger', () => {
 		expect(document.activeElement).toBe(composer);
 	});
 
+	it('hands the focus on into an element the app put around the button or the field', async () => {
+		await make(markup(1, 'height="400px"'));
+		const composer = messenger().querySelector<HTMLElement>('nldd-message-composer')!;
+		const around = document.createElement('div');
+		around.slot = 'footer';
+		around.innerHTML = '<a href="#regels">Regels</a>';
+		composer.removeAttribute('slot');
+		around.append(composer);
+		messenger().append(around);
+		messenger().insertAdjacentHTML('beforeend', '<div slot="closed"><p>Gesloten</p><button>Hier verdergaan</button></div>');
+		await waitForUpdate(messenger());
+		composer.focus();
+		messenger().closed = true;
+		await waitForUpdate(messenger());
+		expect(document.activeElement).toBe(messenger().querySelector('[slot="closed"] button'));
+		messenger().closed = false;
+		await waitForUpdate(messenger());
+		expect(document.activeElement).toBe(composer);
+	});
+
 	it('leaves the focus where it went when it left the messenger before closed goes', async () => {
 		await make(markup(1, 'height="400px" closed'));
 		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');

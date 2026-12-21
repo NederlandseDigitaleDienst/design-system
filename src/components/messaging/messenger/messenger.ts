@@ -83,7 +83,7 @@ import { messengerStyles } from './messenger.styles.js';
 import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
-import { focusAsLastInput } from '../../../utilities/return-focus.js';
+import { focusAsLastInput, focusFirstWithin } from '../../../utilities/return-focus.js';
 import { findScrollModeProvider, inOverlay, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
 import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
@@ -367,8 +367,9 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (this._focusTo) {
 			const target = this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`);
 			this._focusTo = null;
-			if (target) focusAsLastInput(target);
-			else this._focusConversation();
+			// A composer first, also after a link of the app before it.
+			const taken = [target?.querySelector<HTMLElement>('nldd-message-composer'), target].some((element) => element && focusFirstWithin(element));
+			if (!taken) this._focusConversation();
 		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);

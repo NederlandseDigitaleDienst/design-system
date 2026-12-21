@@ -30,6 +30,16 @@ describe('nldd-attachment', () => {
 		}
 	});
 
+	it('takes null as no text and no alt text', async () => {
+		el = await fixture<NLDDAttachment>('<nldd-attachment src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" text="foto.gif"></nldd-attachment>');
+		Object.assign(el, { alt: null, text: null });
+		await el.updateComplete;
+		expect([el.alt, el.text]).toEqual(['', '']);
+		el.invalid = true;
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('img')).toBeNull();
+	});
+
 	it('presses nothing else while Enter is held on the button to try again', async () => {
 		const composer = await fixture<HTMLElement>('<nldd-message-composer><nldd-attachment slot="attachments" text="Offerte.pdf" invalid retryable dismissible></nldd-attachment></nldd-message-composer>');
 		el = composer.querySelector('nldd-attachment')!;

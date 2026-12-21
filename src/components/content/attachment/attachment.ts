@@ -234,6 +234,9 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	private _retryHasFocus = false;
 
 	override willUpdate(changed: PropertyValues): void {
+		// Null, which a framework passes on for an image without alt text, is none.
+		this.text ??= '';
+		this.alt ??= '';
 		super.willUpdate(changed);
 		// Its sheet goes with it, and would open again by itself when it comes back.
 		if (changed.has('describable') && !this.describable) this._describing = false;
@@ -326,6 +329,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		if (this._field) this._field.value = this.alt;
 		if (this._sheetRoot) carryContext(this._sheetRoot, this);
 		this._describing = true;
+		// Held a moment longer, Enter would type line breaks in the field.
+		ignoreHeldKey();
 	};
 
 	/** @internal Focuses the field, with the caret after the text, and leaves

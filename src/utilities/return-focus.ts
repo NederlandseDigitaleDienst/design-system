@@ -66,6 +66,18 @@ export function focusAsLastInput(target: HTMLElement, options?: FocusOptions): v
 }
 
 /**
+ * Focuses `container`, or else the first element in it that takes the focus: a
+ * component of the app can stand in an element around it. Returns whether
+ * something did. `focusAsLastInput` decides on the ring.
+ */
+export function focusFirstWithin(container: HTMLElement): boolean {
+	return [container, ...container.querySelectorAll<HTMLElement>('*')].some((element) => {
+		focusAsLastInput(element);
+		return element.matches(':focus-within');
+	});
+}
+
+/**
  * Whether focus is on nothing or still inside `container`, so moving it does
  * not take it from something the user chose. After a click beside an overlay,
  * the browser has put it back where the overlay found it, and in Safari, where

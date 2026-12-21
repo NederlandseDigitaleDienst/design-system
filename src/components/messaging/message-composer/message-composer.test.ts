@@ -306,6 +306,25 @@ describe('nldd-message-composer', () => {
 		expect(primaryButton(el).text).toBe('Verstuur');
 	});
 
+	it('sends nothing while Enter is held down, also after a press that brought the focus here', async () => {
+		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+		const sent = vi.fn((event: Event) => event.preventDefault());
+		el.addEventListener('send', sent);
+		el.addEventListener('stop', () => { el.busy = false; });
+		type(el, 'Half bericht');
+		await el.updateComplete;
+		primaryButton(el).focus();
+		primaryButton(el).click();
+		await el.updateComplete;
+		expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		// Swallowed too: held down it types no line breaks.
+		expect(pressEnter(textarea(el), { repeat: true }).defaultPrevented).toBe(true);
+		expect(sent).not.toHaveBeenCalled();
+		pressEnter(textarea(el));
+		pressEnter(textarea(el), { repeat: true });
+		expect(sent).toHaveBeenCalledOnce();
+	});
+
 	it('submits its form with the text before emptying the field', async () => {
 		const form = await fixture<HTMLFormElement>('<form><nldd-message-composer name="bericht"></nldd-message-composer></form>');
 		el = form.querySelector('nldd-message-composer')!;
@@ -389,6 +408,26 @@ describe('nldd-message-composer', () => {
 			expect(press(el.shadowRoot!.querySelector(`.message-composer__${part}`)!)).toBe(true);
 			expect([textarea(el).selectionStart, textarea(el).selectionEnd]).toEqual([3, 8]);
 		}
+	});
+
+	it('focuses the text on a tap on the frame, and not on a swipe that starts there', async () => {
+		el = await fixture('<nldd-message-composer invalid error-text="Te lang" value="Hallo"></nldd-message-composer>');
+		const error = el.shadowRoot!.querySelector('.message-composer__error')!;
+		const down = new PointerEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, pointerType: 'touch' });
+		const click = (target: Element) => target.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+		error.dispatchEvent(down);
+		expect([down.defaultPrevented, el.shadowRoot!.activeElement]).toEqual([false, null]);
+		// The mouse event of the tap does not focus either: Safari puts the caret at
+		// the start.
+		const mousedown = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true });
+		error.dispatchEvent(mousedown);
+		expect(mousedown.defaultPrevented).toBe(true);
+		// After a swipe a click elsewhere is no tap on the frame.
+		click(textarea(el));
+		expect(el.shadowRoot!.activeElement).toBeNull();
+		error.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, pointerType: 'touch' }));
+		click(error);
+		expect(el.shadowRoot!.activeElement).toBe(textarea(el));
 	});
 
 	it('submits the text as it is at that moment, also one a send listener changed', async () => {
@@ -788,6 +827,22 @@ describe('nldd-message-composer', () => {
 				</nldd-toolbar-item>
 			</nldd-toolbar>
 		`;
+
+		it('does not bring a sent text back with undo', async () => {
+			el = await fixture('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView; runCommand(name: string): void };
+			editor.view.dispatch({ changes: { from: 0, insert: 'Eerste bericht' }, userEvent: 'input.type' });
+			await waitForUpdate(el);
+			editor.focus();
+			pressEnter(editor.view.contentDOM);
+			await waitForUpdate(el);
+			await editor.updateComplete;
+			expect(el.value).toBe('');
+			editor.runCommand('undo');
+			await waitForUpdate(el);
+			expect(el.value).toBe('');
+		});
 
 		it('shows the formatting toolbar while the focus is in it, in a menu it opened, or while there is text', async () => {
 			el = await fixture(`
@@ -1617,6 +1672,25 @@ describe('nldd-message-composer', () => {
 			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
 		});
 
+		it('moves focus past an attachment that has nothing to focus', async () => {
+			el = await fixture('<nldd-message-composer><nldd-attachment slot="attachments" text="a.pdf" dismissible></nldd-attachment><nldd-attachment slot="attachments" text="b.pdf" loading></nldd-attachment></nldd-message-composer>');
+			await waitForUpdate(el);
+			const first = el.querySelector('nldd-attachment')!;
+			first.focus();
+			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
+			cross(first).click();
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		});
+
+		it('leaves them out of reach while disabled', async () => {
+			el = await fixture(withFiles('a.pdf'));
+			el.disabled = true;
+			await waitForUpdate(el);
+			el.querySelector('nldd-attachment')!.focus();
+			expect(document.activeElement).toBe(document.body);
+		});
+
 		it('moves focus to the field when the quote of a reply in top is dismissed', async () => {
 			await import('../message-quote/message-quote.js');
 			el = await fixture('<nldd-message-composer><nldd-message-quote slot="top" author="Anouk" dismissible>Hallo</nldd-message-quote></nldd-message-composer>');
@@ -1834,6 +1908,49 @@ describe('nldd-message-composer', () => {
 				});
 				paste(textarea(el), carrying([pdf()]));
 				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf: Groter dan 10 MB'));
+			});
+
+			it('each of the files that arrive shortly after each other', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				const files = ['Een.pdf', 'Twee.pdf', 'Drie.pdf'].map((name) => new File(['a'], name));
+				paste(textarea(el), carrying(files));
+				for (const file of files) {
+					show(file);
+					await Promise.resolve();
+				}
+				await vi.waitFor(() => expect(announced()).toBe('Een.pdf toegevoegd, Twee.pdf toegevoegd, Drie.pdf toegevoegd'));
+			});
+
+			it('why a file is refused, also when the module of the attachment loads after it', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				let loaded!: (element: CustomElementConstructor) => void;
+				const get = vi.spyOn(customElements, 'get').mockReturnValue(undefined);
+				const defined = vi.spyOn(customElements, 'whenDefined').mockReturnValue(new Promise((resolve) => { loaded = resolve; }));
+				try {
+					paste(textarea(el), carrying([pdf()]));
+					const attachment = show(pdf());
+					await waitForUpdate(el);
+					await new Promise((resolve) => setTimeout(resolve, 60));
+					expect(announced()).toBe('');
+					attachment.setAttribute('invalid', '');
+					attachment.setAttribute('error-text', 'Groter dan 10 MB');
+					loaded(attachment.constructor as CustomElementConstructor);
+					await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf: Groter dan 10 MB'));
+				} finally {
+					get.mockRestore();
+					defined.mockRestore();
+				}
+			});
+
+			it('nothing for one the user wanted out, the app left, and the message took along', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				const attachment = show(pdf());
+				await waitForUpdate(el);
+				attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!.click();
+				el.addEventListener('send', () => attachment.remove());
+				pressEnter(textarea(el));
+				await new Promise((resolve) => setTimeout(resolve, 100));
+				expect(announced()).toBe('');
 			});
 
 			it('nothing for a draft that comes back after a file the app refused', async () => {

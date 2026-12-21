@@ -16,6 +16,9 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 export class LiveRegionController implements ReactiveController {
 	private _frame = 0;
 
+	/** The text that waits for its frames. */
+	private _waiting = '';
+
 	constructor(host: ReactiveControllerHost, private _region: () => HTMLElement | null | undefined) {
 		host.addController(this);
 	}
@@ -26,12 +29,19 @@ export class LiveRegionController implements ReactiveController {
 		const region = this._region();
 		if (!region) return;
 		region.textContent = '';
+		this._waiting = text;
 		this._frame = requestAnimationFrame(() => {
 			this._frame = requestAnimationFrame(() => {
 				this._frame = 0;
 				region.textContent = text;
 			});
 		});
+	}
+
+	/** Says `text` after a text that still waits, rather than in its place: for
+	 *  what comes in shortly after each other, such as one file after another. */
+	add(text: string): void {
+		this.say(this._frame ? `${this._waiting}, ${text}` : text);
 	}
 
 	/** Puts `text` in the region at once, as it is when the page loads: a

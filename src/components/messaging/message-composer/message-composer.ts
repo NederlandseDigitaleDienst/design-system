@@ -122,7 +122,7 @@
  * @attr {string} value - The text, with its line breaks. With an nldd-rich-text-editor in it, the editor's markdown.
  * @attr {number} maxlength - Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent.
  * @attr {string} accept - The file types the picker of `attachable` offers, as on a native file input (e.g. 'image/*,.pdf')
- * @attr {boolean} disabled - Disabled state, also of the editor and the controls in `start` and `end`
+ * @attr {boolean} disabled - Disabled state, also of the editor, the attachments and the controls in `start` and `end`
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
@@ -153,7 +153,7 @@ import { releaseScrollFade, scrollFadeSize } from '../../../assets/styles/scroll
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
-import { ignoreHeldKey } from '../../../utilities/return-focus.js';
+import { focusFirstWithin, ignoreHeldKey } from '../../../utilities/return-focus.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
@@ -984,11 +984,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		};
 		const added = attachments.filter((attachment) => !before.includes(attachment) && this._takeAwaited(name(attachment)));
 		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
-		const message = [
-			...added.filter(name).map(addedText),
-			...removed.filter(name).map((attachment) => this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })),
-		].join(', ');
-		if (message) this._live.say(message);
+		const named = [...added, ...removed].filter(name);
+		if (!named.length) return;
+		const say = (): void => this._live.add(named
+			.map((attachment) => (added.includes(attachment) ? addedText(attachment) : this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })))
+			.join(', '));
+		// Its module can load after this one, such as with the autoloader. Until
+		// then it does not say whether it is refused.
+		if (customElements.get('nldd-attachment')) say();
+		else void customElements.whenDefined('nldd-attachment').then(say);
 	}
 
 	/** Past the limit the form gets no value it would refuse. */
@@ -1007,7 +1011,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _handlePress = (event: MouseEvent): void => {
 		const path = event.composedPath();
 		if (this._editor && path.includes(this._editor)) return;
-		if (path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) event.preventDefault();
+		// A tap on the frame focuses the text on its click.
+		if (this._frameTouched || path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) event.preventDefault();
 	};
 
 	/** The app removes the attachment, now or later, and focus goes with it. Only
@@ -1053,7 +1058,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._dismissed = null;
 		// Focus that the app or the user put somewhere else in the meantime stays there.
 		if (document.activeElement && document.activeElement !== document.body) return;
-		(neighbors.find((neighbor) => neighbor.isConnected) ?? this).focus();
+		// One without a button or a link, such as while it uploads, takes no focus.
+		if (!neighbors.some((neighbor) => neighbor.isConnected && focusFirstWithin(neighbor))) this.focus();
 		ignoreHeldKey();
 	}
 
@@ -1247,22 +1253,45 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_handleKeydown = (event: KeyboardEvent): void => {
 		if (!sendsOnEnter(event)) return;
 		event.preventDefault();
-		this._send();
+		// Held down, it sends no more than once, and nothing after a press that
+		// brought the focus here, such as on the stop button.
+		if (!event.repeat) this._send();
 	};
 
-	/** @internal A press on the frame around the text, on the room around the
-	 *  controls, or on the error and the count under it, puts the caret in the
-	 *  text. Not through delegatesFocus: Safari puts it at the start, and Chrome
-	 *  too in a field that has the focus. */
-	_handleFramePointerDown = (event: PointerEvent): void => {
+	/** Whether an event lands on the frame around the text, on the room around the
+	 *  controls, or on the error and the count under it. */
+	private _isOnFrame(event: Event): boolean {
 		const target = event.composedPath()[0];
-		if (event.button !== 0 || !(target instanceof HTMLElement)) return;
-		// Room around the controls, not the scrollbar of the attachments.
-		const room = target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
-			|| (target.matches('.message-composer__attachments') && event.offsetY < target.clientHeight)
+		if (!(target instanceof HTMLElement)) return false;
+		return target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
+			// Not the scrollbar of the attachments.
+			|| (target.matches('.message-composer__attachments') && (event as MouseEvent).offsetY < target.clientHeight)
+			|| target.closest('.message-composer__validation') !== null
 			|| this._isBesideToolbarControls(event);
-		if (!room && !target.closest('.message-composer__validation')) return;
+	}
+
+	/** Whether a finger or a pen went down on the frame. That can be a swipe, so
+	 *  the text gets the focus on the click of a tap. */
+	private _frameTouched = false;
+
+	/** @internal A press on the frame puts the caret in the text. Not through
+	 *  delegatesFocus: Safari puts it at the start, and Chrome too in a field that
+	 *  has the focus. */
+	_handleFramePointerDown = (event: PointerEvent): void => {
+		this._frameTouched = false;
+		if (event.button !== 0 || !this._isOnFrame(event)) return;
+		if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+			this._frameTouched = true;
+			return;
+		}
 		event.preventDefault();
+		this.focus();
+	};
+
+	/** @internal */
+	_handleFrameClick = (event: MouseEvent): void => {
+		if (!this._frameTouched || !this._isOnFrame(event)) return;
+		this._frameTouched = false;
 		this.focus();
 	};
 
@@ -1317,12 +1346,22 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			cancelable: true,
 		});
 		if (!this.dispatchEvent(send)) return;
+		// What the user took out and the app left goes with the message now.
 		this._awaitedFiles = [];
+		this._dismissedAttachments = new WeakSet();
+		this._dismissed = null;
 		// A listener can have changed the text that the form submits.
 		this.commitFormValue();
 		this.form?.requestSubmit();
 		this.value = '';
-		if (this._editor) this._editor.value = '';
+		if (this._editor) {
+			const editor = this._editor;
+			editor.value = '';
+			// Undo would bring back what was written for the message that is gone.
+			void editor.updateComplete.then(() => {
+				if (!editor.value) editor.clearHistory();
+			});
+		}
 		this.commitFormValue();
 		this.focus();
 	}
