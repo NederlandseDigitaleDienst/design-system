@@ -9,9 +9,11 @@ const EMOJI = new RegExp(`((?:\\p{Regional_Indicator}{2}|[0-9#*]\\uFE0F?\\u20E3|
 /**
  * The text of a control, with each emoji in an element of its own, so
  * {@link emojiText} can put it in the middle of its place. A text without an
- * emoji comes back as it is.
+ * emoji comes back as it is, and so does what a framework sets that is no text,
+ * such as a number: Lit renders it.
  */
 export function withEmoji(text: string): string | Array<string | TemplateResult> {
+	if (typeof text !== 'string') return text;
 	const parts = text.split(EMOJI);
 	if (parts.length === 1) return text;
 	return parts.map((part, index) => index % 2

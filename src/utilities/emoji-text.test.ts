@@ -43,6 +43,12 @@ describe('an emoji in a control', () => {
 			el.setAttribute('text', '👍');
 			await waitForUpdate(el);
 			expect(emojiOf(el.shadowRoot!), tag).toEqual(['👍']);
+			// A framework sets the property as it has it.
+			for (const [value, shown] of [[5, '5'], [undefined, '']] as const) {
+				(el as unknown as { text: unknown }).text = value;
+				await waitForUpdate(el);
+				expect(el.shadowRoot!.textContent!.trim(), `${tag} ${value}`).toBe(shown);
+			}
 			cleanup(el);
 		}
 		el = await fixture('<nldd-tag>🎉</nldd-tag>');
