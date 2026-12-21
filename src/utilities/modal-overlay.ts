@@ -1,6 +1,6 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import { focusAutofocusTarget } from './autofocus.js';
-import { isDismissFromTitleBar } from './dismiss-from-title-bar.js';
+import { isDismissFromTopTitleBar } from './dismiss-from-top-title-bar.js';
 import { isPointerMode } from './input-modality.js';
 import { FocusReturn } from './return-focus.js';
 
@@ -237,7 +237,7 @@ export class ModalOverlay implements ReactiveController {
 	private _handleDismiss = (e: Event): void => {
 		// Only a title bar's dismiss: nldd-token, nldd-banner and others fire their
 		// own for their own element. Stopped here, so an outer overlay stays open.
-		if (!isDismissFromTitleBar(e)) return;
+		if (!isDismissFromTopTitleBar(e)) return;
 		e.stopPropagation();
 		this.host.hide();
 	};

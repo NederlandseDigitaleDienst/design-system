@@ -104,7 +104,7 @@ import { isPointerMode } from '../../../utilities/input-modality.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
-import { isDismissFromTitleBar } from '../../../utilities/dismiss-from-title-bar.js';
+import { isDismissFromTopTitleBar } from '../../../utilities/dismiss-from-top-title-bar.js';
 import { setState } from '../../../utilities/element-state.js';
 import { FocusReturn, focusAsLastInput } from '../../../utilities/return-focus.js';
 import { invokesNatively, OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
@@ -339,7 +339,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	private _handleDismiss = (e: Event): void => {
 		// Only a title bar's dismiss closes the popover, not that of a token or
 		// banner inside it. See nldd-sheet.
-		if (isDismissFromTitleBar(e)) {
+		if (isDismissFromTopTitleBar(e)) {
 			e.stopPropagation();
 			this.hide();
 		}

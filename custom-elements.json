@@ -63662,11 +63662,11 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/dismiss-from-title-bar.ts",
+      "path": "src/utilities/dismiss-from-top-title-bar.ts",
       "declarations": [
         {
           "kind": "function",
-          "name": "isDismissFromTitleBar",
+          "name": "isDismissFromTopTitleBar",
           "return": {
             "type": {
               "text": "boolean"
@@ -63680,16 +63680,16 @@
               }
             }
           ],
-          "description": "True when a bubbling `dismiss` event originates from an `nldd-top-title-bar`'s\nclose button.\n\nOverlay containers (`nldd-sheet`, `nldd-window`, `nldd-popover`) listen for bubbling `dismiss`\nevents to close themselves. But nested components fire their own `dismiss` for\ntheir own element — an `nldd-token`'s remove button, an `nldd-banner`, an\n`nldd-document-tab-bar` — and those must NOT close the container. Only the\ncontainer's own top-title-bar dismiss should. This shared check keeps that rule\nidentical across every overlay container.\n\nLimitation: it matches ANY nldd-top-title-bar in the composed path, not\nspecifically the container's own. That is correct for today's one-title-bar-per\n-container usage; a nested composition with more than one title bar (a sheet\ninside a sheet, each with its own) would need the inner container to\nstopPropagation on its own dismiss so it doesn't also reach the outer one."
+          "description": "True when a bubbling `dismiss` event originates from an `nldd-top-title-bar`'s\nclose button.\n\nOverlay containers (`nldd-sheet`, `nldd-window`, `nldd-popover`, and the sheets\nof `nldd-navigation-split-view`) listen for bubbling `dismiss` events to close\nthemselves. But nested components fire their own `dismiss` for their own\nelement — an `nldd-token`'s remove button, an `nldd-banner`, an\n`nldd-document-tab-bar` — and those must NOT close the container. Only the\ncontainer's own top-title-bar dismiss should. This shared check keeps that rule\nidentical across every overlay container.\n\nLimitation: it matches ANY nldd-top-title-bar in the composed path, not\nspecifically the container's own. That is correct for today's one-title-bar-per\n-container usage; a nested composition with more than one title bar (a sheet\ninside a sheet, each with its own) would need the inner container to\nstopPropagation on its own dismiss so it doesn't also reach the outer one."
         }
       ],
       "exports": [
         {
           "kind": "js",
-          "name": "isDismissFromTitleBar",
+          "name": "isDismissFromTopTitleBar",
           "declaration": {
-            "name": "isDismissFromTitleBar",
-            "module": "src/utilities/dismiss-from-title-bar.ts"
+            "name": "isDismissFromTopTitleBar",
+            "module": "src/utilities/dismiss-from-top-title-bar.ts"
           }
         }
       ]

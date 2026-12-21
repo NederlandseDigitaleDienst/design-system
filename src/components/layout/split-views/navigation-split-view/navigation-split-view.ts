@@ -40,7 +40,7 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../../utilities/custom-element.js';
-import { isDismissFromTitleBar } from '../../../../utilities/dismiss-from-title-bar.js';
+import { isDismissFromTopTitleBar } from '../../../../utilities/dismiss-from-top-title-bar.js';
 import { isPointerMode } from '../../../../utilities/input-modality.js';
 import { ScrollModeController, SINGLE_COLUMN_CHANGE_EVENT } from '../../../../utilities/scroll-mode-controller.js';
 import { LayoutPass, sharedResizeObserver } from '../../../../utilities/layout-pass.js';
@@ -411,7 +411,7 @@ export class NLDDNavigationSplitView extends LitElement {
 	private _handleDismiss = (e: Event) => {
 		// Only the close button of a title bar closes a sheet: an attachment or a
 		// token in it fires `dismiss` too.
-		if (!isDismissFromTitleBar(e)) return;
+		if (!isDismissFromTopTitleBar(e)) return;
 		// Route dismiss events to the correct sheet based on composed path
 		const path = e.composedPath();
 		if (path.some(el => el === this._primarySidebarSheet)) {
