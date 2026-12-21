@@ -9,7 +9,7 @@ import '../../content/rich-text/rich-text.js';
 import '../message-list-marker/message-list-marker.js';
 import '../../layout/page/page.js';
 import '../../navigation/top-title-bar/top-title-bar.js';
-import { fromTyped } from '../../../patterns/message-text.js';
+import { fromTyped, now } from '../../../patterns/message-text.js';
 
 /**
  * `nldd-messenger` is een gesprek met het veld eronder: de berichten scrollen,
@@ -79,6 +79,7 @@ const send = (event: CustomEvent<{ value: string }>): void => {
 	const own = (event.target as Element).closest('nldd-messenger')!.querySelector('nldd-message[outgoing]');
 	const message = document.createElement('nldd-message');
 	message.setAttribute('author', own?.getAttribute('author') ?? 'Jij');
+	message.setAttribute('datetime', now());
 	message.setAttribute('outgoing', '');
 	const avatar = own?.querySelector(':scope > nldd-avatar');
 	if (avatar) message.append(avatar.cloneNode(true));
