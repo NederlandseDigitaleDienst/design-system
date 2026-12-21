@@ -127,8 +127,14 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 		if (deferFocus(this, undefined, () => this.focusAtEnd())) return;
 		const view = this.view;
 		if (!view) return;
-		view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
+		const toEnd = () => view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
+		toEnd();
 		view.focus();
+		// A `value` set just before is in the text only after the update.
+		if (!this.isUpdatePending) return;
+		void this.updateComplete.then(() => {
+			if (view === this.view && view.hasFocus) toEnd();
+		});
 	}
 
 	/**

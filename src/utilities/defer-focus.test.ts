@@ -43,6 +43,20 @@ describe('deferFocus', () => {
 		expect(inside).not.toBeNull();
 	});
 
+	it('puts the caret after a value that was set just before focusAtEnd()', async () => {
+		const wrapper = document.createElement('div');
+		wrapper.innerHTML = '<nldd-rich-text-editor accessible-label="Bericht"></nldd-rich-text-editor>';
+		document.body.append(wrapper);
+		added.push(wrapper);
+		const el = wrapper.firstElementChild as LitElement & { value: string; focusAtEnd(): void; view: { hasFocus: boolean; state: { selection: { main: { head: number } } } } };
+		await el.updateComplete;
+		el.value = 'Tekst';
+		el.focusAtEnd();
+		expect(el.view.hasFocus).toBe(true);
+		await el.updateComplete;
+		expect(el.view.state.selection.main.head).toBe(5);
+	});
+
 	it.each(['nldd-multi-line-text-field', 'nldd-rich-text-editor'])('takes a focusAtEnd() from before the first render: %s', async (tag) => {
 		const wrapper = document.createElement('div');
 		wrapper.innerHTML = `<${tag} accessible-label="Tekst" value="Hallo"></${tag}>`;
