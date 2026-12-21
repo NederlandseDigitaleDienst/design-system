@@ -603,6 +603,39 @@ describe('nldd-file-field', () => {
 			expect(fullName(el)).toBe(long);
 		});
 
+		it('has the tooltip after the field got wide enough for one line at once, but not for the name', async () => {
+			el = await fixture<NLDDFileField>('<nldd-file-field style="width: 260px"></nldd-file-field>');
+			await waitForUpdate(el);
+			choose(el, txt('Aanvraag dakisolatie voor de hele straat met alle bijlagen en fotos versie 3.pdf'));
+			await vi.waitFor(() => expect(el._nameLines).toBe(2));
+			await waitForUpdate(el);
+			// The measurements after the first render are over.
+			await new Promise((resolve) => setTimeout(resolve, 300));
+			el.style.width = '500px';
+			await vi.waitFor(() => expect(el._nameLines).toBe(1));
+			await vi.waitFor(() => expect(tooltip(el).getAttribute('timing')).toBe('delay'));
+			el.style.maxWidth = 'none';
+			el.style.width = '1200px';
+			await vi.waitFor(() => expect(tooltip(el).getAttribute('timing')).toBe('never'));
+		});
+
+		it('cuts a name with a dot and no extension at its start, and an end that does not fit with an ellipsis', async () => {
+			el = await fixture<NLDDFileField>('<nldd-file-field style="width: 440px"></nldd-file-field>');
+			await waitForUpdate(el);
+			choose(el, txt('Besluit nr. 12 over de aanvraag dakisolatie van de gemeente'));
+			await waitForUpdate(el);
+			const part = (name: string) => el.shadowRoot!.querySelector<HTMLElement>(`.file-field__name-${name}`)!;
+			expect(part('end').textContent).toBe('gemeente');
+			expect(part('start').clientWidth).toBeGreaterThan(100);
+			el.variant = 'area';
+			el.style.width = '120px';
+			choose(el, txt('jaarplan.xlsx'));
+			await vi.waitFor(() => expect(tooltip(el).getAttribute('timing')).toBe('delay'));
+			const name = el.shadowRoot!.querySelector('.file-field__name')!.getBoundingClientRect();
+			expect(part('end').getBoundingClientRect().right).toBeLessThanOrEqual(name.right + 0.5);
+			expect(getComputedStyle(part('end')).textOverflow).toBe('ellipsis');
+		});
+
 		it('takes the lines the field has anyway, and is cut only once those are full', async () => {
 			el = await fixture<NLDDFileField>('<nldd-file-field style="width: 300px"></nldd-file-field>');
 			await waitForUpdate(el);
@@ -704,6 +737,14 @@ describe('nldd-file-field – variant="area"', () => {
 		expect(el.variant).toBe('control');
 		expect(el.hasAttribute('variant')).toBe(false);
 		expect(el.shadowRoot!.querySelector('.file-field--area')).toBeNull();
+	});
+
+	it.each(['sm', 'md'])('is as high with a file as without at %s', async (size) => {
+		await area(`size="${size}"`);
+		const empty = el.getBoundingClientRect().height;
+		choose(el, pdf('rapport.pdf'));
+		await waitForUpdate(el);
+		expect(el.getBoundingClientRect().height).toBe(empty);
 	});
 
 	it('shows the upload icon and the types accept takes, inside the one button', async () => {

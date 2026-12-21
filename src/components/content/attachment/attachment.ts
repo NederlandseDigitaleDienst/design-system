@@ -282,8 +282,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	/** @internal */
 	_measureCut(): boolean {
-		const name = this.shadowRoot?.querySelector('.attachment__file-name-start');
-		return name ? name.scrollWidth > name.clientWidth : false;
+		const parts = this.shadowRoot?.querySelector('.attachment__file-name')?.children ?? [];
+		return Array.from(parts).some((part) => part.scrollWidth > part.clientWidth);
 	}
 
 	/** @internal */

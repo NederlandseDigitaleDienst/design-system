@@ -8,6 +8,12 @@ describe('file names', () => {
 		expect(splitName('.env')).toEqual(['.env', '']);
 	});
 
+	it('takes only one short word after the dot as an extension', () => {
+		expect(splitName('Besluit nr. 12 over de aanvraag')).toEqual(['Besluit nr. 12 over de aanvraag', '']);
+		expect(splitName('Notulen 3.vastgesteldeversie')).toEqual(['Notulen 3.vastgesteldeversie', '']);
+		expect(splitName('kaart.geojson')).toEqual(['kaart', '.geojson']);
+	});
+
 	it('gives the icon of the format, or the plain file', () => {
 		expect(fileFormatIcon('offerte.PDF')).toBe('file-pdf');
 		expect(fileFormatIcon('foto.jpeg')).toBe('file-jpg');

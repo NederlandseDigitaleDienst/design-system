@@ -81,6 +81,7 @@ export const fileFieldStyles = css`
 		--_file-field-area-icon-size: var(--primitives-space-32);
 		--_file-field-area-min-height: var(--primitives-area-120);
 		--_file-field-area-padding: var(--primitives-space-12);
+		--_file-field-area-edit-button-group-padding-top: var(--primitives-space-2);
 		--_file-field-accepted-types-font: var(--primitives-font-body-xs-regular-tight);
 	}
 
@@ -469,8 +470,11 @@ export const fileFieldStyles = css`
 	}
 
 	.file-field__name-end {
+		max-width: 100%;
 		flex-shrink: 0;
 		white-space: pre;
+		text-overflow: ellipsis;
+		overflow: hidden;
 	}
 
 	.file-field__edit-button-group {

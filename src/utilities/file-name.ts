@@ -1,9 +1,13 @@
 import { html, type TemplateResult } from 'lit';
 import { wrapFileName } from '../assets/styles/text-wrap.js';
 
-/** Splits a name at its last dot. A leading dot (".env") is no extension. */
+/** What stands after the last dot reads as an extension when it is one short
+ *  word: "Besluit nr. 12 over de aanvraag" has none. */
+const EXTENSION = /\.[^\s.]{1,10}$/;
+
+/** Splits a name before its extension. A leading dot (".env") is no extension. */
 export function splitName(name: string): [string, string] {
-	const dot = name.lastIndexOf('.');
+	const dot = name.search(EXTENSION);
 	return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
 }
 

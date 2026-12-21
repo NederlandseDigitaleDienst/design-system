@@ -502,10 +502,15 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 		}
 		const name = this._files[0].name;
 		if (lines === 1) {
-			// CSS cuts the start of the name, so only whether it did is measured.
-			const start = label.querySelector<HTMLElement>('.file-field__name-start');
 			this._fittedName = null;
-			this._nameTruncated = start ? start.scrollWidth > start.clientWidth : false;
+			// Still drawn on more lines, where CSS cuts nothing: measured once it
+			// is on one.
+			if (label.classList.contains('is-wrapped')) {
+				void this.updateComplete.then(() => this._fitName());
+				return;
+			}
+			// CSS cuts the name, so only whether it did is measured.
+			this._nameTruncated = Array.from(label.children).some((part) => part.scrollWidth > part.clientWidth);
 			return;
 		}
 		const { text, truncated } = this._cutToLines(value, width, lines, name, undefined, splitName(name)[1]);
