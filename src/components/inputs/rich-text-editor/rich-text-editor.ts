@@ -944,10 +944,12 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		const view = this.view;
 		if (!view) return false;
 		if (view.state.doc.lines > 1) return true;
-		const content = view.contentDOM;
-		const style = getComputedStyle(content);
-		const height = content.getBoundingClientRect().height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-		return height > view.defaultLineHeight * 1.5;
+		// By where the text starts and ends, not by its height: a heading or
+		// \`rows\` makes one line taller.
+		const start = view.coordsAtPos(0, 1);
+		const end = view.coordsAtPos(view.state.doc.length, -1);
+		if (!start || !end) return false;
+		return end.top - start.top > view.defaultLineHeight / 2;
 	}
 
 	/** Escape hatch: run a command by name, so a toolbar can carry the name in its

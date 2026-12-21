@@ -276,11 +276,13 @@ export const messageComposerStyles = css`
 	}
 
 	.message-composer.has-editor:not(.is-stacked, .is-empty) .message-composer__input-area,
-	.message-composer.has-editor.has-end:not(.is-stacked) .message-composer__input-area {
+	.message-composer.has-editor.has-end:not(.is-stacked) .message-composer__input-area,
+	.message-composer.has-editor .message-composer__input-area.is-measured-beside {
 		padding-inline-end: calc(var(--_message-composer-text-controls-gap) - var(--_message-composer-inset));
 	}
 
-	.message-composer.has-editor:not(.is-stacked) .message-composer__main:has(.message-composer__start:not([hidden])) .message-composer__input-area {
+	.message-composer.has-editor:not(.is-stacked) .message-composer__main:has(.message-composer__start:not([hidden])) .message-composer__input-area,
+	.message-composer.has-editor .message-composer__main:has(.message-composer__start:not([hidden])) .message-composer__input-area.is-measured-beside {
 		padding-inline-start: 0;
 	}
 

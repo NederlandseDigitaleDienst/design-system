@@ -679,7 +679,7 @@ describe('nldd-message-composer', () => {
 			expect(toolbar().hasAttribute('hidden')).toBe(false);
 		});
 
-		it('stays open in a popover of controls elsewhere, and closes when the focus leaves it for nowhere', async () => {
+		it('stays open in a popover of controls elsewhere, also on a press beside them, and closes with the popover', async () => {
 			el = await fixture(`
 				<div>
 					<nldd-message-composer>
@@ -688,6 +688,7 @@ describe('nldd-message-composer', () => {
 					</nldd-message-composer>
 					<div popover>
 						<nldd-icon-button icon="bold" text="Vet"></nldd-icon-button>
+						<nldd-icon-button icon="italic" text="Cursief"></nldd-icon-button>
 					</div>
 				</div>
 			`);
@@ -705,14 +706,53 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(composer);
 			// The focus is in the shadow root of the button, in the popover.
 			expect(hidden()).toBe(false);
-			// A light dismiss or blur() takes it to nowhere, without a focusin.
+			// From one control in it to the next.
+			popover.querySelectorAll<HTMLElement>('nldd-icon-button')[1].focus();
+			await waitForUpdate(composer);
+			expect(hidden()).toBe(false);
+			// A press on its padding takes the focus to nowhere, without a focusin,
+			// and leaves the popover open.
 			let inner: Element | null = document.activeElement;
 			while (inner?.shadowRoot?.activeElement) inner = inner.shadowRoot.activeElement;
 			(inner as HTMLElement).blur();
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			await waitForUpdate(composer);
+			expect(hidden()).toBe(false);
+			// A light dismiss closes it, the focus still nowhere.
 			popover.hidePopover();
 			await new Promise((resolve) => setTimeout(resolve, 10));
 			await waitForUpdate(composer);
 			expect(hidden()).toBe(true);
+		});
+
+		it('in a popover or dialog itself, closes when the focus goes to another control in it', async () => {
+			for (const overlay of ['div popover', 'dialog']) {
+				const tag = overlay.split(' ')[0];
+				el = await fixture(`
+					<div>
+						<${overlay}>
+							<button>Sluit</button>
+							<nldd-message-composer>
+								<nldd-rich-text-editor></nldd-rich-text-editor>
+								${TOOLBAR}
+							</nldd-message-composer>
+						</${tag}>
+					</div>
+				`);
+				const surface = el.querySelector<HTMLElement>(tag)!;
+				if (surface instanceof HTMLDialogElement) surface.show();
+				else surface.showPopover();
+				const composer = el.querySelector('nldd-message-composer')!;
+				const hidden = () => composer.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden');
+				await waitForUpdate(composer);
+				composer.focus();
+				await waitForUpdate(composer);
+				expect(hidden()).toBe(false);
+				surface.querySelector('button')!.focus();
+				await waitForUpdate(composer);
+				expect(hidden()).toBe(true);
+				cleanup(el);
+			}
 		});
 
 		it('tabs from start to the text, then to the formatting toolbar the text showed, then to end', async () => {
@@ -990,13 +1030,30 @@ describe('nldd-message-composer', () => {
 				await waitForUpdate(composer);
 				await settle();
 				expect(stacked(composer)).toBe(false);
+				const area = composer.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area')!;
+				const beside = [getComputedStyle(area).paddingInlineStart, getComputedStyle(area).paddingInlineEnd].join(' ');
 				composer.value = 'De offerte van de dakisolatie staat in de bijlage, met een foto van het dak erbij';
 				await waitForUpdate(composer);
 				await settle();
 				await settle();
 				expect(stacked(composer)).toBe(true);
-				// Measured beside the controls, also while it stands above them.
-				composer.value = 'Kort';
+				// Measured beside the controls, also while it stands above them: this
+				// fits on one line at the full width, not beside them.
+				composer.value = 'De offerte van de dakisolatie staat in';
+				await waitForUpdate(composer);
+				await settle();
+				await settle();
+				expect(stacked(composer)).toBe(true);
+				// With the padding it has there, not the one it has above them.
+				const padding = () => [getComputedStyle(area).paddingInlineStart, getComputedStyle(area).paddingInlineEnd].join(' ');
+				const above = padding();
+				composer._setBesideWidth(composer._roomBeside(), true);
+				expect(padding()).toBe(beside);
+				expect(padding()).not.toBe(above);
+				composer._setBesideWidth(null, true);
+				expect(padding()).toBe(above);
+				// A heading makes the line taller, not a second one.
+				composer.value = '# Dakisolatie';
 				await waitForUpdate(composer);
 				await settle();
 				await settle();

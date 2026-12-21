@@ -180,6 +180,26 @@ function closestAcross(node: Node, selector: string): Element | null {
 	return null;
 }
 
+/** Whether `node` is `ancestor` or in it, through the shadow roots on the way up. */
+function isWithinAcross(node: Node, ancestor: Element): boolean {
+	let current: Node | null = node;
+	while (current) {
+		if (ancestor.contains(current)) return true;
+		const root = current.getRootNode();
+		current = root instanceof ShadowRoot ? root.host : null;
+	}
+	return false;
+}
+
+/** Whether the focus is on an element, down through the shadow roots. */
+function focusIsSomewhere(): boolean {
+	let active: Element | null = document.activeElement;
+	while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+	return active !== null && active !== document.body;
+}
+
+const OVERLAY = ':popover-open, dialog[open]';
+
 /** Without it the textarea keeps one line and scrolls: text that scrolled
  *  there stays above the button, or it would go back and forth. */
 let growsWithText: boolean | undefined;
@@ -560,7 +580,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._focusLeftInPress = true;
 			return;
 		}
-		if (target instanceof Node && closestAcross(target, ':popover-open, dialog[open]')) {
+		// A popover or dialog the composer itself stands in is no place it opened.
+		const overlay = target instanceof Node ? closestAcross(target, OVERLAY) : null;
+		if (overlay && !isWithinAcross(this, overlay)) {
+			this._followedOverlay = overlay;
 			document.addEventListener('focusin', this._handleDocumentFocusIn, true);
 			document.addEventListener('focusout', this._handleDocumentFocusOut, true);
 			return;
@@ -568,9 +591,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._focusWithin = false;
 	}
 
+	/** The open popover or dialog the focus went into, while it is followed. */
+	private _followedOverlay: Element | null = null;
+
 	private _stopFollowingOutside(): void {
 		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
 		document.removeEventListener('focusout', this._handleDocumentFocusOut, true);
+		this._followedOverlay?.removeEventListener('toggle', this._handleOverlayClose);
+		this._followedOverlay?.removeEventListener('close', this._handleOverlayClose);
+		this._followedOverlay = null;
 	}
 
 	private _handleDocumentFocusIn = (event: FocusEvent): void => {
@@ -587,9 +616,26 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _handleDocumentFocusOut = (event: FocusEvent): void => {
 		if (event.relatedTarget !== null) return;
 		setTimeout(() => {
-			let active: Element | null = document.activeElement;
-			while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-			if (active && active !== document.body) return;
+			if (focusIsSomewhere()) return;
+			// A press on the padding of the popover leaves it open: the composer
+			// stays open until the popover closes.
+			const overlay = this._followedOverlay;
+			if (overlay?.matches(OVERLAY)) {
+				overlay.addEventListener('toggle', this._handleOverlayClose);
+				overlay.addEventListener('close', this._handleOverlayClose);
+				return;
+			}
+			this._stopFollowingOutside();
+			this._focusWithin = false;
+		});
+	};
+
+	/** The followed popover or dialog closed with the focus nowhere. Where the
+	 *  focus went elsewhere, `focusin` already said so. */
+	private _handleOverlayClose = (event: Event): void => {
+		if (event instanceof ToggleEvent && event.newState === 'open') return;
+		setTimeout(() => {
+			if (focusIsSomewhere()) return;
 			this._stopFollowingOutside();
 			this._focusWithin = false;
 		});
@@ -896,7 +942,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  text, or on the editor itself, until null takes it off again. */
 	_setBesideWidth(width: number | null, editor = false): void {
 		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area') : this._besideProbe;
-		if (target) target.style.width = width === null ? '' : `${width}px`;
+		if (!target) return;
+		target.style.width = width === null ? '' : `${width}px`;
+		// Measured with the padding it has beside the controls.
+		if (editor) target.classList.toggle('is-measured-beside', width !== null);
 	}
 
 	/** @internal Whether the text, beside the controls, would show whole. */
