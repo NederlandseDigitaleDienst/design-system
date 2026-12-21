@@ -1493,17 +1493,20 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		// Re-resolving each time (vs freezing) keeps it following the anchor on
 		// scroll and re-picking the roomiest side after a close + reopen. Cascade
 		// keeps `flip` (submenus open beside the opener, content-fit matters there).
-		// A menu without submenus has no stack to keep still: it keeps its side.
+		// A menu without submenus has no stack to keep still: it keeps its side, and
+		// goes below or above where neither side of the anchor has the width for it.
 		const drillIn = this._drillInMode && (this._isSubmenu || this.querySelector('nldd-menu') !== null);
 		const effectivePlacement = drillIn
 			? this._resolveDrillInPlacement(anchorEl)
 			: this.placement;
 
+		const beside = /^(left|right)/.test(effectivePlacement);
+
 		const { x, y, placement } = await computePosition(anchorEl, this, {
 			placement: effectivePlacement as Placement,
 			middleware: [
 				offset({ mainAxis: this.anchorOffset, alignmentAxis: -submenuPadding }),
-				...(drillIn ? [] : [flip({ padding: viewportMargin })]),
+				...(drillIn ? [] : [flip({ padding: viewportMargin, fallbackAxisSideDirection: beside && this._drillInMode ? 'end' : 'none' })]),
 				shift({ padding: viewportMargin }),
 				size({
 					padding: viewportMargin,

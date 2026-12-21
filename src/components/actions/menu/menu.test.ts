@@ -4594,6 +4594,26 @@ describe('nldd-menu variant="popover"', () => {
 		}
 	});
 
+	it('goes below or above on a phone where neither side has the width for it', async () => {
+		drillInSpy.mockReturnValue(true);
+		for (const placement of ['left', 'right-start']) {
+			el = await fixture<HTMLElement>(`
+				<div>
+					<button id="middle-anchor" style="position: fixed; top: 30%; left: calc(50% - 20px); width: 40px;">Open</button>
+					<nldd-menu anchor="middle-anchor" placement="${placement}"><nldd-menu-item text="Kopieer"></nldd-menu-item></nldd-menu>
+				</div>
+			`);
+			const menu = el.querySelector<HTMLElement>('nldd-menu')!;
+			await waitForUpdate(menu);
+			menu.style.width = '60vw';
+			menu.showPopover();
+			await new Promise((resolve) => setTimeout(resolve, 200));
+			const { left, right } = menu.getBoundingClientRect();
+			expect([left >= 0, right <= window.innerWidth], placement).toEqual([true, true]);
+			cleanup(el);
+		}
+	});
+
 	it('gives the focus to its first control on ArrowRight from its item', async () => {
 		const { root, item, buttons } = await render();
 		root.showPopover();

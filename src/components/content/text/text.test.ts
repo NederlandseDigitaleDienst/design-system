@@ -339,6 +339,17 @@ describe('nldd-text – breaking long words', () => {
 	});
 });
 
+describe('nldd-text – horizontal-alignment in a narrow parent', () => {
+	it.each(['block', 'flex'])('stays within its parent with a word that is longer: %s', async (display) => {
+		for (const alignment of ['center', 'right']) {
+			const parent = await fixture<HTMLElement>(`<div style="display: ${display}; flex-direction: column; width: 200px;"><nldd-text horizontal-alignment="${alignment}" text="Mail naar vergunningverleningenhandhaving@voorbeeldorganisatie.nl"></nldd-text></div>`);
+			await waitForUpdate(parent.firstElementChild as HTMLElement);
+			expect(parent.scrollWidth, alignment).toBe(200);
+			cleanup(parent);
+		}
+	});
+});
+
 // text.css is plain CSS and cannot import the sets of text-wrap.ts.
 describe('nldd-text – inline code follows wrapCodeText', () => {
 	let el: HTMLElement;

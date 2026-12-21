@@ -194,12 +194,14 @@ export const textStyles = css`
 	/* # Alignment */
 
 	/* On the host, since that is the block that stands at its max-width. Important,
-	   or a reset of the page on every margin would undo it. */
+	   or a reset of the page on every margin would undo it. No wider than the
+	   parent: fit-content is as wide as the longest word. */
 	:host([horizontal-alignment="center"]) {
 		--_text-align: center;
 
 		margin-inline: auto !important;
 		width: fit-content;
+		max-width: min(var(--_text-max-width), 100%);
 	}
 
 	:host([horizontal-alignment="right"]) {
@@ -207,6 +209,7 @@ export const textStyles = css`
 
 		margin-left: auto !important;
 		width: fit-content;
+		max-width: min(var(--_text-max-width), 100%);
 	}
 
 	:host([text-align="left"]) {
