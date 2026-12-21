@@ -227,6 +227,8 @@ test('the lint rules are a section of their own, with the groups as its list', (
 	assert.match(pages['lintregels/link-needs-href/index.html'], /href="\/lintregels\/structure\/"\s+current/);
 	// The old address sends the reader on.
 	assert.match(pages['linter/link-needs-href/index.html'], /http-equiv="refresh" content="0; url=\/lintregels\/link-needs-href\/"/);
+	// So does the name a rule had before, under both.
+	for (const folder of ['linter', 'lintregels']) assert.match(pages[`${folder}/hero-corner-layout-no-effect/index.html`], /url=\/lintregels\/hero-layout-renamed\/"/);
 	// A guide that moved under /handleidingen/ sends the reader on, to the same heading.
 	assert.match(pages['richtlijnen/index.html'], /location\.replace\("\/handleidingen\/richtlijnen\/" \+ location\.hash\)/);
 	assert.match(pages['aan-de-slag/ai-assistent/index.html'], /url=\/handleidingen\/ai-assistent\/"/);

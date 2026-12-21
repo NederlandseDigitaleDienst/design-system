@@ -1636,7 +1636,10 @@ export function buildPages({ base = '/' } = {}) {
 			// A rule had its page under the linter, and links to it are out there.
 			const moved = redirect(`${base === '/' ? '' : base.replace(/\/$/, '')}${rulePath(rule)}`);
 			pages[`linter/${rule.id}/index.html`] = moved;
-			for (const alias of rule.aliases ?? []) pages[`lintregels/${alias}/index.html`] = moved;
+			for (const alias of rule.aliases ?? []) {
+				pages[`linter/${alias}/index.html`] = moved;
+				pages[`lintregels/${alias}/index.html`] = moved;
+			}
 		}
 	}
 	const prefix = base === '/' ? '' : base.replace(/\/$/, '');
