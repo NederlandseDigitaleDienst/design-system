@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message.js';
+import '../message-list/message-list.js';
 import '../../content/attachment/attachment.js';
 import '../../content/text/text.js';
 import '../../actions/button/button.js';
@@ -970,6 +971,18 @@ describe('nldd-message', () => {
 			});
 		});
 
+		it('lets go of the look of a list that left the page before it did', async () => {
+			const list = await fixture<HTMLElement>('<nldd-message-list variant="plain" no-avatars><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list>');
+			await waitForUpdate(list);
+			el = list.querySelector('nldd-message')!;
+			expect([el._shownVariant, el._hidesAvatar]).toEqual(['plain', true]);
+			const wrapper = list.parentElement!;
+			list.remove();
+			wrapper.append(el);
+			await waitForUpdate(el);
+			expect([el._shownVariant, el._hidesAvatar]).toEqual(['bubble', false]);
+		});
+
 		it('keeps the rating, unless the app cancels it', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Assistent" actions="rate" show-actions>Antwoord</nldd-message>');
 			await waitForUpdate(el);
@@ -1023,7 +1036,7 @@ describe('nldd-message', () => {
 			expect(el.reactions).toHaveLength(2);
 		});
 
-		it('shows each reaction with its count: a toggle button with react, a tag without', async () => {
+		it('shows each reaction with its count: a toggle button with react, a button that opens who without', async () => {
 			const read = async (reactions: string, attributes = 'actions="react"') => {
 				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes} reactions='${reactions}'>Hallo</nldd-message>`);
 				await waitForUpdate(el);
@@ -1035,14 +1048,79 @@ describe('nldd-message', () => {
 			expect(await read('[{"emoji": "🎉", "count": 2, "mine": true}, {"emoji": "👍", "count": 1}]')).toEqual([
 				'Reacties',
 				['nldd-toggle-button', '🎉 2', 'Feestknaller, 2 reacties', true],
-				['nldd-toggle-button', '👍 1', 'Duim omhoog, 1 reactie', false],
+				['nldd-toggle-button', '👍', 'Duim omhoog, 1 reactie', false],
 				['div', null, null, false],
 			]);
 			// An emoji outside the six reads as itself.
-			expect(await read('[{"emoji": "🚀", "count": 1}]')).toEqual(['Reacties', ['nldd-toggle-button', '🚀 1', '🚀, 1 reactie', false], ['div', null, null, false]]);
+			expect(await read('[{"emoji": "🚀", "count": 1}]')).toEqual(['Reacties', ['nldd-toggle-button', '🚀', '🚀, 1 reactie', false], ['div', null, null, false]]);
 			// Without `react` it only shows them, with who.
-			expect(await read('[{"emoji": "👍", "count": 2, "names": ["Bram"]}]', 'actions="copy"')).toEqual(['Reacties', ['nldd-tag', '👍 2', 'Duim omhoog, 2 reacties: Bram en nog 1 persoon', false]]);
+			expect(await read('[{"emoji": "👍", "count": 2, "names": ["Bram"]}]', 'actions="copy"')).toEqual(['Reacties', ['nldd-button', '👍 2', 'Duim omhoog, 2 reacties', false]]);
 			for (const nothing of ['[]', 'geen json', '[{"emoji": "👍", "count": 0}]', '[{"count": 2}]']) expect(await read(nothing)).toBeNull();
+		});
+
+		it('leaves out a 1 under a bubble, and always has the number in a plain message', async () => {
+			const reactions = '[{"emoji": "🎉", "count": 2}, {"emoji": "👍", "count": 1}]';
+			for (const [attributes, tag, expected] of [
+				['actions="react"', 'nldd-toggle-button', ['🎉 2', '👍']],
+				['actions="copy"', 'nldd-button', ['🎉 2', '👍']],
+				['actions="react" variant="plain"', 'nldd-toggle-button', ['🎉 2', '👍 1']],
+				['actions="copy" variant="plain"', 'nldd-button', ['🎉 2', '👍 1']],
+			] as const) {
+				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" ${attributes} reactions='${reactions}'>Hallo</nldd-message>`);
+				await waitForUpdate(el);
+				const shown = () => [...el.shadowRoot!.querySelectorAll(`.message__reactions > ${tag}`)].map((reaction) => reaction.getAttribute('text'));
+				expect(shown(), attributes).toEqual(expected);
+				// The number comes with the second person.
+				el.reactions = [{ emoji: '👍', count: 2, mine: true }];
+				await waitForUpdate(el);
+				expect(shown(), attributes).toEqual(['👍 2']);
+				cleanup(el);
+			}
+		});
+
+		it('opens who gave a reaction from its button without react, and says that reacting is off', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="copy" reactions='[{"emoji": "👍", "count": 2, "mine": true, "names": ["Bram"]}]'>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const fired = actions();
+			const button = el.shadowRoot!.querySelector<HTMLElement>('.message__reactions nldd-button')!;
+			const popover = button.querySelector<HTMLElement>('nldd-popover')!;
+			await vi.waitFor(() => expect(button.shadowRoot!.querySelector('button')!.getAttribute('aria-haspopup')).toBe('dialog'));
+			expect(popover.matches(':popover-open')).toBe(false);
+			button.shadowRoot!.querySelector('button')!.click();
+			await vi.waitFor(() => expect(popover.matches(':popover-open')).toBe(true));
+			expect(popover.getAttribute('aria-label')).toBe('Duim omhoog, 2 reacties');
+			expect([...popover.querySelectorAll('nldd-text')].map((text) => text.getAttribute('text'))).toEqual(['👍 Duim omhoog', 'Reageren met emoji staat uit.', 'Jij en Bram']);
+			expect(fired).toHaveLength(0);
+			expect(el.reactions).toEqual([{ emoji: '👍', count: 2, mine: true, names: ['Bram'] }]);
+		});
+
+		it('has the button to add an emoji in the row, except under your own bubble', async () => {
+			for (const [attributes, adds] of [
+				['', true],
+				['outgoing', false],
+				['variant="plain"', true],
+				['variant="plain" outgoing', true],
+			] as const) {
+				el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" actions="react" ${attributes} reactions='[{"emoji": "👍", "count": 1}]'>Hallo</nldd-message>`);
+				await waitForUpdate(el);
+				expect(Boolean(el.shadowRoot!.querySelector('.message__add-reaction-button')), attributes).toBe(adds);
+				// Reacting itself stays: beside the message, and with the emoji there.
+				expect(el.shadowRoot!.querySelector('.message__react-button nldd-icon-button'), attributes).not.toBeNull();
+				expect(el.shadowRoot!.querySelector('.message__reactions nldd-toggle-button'), attributes).not.toBeNull();
+				cleanup(el);
+			}
+		});
+
+		it('gives the focus to the button beside your own bubble when its reaction goes', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Jij" outgoing actions="react" reactions='[{"emoji": "🎉", "count": 1, "mine": true}, {"emoji": "👍", "count": 1}]'>Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const party = el.shadowRoot!.querySelector<HTMLElement>('.message__reactions [value="🎉"]')!;
+			await waitForUpdate(party);
+			party.focus();
+			press(party);
+			await waitForUpdate(el);
+			expect(party.isConnected).toBe(false);
+			await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('.message__react-button nldd-icon-button')));
 		});
 
 		it('joins in and takes back with the button of a reaction, unless the app says no', async () => {

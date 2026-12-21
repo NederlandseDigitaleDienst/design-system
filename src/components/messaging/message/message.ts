@@ -130,15 +130,19 @@
  *
  * The reactions others and the user gave are in `reactions`, a list of
  * `{ emoji, count, mine, names }` in the order they were first given. The
- * message shows them in a row under it, each emoji with how many gave it.
- * Under a bubble the row overlaps its bottom edge, so the two read as one.
- * With `react` each is a toggle button, on when `mine` is set: pressing it
- * joins in or takes the reaction back, with the same `action` as an emoji of
- * `react`. A button at the end of the row opens the six emoji, so there is
- * one place to react where reactions are. Without `react` the row only shows
- * them. Who gave an emoji, from `names` and with "Jij" first, opens on
- * interest: when the pointer rests on it, on keyboard focus, and on a long
- * press on touch, and always adds up to the count, in one sentence: "Jij,
+ * message shows them in a row under it, each emoji with how many gave it. Under
+ * a bubble the row overlaps its bottom edge, so the two read as one, and the
+ * number shows from two: in a conversation between two people a 1 says nothing.
+ * A `plain` message always has it. A screen reader hears it in both. With
+ * `react` each is a toggle button, on when `mine` is set: pressing it joins in
+ * or takes the reaction back, with the same `action` as an emoji of `react`. A
+ * button at the end of the row opens the six emoji, so there is one place to
+ * react where reactions are. An `outgoing` bubble leaves it out: people seldom
+ * react to themselves, and `react` beside the bubble does it. Without `react`
+ * each is a button that opens who gave it, with a line that says reacting is
+ * off. With it, who gave an emoji, from `names` and with "Jij" first,
+ * opens on interest: when the pointer rests on it, on keyboard focus, and on a
+ * long press on touch, and always adds up to the count, in one sentence: "Jij,
  * Bram Jansen en nog 1 persoon" for one that `names` leaves out.
  *
  * What else belongs under the message and stays in view, such as the sources
@@ -956,6 +960,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override connectedCallback(): void {
 		super.connectedCallback();
+		// Taken out of a list that had left the page itself, which it kept the look of.
+		if (!this._isInList()) this._forgetList();
 		// Only as it comes in: a move does not grow it from nothing again.
 		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
 		this._held = Boolean(this.closest<NLDDMessenger>('nldd-messenger')?._holds);
@@ -1010,8 +1016,15 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this._speaking) this._stopReading();
 		// Moved along with its list, it keeps what the list said: the list is back
 		// in the page before its messages leave it, and has said it by then.
-		if (this.parentElement?.localName === 'nldd-message-list') return;
-		// What the list said; the one it lands in next says it again.
+		if (!this._isInList()) this._forgetList();
+	}
+
+	private _isInList(): boolean {
+		return this.parentElement?.localName === 'nldd-message-list';
+	}
+
+	/** What the list said; the one it lands in next says it again. */
+	private _forgetList(): void {
 		this._listVariant = undefined;
 		this._listOnTinted = false;
 		this._hidesAuthor = false;
@@ -1174,6 +1187,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	_emojiName(emoji: string): string {
 		const known = EMOJI.find((entry) => entry.emoji === emoji);
 		return known ? this._t(known.text) : emoji;
+	}
+
+	/** @internal The emoji with how many gave it. A bubble leaves out a 1: most
+	 *  of those conversations are between two, where the emoji says it all. */
+	_reactionText(reaction: MessageReaction): string {
+		if (this._shownVariant === 'bubble' && Number(reaction.count) === 1) return reaction.emoji;
+		return `${reaction.emoji} ${reaction.count}`;
 	}
 
 	/** @internal What a screen reader hears for the button of a reaction. */

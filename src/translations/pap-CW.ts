@@ -258,6 +258,7 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.message.people-label': '{count} persona',
 	'components.message.one-more-person-label': '1 persona mas',
 	'components.message.more-people-label': '{count} persona mas',
+	'components.message.reactions-off-text': 'Reakshoná ku emoji ta pagá.',
 	'components.message.emoji-accessible-label': 'Emoji',
 	'components.message.emoji-thumbs-up-label': 'Dede grandi pa ariba',
 	'components.message.emoji-heart-label': 'Kurason',

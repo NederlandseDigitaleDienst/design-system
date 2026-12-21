@@ -280,6 +280,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.message.people-label': '{count} people',
 	'components.message.one-more-person-label': '1 more person',
 	'components.message.more-people-label': '{count} more people',
+	'components.message.reactions-off-text': 'Emoji reactions are turned off.',
 	'components.message.emoji-accessible-label': 'Emoji',
 	'components.message.emoji-thumbs-up-label': 'Thumbs up',
 	'components.message.emoji-heart-label': 'Heart',

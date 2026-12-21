@@ -256,6 +256,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message.people-label': '{count} persoanen',
 	'components.message.one-more-person-label': 'noch 1 persoan',
 	'components.message.more-people-label': 'noch {count} persoanen',
+	'components.message.reactions-off-text': 'Reagearje mei emoji stiet út.',
 	'components.message.emoji-accessible-label': 'Emoji',
 	'components.message.emoji-thumbs-up-label': 'Tomme omheech',
 	'components.message.emoji-heart-label': 'Hert',

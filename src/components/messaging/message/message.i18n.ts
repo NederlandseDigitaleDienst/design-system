@@ -58,6 +58,9 @@ export const nlddMessageTranslations = {
 	'components.message.people-label': '{count} personen',
 	'components.message.one-more-person-label': 'nog 1 persoon',
 	'components.message.more-people-label': 'nog {count} personen',
+	// Above who gave it, where the user cannot react. Not that they never could:
+	// they can be among the names.
+	'components.message.reactions-off-text': 'Reageren met emoji staat uit.',
 	// The popover to add an emoji, and the name of each emoji in it.
 	'components.message.emoji-accessible-label': 'Emoji',
 	'components.message.emoji-thumbs-up-label': 'Duim omhoog',

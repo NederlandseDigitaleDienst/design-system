@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit';
 import './message.js';
+import '../message-list/message-list.js';
 import '../../content/attachment/attachment.js';
 import '../../content/avatar/avatar.js';
 import '../../content/text/text.js';
@@ -175,7 +176,73 @@ export const MetActions = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht staat de knop Emoji toevoegen, en een knop met een menu voor de rest. Is er naast `react` maar één andere actie die een knop kan zijn (`reply`, `copy` of `retry`), dan staat die er als knop in plaats van het menu. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. De reacties staan in `reactions`: het bericht toont ze in een rij, elke emoji een knop met het aantal waarmee je meedoet, en aan het eind een knop die dezelfde emoji opent. Onder een bubbel valt de rij over de rand. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
+		docs: { description: { story: 'Welke acties een bericht heeft, zet je in `actions`; het bericht kiest de volgorde, het icoon en de tekst. Naast het bericht staat de knop Emoji toevoegen, en een knop met een menu voor de rest. Is er naast `react` maar één andere actie die een knop kan zijn (`reply`, `copy` of `retry`), dan staat die er als knop in plaats van het menu. Ze verschijnen bij hover en focus, en op een touchscreen na een tik op het bericht. Een eigen actie is een `nldd-menu-item` in `menu`, boven Verwijderen. Emoji toevoegen opent zes emoji. Wat de app met een actie doet, staat in het patroon [Chat](/patronen/chat/).' } },
+	},
+};
+
+export const MetReactions = {
+	name: 'Met reactions',
+	render: () => html`
+		<nldd-message-list
+			accessible-label="Gesprek met Anouk de Vries"
+			hide-authors
+			no-scroll
+		>
+			<nldd-message
+				author="Anouk de Vries"
+				datetime="2026-12-10T14:32"
+				actions="react reply copy"
+				reactions='[{"emoji": "❤️", "count": 1, "mine": true}]'
+			>
+				<nldd-rich-text spacing="tight">
+					<p>De offerte en de foto van het dak staan erbij.</p>
+				</nldd-rich-text>
+			</nldd-message>
+			<nldd-message
+				author="Jij"
+				datetime="2026-12-10T14:35"
+				outgoing
+				actions="react reply copy"
+				reactions='[{"emoji": "👍", "count": 1, "names": ["Anouk de Vries"]}]'
+			>
+				<nldd-rich-text spacing="tight">
+					<p>Dank je. Dan kan team Uitvoering verder.</p>
+				</nldd-rich-text>
+			</nldd-message>
+			<nldd-message
+				author="Jij"
+				datetime="2026-12-10T16:10"
+				outgoing
+				actions="react reply copy"
+				reactions='[{"emoji": "🎉", "count": 2, "mine": true, "names": ["Anouk de Vries"]}]'
+			>
+				<nldd-rich-text spacing="tight">
+					<p>Aanvraag A-1042 is afgerond.</p>
+				</nldd-rich-text>
+			</nldd-message>
+		</nldd-message-list>
+	`,
+	parameters: {
+		docs: { description: { story: 'De reacties staan in `reactions`. Onder een bubbel vallen ze over de rand, en staat het aantal er vanaf twee bij: in een gesprek tussen twee mensen zegt een 1 niets. Een `plain` bericht heeft het aantal altijd. Met `react` in `actions` is elke emoji een knop waarmee je meedoet of je reactie weghaalt, en opent de knop aan het eind zes emoji. Onder je eigen bubbel staat die knop niet, omdat je zelden op jezelf reageert; de knop naast de bubbel blijft. Een reactie van jezelf (`mine`) heeft een eigen kleur. Wie er reageerde, zie je bij hover en focus, met de namen uit `names`.' } },
+	},
+};
+
+export const MetReactionsZonderReact = {
+	name: 'Met reactions, zonder react',
+	render: () => html`
+		<nldd-message
+			author="Anouk de Vries"
+			datetime="2026-12-10T14:32"
+			reactions='[{"emoji": "🎉", "count": 2, "mine": true, "names": ["Bram Jansen"]}, {"emoji": "👍", "count": 1, "names": ["Noor Bakker"]}]'
+		>
+			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+			<nldd-rich-text spacing="tight">
+				<p>Dossier D-318 is compleet.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Staat `react` niet in `actions`, zoals in een gesprek dat gesloten is, dan opent een klik op een reactie wie hem gaf, met erboven dat reageren met emoji uit staat.' } },
 	},
 };
 

@@ -256,12 +256,18 @@ function renderError(component: NLDDMessage): TemplateResult {
 	`;
 }
 
-/** Who gave an emoji, on interest in its button. */
+/**
+ * Who gave an emoji. With `react` on interest in its button, as a click joins
+ * in. Without it the click opens it, and it says that reacting is off, above
+ * the names: a long list would push that out of view.
+ */
 function renderGivenBy(component: NLDDMessage, reaction: MessageReaction): TemplateResult {
+	const canReact = component._canReact;
 	return html`
 		<nldd-popover
-			slot="interest"
+			slot=${canReact ? 'interest' : 'popup'}
 			width="240px"
+			accessible-label=${canReact ? nothing : component._reactionLabel(reaction)}
 		>
 			<nldd-container
 				padding="12"
@@ -272,6 +278,13 @@ function renderGivenBy(component: NLDDMessage, reaction: MessageReaction): Templ
 					size="sm"
 					text=${`${reaction.emoji} ${component._emojiName(reaction.emoji)}`}
 				></nldd-text>
+				${canReact ? nothing : html`
+					<nldd-text
+						color="secondary"
+						size="sm"
+						text=${component._t('components.message.reactions-off-text')}
+					></nldd-text>
+				`}
 				<nldd-text text=${component._givenBy(reaction)}></nldd-text>
 			</nldd-container>
 		</nldd-popover>
@@ -279,14 +292,16 @@ function renderGivenBy(component: NLDDMessage, reaction: MessageReaction): Templ
 }
 
 /**
- * The reactions under the message, each emoji with how many gave it: with
- * `react` a button that joins in or takes it back, and one at the end that
- * opens the six emoji.
+ * The reactions under the message, each emoji with how many gave it, but no 1
+ * under a bubble: with `react` a button that joins in or takes it back, and one
+ * at the end that opens the six emoji. Your own bubble leaves that one out: you
+ * seldom react to yourself, and the button beside the bubble still does it.
  */
 function renderReactionRow(component: NLDDMessage): TemplateResult | typeof nothing {
 	const reactions = component._reactions;
 	if (!reactions.length || component._isUnsent) return nothing;
 	const canReact = component._canReact;
+	const canAdd = canReact && !(component.outgoing && component._shownVariant === 'bubble');
 	const { icon, text } = MESSAGE_ACTIONS.react;
 	return html`
 		<div class="message__reactions"
@@ -297,7 +312,7 @@ function renderReactionRow(component: NLDDMessage): TemplateResult | typeof noth
 				<nldd-toggle-button
 					appearance="neutral-base"
 					size="xs"
-					text=${`${reaction.emoji} ${reaction.count}`}
+					text=${component._reactionText(reaction)}
 					accessible-label=${component._reactionLabel(reaction)}
 					value=${reaction.emoji}
 					?selected=${Boolean(reaction.mine)}
@@ -306,13 +321,16 @@ function renderReactionRow(component: NLDDMessage): TemplateResult | typeof noth
 					${renderGivenBy(component, reaction)}
 				</nldd-toggle-button>
 			` : html`
-				<nldd-tag
-					size="sm"
-					text=${`${reaction.emoji} ${reaction.count}`}
-					accessible-label=${`${component._reactionLabel(reaction)}: ${component._givenBy(reaction)}`}
-				></nldd-tag>
+				<nldd-button
+					appearance="neutral-base"
+					size="xs"
+					text=${component._reactionText(reaction)}
+					accessible-label=${component._reactionLabel(reaction)}
+				>
+					${renderGivenBy(component, reaction)}
+				</nldd-button>
 			`)}
-			${canReact ? html`
+			${canAdd ? html`
 				<div class="message__add-reaction-button">
 					<nldd-tooltip text=${component._t(text)}>
 						<nldd-icon-button
