@@ -292,6 +292,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id } }));
 			return;
 		}
+		// Just put in and not drawn yet, such as in another conversation the app
+		// opens at it: it has no place to scroll to until it has drawn itself.
+		if (!message.hasUpdated) {
+			this._seeking = id;
+			this._seekFrom = this.firstElementChild;
+			requestAnimationFrame(() => {
+				if (this._seeking === id) this.goToMessage(id);
+			});
+			return;
+		}
 		this._seeking = null;
 		this._seekFrom = null;
 		if (this.noScroll) {
@@ -653,17 +663,22 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// that stands alone it is older, and the view stays where it is.
 		if (!children.some((child) => !added.has(child) && isMessage(child) && !child.busy)) {
 			const last = children.findLastIndex((child) => !added.has(child));
-			const own = children.slice(last + 1).some((child) => added.has(child) && isMessage(child) && child.outgoing);
-			if (last < 0 || own) this._atEnd = true;
-			else if (children.slice(0, last).some((child) => added.has(child))) this._asked = false;
-			// Another conversation in its place opens as the first one did, and
-			// has older messages of its own to ask for. The message a quote
-			// linked to is not in it.
 			if (last < 0) {
-				this._opening = true;
+				// The message a quote linked to in the conversation before is not
+				// in this one. One the app goes to in this one places the view.
+				if (this._seekFrom && !added.has(this._seekFrom)) this._stopSeeking();
+				if (this._seeking && !this._messageById(this._seeking)) return [];
+				// Another conversation in its place opens as the first one did, and
+				// has older messages of its own to ask for.
 				this._asked = false;
-				this._stopSeeking();
+				if (this._seeking) return [];
+				this._atEnd = true;
+				this._opening = true;
+				return [];
 			}
+			const own = children.slice(last + 1).some((child) => added.has(child) && isMessage(child) && child.outgoing);
+			if (own) this._atEnd = true;
+			else if (children.slice(0, last).some((child) => added.has(child))) this._asked = false;
 			return [];
 		}
 		const known = children.findLastIndex((child) => !added.has(child) && !(isMessage(child) && child.busy));

@@ -60,6 +60,7 @@ export const messageListStyles = css`
 		padding-inline: var(--_message-list-padding-inline);
 		flex-direction: column;
 		flex-grow: 1;
+		isolation: isolate;
 	}
 
 	:host([no-scroll]) .message-list__scroller {

@@ -995,6 +995,47 @@ describe('nldd-message-list', () => {
 			expect(asked.filter((detail) => (detail as { id?: string } | null)?.id === 'vraag')).toEqual([{ id: 'vraag' }]);
 		});
 
+		const others = Array.from({ length: 12 }, (_, i) => message('Bram', `Ander gesprek ${i}`));
+		const pointed = (target: NLDDMessage): boolean => target.shadowRoot!.querySelector('.message')!.classList.contains('is-pointed');
+		const inView = (target: Element): boolean => {
+			const view = scroller().getBoundingClientRect();
+			const { top, bottom } = target.getBoundingClientRect();
+			return top >= view.top - 1 && bottom <= view.bottom + 1;
+		};
+
+		it('goes to a message in another conversation the app opens at it', async () => {
+			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+			expect(atEnd()).toBe(true);
+			const template = document.createElement('template');
+			template.innerHTML = [quoted('vraag'), ...others].join('');
+			el.replaceChildren(...template.content.children);
+			el.goToMessage('vraag');
+			const target = messages()[0];
+			await vi.waitFor(() => expect(pointed(target)).toBe(true));
+			await vi.waitFor(() => expect(inView(target)).toBe(true));
+			// Stays there as the messages settle.
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(inView(target)).toBe(true);
+			expect(atEnd()).toBe(false);
+		});
+
+		it('goes to a message the app asked for before the list had any', async () => {
+			await make('');
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => asked.push((event as CustomEvent).detail));
+			el.goToMessage('vraag');
+			expect(asked).toEqual([{ id: 'vraag' }]);
+			el.insertAdjacentHTML('beforeend', [quoted('vraag'), ...others].join(''));
+			const target = messages()[0];
+			await vi.waitFor(() => expect(pointed(target)).toBe(true));
+			await vi.waitFor(() => expect(inView(target)).toBe(true));
+			// Stays there as the messages settle.
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(inView(target)).toBe(true);
+			expect(atEnd()).toBe(false);
+			expect(asked.filter((detail) => (detail as { id?: string } | null)?.id === 'vraag')).toEqual([{ id: 'vraag' }]);
+		});
+
 		it('goes to an id that is no valid escape as it is written', async () => {
 			await make([quoted('100%'), reply('100%')].join(''));
 			await messages().at(-1)!.querySelector('nldd-message-quote')!.updateComplete;
