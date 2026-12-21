@@ -3061,6 +3061,64 @@ describe('nldd-menu anchor popup semantics', () => {
 			cleanup(el);
 		}
 	});
+
+	// In drill-in the submenu stands in <body> and its parent is hidden already:
+	// Safari drops only the submenu. Its anchor press, the collapse and its way
+	// back home each re-sync it, so nothing of its open stays wired.
+	it('opens again after it re-syncs a drill-in submenu that closed without a toggle', async () => {
+		const NLDDMenuCtor = customElements.get('nldd-menu') as CustomElementConstructor;
+		const drillIn = vi.spyOn(NLDDMenuCtor.prototype as unknown as { _drillInMode: boolean }, '_drillInMode', 'get').mockReturnValue(true);
+		const el = await fixture<HTMLElement>(`
+			<div>
+				<nldd-button id="anchor-resync-drill-in" text="Meer"></nldd-button>
+				<nldd-menu anchor="anchor-resync-drill-in">
+					<nldd-menu-item text="Bestand">
+						<nldd-menu>
+							<nldd-menu-item text="Open"></nldd-menu-item>
+						</nldd-menu>
+					</nldd-menu-item>
+				</nldd-menu>
+			</div>
+		`);
+		await waitForUpdate(el);
+		const menu = el.querySelector('nldd-menu')!;
+		const item = menu.querySelector(':scope > nldd-menu-item') as HTMLElement;
+		const submenu = item.querySelector(':scope > nldd-menu') as HTMLElement;
+		const anchor = el.querySelector('#anchor-resync-drill-in') as HTMLElement;
+		const stop = (event: Event) => event.stopPropagation();
+		try {
+			menu.showPopover();
+			await waitForUpdate(menu);
+			item.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu, item }, bubbles: true }));
+			await until(() => (submenu as unknown as { _cleanupAutoUpdate: unknown })._cleanupAutoUpdate !== null, { timeout: 1000 });
+			expect(submenu.parentElement).toBe(document.body);
+			expect(menu.matches(':popover-open')).toBe(false);
+			document.addEventListener('toggle', stop, true);
+			submenu.hidePopover();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			document.removeEventListener('toggle', stop, true);
+
+			getButton(anchor).focus();
+			await userEvent.keyboard('{Enter}');
+			await until(() => menu.matches(':popover-open'), { timeout: 1000, throwOnTimeout: false });
+			expect(menu.matches(':popover-open')).toBe(true);
+
+			// The submenu re-synced too: nothing of its open stays wired.
+			const state = submenu as unknown as { _isOpen: boolean; _cleanupAutoUpdate: (() => void) | null };
+			expect(state._isOpen).toBe(false);
+			expect(state._cleanupAutoUpdate).toBeNull();
+
+			await waitForUpdate(menu);
+			item.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu, item }, bubbles: true }));
+			await until(() => submenu.matches(':popover-open'), { timeout: 1000, throwOnTimeout: false });
+			expect(submenu.matches(':popover-open')).toBe(true);
+		} finally {
+			document.removeEventListener('toggle', stop, true);
+			drillIn.mockRestore();
+			submenu.remove();
+			cleanup(el);
+		}
+	});
 });
 
 describe('nldd-menu check-mark column', () => {
