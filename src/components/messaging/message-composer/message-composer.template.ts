@@ -156,7 +156,6 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				<div class="message-composer__single-line-total-room-measure">
 					<span class="message-composer__single-line-text-measure">${component._editor ? '' : component.value.trimEnd()}</span>
 					<span class="message-composer__beside-text-measure">${component._editor || !component._stacksOnScroll || !component._scrolled ? '' : `${component.value}\u200b`}</span>
-					<span class="message-composer__caret-measure"></span>
 				</div>
 				<div class="message-composer__start"
 					?hidden=${!hasStart}
@@ -180,7 +179,6 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
 								@input=${component._handleInput}
 								@keydown=${component._handleKeydown}
-								@pointerdown=${component._handleTextPointerDown}
 								@focus=${component._handleTextFocus}
 								@blur=${component._handleTextBlur}
 							></textarea>

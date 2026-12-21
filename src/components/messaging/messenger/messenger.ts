@@ -194,9 +194,11 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (!this._holds) return;
 		// Only the composer's own: the `send` of an editor in it is a request the
 		// composer may still turn down, as empty, busy, invalid or too long.
-		if (!(event.target instanceof Element) || event.target.localName !== 'nldd-message-composer') return;
+		// It can stand in the shadow root of an element of the app.
+		const path = event.composedPath();
+		if ((path[0] as Element).localName !== 'nldd-message-composer') return;
 		const footer = this.querySelector(':scope > [slot="footer"]');
-		if (!footer?.contains(event.target)) return;
+		if (!footer || !path.includes(footer)) return;
 		event.preventDefault();
 		event.stopPropagation();
 		this._repeatStatus();
@@ -365,11 +367,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	override updated(changed: PropertyValues): void {
 		if (this._focusTo) {
-			const target = this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`);
+			void this._moveFocus(this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`));
 			this._focusTo = null;
-			// A composer first, also after a link of the app before it.
-			const taken = [target?.querySelector<HTMLElement>('nldd-message-composer'), target].some((element) => element && focusFirstWithin(element));
-			if (!taken) this._focusConversation();
 		}
 		// Derived, and never written back into `height`.
 		this.toggleAttribute('data-fills', this._fills);
@@ -379,6 +378,15 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		}
 		// The surface under the messages can be another one now.
 		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();
+	}
+
+	private async _moveFocus(target: HTMLElement | null): Promise<void> {
+		// What the app put there just now takes no focus before it has rendered.
+		const elements = target ? [target, ...target.querySelectorAll<HTMLElement>('*')] : [];
+		await Promise.all(elements.map((element) => (element as Partial<LitElement>).updateComplete));
+		// A composer first, also after a link of the app before it.
+		const composer = elements.find(({ localName }) => localName === 'nldd-message-composer');
+		if (![composer, target].some((element) => element && focusFirstWithin(element))) this._focusConversation();
 	}
 
 	/** Where the focus goes when nothing takes the place of what had it, such

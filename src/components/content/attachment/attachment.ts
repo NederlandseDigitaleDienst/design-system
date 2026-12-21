@@ -229,27 +229,27 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		this._renderSheet();
 	}
 
-	/** Whether the button to try again has the focus, before an update that can
-	 *  take it away. */
-	private _retryHasFocus = false;
+	/** What had the focus before an update that can take it away. */
+	private _focused: Element | null = null;
 
 	override willUpdate(changed: PropertyValues): void {
 		// Null, which a framework passes on for an image without alt text, is none.
 		this.text ??= '';
+		this.src ??= '';
 		this.alt ??= '';
 		super.willUpdate(changed);
 		// Its sheet goes with it, and would open again by itself when it comes back.
 		if (changed.has('describable') && !this.describable) this._describing = false;
 		if (changed.has('describable') && this.describable) void loadDescribe();
 		if (this._showsAlt) void loadAlt();
-		this._retryHasFocus = Boolean(this.shadowRoot?.activeElement?.matches('.attachment__retry-button'));
+		this._focused = this.shadowRoot?.activeElement ?? null;
 	}
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		this._watchName(changed.has('text'));
 		this._renderSheet();
-		if (this._retryHasFocus && !this.shadowRoot!.querySelector('.attachment__retry-button')) this._handOnFocus();
+		if (this._focused && this.isConnected && !this._focused.isConnected) this._handOnFocus();
 	}
 
 	/** Renders the sheet in `<body>` while the attachment is describable and on

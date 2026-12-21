@@ -30,11 +30,26 @@ describe('nldd-attachment', () => {
 		}
 	});
 
-	it('takes null as no text and no alt text', async () => {
+	it('hands the focus on when the link goes', async () => {
+		el = await fixture<NLDDAttachment>('<nldd-attachment href="#offerte" text="Offerte.pdf" dismissible></nldd-attachment>');
+		await waitForUpdate(el);
+		$('a')!.focus();
+		el.invalid = true;
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
+	});
+
+	it('takes null as no text, no alt text and no image', async () => {
 		el = await fixture<NLDDAttachment>('<nldd-attachment src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" text="foto.gif"></nldd-attachment>');
 		Object.assign(el, { alt: null, text: null });
 		await el.updateComplete;
 		expect([el.alt, el.text]).toEqual(['', '']);
+		Object.assign(el, { src: null });
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('img')).toBeNull();
+		el.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('img')).not.toBeNull();
 		el.invalid = true;
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector('img')).toBeNull();

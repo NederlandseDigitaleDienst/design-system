@@ -5,10 +5,6 @@ const BLOCK = new Set((
 
 const MARKUP = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, mark, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
 
-/** Whether text gets backslashes: as Markdown with markup, or for an editor,
- *  which reads it back as Markdown and keeps a line break as it is. */
-type Escape = false | 'markup' | 'editor';
-
 /** The text of code, where a `<br>` is a new line like any other. */
 export function textWithBreaks(element: Element): string {
 	const copy = element.cloneNode(true) as Element;
@@ -35,13 +31,12 @@ const ADDRESS = /(?<![\p{L}\p{N}])(?:https?:\/\/|www\.)[^\s<]*[^\s<\\]/giu;
  *  that it would take away. In the text of a link or an image a bracket of
  *  either kind would end or start it, so there every bracket gets one. A web
  *  address elsewhere stays whole: a backslash in it would be part of it, and so
- *  would one right after it, which a space keeps apart. `strikes` says that
- *  another `~` stands elsewhere in the same block. */
-function escapeText(text: string, inBrackets = false, strikes = false): string {
+ *  would one right after it, which a space keeps apart. */
+function escapeText(text: string, inBrackets = false): string {
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
 	const addresses = inBrackets ? [] : [...text.matchAll(ADDRESS)].map(({ 0: address, index }) => [index, index + address.length]);
-	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<]|~+|={2,}|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
+	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<]|~{2,}|={2,}|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
 		if (match === ']' && !inBrackets) return match;
 		if (addresses.some(([start, end]) => at >= start && at < end)) return match;
 		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
@@ -49,13 +44,8 @@ function escapeText(text: string, inBrackets = false, strikes = false): string {
 		const after = text[at + match.length];
 		if (match === '*' && isSpace(before) && isSpace(after)) return match;
 		if (match === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
-		// One marks text as well as two, as long as another one can end it. Three
-		// or more at the start of a line would open a code block.
-		if (match[0] === '~') {
-			const alone = !strikes && text.indexOf('~') === at && !text.includes('~', at + match.length);
-			if (match.length < 3 && (alone || (isSpace(before) && isSpace(after)))) return match;
-			return match.replaceAll('~', '\\~');
-		}
+		// Three or more at the start of a line would open a code block.
+		if (match[0] === '~') return match.replaceAll('~', '\\~');
 		// Only two at a time mark text, and like `_` not inside a word nor between
 		// spaces.
 		if (match[0] === '=' && (match.length > 2 || (isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
@@ -72,44 +62,18 @@ function escapeText(text: string, inBrackets = false, strikes = false): string {
 function escapeLine(line: string): string {
 	if (/^(?:-[-\s]*-|=+)$/.test(line)) return `\\${line}`;
 	if (/^\[(?:\\.|[^\\\]])*\]:/.test(line)) return `\\${line}`;
-	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>|^_(?=(\s*_){2,}$)/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
+	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
 
-/** The spaces and line breaks around the words of `text`, a line break with its
- *  backslash, and the words. */
-function edges(text: string): [before: string, words: string, after: string] {
-	const isSpace = (at: number) => /\s/.test(text[at]);
-	let start = 0;
-	let end = text.length;
-	while (start < end && (isSpace(start) || text.startsWith('\\\n', start))) start += isSpace(start) ? 1 : 2;
-	while (end > start && isSpace(end - 1)) {
-		end -= 1;
-		if (text[end] !== '\n') continue;
-		// Two backslashes are one of the text.
-		let backslashes = 0;
-		while (end - backslashes > start && text[end - backslashes - 1] === '\\') backslashes += 1;
-		if (backslashes % 2) end -= 1;
-	}
-	return [text.slice(0, start), text.slice(start, end), text.slice(end)];
+/** `start` and `end` go against the words: `** tekst**` is not bold. */
+function around(text: string, start: string, end = start): string {
+	const words = text.trim();
+	return words ? text.replace(words, () => `${start}${words}${end}`) : text;
 }
 
-/** The mark goes against the words: `** tekst**` is not bold, and neither is a
- *  line break with its backslash. Nor is `**Let op:**de termijn`, where a letter
- *  stands right after the sign that ends it: the punctuation goes out of the
- *  mark there, as it does at the start with a letter before it. */
-function mark(text: string, sign: string, next = '', previous = ''): string {
-	const isWord = (character: string) => /[\p{L}\p{N}]/u.test(character);
-	let [before, words, after] = edges(text);
-	if (!after && isWord(next)) {
-		// The bracket that ends a link stays with it.
-		after = (words.endsWith(')') && words.includes('](') ? null : /[.,:;!?…)"'”’]+$/.exec(words))?.[0] ?? '';
-		words = words.slice(0, words.length - after.length);
-	}
-	if (!before && isWord(previous)) {
-		before = /^["'“‘(]+/.exec(words)?.[0] ?? '';
-		words = words.slice(before.length);
-	}
-	return words ? `${before}${sign}${words}${sign}${after}` : `${before}${words}${after}`;
+/** A mark ends with its paragraph, so with an empty line in it there are two. */
+function mark(text: string, sign: string): string {
+	return text.split(/(\n{2,})/).map((part) => around(part, sign)).join('');
 }
 
 /** A run of backticks in the code asks for a longer one around it. */
@@ -133,23 +97,10 @@ function destination(address: string): string {
 
 const SIGNS: Record<string, string> = { strong: '**', b: '**', em: '*', i: '*', s: '~~', del: '~~', mark: '==' };
 
-/** The character right after or before `node` in the same line, or none. */
-function besides(node: Node, side: 'nextSibling' | 'previousSibling'): string {
-	for (let from: Node | null = node; from; from = from.parentNode) {
-		for (let sibling = from[side]; sibling; sibling = sibling[side]) {
-			if (isBlock(sibling) || (isElement(sibling) && sibling.localName === 'br')) return '';
-			const text = sibling.textContent!;
-			if (text) return side === 'nextSibling' ? String.fromCodePoint(text.codePointAt(0)!) : [...text].at(-1)!;
-		}
-		if (!from.parentNode || isBlock(from.parentNode)) return '';
-	}
-	return '';
-}
-
-function inlineElement(element: Element, escape: Escape, inBrackets: boolean): string {
+function inlineElement(element: Element, escape: boolean, inBrackets: boolean): string {
 	const content = () => inline(element.childNodes, escape, inBrackets);
 	switch (element.localName) {
-		case 'br': return escape === 'markup' ? '\\\n' : '\n';
+		case 'br': return '\n';
 		case 'code':
 		case 'kbd':
 		case 'samp': return codeSpan(element.textContent!);
@@ -162,25 +113,13 @@ function inlineElement(element: Element, escape: Escape, inBrackets: boolean): s
 			const href = element.getAttribute('href');
 			if (!href) return content();
 			if (element.textContent === href) return href;
-			const [before, words, after] = edges(inline(element.childNodes, escape, true));
-			return `${before}[${words}](${destination(href)})${after}`;
+			return around(inline(element.childNodes, escape, true), '[', `](${destination(href)})`);
 		}
 		default: return content();
 	}
 }
 
-/** Whether the block a text is in has a `~` outside that text too, or gets one
- *  for what is struck in it. */
-function strikesElsewhere(node: Node): boolean {
-	if (!node.textContent!.includes('~')) return false;
-	let block = node.parentNode;
-	while (block?.parentNode && !isBlock(block)) block = block.parentNode;
-	if ((block as ParentNode | null)?.querySelector('s, del')) return true;
-	const count = (text: string) => text.split('~').length;
-	return count(block?.textContent ?? '') > count(node.textContent!);
-}
-
-function inline(nodes: Iterable<Node>, escape: Escape, inBrackets = false): string {
+function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false): string {
 	let out = '';
 	const all = [...nodes];
 	for (let index = 0; index < all.length; index += 1) {
@@ -192,12 +131,14 @@ function inline(nodes: Iterable<Node>, escape: Escape, inBrackets = false): stri
 			// not bold twice.
 			const same = [node];
 			while (all[index + 1] && isElement(all[index + 1]) && SIGNS[(all[index + 1] as Element).localName] === sign) same.push(all[index += 1]);
-			text = mark(inline(same.flatMap((element) => [...element.childNodes]), escape, inBrackets), sign, besides(same.at(-1)!, 'nextSibling'), besides(node, 'previousSibling'));
+			text = mark(inline(same.flatMap((element) => [...element.childNodes]), escape, inBrackets), sign);
 		}
 		if (node.nodeType === Node.TEXT_NODE) {
 			const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
-			text = escape ? escapeText(collapsed, inBrackets, strikesElsewhere(node)) : collapsed;
+			text = escape ? escapeText(collapsed, inBrackets) : collapsed;
 		} else if (!sign && isElement(node)) text = inlineElement(node, escape, inBrackets);
+		// With a sign right before it a link is an image.
+		if (text.startsWith('[') && isElement(node) && out.endsWith('!')) out = `${out.slice(0, -1)}\\!`;
 		// Whitespace collapses across elements too.
 		if (/^ /.test(text) && /\s$/.test(out)) text = text.slice(1);
 		out += text;
@@ -209,25 +150,19 @@ const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`)
 
 /** The parts of an item. The box of a task goes before its text; words that only
  *  look like one get a backslash. */
-function itemParts(item: Element, escape: Escape): string[] {
+function itemParts(item: Element, escape: boolean): string[] {
 	const [first = '', ...rest] = blocks(item, escape);
 	const box = [...item.querySelectorAll('input')].find((input) => input.closest('li') === item);
 	const text = escape ? first.replace(/^\[[ x]\](?=\s|$)/i, '\\$&') : first;
 	return [box ? `[${box.checked ? 'x' : ' '}] ${text}` : text, ...rest];
 }
 
-/** A part of an item that takes the line under it along, as if that were its own. */
-const TAKES_NEXT_LINE = /^(?:[-*] |\d+[.)] |>|\|)/;
-/** A part that starts a block of its own, whatever stands above it. */
-const STARTS_BLOCK = /^(?:[-*] |\d+[.)] |#{1,6} |```)/;
-
-/** `other` takes the other marker: with the same one it would go on with the
- *  list before it. */
-function list(element: Element, escape: Escape, other = false): string {
+function list(element: Element, escape: boolean): string {
 	const items: string[][] = [];
 	for (const child of element.childNodes) {
 		if (isElement(child) && child.localName === 'li') {
-			items.push(itemParts(child, escape));
+			const parts = itemParts(child, escape);
+			if (parts.some(Boolean)) items.push(parts);
 			continue;
 		}
 		// What stands in the list itself, as older editors write a nested list,
@@ -237,28 +172,22 @@ function list(element: Element, escape: Escape, other = false): string {
 		if (items.length) items.at(-1)!.push(...parts);
 		else items.push(parts);
 	}
-	// As a browser reads it: the digits it starts with, or 1. Markdown has no
-	// number below 0.
-	const start = Number.parseInt(element.getAttribute('start') ?? '', 10);
-	let number = Number.isNaN(start) ? 1 : Math.max(0, start);
+	// Markdown has no number below 0.
+	let number = Math.max(0, (element as HTMLOListElement).start);
 	// An item with paragraphs of its own asks for air between them all.
 	const loose = [...element.children].some((item) => item.querySelectorAll(':scope > p').length > 1);
 	return items.map((parts) => {
-		const marker = element.localName === 'ol' ? `${number++}${other ? ')' : '.'} ` : `${other ? '*' : '-'} `;
-		const content = parts.reduce((all, part, index) => {
-			// Right under a text, only a list that starts at 1 is one. A text would go
-			// on in the text above it, and a rule would make that a heading.
-			const air = loose || /^(?!1[.)])\d+[.)] /.test(part)
-				|| (!STARTS_BLOCK.test(part) && (!part.startsWith('>') || TAKES_NEXT_LINE.test(parts[index - 1])));
-			return `${all}${air ? '\n\n' : '\n'}${part}`;
-		});
+		const marker = element.localName === 'ol' ? `${number++}. ` : '- ';
+		// Right under a text only a list is a block of its own, and a numbered one
+		// only when it starts at 1.
+		const content = parts.reduce((all, part) => `${all}${loose || !/^(?:-|1\.) /.test(part) ? '\n\n' : '\n'}${part}`);
 		return marker + indent(content, ' '.repeat(marker.length));
 	}).join(loose ? '\n\n' : '\n');
 }
 
-function table(element: Element, escape: Escape): string[] {
+function table(element: Element, escape: boolean): string[] {
 	const caption = element.querySelector('caption');
-	const rows = [...element.querySelectorAll('tr')].map((row) => [...row.children].map((cell) => blocks(cell, escape).join(' ').replace(/\\?\n/g, ' ').replace(/\|/g, '\\|')));
+	const rows = [...element.querySelectorAll('tr')].map((row) => [...row.children].map((cell) => blocks(cell, escape).join(' ').replace(/\n+/g, ' ').replace(/\|/g, '\\|')));
 	if (!rows.length) return [];
 	const width = Math.max(...rows.map((row) => row.length));
 	const line = (cells: string[]) => `| ${Array.from({ length: width }, (_, index) => cells[index] ?? '').join(' | ')} |`;
@@ -266,11 +195,11 @@ function table(element: Element, escape: Escape): string[] {
 	return [...(caption ? blocks(caption, escape) : []), [line(head), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join('\n')];
 }
 
-function block(element: Element, escape: Escape, last: LastWritten): string[] {
+function block(element: Element, escape: boolean): string[] {
 	const name = element.localName;
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
-			return [`${'#'.repeat(Number(name[1]))} ${inline(element.childNodes, escape).replace(/\\?\n/g, ' ').trim().replace(/(?<=^|\s)#+$/, (marks) => (escape ? `\\${marks}` : marks))}`];
+			return [`${'#'.repeat(Number(name[1]))} ${inline(element.childNodes, escape).replace(/\n+/g, ' ').trim()}`];
 		case 'hr': return ['---'];
 		case 'table': return table(element, escape);
 		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/ $/gm, '')];
@@ -282,58 +211,34 @@ function block(element: Element, escape: Escape, last: LastWritten): string[] {
 		}
 		case 'dl': {
 			const lines: string[] = [];
-			const other = last.list?.name === 'ul' && !last.list.other;
-			const marker = other ? '*' : '-';
-			last.list = { name: 'ul', other };
 			for (const part of element.querySelectorAll('dt, dd')) {
 				const text = blocks(part, escape).join(' ');
-				if (part.localName === 'dt') lines.push(`${marker} ${mark(text, '**')}:`);
-				else lines.push(`${lines.pop() ?? marker} ${text}`);
+				if (part.localName === 'dt') lines.push(`- ${mark(text, '**')}:`);
+				else lines.push(`${lines.pop() ?? '-'} ${text}`);
 			}
 			return [lines.join('\n')];
 		}
 		case 'summary': return [mark(inline(element.childNodes, escape), '**').trim()];
-		default: return blocks(element, escape, last);
+		case 'ul': case 'ol': return [list(element, escape)];
+		default: return blocks(element, escape);
 	}
 }
 
-/** The list that was written last, when nothing was written after it. Shared with
- *  what an element without a meaning of its own holds, such as a `div`. */
-interface LastWritten {
-	list: { name: string; other: boolean } | null;
+function blocks(parent: Node, escape: boolean): string[] {
+	return blocksOf(parent.childNodes, escape);
 }
 
-function blocks(parent: Node, escape: Escape, last?: LastWritten): string[] {
-	return blocksOf(parent.childNodes, escape, last);
-}
-
-function blocksOf(nodes: Iterable<Node>, escape: Escape, last: LastWritten = { list: null }): string[] {
+function blocksOf(nodes: Iterable<Node>, escape: boolean): string[] {
 	const out: string[] = [];
 	let run: Node[] = [];
 	const flush = () => {
-		// A web address takes the backslash of a line break right after it along.
-		const text = edges(inline(run, escape))[1].replace(/(?<!\]\(<?)((?:https?:\/\/|www\.)[^\s<]*)\\\n/gi, '$1 \\\n').split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n');
-		if (text) {
-			out.push(text);
-			last.list = null;
-		}
+		out.push(inline(run, escape).trim().split('\n').map((line) => (escape ? escapeLine(line.trim()) : line.trim())).join('\n'));
 		run = [];
 	};
 	for (const node of nodes) {
 		if (isBlock(node)) {
 			flush();
-			if (node.localName === 'ul' || node.localName === 'ol') {
-				const other = last.list?.name === node.localName && !last.list.other;
-				const text = list(node, escape, other);
-				if (!text) continue;
-				out.push(text);
-				last.list = { name: node.localName, other };
-			} else {
-				const before = last.list;
-				const written = block(node, escape, last);
-				out.push(...written);
-				if (last.list === before && written.some(Boolean)) last.list = null;
-			}
+			out.push(...block(node, escape));
 		} else run.push(node);
 	}
 	flush();
@@ -351,8 +256,8 @@ export interface ToMarkdownOptions {
  * plain text it is, so nothing in it gets a backslash: for the clipboard or a
  * plain field. Where the text is read as Markdown again, as in an
  * nldd-rich-text-editor, pass `escape`, so `1. Ja` does not become a list.
- * A line break then stays a plain one, as the editor writes it itself.
+ * A line break is a plain one, as the editor writes it and chats read it.
  */
 export function toMarkdown(root: ParentNode & Node, { escape = false }: ToMarkdownOptions = {}): string {
-	return blocks(root, escape ? 'editor' : hasMarkup(root) && 'markup').join('\n\n');
+	return blocks(root, escape || hasMarkup(root)).join('\n\n');
 }

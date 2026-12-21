@@ -32,6 +32,7 @@ export const messageComposerStyles = css`
 		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2 - 1lh) / 2);
 		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
 		--_message-composer-max-lines: 10;
+		--_message-composer-input-scroll-padding: var(--primitives-space-24);
 		--_message-composer-input-color: var(--semantics-content-color);
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
 		--_message-composer-input-placeholder-color: var(--semantics-input-fields-placeholder-color);
@@ -180,16 +181,6 @@ export const messageComposerStyles = css`
 		display: none;
 	}
 
-	.message-composer__caret-measure {
-		box-sizing: border-box;
-		display: block;
-		position: absolute;
-		inset-block-start: 0;
-		inset-inline-start: 0;
-		white-space: pre-wrap;
-		overflow-wrap: break-word;
-	}
-
 	.message-composer__start,
 	.message-composer__end {
 		display: flex;
@@ -298,6 +289,7 @@ export const messageComposerStyles = css`
 		max-height: min(calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2 + (var(--_message-composer-max-lines) - 1) * 1lh), var(--_message-composer-text-max-height));
 		padding-block: var(--_message-composer-text-padding-block);
 		padding-inline: var(--_message-composer-inline-padding);
+		scroll-padding-block: var(--_message-composer-input-scroll-padding);
 		--context-content-color: var(--_message-composer-input-color);
 		color: var(--_message-composer-input-color);
 		caret-color: var(--_message-composer-caret-color);

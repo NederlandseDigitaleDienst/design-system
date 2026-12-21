@@ -121,16 +121,17 @@ const NEAR_START = 200;
 const AT_REST = 100;
 /** How long nothing scrolls before a scroll to a message counts as stopped. */
 const STOPPED = 200;
-/** How long after a wheel, a finger or a key a scroll still counts as the
- *  reader's: it can roll on. */
-const READER_SCROLLS = 1000;
-/** How long a scroll up through messages that grow keeps the reader away from
- *  the end, so the next line does not take them back. */
-const LEAVING = 300;
+/** How long after a wheel, a finger or a key the list leaves the scroll to the
+ *  reader. */
+const HANDS_OFF = 300;
+/** How long after a message is drawn anew a scroll up can come from that. */
+const REDRAWN = 100;
 /** The attributes of a message that change how it groups or what is heard. */
 const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'hidden'];
 /** The keys that scroll the list. */
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+/** The keys that scroll it up. */
+const UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
 
 /** Where an element of the conversation stood in the scroller. */
 interface Place {
@@ -138,9 +139,6 @@ interface Place {
 	scrollTop: number;
 	element: Element;
 	offset: number;
-	/** What stands under it, to hold on to when the app moves the element away. */
-	next: Element | null;
-	nextOffset: number;
 }
 
 /** The message it scrolls to, and where that scroll ends. */
@@ -244,13 +242,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** Whether it scrolls to the latest message as asked, which an answer that
 	 *  grows meanwhile moves further on. */
 	private _toLatest = false;
-	/** When the reader last scrolled themselves, when the messages last grew, and
-	 *  when the reader last scrolled up while they did. */
+	/** When the reader last scrolled themselves, and when a message was last
+	 *  drawn anew. */
 	private _readerAt = -Infinity;
-	private _grewAt = -Infinity;
-	private _leftAt = -Infinity;
-	/** Where the scroller was when it was last looked at. */
-	private _scrollTop = 0;
+	private _redrawnAt = -Infinity;
+	/** When the reader pressed a key to go up. */
+	private _upAt = -Infinity;
+	/** Where the scroller was when it was last at the end. */
+	private _endTop = 0;
+	private _handsOffTimer = 0;
 	private _latestHadFocus = false;
 	/** Until it first has messages to show: it opens at the new ones. */
 	private _opening = false;
@@ -270,12 +270,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** The reader scrolls themselves: a message that loads late no longer moves
 	 *  the view, and neither does the way to the latest. */
-	private _handleReaderScroll = (event: Event): void => {
-		const now = performance.now();
-		this._readerAt = now;
-		// Not once it has scrolled: WebKit drops the scroll when the list goes to
-		// the end in the same frame.
-		if (event instanceof WheelEvent && event.deltaY < 0 && now - this._grewAt < LEAVING) this._leftAt = now;
+	private _handleReaderScroll = (): void => {
+		this._readerAt = performance.now();
 		this._stopSeeking();
 		this._stopGoing();
 		this._toLatest = false;
@@ -294,8 +290,20 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const target = event.composedPath()[0];
 		if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
 		if (event.key === ' ' && target instanceof HTMLElement && target.matches('button, [role="button"]')) return;
-		this._handleReaderScroll(event);
+		this._handleReaderScroll();
+		// Safari drops the scroll of a key when what is in view changes meanwhile,
+		// as it does with every part of an answer: the key says it all.
+		if (UP_KEYS.includes(event.key)) {
+			this._upAt = performance.now();
+			this._atEnd = false;
+		}
 	};
+
+	/** Whether the reader just pressed a key to go up, though they may still be
+	 *  at the end. */
+	private _goesUp(): boolean {
+		return performance.now() - this._upAt < HANDS_OFF;
+	}
 
 	/** A quote that links to a message in the list. Any other link, and a click
 	 *  that opens one elsewhere, goes as the browser takes it. */
@@ -486,7 +494,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (changed.get('loading') !== undefined) requestAnimationFrame(this._handleResize);
 		if (changed.get('loading') && !this.loading) {
 			// The batch it asked for brought nothing older: the message is not there.
-			if (this._seeking && this.firstElementChild === this._seekFrom) this._stopSeeking();
+			if (this._seeking && this.firstElementChild === this._seekFrom && !this._messageById(this._seeking)) this._stopSeeking();
 			this._askForOlder();
 		}
 		if (changed.has('noScroll')) this._handleResize();
@@ -503,6 +511,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._latest = null;
 		this._listenTo(this._lent, false);
 		clearTimeout(this._askTimer);
+		clearTimeout(this._handsOffTimer);
 		this._stopGoing();
 	}
 
@@ -511,6 +520,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._stopSeeking();
 		this._stopGoing();
 		this._opening = false;
+		this._readerAt = -Infinity;
 		if (this.noScroll) {
 			this._lastShown()?.scrollIntoView({ block: 'end', behavior: this._behavior() });
 			return;
@@ -604,8 +614,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const top = scroller.getBoundingClientRect().top;
 		const element = [...this.children].find((child) => child.getBoundingClientRect().bottom > top);
 		if (!element) return;
-		const next = element.nextElementSibling;
-		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller), next, nextOffset: next ? this._offsetOf(next, scroller) : 0 };
+		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
 	}
 
 	/** Puts the view where the reader is: at the latest message, or on what they
@@ -628,40 +637,43 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (this._opening && [...this.children].some(isReadable)) this._openAtNew(scroller);
 		if (!this._seeking) this._fresh = false;
 		const going = this._going?.message.parentElement === this ? this._going : null;
-		// WebKit can scroll before it says so, and this would take the reader back.
-		if (this._atEnd && !going && !reattached) {
-			this._noticeLeaving(scroller, scroller.scrollHeight - scroller.clientHeight);
-			if (this._isLeaving()) {
-				this._atEnd = false;
-				this._rememberPlace();
-			}
-		}
 		if (going) {
-			// What changed size above the view stays out of it, and the scroll goes
-			// on to where the message is now. Unless something moved it is left
-			// alone: every scroll ends the one before.
+			// What changed size above the view stays out of it, and the scroll jumps
+			// to where the message is now. Unless something moved it is left alone:
+			// every scroll ends the one before.
 			const held = this._holdPlace(scroller, reattached);
 			if (held || going.scroller !== scroller || Math.abs(this._topFor(going.message, scroller) - going.top) >= 1) {
-				this._scrollToMessage(going.message, scroller, this._behavior());
+				this._scrollToMessage(going.message, scroller, 'auto');
 			}
 		} else if (this._toLatest && !this._atEnd) {
-			// The end moved on while it scrolled there.
-			if (scroller.scrollHeight - scroller.clientHeight !== this._range) scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
-		} else if (this._atEnd) scroller.scrollTop = scroller.scrollHeight;
+			// The end moved on while it scrolled there: it jumps the rest, as a
+			// scroll that starts anew with every line would not get there.
+			if (scroller.scrollHeight - scroller.clientHeight !== this._range) this._pin(scroller);
+		} else if (this._atEnd) this._pin(scroller);
 		else this._holdPlace(scroller, reattached);
 		if (this._going && !going) this._stopGoing();
-		const range = scroller.scrollHeight - scroller.clientHeight;
-		if (range > this._range) this._grewAt = performance.now();
-		this._range = range;
-		this._scrollTop = scroller.scrollTop;
+		this._range = scroller.scrollHeight - scroller.clientHeight;
 		// The end can come into view without a scroll: the view grows, what is
 		// under it goes, or another element scrolls the messages now.
-		if (!this._going && !this._atEnd && !this._isLeaving() && this._atLatestEnd(scroller)) {
+		if (!this._going && !this._atEnd && !this._goesUp() && this._atLatestEnd(scroller)) {
 			this._atEnd = true;
 			this._toLatest = false;
 		}
 		this._scrollsItself = this._overflows();
 		this._rememberPlace();
+	}
+
+	/** Puts the view at the end, once the reader leaves the scroll alone: they may
+	 *  be on their way up. */
+	private _pin(scroller: HTMLElement): void {
+		clearTimeout(this._handsOffTimer);
+		const wait = this._readerAt + HANDS_OFF - performance.now();
+		if (wait > 0) {
+			this._handsOffTimer = window.setTimeout(this._handleResize, wait);
+			return;
+		}
+		scroller.scrollTop = scroller.scrollHeight;
+		this._endTop = scroller.scrollTop;
 	}
 
 	/** Moves the view along with what the reader has at the top of it. Returns
@@ -749,43 +761,34 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (entry.isIntersecting) this._newCount = 0;
 	};
 
-	/** Looks whether the reader scrolled up since the last look, while the
-	 *  messages grow. */
-	private _noticeLeaving(scroller: HTMLElement, range: number): void {
+	/** Whether a scroll is one someone chose, also with the keyboard elsewhere or
+	 *  a screen reader. The browser scrolls by itself when messages come in, or
+	 *  when one is drawn anew, as an app does with every part of an answer. */
+	private _isChosen(settled: boolean): boolean {
 		const now = performance.now();
-		const grows = range > this._range || (range === this._range && now - this._grewAt < LEAVING);
-		const up = scroller.scrollTop < this._scrollTop && now - this._readerAt < READER_SCROLLS;
-		if (up && grows && !this._fresh) this._leftAt = now;
-	}
-
-	/** Whether the reader just scrolled up while the messages grew. A line that
-	 *  comes in with every frame would keep them at the end. */
-	private _isLeaving(): boolean {
-		return performance.now() - this._leftAt < LEAVING;
+		return now - this._readerAt < HANDS_OFF || (settled && now - this._redrawnAt > REDRAWN);
 	}
 
 	/** @internal */
 	_handleScroll = (): void => {
 		const scroller = this._active();
-		const range = scroller.scrollHeight - scroller.clientHeight;
 		// With a message or a line more than last time it is the content that
 		// moved, and `_handleResize` follows it later in this frame.
-		const settled = range === this._range;
-		this._noticeLeaving(scroller, range);
-		const leaving = this._isLeaving();
+		const settled = scroller.scrollHeight - scroller.clientHeight === this._range;
 		if (this._going) {
 			// Until it is there the end says nothing: it may start from it.
 			if (this._hasArrived(this._going)) this._arrive();
 			else this._watchGoing();
-		} else if (leaving) {
-			this._atEnd = false;
-		} else if (this._atLatestEnd(scroller)) {
+		} else if (!this._goesUp() && this._atLatestEnd(scroller)) {
 			this._atEnd = true;
 			this._toLatest = false;
-		} else if (settled && !this._toLatest) this._atEnd = false;
-		this._range = range;
-		this._scrollTop = scroller.scrollTop;
-		if (settled || leaving) this._rememberPlace();
+			this._endTop = Math.max(this._endTop, scroller.scrollTop);
+		} else if (this._atEnd) {
+			// By how far the reader went, not by how far the end moved on meanwhile.
+			if (scroller.scrollTop < this._endTop - AT_END && this._isChosen(settled)) this._atEnd = false;
+			else this._pin(scroller);
+		}
+		if (settled) this._rememberPlace();
 		if (!this._atEnd) this._askForOlder();
 	};
 
@@ -801,6 +804,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	};
 
 	private _handleMutations = (records: MutationRecord[]): void => {
+		if (records.some(({ target, removedNodes }) => target !== this && removedNodes.length)) this._redrawnAt = performance.now();
 		const added = new Set<Node>();
 		// Taken out before it was put in: it was there already, and is moved.
 		const moved = new Set<Node>();
@@ -819,10 +823,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			} else if (attributeName === 'hidden' && target.parentNode === this) regroup = true;
 		}
 		const arrived = new Set([...added].filter((node) => !moved.has(node)));
-		this._letGoOfMoved(moved, arrived);
 		const complete = finished.filter((message) => !arrived.has(message));
-		const left = [...moved].some((node) => node.parentNode !== this && isReadable(node as Element));
-		if (arrived.size) complete.push(...this._receive(arrived, left));
+		if (arrived.size) complete.push(...this._receive(arrived));
 		// While the messages do not fill the list, nothing changes size.
 		if (added.size) requestAnimationFrame(this._handleResize);
 		this._announce(complete);
@@ -830,59 +832,27 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (arrived.size) this._seek();
 	};
 
-	/** The app moved the message the reader had at the top, such as to sort
-	 *  again: following it would scroll the view away. What stood under it is
-	 *  held instead, so what the reader was reading stays. Put back in with what
-	 *  stood under it, as when older messages load, it is held as it was. */
-	private _letGoOfMoved(moved: Set<Node>, arrived: Set<Node>): void {
-		const place = this._place;
-		if (!place || !moved.has(place.element)) return;
-		const { element, next } = place;
-		const stays = element.parentElement === this;
-		// What came in between it and what stood under it does not move it.
-		let under = element.nextElementSibling;
-		while (under && arrived.has(under)) under = under.nextElementSibling;
-		if (next?.parentElement !== this) {
-			if (!stays) this._place = null;
-		} else if (!stays || under !== next) {
-			this._place = { ...place, element: next, offset: place.nextOffset, next: null, nextOffset: 0 };
-		}
-	}
-
 	/** Sorts what came in: what has only new elements after it is new itself, and
 	 *  the rest is older. Someone who is typing stays last, so what comes in
-	 *  before a `busy` message without text there is new too. `left` says that
-	 *  messages to read went at the same moment. Returns the messages that are
-	 *  complete as they come. */
-	private _receive(added: Set<Node>, left: boolean): NLDDMessage[] {
+	 *  before a `busy` message without text there is new too. Returns the
+	 *  messages that are complete as they come. */
+	private _receive(added: Set<Node>): NLDDMessage[] {
 		const children = [...this.children];
-		// Nothing to read yet, or only someone who is typing: the conversation
-		// opens or loads, and what comes in is no news. Before a `busy` message
-		// that stands alone it is older, and the view stays where it is, unless it
-		// takes the place of what was there, or nothing was open yet.
+		// Nothing was there to read, or only someone who is typing: a conversation
+		// opens, and what comes in is no news.
 		if (!children.some((child) => !added.has(child) && isMessage(child) && !isTyping(child))) {
-			const last = children.findLastIndex((child) => !added.has(child));
-			if (last < 0 || left || this._opening) {
-				// What was counted came in the conversation before, and so did the
-				// message it still scrolled to.
-				this._newCount = 0;
-				this._fresh = true;
-				this._stopGoing();
-				// The message a quote linked to in the conversation before is not
-				// in this one. One the app goes to in this one places the view.
-				if (this._seekFrom && !added.has(this._seekFrom)) this._stopSeeking();
-				if (this._seeking && !this._messageById(this._seeking)) return [];
-				// Another conversation in its place opens as the first one did, and
-				// has older messages of its own to ask for.
-				this._asked = false;
-				if (this._seeking) return [];
-				this._atEnd = true;
-				this._opening = true;
-				return [];
-			}
-			const own = children.slice(last + 1).some((child) => added.has(child) && isMessage(child) && child.outgoing);
-			if (own) this._goToEnd();
-			else if (children.slice(0, last).some((child) => added.has(child))) this._asked = false;
+			// What was counted came in the conversation before, and so did the message
+			// it still scrolled to.
+			this._newCount = 0;
+			this._fresh = true;
+			this._stopGoing();
+			this._asked = false;
+			// The message a quote linked to in the conversation before is not in this
+			// one. One the app goes to in this one places the view.
+			if (this._seekFrom && this._seekFrom.parentElement !== this) this._stopSeeking();
+			if (this._seeking) return [];
+			this._goToEnd();
+			this._opening = true;
 			return [];
 		}
 		const known = children.findLastIndex((child) => !added.has(child) && !isTyping(child));
@@ -896,6 +866,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _goToEnd(): void {
 		this._stopSeeking();
 		this._stopGoing();
+		this._readerAt = -Infinity;
 		this._atEnd = true;
 	}
 

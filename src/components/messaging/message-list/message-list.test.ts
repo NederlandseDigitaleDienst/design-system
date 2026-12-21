@@ -104,21 +104,16 @@ describe('nldd-message-list', () => {
 		// All the same now, so the run goes on.
 		expect(messages().map((m) => m.continued)).toEqual([false, true, true]);
 
-		// One that comes in later, one that goes its own way, and one that leaves.
+		// One that comes in later, and one that goes its own way.
 		el.insertAdjacentHTML('beforeend', message('Anouk', 'Vier') + message('Jij', 'Vijf', 'outgoing variant="bubble"'));
 		await frame();
 		expect(shown()).toEqual(['plain', 'plain', 'plain', 'plain', 'bubble']);
 		messages()[2].removeAttribute('variant');
 		await frame();
 		expect(shown()[2]).toBe('plain');
-		const gone = messages()[0];
-		el.after(gone);
-		await frame();
-		expect(gone.shadowRoot!.querySelector('.message--bubble')).not.toBeNull();
-		gone.remove();
 	});
 
-	it('shows no avatar and no initials with no-avatars, the text at the edge, until a message leaves', async () => {
+	it('shows no avatar and no initials with no-avatars, the text at the edge', async () => {
 		const avatar = '<span slot="avatar">AV</span>';
 		await make([
 			`<nldd-message author="Anouk">${avatar}Een</nldd-message>`,
@@ -137,11 +132,6 @@ describe('nldd-message-list', () => {
 		expect(plain.shadowRoot!.querySelector('nldd-avatar')).toBeNull();
 		// Its name and its time stay.
 		expect(plain.shadowRoot!.querySelector('.message__author')!.getBoundingClientRect().width).toBeGreaterThan(1);
-
-		document.body.append(plain);
-		await frame();
-		expect(avatarShown(plain)).toBe(true);
-		plain.remove();
 	});
 
 	it('starts a new run where an assistant or another role takes over under the same name', async () => {
@@ -868,19 +858,6 @@ describe('nldd-message-list', () => {
 		expect([top(), atEnd()]).toEqual([before, false]);
 	});
 
-	it('holds what stood under the message at the top when the app moves that message away', async () => {
-		await make(Array.from({ length: 12 }, (_, i) => message(i % 2 ? 'Bram' : 'Anouk', `Bericht ${i}`)).join(''));
-		const [, , top, under] = messages();
-		scroller().scrollTop = top.offsetTop;
-		await frame();
-		const at = (element: Element): number => Math.round(element.getBoundingClientRect().top - scroller().getBoundingClientRect().top);
-		const before = at(under);
-		el.append(top);
-		await frame();
-		await frame();
-		expect([at(under), atEnd()]).toEqual([before, false]);
-	});
-
 	it('keeps the message at the top in place when the app puts older messages in front of all of them at once', async () => {
 		await make(Array.from({ length: 12 }, (_, i) => message(i % 2 ? 'Bram' : 'Anouk', `Bericht ${i}`)).join(''));
 		const [, , top] = messages();
@@ -1037,6 +1014,28 @@ describe('nldd-message-list', () => {
 		clearInterval(grow);
 		expect(scroller().scrollTop).toBeCloseTo(place, -1);
 		expect(atEnd()).toBe(false);
+	});
+
+	it('lets go of the end at a key up, also when the browser drops its scroll as an answer grows', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + '<nldd-message author="AI" ai busy><p>Antwoord</p></nldd-message>');
+		const answer = messages().at(-1)!;
+		const grow = setInterval(() => answer.insertAdjacentHTML('beforeend', '<p style="height: 20px; margin: 0">Regel</p>'), 30);
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		const place = scroller().scrollTop;
+		// As Safari does: the key comes, its scroll does not.
+		scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		clearInterval(grow);
+		expect(scroller().scrollTop).toBeCloseTo(place, -1);
+		expect(atEnd()).toBe(false);
+	});
+
+	it('follows again after a key up when nothing scrolls and nothing comes', async () => {
+		await make(message('Anouk', 'Kort'));
+		scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		el.insertAdjacentHTML('beforeend', message('Anouk', 'Nog een'));
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
 	});
 
 	describe('a quote that links to a message', () => {

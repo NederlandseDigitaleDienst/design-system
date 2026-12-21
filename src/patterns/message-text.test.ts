@@ -18,19 +18,26 @@ describe('de tekst van een bericht', () => {
 		expect(unsafe.querySelector('script, [onerror], [href]')).toBeNull();
 	});
 
-	it('sluit het vorige antwoord af als er een nieuw komt', () => {
-		const make = () => Object.assign(document.createElement('div'), { busy: true });
-		const composer = Object.assign(document.createElement('div'), { busy: false });
-		const [first, second] = [make(), make()];
-		streamAnswer(first, composer, 'Een lang antwoord');
-		streamAnswer(second, composer, 'Nog een antwoord');
-		expect([first.busy, second.busy, composer.busy]).toEqual([false, true, true]);
-		composer.busy = false;
-	});
-
 	it('geeft de tijd van nu als de lokale datetime van een bericht, op de minuut', () => {
 		const date = new Date(2026, 11, 10, 14, 32, 45);
 		expect(now(date)).toBe('2026-12-10T14:32');
 		expect(new Date(now(date)).getHours()).toBe(14);
+	});
+
+	it('stopt een antwoord meteen, zodat een bericht direct daarna geen tweede antwoord ernaast start', async () => {
+		const busy = () => Object.assign(document.createElement('div'), { busy: true });
+		const composer = busy();
+		const first = busy();
+		streamAnswer(first, composer, 'een twee drie vier vijf zes');
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		composer.dispatchEvent(new Event('stop'));
+		const stopped = first.textContent;
+		const second = busy();
+		streamAnswer(second, composer, 'zeven acht');
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(first.textContent).toBe(stopped);
+		expect(first.busy).toBe(false);
+		expect(second.textContent).toContain('zeven acht');
+		expect(composer.busy).toBe(false);
 	});
 });

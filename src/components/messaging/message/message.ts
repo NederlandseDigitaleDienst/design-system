@@ -496,11 +496,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  it is there, which can be some updates later. */
 	private _focusIntent: FocusIntent | null = null;
 
-	/** Whether the editor of the app had the focus at the last focus event in
-	 *  the message. Taken out of the page with it, it leaves the focus on the
-	 *  body, and no event says where it was. */
-	private _editorFocused = false;
-
 	/**
 	 * What has the focus, when it is in this message: in its shadow root, the
 	 * popovers there and what is in them included, or in what it holds but the
@@ -607,7 +602,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this._draft === this._original) this._draft = original;
 		this._original = original;
 		this._editor = editor;
-		this._editorFocused = false;
 		this._embedded.adopt(editor);
 		if (!editor) return;
 		if (!editor.hasAttribute('accessible-label')) editor.accessibleLabel = this._t('components.message.editor-accessible-label');
@@ -615,18 +609,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/** @internal An editor the app puts in or takes out while editing, such as
-	 *  one it renders a moment after `editing`: the text and the focus move
-	 *  along, and without one the plain field comes back. */
+	 *  one it renders a moment after `editing`: the text moves along, and so does
+	 *  the focus. Without one the plain field comes back. */
 	_handleEditorSlotChange = (event: Event): void => {
 		const editor = EmbeddedEditorController.find(event.target as HTMLSlotElement);
 		if (editor === this._editor || !this.editing) return;
-		const active = deepActiveElement();
-		const gone = this._editor && !this._editor.isConnected;
-		// Still to come in the field, in the field that goes, or gone with it: the
-		// body only counts when the editor that went had it.
 		const focused = this._focusIntent?.to === 'field'
-			|| Boolean(this._editor?.matches(':focus-within') || this.shadowRoot!.activeElement?.closest('.message__editor-field'))
-			|| Boolean(gone && this._editorFocused && (!active || active === document.body));
+			|| Boolean(this._editor?.matches(':focus-within') || this.shadowRoot!.activeElement?.closest('.message__editor-field'));
 		this._draft = this._editField?.value ?? this._draft;
 		this._useEditor(editor);
 		if (focused) this._focusField();
@@ -809,16 +798,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this.addEventListener('click', this._handleClick);
 		this.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') this._pointerIn = true; });
 		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
-		this.addEventListener('focusin', (event) => {
-			this._focusIn = !isPointerMode();
-			this._editorFocused = Boolean(this._editor && event.composedPath().includes(this._editor));
-		});
+		this.addEventListener('focusin', () => { this._focusIn = !isPointerMode(); });
 		this.addEventListener('focusout', () => {
-			const editor = this._editor;
 			queueMicrotask(() => {
 				if (!this.matches(':focus-within')) this._focusIn = false;
-				// Taken out, it keeps what it had.
-				if (editor?.isConnected && editor === this._editor) this._editorFocused = editor.matches(':focus-within');
 			});
 		});
 	}
@@ -973,8 +956,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		// Taken out of a list that had left the page itself, which it kept the look of.
-		if (!this._isInList()) this._forgetList();
 		// Only as it comes in: a move does not grow it from nothing again.
 		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
 		this._held = Boolean(this.closest<NLDDMessenger>('nldd-messenger')?._holds);
@@ -1027,21 +1008,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		clearTimeout(this._copiedTimer);
 		this._copiedFromMenu = false;
 		if (this._speaking) this._stopReading();
-		// Moved along with its list, it keeps what the list said: the list is back
-		// in the page before its messages leave it, and has said it by then.
-		if (!this._isInList()) this._forgetList();
-	}
-
-	private _isInList(): boolean {
-		return this.parentElement?.localName === 'nldd-message-list';
-	}
-
-	/** What the list said; the one it lands in next says it again. */
-	private _forgetList(): void {
-		this._listVariant = undefined;
-		this._listOnTinted = false;
-		this._hidesAuthor = false;
-		this._hidesAvatar = false;
 	}
 
 	override willUpdate(changed: PropertyValues): void {

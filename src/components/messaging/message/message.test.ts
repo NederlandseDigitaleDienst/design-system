@@ -1017,18 +1017,6 @@ describe('nldd-message', () => {
 			});
 		});
 
-		it('lets go of the look of a list that left the page before it did', async () => {
-			const list = await fixture<HTMLElement>('<nldd-message-list variant="plain" no-avatars><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list>');
-			await waitForUpdate(list);
-			el = list.querySelector('nldd-message')!;
-			expect([el._shownVariant, el._hidesAvatar]).toEqual(['plain', true]);
-			const wrapper = list.parentElement!;
-			list.remove();
-			wrapper.append(el);
-			await waitForUpdate(el);
-			expect([el._shownVariant, el._hidesAvatar]).toEqual(['bubble', false]);
-		});
-
 		it('keeps the rating, unless the app cancels it', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Assistent" actions="rate" show-actions>Antwoord</nldd-message>');
 			await waitForUpdate(el);

@@ -149,7 +149,7 @@ import { withTranslations } from '../../../utilities/with-translations.js';
 import { FieldButtonController } from '../../../utilities/field-button-controller.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { releaseScrollFade, scrollFadeSize } from '../../../assets/styles/scroll-fade.js';
+import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
@@ -209,14 +209,7 @@ function focusIsSomewhere(): boolean {
 	return active !== null && active !== document.body;
 }
 
-/** How long after the user added a file an attachment with another name still
- *  counts as that file. */
-const AWAITED_DURATION_MS = 10_000;
-
 const OVERLAY = ':popover-open, dialog[open]';
-
-/** How long after a tap the browser can still focus the text for it. */
-const TAP_FOCUS_MS = 500;
 
 /** What a press in the formatting toolbar is for. */
 const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
@@ -258,9 +251,7 @@ const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 		composer._scrolled = (editors[index] || wraps[index]) && (scrolled ? !fits[index] : scrolls[index]);
 		return composer._followsCaret && composer._wraps === wrapped && composer._scrolled === scrolled;
 	});
-	for (const composer of following) composer._placeCaretMeasure();
-	const caretTops = following.map((composer) => composer._scrollTopForCaret());
-	following.forEach((composer, index) => composer._scrollToCaret(caretTops[index]));
+	for (const composer of following) composer._scrollToCaret();
 	for (const composer of composers) composer._releaseFades();
 });
 
@@ -346,10 +337,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_editorTextFocused = false;
 
-	private _editorHadFocus = false;
-
-	/** @internal Whether the focus came in the text or the formatting toolbar,
-	 *  and has not left the composer, or what a control of it opened, since. */
+	/** @internal Whether the focus came in the text or the formatting toolbar, and
+	 *  the user did not go on elsewhere since. */
 	@state()
 	_focusWithin = false;
 
@@ -429,9 +418,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The attachments the last sync saw, to tell which came and which went. */
 	private _knownAttachments: HTMLElement[] = [];
 
-	/** The files the user added that have no attachment yet. Only those are
-	 *  announced: not the ones of a draft the app puts back. */
-	private _awaitedFiles: { name: string; since: number }[] = [];
+	/** Whether the user added files since the last message: only then are new
+	 *  attachments announced, and not the ones of a draft the app puts back. */
+	private _addedFiles = false;
 
 	/** Attachments the user dismissed, announced once the app removes them, and
 	 *  not the ones the app clears after sending. */
@@ -481,35 +470,29 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._editorTextFocused = this._editor !== null && path.includes(this._editor) && !path.some((node) => node instanceof Element && node.localName === 'nldd-toolbar');
 			// A control in `start` or `end`, such as the paperclip, is no writing:
 			// it leaves the composer as it is.
-			if (this._editorTextFocused || (this._formattingToolbar !== null && path.includes(this._formattingToolbar))) this._focusWithin = true;
-			this._focusLeftInPress = false;
+			if (this._editorTextFocused || (this._formattingToolbar !== null && path.includes(this._formattingToolbar))) {
+				this._focusWithin = true;
+				document.addEventListener('focusin', this._handleElsewhere, true);
+				document.addEventListener('click', this._handleElsewhere, true);
+			}
 			const [focused] = path;
 			this._focusInTop = focused instanceof Element && this._inTop(event.target as Element) && focused.matches(':focus-visible') ? event.target as Element : null;
 		});
-		this.addEventListener('focusout', (event) => {
-			// Chromium says so before it takes the editor out, and the slotchange
-			// after it asks what had the focus.
-			this._editorHadFocus = this._editorTextFocused;
+		this.addEventListener('focusout', () => {
+			this._editorTextFocused = false;
+			// Chromium says so before it takes an element out, and what the app took
+			// out is looked at after it.
 			const inTop = this._focusInTop;
 			setTimeout(() => {
-				this._editorHadFocus = false;
 				if (this._focusInTop === inTop) this._focusInTop = null;
+				// Out to nowhere, as with `blur()` or the button of a phone that hides
+				// its keyboard: no focusin or click elsewhere follows. A window that
+				// lost the focus gives it back here.
+				if (!focusIsSomewhere() && document.hasFocus() && !this.disabled) this._collapse();
 			});
-			this._editorTextFocused = false;
-			const to = event.relatedTarget;
-			// Of what is in a shadow root it names the host only, such as the
-			// nldd-sheet whose `dialog` takes the focus. The focusin that follows
-			// at once has the element itself.
-			if (to instanceof Element && to.shadowRoot && !isWithinAcross(to, this)) {
-				this._stopFollowingOutside();
-				document.addEventListener('focusin', this._handleDocumentFocusIn, true);
-				return;
-			}
-			this._followFocusOut(to);
 		});
 		this.addEventListener('dismiss', this._handleAttachmentDismiss);
 		this.addEventListener('mousedown', this._handlePress, true);
-		this.addEventListener('pointerdown', this._handlePointerDown, true);
 		// Before the editor, which would put the text of a file in the message.
 		this.addEventListener('paste', this._handlePaste, true);
 	}
@@ -539,195 +522,30 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
-		this._stopFollowingOutside();
 		// Safari fires no focusout for what leaves the page with the focus in it.
-		this._focusWithin = false;
+		this._collapse();
 		this._editorTextFocused = false;
 		this._focusInTop = null;
 	}
 
-	/** Whether a press in the text itself is focusing it, which puts the caret
-	 *  where it lands. */
-	private _pressingText = false;
-
-	/** Where the caret was when the field lost the focus, in the text it had.
-	 *  A text the app sets forgets it. */
-	private _selection: { start: number; end: number; direction: 'forward' | 'backward' | 'none' } | null = null;
-
-	/** @internal Until the press is over: Safari can fire more than one focus
-	 *  event for one press, and a press that scrolls focuses nothing. A tap
-	 *  focuses the text only after the finger is up, just before its click. */
-	_handleTextPointerDown = (event: PointerEvent): void => {
-		this._endTextPress?.abort();
-		const press = this._endTextPress = new AbortController();
-		this._pressingText = true;
-		const end = (): void => {
-			setTimeout(() => {
-				if (press.signal.aborted) return;
-				press.abort();
-				this._pressingText = false;
-			});
-		};
-		const options = { capture: true, signal: press.signal };
-		addEventListener('pointercancel', end, options);
-		addEventListener('pointerup', () => {
-			if (event.pointerType !== 'touch') {
-				end();
-				return;
-			}
-			addEventListener('click', end, options);
-			setTimeout(end, TAP_FOCUS_MS);
-		}, options);
-	};
-
-	private _endTextPress: AbortController | null = null;
-
-	/** @internal Focus from anywhere but a press in the text, such as a click on
-	 *  the counter, Tab or `focus()`, puts the caret back where it was, or after
-	 *  the text the first time: you go on writing. The browser puts it at the
-	 *  start. */
-	_handleTextFocus = (): void => {
-		const textarea = this._textarea;
-		if (!textarea || this._pressingText) return;
-		const length = textarea.value.length;
-		const { start, end, direction } = this._selection ?? { start: length, end: length, direction: 'none' as const };
-		textarea.setSelectionRange(start, end, direction);
-		// Focused by the browser, it sets the caret only after the focus event,
-		// at the start. Before the next paint, so it never shows there.
-		requestAnimationFrame(() => {
-			if (!this._pressingText && this.shadowRoot?.activeElement === textarea && !textarea.selectionStart && !textarea.selectionEnd && end) textarea.setSelectionRange(start, end, direction);
-		});
-	};
-
-	/** @internal */
-	_handleTextBlur = (): void => {
-		const textarea = this._textarea;
-		if (textarea) this._selection = { start: textarea.selectionStart, end: textarea.selectionEnd, direction: textarea.selectionDirection };
-	};
-
-	/** Whether a press in the composer is going on. Safari focuses no button
-	 *  it presses, so the focus leaves the text for nowhere; collapsing then
-	 *  would move the button away before the click. */
-	private _pressingWithin = false;
-	private _focusLeftInPress = false;
-
-	private _handlePointerDown = (): void => {
-		this._pressingWithin = true;
-		const release = (): void => {
-			removeEventListener('pointerup', release, true);
-			removeEventListener('pointercancel', release, true);
-			// After the click, which can put the focus back in the text.
-			setTimeout(() => {
-				this._pressingWithin = false;
-				if (!this._focusLeftInPress) return;
-				this._focusLeftInPress = false;
-				if (!this._hasFocus()) this._focusWithin = false;
-			});
-		};
-		addEventListener('pointerup', release, true);
-		addEventListener('pointercancel', release, true);
-	};
-
-	/** The focus left: the toolbar hides, unless it went into an open menu,
-	 *  popover or dialog, such as one a control of the composer opened, which
-	 *  can stand elsewhere in the page. It hides once the focus leaves that too. */
-	private _followFocusOut(target: EventTarget | null): void {
-		this._stopFollowingOutside();
-		if (target instanceof Node && isWithinAcross(target, this)) return;
-		if (target === null && this._pressingWithin) {
-			this._focusLeftInPress = true;
-			return;
-		}
-		// The window lost the focus, not the composer: it comes back where it was,
-		// which has to be in view for that. Chromium also says so before it takes
-		// an element out, so look again after.
-		if (target === null && this._hasFocus()) {
-			queueMicrotask(() => {
-				if (!this._hasFocus()) this._focusWithin = false;
-			});
-			return;
-		}
-		// A popover or dialog the composer itself stands in is no place it opened.
-		const overlay = target instanceof Node ? closestAcross(target, OVERLAY) : null;
-		if (overlay && !isWithinAcross(this, overlay)) {
-			this._followedOverlay = overlay;
-			this._watchOverlay(overlay);
-			document.addEventListener('focusin', this._handleDocumentFocusIn, true);
-			document.addEventListener('focusout', this._handleDocumentFocusOut, true);
-			return;
-		}
-		this._focusWithin = false;
-	}
-
-	/** The open popover or dialog the focus went into, while it is followed. */
-	private _followedOverlay: Element | null = null;
-
-	/** Sees the followed overlay leave the page: it fires no `toggle` or `close`
-	 *  then, and in Safari what had the focus in it no `focusout`. */
-	private _overlayObserver: MutationObserver | null = null;
-
-	private _watchOverlay(overlay: Element): void {
-		this._overlayObserver = new MutationObserver(() => {
-			if (!overlay.isConnected) this._handleOverlayGone();
-		});
-		// A mutation in a shadow root is not seen from the page around it.
-		for (let root = overlay.getRootNode(); ; root = (root as ShadowRoot).host.getRootNode()) {
-			this._overlayObserver.observe(root, { childList: true, subtree: true });
-			if (!(root instanceof ShadowRoot)) return;
-		}
-	}
-
-	private _stopFollowingOutside(): void {
-		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
-		document.removeEventListener('focusout', this._handleDocumentFocusOut, true);
-		this._followedOverlay?.removeEventListener('toggle', this._handleOverlayClose);
-		this._followedOverlay?.removeEventListener('close', this._handleOverlayClose);
-		this._followedOverlay = null;
-		this._overlayObserver?.disconnect();
-		this._overlayObserver = null;
-	}
-
-	private _handleDocumentFocusIn = (event: FocusEvent): void => {
+	/** The user goes on elsewhere: the toolbar hides. Not for an open menu,
+	 *  popover or dialog, such as one a control of the composer opened, which can
+	 *  stand elsewhere in the page; one the composer itself stands in is no place
+	 *  it opened. */
+	private _handleElsewhere = (event: Event): void => {
 		const target = event.composedPath()[0];
-		if (target instanceof Node && isWithinAcross(target, this)) {
-			this._stopFollowingOutside();
-			return;
+		if (target instanceof Node) {
+			if (isWithinAcross(target, this)) return;
+			const overlay = closestAcross(target, OVERLAY);
+			if (overlay && !isWithinAcross(this, overlay)) return;
 		}
-		this._followFocusOut(target ?? null);
+		this._collapse();
 	};
 
-	/** Out of the menu or popover to nowhere, as a light dismiss or a `blur()`
-	 *  does: no `focusin` follows. */
-	private _handleDocumentFocusOut = (event: FocusEvent): void => {
-		if (event.relatedTarget !== null) return;
-		setTimeout(() => {
-			if (focusIsSomewhere()) return;
-			// A press on the padding of the popover leaves it open: the composer
-			// stays open until the popover closes.
-			const overlay = this._followedOverlay;
-			if (overlay?.isConnected && overlay.matches(OVERLAY)) {
-				overlay.addEventListener('toggle', this._handleOverlayClose);
-				overlay.addEventListener('close', this._handleOverlayClose);
-				return;
-			}
-			this._stopFollowingOutside();
-			this._focusWithin = false;
-		});
-	};
-
-	/** The followed popover or dialog closed with the focus nowhere. Where the
-	 *  focus went elsewhere, `focusin` already said so. */
-	private _handleOverlayClose = (event: Event): void => {
-		if (event instanceof ToggleEvent && event.newState === 'open') return;
-		this._handleOverlayGone();
-	};
-
-	private _handleOverlayGone(): void {
-		setTimeout(() => {
-			if (focusIsSomewhere()) return;
-			this._stopFollowingOutside();
-			this._focusWithin = false;
-		});
+	private _collapse(): void {
+		this._focusWithin = false;
+		document.removeEventListener('focusin', this._handleElsewhere, true);
+		document.removeEventListener('click', this._handleElsewhere, true);
 	}
 
 	/** Whether the focus is in the composer now. */
@@ -738,8 +556,22 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	override focus(options?: FocusOptions): void {
 		if (deferFocus(this, options)) return;
-		if (this._editor) this._editor.focus(options);
-		else this._textarea?.focus(options);
+		(this._editor ?? this._textarea)?.focus(options);
+	}
+
+	/** Whether it had the focus when the app disabled it, such as while it sends:
+	 *  the browser takes the focus away, and the user goes on writing after it. */
+	private _focusedBeforeDisabled = false;
+
+	private _restoreFocus(): void {
+		this._focusedBeforeDisabled = false;
+		// The editor gets `disabled` in this update, and takes the focus after its own.
+		void this.updateComplete.then(() => this._editor?.updateComplete).then(() => {
+			if (focusIsSomewhere() && !this._hasFocus()) return;
+			// Safari leaves the focus on the disabled field, and the caret behind.
+			this._textarea?.blur();
+			this.focus();
+		});
 	}
 
 	override formValue(): FormValue {
@@ -753,6 +585,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// A framework can have no text yet, and says so with null.
 		this.value ??= '';
 		super.willUpdate(changed);
+		if (changed.has('disabled') && this.disabled) this._focusedBeforeDisabled = this._hasFocus();
 		const leaves = changed.has('busy') || (!this.busy && !this._canSend);
 		if (leaves && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
 	}
@@ -762,13 +595,14 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (changed.has('value')) {
 			measurePass.schedule(this);
 			// A value the app sets is not read, so a count still to be read no longer
-			// holds, and neither does where the caret was in the old text.
+			// holds.
 			if (!this._valueFromInput) {
 				this._count.cancel();
-				this._selection = null;
+				this._caret = null;
 			}
 			this._valueFromInput = false;
 		}
+		if (changed.has('disabled') && !this.disabled && this._focusedBeforeDisabled) this._restoreFocus();
 		if (changed.has('attachable')) this._watchDrops();
 		if (changed.has('_editor')) {
 			// An editor taken out lets go of the toolbar.
@@ -779,8 +613,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (!editor) return;
 		if (changed.has('value') && editor.value !== this.value) {
 			editor.value = this.value;
-			// The editor draws the text in its own update, so measure after that.
-			void editor.updateComplete.then(() => measurePass.schedule(this));
+			// The editor draws the text in its own update. The caret goes after it,
+			// as a textarea does by itself.
+			void editor.updateComplete.then(() => {
+				editor._moveCaretToEnd();
+				measurePass.schedule(this);
+			});
 		}
 		if (changed.has('_editor') || changed.has('accessibleLabel')) {
 			if (this.accessibleLabel || editor.accessibleLabel === changed.get('accessibleLabel')) editor.accessibleLabel = this.accessibleLabel;
@@ -807,7 +645,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_editorSlot!: HTMLSlotElement;
 
 	/** @internal Uses the editor in the default slot, or the plain field without
-	 *  one. The text and the focus move along. */
+	 *  one. The text moves along, and so does the focus of the plain field. */
 	_takeEditor = (): void => {
 		const editor = EmbeddedEditorController.find(this._editorSlot);
 		if (editor === this._editor) return;
@@ -819,26 +657,20 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			});
 			return;
 		}
-		const focused = this._textarea !== null && this.shadowRoot!.activeElement === this._textarea
-			|| ((this._editorTextFocused || this._editorHadFocus) && !focusIsSomewhere());
+		const focused = this._textarea !== null && this.shadowRoot!.activeElement === this._textarea;
 		if (this._editor) {
 			this._editor.removeController(this._editorValue);
 			withdrawInputDescribedBy(this._editor, this);
 		}
 		this._editor = editor;
-		this._selection = null;
 		// Safari fires no focusout for an editor taken out with the focus in it.
-		if (!this._hasFocus()) {
-			this._editorTextFocused = false;
-			if (!this._followedOverlay) this._focusWithin = false;
-		}
+		if (!this._hasFocus()) this._editorTextFocused = false;
 		this._embedded.adopt(editor);
 		if (focused) {
 			void this.updateComplete.then(() => {
 				if (focusIsSomewhere()) return;
 				// The user goes on writing, after the text there is.
-				if (this._editor) this._editor.focusAtEnd();
-				else this.focus();
+				this._editor?.focusAtEnd();
 			});
 		}
 		if (!editor) return;
@@ -929,7 +761,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _attach(files: File[]): void {
 		if (!files.length) return;
-		this._awaitedFiles.push(...files.map(({ name }) => ({ name, since: performance.now() })));
+		this._addedFiles = true;
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them.
@@ -956,18 +788,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		sync();
 	}
 
-	/** Whether an attachment with this name shows a file the user added. An app
-	 *  can give it another name, so any file of a moment ago will do. A file it
-	 *  refused gets no attachment, and would stand for one that comes later. */
-	private _takeAwaited(name: string): boolean {
-		const recent = performance.now() - AWAITED_DURATION_MS;
-		const named = this._awaitedFiles.findIndex((file) => file.name === name);
-		const index = named >= 0 ? named : this._awaitedFiles.findIndex((file) => file.since > recent);
-		if (index < 0) return false;
-		this._awaitedFiles.splice(index, 1);
-		return true;
-	}
-
 	/** Tells a screen reader which attachments the user added or removed: one
 	 *  added by a drop or a paste shows nowhere near the focus, and one removed
 	 *  leaves no trace. */
@@ -982,7 +802,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			if (invalid) return `${name(attachment)}: ${_shownError}`;
 			return this._t('components.message-composer.attachment-added-text', { name: name(attachment) });
 		};
-		const added = attachments.filter((attachment) => !before.includes(attachment) && this._takeAwaited(name(attachment)));
+		// An app can render those that were there anew.
+		const names = before.map(name);
+		const added = this._addedFiles ? attachments.filter((attachment) => !before.includes(attachment) && !names.includes(name(attachment))) : [];
 		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
 		const named = [...added, ...removed].filter(name);
 		if (!named.length) return;
@@ -1021,12 +843,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		let focused = document.activeElement;
 		while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
 		const byKeyboard = Boolean(focused?.matches(':focus-visible'));
-		// The quote of a reply in `top`: the field is what is left to go to.
-		const quote = event.target as HTMLElement;
-		if (quote.localName === 'nldd-message-quote' && this._inTop(quote)) {
-			this._dismissed = byKeyboard && quote.matches(':focus-within') ? { attachment: quote, neighbors: [] } : null;
-			return;
-		}
 		const attachments = this._attachments;
 		const index = attachments.indexOf(event.target as HTMLElement);
 		if (index < 0) return;
@@ -1049,7 +865,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _focusAfterTop(): void {
 		if (!this._focusInTop || this._focusInTop.isConnected) return;
 		this._focusInTop = null;
-		if (!focusIsSomewhere()) this.focus();
+		if (focusIsSomewhere()) return;
+		this.focus();
+		ignoreHeldKey();
 	}
 
 	private _focusAfterDismiss(): void {
@@ -1119,51 +937,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  holds and the caret is in view. */
 	_followsCaret = false;
 
-	private get _caretMeasure(): HTMLElement | null {
-		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__caret-measure');
-	}
-
-	/** @internal A copy of the text up to the caret, at the width of the textarea. */
-	_placeCaretMeasure(): void {
-		const textarea = this._textarea;
-		const measure = this._caretMeasure;
-		if (!textarea || !measure || this.shadowRoot!.activeElement !== textarea) return;
-		const style = getComputedStyle(textarea);
-		measure.style.width = `${textarea.clientWidth}px`;
-		measure.style.padding = `${style.paddingTop} ${style.paddingRight} 0 ${style.paddingLeft}`;
-		const caret = textarea.selectionDirection === 'backward' ? textarea.selectionStart : textarea.selectionEnd;
-		measure.textContent = `${textarea.value.slice(0, caret)}\u200b`;
-	}
-
-	/** @internal Where the textarea scrolls to show the caret, or null where it shows. */
-	_scrollTopForCaret(): number | null {
-		const textarea = this._textarea;
-		const measure = this._caretMeasure;
-		if (!textarea || !measure?.textContent) return null;
-		const style = getComputedStyle(textarea);
-		const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
-		// Clear of the padding and of the fade, which falls over the text while
-		// there is more to scroll; past the last line, that is the end.
-		const fade = scrollFadeSize(textarea);
-		const caretBottom = measure.getBoundingClientRect().height;
-		const bottom = caretBottom + Math.max(parseFloat(style.paddingBottom), fade);
-		const top = caretBottom - line - Math.max(parseFloat(style.paddingTop), fade);
-		if (bottom > textarea.scrollTop + textarea.clientHeight) return bottom - textarea.clientHeight;
-		if (top < textarea.scrollTop) return Math.max(0, top);
-		return null;
-	}
-
-	/** @internal */
-	_scrollToCaret(top: number | null): void {
+	/** @internal To the end, past the last line, where the fade does not fall over
+	 *  it: a long text is pasted there. The editor knows where its caret is. */
+	_scrollToCaret(): void {
 		this._followsCaret = false;
-		// The editor knows where its caret is.
 		if (this._editor) {
 			if (this._editorTextFocused) this._editor._revealCaret();
 			return;
 		}
-		const measure = this._caretMeasure;
-		if (measure) measure.textContent = '';
-		if (top !== null && this._textarea) this._textarea.scrollTop = top;
+		const textarea = this._textarea;
+		if (textarea && textarea.selectionEnd === textarea.value.length) textarea.scrollTop = textarea.scrollHeight;
 	}
 
 	/** @internal Both scroll, and both can have less in them than before. */
@@ -1237,6 +1020,30 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		row.scrollBy({ left: past, behavior: still ? 'instant' : 'smooth' });
 	}
 
+	/** Where the caret was when the text lost the focus. A text the app sets
+	 *  forgets it. */
+	private _caret: [number, number] | null = null;
+
+	/** @internal Safari puts the caret at the start when the text gets the focus
+	 *  in any way, Tab and `focus()` too. It goes back where it was, or after the
+	 *  text: you go on writing. A press in the text puts it where it lands. */
+	_handleTextFocus = (event: FocusEvent): void => {
+		const textarea = event.target as HTMLTextAreaElement;
+		// The browser sets the caret after this event. Before the next paint, so it
+		// never shows at the start.
+		requestAnimationFrame(() => {
+			if (textarea.selectionEnd || !textarea.value || textarea.matches(':active')) return;
+			const [start, end] = this._caret ?? [textarea.value.length, textarea.value.length];
+			textarea.setSelectionRange(start, end);
+		});
+	};
+
+	/** @internal */
+	_handleTextBlur = (event: FocusEvent): void => {
+		const { selectionStart, selectionEnd } = event.target as HTMLTextAreaElement;
+		this._caret = [selectionStart, selectionEnd];
+	};
+
 	/** @internal */
 	_handleInput = (event: Event): void => {
 		event.stopPropagation();
@@ -1309,6 +1116,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal */
 	_handleStopClick = (): void => {
+		// Held down, Enter would stop again and again.
+		ignoreHeldKey();
 		this.dispatchEvent(new CustomEvent('stop', { bubbles: true, composed: true }));
 	};
 
@@ -1347,7 +1156,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		});
 		if (!this.dispatchEvent(send)) return;
 		// What the user took out and the app left goes with the message now.
-		this._awaitedFiles = [];
+		this._addedFiles = false;
 		this._dismissedAttachments = new WeakSet();
 		this._dismissed = null;
 		// A listener can have changed the text that the form submits.
