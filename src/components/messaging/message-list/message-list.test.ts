@@ -53,6 +53,14 @@ describe('nldd-message-list', () => {
 		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
 	});
 
+	it('continues a run again once the role of the author is gone', async () => {
+		await make([message('Anouk', 'Een'), message('Anouk', 'Twee', 'author-role="Adviseur"'), message('Anouk', 'Drie')].join(''));
+		expect(messages().map((m) => m.continued)).toEqual([false, false, false]);
+		messages()[1].removeAttribute('author-role');
+		await frame();
+		expect(messages().map((m) => m.continued)).toEqual([false, true, true]);
+	});
+
 	it('skips a hidden message, such as someone who stopped typing', async () => {
 		await make([
 			message('Anouk', 'Een'),
@@ -1072,6 +1080,100 @@ describe('nldd-message-list', () => {
 			expect(inView(target)).toBe(true);
 			expect(atEnd()).toBe(false);
 			expect(count()).not.toMatch(/\d/);
+		});
+
+		describe('while something changes size on the way', () => {
+			const arrives = async (target: NLDDMessage): Promise<void> => {
+				await vi.waitFor(() => expect(inView(target)).toBe(true), { timeout: 3000 });
+				await new Promise((resolve) => setTimeout(resolve, 400));
+				expect(inView(target)).toBe(true);
+				expect(atEnd()).toBe(false);
+			};
+			const conversation = [message('Bram', 'Eerst'), message('Bram', 'Daarna'), quoted('vraag'), ...others].join('');
+
+			it('goes on past an answer that is still coming', async () => {
+				await make(conversation);
+				expect(atEnd()).toBe(true);
+				const answer = messages().at(-1)!.querySelector('p')!;
+				let height = 60;
+				const grow = setInterval(() => { answer.style.height = `${height += 6}px`; }, 33);
+				el.goToMessage('vraag');
+				await new Promise((resolve) => setTimeout(resolve, 1000));
+				clearInterval(grow);
+				await arrives(messages()[2]);
+			});
+
+			it('goes on past someone who starts to type', async () => {
+				await make(conversation);
+				el.goToMessage('vraag');
+				await new Promise((resolve) => setTimeout(resolve, 30));
+				el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" busy></nldd-message>');
+				await arrives(messages()[2]);
+			});
+
+			it('goes on to where the message is once something above it grew', async () => {
+				await make(conversation);
+				el.goToMessage('vraag');
+				await new Promise((resolve) => setTimeout(resolve, 60));
+				messages()[0].querySelector('p')!.style.height = '500px';
+				await arrives(messages()[2]);
+			});
+
+			it('lets the reader who scrolls stop it, and stays there', async () => {
+				await make(conversation);
+				el.goToMessage('vraag');
+				el.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+				scroller().scrollTo({ top: 400, behavior: 'instant' });
+				await new Promise((resolve) => setTimeout(resolve, 500));
+				expect(scroller().scrollTop).toBe(400);
+			});
+		});
+
+		it('goes to a message in a short conversation it showed before', async () => {
+			await make([quoted('vraag'), ...others.slice(0, 6)].join(''));
+			const before = [...el.children];
+			const template = document.createElement('template');
+			template.innerHTML = Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
+			el.replaceChildren(...template.content.children);
+			await frame();
+			await frame();
+			el.replaceChildren(...before);
+			el.goToMessage('vraag');
+			// Nothing to scroll from in another conversation: it is there at once.
+			await frame();
+			expect(inView(messages()[0])).toBe(true);
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(inView(messages()[0])).toBe(true);
+		});
+
+		it('goes to the message once the list is in the page, and asks for nothing until then', async () => {
+			const wrapper = document.createElement('div');
+			wrapper.innerHTML = `<nldd-message-list accessible-label="Gesprek" style="height: 300px">${[quoted('vraag'), ...others].join('')}</nldd-message-list>`;
+			el = wrapper.firstElementChild as NLDDMessageList;
+			const next = vi.spyOn(window, 'requestAnimationFrame');
+			el.goToMessage('vraag');
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(next).not.toHaveBeenCalled();
+			next.mockRestore();
+			document.body.append(wrapper);
+			await vi.waitFor(() => expect(pointed(messages()[0])).toBe(true));
+			await vi.waitFor(() => expect(inView(messages()[0])).toBe(true));
+		});
+
+		it('asks once more for a message that is not in the batch, however many times the app adds to it', async () => {
+			await make(others.join(''));
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => {
+				if ((event as CustomEvent<{ id?: string } | null>).detail?.id) asked.push(event);
+			});
+			el.goToMessage('vraag');
+			expect(asked).toHaveLength(1);
+			for (let i = 0; i < 4; i++) {
+				el.insertAdjacentHTML('afterbegin', message('Anouk', `Ouder ${i}`));
+				await Promise.resolve();
+			}
+			await frame();
+			expect(asked).toHaveLength(2);
 		});
 
 		it('waits for the other messages to draw before it goes to one that has', async () => {
