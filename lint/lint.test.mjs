@@ -906,6 +906,17 @@ describe('--fix', () => {
 			}
 		});
 
+		it('leaves the attributes on a component of the app, and an element that has both names, and points at them', () => {
+			const page = '<template>\n\t<nldd-text-editor id="e" accessible-label="a"></nldd-text-editor>\n\t<EditorToolbar text-editor-for="e" />\n\t<editor-toolbar text-editor-for="e"></editor-toolbar>\n</template>';
+			const both = 'const a = html`<nldd-button text-editor-command="bold" rich-text-editor-command="italic"></nldd-button>`;';
+			const root = project({ 'a.vue': page, 'b.ts': both, 'c.tsx': 'const a = <EditorToolbar text-editor-for="e" />;' });
+			const { stderr } = run(root, 'lint', '--fix');
+			assert.equal(read(root, 'a.vue'), page.replaceAll('nldd-text-editor', 'nldd-rich-text-editor'));
+			assert.equal(read(root, 'b.ts'), both);
+			assert.equal(read(root, 'c.tsx'), 'const a = <EditorToolbar text-editor-for="e" />;');
+			for (const line of ['a\\.vue:3', 'a\\.vue:4', 'b\\.ts:1', 'c\\.tsx:1']) assert.match(stderr, new RegExp(`Still uses an old name: ${line}`));
+		});
+
 		it('keeps a longer name that starts the same', () => {
 			const root = project({
 				'a.html': '<nldd-step-indicator accessible-label="a"></nldd-step-indicator>',

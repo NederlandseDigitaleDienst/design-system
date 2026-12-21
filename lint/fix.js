@@ -377,11 +377,26 @@ function renameInScript(source, tag, to) {
 	return { text, count };
 }
 
+/** Whether an attribute at `at` is on an element of HTML or of the design system,
+ *  that does not have the new name `to` yet. On a component of the app it is a
+ *  prop, which that component declares. */
+function takesAttribute(source, at, to) {
+	const open = source.lastIndexOf('<', at);
+	const tag = open === -1 ? null : /^<([a-z][a-z\d]*|nldd-[a-z\d-]+)(?=\s)/.exec(source.slice(open, at));
+	if (!tag) return false;
+	// A `>` that is no arrow and stands in no value: the tag closed before it.
+	if (source.slice(open, at).replace(/"[^"]*"|'[^']*'|=>/g, '').includes('>')) return false;
+	const next = source.indexOf('<', at);
+	return source.slice(open, next === -1 ? undefined : next).search(nameIn(to)) === -1;
+}
+
 /** An attribute any element takes, where it can be nothing else: in markup, in a
  *  selector, or in a call that sets or reads it. */
 function renameAttribute(source, name, to) {
-	const certain = `(?<=\\s)${escaped(name)}(?==)|(?<=\\[\\s*)${escaped(name)}(?=\\s*[\\]=~|^$*])|(?<=\\b(?:[sg]et|has|remove|toggle)Attribute\\(\\s*["'\`])${escaped(name)}(?=["'\`])`;
-	return replaceAll(source, new RegExp(certain, 'g'), to);
+	const inMarkup = replaceAll(source, new RegExp(`(?<=\\s)${escaped(name)}(?==)`, 'g'), to, (at) => takesAttribute(source, at, to));
+	const certain = `(?<=\\[\\s*)${escaped(name)}(?=\\s*[\\]=~|^$*])|(?<=\\b(?:[sg]et|has|remove|toggle)Attribute\\(\\s*["'\`])${escaped(name)}(?=["'\`])`;
+	const inCode = replaceAll(inMarkup.text, new RegExp(certain, 'g'), to);
+	return { text: inCode.text, count: inMarkup.count + inCode.count };
 }
 
 /** A selector stands before the brace of a rule, or on a line of a list that ends in a comma. */
@@ -404,9 +419,10 @@ function renameInStyles(source, tag, to) {
 	return { text, count };
 }
 
-function replaceAll(source, pattern, to) {
+function replaceAll(source, pattern, to, applies = () => true) {
 	let count = 0;
-	const text = source.replace(pattern, () => {
+	const text = source.replace(pattern, (match, ...rest) => {
+		if (!applies(rest.find((part) => typeof part === 'number'))) return match;
 		count += 1;
 		return to;
 	});
