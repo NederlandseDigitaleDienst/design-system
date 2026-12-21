@@ -19,14 +19,16 @@ import type { LitElement } from 'lit';
  * }
  * ```
  *
+ * Another method that focuses, such as `focusAtEnd()`, gives itself as `again`.
+ *
  * @returns true when the call waits for the first render
  */
-export function deferFocus(host: LitElement, options?: FocusOptions): boolean {
+export function deferFocus(host: LitElement, options?: FocusOptions, again: () => void = () => host.focus(options)): boolean {
 	if (host.hasUpdated) return false;
 	const before = document.activeElement;
 	void host.updateComplete.then(() => {
 		if (!host.isConnected || document.activeElement !== before) return;
-		host.focus(options);
+		again();
 	});
 	return true;
 }

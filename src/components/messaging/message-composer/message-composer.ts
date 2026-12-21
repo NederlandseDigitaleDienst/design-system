@@ -153,6 +153,7 @@ import { releaseScrollFade, scrollFadeSize } from '../../../assets/styles/scroll
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
+import { deferFocus } from '../../../utilities/defer-focus.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
@@ -336,6 +337,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_editorTextFocused = false;
 
+	private _editorHadFocus = false;
+
 	/** @internal Whether the focus came in the text or the formatting toolbar,
 	 *  and has not left the composer, or what a control of it opened, since. */
 	@state()
@@ -473,6 +476,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._focusLeftInPress = false;
 		});
 		this.addEventListener('focusout', (event) => {
+			// Chromium says so before it takes the editor out, and the slotchange
+			// after it asks what had the focus.
+			this._editorHadFocus = this._editorTextFocused;
+			setTimeout(() => {
+				this._editorHadFocus = false;
+			});
 			this._editorTextFocused = false;
 			const to = event.relatedTarget;
 			// Of what is in a shadow root it names the host only, such as the
@@ -499,6 +508,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._watchAttachments();
 		this._watchSize();
 		this._watchDrops();
+		// An editor defined while it was out of the page gets its class after this.
+		queueMicrotask(this._takeEditor);
 	}
 
 	override firstUpdated(): void {
@@ -611,6 +622,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const overlay = target instanceof Node ? closestAcross(target, OVERLAY) : null;
 		if (overlay && !isWithinAcross(this, overlay)) {
 			this._followedOverlay = overlay;
+			this._watchOverlay(overlay);
 			document.addEventListener('focusin', this._handleDocumentFocusIn, true);
 			document.addEventListener('focusout', this._handleDocumentFocusOut, true);
 			return;
@@ -621,12 +633,29 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The open popover or dialog the focus went into, while it is followed. */
 	private _followedOverlay: Element | null = null;
 
+	/** Sees the followed overlay leave the page: it fires no `toggle` or `close`
+	 *  then, and in Safari what had the focus in it no `focusout`. */
+	private _overlayObserver: MutationObserver | null = null;
+
+	private _watchOverlay(overlay: Element): void {
+		this._overlayObserver = new MutationObserver(() => {
+			if (!overlay.isConnected) this._handleOverlayGone();
+		});
+		// A mutation in a shadow root is not seen from the page around it.
+		for (let root = overlay.getRootNode(); ; root = (root as ShadowRoot).host.getRootNode()) {
+			this._overlayObserver.observe(root, { childList: true, subtree: true });
+			if (!(root instanceof ShadowRoot)) return;
+		}
+	}
+
 	private _stopFollowingOutside(): void {
 		document.removeEventListener('focusin', this._handleDocumentFocusIn, true);
 		document.removeEventListener('focusout', this._handleDocumentFocusOut, true);
 		this._followedOverlay?.removeEventListener('toggle', this._handleOverlayClose);
 		this._followedOverlay?.removeEventListener('close', this._handleOverlayClose);
 		this._followedOverlay = null;
+		this._overlayObserver?.disconnect();
+		this._overlayObserver = null;
 	}
 
 	private _handleDocumentFocusIn = (event: FocusEvent): void => {
@@ -647,7 +676,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			// A press on the padding of the popover leaves it open: the composer
 			// stays open until the popover closes.
 			const overlay = this._followedOverlay;
-			if (overlay?.matches(OVERLAY)) {
+			if (overlay?.isConnected && overlay.matches(OVERLAY)) {
 				overlay.addEventListener('toggle', this._handleOverlayClose);
 				overlay.addEventListener('close', this._handleOverlayClose);
 				return;
@@ -661,12 +690,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  focus went elsewhere, `focusin` already said so. */
 	private _handleOverlayClose = (event: Event): void => {
 		if (event instanceof ToggleEvent && event.newState === 'open') return;
+		this._handleOverlayGone();
+	};
+
+	private _handleOverlayGone(): void {
 		setTimeout(() => {
 			if (focusIsSomewhere()) return;
 			this._stopFollowingOutside();
 			this._focusWithin = false;
 		});
-	};
+	}
 
 	/** Whether the focus is in the composer now. */
 	private _hasFocus(): boolean {
@@ -675,6 +708,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
 		if (this._editor) this._editor.focus(options);
 		else this._textarea?.focus(options);
 	}
@@ -735,21 +769,45 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return [limit, error].filter(Boolean);
 	}
 
-	/** @internal */
-	_handleDefaultSlotChange = (event: Event): void => {
-		const editor = EmbeddedEditorController.find(event.target as HTMLSlotElement);
+	/** @internal The default slot. */
+	@query('slot:not([name])')
+	_editorSlot!: HTMLSlotElement;
+
+	/** @internal Uses the editor in the default slot, or the plain field without
+	 *  one. The text and the focus move along. */
+	_takeEditor = (): void => {
+		const editor = EmbeddedEditorController.find(this._editorSlot);
 		if (editor === this._editor) return;
+		// Its module can load after this one, such as with the autoloader. Until
+		// then it has nothing to work with, and the plain field stands in for it.
+		if (editor && !('addController' in editor)) {
+			void customElements.whenDefined('nldd-rich-text-editor').then(() => {
+				if (this.isConnected) this._takeEditor();
+			});
+			return;
+		}
+		const focused = this._textarea !== null && this.shadowRoot!.activeElement === this._textarea
+			|| ((this._editorTextFocused || this._editorHadFocus) && !focusIsSomewhere());
 		if (this._editor) {
 			this._editor.removeController(this._editorValue);
 			withdrawInputDescribedBy(this._editor, this);
 		}
 		this._editor = editor;
+		this._selection = null;
 		// Safari fires no focusout for an editor taken out with the focus in it.
 		if (!this._hasFocus()) {
 			this._editorTextFocused = false;
 			if (!this._followedOverlay) this._focusWithin = false;
 		}
 		this._embedded.adopt(editor);
+		if (focused) {
+			void this.updateComplete.then(() => {
+				if (focusIsSomewhere()) return;
+				// The user goes on writing, after the text there is.
+				if (this._editor) this._editor.focusAtEnd();
+				else this.focus();
+			});
+		}
 		if (!editor) return;
 		editor.embedded = true;
 		// The text so far moves with it, whichever of the two has some.
@@ -788,21 +846,20 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return !this.disabled && this.checkVisibility();
 	}
 
-	/** Whether it comes from an attachment, such as its image dragged onto the
-	 *  field: a file there is added already. */
+	/** Whether it comes from an attachment, which can have a field of its own. */
 	private _fromAttachment(event: Event): boolean {
 		return event.composedPath().some((node) => node instanceof Element && node.localName === 'nldd-attachment');
 	}
 
 	private _handleDragOver = (event: DragEvent): void => {
 		// Left alone when it cannot take it: the window listeners then refuse the drop.
-		if (!carriesFiles(event.dataTransfer) || !this._takesDrops || this._fromAttachment(event)) return;
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
 		event.preventDefault();
 		event.dataTransfer!.dropEffect = 'copy';
 	};
 
 	private _handleDrop = (event: DragEvent): void => {
-		if (!carriesFiles(event.dataTransfer) || !this._takesDrops || this._fromAttachment(event)) return;
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
 		event.preventDefault();
 		this._attach(looseFiles(event.dataTransfer!));
 	};
@@ -1184,8 +1241,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			}
 			return;
 		}
-		// A form that would refuse to submit, such as for an empty field before
-		// this one, says so itself; the text stays here.
+		// A form that would refuse to submit, such as for an empty field before this
+		// one, says so itself; the text stays here. The form reads the text as it is
+		// now, also one set just before.
+		this.commitFormValue();
 		if (this.form && !this.form.noValidate && !this.form.reportValidity()) return;
 		const send = new CustomEvent<MessageComposerSendDetail>('send', {
 			detail: { value },
@@ -1194,6 +1253,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			cancelable: true,
 		});
 		if (!this.dispatchEvent(send)) return;
+		// A listener can have changed the text that the form submits.
+		this.commitFormValue();
 		this.form?.requestSubmit();
 		this.value = '';
 		if (this._editor) this._editor.value = '';

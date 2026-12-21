@@ -4,6 +4,8 @@ import '../components/inputs/text-field/text-field.js';
 import '../components/inputs/number-field/number-field.js';
 import '../components/inputs/checkbox/checkbox.js';
 import '../components/inputs/dropdown/dropdown.js';
+import '../components/inputs/multi-line-text-field/multi-line-text-field.js';
+import '../components/inputs/rich-text-editor/rich-text-editor.js';
 import '../components/actions/button/button.js';
 
 const added: Element[] = [];
@@ -27,6 +29,7 @@ describe('deferFocus', () => {
 	it.each([
 		'<nldd-text-field accessible-label="Link"></nldd-text-field>',
 		'<nldd-number-field accessible-label="Aantal"></nldd-number-field>',
+		'<nldd-multi-line-text-field accessible-label="Tekst"></nldd-multi-line-text-field>',
 		'<nldd-checkbox accessible-label="Akkoord"></nldd-checkbox>',
 		'<nldd-dropdown accessible-label="Keuze"><select><option>Een</option></select></nldd-dropdown>',
 		'<nldd-button text="Opslaan"></nldd-button>',
@@ -38,6 +41,19 @@ describe('deferFocus', () => {
 		// own shadow root.
 		const inside = el.shadowRoot!.activeElement ?? el.querySelector(':focus');
 		expect(inside).not.toBeNull();
+	});
+
+	it.each(['nldd-multi-line-text-field', 'nldd-rich-text-editor'])('takes a focusAtEnd() from before the first render: %s', async (tag) => {
+		const wrapper = document.createElement('div');
+		wrapper.innerHTML = `<${tag} accessible-label="Tekst" value="Hallo"></${tag}>`;
+		document.body.append(wrapper);
+		added.push(wrapper);
+		const el = wrapper.firstElementChild as LitElement & { focusAtEnd(): void; view?: { state: { selection: { main: { head: number } } } } };
+		el.focusAtEnd();
+		expect(el.hasUpdated).toBe(false);
+		await el.updateComplete;
+		expect(document.activeElement).toBe(el);
+		expect(el.view?.state.selection.main.head ?? el.shadowRoot!.querySelector('textarea')!.selectionStart).toBe(5);
 	});
 
 	it('lets a later focus elsewhere win', async () => {

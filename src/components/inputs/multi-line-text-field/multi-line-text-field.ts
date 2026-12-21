@@ -40,6 +40,7 @@ import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
+import { deferFocus } from '../../../utilities/defer-focus.js';
 import { nlddMultiLineTextFieldTranslations } from './multi-line-text-field.i18n.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { multiLineTextFieldStyles } from './multi-line-text-field.styles.js';
@@ -233,12 +234,18 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 		}
 	}
 
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		super.focus(options);
+	}
+
 	/**
 	 * Focuses the field with the caret after the last character, as it is after
 	 * typing the text. For a field that opens with text to change in it, such as
 	 * a message in nldd-message that is being edited.
 	 */
 	focusAtEnd(options?: FocusOptions): void {
+		if (deferFocus(this, options, () => this.focusAtEnd(options))) return;
 		const textarea = this._textarea;
 		if (!textarea) return;
 		textarea.focus(options);

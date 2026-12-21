@@ -124,6 +124,7 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 	 * a message in nldd-message that is being edited.
 	 */
 	focusAtEnd(): void {
+		if (deferFocus(this, undefined, () => this.focusAtEnd())) return;
 		const view = this.view;
 		if (!view) return;
 		view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });

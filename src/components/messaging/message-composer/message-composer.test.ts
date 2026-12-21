@@ -307,6 +307,26 @@ describe('nldd-message-composer', () => {
 		}
 	});
 
+	it('submits the text as it is at that moment, also one a send listener changed', async () => {
+		const form = await fixture<HTMLFormElement>('<form><nldd-message-composer name="tekst"></nldd-message-composer></form>');
+		el = form as unknown as NLDDMessageComposer;
+		const composer = form.querySelector('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		const sent: unknown[] = [];
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			sent.push(new FormData(form).get('tekst'));
+		});
+		composer.value = 'Net gezet';
+		pressEnter(textarea(composer));
+		await waitForUpdate(composer);
+		composer.addEventListener('send', () => { composer.value = 'Aangevuld'; }, { once: true });
+		composer.value = 'Kort';
+		await waitForUpdate(composer);
+		pressEnter(textarea(composer));
+		expect(sent).toEqual(['Net gezet', 'Aangevuld']);
+	});
+
 	describe('the send button', () => {
 		let unloadTokens: () => void;
 		beforeEach(() => { unloadTokens = loadTokens(); });
@@ -782,6 +802,91 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(composer);
 			expect(isHidden(composer)).toBe(false);
 			expect(document.activeElement).toBe(control);
+		});
+
+		it('closes when the app takes the open sheet out of the page', async () => {
+			const wrapper = await fixture<HTMLElement>(`
+				<div>
+					<nldd-message-composer>
+						<nldd-rich-text-editor></nldd-rich-text-editor>
+						${TOOLBAR}
+					</nldd-message-composer>
+					<nldd-sheet accessible-label="Link">
+						<input>
+					</nldd-sheet>
+				</div>
+			`);
+			el = wrapper as NLDDMessageComposer;
+			const composer = wrapper.querySelector('nldd-message-composer')!;
+			await waitForUpdate(composer);
+			composer.focus();
+			await waitForUpdate(composer);
+			const sheet = wrapper.querySelector('nldd-sheet')!;
+			sheet.show();
+			await waitForUpdate(sheet);
+			sheet.querySelector('input')!.focus();
+			await waitForUpdate(composer);
+			expect(isHidden(composer)).toBe(false);
+			sheet.remove();
+			await vi.waitFor(() => expect(isHidden(composer)).toBe(true));
+		});
+
+		it('takes an editor that gets its class later, as with the autoloader, and keeps to the plain field until then', async () => {
+			el = await fixture(`<nldd-message-composer>${TOOLBAR}</nldd-message-composer>`);
+			await waitForUpdate(el);
+			const wrapper = el.parentElement!;
+			el.remove();
+			// Out of the page an element from another document stays without its class.
+			const editor = document.implementation.createHTMLDocument().createElement('nldd-rich-text-editor') as NLDDRichTextEditor;
+			el.append(editor);
+			await waitForUpdate(el);
+			expect('addController' in editor).toBe(false);
+			expect([el.value, el._editor, textarea(el) !== null]).toEqual(['', null, true]);
+			wrapper.append(el);
+			await vi.waitFor(() => expect(el._editor).toBe(editor));
+			await waitForUpdate(el);
+			expect(textarea(el)).toBeNull();
+			editor.value = 'Concept';
+			await vi.waitFor(() => expect(el.value).toBe('Concept'));
+		});
+
+		it('takes a focus() from before the first render, with and without an editor', async () => {
+			for (const editor of ['', '<nldd-rich-text-editor></nldd-rich-text-editor>']) {
+				const wrapper = document.createElement('div');
+				wrapper.innerHTML = `<nldd-message-composer>${editor}</nldd-message-composer>`;
+				document.body.append(wrapper);
+				const composer = wrapper.querySelector('nldd-message-composer')!;
+				composer.focus();
+				await vi.waitFor(() => expect(composer.matches(':focus-within')).toBe(true));
+				if (editor) expect(document.activeElement).toBe(composer.querySelector('nldd-rich-text-editor'));
+				else expect(composer.shadowRoot!.activeElement).toBe(textarea(composer));
+				wrapper.remove();
+			}
+		});
+
+		it('moves the focus along with the text when an editor comes in or goes', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			await waitForUpdate(el);
+			el.focus();
+			type(el, 'Hallo');
+			await waitForUpdate(el);
+			const editor = document.createElement('nldd-rich-text-editor');
+			el.append(editor);
+			await vi.waitFor(() => expect(document.activeElement).toBe(editor));
+			expect(editor.value).toBe('Hallo');
+			expect((editor as unknown as { view: EditorView }).view.state.selection.main.head).toBe(5);
+			editor.remove();
+			await vi.waitFor(() => expect(textarea(el)?.matches(':focus')).toBe(true));
+			expect([textarea(el).value, textarea(el).selectionStart]).toEqual(['Hallo', 5]);
+		});
+
+		it('leaves the focus where it is when an editor comes in while it is elsewhere', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			await waitForUpdate(el);
+			el.append(document.createElement('nldd-rich-text-editor'));
+			await waitForUpdate(el);
+			await frames(3);
+			expect(document.activeElement).toBe(document.body);
 		});
 
 		it('takes a press beside the controls of the formatting toolbar to the text, not one on a control', async () => {
@@ -1526,7 +1631,7 @@ describe('nldd-message-composer', () => {
 			expect(added).toEqual([]);
 		});
 
-		it('adds no file pasted or dropped in an attachment, such as in the sheet for its alt text', async () => {
+		it('takes a file dropped on an attachment, and leaves one pasted in it alone', async () => {
 			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
 			const attachment = document.createElement('nldd-attachment');
 			attachment.slot = 'attachments';
@@ -1536,9 +1641,11 @@ describe('nldd-message-composer', () => {
 			const inside = attachment.shadowRoot!.querySelector('.attachment')!;
 			const added = listen();
 			expect(paste(inside, carrying([pdf()])).defaultPrevented).toBe(false);
-			drag('drop', inside, carrying([pdf()]));
 			expect(added).toEqual([]);
-			drag('drop', el, carrying([pdf()]));
+			// The drop area is over the attachment too.
+			expect(drag('dragover', inside, carrying([pdf()])).defaultPrevented).toBe(true);
+			drag('drop', inside, carrying([pdf()]));
+			expect(added).toEqual([['Offerte.pdf']]);
 			paste(textarea(el), carrying([pdf()]));
 			expect(added).toEqual([['Offerte.pdf'], ['Offerte.pdf']]);
 		});

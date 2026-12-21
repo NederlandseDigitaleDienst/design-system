@@ -160,7 +160,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 					<slot name="start" @slotchange=${component._handleStartSlotChange}></slot>
 				</div>
 				<div class="message-composer__input-area">
-					<slot @slotchange=${component._handleDefaultSlotChange}></slot>
+					<slot @slotchange=${component._takeEditor}></slot>
 					${component._editor
 						? nothing
 						: html`
