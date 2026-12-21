@@ -25,7 +25,7 @@
  * @attr {'sm'|'md'|'lg'} thickness - How thick the bar is: 4, 8 or 16px (default: 'md')
  * @attr {string} text - The label above the bar, and the name a screen reader hears for it
  * @attr {boolean} hide-text - Leaves the label out of view: `text` is then only the name for a screen reader
- * @attr {string} value-text - The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as "2 van 3 stappen"
+ * @attr {string} value-text - The value, as it shows and as a screen reader hears it, in place of the one `value-format` makes, such as "2 van 3 stappen". With named segments, or as a `distribution`, a screen reader hears the segments before it
  * @attr {'percentage'|'absolute'|'fraction'} value-format - Format of the value: what shows, and what a screen reader hears with "voltooid" after it (default: 'percentage')
  * @attr {'inline'|'tooltip'|'none'} value-display - Where the value shows: inline in the caption, in a tooltip on the bar, or hidden (default: 'inline'). Inline, the value stays on one line, at the end of the last line of the text, and the text breaks beside it, a word of at least 12 letters by syllable
  * @attr {boolean} indeterminate - Shows a sliding indicator animation (only without segments)
@@ -197,9 +197,10 @@ export class NLDDProgressBar extends withTranslations(LitElement, nlddProgressBa
 		}
 	}
 
-	/** The value a screen reader hears: as it shows, with "voltooid" after it. */
+	/** The value a screen reader hears: as it shows, with "voltooid" after it.
+	 *  `value-text` stands in for the total, not for the segments before it. */
 	get _ariaValueText(): string {
-		if (this.valueText) return this.valueText;
+		if (this.valueText && !this._hasSegmentIndicators) return this.valueText;
 		if (this.indeterminate) return this._t('components.progress-bar.loading-label');
 
 		const completedSuffix = this._t('components.progress-bar.completed-suffix-lowercase-text');
@@ -221,6 +222,11 @@ export class NLDDProgressBar extends withTranslations(LitElement, nlddProgressBa
 				const valuePart = this._spokenValue(s.value, pct);
 				return s.name ? `${s.name}: ${valuePart}` : valuePart;
 			});
+
+		if (this.valueText) {
+			const listed = this.variant === 'distribution' || allNamed;
+			return [...(listed && segmentIndicatorDescriptions.length ? [segmentIndicatorDescriptions.join(', ')] : []), this.valueText].join('. ');
+		}
 
 		if (this.variant === 'distribution') {
 			return segmentIndicatorDescriptions.join(', ');

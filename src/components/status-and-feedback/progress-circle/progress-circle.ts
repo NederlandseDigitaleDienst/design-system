@@ -27,7 +27,7 @@
  * @attr {boolean} icon-aligned - Draws the ring at 5/6 of `size`, centered, with the line as thick as at `size`, so it lines up with an icon on the same grid, as nldd-activity-indicator does and `icon-aligned` on nldd-avatar
  * @attr {string} text - The label below the circle, and the name a screen reader hears for it
  * @attr {boolean} hide-text - Leaves the label out of view: `text` is then only the name for a screen reader
- * @attr {string} value-text - The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes
+ * @attr {string} value-text - The value, as it shows (inline or in the tooltip) and as a screen reader hears it, in place of the one `value-format` makes. With named segments, or as a `distribution`, a screen reader hears the segments before it
  * @attr {'percentage'|'absolute'|'fraction'} value-format - Format of the value: what shows, and what a screen reader hears with "voltooid" after it (default: 'percentage')
  * @attr {'inline'|'tooltip'|'none'} value-display - Where the value shows: inline below the label, in a tooltip, or hidden (default: 'tooltip')
  * @attr {boolean} indeterminate - Renders the rotating elastic arc animation
@@ -241,9 +241,9 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 	}
 
 	/** The value a screen reader hears: as it shows, with "voltooid" after it,
-	 *  and the total after the segments. */
+	 *  and the total after the segments. `value-text` stands in for the total. */
 	get _ariaValueText(): string {
-		if (this.valueText) return this.valueText;
+		if (this.valueText && !this._hasSegmentIndicators) return this.valueText;
 		if (this.indeterminate) return this._t('components.progress-circle.loading-label');
 
 		const completedSuffix = this._t('components.progress-circle.completed-suffix-lowercase-text');
@@ -263,6 +263,11 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 				const valuePart = this._formatValuePart(s.value, pct, true);
 				return s.name ? `${s.name}: ${valuePart}` : valuePart;
 			});
+
+		if (this.valueText) {
+			const listed = this.variant === 'distribution' || allNamed;
+			return [...(listed && segmentIndicatorDescriptions.length ? [segmentIndicatorDescriptions.join(', ')] : []), this.valueText].join('. ');
+		}
 
 		if (this.variant === 'distribution') {
 			return segmentIndicatorDescriptions.join(', ');

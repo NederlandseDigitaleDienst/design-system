@@ -131,6 +131,22 @@ describe('nldd-progress-bar', () => {
 		expect(track.getAttribute('aria-valuetext')).toBe('Aan het laden');
 	});
 
+	it('says the segments before value-text', async () => {
+		const spoken = async (attributes: string, second = 'name="Video"') => {
+			el = await fixture(`<nldd-progress-bar text="Opslag" value-text="350 GB van 500 GB" ${attributes}>
+				<nldd-progress-bar-segment-indicator name="Foto" value="40"></nldd-progress-bar-segment-indicator>
+				<nldd-progress-bar-segment-indicator ${second} value="20"></nldd-progress-bar-segment-indicator>
+			</nldd-progress-bar>`);
+			await waitForUpdate(el);
+			const text = el.shadowRoot!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuetext');
+			cleanup(el);
+			return text;
+		};
+		expect(await spoken('variant="distribution"')).toBe('Foto: 40%, Video: 20%. 350 GB van 500 GB');
+		expect(await spoken('')).toBe('Foto: 40%, Video: 20%. 350 GB van 500 GB');
+		expect(await spoken('', '')).toBe('350 GB van 500 GB');
+	});
+
 	it('says the value as it shows: value-text as written, a fraction in words', async () => {
 		const spoken = async (attributes: string) => {
 			el = await fixture(`<nldd-progress-bar value="2" max="3" ${attributes}></nldd-progress-bar>`);
