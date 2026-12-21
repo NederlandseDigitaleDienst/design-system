@@ -25164,7 +25164,7 @@
               }
             }
           ],
-          "description": "Set the selected lines to a list of `type`, replacing any existing list\nmarker; `'none'` strips it. Ordered items are numbered within the selection.\nUnlike the toggles, this cleanly switches between list types (for a picker)."
+          "description": "Set the selected lines to a list of `type`, replacing any existing list\nmarker; `'none'` strips it. Ordered items are numbered within the selection,\nwith the sign (`.` or `)`) of the list they are in or come to stand in.\nUnlike the toggles, this cleanly switches between list types (for a picker)."
         },
         {
           "kind": "function",
@@ -25894,7 +25894,7 @@
           "type": {
             "text": "Extension"
           },
-          "default": "[ // Prec.highest so this beats the markdown language's deleteMarkupBackward, // which would otherwise leave alignment whitespace when a non-first list // marker is backspaced. Falls through (returns false) off a list marker. Prec.highest(keymap.of([{ key: 'Backspace', run: clearListMarkerBackward }])), keymap.of([ { key: 'Mod-b', run: (view) => { toggleInlineWrap(view, '**', 'StrongEmphasis'); return true; } }, { key: 'Mod-i', run: (view) => { toggleInlineWrap(view, '*', 'Emphasis'); return true; } }, { key: 'Mod-e', run: (view) => { toggleInlineWrap(view, '`', 'InlineCode'); return true; } }, { key: 'Mod-k', run: (view) => { toggleLink(view); return true; } }, // A mention deletes in two steps: the first Backspace/Delete next to it // selects the whole token, the second removes it. { key: 'Backspace', run: (view) => selectMentionBeforeDelete(view, -1) }, { key: 'Delete', run: (view) => selectMentionBeforeDelete(view, 1) }, // Cmd/Ctrl+] and +[ nest and un-nest list items. defaultKeymap binds them // to indentMore/indentLess, whose four-space indent turns plain text into // an indented code block. Consumed here in every case: off a list item // they do nothing, which beats a code block nobody asked for. { key: 'Mod-]', run: (view) => { indentListItems(view); return true; } }, { key: 'Mod-[', run: (view) => { outdentListItems(view); return true; } }, // The browser deletes where the editor has nothing to add, so the // spelling marks on the line stay (see leaveDeletionToBrowser). { key: 'Backspace', run: (view) => !leaveDeletionToBrowser(view, 'Backspace') && deleteCharBackward(view), shift: deleteCharBackward }, { key: 'Delete', run: (view) => !leaveDeletionToBrowser(view, 'Delete') && deleteCharForward(view) }, ...defaultKeymap.filter((binding) => binding.key !== 'Backspace' && binding.key !== 'Delete'), ...historyKeymap, ]), ]",
+          "default": "[ // Prec.highest so this beats the markdown language's deleteMarkupBackward, // which would otherwise leave alignment whitespace when a non-first list // marker is backspaced. Falls through (returns false) off a list marker. Prec.highest(keymap.of([{ key: 'Backspace', run: clearListMarkerBackward }])), keymap.of([ { key: 'Mod-b', run: (view) => { toggleInlineWrap(view, '**', 'StrongEmphasis'); return true; } }, { key: 'Mod-i', run: (view) => { toggleInlineWrap(view, '*', 'Emphasis'); return true; } }, { key: 'Mod-e', run: (view) => { toggleInlineWrap(view, '`', 'InlineCode'); return true; } }, { key: 'Mod-k', run: (view) => { toggleLink(view); return true; } }, // A mention deletes in two steps: the first Backspace/Delete next to it // selects the whole token, the second removes it. { key: 'Backspace', run: (view) => selectMentionBeforeDelete(view, -1) }, { key: 'Delete', run: (view) => selectMentionBeforeDelete(view, 1) }, // Cmd/Ctrl+] and +[ nest and un-nest list items. defaultKeymap binds them // to indentMore/indentLess, whose four-space indent turns plain text into // an indented code block. Consumed here in every case: off a list item // they do nothing, which beats a code block nobody asked for. { key: 'Mod-]', run: (view) => { indentListItems(view); return true; } }, { key: 'Mod-[', run: (view) => { outdentListItems(view); return true; } }, // The browser deletes where the editor has nothing to add, so the // spelling marks on the line stay (see leaveDeletionToBrowser). { key: 'Backspace', run: (view) => !leaveDeletionToBrowser(view, 'Backspace') && deleteCharBackward(view), shift: deleteCharBackward }, { key: 'Delete', run: (view) => !leaveDeletionToBrowser(view, 'Delete') && deleteCharForward(view) }, // Escape would drop the selection first. As in a native field, it is for // what is around the editor: an edit that stops, or a sheet that closes. ...defaultKeymap.filter(({ key }) => key !== 'Backspace' && key !== 'Delete' && key !== 'Escape'), ...historyKeymap, ]), ]",
           "description": "The editor's keys: the formatting shortcuts, the two-step mention delete, list\nnesting, and CodeMirror's defaults and history with Backspace and Delete taken\nover."
         }
       ],
@@ -26212,6 +26212,66 @@
           "description": "The list items above `lineNumber` that a new item can sit under or next to,\nnearest first, each less indented than the one before: the item above, its\nparent, and so on. Stops where the list ends (two blank lines, or text\nwithout indent after a blank line)."
         },
         {
+          "kind": "function",
+          "name": "signAbove",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "state",
+              "type": {
+                "text": "EditorState"
+              }
+            },
+            {
+              "name": "lineNumber",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "col",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "The sign after the numbers (`.` or `)`) of the ordered list above that an item\nat `col` goes on with, or null when it does not follow one."
+        },
+        {
+          "kind": "function",
+          "name": "signChange",
+          "return": {
+            "type": {
+              "text": "{ from: number; to: number; insert: string }[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "state",
+              "type": {
+                "text": "EditorState"
+              }
+            },
+            {
+              "name": "lineNumber",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "col",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "What a numbered item that moves to `col` changes about its sign, to go on with\nthe list there: with the other sign it would start a list of its own."
+        },
+        {
           "kind": "variable",
           "name": "listMarkerInput",
           "type": {
@@ -26250,6 +26310,22 @@
           "name": "itemsAbove",
           "declaration": {
             "name": "itemsAbove",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.list-input.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "signAbove",
+          "declaration": {
+            "name": "signAbove",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.list-input.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "signChange",
+          "declaration": {
+            "name": "signChange",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.list-input.ts"
           }
         },
@@ -26771,7 +26847,7 @@
               }
             }
           ],
-          "description": "Whether a list shows. Right after each letter its status is pending for a\nmoment, with nothing in view: Enter then sends, and Escape is for what is\naround the editor."
+          "description": "Whether a list shows. Without one Enter sends, and Escape is for what is\naround the editor."
         },
         {
           "kind": "function",
@@ -26987,7 +27063,7 @@
               }
             }
           ],
-          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new line that continues a list or\na quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from\na code block or a typeahead, except on a task line, where it checks the task."
+          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new line that continues a list or\na quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from\na code block or a typeahead, except on a task line, where it checks the task.\nHeld down it sends no more than once: the repeats do nothing."
         }
       ],
       "exports": [
@@ -47175,6 +47251,14 @@
               "readonly": true
             }
           ],
+          "events": [
+            {
+              "name": "SCROLLER_CHANGE_EVENT",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
           "attributes": [
             {
               "name": "background",
@@ -47876,7 +47960,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The required root shell of a Nederlandse Digitale Dienst application. Always contains a split view or an nldd-page as direct content. The document font comes from the package stylesheet (`@nldd/design-system/styles`), not from this component: it gives `body` the body font and content color as soon as a shell is on the page, inside `@layer reset` so any rule of your own wins. Import only the tokens (`/styles/tokens`) and text you write in the light DOM keeps the browser default. Set background=\"tinted\" to give the whole application a tinted background. All descendants read --context-background-color via --_shell-background-color automatically. Individual components can override locally with their own background attribute. The same background color is forced on `document.body` so that browser- chrome surfaces (iOS overscroll bounce, status bar, page-margin areas) blend with the app instead of revealing the user-agent's default white. Cleared when the shell disconnects. The app scrolls the DOCUMENT (root mode) or lets each `nldd-page` scroll inside its pane (nested mode). The mode is derived from the outermost horizontal split view: one column means the document scrolls, several columns mean the panes do. An app without such a split view is a single column at every width and therefore scrolls the document too. Nested scrolling would cost it the rubber-band and the collapsing browser toolbar on iOS for nothing. Set `--context-scroll-mode` on the `nldd-shell` itself to override the derived mode, in a media query when it differs by width; an inherited value loses from it. `nested` suits a screen whose sticky footer has to stay still: while the document scrolls, Safari bounces the footer along. In nested scroll mode `overscroll-behavior: none` is set on `document.documentElement` and `document.body` while the shell is connected. Combined with `overscroll-behavior: contain` on `nldd-page`'s scroll target, this prevents iOS rubber-band on the viewport when scroll gestures land outside an `nldd-page` (e.g. on a top-bar). In root scroll mode the document itself is the scroller, so this is lifted to let the native rubber-band happen, except while an nldd-messenger in view fills its page: the document has nothing to scroll then, and Safari would bounce the field along with it. Cleared on last disconnect.",
+          "description": "The required root shell of a Nederlandse Digitale Dienst application. Always contains a split view or an nldd-page as direct content. The document font comes from the package stylesheet (`@nldd/design-system/styles`), not from this component: it gives `body` the body font and content color as soon as a shell is on the page, inside `@layer reset` so any rule of your own wins. Import only the tokens (`/styles/tokens`) and text you write in the light DOM keeps the browser default. Set background=\"tinted\" to give the whole application a tinted background. All descendants read --context-background-color via --_shell-background-color automatically. Individual components can override locally with their own background attribute. The same background color is forced on `document.body` so that browser- chrome surfaces (iOS overscroll bounce, status bar, page-margin areas) blend with the app instead of revealing the user-agent's default white. Cleared when the shell disconnects. The app scrolls the DOCUMENT (root mode) or lets each `nldd-page` scroll inside its pane (nested mode). The mode is derived from the outermost horizontal split view: one column means the document scrolls, several columns mean the panes do. An app without such a split view is a single column at every width and therefore scrolls the document too. Nested scrolling would cost it the rubber-band and the collapsing browser toolbar on iOS for nothing. Set `--context-scroll-mode` on the `nldd-shell` itself to override the derived mode, in a media query when it differs by width; an inherited value loses from it. The shell reads it as it comes into the page and on a resize, so have it there before that. `nested` suits a screen whose sticky footer has to stay still: while the document scrolls, Safari bounces the footer along. In nested scroll mode `overscroll-behavior: none` is set on `document.documentElement` and `document.body` while the shell is connected. Combined with `overscroll-behavior: contain` on `nldd-page`'s scroll target, this prevents iOS rubber-band on the viewport when scroll gestures land outside an `nldd-page` (e.g. on a top-bar). In root scroll mode the document itself is the scroller, so this is lifted to let the native rubber-band happen, except while an nldd-messenger in view fills its page: the document has nothing to scroll then, and Safari would bounce the field along with it. Cleared on last disconnect.",
           "name": "NLDDShell",
           "members": [
             {
@@ -53558,7 +53642,7 @@
               },
               "default": "false",
               "fieldName": "disabled",
-              "description": "Disabled state, also of the editor and the controls in `start` and `end`"
+              "description": "Disabled state, also of the editor, the attachments and the controls in `start` and `end`"
             },
             {
               "name": "translations",
@@ -65274,6 +65358,24 @@
       "declarations": [
         {
           "kind": "function",
+          "name": "textWithBreaks",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "element",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "The text of code, where a `<br>` is a new line like any other."
+        },
+        {
+          "kind": "function",
           "name": "hasMarkup",
           "return": {
             "type": {
@@ -65317,6 +65419,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "textWithBreaks",
+          "declaration": {
+            "name": "textWithBreaks",
+            "module": "src/utilities/html-to-markdown.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "hasMarkup",
@@ -66482,6 +66592,16 @@
               "default": "0"
             },
             {
+              "kind": "field",
+              "name": "_waiting",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The text that waits for its frames."
+            },
+            {
               "kind": "method",
               "name": "say",
               "return": {
@@ -66498,6 +66618,24 @@
                 }
               ],
               "description": "Says `text`, also when the region says it already."
+            },
+            {
+              "kind": "method",
+              "name": "add",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "text",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Says `text` after a text that still waits, rather than in its place: for\nwhat comes in shortly after each other, such as one file after another."
             },
             {
               "kind": "method",
@@ -68940,6 +69078,24 @@
         },
         {
           "kind": "function",
+          "name": "focusFirstWithin",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "container",
+              "type": {
+                "text": "HTMLElement"
+              }
+            }
+          ],
+          "description": "Focuses `container`, or else the first element in it that takes the focus: a\ncomponent of the app can stand in an element around it. Returns whether\nsomething did. `focusAsLastInput` decides on the ring."
+        },
+        {
+          "kind": "function",
           "name": "focusIsFree",
           "return": {
             "type": {
@@ -69051,6 +69207,14 @@
           "name": "focusAsLastInput",
           "declaration": {
             "name": "focusAsLastInput",
+            "module": "src/utilities/return-focus.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusFirstWithin",
+          "declaration": {
+            "name": "focusFirstWithin",
             "module": "src/utilities/return-focus.ts"
           }
         },
@@ -69224,6 +69388,15 @@
           },
           "default": "'nldd-single-column-change'",
           "description": "Bubbling + composed event a horizontal split view fires when it collapses to\n(or expands out of) a single visible column. nldd-shell listens for it to\nderive the document-vs-nested scroll mode."
+        },
+        {
+          "kind": "variable",
+          "name": "SCROLLER_CHANGE_EVENT",
+          "type": {
+            "text": "string"
+          },
+          "default": "'nldd-scroller-change'",
+          "description": "An nldd-page fires it when another element scrolls it than before: once it has\nrendered, as a bar turns sticky or not, and as its scroll mode changes. It\ndoes not bubble."
         },
         {
           "kind": "function",
@@ -69436,6 +69609,14 @@
           "name": "SINGLE_COLUMN_CHANGE_EVENT",
           "declaration": {
             "name": "SINGLE_COLUMN_CHANGE_EVENT",
+            "module": "src/utilities/scroll-mode-controller.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SCROLLER_CHANGE_EVENT",
+          "declaration": {
+            "name": "SCROLLER_CHANGE_EVENT",
             "module": "src/utilities/scroll-mode-controller.ts"
           }
         },
