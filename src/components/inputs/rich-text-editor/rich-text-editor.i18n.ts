@@ -6,7 +6,8 @@ export const nlddRichTextEditorTranslations = {
 	// annotations on the range, {noun} is the singular/plural noun below, and {quote}
 	// is the (truncated) annotated text.
 	'components.rich-text-editor.annotation-count-label': "{count} {noun} op '{quote}'",
-	// The noun used in annotation-count-label: singular for one annotation, plural for more.
+	// The noun used in annotation-count-label: singular for one annotation, plural
+	// for more.
 	'components.rich-text-editor.annotation-singular-lowercase': 'annotatie',
 	'components.rich-text-editor.annotation-plural-lowercase': 'annotaties',
 	// Shown where a typeahead list would be when it has no candidates. The first

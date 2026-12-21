@@ -343,7 +343,6 @@ export const messageStyles = css`
 		min-width: calc(var(--_message-bubble-time-room) + 2 * var(--_message-bubble-padding-inline));
 	}
 
-
 	/* ## Time in a bubble */
 
 	.message--bubble.has-time .message__main {
@@ -769,7 +768,8 @@ export const messageStyles = css`
 	}
 
 	/* A container measures itself, so it has no width of its own to shrink to.
-	   !important: any style of the app on a slotted element beats a ::slotted rule without it. */
+	   !important: any style of the app on a slotted element beats a ::slotted rule
+	   without it. */
 	::slotted(nldd-container[slot="footer"]) {
 		justify-self: stretch !important;
 	}

@@ -376,7 +376,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	static override styles = messageStyles;
 
-
 	@property({ type: String, reflect: true })
 	variant?: MessageVariant;
 
@@ -1391,7 +1390,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	};
 
 	private _openReactionsAt(button: Element, target: NLDDPopover | NLDDMenu | null): void {
-		// Its own emoji come on the first hover or focus; a click without either opens them here.
+		// Its own emoji come on the first hover or focus; a click without either
+		// opens them here.
 		if (!this.reactionPopover && !this._reactionsReady) {
 			void this._showAt(button);
 			return;

@@ -373,7 +373,8 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 	it('sets no limit for max-rows="0" in markup', async () => {
 		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
 		expect(mask().maxHeight).not.toBe('none');
-		// As a framework binding writes it: the attribute stays, and is not reflected away.
+		// As a framework binding writes it: the attribute stays, and is not reflected
+		// away.
 		el.setAttribute('max-rows', '0');
 		await waitForUpdate(el);
 		expect(el.getAttribute('max-rows')).toBe('0');

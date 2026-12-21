@@ -162,7 +162,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	constructor() {
 		super();
-		// Before any listener on the composer, htmx's included: the message stays in the field.
+		// Before any listener on the composer, htmx's included: the message stays in
+		// the field.
 		this.addEventListener('send', this._handleSend, { capture: true });
 		this.addEventListener('action', this._handleAction, { capture: true });
 		this.addEventListener('focusin', this._handleFocusIn);

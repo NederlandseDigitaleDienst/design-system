@@ -282,7 +282,8 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 		icons: new Set(data.icons),
 		anyChildAttrs: Object.assign({}, ...Object.values(data.tags).map((tag) => tag.childAttrs)),
 		anyDescendantAttrs: Object.assign({}, ...Object.values(data.tags).map((tag) => tag.descendantAttrs ?? {})),
-		// Set on any element, such as `rich-text-editor-for` on a toolbar elsewhere on the page.
+		// Set on any element, such as `rich-text-editor-for` on a toolbar elsewhere
+		// on the page.
 		globalAttrs: Object.assign({}, ...Object.values(data.tags).map((tag) => tag.globalAttrs ?? {})),
 		translations: data.translations ?? {},
 		removedKeys: data.removedKeys ?? {},

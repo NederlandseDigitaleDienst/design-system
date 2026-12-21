@@ -89,7 +89,8 @@ describe('nldd-rich-text-editor – max-rows', () => {
 		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst" rows="1" max-rows="3"></nldd-rich-text-editor>');
 		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;
 		expect(getComputedStyle(scroller).maxHeight).not.toBe('none');
-		// As a framework binding writes it: the attribute stays, and is not reflected away.
+		// As a framework binding writes it: the attribute stays, and is not reflected
+		// away.
 		el.setAttribute('max-rows', '0');
 		await waitForUpdate(el);
 		expect(el.getAttribute('max-rows')).toBe('0');

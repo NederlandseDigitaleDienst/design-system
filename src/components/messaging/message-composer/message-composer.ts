@@ -20,19 +20,19 @@
  * textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in
  * the `toolbar` of the editor: the composer hands them to its editor, sets the
  * `size` of the toolbar to `sm`, the size of the other controls, and puts it
- * above the text at the full width. It shows while there is text, and from
- * when the focus comes in the text or the toolbar until it leaves the composer
- * and a menu, popover or dialog it went into: empty and without focus, the
- * composer is one row, as without an editor. A control such as the paperclip opens nothing.
- * Tab goes from `start` to the text, which shows the toolbar, then to the
- * toolbar and then to `end`. With only the send button the text stays beside
- * it until it would scroll there, as in the plain field.
- * With controls in `start` or `end`, the text gets the full width once the
- * toolbar shows, and the controls go in a row under it, as in the chat apps
- * with formatting; without a toolbar, once the text does not fit on one line
- * beside them, as in the plain field. Past ten rows, or 40% of the messenger, the text scrolls
- * inside the editor. The ring goes round the composer while the text has
- * focus; a control in the toolbar has its own.
+ * above the text at the full width. It shows while there is text, and from when
+ * the focus comes in the text or the toolbar until it leaves the composer and a
+ * menu, popover or dialog it went into: empty and without focus, the composer
+ * is one row, as without an editor. A control such as the paperclip opens
+ * nothing. Tab goes from `start` to the text, which shows the toolbar, then to
+ * the toolbar and then to `end`. With only the send button the text stays
+ * beside it until it would scroll there, as in the plain field. With controls
+ * in `start` or `end`, the text gets the full width once the toolbar shows, and
+ * the controls go in a row under it, as in the chat apps with formatting;
+ * without a toolbar, once the text does not fit on one line beside them, as in
+ * the plain field. Past ten rows, or 40% of the messenger, the text scrolls
+ * inside the editor. The ring goes round the composer while the text has focus;
+ * a control in the toolbar has its own.
  *
  * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a
  * touch screen Enter starts a new line and the button sends, as in the
@@ -263,10 +263,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  its ring after a click too, as a text field does. See focusAsLastInput. */
 	static isTextEntry = true;
 
-
 	/** @internal The controls in `attachment-action`, `start` and `end`: their size and their disabled state. */
 	_buttons = new FieldButtonController(this, ['attachment-action', 'start', 'end']);
-
 
 	@property({ type: String })
 	placeholder = '';
@@ -282,7 +280,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	@property({ type: Boolean, reflect: true, attribute: 'no-collapse' })
 	noCollapse = false;
-
 
 	@property({ type: Boolean, reflect: true })
 	busy = false;
@@ -525,7 +522,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal Focus from anywhere but a press in the text, such as a click on
 	 *  the counter, Tab or `focus()`, puts the caret back where it was, or after
-	 *  the text the first time: you go on writing. The browser puts it at the start. */
+	 *  the text the first time: you go on writing. The browser puts it at the
+	 *  start. */
 	_handleTextFocus = (): void => {
 		const textarea = this._textarea;
 		if (!textarea || this._pressingText) return;

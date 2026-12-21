@@ -144,7 +144,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	@property({ type: Boolean, reflect: true })
 	loading = false;
 
-	// Not reflected: it changes many times a second, and a value that is not a number would be written back.
+	// Not reflected: it changes many times a second, and a value that is not a
+	// number would be written back.
 	@property({ type: Number })
 	progress: number | null = null;
 

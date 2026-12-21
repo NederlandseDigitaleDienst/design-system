@@ -122,9 +122,9 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 	@property({ type: Boolean, reflect: true })
 	wrap = false;
 
-	/** @internal Reflects when the copy button is suppressed because the
-	 *  Clipboard API is unavailable, so the CSS can drop
-	 *  the reserved actions space just like it does for no-copy. */
+	/** @internal Reflects when the copy button is suppressed because the Clipboard
+	 *  API is unavailable, so the CSS can drop the reserved actions space just
+	 *  like it does for no-copy. */
 	@property({ type: Boolean, reflect: true, attribute: 'copy-unavailable' })
 	_copyUnavailable = false;
 
@@ -155,8 +155,8 @@ export class NLDDCodeViewer extends withTranslations(NLDDCodeMirrorElement, nldd
 	private _mutationObserver?: MutationObserver;
 
 	/* The copy button only renders when the user hasn't opted out (no-copy) AND
-	 * the Clipboard API can actually work here. Off https the
-	 * button would be dead, so we hide it rather than flash a failure. */
+	 * the Clipboard API can actually work here. Off https the button would be
+	 * dead, so we hide it rather than flash a failure. */
 	public get _canCopy(): boolean {
 		return !this.noCopy && isClipboardAvailable();
 	}

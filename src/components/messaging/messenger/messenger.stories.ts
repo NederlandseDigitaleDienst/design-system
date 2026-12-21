@@ -12,9 +12,10 @@ import '../../navigation/top-title-bar/top-title-bar.js';
 import { fromTyped } from '../../../patterns/message-text.js';
 
 /**
- * `nldd-messenger` is een gesprek met het veld eronder: de berichten scrollen, het
- * veld blijft staan. In een pagina over meer dan het gesprek is het een blok met een
- * rand. Direct in een `nldd-page` vult het vanzelf de pagina, zonder rand.
+ * `nldd-messenger` is een gesprek met het veld eronder: de berichten scrollen,
+ * het veld blijft staan. In een pagina over meer dan het gesprek is het een
+ * blok met een rand. Direct in een `nldd-page` vult het vanzelf de pagina,
+ * zonder rand.
  */
 export default {
 	title: 'Components/Messaging/Messenger',

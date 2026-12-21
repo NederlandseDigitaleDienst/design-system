@@ -76,7 +76,8 @@ describe('patroon: chat', () => {
 		document.body.append(root);
 		await waitForUpdate(root.querySelector('nldd-message')!);
 		root.querySelector('nldd-message-composer')!.dispatchEvent(new CustomEvent('send', { detail: { value: 'Is gelukt.' } }));
-		// Your own name beside your own avatar, as in a group nothing else says it is you.
+		// Your own name beside your own avatar, as in a group nothing else says it is
+		// you.
 		for (const own of root.querySelectorAll('nldd-message[outgoing]')) {
 			expect(own.getAttribute('author')).toBe(own.querySelector(':scope > nldd-avatar')!.getAttribute('name'));
 		}

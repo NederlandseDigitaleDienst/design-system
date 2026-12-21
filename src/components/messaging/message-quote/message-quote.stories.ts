@@ -100,7 +100,8 @@ export const MetDismissible = {
 };
 
 /** In `slot="quote"` staat het boven de tekst van het antwoord: in een bubbel
- *  op het vlak van de bubbel, en in een `plain` bericht onder de naam en de tijd. */
+ *  op het vlak van de bubbel, en in een `plain` bericht onder de naam en de
+ *  tijd. */
 export const InEenBericht = {
 	name: 'In een bericht',
 	render: () => html`

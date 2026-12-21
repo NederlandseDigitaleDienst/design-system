@@ -184,7 +184,6 @@ export const richTextEditorStyles = css`
 		}
 	}
 
-
 	/* ## Read-only */
 
 	/* As a read-only text field: the tint and border of a field you cannot
@@ -193,7 +192,6 @@ export const richTextEditorStyles = css`
 		--_rich-text-editor-background-color: var(--semantics-input-fields-is-read-only-background-color);
 		--_rich-text-editor-input-field-border-color: var(--semantics-input-fields-is-read-only-border-color);
 	}
-
 
 	/* ## Embedded */
 
@@ -349,9 +347,10 @@ export const richTextEditorStyles = css`
 		visibility: hidden;
 	}
 
-	/* Prominent accent caret in both variants (the input-field variant additionally has the focus
-	   ring). The doubled class is purely for specificity — it outweighs
-	   CodeMirror's theme cursor color without depending on an attribute. */
+	/* Prominent accent caret in both variants (the input-field variant
+	   additionally has the focus ring). The doubled class is purely for
+	   specificity — it outweighs CodeMirror's theme cursor color without depending
+	   on an attribute. */
 	:host .cm-cursor.cm-cursor {
 		/* accent-700: it keeps a >=525 lightness gap from both the base and tinted
 		   surfaces in light and dark (accent-600 fell just short on white), so the
@@ -580,7 +579,6 @@ export const richTextEditorStyles = css`
 		background-color: var(--_rich-text-editor-code-token-is-selected-background-color);
 	}
 
-
 	.cm-md-mention-token {
 		position: relative;
 		padding-block: var(--_rich-text-editor-token-block-padding-fit);
@@ -681,7 +679,8 @@ export const richTextEditorStyles = css`
 	}
 
 	/* A native selection over a mention keeps its text light on the filled accent.
-	   :host bumps specificity so it wins over .cm-content ::selection wherever it sits. */
+	   :host bumps specificity so it wins over .cm-content ::selection wherever it
+	   sits. */
 	:host .cm-md-mention-token ::selection {
 		--context-content-color: var(--_rich-text-editor-mention-token-is-selected-content-color);
 		color: var(--_rich-text-editor-mention-token-is-selected-content-color);
@@ -697,8 +696,9 @@ export const richTextEditorStyles = css`
 		color: var(--_rich-text-editor-mark-color);
 	}
 
-	/* The markdown highlight style tints the URL token (teal); make its span inherit
-	   the dimmed color so the address reads as secondary, like the surrounding marks. */
+	/* The markdown highlight style tints the URL token (teal); make its span
+	   inherit the dimmed color so the address reads as secondary, like the
+	   surrounding marks. */
 	.cm-md-url span {
 		color: inherit;
 	}
@@ -1075,8 +1075,9 @@ export const richTextEditorStyles = css`
 
 	/* Selected annotation text in a darker yellow: the whole annotation
 	   (.cm-annotation.is-selected) or a slice of a partly-selected one (nested,
-	   .cm-annotation .is-selected). drawSelection's layer sits behind the tint, so this
-	   stands in for the hidden selection; the text takes the strongest content color. */
+	   .cm-annotation .is-selected). drawSelection's layer sits behind the tint, so
+	   this stands in for the hidden selection; the text takes the strongest
+	   content color. */
 	.cm-annotation.is-selected,
 	.cm-annotation .is-selected {
 		background-color: var(--_rich-text-editor-annotation-token-is-selected-background-color);

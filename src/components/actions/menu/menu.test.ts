@@ -4572,7 +4572,8 @@ describe('nldd-menu variant="popover"', () => {
 		const cases = [
 			['variant="popover"', '<button>👍</button>', true],
 			['', '<nldd-menu-item text="Kopieer"></nldd-menu-item>', true],
-			// With a submenu it takes the roomiest side, below, so the levels stay in one place.
+			// With a submenu it takes the roomiest side, below, so the levels stay in
+			// one place.
 			['', '<nldd-menu-item text="Exporteer"><nldd-menu><nldd-menu-item text="Als PDF"></nldd-menu-item></nldd-menu></nldd-menu-item>', false],
 		] as const;
 		for (const [attributes, content, above] of cases) {

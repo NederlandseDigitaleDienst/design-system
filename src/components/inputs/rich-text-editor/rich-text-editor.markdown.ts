@@ -235,9 +235,10 @@ const markDecorationPlugin = ViewPlugin.fromClass(
 /* Hanging indent: wrapped continuation lines of a list item or blockquote align
  * under the first line's text. The leading marker prefix is rendered in
  * monospace (cm-md-listprefix), so its width is exactly prefixLength × the mono
- * advance (--_rich-text-editor-marker-advance). The indent uses that same product, so the first
- * line's text and every wrapped line line up — no per-line measurement, and it
- * holds in both the sans and mono body fonts. Layout-affecting → a StateField. */
+ * advance (--_rich-text-editor-marker-advance). The indent uses that same
+ * product, so the first line's text and every wrapped line line up — no
+ * per-line measurement, and it holds in both the sans and mono body fonts.
+ * Layout-affecting → a StateField. */
 // A task's box belongs to the prefix, so its text wraps under the text, not under the box.
 // So does every marker of a nested construct, spaced or not ("> > >", ">>>",
 // "- > ", "> - "): a deeper level wraps under its own text, and a quote line

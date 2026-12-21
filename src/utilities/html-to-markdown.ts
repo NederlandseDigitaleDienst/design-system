@@ -33,7 +33,8 @@ function escapeText(text: string, inBrackets = false): string {
 		const after = text[at + match.length];
 		if (match === '*' && isSpace(before) && isSpace(after)) return match;
 		if (match === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
-		// Only two at a time mark text, and like `_` not inside a word nor between spaces.
+		// Only two at a time mark text, and like `_` not inside a word nor between
+		// spaces.
 		if (match[0] === '=' && (match.length > 2 || (isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
 		if (match === '<' && !/[a-z/!]/i.test(after ?? '')) return match;
 		return `\\${match}`;

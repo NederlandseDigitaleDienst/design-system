@@ -1,13 +1,13 @@
 /**
  * Nederlandse Digitale Dienst Page Component (Lit + TypeScript)
  *
- * A page layout with optional sticky header and footer.
- * Without either, the host is the scroll container and both are in normal
- * flow. A sticky bar stands outside what scrolls, so it stays still when
- * Safari lets the content bounce past its end: .page__scroll takes over
- * scrolling, with the sticky footer below it. A sticky header is absolute over
- * it, padded by the measured header height. That padding freezes once you
- * scroll, so a collapsing bar cannot drag the content up under the cursor.
+ * A page layout with optional sticky header and footer. Without either, the
+ * host is the scroll container and both are in normal flow. A sticky bar stands
+ * outside what scrolls, so it stays still when Safari lets the content bounce
+ * past its end: .page__scroll takes over scrolling, with the sticky footer
+ * below it. A sticky header is absolute over it, padded by the measured header
+ * height. That padding freezes once you scroll, so a collapsing bar cannot drag
+ * the content up under the cursor.
  *
  * In root-scroll mode (--context-scroll-mode: root, derived upstream by
  * nldd-shell) the page stops owning a scroller: the document scrolls and the

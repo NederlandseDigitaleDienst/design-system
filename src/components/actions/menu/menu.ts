@@ -1485,15 +1485,14 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			? this._cssPx('--_menu-padding')
 			: 0;
 
-		// Drill-in: pick the side from the available space around the
-		// anchor — recomputed every reposition, but content-independent so
-		// a larger submenu never changes it (no mid-chain jump). `flip` is
-		// content-dependent and WOULD jump the stack when a bigger submenu
-		// doesn't fit, so it's dropped here; `size` caps the height and
-		// the menu scrolls internally instead. Re-resolving each time (vs
-		// freezing) keeps it following the anchor on scroll and re-picking
-		// the roomiest side after a close + reopen. Cascade keeps `flip`
-		// (submenus open beside the opener, content-fit matters there).
+		// Drill-in: pick the side from the available space around the anchor —
+		// recomputed every reposition, but content-independent so a larger submenu
+		// never changes it (no mid-chain jump). `flip` is content-dependent and WOULD
+		// jump the stack when a bigger submenu doesn't fit, so it's dropped here;
+		// `size` caps the height and the menu scrolls internally instead.
+		// Re-resolving each time (vs freezing) keeps it following the anchor on
+		// scroll and re-picking the roomiest side after a close + reopen. Cascade
+		// keeps `flip` (submenus open beside the opener, content-fit matters there).
 		// A menu without submenus has no stack to keep still: it keeps its side.
 		const drillIn = this._drillInMode && (this._isSubmenu || this.querySelector('nldd-menu') !== null);
 		const effectivePlacement = drillIn

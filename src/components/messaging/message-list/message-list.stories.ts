@@ -13,12 +13,11 @@ import { fromTyped, streamAnswer } from '../../../patterns/message-text.js';
 /**
  * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een
  * eigen vlak dat scrollt. Meestal staat hij in een `nldd-messenger`, met het
- * veld eronder; los geef je hem zelf een hoogte, of groeit hij met
- * `no-scroll` mee met de pagina. Hij opent bij het nieuwste
- * bericht en blijft daar zolang je er bent; scroll je terug, dan blijf je
- * staan waar je leest. Opeenvolgende berichten van dezelfde persoon horen bij
- * elkaar, en een schermlezer hoort een nieuw bericht van een ander één keer,
- * als het compleet is.
+ * veld eronder; los geef je hem zelf een hoogte, of groeit hij met `no-scroll`
+ * mee met de pagina. Hij opent bij het nieuwste bericht en blijft daar zolang
+ * je er bent; scroll je terug, dan blijf je staan waar je leest. Opeenvolgende
+ * berichten van dezelfde persoon horen bij elkaar, en een schermlezer hoort een
+ * nieuw bericht van een ander één keer, als het compleet is.
  */
 export default {
 	title: 'Components/Messaging/Message List',

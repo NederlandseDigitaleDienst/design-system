@@ -563,7 +563,8 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		await until(() => isTooltipVisible(tooltip.querySelector('nldd-tooltip')!));
 	});
 
-	// The relatedTarget of a focusin stops at a shadow host: the popover inside it is found anyway.
+	// The relatedTarget of a focusin stops at a shadow host: the popover inside it
+	// is found anyway.
 	it('blijft dicht bij focus terug uit een popover in een ander shadow root', async () => {
 		const wrapper = await fixture<HTMLElement>('<div><nldd-tooltip text="Emoji toevoegen"><button>Trigger</button></nldd-tooltip><span></span></div>');
 		el = wrapper;

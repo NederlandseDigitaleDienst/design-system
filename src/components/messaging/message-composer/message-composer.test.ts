@@ -396,7 +396,8 @@ describe('nldd-message-composer', () => {
 			expect(stacked()).toBe(true);
 			expect(part('input').width).toBeCloseTo(part('main').width, 0);
 			expect(part('end').top).toBeGreaterThanOrEqual(part('input').bottom - 1);
-			// Wider, it may fit without scrolling: it stays while it would scroll beside the button.
+			// Wider, it may fit without scrolling: it stays while it would scroll beside
+			// the button.
 			type(el, 'Hallo '.repeat(150));
 			await settle();
 			expect(stacked()).toBe(true);
@@ -569,7 +570,8 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(el);
 			el.focus();
 			textarea(el).setSelectionRange(3, 8);
-			// Away, such as to pick a file, and back: the browser put the caret at the start.
+			// Away, such as to pick a file, and back: the browser put the caret at the
+			// start.
 			textarea(el).blur();
 			textarea(el).setSelectionRange(0, 0);
 			el.focus();

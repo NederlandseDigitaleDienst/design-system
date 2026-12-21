@@ -16,10 +16,10 @@ import type { NLDDMessageComposer } from './message-composer.js';
 
 /**
  * `nldd-message-composer` is het veld waarin je een bericht schrijft, zoals in
- * een chat: de tekst, een verstuurknop en ruimte voor wat bij het bericht hoort.
- * Enter verstuurt, Shift+Enter begint een nieuwe regel. Zonder inhoud heeft het
- * een eigen tekstvak; zet er een `nldd-rich-text-editor` in voor opmaak, mentions en
- * een werkbalk.
+ * een chat: de tekst, een verstuurknop en ruimte voor wat bij het bericht
+ * hoort. Enter verstuurt, Shift+Enter begint een nieuwe regel. Zonder inhoud
+ * heeft het een eigen tekstvak; zet er een `nldd-rich-text-editor` in voor
+ * opmaak, mentions en een werkbalk.
  */
 export default {
 	title: 'Components/Messaging/Message Composer',

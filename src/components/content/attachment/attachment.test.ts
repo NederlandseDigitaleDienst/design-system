@@ -110,7 +110,8 @@ describe('nldd-attachment', () => {
 		await expect.element(tile()).toHaveAccessibleName('Dak.jpg, 2,4 MB');
 		expect([count(read(tile()), 'Dak.jpg'), count(read(tile()), '2,4 MB')]).toEqual([1, 1]);
 
-		// The tooltip only shows them: it describes nothing, and is hidden from a screen reader.
+		// The tooltip only shows them: it describes nothing, and is hidden from a
+		// screen reader.
 		expect(tile().hasAttribute('aria-describedby')).toBe(false);
 		expect($('nldd-tooltip')!.shadowRoot!.querySelector('.tooltip')!.getAttribute('aria-hidden')).toBe('true');
 	});

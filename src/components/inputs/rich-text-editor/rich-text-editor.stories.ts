@@ -41,9 +41,9 @@ npm run test:a11y
 \`\`\``;
 
 /* The formatting toolbar of the stories: markup only. Each control names its
- * command in `rich-text-editor-command`, and the editor runs it and keeps its state,
- * in the toolbar and in its overflow menu alike. `slot` puts it in the editor's
- * frame; `editorId` points it at an editor elsewhere on the page. */
+ * command in `rich-text-editor-command`, and the editor runs it and keeps its
+ * state, in the toolbar and in its overflow menu alike. `slot` puts it in the
+ * editor's frame; `editorId` points it at an editor elsewhere on the page. */
 function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } = {}) {
 	return html`
 		<nldd-toolbar
@@ -158,9 +158,10 @@ function formatToolbar({ slot, editorId }: { slot?: string; editorId?: string } 
 }
 
 /**
- * `nldd-rich-text-editor` is een markdown-editor die de opmaak in de tekst zelf toont:
- * vet is vet en koppen zijn groter, terwijl de markdown-tekens gedimd zichtbaar
- * blijven. Het document blijft gewone markdown, dus de inhoud blijft overal bruikbaar.
+ * `nldd-rich-text-editor` is een markdown-editor die de opmaak in de tekst zelf
+ * toont: vet is vet en koppen zijn groter, terwijl de markdown-tekens gedimd
+ * zichtbaar blijven. Het document blijft gewone markdown, dus de inhoud blijft
+ * overal bruikbaar.
  */
 export default {
 	title: 'Components/Inputs/Rich Text Editor',

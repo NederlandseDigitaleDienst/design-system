@@ -73,8 +73,9 @@ describe('nldd-rich-text-editor annotation caret', () => {
 	// An annotation that opens the document puts its start sentinel at position 0,
 	// where the caret also sits on mount — so CodeMirror asks that widget for the
 	// caret coords on every measure. The widget measures the text before it, which
-	// at position 0 is the widget itself: that used to loop forever and spin a core
-	// (the test still passed, the run just never finished). See rich-text-editor.caret.ts.
+	// at position 0 is the widget itself: that used to loop forever and spin a
+	// core (the test still passed, the run just never finished). See
+	// rich-text-editor.caret.ts.
 	it('renders an annotation that opens the document without spinning', async () => {
 		el = await make('alpha beta gamma', [{ id: 'a1', start: 0, end: 10, quote: 'alpha beta' }]);
 		expect(el.value).toBe('alpha beta gamma');

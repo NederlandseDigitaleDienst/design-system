@@ -18,12 +18,13 @@ import { textCaretBox } from './rich-text-editor.caret.js';
  * light tint with a count badge. Anchored by CLEAN character offsets, mapped through
  * edits.
  *
- * To let the caret rest on both sides of an annotation edge — just inside it and
- * just outside — each group carries a zero-width sentinel character in the CM
- * document at its start and end (a real document offset either side of the
- * boundary). The end sentinel renders as the badge; the start sentinel collapses to
- * nothing. Sentinels live only in the CM document — never in `value`, the clipboard
- * or the form (the host strips them). See rich-text-editor.annotation-sentinels.ts. */
+ * To let the caret rest on both sides of an annotation edge — just inside it
+ * and just outside — each group carries a zero-width sentinel character in the
+ * CM document at its start and end (a real document offset either side of the
+ * boundary). The end sentinel renders as the badge; the start sentinel
+ * collapses to nothing. Sentinels live only in the CM document — never in
+ * `value`, the clipboard or the form (the host strips them). See
+ * rich-text-editor.annotation-sentinels.ts. */
 
 export interface Annotation {
 	/** Stable id, owned by the consumer. */

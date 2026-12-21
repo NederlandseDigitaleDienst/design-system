@@ -151,10 +151,10 @@ export function canPlaceSentinel(cleanText: string, pos: number, _kind: 'start' 
 		// an annotation opening the line (e.g. right after "- ") keeps both caret stops.
 		if (pos < markerEnd) return false;
 	}
-	// Inside a strikethrough or highlight run on this line: an odd number of
-	// `~~` or `==` before pos. A highlight takes exactly two `=`, so `a === b`
-	// opens none, and never inside a word (see rich-text-editor.text-highlight.ts). Inline code is quoted as it is,
-	// so its marks open nothing either.
+	// Inside a strikethrough or highlight run on this line: an odd number of `~~`
+	// or `==` before pos. A highlight takes exactly two `=`, so `a === b` opens
+	// none, and never inside a word (see rich-text-editor.text-highlight.ts).
+	// Inline code is quoted as it is, so its marks open nothing either.
 	const prose = lineText.replace(/(`+)(?!`)(.*?[^`])\1(?!`)/g, (code) => ' '.repeat(code.length));
 	const before = prose.slice(0, pos - lineStart);
 	return (before.match(/~~/g) ?? []).length % 2 === 0 && (before.match(/(?<!=)(?<![\p{L}\p{N}])==(?!=)|(?<!=)==(?![\p{L}\p{N}=])/gu) ?? []).length % 2 === 0;

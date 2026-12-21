@@ -21,16 +21,15 @@
  * Controls without the attribute, such as a send button, are left alone.
  *
  * There is no built-in toolbar: which controls, in what order, is the app's. A
- * consumer can also drive formatting itself via the
- * command methods (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/
+ * consumer can also drive formatting itself via the command methods
+ * (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/
  * toggleTextHighlight/
  * toggleHeading/toggleBulletList/toggleTaskList/toggleQuote/toggleLink/runCommand
- * to toggle, and
- * setHeading/setList for picker-style "set" semantics), reads the active formats
- * with getState(), listens to the state-change event to render toggle
- * states, forwards padding clicks with focusFromPoint() and puts the caret after
- * the last character with focusAtEnd(). Cmd/Ctrl+B/I/E/K are bound out of the
- * box.
+ * to toggle, and setHeading/setList for picker-style "set" semantics), reads
+ * the active formats with getState(), listens to the state-change event to
+ * render toggle states, forwards padding clicks with focusFromPoint() and puts
+ * the caret after the last character with focusAtEnd(). Cmd/Ctrl+B/I/E/K are
+ * bound out of the box.
  *
  * Enter in a list or a quote puts the next marker down, and Enter on an empty
  * item ends the list, or steps one level out of a nested one. A marker typed
@@ -60,21 +59,23 @@
  * edge that copies the code without its fences and says "Gekopieerd" or
  * "Kopiëren mislukt", as the code viewer does: the outcome stays while the
  * pointer or the focus is on the button, and goes when you leave it, press
- * Escape or go on in the editor. In an editable editor the button
- * is no tab stop (select and copy is the keyboard route); read-only or disabled
- * it can be focused. Where the browser does not allow copying (without https, or in an iframe of another site without `allow="clipboard-write"`) there is no button. Commands keep focus on the editor. An inline toggle wraps
- * the selected text (whitespace at its edges stays outside the markers), unwraps
- * a run the caret is in, and with the caret at the very end of a run steps out
- * of it. Bold that a typed space has broken (`**woord **`) keeps its styling
- * while the caret is inside; the space moves outside the markers when the caret
- * leaves. insertAtCursor(text) puts text at the caret and replaceRange(from, to,
- * text) writes at the same clean offsets getSelection() reads. applyChanges(changes)
- * takes text from outside, such as what a collaborator types, without moving the
- * caret or entering the user's undo history. An @-mention typeahead
- * (mentionSource) collapses to an atomic token, further typeahead lists on their
- * own trigger (typeaheads) write what you tell them to, and a W3C-style annotation overlay
- * (annotations) marks ranges with a light tint and a count badge without touching
- * the underlying text.
+ * Escape or go on in the editor. In an editable editor the button is no tab
+ * stop (select and copy is the keyboard route); read-only or disabled it can be
+ * focused. Where the browser does not allow copying (without https, or in an
+ * iframe of another site without `allow="clipboard-write"`) there is no button.
+ * Commands keep focus on the editor. An inline toggle wraps the selected text
+ * (whitespace at its edges stays outside the markers), unwraps a run the caret
+ * is in, and with the caret at the very end of a run steps out of it. Bold that
+ * a typed space has broken (`**woord **`) keeps its styling while the caret is
+ * inside; the space moves outside the markers when the caret leaves.
+ * insertAtCursor(text) puts text at the caret and replaceRange(from, to, text)
+ * writes at the same clean offsets getSelection() reads. applyChanges(changes)
+ * takes text from outside, such as what a collaborator types, without moving
+ * the caret or entering the user's undo history. An @-mention typeahead
+ * (mentionSource) collapses to an atomic token, further typeahead lists on
+ * their own trigger (typeaheads) write what you tell them to, and a W3C-style
+ * annotation overlay (annotations) marks ranges with a light tint and a count
+ * badge without touching the underlying text.
  *
  * To show the value, render the markdown into nldd-rich-text, which uses the
  * same type, bold and code as the editor. A mention is stored as
@@ -477,7 +478,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			Prec.highest(linkOpenBadge((url) => this._t('components.rich-text-editor.open-in-new-tab-label', { url }))),
 			// `{{key}}` drawn as the app's value. See rich-text-editor.variables.ts.
 			variableTokens((label) => this._t('components.rich-text-editor.variable-empty-text', { label })),
-			// A copy button on the head of each code block. See rich-text-editor.code-copy.ts.
+			// A copy button on the head of each code block. See
+			// rich-text-editor.code-copy.ts.
 			codeCopy({
 				copy: () => this._t('components.rich-text-editor.copy-code-action'),
 				success: () => this._t('components.rich-text-editor.code-copy-success-text'),
