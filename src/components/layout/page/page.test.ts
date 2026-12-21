@@ -205,6 +205,48 @@ describe('nldd-page', () => {
 		}
 	});
 
+	it('keeps the start of the content in reach when a header turns sticky in a scrolled page', async () => {
+		for (const [attributes, change] of [['', 'sticky-header'], ['sticky-footer', 'sticky-header'], ['sticky-header', 'landmarks']] as const) {
+			el = await fixture(`<nldd-page ${attributes} style="height: 300px;"><div slot="header" style="height: 80px;">Header</div><div class="content" style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>`);
+			await waitForUpdate(el);
+			await nextFrames();
+			const page = el as unknown as { scrollTarget: HTMLElement };
+			page.scrollTarget.scrollTop = 200;
+			await nextFrames();
+			const top = () => Math.round(el.querySelector('.content')!.getBoundingClientRect().top - el.getBoundingClientRect().top);
+			const before = top();
+			el.setAttribute(change, change === 'landmarks' ? 'region' : '');
+			await waitForUpdate(el);
+			await nextFrames();
+			expect(top(), `${attributes} ${change}`).toBe(before);
+			page.scrollTarget.scrollTop = 0;
+			await nextFrames();
+			expect(top(), `${attributes} ${change}`).toBe(80);
+			cleanup(el);
+		}
+	});
+
+	it('goes where the app scrolls in the same task as a bar turns sticky or not', async () => {
+		for (const [attributes, change] of [['', 'stickyFooter'], ['sticky-header', 'stickyHeader']] as const) {
+			for (const [scrollsFirst, asAttribute] of [[true, false], [false, false], [true, true], [false, true]]) {
+				el = await fixture(`<nldd-page ${attributes} style="height: 300px;"><div slot="header">Header</div><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>`);
+				await waitForUpdate(el);
+				await nextFrames();
+				const page = el as unknown as { scrollTarget: HTMLElement; stickyFooter: boolean; stickyHeader: boolean };
+				page.scrollTarget.scrollTop = 200;
+				await nextFrames();
+				if (scrollsFirst) page.scrollTarget.scrollTop = 0;
+				if (asAttribute) el.toggleAttribute(change === 'stickyFooter' ? 'sticky-footer' : 'sticky-header', !attributes);
+				else page[change] = !attributes;
+				if (!scrollsFirst) page.scrollTarget.scrollTop = 0;
+				await waitForUpdate(el);
+				await nextFrames();
+				expect(page.scrollTarget.scrollTop, `${change} ${scrollsFirst} ${asAttribute}`).toBe(0);
+				cleanup(el);
+			}
+		}
+	});
+
 	it('moves the scroller along when a footer turns sticky', async () => {
 		el = await fixture('<nldd-page style="height: 300px;"><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>');
 		await waitForUpdate(el);

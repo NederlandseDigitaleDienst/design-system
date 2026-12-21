@@ -64,6 +64,11 @@ export const pageStyles = css`
 	:host([sticky-header]),
 	:host([sticky-footer]) {
 		position: relative;
+	}
+
+	/* Not on the attributes: they change before the page has read how far the
+	   scroller it leaves was scrolled. */
+	:host([data-scrolls-inside]) {
 		overflow: hidden;
 	}
 
@@ -80,8 +85,7 @@ export const pageStyles = css`
 	}
 
 	/* Undo the nested-mode clip — the document is the scroller now. */
-	:host([data-scroll="root"][sticky-header]),
-	:host([data-scroll="root"][sticky-footer]) {
+	:host([data-scroll="root"][data-scrolls-inside]) {
 		overflow: visible;
 	}
 
@@ -212,8 +216,7 @@ export const pageStyles = css`
 		padding-top: var(--_page-header-full-height);
 	}
 
-	:host([sticky-header]) .page__scroll,
-	:host([sticky-footer]) .page__scroll {
+	:host([data-scrolls-inside]) .page__scroll {
 		overflow-y: auto;
 		overflow-x: hidden;
 		overscroll-behavior: contain;
