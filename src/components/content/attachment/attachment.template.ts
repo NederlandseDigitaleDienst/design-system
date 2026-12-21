@@ -15,7 +15,7 @@ import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
 function renderProgress(component: NLDDAttachment): TemplateResult {
 	const progress = component._progress;
 	return html`
-		<span class="attachment__progress-circle">
+		<span class="attachment__upload-progress-circle">
 			<nldd-progress-circle
 				size="32"
 				thickness="sm"
@@ -40,7 +40,7 @@ function imageLabel(component: NLDDAttachment): string {
 function renderImage(component: NLDDAttachment): TemplateResult {
 	return html`
 		<span class="attachment__accessible-file-name">${imageLabel(component)}</span>
-		<img class="attachment__image"
+		<img class="attachment__preview-image"
 			src=${component.src}
 			alt=${component.alt}
 			loading="lazy"
@@ -74,7 +74,7 @@ function renderFile(component: NLDDAttachment): TemplateResult {
 	const [start, end] = splitForTruncation(component.text, splitName(component.text)[1]);
 	return html`
 		${component.loading ? renderProgress(component) : html`
-			<span class="attachment__icon">
+			<span class="attachment__file-icon">
 				<nldd-icon
 					icon=${fileFormatIcon(component.text)}
 					aria-hidden="true"

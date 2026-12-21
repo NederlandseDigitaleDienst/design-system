@@ -275,7 +275,7 @@ describe('nldd-attachment', () => {
 				expect(el.alt).toBe('Een witte vlinder');
 				expect(described.mock.calls[0][0].detail).toEqual({ alt: 'Een witte vlinder' });
 				await el.updateComplete;
-				expect($('.attachment__image')!.getAttribute('alt')).toBe('Een witte vlinder');
+				expect($('.attachment__preview-image')!.getAttribute('alt')).toBe('Een witte vlinder');
 				expect(altButton()!.getAttribute('start-icon')).toBe('check-mark-small');
 				expect(altButton()!.getAttribute('accessible-label')).toBe('ALT-tekst wijzigen: Vlinder.jpg');
 			} finally {

@@ -281,7 +281,7 @@ export const messageStyles = css`
 		${visuallyHidden}
 	}
 
-	.message__tag {
+	.message__author-tag {
 		display: inline-flex;
 		align-self: center;
 	}

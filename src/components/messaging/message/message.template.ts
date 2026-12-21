@@ -18,7 +18,7 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 		>
 			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
 			${component.ai ? html`
-				<span class="message__tag">
+				<span class="message__author-tag">
 					<nldd-tag
 						size="sm"
 						color="neutral"
@@ -28,7 +28,7 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 				</span>
 			` : nothing}
 			${component.authorRole ? html`
-				<span class="message__tag">
+				<span class="message__author-tag">
 					<nldd-tag
 						size="sm"
 						color="neutral"

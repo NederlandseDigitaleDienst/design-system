@@ -22,8 +22,8 @@ export const attachmentStyles = css`
 		--_attachment-file-width: var(--primitives-area-240);
 		--_attachment-file-padding-inline: var(--primitives-space-12);
 		--_attachment-file-gap: var(--primitives-space-6);
-		--_attachment-image-lg-max-width: var(--primitives-area-320);
-		--_attachment-image-lg-max-height: var(--primitives-area-240);
+		--_attachment-preview-image-lg-max-width: var(--primitives-area-320);
+		--_attachment-preview-image-lg-max-height: var(--primitives-area-240);
 		--_attachment-is-loading-image-opacity: var(--primitives-opacity-40);
 		--_attachment-icon-size: var(--primitives-space-32);
 		--_attachment-file-name-font: var(--primitives-font-body-sm-medium-tight);
@@ -134,7 +134,7 @@ export const attachmentStyles = css`
 
 	/* # Image */
 
-	.attachment__image {
+	.attachment__preview-image {
 		display: block;
 		border-radius: inherit;
 		width: 100%;
@@ -142,22 +142,22 @@ export const attachmentStyles = css`
 		object-fit: cover;
 	}
 
-	.attachment--lg .attachment__image {
+	.attachment--lg .attachment__preview-image {
 		width: auto;
-		max-width: min(var(--_attachment-image-lg-max-width), 100%);
+		max-width: min(var(--_attachment-preview-image-lg-max-width), 100%);
 		height: auto;
-		max-height: var(--_attachment-image-lg-max-height);
+		max-height: var(--_attachment-preview-image-lg-max-height);
 	}
 
-	.attachment.is-loading .attachment__image {
+	.attachment.is-loading .attachment__preview-image {
 		opacity: var(--_attachment-is-loading-image-opacity);
 	}
 
 
 	/* # Icon and progress circle */
 
-	.attachment__icon,
-	.attachment__progress-circle {
+	.attachment__file-icon,
+	.attachment__upload-progress-circle {
 		display: flex;
 		width: var(--_attachment-icon-size);
 		height: var(--_attachment-icon-size);
@@ -166,7 +166,7 @@ export const attachmentStyles = css`
 		justify-content: center;
 	}
 
-	.attachment--image .attachment__progress-circle {
+	.attachment--image .attachment__upload-progress-circle {
 		position: absolute;
 		inset: 0;
 		margin: auto;

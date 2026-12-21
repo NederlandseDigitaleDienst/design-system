@@ -96,7 +96,7 @@ export const messageListStyles = css`
 		justify-content: flex-end;
 	}
 
-	.message-list__older-items-loading-indicator {
+	.message-list__older-items-activity-indicator {
 		display: flex;
 		justify-content: center;
 	}

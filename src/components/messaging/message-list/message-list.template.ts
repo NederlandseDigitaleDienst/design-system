@@ -16,7 +16,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 				@scroll=${component._handleScroll}
 			>
 				${component.loading ? html`
-					<div class="message-list__older-items-loading-indicator">
+					<div class="message-list__older-items-activity-indicator">
 						<nldd-activity-indicator
 							text=${component._t('components.message-list.loading-label')}
 							timing="instant"
