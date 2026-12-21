@@ -13,7 +13,7 @@
  * @attr {string} shortcut-mac - Override of `shortcut` on macOS, where the keys differ (falls back to `shortcut`).
  * @attr {string} shortcut-windows - Override of `shortcut` on Windows (falls back to `shortcut`).
  * @attr {string} shortcut-linux - Override of `shortcut` on Linux (falls back to `shortcut`).
- * @attr {string} timing - When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus shows it at once, except the focus a press gives a button, so a click does not flash it up.
+ * @attr {string} timing - When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus from the keyboard shows it at once; focus from a mouse or a finger does not show it.
  * @attr {boolean} open - Forces the tooltip visible, whatever hover or focus does. Use it for programmatic feedback ("Copied", for instance). Reset it to false to restore the hover behavior.
  *
  * Escape closes a tooltip that hover or focus opened, wherever focus is: the
@@ -66,29 +66,6 @@ import { carryContext } from '../../../utilities/carried-context.js';
 import { onAncestorScroll } from '../../../utilities/ancestor-scroll.js';
 import { cssTimeToMs } from '../../../utilities/css-time.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
-import { isHandedFocus } from '../../../utilities/return-focus.js';
-
-/** `node` and what it sits in, across shadow roots. */
-function* ancestors(node: Node | null): Generator<Node> {
-	for (let n = node; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) yield n;
-}
-
-/**
- * The element focus last left, inside any open shadow root. The `relatedTarget`
- * of a focusin stops at the host of a shadow root the trigger is not in, so an
- * overlay inside another component would read as that component.
- */
-let focusLeft: Node | null = null;
-if (typeof document !== 'undefined') {
-	document.addEventListener('focusout', (event) => { focusLeft = (event.composedPath()[0] as Node | undefined) ?? null; }, true);
-}
-
-/** Whether focus came from a popover, a menu or a dialog that `tooltip` is not in. */
-function cameFromOverlay(related: EventTarget | null, tooltip: Element): boolean {
-	const from = related instanceof Node && focusLeft && [...ancestors(focusLeft)].includes(related) ? focusLeft : related;
-	const overlay = [...ancestors(from as Node | null)].find((n) => n instanceof HTMLElement && (n.hasAttribute('popover') || n.localName === 'dialog'));
-	return overlay !== undefined && ![...ancestors(tooltip)].includes(overlay);
-}
 
 /**
  * What can clip a trigger. Floating UI walks every ancestor, but a trigger in
@@ -178,7 +155,6 @@ export class NLDDTooltip extends LitElement {
 	private _positionVersion = 0;
 	private _stopScroll?: () => void;
 	private _fadeTimer?: ReturnType<typeof setTimeout>;
-	private _pressed = false;
 	/** What can clip the trigger, found once per showing: every scroll repositions. */
 	private _boundary?: Element[] | 'clippingAncestors';
 
@@ -362,30 +338,14 @@ export class NLDDTooltip extends LitElement {
 		this._interest.enter();
 	}
 
-	_handleFocusIn(event: FocusEvent): void {
+	_handleFocusIn(): void {
 		if (this.timing === 'never') return;
 		this._syncAriaDescribedBy();
-		// Chrome focuses a button on the press, before its click: shown for
-		// that focus, the tooltip flashed up and went again with the click.
-		if (this._pressed) return;
-		// Back from an overlay the user closed with a pointer: they just used
-		// this control. The browser hands it back itself, or the overlay does.
-		if (isPointerMode() && (isHandedFocus() || cameFromOverlay(event.relatedTarget, this))) return;
+		// After a mouse or a finger, hovering is what shows it: a press focuses a
+		// button before its click, and an overlay hands focus back as it closes.
+		if (isPointerMode()) return;
 		this._interest.focus();
 	}
-
-	/** A press on the trigger, until the pointer lets go or focus leaves: a release can get lost. */
-	_handleTriggerPress(): void {
-		this._pressed = true;
-		document.addEventListener('pointerup', this._release, true);
-		document.addEventListener('pointercancel', this._release, true);
-	}
-
-	private _release = (): void => {
-		this._pressed = false;
-		document.removeEventListener('pointerup', this._release, true);
-		document.removeEventListener('pointercancel', this._release, true);
-	};
 
 	_handleTriggerLeave(): void {
 		this._interest.leave();
@@ -400,7 +360,6 @@ export class NLDDTooltip extends LitElement {
 			el.contains(related) || (el as HTMLElement).shadowRoot?.contains(related)
 		);
 		if (stillInside) return;
-		this._release();
 		this._interest.blur();
 	}
 
@@ -557,7 +516,6 @@ export class NLDDTooltip extends LitElement {
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		document.removeEventListener('keydown', this._handleKeyDown, true);
-		this._release();
 		clearTimeout(this._fadeTimer);
 		this._fadingText = undefined;
 		this._stopScroll?.();

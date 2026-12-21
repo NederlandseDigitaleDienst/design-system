@@ -176,8 +176,8 @@ export class NLDDSegmentedControlItem extends LitElement {
 			: null;
 	}
 
-	private _onRadioFocus = (event: FocusEvent): void => {
-		this._tooltip?._handleFocusIn(event);
+	private _onRadioFocus = (): void => {
+		this._tooltip?._handleFocusIn();
 	};
 
 	private _onRadioBlur = (): void => {

@@ -125,6 +125,7 @@ describe('nldd-tooltip – show/hide', () => {
 		await waitForUpdate(el);
 
 		const trigger = el.querySelector('button')!;
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 		trigger.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 		await waitForUpdate(el);
 
@@ -509,31 +510,6 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		expect(opened).toBe(false);
 	});
 
-	// Focus without a key the page hears, as from VoiceOver or a dialog that
-	// opens on a click and focuses its first control, still shows it.
-	it('toont zich bij focus na een klik elders', async () => {
-		const tooltip = await fixture<NLDDTooltip>('<nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip>');
-		el = tooltip;
-		await waitForUpdate(tooltip);
-		document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
-		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }));
-		tooltip.querySelector('button')!.focus();
-		await until(() => isTooltipVisible(tooltip));
-	});
-
-	// A press whose release never reaches the page, as after a drag off the window.
-	it('toont zich weer bij focus als een druk nooit losliet', async () => {
-		const tooltip = await fixture<NLDDTooltip>('<nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip><button id="elders">Elders</button>');
-		el = tooltip;
-		await waitForUpdate(tooltip);
-		const trigger = tooltip.querySelector('button')!;
-		trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, pointerType: 'mouse' }));
-		trigger.focus();
-		document.getElementById('elders')!.focus();
-		trigger.focus();
-		await until(() => isTooltipVisible(tooltip));
-	});
-
 	// After a mouse, focus back on a control the user just used is no reason to
 	// describe it: a popover they closed, a menu item they chose.
 	it('blijft dicht bij focus die na een klik terugkomt', async () => {
@@ -561,27 +537,6 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		focusAsLastInput(trigger);
 		await until(() => isTooltipVisible(tooltip.querySelector('nldd-tooltip')!));
-	});
-
-	// The relatedTarget of a focusin stops at a shadow host: the popover inside it
-	// is found anyway.
-	it('blijft dicht bij focus terug uit een popover in een ander shadow root', async () => {
-		const wrapper = await fixture<HTMLElement>('<div><nldd-tooltip text="Emoji toevoegen"><button>Trigger</button></nldd-tooltip><span></span></div>');
-		el = wrapper;
-		const tip = wrapper.querySelector('nldd-tooltip')!;
-		await waitForUpdate(tip);
-		const trigger = tip.querySelector('button') as HTMLElement;
-		const root = wrapper.querySelector('span')!.attachShadow({ mode: 'open' });
-		root.innerHTML = '<div popover><button>Hart</button></div>';
-		const popover = root.querySelector<HTMLElement>('[popover]')!;
-		document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
-		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }));
-		popover.showPopover();
-		popover.querySelector('button')!.focus();
-		trigger.focus();
-		popover.hidePopover();
-		await waitForUpdate(tip);
-		expect(isTooltipVisible(tip)).toBe(false);
 	});
 
 	it('verdwijnt bij scrollen als hover hem toonde', async () => {
