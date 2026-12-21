@@ -22,7 +22,6 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 	const footer = staticHtml`
 		<footer class="page__footer ${classMap({ 'is-at-end': component._atEnd })}"
 			@wheel=${component._handleFooterWheel}
-			@keydown=${component._handleFooterKeydown}
 		>
 			<slot name="footer"></slot>
 		</footer>
@@ -36,7 +35,7 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 			aria-label=${region ? label : nothing}
 		>
 			${headerScrolls ? nothing : header}
-			<div class="page__scroll ${classMap({ 'is-scroller': component._scrollsInside })}">
+			<div class="page__scroll">
 				${headerScrolls ? header : nothing}
 				<${body} class="page__main"
 					aria-label=${region ? nothing : label}

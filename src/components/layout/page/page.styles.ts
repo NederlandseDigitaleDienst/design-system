@@ -212,9 +212,8 @@ export const pageStyles = css`
 		padding-top: var(--_page-header-full-height);
 	}
 
-	/* Not on the attributes: they change before the page has read how far the
-	   scroller it leaves was scrolled. */
-	.page__scroll.is-scroller {
+	:host([sticky-header]) .page__scroll,
+	:host([sticky-footer]) .page__scroll {
 		overflow-y: auto;
 		overflow-x: hidden;
 		overscroll-behavior: contain;

@@ -73,6 +73,26 @@ describe('nldd-page', () => {
 		expect(getComputedStyle(scroll).paddingTop).toBe('60px');
 	});
 
+	it('holds no room for a header that is 0 high at scroll top, as a title bar that shows only once the page scrolls', async () => {
+		el = await fixture(`
+			<nldd-page sticky-header style="height: 200px;">
+				<div slot="header" id="header" style="height: 0;"></div>
+				<div style="height: 900px;">Content</div>
+			</nldd-page>
+		`);
+		await waitForUpdate(el);
+		await new Promise(r => setTimeout(r, 100));
+		const scroll = el.shadowRoot!.querySelector('.page__scroll') as HTMLElement;
+		expect(getComputedStyle(scroll).paddingTop).toBe('0px');
+
+		scroll.scrollTop = 200;
+		el.querySelector<HTMLElement>('#header')!.style.height = '50px';
+		await nextFrames();
+		await nextFrames();
+
+		expect(getComputedStyle(scroll).paddingTop).toBe('0px');
+	});
+
 	it('keeps the header space while it is hidden, so it is there when it opens scrolled, as a sheet in Safari does', async () => {
 		el = await fixture(`
 			<nldd-page sticky-header style="height: 200px;">
@@ -181,72 +201,6 @@ describe('nldd-page', () => {
 		}
 	});
 
-	it('keeps the place of the reader and the room of the header when a footer turns sticky', async () => {
-		for (const header of ['', 'sticky-header']) {
-			el = await fixture(`<nldd-page ${header} style="height: 300px;"><div slot="header" style="height: 80px;">Header</div><div class="content" style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>`);
-			await waitForUpdate(el);
-			await nextFrames();
-			const page = el as unknown as { scrollTarget: HTMLElement };
-			page.scrollTarget.scrollTop = 200;
-			await nextFrames();
-			const top = () => Math.round(el.querySelector('.content')!.getBoundingClientRect().top - el.getBoundingClientRect().top);
-			const before = top();
-			for (const sticky of [true, false]) {
-				el.toggleAttribute('sticky-footer', sticky);
-				await waitForUpdate(el);
-				await nextFrames();
-				expect(page.scrollTarget.scrollTop, `${header} ${sticky}`).toBe(200);
-				expect(top(), `${header} ${sticky}`).toBe(before);
-			}
-			page.scrollTarget.scrollTop = 0;
-			await nextFrames();
-			expect(top(), header).toBe(80);
-			cleanup(el);
-		}
-	});
-
-	it('keeps the start of the content in reach when a header turns sticky in a scrolled page', async () => {
-		for (const [attributes, change] of [['', 'sticky-header'], ['sticky-footer', 'sticky-header'], ['sticky-header', 'landmarks']] as const) {
-			el = await fixture(`<nldd-page ${attributes} style="height: 300px;"><div slot="header" style="height: 80px;">Header</div><div class="content" style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>`);
-			await waitForUpdate(el);
-			await nextFrames();
-			const page = el as unknown as { scrollTarget: HTMLElement };
-			page.scrollTarget.scrollTop = 200;
-			await nextFrames();
-			const top = () => Math.round(el.querySelector('.content')!.getBoundingClientRect().top - el.getBoundingClientRect().top);
-			const before = top();
-			el.setAttribute(change, change === 'landmarks' ? 'region' : '');
-			await waitForUpdate(el);
-			await nextFrames();
-			expect(top(), `${attributes} ${change}`).toBe(before);
-			page.scrollTarget.scrollTop = 0;
-			await nextFrames();
-			expect(top(), `${attributes} ${change}`).toBe(80);
-			cleanup(el);
-		}
-	});
-
-	it('goes where the app scrolls in the same task as a bar turns sticky or not', async () => {
-		for (const [attributes, change] of [['', 'stickyFooter'], ['sticky-header', 'stickyHeader']] as const) {
-			for (const [scrollsFirst, asAttribute] of [[true, false], [false, false], [true, true], [false, true]]) {
-				el = await fixture(`<nldd-page ${attributes} style="height: 300px;"><div slot="header">Header</div><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>`);
-				await waitForUpdate(el);
-				await nextFrames();
-				const page = el as unknown as { scrollTarget: HTMLElement; stickyFooter: boolean; stickyHeader: boolean };
-				page.scrollTarget.scrollTop = 200;
-				await nextFrames();
-				if (scrollsFirst) page.scrollTarget.scrollTop = 0;
-				if (asAttribute) el.toggleAttribute(change === 'stickyFooter' ? 'sticky-footer' : 'sticky-header', !attributes);
-				else page[change] = !attributes;
-				if (!scrollsFirst) page.scrollTarget.scrollTop = 0;
-				await waitForUpdate(el);
-				await nextFrames();
-				expect(page.scrollTarget.scrollTop, `${change} ${scrollsFirst} ${asAttribute}`).toBe(0);
-				cleanup(el);
-			}
-		}
-	});
-
 	describe('a sticky footer, which stands outside what scrolls', () => {
 		const make = async (footer: string): Promise<HTMLElement> => {
 			el = await fixture(`<nldd-page sticky-footer style="height: 300px;"><div style="height: 2000px;">Content</div><div slot="footer">${footer}</div></nldd-page>`);
@@ -255,7 +209,6 @@ describe('nldd-page', () => {
 			return (el as unknown as { scrollTarget: HTMLElement }).scrollTarget;
 		};
 		const wheel = (target: Element, deltaY: number, init: WheelEventInit = {}): boolean => !target.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, composed: true, cancelable: true, ...init }));
-		const press = (target: Element, key: string): boolean => !target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true }));
 
 		it('scrolls the page with a wheel over it', async () => {
 			const scroller = await make('<button>Bewaar</button>');
@@ -278,22 +231,14 @@ describe('nldd-page', () => {
 			expect(scroller.scrollTop).toBe(40);
 		});
 
-		it('scrolls the page with the keys that nothing in it takes', async () => {
-			const scroller = await make('<button>Bewaar</button><input>');
-			expect(press(el.querySelector('button')!, 'PageDown')).toBe(true);
-			await vi.waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(200));
-			expect(press(el.querySelector('button')!, 'Enter')).toBe(false);
-			expect(press(el.querySelector('input')!, 'ArrowDown')).toBe(false);
+		it('leaves a wheel alone in an overlay opened from it, and one that goes sideways', async () => {
+			const scroller = await make('<div popover>Menu</div><button>Bewaar</button>');
+			const overlay = el.querySelector<HTMLElement>('[popover]')!;
+			overlay.showPopover();
+			expect(wheel(overlay, 120)).toBe(false);
+			expect(wheel(el.querySelector('button')!, 10, { deltaX: 120 })).toBe(false);
+			expect(scroller.scrollTop).toBe(0);
 		});
-	});
-
-	it('scrolls inside its bars after a framework took away the attributes it does not know', async () => {
-		el = await fixture('<nldd-page sticky-header style="height: 300px;"><div slot="header">Header</div><div style="height: 900px;">Content</div></nldd-page>');
-		await waitForUpdate(el);
-		for (const { name } of [...el.attributes]) if (name.startsWith('data-')) el.removeAttribute(name);
-		const scroller = el.shadowRoot!.querySelector('.page__scroll')!;
-		expect(getComputedStyle(scroller).overflowY).toBe('auto');
-		expect(getComputedStyle(el).overflowY).toBe('hidden');
 	});
 
 	it('moves the scroller along when a footer turns sticky', async () => {

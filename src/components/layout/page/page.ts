@@ -151,11 +151,8 @@ function holdsFocusable(page: NLDDPage): boolean {
 	return walk(page);
 }
 
-/** How far one line of a wheel that counts lines goes, one arrow key, and
- *  what part of the view a page key goes: about as browsers do it. */
+/** How far one line of a wheel that counts lines goes, about as browsers do it. */
 const WHEEL_LINE = 16;
-const KEY_LINE = 40;
-const KEY_PAGE = 0.875;
 
 /** Whether `element` scrolls and has room left in the direction of `delta`. */
 function canScroll(element: Element, delta: number): boolean {
@@ -254,9 +251,9 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	private _inOverlay = false;
 	/** @internal Whether the bars are observed, and so can be measured. */
 	_insetsReady = false;
-	private _headerFullHeight = 0;
-	/** Whether that height is of a header scrolled past, which can be compact. */
-	private _headerMeasuredScrolled = false;
+	/** The height of the header at the top, or null before it was measured there.
+	 *  It can be 0, as for a title bar that shows only once the page scrolls. */
+	private _headerFullHeight: number | null = null;
 	private _mainSlot: HTMLSlotElement | null = null;
 	/** Watches the main children for a `grow` or `hidden` set after they were
 	 *  slotted, since that changes which section grows. */
@@ -268,10 +265,10 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		return this._scrollMode === 'root';
 	}
 
-	/** @internal Whether .page__scroll is the scroller in nested mode, rather
-	 *  than the host. It follows a sticky bar only with the update, so until
-	 *  then `scrollTarget` is what still scrolls. */
-	_scrollsInside = false;
+	/** Whether .page__scroll is the scroller in nested mode, rather than the host. */
+	private get _scrollsInside(): boolean {
+		return this.stickyHeader || this.stickyFooter;
+	}
 
 	get scrollTarget(): HTMLElement {
 		if (this._isRoot) return (document.scrollingElement ?? document.documentElement) as HTMLElement;
@@ -377,42 +374,13 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		this._watchSteps();
 	}
 
-	/** What scrolled before the bars change place, and how far. */
-	private _left: { scroller: HTMLElement; top: number } | null = null;
-
-	override willUpdate(changed: PropertyValues) {
-		const redrawn = changed.has('stickyHeader') || changed.has('stickyFooter') || this._renderedRegion !== this._isRegion;
-		// Another element scrolls from here on, and WebKit takes the document to
-		// the top when a slot moves.
-		if (this.hasUpdated && redrawn) this._left = { scroller: this.scrollTarget, top: this.scrollTarget.scrollTop };
-		this._scrollsInside = this.stickyHeader || this.stickyFooter;
-	}
-
-	private _restoreScroll(): void {
-		if (!this._left) return;
-		const { scroller, top } = this._left;
-		this._left = null;
-		// The room for the header first: written later it would move the content.
-		const header = this._headerEl;
-		if (header) this._publish('--_page-header-full-height', `${this._measureHeaderFullHeight(header)}px`);
-		// The same one keeps its place, or goes on with a smooth scroll that this
-		// would stop, unless it was taken to the top.
-		const target = this.scrollTarget;
-		if (target === scroller ? target.scrollTop === 0 && top > 0 : target.scrollTop !== top) target.scrollTo({ top, behavior: 'instant' });
-	}
-
 	override updated(changed: PropertyValues) {
 		// A switch between page and region renders new chrome, so the observer
 		// and listeners still hold the old elements.
 		const retagged = this._renderedRegion !== null && this._renderedRegion !== this._isRegion;
 		this._renderedRegion = this._isRegion;
 		if (retagged) this._setupMainSlotListener();
-		if (changed.has('stickyHeader') || changed.has('stickyFooter') || (retagged && this._scrollConfigured)) {
-			// The header stays as it is when only the footer changes, and scrolled
-			// down it can be compact.
-			this._configureScroll({ keepsHeader: !changed.has('stickyHeader') && !retagged });
-		}
-		this._restoreScroll();
+		if (changed.has('stickyHeader') || changed.has('stickyFooter') || (retagged && this._scrollConfigured)) this._configureScroll();
 		this._syncSecondMain();
 		if (changed.has('parent')) this._watchSteps();
 		// Not reflected, so the observer of a step does not see it change.
@@ -515,11 +483,11 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	}
 
 	/** @internal (Re)wires the scroll listener and inset observer for the current mode. */
-	_configureScroll({ keepsHeader = false } = {}) {
+	_configureScroll() {
 		this._scrollConfigured = true;
 		this._teardownScrollListener();
 		this._setupScrollListener();
-		if (!keepsHeader) this._headerFullHeight = 0;
+		this._headerFullHeight = null;
 		this._setupInsetObserver();
 		// The scroll state is read in the first measurement, with the other pages.
 		firstMeasurement.schedule(this, this.ownerDocument);
@@ -652,7 +620,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 
 	/**
 	 * The header at its full height: the last measurement taken at scroll top,
-	 * or without one the height it has now, until the page is back at the top.
+	 * or without one the height it has now.
 	 * A top title bar shrinks as you pass its anchor, and the space reserved for
 	 * it must not shrink along, or the content it starts under is dragged up
 	 * from under the cursor. Which mode reserves that space is the CSS's call.
@@ -661,12 +629,8 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		if (!this.stickyHeader) return 0;
 		// A page that lays nothing out, such as in a closed sheet, reads 0 at
 		// scroll top. Kept, that 0 stays when the sheet opens scrolled.
-		if (header.getClientRects().length === 0) return this._headerFullHeight;
-		const scrolled = this.scrollTarget.scrollTop > 0;
-		if (!scrolled || !this._headerFullHeight) {
-			this._headerFullHeight = header.offsetHeight;
-			this._headerMeasuredScrolled = scrolled;
-		}
+		if (header.getClientRects().length === 0) return this._headerFullHeight ?? 0;
+		if (this.scrollTarget.scrollTop === 0 || this._headerFullHeight === null) this._headerFullHeight = header.offsetHeight;
 		return this._headerFullHeight;
 	}
 
@@ -684,46 +648,22 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	/** The scroller a title bar in the page was last told of. */
 	private _announcedTarget: EventTarget | null = null;
 
-	/** Whether the footer stands outside what scrolls. */
-	private get _footerStandsApart(): boolean {
-		return this.stickyFooter && !this._isRoot;
-	}
-
 	/** @internal A sticky footer stands outside what scrolls, but the reader who
 	 *  scrolls over it means the page. What scrolls in the footer itself, such as
-	 *  a long text in a field, goes first. */
+	 *  a long text in a field, goes first, and an overlay opened from it is not
+	 *  over the page. */
 	_handleFooterWheel = (event: WheelEvent): void => {
-		if (!this._footerStandsApart || event.defaultPrevented || event.ctrlKey || !event.deltaY) return;
+		if (!this.stickyFooter || this._isRoot || event.defaultPrevented || event.ctrlKey) return;
+		if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
 		for (const node of event.composedPath()) {
 			if (node === event.currentTarget) break;
-			if (node instanceof Element && canScroll(node, event.deltaY)) return;
+			if (node instanceof Element && (node.matches('dialog, [popover]') || canScroll(node, event.deltaY))) return;
 		}
 		const scroller = this.scrollTarget;
 		const unit = [1, WHEEL_LINE, scroller.clientHeight][event.deltaMode];
 		const before = scroller.scrollTop;
 		scroller.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
 		if (scroller.scrollTop !== before) event.preventDefault();
-	};
-
-	/** @internal The same for a scroll key that nothing in the footer takes. */
-	_handleFooterKeydown = (event: KeyboardEvent): void => {
-		if (!this._footerStandsApart || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-		const target = event.composedPath()[0];
-		if (!(target instanceof HTMLElement) || target.isContentEditable || target.matches('input, textarea, select, audio, video')) return;
-		const scroller = this.scrollTarget;
-		const page = scroller.clientHeight * KEY_PAGE;
-		const tops: Record<string, number> = {
-			ArrowUp: scroller.scrollTop - KEY_LINE,
-			ArrowDown: scroller.scrollTop + KEY_LINE,
-			PageUp: scroller.scrollTop - page,
-			PageDown: scroller.scrollTop + page,
-			Home: 0,
-			End: scroller.scrollHeight,
-		};
-		if (!(event.key in tops)) return;
-		event.preventDefault();
-		const still = event.repeat || matchMedia('(prefers-reduced-motion: reduce)').matches;
-		scroller.scrollTo({ top: tops[event.key], behavior: still ? 'instant' : 'smooth' });
 	};
 
 	private _teardownScrollListener() {
@@ -735,7 +675,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 
 	// Runs in the read phase of the measurement too (_readScrollState): it
 	// reads and sets state, and writes nothing to the DOM itself.
-	private _onScroll = (event?: Event) => {
+	private _onScroll = () => {
 		if (this._isRoot) {
 			const root = document.documentElement;
 			this._scrolled = window.scrollY > 0;
@@ -744,7 +684,6 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		}
 		const scroller = (this._scrollsInside ? this._scrollEl : this) as HTMLElement | null;
 		this._scrolled = (scroller?.scrollTop ?? 0) > 0;
-		if (event && !this._scrolled && this._headerMeasuredScrolled) firstMeasurement.schedule(this, this.ownerDocument);
 		this._atEnd = !scroller || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
 	};
 
