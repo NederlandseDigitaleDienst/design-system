@@ -46,17 +46,13 @@ nldd-shell
       <nldd-message-list
         accessible-label="Berichten"
         variant="plain"
+        no-avatars
         no-scroll
       >
         <nldd-message
           author="Team Uitvoering"
           datetime="2026-12-10T13:45"
         >
-          <nldd-avatar
-            slot="avatar"
-            name="Team Uitvoering"
-            decorative
-          ></nldd-avatar>
           <nldd-rich-text spacing="tight">
             <p>We missen nog een foto van het dak. Kun je die toevoegen?</p>
           </nldd-rich-text>
@@ -111,17 +107,13 @@ nldd-shell
       <nldd-message-list
         accessible-label="Berichten"
         variant="plain"
+        no-avatars
         no-scroll
       >
         <nldd-message
           author="Team Uitvoering"
           datetime="2026-12-10T13:45"
         >
-          <nldd-avatar
-            slot="avatar"
-            name="Team Uitvoering"
-            decorative
-          ></nldd-avatar>
           <nldd-rich-text spacing="tight">
             <p>We missen nog een foto van het dak. Kun je die toevoegen?</p>
           </nldd-rich-text>

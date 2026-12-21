@@ -36,9 +36,11 @@ describe('patroon: bericht sturen', () => {
 		await waitForUpdate(composer);
 		for (const value of ['Hallo', 'Zo goed?']) composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
 		await vi.waitFor(() => expect([...root.querySelectorAll<HTMLElement & { continued: boolean }>('nldd-message[outgoing]')].map((m) => m.continued)).toEqual([false, true]));
-		// Plain, so under your own name beside your own avatar.
+		// Plain, so under your own name; with one team, no avatars.
 		const own = root.querySelector('nldd-message[outgoing]')!;
-		expect(own.getAttribute('author')).toBe(own.querySelector(':scope > nldd-avatar')!.getAttribute('name'));
+		expect(own.getAttribute('author')).toBe('Sanne Visser');
+		expect(root.querySelector('nldd-message-list')!.hasAttribute('no-avatars')).toBe(true);
+		expect(root.querySelector('nldd-message-list nldd-avatar')).toBeNull();
 	});
 
 	it('zet het veld onder de berichten, met een label dat zegt aan wie', async () => {

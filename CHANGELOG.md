@@ -12,7 +12,7 @@ here; consult the commit history if you need that level of detail.
 ### Highlights
 
 - **Components for a conversation, and two patterns that put them together.** `nldd-messenger` is a conversation with the field under it: an `nldd-message-list` that scrolls and an `nldd-message-composer` that stays in view. `nldd-message` is one message, as a bubble or plain, with a fixed set of actions and reactions, `nldd-message-quote` the message it replies to, `nldd-message-list-marker` a moment, "Nieuw" or something that happened between the messages, and `nldd-attachment` a file or an image that goes with it. *Chat* is a conversation that fills the page, with versions for a team and an assistant. *Bericht sturen* puts a field under the messages on a page about something else.
-- **1 accessibility fix:** a screen reader hears the value of `nldd-progress-bar` and `nldd-progress-circle` as it shows, and the label once. See Fixed.
+- **2 accessibility fixes:** a screen reader hears the value of `nldd-progress-bar` and `nldd-progress-circle` as it shows, and the label once, and the button of an `nldd-menu` opens it again from the keyboard after it closed without a `toggle`. See Fixed.
 - **New icons: `microphone-filled` (alias `microphone-on`), `arrow-turn-up-left` (alias `reply`), `arrow-turn-up-right` (alias `forward-message`), `app-window`, `phone-horn` (alias `phone`) and `mobile`.**
 
 ### Breaking
@@ -25,6 +25,7 @@ here; consult the commit history if you need that level of detail.
 - **A sticky footer of `nldd-page` stands outside what scrolls, as its sticky header does**, so it stays still when Safari lets the page bounce past its end. This holds while the page scrolls in its pane; while the document scrolls the footer still bounces along. A page with only `sticky-footer` no longer scrolls on the `nldd-page` element itself: read `scrollTarget` for the element that does. While the page scrolls in its pane, `--context-inset-bottom` no longer counts the footer, which covers none of the content.
 - **An `nldd-toolbar` at size `sm` puts 4px between its controls instead of 8px**, so the smaller controls read as one row. At `md` and `lg` it stays 8px.
 - **`horizontal-alignment` on `nldd-text` moves the text in the width it gets, not only within its own 40em.** In a wide area `center` left the text at the left, as the block that holds it stood there. In an area narrower than 40em nothing changes. In a row beside something else, `center` and `right` take the room the row has left.
+- **Text in an input field has a line height of 1.5, as the text around it**, instead of 1.125. `--semantics-input-fields-md-text-font`, `-sm-` and `-xs-` now point to the `snug` fonts. A field on one line keeps its height and its text keeps its place; a field with more lines, such as `nldd-multi-line-text-field`, gets more room between its lines and grows with it: three rows are 13.5px higher at size `md`. An element of your own that uses these tokens gets the new line height too.
 
 ### Added
 
@@ -53,7 +54,6 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
-- **Text in an input field has a line height of 1.5, as the text around it**, instead of 1.125. `--semantics-input-fields-md-text-font`, `-sm-` and `-xs-` now point to the `snug` fonts. A field on one line keeps its height and its text keeps its place; a field with more lines, such as `nldd-multi-line-text-field`, gets more room between its lines and grows with it: three rows are 13.5px higher at size `md`. An element of your own that uses these tokens gets the new line height too.
 - **On macOS `nldd-keyboard-shortcut` shows Return, Tab, Escape, Delete and the arrows as symbols** (↩ ⇥ ⎋ ⌫ ↑ ↓ ← →), as a macOS menu does and as the modifiers already did: `Cmd+Enter` reads ⌘↩. A screen reader hears the name, such as Return. On Windows and Linux the keys stay as written.
 - **A long file name in `nldd-file-field` gives way at its start: its last eight characters and the extension stay in view.** It used to keep as many characters of the start as of the end. On one line CSS now does the cut, so a field no longer measures its name there.
 - **`microphone-on` shows the filled microphone**, one that listens, beside `microphone-off`. It was an alias of `microphone`, which stays the line drawing.

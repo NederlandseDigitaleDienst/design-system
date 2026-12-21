@@ -251,10 +251,13 @@ describe('patroon: chat', () => {
 		await vi.waitFor(() => expect(answer.busy).toBe(false));
 	});
 
-	it('laat op een pagina de namen staan, met een andere weg onder het gesprek', async () => {
+	it('laat op een pagina de namen staan, zonder avatars, met een andere weg onder het gesprek', async () => {
 		await render(contact);
 		const messenger = root.querySelector('nldd-messenger')!;
 		expect(messenger.querySelector('nldd-message-list')!.hasAttribute('hide-authors')).toBe(false);
+		// With one organization, an avatar only repeats the name.
+		expect(messenger.querySelector('nldd-message-list')!.hasAttribute('no-avatars')).toBe(true);
+		expect(messenger.querySelector('nldd-avatar')).toBeNull();
 		let after = messenger.nextElementSibling;
 		while (after?.localName === 'nldd-spacer') after = after.nextElementSibling;
 		expect(after!.querySelector('a[href], nldd-link[href]')).not.toBeNull();
