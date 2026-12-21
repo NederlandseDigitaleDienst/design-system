@@ -96,7 +96,8 @@ export class NLDDCodeEditor extends NLDDCodeMirrorInput {
 			nlddCodeMirrorTheme,
 			history(),
 			drawSelection(),
-			keymap.of([...defaultKeymap, ...historyKeymap]),
+			// Escape is for what is around the editor, as in nldd-rich-text-editor.
+			keymap.of([...defaultKeymap.filter(({ key }) => key !== 'Escape'), ...historyKeymap]),
 			...this.inputExtensions(),
 			this._wrapCompartment.of(this.wrap ? EditorView.lineWrapping : []),
 			this._lineNumbersCompartment.of(this._lineNumbersExtension()),

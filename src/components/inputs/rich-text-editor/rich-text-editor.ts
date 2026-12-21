@@ -182,6 +182,7 @@ import { type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { closeCompletion } from '@codemirror/autocomplete';
 import { EditorView, drawSelection, dropCursor } from '@codemirror/view';
 import { Compartment, Prec, Transaction, type Extension } from '@codemirror/state';
 import { history, undo as cmUndo, redo as cmRedo, undoDepth, redoDepth } from '@codemirror/commands';
@@ -645,7 +646,10 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			// The attribute stays when it is 0 in markup, so the styles read this instead.
 			styleState(this, 'max-rows', this.maxRows > 0);
 		}
-		if (changed.has('disabled') || changed.has('readonly')) this._toolbar.reflect();
+		if (changed.has('disabled') || changed.has('readonly')) {
+			this._toolbar.reflect();
+			if (this.view) closeCompletion(this.view);
+		}
 		if ((changed.has('embedded') || changed.has('_hasSlottedToolbar')) && this.hasUpdated) this._stuck.update();
 		if (import.meta.env?.DEV && changed.has('typeaheads')) setState(this, 'invalid-typeahead-query', hasInvalidQuery(this.typeaheads));
 		if (!this.view) return;

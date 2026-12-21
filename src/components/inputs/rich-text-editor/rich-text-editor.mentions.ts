@@ -264,6 +264,9 @@ function completionSource(
 		const lists = getTypeaheads();
 		const match = typeaheadQueryAt(context.state, context.pos, lists);
 		if (!match) return null;
+		// Every change asks anew, so a source that fails or never answers does not
+		// keep the next letter waiting.
+		context.addEventListener('abort', () => {}, { onDocChange: true });
 		// Every list on this trigger contributes, in the order they were given.
 		const onTrigger = lists.filter((t) => t.trigger === match.trigger);
 		const results = await Promise.all(onTrigger.map((t) => t.source(match.query)));
@@ -293,7 +296,7 @@ function completionSource(
 		// longer ours.
 		const message = options.length ? null : emptyMessageFor(onTrigger, match.query, defaultEmptyText);
 		const view = context.view;
-		if (view && !context.aborted && completionStatus(view.state) === 'pending' && view.state.doc === context.state.doc) {
+		if (view && !context.aborted && completionStatus(view.state) === 'pending') {
 			const current = view.state.field(emptyMessageField, false);
 			const next = message === null ? null : { from: match.from, text: message };
 			if (current?.text !== next?.text || current?.from !== next?.from) view.dispatch({ effects: setEmptyMessage.of(next) });
@@ -533,10 +536,16 @@ export function typeaheads(
 	// CodeMirror only opens completion while typing, not on deletion. When a
 	// backspace brings the query back into a matching state ("@anb" → "@an"),
 	// re-open the popup right away instead of waiting for the next character.
-	const reopenOnDelete = EditorView.updateListener.of((update) => {
-		if (!update.docChanged || completionStatus(update.state) !== null) return;
-		if (!update.transactions.some((tr) => tr.isUserEvent('delete'))) return;
-		if (typeaheadQueryAt(update.state, update.state.selection.main.head, getTypeaheads())) startCompletion(update.view);
+	// And it keeps the list for a moment after the text went on past the query
+	// ("@sam ok"), where Enter is no choice anymore: close it right away.
+	const followQuery = EditorView.updateListener.of((update) => {
+		if (!update.docChanged) return;
+		const open = typeaheadOpen(update.state);
+		const deleted = completionStatus(update.state) === null && update.transactions.some((tr) => tr.isUserEvent('delete'));
+		if (!open && !deleted) return;
+		const query = typeaheadQueryAt(update.state, update.state.selection.main.head, getTypeaheads());
+		if (open && !query) closeCompletion(update.view);
+		if (deleted && query) startCompletion(update.view);
 	});
 	return [
 		topLayerPopups(),
@@ -551,7 +560,7 @@ export function typeaheads(
 		listInViewField,
 		completionKeys,
 		closeOnBlur,
-		reopenOnDelete,
+		followQuery,
 		emptyMessageField,
 		emptyMessageClose,
 		typeaheadAnnouncer(countText),

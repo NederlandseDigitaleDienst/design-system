@@ -5,7 +5,7 @@ import { EMPHASIS_MARKERS, heldEmphasisField, holdEmphasis, repairChangesFor } f
 import { enclosingNamed, inCodeBlock, isRuleLine } from './rich-text-editor.syntax.js';
 import { isMentionLink } from './rich-text-editor.mention.js';
 import { caretToEndBeforeFirstFocus } from './rich-text-editor.focus-selection.js';
-import { ITEM_RE, itemsAbove, signAbove, signChange } from './rich-text-editor.list-input.js';
+import { itemsAbove } from './rich-text-editor.list-input.js';
 
 /* Markdown editing operations for the headless command API. Each works on the
  * main selection and leaves focus on the editor, so a
@@ -263,26 +263,10 @@ const LIST_STRIP_RE = /^(\s*)(?:[-*+]|\d+[.)])(?:\s+|$)/;
 // the marker, so switching a task list to another type takes it along.
 const TASK_BOX_RE = /^(\s*)\[[ xX]\]\s+/;
 
-/** The sign after the numbers of the ordered list under line `lineNumber` that an
- *  item at `col` stands right above, or null without one. */
-function signBelow(state: EditorState, lineNumber: number, col: number): string | null {
-	for (let n = lineNumber + 1; n <= state.doc.lines; n++) {
-		const text = state.doc.line(n).text;
-		if (text.trim() === '') continue;
-		const item = ITEM_RE.exec(text);
-		if (!item || item[1].length < col) return null;
-		// Under the text of the item: nested in it.
-		if (item[1].length > col + 2) continue;
-		return /\d/.test(item[2]) ? item[2].slice(-1) : null;
-	}
-	return null;
-}
-
 export type ListType = 'none' | 'bullet' | 'ordered' | 'task';
 
 /** Set the selected lines to a list of `type`, replacing any existing list
- *  marker; `'none'` strips it. Ordered items are numbered within the selection,
- *  with the sign (`.` or `)`) of the list they are in or come to stand in.
+ *  marker; `'none'` strips it. Ordered items are numbered within the selection.
  *  Unlike the toggles, this cleanly switches between list types (for a picker). */
 export function setList(view: EditorView, type: ListType): void {
 	if (view.state.readOnly) return;
@@ -290,14 +274,6 @@ export function setList(view: EditorView, type: ListType): void {
 	const { first, last, loneBlank } = selectedLines(view);
 	const changes: { from: number; to: number; insert: string }[] = [];
 	let number = 0;
-	// The sign of the items of the selection so far, by indent.
-	const signs = new Map<number, string>();
-	const signOf = (lineNumber: number, col: number): string => {
-		const own = /^\s*\d+([.)])(?:\s|$)/.exec(state.doc.line(lineNumber).text)?.[1];
-		const sign = own ?? signs.get(col) ?? signAbove(state, lineNumber, col) ?? signBelow(state, last, col) ?? '.';
-		signs.set(col, sign);
-		return sign;
-	};
 	for (let i = first; i <= last; i++) {
 		const line = state.doc.line(i);
 		// 'none' clears the leading indent too — bare text can't carry list
@@ -313,7 +289,7 @@ export function setList(view: EditorView, type: ListType): void {
 		let next = stripped;
 		if (type !== 'none' && (stripped.trim() !== '' || wasItem || loneBlank)) {
 			number += 1;
-			const marker = type === 'bullet' ? '- ' : type === 'task' ? '- [ ] ' : `${number}${signOf(i, /^\s*/.exec(stripped)![0].length)} `;
+			const marker = type === 'bullet' ? '- ' : type === 'task' ? '- [ ] ' : `${number}. `;
 			next = stripped.replace(/^(\s*)/, `$1${marker}`);
 		}
 		// Only rewrite the marker, not the whole line — keeps annotations alive.
@@ -356,7 +332,7 @@ export function indentListItems(view: EditorView): void {
 		// The nearest item at this level or shallower is the one to nest under.
 		const parentContentColumn = precedingItem(state, i, (p) => p <= indent)?.[0].length ?? -1;
 		if (parentContentColumn > indent) {
-			changes.push({ from: line.from, insert: ' '.repeat(parentContentColumn - indent) }, ...signChange(state, i, parentContentColumn));
+			changes.push({ from: line.from, insert: ' '.repeat(parentContentColumn - indent) });
 		}
 	}
 	if (changes.length) view.dispatch({ changes });
@@ -385,7 +361,7 @@ export function outdentListItems(view: EditorView): void {
 		// The item this one is nested under is the nearest shallower one; an orphan
 		// indent falls back to column 0.
 		const targetIndent = precedingItem(state, i, (p) => p < indent)?.[1].length ?? 0;
-		changes.push({ from: line.from, to: line.from + (indent - targetIndent) }, ...signChange(state, i, targetIndent));
+		changes.push({ from: line.from, to: line.from + (indent - targetIndent) });
 	}
 	if (changes.length) view.dispatch({ changes });
 	view.focus();
@@ -437,7 +413,7 @@ export function clearListMarkerBackward(view: EditorView): boolean {
 		const to = line.from + indent;
 		const insert = ' '.repeat(parent.markerCol);
 		view.dispatch({
-			changes: [{ from: line.from, to, insert }, ...signChange(state, line.number, parent.markerCol)],
+			changes: { from: line.from, to, insert },
 			selection: { anchor: sel.head - (indent - insert.length) },
 			userEvent: 'delete.backward',
 		});

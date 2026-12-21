@@ -399,6 +399,37 @@ describe('nldd-rich-text-editor typeahead without candidates', () => {
 		el = await make('', []);
 	});
 
+	it('closes the list as soon as the text goes on past the query', async () => {
+		el = await make('hoi @an', [], byLabel(people));
+		await openList(el);
+		el.view.dispatch({ changes: { from: 7, insert: ' ' }, selection: { anchor: 8 }, userEvent: 'input.type' });
+		expect(completionStatus(el.view.state)).toBeNull();
+	});
+
+	it('asks again after a source that failed, and after one that never answers', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const failures = [() => Promise.reject(new Error('weg')), () => new Promise<TypeaheadCandidate[]>(() => {})];
+		for (const fail of failures) {
+			let calls = 0;
+			el = await make('hoi @a', [], (query) => (calls++ ? byLabel(people)(query) : fail()));
+			startCompletion(el.view);
+			await vi.waitFor(() => expect(calls).toBe(1));
+			el.view.dispatch({ changes: { from: 6, insert: 'n' }, selection: { anchor: 7 }, userEvent: 'input.type' });
+			await vi.waitFor(() => expect(completionStatus(el.view.state)).toBe('active'));
+			cleanup(el);
+		}
+		vi.restoreAllMocks();
+		el = await make('', []);
+	});
+
+	it('closes the list when the editor becomes read-only', async () => {
+		el = await make('hoi @an', [], byLabel(people));
+		await openList(el);
+		el.readonly = true;
+		await waitForUpdate(el);
+		expect(completionStatus(el.view.state)).toBeNull();
+	});
+
 	it('works for your own lists too', async () => {
 		el = await make('zie #xyz', [{ trigger: '#', source: () => [], emptyText: () => 'Kies eerst een kanaal bij Aan' }]);
 		startCompletion(el.view);

@@ -255,4 +255,16 @@ describe('nldd-code-editor – focus() before the view', () => {
 		await waitForUpdate(el);
 		expect(document.activeElement).toBe(box.querySelector('button'));
 	});
+
+	it('leaves Escape with a selection to what is around it', async () => {
+		box = document.createElement('div');
+		document.body.append(box);
+		box.innerHTML = '<nldd-code-editor accessible-label="Tekst" value="Hallo"></nldd-code-editor>';
+		const el = box.firstElementChild as HTMLElement & { updateComplete: Promise<boolean>; view: { dispatch(spec: object): void } };
+		await waitForUpdate(el);
+		el.view.dispatch({ selection: { anchor: 0, head: 5 } });
+		const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true });
+		el.shadowRoot!.querySelector('.cm-content')!.dispatchEvent(escape);
+		expect(escape.defaultPrevented).toBe(false);
+	});
 });

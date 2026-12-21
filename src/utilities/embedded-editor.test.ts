@@ -5,8 +5,7 @@ import type { NLDDRichTextEditor } from '../components/inputs/rich-text-editor/r
 
 class EmbeddedEditorHost extends LitElement {
 	sent = vi.fn();
-	toolbar = vi.fn();
-	embedded = new EmbeddedEditorController(this, { onSend: this.sent, onToolbar: this.toolbar });
+	embedded = new EmbeddedEditorController(this, { onSend: this.sent });
 
 	override render() {
 		return html`<slot></slot>`;
@@ -72,15 +71,13 @@ describe('EmbeddedEditorController', () => {
 		expect([other.rows, other.maxRows]).toEqual([1, 10]);
 	});
 
-	it('sizes the toolbar sm, also one put in later, and says whether there is one', async () => {
+	it('sizes the toolbar sm, also one put in later', async () => {
 		await mount();
 		const editor = editorIn(host);
 		host.embedded.adopt(editor);
-		expect(host.toolbar).toHaveBeenLastCalledWith(false);
 		editor.insertAdjacentHTML('beforeend', '<nldd-toolbar slot="toolbar" size="md"></nldd-toolbar>');
 		await flush();
 		expect(editor.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('sm');
-		expect(host.toolbar).toHaveBeenLastCalledWith(true);
 	});
 
 	it('stops following the toolbar without an editor', async () => {
@@ -88,7 +85,6 @@ describe('EmbeddedEditorController', () => {
 		const editor = editorIn(host);
 		host.embedded.adopt(editor);
 		host.embedded.adopt(null);
-		expect(host.toolbar).toHaveBeenLastCalledWith(false);
 		editor.insertAdjacentHTML('beforeend', '<nldd-toolbar slot="toolbar" size="md"></nldd-toolbar>');
 		await flush();
 		expect(editor.querySelector('nldd-toolbar')!.getAttribute('size')).toBe('md');

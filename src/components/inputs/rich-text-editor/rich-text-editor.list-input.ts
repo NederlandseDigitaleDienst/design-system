@@ -86,25 +86,6 @@ export function itemsAbove(state: EditorState, lineNumber: number): Item[] {
 	return chain;
 }
 
-/** The sign after the numbers (`.` or `)`) of the ordered list above that an item
- *  at `col` goes on with, or null when it does not follow one. */
-export function signAbove(state: EditorState, lineNumber: number, col: number): string | null {
-	const level = itemsAbove(state, lineNumber).find((item) => item.markerCol <= col);
-	return level && col < level.contentCol && ordered(level.marker) ? level.marker.slice(-1) : null;
-}
-
-/** What a numbered item that moves to `col` changes about its sign, to go on with
- *  the list there: with the other sign it would start a list of its own. */
-export function signChange(state: EditorState, lineNumber: number, col: number): { from: number; to: number; insert: string }[] {
-	const line = state.doc.line(lineNumber);
-	const item = ITEM_RE.exec(line.text);
-	if (!item || !ordered(item[2])) return [];
-	const sign = signAbove(state, lineNumber, col);
-	if (sign === null || item[2].endsWith(sign)) return [];
-	const to = line.from + item[1].length + item[2].length;
-	return [{ from: to - 1, to, insert: sign }];
-}
-
 /** The indent for an item typed with `spaces` spaces before it. More than the
  *  marker of the item above: one level under it. Otherwise the level whose
  *  marker it reaches. No list above: none. */
@@ -168,7 +149,7 @@ export const listMarkerInput: Extension = EditorView.inputHandler.of((view, from
 		const current = ITEM_RE.exec(line.text)![1].length;
 		if (indent > current) {
 			view.dispatch({
-				changes: [{ from: line.from, to: line.from + current, insert: ' '.repeat(indent) }, ...signChange(view.state, line.number, indent)],
+				changes: { from: line.from, to: line.from + current, insert: ' '.repeat(indent) },
 				selection: { anchor: line.from + indent },
 				userEvent: 'input.type',
 			});

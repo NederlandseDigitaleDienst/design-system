@@ -9,9 +9,9 @@ import { EditorState, Transaction } from '@codemirror/state';
  * less is the next item of the same list. Nested lists number independently;
  * returning to the parent indent resumes its count. A run stays one list across
  * a single blank line (a loose list), but two or more blank lines end it — the
- * next item starts a fresh list at 1. So does an item with the other sign after
- * its number (`1)` after `1.`), as in CommonMark. Fenced code blocks are
- * skipped (a `1.` there is literal).
+ * next item starts a fresh list at 1. Items under each other are one list, also
+ * when one of them came with the other sign (`1)` after `1.`): it takes the sign
+ * of the first. Fenced code blocks are skipped (a `1.` there is literal).
  *
  * A line indented four spaces or more past the text of the item it is in (or
  * past the margin) is text, not an item, as the editor shows it.
@@ -50,8 +50,8 @@ export interface RenumberChange {
 	insert: string;
 }
 
-/** Minimal digit-only changes that renumber every ordered list in `doc` so its
- *  items run in sequence. Empty when everything is already in order. */
+/** Minimal changes to the numbers, and the sign after them, that make the items of
+ *  every ordered list in `doc` run in sequence. Empty when all are in order. */
 export function renumberOrderedLists(doc: string): RenumberChange[] {
 	const changes: RenumberChange[] = [];
 	// A stack of the open list levels, deepest last: the (effective) indent of its
@@ -136,7 +136,7 @@ export function renumberOrderedLists(doc: string): RenumberChange[] {
 		const k = inside(indent);
 		const sign = match[3];
 		let target: number;
-		if (levels[k]?.sign === sign) {
+		if (k < levels.length) {
 			levels.length = k + 1;
 			const level = levels[k];
 			target = level.next;
@@ -146,15 +146,14 @@ export function renumberOrderedLists(doc: string): RenumberChange[] {
 		} else {
 			// First item of a new (sub)list: every ordered list starts at 1.
 			target = 1;
-			levels.length = k;
 			levels.push({ indent, content: contentCol, next: 2, sign });
 		}
 
 		const targetStr = String(target);
-		if (targetStr !== typed) {
-			const numStart = lineStart + bqPrefix.length + contentIndent;
-			changes.push({ from: numStart, to: numStart + typed.length, insert: targetStr });
-		}
+		const numStart = lineStart + bqPrefix.length + contentIndent;
+		const numEnd = numStart + typed.length;
+		if (targetStr !== typed) changes.push({ from: numStart, to: numEnd, insert: targetStr });
+		if (levels[k].sign !== sign) changes.push({ from: numEnd, to: numEnd + 1, insert: levels[k].sign });
 	}
 
 	return changes;

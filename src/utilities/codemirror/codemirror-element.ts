@@ -118,6 +118,11 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 		this.view?.focus();
 	}
 
+	/** @internal Puts the caret after the last character, without the focus. */
+	_moveCaretToEnd(): void {
+		this.view?.dispatch({ selection: { anchor: this.view.state.doc.length } });
+	}
+
 	/**
 	 * Focus the editor with the caret after the last character, as it is after
 	 * typing the text. For a field that opens with text to change in it, such as

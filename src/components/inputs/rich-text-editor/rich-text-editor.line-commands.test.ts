@@ -129,44 +129,26 @@ describe('nldd-rich-text-editor line commands', () => {
 
 	describe('a list numbered with 1)', () => {
 		const list = '1) een\n2) twee\n3) drie';
-		const after = (el: Api, text: string) => el.view.dispatch({ selection: { anchor: el.value.indexOf(text) + text.length } });
 
-		it('keeps its sign when an item is set to a list again, by way of another type or not', async () => {
-			for (const types of [['ordered'], ['none', 'ordered'], ['bullet', 'ordered'], ['task', 'ordered']] as const) {
-				for (const item of ['een', 'twee', 'drie']) {
-					const el = await withValue(list);
-					after(el, item);
-					for (const type of types) el.setList(type);
-					await waitForUpdate(el);
-					expect([types, item, el.value]).toEqual([types, item, list]);
-					cleanup(el);
-				}
-			}
-		});
-
-		it('gives its sign to lines that join it, and to none after other text', async () => {
-			let el = await withValue(`${list}\nvier\nvijf`);
+		it('gives its sign to lines that join it', async () => {
+			const el = await withValue(`${list}\nvier\nvijf`);
 			el.view.dispatch({ selection: { anchor: el.value.indexOf('vier'), head: el.value.length } });
 			el.setList('ordered');
 			await waitForUpdate(el);
 			expect(el.value).toBe(`${list}\n4) vier\n5) vijf`);
 			cleanup(el);
-			el = await withValue('1) een\n\nTekst\n\nregel');
-			after(el, 'regel');
-			el.setList('ordered');
-			await waitForUpdate(el);
-			expect(el.value).toBe('1) een\n\nTekst\n\n1. regel');
-			cleanup(el);
 		});
 
-		it('takes the sign of the level an item moves to', async () => {
-			for (const [value, command, result] of [
-				['1. een\n   1) sub\n2. twee', 'outdentListItems', '1. een\n2. sub\n3. twee'],
-				['1. een\n   1) sub\n2. twee', 'indentListItems', '1. een\n   1) sub\n   2) twee'],
+		it('is one list with what comes to stand at its level', async () => {
+			for (const [value, from, to, run, result] of [
+				['1. een\n   1) sub\n2. twee', 'sub', 'sub', 'outdent', '1. een\n2. sub\n3. twee'],
+				['1. een\n   1) sub\n2. twee\n3. drie', 'twee', 'drie', 'indent', '1. een\n   1) sub\n   2) twee\n   3) drie'],
+				['1) een\n2) twee\n- drie\n1. vier', 'een', 'vier', 'set', '1. een\n2. twee\n3. drie\n4. vier'],
 			] as const) {
 				const el = await withValue(value);
-				after(el, command === 'outdentListItems' ? 'sub' : 'twee');
-				(el as unknown as Record<string, () => void>)[command === 'outdentListItems' ? 'outdent' : 'indent']();
+				el.view.dispatch({ selection: { anchor: value.indexOf(from), head: value.indexOf(to) + 1 } });
+				if (run === 'set') el.setList('ordered');
+				else (el as unknown as Record<string, () => void>)[run]();
 				await waitForUpdate(el);
 				expect(el.value).toBe(result);
 				cleanup(el);

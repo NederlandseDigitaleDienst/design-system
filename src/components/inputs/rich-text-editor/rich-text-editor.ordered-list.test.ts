@@ -34,9 +34,9 @@ describe('renumberOrderedLists', () => {
 		expect(apply('1) a\n3) b')).toBe('1) a\n2) b');
 	});
 
-	it('starts a new list at the other sign after the number', () => {
-		expect(apply('1. a\n2. b\n\n1) c\n3) d')).toBe('1. a\n2. b\n\n1) c\n2) d');
-		expect(apply('1. a\n   1) x\n   2. y\n2. b')).toBe('1. a\n   1) x\n   1. y\n2. b');
+	it('gives an item with the other sign after its number that of the list', () => {
+		expect(apply('1. a\n2. b\n\n1) c\n3) d')).toBe('1. a\n2. b\n\n3. c\n4. d');
+		expect(apply('1. a\n   1) x\n   2. y\n2. b')).toBe('1. a\n   1) x\n   2) y\n2. b');
 	});
 
 	it('numbers nested lists independently and resumes the parent', () => {

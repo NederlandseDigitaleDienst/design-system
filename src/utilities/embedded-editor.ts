@@ -12,8 +12,6 @@ const DEFAULT_MAX_ROWS = 0;
 interface EmbeddedEditorOptions {
 	/** The editor asks to send, with Enter or Cmd/Ctrl+Enter. */
 	onSend: () => void;
-	/** Whether the editor has an nldd-toolbar, each time that may have changed. */
-	onToolbar?: (hasToolbar: boolean) => void;
 }
 
 /**
@@ -83,13 +81,9 @@ export class EmbeddedEditorController implements ReactiveController {
 	private _watch(): void {
 		this.hostDisconnected();
 		const editor = this.editor;
-		if (!editor) {
-			this.options.onToolbar?.(false);
-			return;
-		}
+		if (!editor) return;
 		const sync = (): void => {
 			const toolbar = editor.querySelector(':scope > nldd-toolbar[slot="toolbar"]');
-			this.options.onToolbar?.(toolbar !== null);
 			if (toolbar && toolbar.getAttribute('size') !== 'sm') toolbar.setAttribute('size', 'sm');
 		};
 		this._observer = new MutationObserver(sync);
