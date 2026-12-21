@@ -1500,13 +1500,14 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			? this._resolveDrillInPlacement(anchorEl)
 			: this.placement;
 
-		const beside = /^(left|right)/.test(effectivePlacement);
+		// Beside the anchor only the width counts: `shift` moves the menu up or down.
+		const beside = this._drillInMode && /^(left|right)/.test(effectivePlacement);
 
 		const { x, y, placement } = await computePosition(anchorEl, this, {
 			placement: effectivePlacement as Placement,
 			middleware: [
 				offset({ mainAxis: this.anchorOffset, alignmentAxis: -submenuPadding }),
-				...(drillIn ? [] : [flip({ padding: viewportMargin, fallbackAxisSideDirection: beside && this._drillInMode ? 'end' : 'none' })]),
+				...(drillIn ? [] : [flip({ padding: viewportMargin, crossAxis: !beside, fallbackAxisSideDirection: beside ? 'end' : 'none' })]),
 				shift({ padding: viewportMargin }),
 				size({
 					padding: viewportMargin,

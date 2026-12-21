@@ -270,7 +270,10 @@ export class NLDDProgressCircle extends withTranslations(LitElement, nlddProgres
 		}
 
 		if (this.variant === 'distribution') {
-			return segmentIndicatorDescriptions.join(', ');
+			const parts = segmentIndicatorDescriptions.join(', ');
+			// The total that shows beside it, which a screen reader hears only here.
+			if (this.valueDisplay !== 'inline' || !this._displayValue) return parts;
+			return [...(parts ? [parts] : []), `${totalPrefix} ${total}`].join('. ');
 		}
 
 		if (allNamed) {

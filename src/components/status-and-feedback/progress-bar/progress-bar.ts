@@ -229,7 +229,10 @@ export class NLDDProgressBar extends withTranslations(LitElement, nlddProgressBa
 		}
 
 		if (this.variant === 'distribution') {
-			return segmentIndicatorDescriptions.join(', ');
+			const parts = segmentIndicatorDescriptions.join(', ');
+			// The total that shows above it, which a screen reader hears only here.
+			if (this.valueDisplay !== 'inline' || !this._displayValue) return parts;
+			return [...(parts ? [parts] : []), `${totalPrefix} ${total}`].join('. ');
 		}
 
 		// Progress variant

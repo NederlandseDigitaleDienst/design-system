@@ -131,6 +131,18 @@ describe('nldd-progress-bar', () => {
 		expect(track.getAttribute('aria-valuetext')).toBe('Aan het laden');
 	});
 
+	it('says the total of a distribution where it shows', async () => {
+		for (const [display, spoken] of [['none', 'Open: 2 van 10, Dicht: 3 van 10'], ['inline', 'Open: 2 van 10, Dicht: 3 van 10. Totaal 5 van 10']]) {
+			el = await fixture(`<nldd-progress-bar variant="distribution" text="Dossiers" max="10" value-format="fraction" value-display="${display}">
+				<nldd-progress-bar-segment-indicator name="Open" value="2"></nldd-progress-bar-segment-indicator>
+				<nldd-progress-bar-segment-indicator name="Dicht" value="3"></nldd-progress-bar-segment-indicator>
+			</nldd-progress-bar>`);
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuetext')).toBe(spoken);
+			cleanup(el);
+		}
+	});
+
 	it('says the segments before value-text', async () => {
 		const spoken = async (attributes: string, second = 'name="Video"') => {
 			el = await fixture(`<nldd-progress-bar text="Opslag" value-text="350 GB van 500 GB" ${attributes}>
@@ -239,7 +251,7 @@ describe('nldd-progress-bar', () => {
 		`);
 		await waitForUpdate(el);
 		const track = el.shadowRoot!.querySelector('.progress-bar__track')!;
-		expect(track.getAttribute('aria-valuetext')).toBe('40%, 30%, 30%');
+		expect(track.getAttribute('aria-valuetext')).toBe('40%, 30%, 30%. Totaal 100%');
 	});
 
 	it('distribution variant with names: aria-valuetext enumerates names', async () => {
@@ -252,7 +264,7 @@ describe('nldd-progress-bar', () => {
 		`);
 		await waitForUpdate(el);
 		const track = el.shadowRoot!.querySelector('.progress-bar__track')!;
-		expect(track.getAttribute('aria-valuetext')).toBe("Foto's: 40%, Video's: 30%, Vrij: 30%");
+		expect(track.getAttribute('aria-valuetext')).toBe("Foto's: 40%, Video's: 30%, Vrij: 30%. Totaal 100%");
 	});
 
 	it('reads each segment as value-format="fraction" shows it', async () => {
@@ -276,7 +288,7 @@ describe('nldd-progress-bar', () => {
 		`);
 		await waitForUpdate(el);
 		const track = el.shadowRoot!.querySelector('.progress-bar__track')!;
-		expect(track.getAttribute('aria-valuetext')).toBe("Foto's: 200, Video's: 150");
+		expect(track.getAttribute('aria-valuetext')).toBe("Foto's: 200, Video's: 150. Totaal 350");
 	});
 
 

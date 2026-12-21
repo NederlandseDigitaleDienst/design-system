@@ -98,6 +98,18 @@ describe('nldd-progress-circle', () => {
 		expect(wrapper.getAttribute('aria-valuetext')).toBe("Foto's: 40%, Video's: 30%");
 	});
 
+	it('says the total of a distribution where it shows', async () => {
+		for (const [display, spoken] of [['none', 'Open: 2 van 10, Dicht: 3 van 10'], ['inline', 'Open: 2 van 10, Dicht: 3 van 10. Totaal 5 van 10']]) {
+			el = await fixture(`<nldd-progress-circle variant="distribution" text="Dossiers" max="10" value-format="fraction" value-display="${display}">
+				<nldd-progress-circle-segment-indicator name="Open" value="2"></nldd-progress-circle-segment-indicator>
+				<nldd-progress-circle-segment-indicator name="Dicht" value="3"></nldd-progress-circle-segment-indicator>
+			</nldd-progress-circle>`);
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuetext')).toBe(spoken);
+			cleanup(el);
+		}
+	});
+
 	it('says the segments before value-text', async () => {
 		const spoken = async (attributes: string, second = 'name="Video"') => {
 			el = await fixture(`<nldd-progress-circle text="Opslag" value-text="350 GB van 500 GB" ${attributes}>

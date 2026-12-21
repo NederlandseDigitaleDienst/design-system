@@ -4594,6 +4594,25 @@ describe('nldd-menu variant="popover"', () => {
 		}
 	});
 
+	it('stays beside its anchor on a phone at the top or the bottom of the screen', async () => {
+		drillInSpy.mockReturnValue(true);
+		for (const edge of ['top', 'bottom']) {
+			el = await fixture<HTMLElement>(`
+				<div>
+					<button id="corner-anchor" style="position: fixed; ${edge}: 10px; right: 10px; width: 40px;">Open</button>
+					<nldd-menu anchor="corner-anchor" placement="left">${'<nldd-menu-item text="Kopieer"></nldd-menu-item>'.repeat(5)}</nldd-menu>
+				</div>
+			`);
+			const menu = el.querySelector<HTMLElement>('nldd-menu')!;
+			await waitForUpdate(menu);
+			menu.style.width = '120px';
+			menu.showPopover();
+			await new Promise((resolve) => setTimeout(resolve, 200));
+			expect(menu.getBoundingClientRect().right, edge).toBeLessThanOrEqual(el.querySelector('button')!.getBoundingClientRect().left);
+			cleanup(el);
+		}
+	});
+
 	it('goes below or above on a phone where neither side has the width for it', async () => {
 		drillInSpy.mockReturnValue(true);
 		for (const placement of ['left', 'right-start']) {
