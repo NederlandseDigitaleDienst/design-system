@@ -89,6 +89,7 @@ import { customElement } from '../../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
 import { PageSectionMixin, pageSectionBackgroundStyles } from '../../../../utilities/page-section-mixin.js';
 import { breakpointPx } from '../../../../assets/styles/breakpoints.js';
+import { ScrollFadeController } from '../../../../assets/styles/scroll-fade.js';
 import { sidebarSectionStyles } from './sidebar-section.styles.js';
 import { sidebarSectionTemplate } from './sidebar-section.template.js';
 import { nlddSidebarSectionTranslations } from './sidebar-section.i18n.js';
@@ -181,6 +182,8 @@ export class NLDDSidebarSection extends PageSectionMixin(withTranslations(LitEle
 	/** @internal Whether the observer reported since it connected. */
 	_hasMeasured = false;
 	private _sheetOpen = false;
+	/** The scroller is as high as what is in it, so its size says when that fits. */
+	private _fade = new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>('.sidebar-section__sidebar-scroller'));
 
 	get _resolvedSidebarLabel(): string {
 		return this.sidebarLabel || this._t('components.sidebar-section.sidebar-label');

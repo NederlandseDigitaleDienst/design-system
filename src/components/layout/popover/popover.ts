@@ -102,6 +102,7 @@ import { popoverTemplate } from './popover.template.js';
 import { nlddPopoverTranslations } from './popover.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { isDismissFromTitleBar } from '../../../utilities/dismiss-from-title-bar.js';
 import { setState } from '../../../utilities/element-state.js';
@@ -185,6 +186,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	private _closing = false;
 	private _closingTimer: ReturnType<typeof setTimeout> | null = null;
 	private _focusReturn = new FocusReturn();
+	private _fade = new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>('.popover__scroller'));
 	/** Cleanup function from Floating UI's autoUpdate, only active while open. */
 	private _cleanupAutoUpdate: (() => void) | null = null;
 	private _smQuery: MediaQueryList | null = null;
@@ -255,6 +257,12 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this._cleanupAutoUpdate = null;
 		this._triggerAria.clear(this._getAnchorEl(), this.id || undefined);
 	}
+
+	/** @internal The height can be fixed (`sm-full-height`), so the fade follows
+	 *  what is in the popover and not only the scroller. */
+	_handleSlotChange = (event: Event): void => {
+		this._fade.observeContent((event.target as HTMLSlotElement).assignedElements({ flatten: true }));
+	};
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('open')) {
@@ -828,7 +836,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	}
 
 	override render() {
-		return popoverTemplate();
+		return popoverTemplate(this);
 	}
 }
 

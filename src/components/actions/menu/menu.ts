@@ -12,6 +12,7 @@ import { isKeyboardMode, isTouchMode } from '../../../utilities/input-modality.j
 import { FocusReturn } from '../../../utilities/return-focus.js';
 import { OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { NLDDMenuItem } from './menu-item.js';
 import { MenuPointerController, menuElementFromPoint } from './menu.pointer.js';
@@ -241,6 +242,9 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _isOpen = false;
 
 	private _focusReturn = new FocusReturn();
+	/** Filtered to a few items while scrolled, the menu would keep its fade. The
+	 *  scroller is as high as the items, so its size says when they fit. */
+	private _fade = new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>('.menu__scroller'));
 	/** Tracked so the pointerdown re-sync moves along when the anchor changes. */
 	private _previousAnchorForResync: Element | null = null;
 	/** Set on the root when a pointer gesture (outside/anchor pointerdown

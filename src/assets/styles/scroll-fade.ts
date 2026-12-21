@@ -119,9 +119,14 @@ const fadeObserver = sharedResizeObserver<ScrollFadeController>((controllers) =>
  * Calls `releaseScrollFade` for a host with one scroller: when the scroller
  * changes size, and on `release()`, which the host calls when its content
  * changed. `scroller` returns the element, or null before it is rendered.
+ *
+ * A scroller as high as its content, up to a limit, changes size when the
+ * content gets to fit. One of a fixed height does not: `observeContent`
+ * follows the elements in it too, called again when there are others.
  */
 export class ScrollFadeController implements ReactiveController {
 	private _scroller: HTMLElement | null = null;
+	private _content: Element[] = [];
 
 	constructor(host: ReactiveControllerHost, private readonly _find: () => HTMLElement | null) {
 		host.addController(this);
@@ -130,6 +135,7 @@ export class ScrollFadeController implements ReactiveController {
 	hostConnected(): void {
 		// Moved in the DOM: no update comes, so observe again here.
 		if (this._scroller) fadeObserver.observe(this._scroller, this);
+		for (const element of this._content) fadeObserver.observe(element, this);
 	}
 
 	hostUpdated(): void {
@@ -142,6 +148,13 @@ export class ScrollFadeController implements ReactiveController {
 
 	hostDisconnected(): void {
 		fadeObserver.unobserveAll(this);
+	}
+
+	observeContent(content: Element[]): void {
+		for (const element of this._content) if (!content.includes(element)) fadeObserver.unobserve(element, this);
+		for (const element of content) if (!this._content.includes(element)) fadeObserver.observe(element, this);
+		this._content = content;
+		this.release();
 	}
 
 	release(): void {

@@ -1325,6 +1325,23 @@ describe('nldd-popover vervaagt waar hij scrollt', () => {
 		expect(fade()).toEqual(['24px', '0px']);
 	});
 
+	it.each([
+		['a height that follows the content', 'max-height: 200px'],
+		['a fixed height', 'max-height: 200px; height: 200px'],
+	])('drops the fade once the content fits again, with %s', async (_name, style) => {
+		el = await fixture<NLDDPopover>(`<nldd-popover accessible-label="Test" style="${style}"><div style="height: 600px; flex-shrink: 0"></div></nldd-popover>`);
+		el.showPopover();
+		await waitForUpdate(el);
+		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.popover__scroller')!;
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		scroller.scrollTop = scroller.scrollHeight;
+		await vi.waitFor(() => expect(fade()).toBe('24px'));
+		(el.firstElementChild as HTMLElement).style.height = '50px';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+		expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+	});
+
 	describe('title bar per breakpoint', () => {
 		afterEach(async () => {
 			await page.viewport(1280, 800);

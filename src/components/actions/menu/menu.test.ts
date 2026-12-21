@@ -4604,3 +4604,29 @@ describe('nldd-menu variant="popover"', () => {
 		expect(focus).toHaveBeenCalled();
 	});
 });
+
+describe('nldd-menu fade where it scrolls', () => {
+	let el: HTMLElement;
+	let removeTokens: () => void;
+	beforeEach(() => { removeTokens = loadTokens(); });
+	afterEach(() => {
+		if (el) cleanup(el);
+		removeTokens();
+	});
+
+	it('drops the fade once the items left all fit', async () => {
+		el = await fixture<HTMLElement>(`<nldd-menu>${'<nldd-menu-item text="Dossier"></nldd-menu-item>'.repeat(30)}</nldd-menu>`);
+		el.showPopover();
+		await waitForUpdate(el);
+		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.menu__scroller')!;
+		// What Floating UI does for a menu with an anchor and little room.
+		el.style.setProperty('--_menu-max-height', '200px');
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		await vi.waitFor(() => expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight));
+		scroller.scrollTop = scroller.scrollHeight;
+		await vi.waitFor(() => expect(fade()).toBe('24px'));
+		while (el.children.length > 2) el.lastElementChild!.remove();
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+		expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+	});
+});
