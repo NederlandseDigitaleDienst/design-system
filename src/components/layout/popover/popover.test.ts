@@ -1326,10 +1326,11 @@ describe('nldd-popover vervaagt waar hij scrollt', () => {
 	});
 
 	it.each([
-		['a height that follows the content', 'max-height: 200px'],
-		['a fixed height', 'max-height: 200px; height: 200px'],
-	])('drops the fade once the content fits again, with %s', async (_name, style) => {
-		el = await fixture<NLDDPopover>(`<nldd-popover accessible-label="Test" style="${style}"><div style="height: 600px; flex-shrink: 0"></div></nldd-popover>`);
+		['a height that follows the content', 'max-height: 200px', ''],
+		['a fixed height', 'max-height: 200px; height: 200px', ''],
+		['content that is too wide', 'max-height: 200px; width: 200px', 'width: 600px'],
+	])('drops the fade once the content fits again, with %s', async (_name, style, content) => {
+		el = await fixture<NLDDPopover>(`<nldd-popover accessible-label="Test" style="${style}"><div style="height: 600px; flex-shrink: 0; ${content}"></div></nldd-popover>`);
 		el.showPopover();
 		await waitForUpdate(el);
 		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.popover__scroller')!;

@@ -101,7 +101,8 @@ export function scrollFade(scroller: string, { grip, axis = 'block' }: { grip?: 
  */
 export function releaseScrollFade(scroller: HTMLElement): void {
 	requestAnimationFrame(() => requestAnimationFrame(() => {
-		if (scroller.scrollWidth > scroller.clientWidth || scroller.scrollHeight > scroller.clientHeight) return;
+		// By the timeline and not by the sizes: it knows which way it scrolls, and
+		// content that fits in height can still be too wide.
 		const held = scroller.getAnimations().some((animation) => animation.currentTime !== null && animation.timeline?.currentTime === null);
 		if (!held) return;
 		scroller.style.animation = 'none';
