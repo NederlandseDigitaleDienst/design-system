@@ -247,6 +247,55 @@ describe('nldd-page', () => {
 		}
 	});
 
+	describe('a sticky footer, which stands outside what scrolls', () => {
+		const make = async (footer: string): Promise<HTMLElement> => {
+			el = await fixture(`<nldd-page sticky-footer style="height: 300px;"><div style="height: 2000px;">Content</div><div slot="footer">${footer}</div></nldd-page>`);
+			await waitForUpdate(el);
+			await nextFrames();
+			return (el as unknown as { scrollTarget: HTMLElement }).scrollTarget;
+		};
+		const wheel = (target: Element, deltaY: number, init: WheelEventInit = {}): boolean => !target.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, composed: true, cancelable: true, ...init }));
+		const press = (target: Element, key: string): boolean => !target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true }));
+
+		it('scrolls the page with a wheel over it', async () => {
+			const scroller = await make('<button>Bewaar</button>');
+			const button = el.querySelector('button')!;
+			expect(wheel(button, 120)).toBe(true);
+			expect(scroller.scrollTop).toBe(120);
+			// At the start there is nothing left to take, and a zoom is no scroll.
+			wheel(button, -120);
+			expect(wheel(button, -120)).toBe(false);
+			expect(wheel(button, 120, { ctrlKey: true })).toBe(false);
+			expect(scroller.scrollTop).toBe(0);
+		});
+
+		it('lets what scrolls in it go first', async () => {
+			const scroller = await make('<div class="text" style="height: 40px; overflow-y: auto;"><div style="height: 400px;">Tekst</div></div>');
+			const text = el.querySelector('.text')!;
+			expect(wheel(text, 40)).toBe(false);
+			text.scrollTop = 400;
+			expect(wheel(text, 40)).toBe(true);
+			expect(scroller.scrollTop).toBe(40);
+		});
+
+		it('scrolls the page with the keys that nothing in it takes', async () => {
+			const scroller = await make('<button>Bewaar</button><input>');
+			expect(press(el.querySelector('button')!, 'PageDown')).toBe(true);
+			await vi.waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(200));
+			expect(press(el.querySelector('button')!, 'Enter')).toBe(false);
+			expect(press(el.querySelector('input')!, 'ArrowDown')).toBe(false);
+		});
+	});
+
+	it('scrolls inside its bars after a framework took away the attributes it does not know', async () => {
+		el = await fixture('<nldd-page sticky-header style="height: 300px;"><div slot="header">Header</div><div style="height: 900px;">Content</div></nldd-page>');
+		await waitForUpdate(el);
+		for (const { name } of [...el.attributes]) if (name.startsWith('data-')) el.removeAttribute(name);
+		const scroller = el.shadowRoot!.querySelector('.page__scroll')!;
+		expect(getComputedStyle(scroller).overflowY).toBe('auto');
+		expect(getComputedStyle(el).overflowY).toBe('hidden');
+	});
+
 	it('moves the scroller along when a footer turns sticky', async () => {
 		el = await fixture('<nldd-page style="height: 300px;"><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>');
 		await waitForUpdate(el);

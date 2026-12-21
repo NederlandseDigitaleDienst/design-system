@@ -31,8 +31,9 @@
  * cost it the rubber-band and the collapsing browser toolbar on iOS for nothing.
  * Set `--context-scroll-mode` on the `nldd-shell` itself to override the
  * derived mode, in a media query when it differs by width; an inherited value
- * loses from it. `nested` suits a screen whose sticky footer has to stay still:
- * while the document scrolls, Safari bounces the footer along.
+ * loses from it. The shell reads it as it comes into the page and on a resize,
+ * so have it there before that. `nested` suits a screen whose sticky footer has
+ * to stay still: while the document scrolls, Safari bounces the footer along.
  *
  * ## Overscroll
  * In nested scroll mode `overscroll-behavior: none` is set on

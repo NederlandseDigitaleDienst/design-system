@@ -8,6 +8,11 @@ export type ScrollMode = 'nested' | 'root';
  *  derive the document-vs-nested scroll mode. */
 export const SINGLE_COLUMN_CHANGE_EVENT = 'nldd-single-column-change';
 
+/** An nldd-page fires it when another element scrolls it than before: once it has
+ *  rendered, as a bar turns sticky or not, and as its scroll mode changes. It
+ *  does not bubble. */
+export const SCROLLER_CHANGE_EVENT = 'nldd-scroller-change';
+
 export interface SingleColumnChangeDetail {
 	singleColumn: boolean;
 }

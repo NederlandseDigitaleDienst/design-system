@@ -92,7 +92,7 @@
 import { LitElement, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { addStandaloneScrollLayer, findScrollModeProvider, inOverlay, removeStandaloneScrollLayer, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
+import { SCROLLER_CHANGE_EVENT, addStandaloneScrollLayer, findScrollModeProvider, inOverlay, removeStandaloneScrollLayer, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
 import type { ScrollMode, ScrollModeProvider, StandaloneScrollLayer } from '../../../utilities/scroll-mode-controller.js';
 import { pageStyles } from './page.styles.js';
 import { pageTemplate } from './page.template.js';
@@ -149,6 +149,19 @@ function holdsFocusable(page: NLDDPage): boolean {
 		return false;
 	};
 	return walk(page);
+}
+
+/** How far one line of a wheel that counts lines goes, one arrow key, and
+ *  what part of the view a page key goes: about as browsers do it. */
+const WHEEL_LINE = 16;
+const KEY_LINE = 40;
+const KEY_PAGE = 0.875;
+
+/** Whether `element` scrolls and has room left in the direction of `delta`. */
+function canScroll(element: Element, delta: number): boolean {
+	const room = element.scrollHeight - element.clientHeight;
+	if (room < 1 || !/auto|scroll/.test(getComputedStyle(element).overflowY)) return false;
+	return delta < 0 ? element.scrollTop > 0 : element.scrollTop < room - 1;
 }
 
 type Landmarks = 'auto' | 'page' | 'region';
@@ -255,10 +268,10 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		return this._scrollMode === 'root';
 	}
 
-	/** Whether .page__scroll is the scroller in nested mode, rather than the
-	 *  host. It follows a sticky bar only with the update, so until then
-	 *  `scrollTarget` is what still scrolls. */
-	private _scrollsInside = false;
+	/** @internal Whether .page__scroll is the scroller in nested mode, rather
+	 *  than the host. It follows a sticky bar only with the update, so until
+	 *  then `scrollTarget` is what still scrolls. */
+	_scrollsInside = false;
 
 	get scrollTarget(): HTMLElement {
 		if (this._isRoot) return (document.scrollingElement ?? document.documentElement) as HTMLElement;
@@ -364,26 +377,28 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		this._watchSteps();
 	}
 
-	/** How far the page was scrolled before its bars change place. */
-	private _leftScrollTop: number | null = null;
+	/** What scrolled before the bars change place, and how far. */
+	private _left: { scroller: HTMLElement; top: number } | null = null;
 
 	override willUpdate(changed: PropertyValues) {
 		const redrawn = changed.has('stickyHeader') || changed.has('stickyFooter') || this._renderedRegion !== this._isRegion;
 		// Another element scrolls from here on, and WebKit takes the document to
 		// the top when a slot moves.
-		if (this.hasUpdated && redrawn) this._leftScrollTop = this.scrollTarget.scrollTop;
+		if (this.hasUpdated && redrawn) this._left = { scroller: this.scrollTarget, top: this.scrollTarget.scrollTop };
 		this._scrollsInside = this.stickyHeader || this.stickyFooter;
-		this.toggleAttribute('data-scrolls-inside', this._scrollsInside);
 	}
 
 	private _restoreScroll(): void {
-		if (this._leftScrollTop === null) return;
-		const top = this._leftScrollTop;
-		this._leftScrollTop = null;
+		if (!this._left) return;
+		const { scroller, top } = this._left;
+		this._left = null;
 		// The room for the header first: written later it would move the content.
 		const header = this._headerEl;
 		if (header) this._publish('--_page-header-full-height', `${this._measureHeaderFullHeight(header)}px`);
-		if (this.scrollTarget.scrollTop !== top) this.scrollTarget.scrollTo({ top, behavior: 'instant' });
+		// The same one keeps its place, or goes on with a smooth scroll that this
+		// would stop, unless it was taken to the top.
+		const target = this.scrollTarget;
+		if (target === scroller ? target.scrollTop === 0 && top > 0 : target.scrollTop !== top) target.scrollTo({ top, behavior: 'instant' });
 	}
 
 	override updated(changed: PropertyValues) {
@@ -661,7 +676,55 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		const target = this.scrollEventTarget;
 		target.addEventListener('scroll', this._onScroll, { passive: true });
 		this._scrollTarget = target;
+		if (target === this._announcedTarget) return;
+		this._announcedTarget = target;
+		this.dispatchEvent(new Event(SCROLLER_CHANGE_EVENT));
 	}
+
+	/** The scroller a title bar in the page was last told of. */
+	private _announcedTarget: EventTarget | null = null;
+
+	/** Whether the footer stands outside what scrolls. */
+	private get _footerStandsApart(): boolean {
+		return this.stickyFooter && !this._isRoot;
+	}
+
+	/** @internal A sticky footer stands outside what scrolls, but the reader who
+	 *  scrolls over it means the page. What scrolls in the footer itself, such as
+	 *  a long text in a field, goes first. */
+	_handleFooterWheel = (event: WheelEvent): void => {
+		if (!this._footerStandsApart || event.defaultPrevented || event.ctrlKey || !event.deltaY) return;
+		for (const node of event.composedPath()) {
+			if (node === event.currentTarget) break;
+			if (node instanceof Element && canScroll(node, event.deltaY)) return;
+		}
+		const scroller = this.scrollTarget;
+		const unit = [1, WHEEL_LINE, scroller.clientHeight][event.deltaMode];
+		const before = scroller.scrollTop;
+		scroller.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
+		if (scroller.scrollTop !== before) event.preventDefault();
+	};
+
+	/** @internal The same for a scroll key that nothing in the footer takes. */
+	_handleFooterKeydown = (event: KeyboardEvent): void => {
+		if (!this._footerStandsApart || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+		const target = event.composedPath()[0];
+		if (!(target instanceof HTMLElement) || target.isContentEditable || target.matches('input, textarea, select, audio, video')) return;
+		const scroller = this.scrollTarget;
+		const page = scroller.clientHeight * KEY_PAGE;
+		const tops: Record<string, number> = {
+			ArrowUp: scroller.scrollTop - KEY_LINE,
+			ArrowDown: scroller.scrollTop + KEY_LINE,
+			PageUp: scroller.scrollTop - page,
+			PageDown: scroller.scrollTop + page,
+			Home: 0,
+			End: scroller.scrollHeight,
+		};
+		if (!(event.key in tops)) return;
+		event.preventDefault();
+		const still = event.repeat || matchMedia('(prefers-reduced-motion: reduce)').matches;
+		scroller.scrollTo({ top: tops[event.key], behavior: still ? 'instant' : 'smooth' });
+	};
 
 	private _teardownScrollListener() {
 		if (this._scrollTarget) {
