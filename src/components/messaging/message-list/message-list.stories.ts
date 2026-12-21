@@ -113,7 +113,7 @@ export const MetNoAvatars = {
 	render: Template,
 	args: { variant: 'plain', accessibleLabel: 'Gesprek van team Uitvoering', noAvatars: true },
 	parameters: {
-		docs: { description: { story: 'Met `no-avatars` staat er bij geen enkel bericht een avatar, en begint de tekst aan de rand. Voor een gesprek waarin de naam genoeg zegt, zoals met één team of een assistent. De tijd van een vervolgbericht staat bij hover in de hoek, bij de acties.' } },
+		docs: { description: { story: 'Met `no-avatars` staat er bij geen enkel bericht een avatar, en begint de tekst aan de rand. Voor een gesprek waarin de naam genoeg zegt, zoals met één persoon of één team. De tijd van een vervolgbericht staat bij hover in de hoek, bij de acties.' } },
 	},
 };
 

@@ -163,9 +163,9 @@
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
  * @attr {boolean} unsent - The message did not arrive. A line under it says so, with buttons that fire `action` with `retry`, `edit` and `delete`. Its other actions and its reactions are hidden.
  * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, canceling `edit-cancel`; both take it away.
- * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header. A screen reader hears it with the author and the time.
+ * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header, or over its top corner when it is `continued`. A screen reader hears it with the author and the time.
  * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `unsent` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
- * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time over its top corner on hover and focus, with its actions, also when it has none.
+ * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and "Bewerkt" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
@@ -1008,6 +1008,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		clearTimeout(this._copiedTimer);
 		this._copiedFromMenu = false;
 		if (this._speaking) this._stopReading();
+		// Moved along with its list, it keeps what the list said: the list is back
+		// in the page before its messages leave it, and has said it by then.
+		if (this.parentElement?.localName === 'nldd-message-list') return;
 		// What the list said; the one it lands in next says it again.
 		this._listVariant = undefined;
 		this._listOnTinted = false;
@@ -1502,7 +1505,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** For a finger: with a keyboard, focus on an action shows them. */
 	private _handleClick = (event: Event): void => {
 		const layout = this._actionLayout;
-		if (!['touch', 'pen'].includes(this._pointerType) || !((!this.showActions && (layout.buttons.length || layout.more)) || this._cornerTime)) return;
+		if (!['touch', 'pen'].includes(this._pointerType) || !((!this.showActions && (layout.buttons.length || layout.more)) || this._hasCornerMetadata)) return;
 		const path = event.composedPath();
 		const inside = path.slice(0, path.indexOf(this));
 		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
@@ -1525,10 +1528,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return this.variant || this._listVariant || 'bubble';
 	}
 
-	/** @internal A continued plain message shows its time over its top corner,
-	 *  with its actions, as its line with the name and the time steps aside. */
-	get _cornerTime(): boolean {
-		return this._shownVariant === 'plain' && this.continued && !this.editing && this._time !== '';
+	/** @internal A continued plain message shows its time and whether it was
+	 *  edited over its top corner, with its actions, as its line with the name
+	 *  steps aside. */
+	get _hasCornerMetadata(): boolean {
+		return this._shownVariant === 'plain' && this.continued && !this.editing && (this._time !== '' || this._isEdited);
 	}
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */

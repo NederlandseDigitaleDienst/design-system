@@ -537,9 +537,10 @@ describe('nldd-message', () => {
 			await waitForUpdate(el);
 			const article = el.shadowRoot!.querySelector('article')!;
 			const corner = el.shadowRoot!.querySelector<HTMLElement>('.message__plain-corner')!;
-			const time = corner.querySelector('.message__plain-corner-time')!;
+			const time = corner.querySelector('.message__plain-corner-metadata')!;
 			expect(time.getAttribute('aria-hidden')).toBe('true');
 			expect(time.textContent!.trim()).toBe(el.shadowRoot!.querySelector('.message__header-time')!.textContent!.trim());
+			expect(time.querySelector('time')!.getAttribute('datetime')).toBe('2026-03-05T16:02');
 			expect(corner.querySelector('.message__plain-corner-content')!.firstElementChild).toBe(time);
 			expect(corner.querySelector('.message__actions') !== null).toBe(actions.includes('copy'));
 			// In the corner, not in the column of the avatar.
@@ -574,7 +575,21 @@ describe('nldd-message', () => {
 		for (const markup of ['<nldd-message variant="plain" author="Anouk" datetime="2026-03-05T16:02">Hallo</nldd-message>', '<nldd-message author="Anouk" datetime="2026-03-05T16:02" continued>Hallo</nldd-message>', '<nldd-message variant="plain" author="Anouk" continued>Hallo</nldd-message>']) {
 			el = await fixture<NLDDMessage>(markup);
 			await waitForUpdate(el);
-			expect(el.shadowRoot!.querySelector('.message__plain-corner-time')).toBeNull();
+			expect(el.shadowRoot!.querySelector('.message__plain-corner-metadata')).toBeNull();
+			cleanup(el);
+		}
+	});
+
+	it('says in the corner of a continued plain message that it was edited, before the time and also without one', async () => {
+		for (const [datetime, parts] of [['datetime="2026-03-05T16:02"', 2], ['', 1]] as const) {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" ${datetime} edited continued actions="">Hallo</nldd-message>`);
+			await waitForUpdate(el);
+			const metadata = el.shadowRoot!.querySelector('.message__plain-corner-metadata')!;
+			expect(metadata.children.length).toBe(parts);
+			expect(metadata.firstElementChild!.textContent).toBe('Bewerkt');
+			el.deleted = true;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('.message__plain-corner-metadata')?.textContent ?? '').not.toContain('Bewerkt');
 			cleanup(el);
 		}
 	});

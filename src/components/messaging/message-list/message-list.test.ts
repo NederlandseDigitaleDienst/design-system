@@ -128,6 +128,35 @@ describe('nldd-message-list', () => {
 		plain.remove();
 	});
 
+	it('starts a new run where an assistant or another role takes over under the same name', async () => {
+		await make([
+			message('Gemeente', 'Een'),
+			message('Gemeente', 'Twee', 'ai'),
+			message('Gemeente', 'Drie', 'ai'),
+			message('Gemeente', 'Vier', 'author-role="Beheerder"'),
+		].join(''));
+		expect(messages().map((m) => m.continued)).toEqual([false, false, true, false]);
+		// Also when the app says so later.
+		messages()[2].ai = false;
+		await frame();
+		expect(messages()[2].continued).toBe(false);
+	});
+
+	it('keeps what it says to its messages when it moves in the page in one go', async () => {
+		await make(message('Anouk', 'Een') + message('Bram', 'Twee'));
+		el.variant = 'plain';
+		el.noAvatars = true;
+		el.hideAuthors = true;
+		await frame();
+		const looks = (): unknown[] => messages().map((m) => [m._shownVariant, m._hidesAvatar, m._hidesAuthor]);
+		expect(looks()).toEqual([['plain', true, true], ['plain', true, true]]);
+		const elsewhere = document.createElement('div');
+		el.parentElement!.append(elsewhere);
+		elsewhere.append(el);
+		await frame();
+		expect(looks()).toEqual([['plain', true, true], ['plain', true, true]]);
+	});
+
 	it('shows no author beside the bubbles with hide-authors, though it still names them', async () => {
 		const avatar = '<span slot="avatar">AV</span>';
 		await make([
@@ -1016,6 +1045,45 @@ describe('nldd-message-list', () => {
 			// Stays there as the messages settle.
 			await new Promise((resolve) => setTimeout(resolve, 600));
 			expect(inView(target)).toBe(true);
+			expect(atEnd()).toBe(false);
+		});
+
+		it('goes to a message in a conversation it showed before, and forgets the count of the one it leaves', async () => {
+			await make([quoted('vraag'), ...others].join(''));
+			await frame();
+			const before = [...el.children];
+			const template = document.createElement('template');
+			template.innerHTML = Array.from({ length: 12 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
+			el.replaceChildren(...template.content.children);
+			await frame();
+			await frame();
+			scroller().scrollTop = 0;
+			await frame();
+			await frame();
+			el.insertAdjacentHTML('beforeend', message('Anouk', 'Nieuw'));
+			await frame();
+			const count = (): string => el.shadowRoot!.querySelector('.message-list__go-to-latest-button > *')?.getAttribute('text') ?? '';
+			expect(count()).toContain('1');
+			el.replaceChildren(...before);
+			el.goToMessage('vraag');
+			const target = messages()[0];
+			await vi.waitFor(() => expect(pointed(target)).toBe(true));
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(inView(target)).toBe(true);
+			expect(atEnd()).toBe(false);
+			expect(count()).not.toMatch(/\d/);
+		});
+
+		it('waits for the other messages to draw before it goes to one that has', async () => {
+			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+			const drawn = await fixture<NLDDMessage>(quoted('vraag'));
+			const template = document.createElement('template');
+			template.innerHTML = others.join('');
+			el.replaceChildren(drawn, ...template.content.children);
+			el.goToMessage('vraag');
+			await vi.waitFor(() => expect(pointed(drawn)).toBe(true));
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(inView(drawn)).toBe(true);
 			expect(atEnd()).toBe(false);
 		});
 

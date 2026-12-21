@@ -27,8 +27,9 @@ export const messageStyles = css`
 		--_message-plain-highlighted-z-index: 2;
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-time-color: var(--semantics-content-secondary-color);
-		--_message-plain-corner-time-padding-inline: var(--primitives-space-4);
-		--_message-plain-corner-time-font: var(--primitives-font-body-xs-regular-tight);
+		--_message-plain-corner-metadata-padding-inline: var(--primitives-space-4);
+		--_message-plain-corner-metadata-gap: var(--primitives-space-8);
+		--_message-plain-corner-metadata-font: var(--primitives-font-body-xs-regular-tight);
 		--_message-body-gap: var(--primitives-space-2);
 		--_message-header-gap: var(--primitives-space-8);
 		--_message-author-color: var(--semantics-content-color);
@@ -614,11 +615,13 @@ export const messageStyles = css`
 		gap: var(--_message-main-gap);
 	}
 
-	.message__plain-corner-time {
-		padding-inline: var(--_message-plain-corner-time-padding-inline);
+	.message__plain-corner-metadata {
+		display: flex;
+		padding-inline: var(--_message-plain-corner-metadata-padding-inline);
+		gap: var(--_message-plain-corner-metadata-gap);
 		color: var(--_message-time-color);
 		--context-content-color: var(--_message-time-color);
-		font: var(--_message-plain-corner-time-font);
+		font: var(--_message-plain-corner-metadata-font);
 		white-space: nowrap;
 	}
 

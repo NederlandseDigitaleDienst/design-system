@@ -407,7 +407,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'has-avatar': (component._hasAvatar || plain) && !hidesAuthor && !component._hidesAvatar && !(bubble && component.outgoing),
 		'hides-author': hidesAuthor,
 		'has-actions': hasActions && !row,
-		'has-corner': plain && ((hasActions && !row) || component._cornerTime),
+		'has-corner': plain && ((hasActions && !row) || component._hasCornerMetadata),
 		'has-action-row': hasActions && row,
 		'has-wide-actions': !row && layout.buttons.length + (layout.more ? 1 : 0) > 1,
 		'is-highlighted': opened,
@@ -488,15 +488,16 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 				</div>
 				${row && hasActions ? renderActions(component, layout) : nothing}
 			</div>
-			${plain && ((!row && hasActions) || component._cornerTime) ? html`
+			${plain && ((!row && hasActions) || component._hasCornerMetadata) ? html`
 				<div class="message__plain-corner">
 					<div class="message__plain-corner-surface"></div>
 					<div class="message__plain-corner-content">
-						${component._cornerTime ? html`
-							<span class="message__plain-corner-time"
+						${component._hasCornerMetadata ? html`
+							<span class="message__plain-corner-metadata"
 								aria-hidden="true"
 							>
-								${time}
+								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
+								${time ? html`<time datetime=${component.datetime}>${time}</time>` : nothing}
 							</span>
 						` : nothing}
 						${!row && hasActions ? renderActions(component, layout) : nothing}

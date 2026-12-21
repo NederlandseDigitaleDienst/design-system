@@ -46,8 +46,9 @@
  *
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
- * aside, so a run of messages reads as one. An nldd-message-list-marker
- * between them starts a new run: a moment, "Nieuw" above the first message the
+ * aside, so a run of messages reads as one. One with another `ai` or
+ * `author-role` starts a new run, so its label shows, and so does one after an
+ * nldd-message-list-marker: a moment, "Nieuw" above the first message the
  * reader has not seen, or something that happened, such as someone who was
  * added. See nldd-message-list-marker.
  *
@@ -82,7 +83,7 @@
  * @attr {'bubble'|'plain'} variant - How the messages look: `bubble` (the default) on a surface of their own, or `plain` without one, under the name and the time, as in a group. A message with a `variant` of its own wins from it.
  * @attr {string} accessible-label - The name of the conversation, such as who it is with
  * @attr {boolean} hide-authors - Shows no name and no avatar beside the bubbles, for a personal conversation between two people. A screen reader still hears the name, and the time and the `ai` label stay. A `plain` message keeps its name and avatar, as nothing else says who wrote it.
- * @attr {boolean} no-avatars - Shows no avatar beside any message, also when it has one in `avatar`, and a `plain` message no initials: its text starts at the edge, under its name and time. For a conversation where the name says enough, such as with one team or an assistant.
+ * @attr {boolean} no-avatars - Shows no avatar beside any message, also when it has one in `avatar`, and a `plain` message no initials: its text starts at the edge, under its name and time. For a conversation where the name says enough, such as with one person or one team.
  * @attr {boolean} no-scroll - Grows with its messages instead of scrolling them, for messages that scroll with the page
  * @attr {boolean} loading - Older messages are loading: shows an indicator above the first message
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
@@ -118,7 +119,7 @@ const NEAR_START = 200;
  *  message is low until its text is drawn. */
 const AT_REST = 100;
 /** The attributes of a message that change how it groups or what is heard. */
-const WATCHED = ['author', 'outgoing', 'datetime', 'variant', 'busy', 'hidden'];
+const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'hidden'];
 /** The keys that scroll the list. */
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 
@@ -281,6 +282,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** Scrolls to the message with this id, puts the focus on it and rings it
 	 *  for a moment. Asks for older messages until it is there. */
 	goToMessage(id: string): void {
+		// Another conversation the app just put in opens first: where it opens
+		// gives way to this message, and not the other way around.
+		const records = this._mutations?.takeRecords() ?? [];
+		if (records.length) this._handleMutations(records);
 		this._toLatest = false;
 		// The app chose where to go: no longer the new messages.
 		this._opening = false;
@@ -293,8 +298,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			return;
 		}
 		// Just put in and not drawn yet, such as in another conversation the app
-		// opens at it: it has no place to scroll to until it has drawn itself.
-		if (!message.hasUpdated) {
+		// opens at it: it has no place to scroll to until it has drawn itself, and
+		// no end to be away from until the others have.
+		if (!message.hasUpdated || [...this.children].some((child) => isMessage(child) && child.hasUpdated === false)) {
 			this._seeking = id;
 			this._seekFrom = this.firstElementChild;
 			requestAnimationFrame(() => {
@@ -664,6 +670,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (!children.some((child) => !added.has(child) && isMessage(child) && !child.busy)) {
 			const last = children.findLastIndex((child) => !added.has(child));
 			if (last < 0) {
+				// What was counted came in the conversation before.
+				this._newCount = 0;
 				// The message a quote linked to in the conversation before is not
 				// in this one. One the app goes to in this one places the view.
 				if (this._seekFrom && !added.has(this._seekFrom)) this._stopSeeking();
@@ -730,6 +738,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	private _continues(previous: NLDDMessage, message: NLDDMessage): boolean {
 		if (!message.author || previous.author !== message.author) return false;
+		// A person who takes over from an assistant under the same name shows it.
+		if (previous.ai !== message.ai || previous.authorRole !== message.authorRole) return false;
 		if (previous.outgoing !== message.outgoing || previous._shownVariant !== message._shownVariant) return false;
 		const before = Date.parse(previous.datetime);
 		const now = Date.parse(message.datetime);
