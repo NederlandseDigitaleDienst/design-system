@@ -888,6 +888,29 @@ describe('nldd-message', () => {
 		}
 	});
 
+	it('shows no time for a datetime that is a date alone', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk" datetime="2026-12-10">Hallo</nldd-message>');
+		expect(el.shadowRoot!.querySelector('time')).toBeNull();
+		el.datetime = '2026-12-10T14:32';
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('time')).not.toBeNull();
+	});
+
+	it('marks a plain message as a pointer does while the keyboard focus is in it, with the tooltip of its action', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-message variant="plain" author="Anouk">Hallo</nldd-message></div>');
+		el = wrapper as unknown as NLDDMessage;
+		const message = wrapper.querySelector('nldd-message')!;
+		await waitForUpdate(message);
+		const row = message.shadowRoot!.querySelector('.message')!;
+		expect(getComputedStyle(row, '::before').display).toBe('none');
+		wrapper.querySelector('button')!.focus();
+		await userEvent.keyboard('{Tab}');
+		await waitForUpdate(message);
+		expect(getComputedStyle(row, '::before').display).toBe('block');
+		const tooltip = message.shadowRoot!.querySelector('nldd-tooltip')!;
+		await vi.waitFor(() => expect(tooltip.shadowRoot!.querySelector('.tooltip')!.matches(':popover-open')).toBe(true));
+	});
+
 	it('makes a rich text as wide as its text in a bubble, and only there', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Anouk"><nldd-rich-text><p>Hoi!</p></nldd-rich-text></nldd-message>');
 		await waitForUpdate(el);

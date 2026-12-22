@@ -173,7 +173,7 @@
  * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar.
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
- * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
+ * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`). Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
  * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
@@ -1682,7 +1682,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */
 	get _time(): string {
-		if (!this.datetime) return '';
+		// A date alone has no time to show: read as midnight in UTC, it would say 01:00.
+		if (!this.datetime?.includes('T')) return '';
 		const date = new Date(this.datetime);
 		if (Number.isNaN(date.getTime())) return '';
 		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);

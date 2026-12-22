@@ -143,11 +143,11 @@ export const messageStyles = css`
 		inset-block: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
-	.message--plain.has-actions.is-highlighted:not(.is-busy) {
+	.message--plain.has-actions:is(.is-highlighted, .has-focus):not(.is-busy) {
 		--context-background-color: var(--_message-plain-indicator-background-color);
 	}
 
-	.message--plain.has-actions.is-highlighted:not(.is-busy)::before {
+	.message--plain.has-actions:is(.is-highlighted, .has-focus):not(.is-busy)::before {
 		display: block;
 	}
 
