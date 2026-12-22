@@ -172,7 +172,7 @@
  * @fires state-change - When the selection or content changes (detail: RichTextEditorState), for toolbar toggle state
  * @fires mention - When an @-mention is inserted (detail: MentionInsertedDetail with id, text, from, to; clean offsets, like getSelection())
  * @fires typeahead - When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)
- * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor leaves the text as it is: clearing it is up to whoever sends.
+ * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. Clearing it is up to whoever sends.
  * @fires annotation-click - When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it
  *
  * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
@@ -624,7 +624,10 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  without one, such as with Enter that sends or a press on a button that
 	 *  takes no focus. */
 	_settle(): void {
-		if (this.view) this.beforeChangeCheck(this.view);
+		if (!this.view) return;
+		// The text can stay, and the next word goes after the space.
+		repairHeldEmphasis(this.view, false);
+		completeLinkDestination(this.view);
 	}
 
 	/* Runs on the initial mount and on every re-mount after a detach/reattach

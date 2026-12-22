@@ -218,11 +218,13 @@ export function repairChangesFor(state: EditorState, held: HeldEmphasis): Change
 
 /** Ends a hold at once, for a blur. The display must be right while the editor
  *  is unfocused, and the value it commits must be markdown that renders the way
- *  it looked. */
-export function repairHeldEmphasis(view: EditorView): void {
+ *  it looked. With `stay` the caret stays in the run, for a command of the
+ *  toolbar that follows; without, it goes along with the space, as when it
+ *  leaves the run, for what the user types next. */
+export function repairHeldEmphasis(view: EditorView, stay = true): void {
 	const held = view.state.field(heldEmphasisField, false);
 	if (!held || held.live || view.state.readOnly) return;
-	const spec = repairSpec(view.state, held, true);
+	const spec = repairSpec(view.state, held, stay);
 	if (spec) view.dispatch(spec);
 }
 

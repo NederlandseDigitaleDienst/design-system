@@ -62,6 +62,23 @@ describe('nldd-rich-text-editor – enter-sends', () => {
 		expect(sent).toHaveBeenCalledWith('[site](https://example.nl)');
 	});
 
+	it('closes the bold before it sends, and the next word goes after the space', async () => {
+		el = await editor('**woord**');
+		el.view.dispatch({ selection: { anchor: 7 } });
+		const type = (text: string) => {
+			const at = (el.view.state as unknown as { selection: { main: { head: number } } }).selection.main.head;
+			el.view.dispatch({ changes: { from: at, insert: text }, selection: { anchor: at + text.length }, userEvent: 'input.type' });
+		};
+		type(' ');
+		const sent = vi.fn();
+		el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+		press(el);
+		expect(sent).toHaveBeenCalledWith('**woord** ');
+		// Nobody cleared it: the user writes on.
+		type('verder');
+		expect(el.view.state.doc.toString()).toBe('**woord** verder');
+	});
+
 	it('sends right after typing, and keeps Enter for a typeahead that shows', async () => {
 		el = await editor('');
 		const sent = vi.fn();
