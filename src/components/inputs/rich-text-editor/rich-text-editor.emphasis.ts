@@ -269,4 +269,28 @@ const repairOnRelease = ViewPlugin.fromClass(class {
 	}
 });
 
-export const heldEmphasis: Extension = [heldEmphasisField, repairOnRelease];
+/** An empty pair a press put down with a space beside it, because a pair
+ *  against a run that closes or opens there would break that run. */
+export interface SpacedPair {
+	from: number;
+	to: number;
+	before: boolean;
+	after: boolean;
+}
+
+export const spacePair = StateEffect.define<SpacedPair>();
+
+/** Holds that pair while the caret stays in it and nothing is typed, so a
+ *  second press takes the space along with the pair, and never one you typed. */
+export const spacedPairField = StateField.define<SpacedPair | null>({
+	create: () => null,
+	update(value, tr) {
+		const set = tr.effects.find((effect) => effect.is(spacePair));
+		if (set) return set.value;
+		if (!value || tr.docChanged) return null;
+		const { empty, head } = tr.state.selection.main;
+		return empty && head > value.from && head < value.to ? value : null;
+	},
+});
+
+export const heldEmphasis: Extension = [heldEmphasisField, repairOnRelease, spacedPairField];

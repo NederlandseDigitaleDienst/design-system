@@ -1,7 +1,7 @@
 import type { EditorView } from '@codemirror/view';
-import { EditorSelection, type EditorState } from '@codemirror/state';
+import { EditorSelection, type EditorState, type StateEffect } from '@codemirror/state';
 import type { SyntaxNode } from '@lezer/common';
-import { EMPHASIS_MARKERS, heldEmphasisField, holdEmphasis, repairChangesFor } from './rich-text-editor.emphasis.js';
+import { EMPHASIS_MARKERS, heldEmphasisField, holdEmphasis, repairChangesFor, spacePair, spacedPairField } from './rich-text-editor.emphasis.js';
 import { enclosingNamed, inCodeBlock, isRuleLine } from './rich-text-editor.syntax.js';
 import { isMentionLink } from './rich-text-editor.mention.js';
 import { caretToEndBeforeFirstFocus } from './rich-text-editor.focus-selection.js';
@@ -86,6 +86,7 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 	const { state } = view;
 	const len = marker.length;
 	const held = state.field(heldEmphasisField, false);
+	const spaced = state.field(spacedPairField, false);
 	view.dispatch(state.changeByRange((range) => {
 		// A drag or a double-click takes the space after a word along, and
 		// `**woord **` is not bold: a closing run may not follow whitespace. So the
@@ -102,11 +103,18 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 			while (word(from - 1) && word(from)) from--;
 			while (word(to - 1) && word(to)) to++;
 		}
-		// A run that closes right there: a pair against it would break it.
+		// A run that closes or opens right there: a pair against it would break it.
 		const closes = (pos: number) => enclosing(view, pos, nodeName, -1)?.to === pos;
+		const opens = (pos: number) => enclosing(view, pos, nodeName, 1)?.from === pos;
 		// The run the range is in: parsed, or held while a typed space has broken it.
-		const wrap = enclosing(view, from, nodeName)
+		// A caret just before a run is outside it, as the toolbar says.
+		const parsed = enclosing(view, from, nodeName);
+		const wrap = (parsed && !(range.empty && parsed.from === from) ? parsed : null)
 			?? (held && held.name === nodeName && from >= held.from && to <= held.to ? held : null);
+		// The spaces the press that put this empty pair down put beside it.
+		const spacesOf = (pairFrom: number, pairTo: number) => spaced && spaced.from === pairFrom && spaced.to === pairTo
+			? { before: spaced.before ? 1 : 0, after: spaced.after ? 1 : 0 }
+			: { before: 0, after: 0 };
 		if (wrap) {
 			// Code takes as many backticks as it needs around a backtick in it.
 			const ticks = (pos: number, step: 1 | -1): number => {
@@ -127,11 +135,11 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 				while (/[ \t]/.test(state.sliceDoc(pos, pos + 1))) pos++;
 				return { changes, range: EditorSelection.cursor(pos) };
 			}
-			// An empty pair takes the space put down before it along.
-			const space = !content && state.sliceDoc(wrap.from - 1, wrap.from) === ' ' && closes(wrap.from - 1) ? 1 : 0;
+			// An empty pair takes the spaces put down beside it along.
+			const space = content ? { before: 0, after: 0 } : spacesOf(wrap.from, wrap.to);
 			const changes = state.changes([
-				{ from: wrap.from - space, to: wrap.from + open },
-				{ from: wrap.to - close, to: wrap.to },
+				{ from: wrap.from - space.before, to: wrap.from + open },
+				{ from: wrap.to - close, to: wrap.to + space.after },
 			]);
 			return {
 				changes,
@@ -143,22 +151,26 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 		const touches = (pos: number) => state.sliceDoc(pos, pos + 1) === marker[0];
 		if (range.empty && state.sliceDoc(from - len, from) === marker && state.sliceDoc(from, from + len) === marker
 			&& !touches(from - len - 1) && !touches(from + len)) {
-			// The space put down before it goes with it.
-			const start = state.sliceDoc(from - len - 1, from - len) === ' ' && closes(from - len - 1) ? from - len - 1 : from - len;
-			return { changes: { from: start, to: from + len }, range: EditorSelection.cursor(start) };
+			// The spaces put down beside it go with it.
+			const space = spacesOf(from - len, from + len);
+			const start = from - len - space.before;
+			return { changes: { from: start, to: from + len + space.after }, range: EditorSelection.cursor(start) };
 		}
-		const space = range.empty && closes(from) ? ' ' : '';
-		const at = from + space.length;
+		const before = range.empty && closes(from) ? ' ' : '';
+		const after = range.empty && opens(to) ? ' ' : '';
+		const at = from + before.length;
+		const main = range.empty && range === state.selection.main;
+		const effects: StateEffect<unknown>[] = [];
+		if (main && (before || after)) effects.push(spacePair.of({ from: at, to: at + 2 * len, before: Boolean(before), after: Boolean(after) }));
+		// Empty markers parse as nothing, so the hold on them is started by hand.
+		if (main && EMPHASIS_MARKERS.has(nodeName)) effects.push(holdEmphasis.of({ from: at, to: at + 2 * len, name: nodeName, marker }));
 		return {
 			changes: [
-				{ from, insert: space + marker },
-				{ from: to, insert: marker },
+				{ from, insert: before + marker },
+				{ from: to, insert: marker + after },
 			],
-			range: EditorSelection.range(at + len, to + space.length + len),
-			// Empty markers parse as nothing, so the hold on them is started by hand.
-			effects: range.empty && range === state.selection.main && EMPHASIS_MARKERS.has(nodeName)
-				? holdEmphasis.of({ from: at, to: at + 2 * len, name: nodeName, marker })
-				: undefined,
+			range: EditorSelection.range(at + len, to + before.length + len),
+			effects,
 		};
 	}));
 	view.focus();

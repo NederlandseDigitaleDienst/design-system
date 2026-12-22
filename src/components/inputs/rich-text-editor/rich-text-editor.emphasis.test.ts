@@ -120,6 +120,42 @@ describe('nldd-rich-text-editor emphasis: wrapping a selection', () => {
 		cleanup(again);
 	});
 
+	it('keeps a space you typed when a pair goes on and off again beside a run', async () => {
+		for (const [toggle, closed] of [['toggleBold', '**a**'], ['toggleInlineCode', '`a`'], ['toggleStrikethrough', '~~a~~']] as const) {
+			const el = await withValue(`Zie ${closed} en`);
+			select(el, 5 + closed.length);
+			el[toggle]();
+			el[toggle]();
+			expect([el.value, el.view.state.selection.main.head], toggle).toEqual([`Zie ${closed} en`, 5 + closed.length]);
+			cleanup(el);
+		}
+		const end = await withValue('Zie **a** ');
+		select(end, 10);
+		end.toggleBold();
+		end.toggleBold();
+		expect(end.value).toBe('Zie **a** ');
+		cleanup(end);
+	});
+
+	it('starts a new run after a space at the start of a run, which the toolbar shows as off', async () => {
+		for (const [toggle, run, pair] of [['toggleBold', '**a**', '****'], ['toggleItalic', '*a*', '**'], ['toggleInlineCode', '`a`', '``'], ['toggleStrikethrough', '~~a~~', '~~~~']] as const) {
+			const el = await withValue(`x ${run}`);
+			select(el, 2);
+			el[toggle]();
+			expect([el.value, el.view.state.selection.main.head], toggle).toEqual([`x ${pair} ${run}`, 2 + pair.length / 2]);
+			// A second press takes the pair and its space away again.
+			el[toggle]();
+			expect([el.value, el.view.state.selection.main.head], toggle).toEqual([`x ${run}`, 2]);
+			cleanup(el);
+		}
+		const typed = await withValue('**a** x');
+		select(typed, 0);
+		typed.toggleBold();
+		type(typed, 'z');
+		expect(typed.value).toBe('**z** **a** x');
+		cleanup(typed);
+	});
+
 	it('unwraps code between two backticks whole, also with a backtick in it', async () => {
 		const el = await withValue('x ``a`b`` y');
 		select(el, 5);
