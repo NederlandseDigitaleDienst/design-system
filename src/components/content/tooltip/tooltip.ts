@@ -265,6 +265,11 @@ export class NLDDTooltip extends LitElement {
 			this._missedFocus = false;
 			if (this._getTriggerElement()?.matches(':focus-within')) this._handleFocusIn();
 		}
+		// One the user dismissed knows the focus is still there, so the pointer
+		// leaving it does not end the Escape.
+		else if (changed.get('timing') === 'never' && this._interest.dismissed && this._getTriggerElement()?.matches(':focus-within')) {
+			this._interest.focus();
+		}
 	}
 
 	private _syncAriaDescribedBy(): void {

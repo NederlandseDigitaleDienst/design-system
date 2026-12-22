@@ -43,6 +43,11 @@ export class InterestIntent {
 		return this._focused;
 	}
 
+	/** Whether Escape keeps it away. */
+	get dismissed(): boolean {
+		return this._dismissed;
+	}
+
 	get wanted(): boolean {
 		return (this.options.available?.() ?? true) && !this._dismissed
 			&& (this._hovered || this._focused || this._held);

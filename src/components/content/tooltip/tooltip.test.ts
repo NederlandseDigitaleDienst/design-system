@@ -372,6 +372,29 @@ describe('nldd-tooltip – show/hide', () => {
 		expect(isTooltipVisible(tooltip)).toBe(false);
 	});
 
+	it('blijft weg na Escape als timing weer aan gaat en de muis over de trigger gaat voor de focus verspringt', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-tooltip text="Tab"><span><button>Tab</button><button>Sluit</button></span></nldd-tooltip></div>');
+		el = wrapper as unknown as NLDDTooltip;
+		const tooltip = wrapper.querySelector('nldd-tooltip')!;
+		await waitForUpdate(tooltip);
+		wrapper.querySelector('button')!.focus();
+		await userEvent.keyboard('{Tab}');
+		await until(() => isTooltipVisible(tooltip));
+		await userEvent.keyboard('{Escape}');
+		await until(() => !isTooltipVisible(tooltip));
+		tooltip.timing = 'never';
+		await waitForUpdate(tooltip);
+		tooltip.timing = 'delay';
+		await waitForUpdate(tooltip);
+		const trigger = tooltip.shadowRoot!.querySelector('slot')!;
+		trigger.dispatchEvent(new MouseEvent('mouseenter'));
+		trigger.dispatchEvent(new MouseEvent('mouseleave'));
+		await userEvent.keyboard('{Tab}');
+		expect(document.activeElement!.textContent).toBe('Sluit');
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		expect(isTooltipVisible(tooltip)).toBe(false);
+	});
+
 	it('komt terug als timing in één update naar never, aan en weer naar never gaat', async () => {
 		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip></div>');
 		el = wrapper as unknown as NLDDTooltip;
