@@ -109,6 +109,11 @@ export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLD
 				if (u.docChanged) this._onDocChanged(u.transactions.every((tr) => !tr.docChanged || tr.annotation(Transaction.remote)));
 			}),
 			EditorView.domEventHandlers({
+				// The native one of the text, which has no value: the element fires its own.
+				input: (event) => {
+					event.stopPropagation();
+					return false;
+				},
 				focus: () => {
 					this._valueAtFocus = this.value;
 				},

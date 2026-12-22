@@ -95,16 +95,16 @@ describe('nldd-code-editor', () => {
 		expect(content.getAttribute('contenteditable')).toBe('false');
 	});
 
-	it('emits input event en synct value bij typen', async () => {
+	it('emits input event en synct value bij typen, zonder het native event van de tekst', async () => {
 		const el2 = await fixture<HTMLElement & { value: string }>('<nldd-code-editor accessible-label="Code"></nldd-code-editor>');
 		await waitForUpdate(el2);
-		let received: string | undefined;
-		el2.addEventListener('input', ((e: CustomEvent) => { received = e.detail.value; }) as EventListener);
+		const received: unknown[] = [];
+		el2.addEventListener('input', ((e: CustomEvent) => { received.push(e.detail?.value); }) as EventListener);
 		const content = el2.shadowRoot!.querySelector('.cm-content') as HTMLElement;
 		content.focus();
 		document.execCommand('insertText', false, 'foo: bar');
 		await waitForUpdate(el2);
-		expect(received).toBe('foo: bar');
+		expect(received).toEqual(['foo: bar']);
 		expect(el2.value).toBe('foo: bar');
 		cleanup(el2);
 	});
