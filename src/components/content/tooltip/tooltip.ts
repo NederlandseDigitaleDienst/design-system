@@ -254,6 +254,9 @@ export class NLDDTooltip extends LitElement {
 			this._interest.reset();
 			if (this._visible) this._visible = false;
 		}
+		// Turned on while the keyboard is already on its trigger, it has missed the
+		// focus: it shows as it would have then.
+		else if (changed.get('timing') === 'never' && this._getTriggerElement()?.matches(':focus-within')) this._handleFocusIn();
 	}
 
 	private _syncAriaDescribedBy(): void {

@@ -287,6 +287,19 @@ describe('nldd-tooltip – show/hide', () => {
 		await waitForUpdate(el);
 		expect(isTooltipVisible(el)).toBe(false);
 	});
+
+	it('verschijnt alsnog als timing aangaat terwijl het toetsenbord al op de trigger staat', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-tooltip text="Kopieer" timing="never"><button>Trigger</button></nldd-tooltip></div>');
+		el = wrapper as unknown as NLDDTooltip;
+		const tooltip = wrapper.querySelector('nldd-tooltip')!;
+		await waitForUpdate(tooltip);
+		wrapper.querySelector('button')!.focus();
+		await userEvent.keyboard('{Tab}');
+		expect(document.activeElement).toBe(tooltip.querySelector('button'));
+		expect(isTooltipVisible(tooltip)).toBe(false);
+		tooltip.timing = 'delay';
+		await until(() => isTooltipVisible(tooltip));
+	});
 });
 
 describe('nldd-tooltip – aria-describedby', () => {
