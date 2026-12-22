@@ -620,6 +620,13 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		completeLinkDestination(view);
 	}
 
+	/** @internal Does what a blur does to the text before its value goes out
+	 *  without one, such as with Enter that sends or a press on a button that
+	 *  takes no focus. */
+	_settle(): void {
+		if (this.view) this.beforeChangeCheck(this.view);
+	}
+
 	/* Runs on the initial mount and on every re-mount after a detach/reattach
 	 * (e.g. Vue <KeepAlive>): the view — with its scroller and content DOM — is
 	 * rebuilt, so the click forwarders and annotation state must be (re)applied. */
@@ -668,6 +675,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		}
 		if (changed.has('noTextHighlight')) {
 			this.reconfigure(this._languageCompartment, markdownLanguage(!this.noTextHighlight));
+			this._toolbar.reflect();
 		}
 		if (changed.has('noSpellcheck')) {
 			this.reconfigure(this._spellcheckCompartment, this.noSpellcheck ? [] : spellcheck());
@@ -1087,6 +1095,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	/** Enter asked to send, with `enter-sends`. The text stays: whoever sends clears it. */
 	private _emitSend(): void {
+		this._settle();
 		this.dispatchEvent(new CustomEvent('send', {
 			detail: { value: this.value },
 			bubbles: true,

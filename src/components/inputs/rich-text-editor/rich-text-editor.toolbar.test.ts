@@ -51,6 +51,15 @@ describe('nldd-rich-text-editor toolbar in a slot', () => {
 		expect(bold.hasAttribute('selected')).toBe(false);
 	});
 
+	it('disables the control for text highlight once no-text-highlight is set', async () => {
+		const el = await make(`<nldd-toggle-button slot="toolbar" rich-text-editor-command="textHighlight" accessible-label="Markeren" icon="highlighter" variant="icon"></nldd-toggle-button>`);
+		const control = el.querySelector('nldd-toggle-button')!;
+		expect(control.hasAttribute('disabled')).toBe(false);
+		(el as El & { noTextHighlight: boolean }).noTextHighlight = true;
+		await el.updateComplete; await settle(el);
+		expect(control.hasAttribute('disabled')).toBe(true);
+	});
+
 	it('disables undo without history, and enables it after an edit', async () => {
 		const el = await make(`<nldd-icon-button slot="toolbar" rich-text-editor-command="undo" icon="arrow-counter-clockwise" accessible-label="Ongedaan maken"></nldd-icon-button>`);
 		const undo = el.querySelector('nldd-icon-button')!;

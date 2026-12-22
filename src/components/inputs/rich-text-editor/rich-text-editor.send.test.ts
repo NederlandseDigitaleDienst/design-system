@@ -52,6 +52,16 @@ describe('nldd-rich-text-editor – enter-sends', () => {
 		expect(el.value).toBe('Hallo');
 	});
 
+	it('completes a link address being typed before it sends, as a blur does', async () => {
+		el = await editor('[site]()');
+		el.view.dispatch({ selection: { anchor: el.view.state.doc.length - 1 } });
+		el.view.dispatch({ changes: { from: el.view.state.doc.length - 1, insert: 'example.nl' }, selection: { anchor: el.view.state.doc.length - 1 + 'example.nl'.length }, userEvent: 'input.type' });
+		const sent = vi.fn();
+		el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+		press(el);
+		expect(sent).toHaveBeenCalledWith('[site](https://example.nl)');
+	});
+
 	it('sends right after typing, and keeps Enter for a typeahead that shows', async () => {
 		el = await editor('');
 		const sent = vi.fn();
