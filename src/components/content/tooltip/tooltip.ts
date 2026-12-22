@@ -364,8 +364,8 @@ export class NLDDTooltip extends LitElement {
 	}
 
 	_handleTriggerLeave(): void {
-		// Off, the pointer counts for nothing, also not for ending an Escape.
-		if (this.timing === 'never') return;
+		// Also while off: the pointer leaving ends an Escape unless keyboard
+		// focus still holds it.
 		this._interest.leave();
 	}
 

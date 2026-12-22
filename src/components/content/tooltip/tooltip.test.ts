@@ -418,6 +418,24 @@ describe('nldd-tooltip – show/hide', () => {
 		expect(isTooltipVisible(tooltip)).toBe(false);
 	});
 
+	it('laat een Escape los als de muis weggaat terwijl timing op never staat', async () => {
+		el = await fixture<NLDDTooltip>('<nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip>');
+		instantShow(el);
+		instantHide(el);
+		const trigger = el.shadowRoot!.querySelector('slot')!;
+		trigger.dispatchEvent(new MouseEvent('mouseenter'));
+		await until(() => isTooltipVisible(el));
+		await userEvent.keyboard('{Escape}');
+		await until(() => !isTooltipVisible(el));
+		el.timing = 'never';
+		await waitForUpdate(el);
+		trigger.dispatchEvent(new MouseEvent('mouseleave'));
+		el.timing = 'delay';
+		await waitForUpdate(el);
+		trigger.dispatchEvent(new MouseEvent('mouseenter'));
+		await until(() => isTooltipVisible(el));
+	});
+
 	it('laat een Escape los als de muis weggaat na een klik, ook als timing even op never stond', async () => {
 		el = await fixture<NLDDTooltip>('<nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip>');
 		instantShow(el);
