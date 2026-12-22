@@ -52,6 +52,10 @@
  * reader has not seen, or something that happened, such as someone who was
  * added. See nldd-message-list-marker.
  *
+ * It puts the room between its messages and markers, as they have none of
+ * their own: less before a message that follows one of the same author, and
+ * none above the first.
+ *
  * `variant` says how all its messages look, also those that come in later. A
  * message with a `variant` of its own wins from it: between the bubbles of the
  * questions, the answer of an assistant is `plain`.

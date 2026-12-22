@@ -554,15 +554,14 @@ describe('nldd-message', () => {
 		}
 	});
 
-	it('stands a continued bubble closer to the one before it than a continued plain message', async () => {
-		const gap = async (variant: string) => {
-			el = await fixture<NLDDMessage>(`<nldd-message variant="${variant}" author="Anouk" continued>Hallo</nldd-message>`);
+	it('has no room around itself: the list it stands in sets that', async () => {
+		for (const variant of ['bubble', 'plain']) {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="${variant}" author="Anouk">Hallo</nldd-message>`);
 			await waitForUpdate(el);
-			const padding = getComputedStyle(el.shadowRoot!.querySelector('article')!).paddingBlockStart;
+			const article = el.shadowRoot!.querySelector('article')!;
+			expect([getComputedStyle(article).paddingBlockStart, getComputedStyle(el).marginBlockStart], variant).toEqual(['0px', '0px']);
 			cleanup(el);
-			return padding;
-		};
-		expect([await gap('bubble'), await gap('plain')]).toEqual(['2px', '4px']);
+		}
 	});
 
 	it('shows the time of a continued plain message over its top corner, before its actions and only with them, and keeps it out of the accessibility tree', async () => {

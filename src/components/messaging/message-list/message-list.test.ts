@@ -37,6 +37,21 @@ describe('nldd-message-list', () => {
 	const announcer = (): string => el.shadowRoot!.querySelector('.message-list__announcer')!.textContent!.trim();
 	const atEnd = (): boolean => scroller().scrollHeight - scroller().scrollTop - scroller().clientHeight < 4;
 
+	it('puts room between its messages and markers, less before a message of the same author, and none above the first', async () => {
+		await make(`
+			<nldd-message-list-marker datetime="2026-12-10"></nldd-message-list-marker>
+			${message('Anouk', 'Hallo')}${message('Anouk', 'Nog iets')}
+			<nldd-message-list-marker variant="system" text="Bram is toegevoegd"></nldd-message-list-marker>
+			${message('Bram', 'Dag')}${message('Bram', 'Tot zo')}
+		`);
+		await vi.waitFor(() => expect(messages()[1].continued).toBe(true));
+		const gaps = () => [...el.children].map((child) => getComputedStyle(child).marginBlockStart);
+		expect(gaps()).toEqual(['0px', '12px', '2px', '12px', '12px', '2px']);
+		el.variant = 'plain';
+		await el.updateComplete;
+		expect(gaps()).toEqual(['0px', '12px', '4px', '12px', '12px', '4px']);
+	});
+
 	it('renders a log named by accessible-label', async () => {
 		await make(message('Anouk', 'Hallo'));
 		expect(scroller().getAttribute('role')).toBe('log');

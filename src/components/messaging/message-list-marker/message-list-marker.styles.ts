@@ -7,7 +7,6 @@ export const messageListMarkerStyles = css`
 	/* # Host */
 
 	:host {
-		--_message-list-marker-padding-block-start: var(--primitives-space-12);
 		--_message-list-marker-gap: var(--primitives-space-12);
 		--_message-list-marker-system-column-gap: var(--primitives-space-6);
 		--_message-list-marker-text-color: var(--context-content-secondary-color);
@@ -38,7 +37,6 @@ export const messageListMarkerStyles = css`
 	.message-list-marker {
 		display: flex;
 		margin: 0;
-		padding-block-start: var(--_message-list-marker-padding-block-start);
 		gap: var(--_message-list-marker-gap);
 		align-items: center;
 	}

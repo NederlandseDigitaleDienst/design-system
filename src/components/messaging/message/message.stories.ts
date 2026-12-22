@@ -142,11 +142,13 @@ export const Varianten = {
 				<p>De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?</p>
 			</nldd-rich-text>
 		</nldd-message>
+		<nldd-spacer size="12"></nldd-spacer>
 		<nldd-message author="Jij" datetime="2026-12-10T14:33" outgoing>
 			<nldd-rich-text spacing="tight">
 				<p>Ja, graag. Dan kan team Uitvoering verder.</p>
 			</nldd-rich-text>
 		</nldd-message>
+		<nldd-spacer size="12"></nldd-spacer>
 		<nldd-message variant="plain" author="Bram Jansen" author-role="Beheerder" datetime="2026-12-10T14:35">
 			<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
@@ -376,6 +378,7 @@ export const MetBijlagen = {
 				<p>De offerte, en hoe het dak er nu uitziet.</p>
 			</nldd-rich-text>
 		</nldd-message>
+		<nldd-spacer size="12"></nldd-spacer>
 		<nldd-message outgoing author="Jij" datetime="2026-12-10T14:35">
 			<nldd-attachment
 				slot="attachments"
@@ -386,6 +389,7 @@ export const MetBijlagen = {
 				href="#foto-van-het-dak"
 			></nldd-attachment>
 		</nldd-message>
+		<nldd-spacer size="12"></nldd-spacer>
 		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:41">
 			<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
 			<nldd-attachment
@@ -428,6 +432,7 @@ export const AntwoordVanEenAssistent = {
 				<p>Welke stukken mist Aanvraag A-1042 nog?</p>
 			</nldd-rich-text>
 		</nldd-message>
+		<nldd-spacer size="12"></nldd-spacer>
 		<nldd-message variant="plain" author="Assistent" datetime="2026-12-10T14:40" ai actions="copy rate retry read-aloud share" show-actions>
 			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">

@@ -7,10 +7,7 @@ export const messageStyles = css`
 	/* # Host */
 
 	:host {
-		--_message-group-gap: var(--primitives-space-12);
 		--_message-column-gap: var(--primitives-space-8);
-		--_message-plain-continued-gap: var(--primitives-space-4);
-		--_message-bubble-continued-gap: var(--primitives-space-2);
 		--_message-bubble-on-tinted-background-color: var(--semantics-surfaces-base-background-color);
 		--_message-bubble-outgoing-background-color: var(--components-message-outgoing-background-color);
 		--_message-avatar-size: var(--primitives-space-32);
@@ -108,18 +105,9 @@ export const messageStyles = css`
 
 	.message {
 		display: grid;
-		padding-block-start: var(--_message-group-gap);
 		grid-template-columns: minmax(0, 1fr);
 		column-gap: var(--_message-column-gap);
 		-webkit-tap-highlight-color: transparent;
-	}
-
-	.message--plain.is-continued {
-		padding-block-start: var(--_message-plain-continued-gap);
-	}
-
-	.message--bubble.is-continued {
-		padding-block-start: var(--_message-bubble-continued-gap);
 	}
 
 	.message--bubble.is-on-tinted {
@@ -145,7 +133,7 @@ export const messageStyles = css`
 		content: '';
 		display: none;
 		position: absolute;
-		inset-block: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset)) calc(-1 * var(--_message-plain-indicator-block-inset));
+		inset-block: calc(-1 * var(--_message-plain-indicator-block-inset));
 		inset-inline: calc(-1 * var(--_message-plain-indicator-inline-inset));
 		z-index: -1;
 		border-radius: var(--_message-plain-indicator-corner-radius);
@@ -153,7 +141,7 @@ export const messageStyles = css`
 	}
 
 	.message--plain.has-actions.is-continued:not(.is-busy)::before {
-		inset-block: calc(var(--_message-plain-continued-gap) - var(--_message-plain-indicator-continued-block-inset)) calc(-1 * var(--_message-plain-indicator-continued-block-inset));
+		inset-block: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
 	/* Over a neighbor, whose surface it overlaps and whose corner can stay,
@@ -200,7 +188,7 @@ export const messageStyles = css`
 	.message--plain:is(.is-pointed, :focus-visible)::after {
 		content: '';
 		position: absolute;
-		inset-block: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset)) calc(-1 * var(--_message-plain-indicator-block-inset));
+		inset-block: calc(-1 * var(--_message-plain-indicator-block-inset));
 		inset-inline: calc(-1 * var(--_message-plain-indicator-inline-inset));
 		outline: var(--_message-focus-ring-outline);
 		outline-offset: var(--_message-plain-focus-ring-outline-offset);
@@ -209,7 +197,7 @@ export const messageStyles = css`
 	}
 
 	.message--plain.is-continued:is(.is-pointed, :focus-visible)::after {
-		inset-block: calc(var(--_message-plain-continued-gap) - var(--_message-plain-indicator-continued-block-inset)) calc(-1 * var(--_message-plain-indicator-continued-block-inset));
+		inset-block: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
 
@@ -572,7 +560,7 @@ export const messageStyles = css`
 	.message--plain.has-corner:not(.is-busy) .message__plain-corner {
 		display: flex;
 		position: absolute;
-		inset-block: calc(var(--_message-group-gap) - var(--_message-plain-indicator-block-inset)) calc(-1 * var(--_message-plain-indicator-block-inset));
+		inset-block: calc(-1 * var(--_message-plain-indicator-block-inset));
 		inset-inline-end: calc(-1 * var(--_message-plain-indicator-inline-inset));
 		z-index: var(--_message-plain-corner-z-index);
 		pointer-events: none;
@@ -605,7 +593,7 @@ export const messageStyles = css`
 	}
 
 	.message--plain.has-corner.is-continued .message__plain-corner {
-		inset-block: calc(var(--_message-plain-continued-gap) - var(--_message-plain-indicator-continued-block-inset)) calc(-1 * var(--_message-plain-indicator-continued-block-inset));
+		inset-block: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
 	/* At the top with its inset where it fits; centered where it does not,

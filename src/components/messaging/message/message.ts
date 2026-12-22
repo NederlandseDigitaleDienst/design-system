@@ -25,6 +25,10 @@
  * `continued`: the list sets it, and the avatar and the line with the name
  * and the time step aside, though a screen reader still hears them.
  *
+ * A message has no room around itself: the list puts it between them, 12px,
+ * and 2px before a `continued` bubble or 4px before a `continued` plain one.
+ * In a list of your own, set that room there.
+ *
  * `busy` is for an answer that is still coming in, or a person who is typing.
  * The message says so to assistive software, which then waits for the text,
  * and shows three dots, under the text once there is some, so a pause does

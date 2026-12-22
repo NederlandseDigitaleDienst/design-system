@@ -10,6 +10,9 @@ export const messageListStyles = css`
 	:host {
 		--_message-list-padding-inline: var(--context-messenger-padding-inline, var(--semantics-list-items-indicator-inline-inset));
 		--_message-list-padding-block: var(--primitives-space-16);
+		--_message-list-item-gap: var(--primitives-space-12);
+		--_message-list-bubble-continued-gap: var(--primitives-space-2);
+		--_message-list-plain-continued-gap: var(--primitives-space-4);
 		--_message-list-focus-ring-z-index: 1;
 		--_message-list-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
@@ -98,7 +101,25 @@ export const messageListStyles = css`
 
 	.message-list__older-items-activity-indicator {
 		display: flex;
+		padding-block-end: var(--_message-list-item-gap);
 		justify-content: center;
+	}
+
+
+	/* # Items */
+
+	/* !important: any style of the app on a slotted element beats a ::slotted rule. */
+	::slotted(:not(:first-child)) {
+		margin-block-start: var(--_message-list-item-gap) !important;
+	}
+
+	::slotted(nldd-message[continued]) {
+		margin-block-start: var(--_message-list-bubble-continued-gap) !important;
+	}
+
+	::slotted(nldd-message[continued][variant="plain"]),
+	:host([variant="plain"]) ::slotted(nldd-message[continued]:not([variant="bubble"])) {
+		margin-block-start: var(--_message-list-plain-continued-gap) !important;
 	}
 
 
