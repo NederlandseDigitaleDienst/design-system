@@ -92,6 +92,42 @@ describe('nldd-rich-text-editor emphasis: wrapping a selection', () => {
 		cleanup(el);
 	});
 
+	it('starts a new run after a space when pressed right after a closed one, which a pair against it would break', async () => {
+		for (const [toggle, closed, pair] of [['toggleInlineCode', '`a`', '``'], ['toggleBold', '**a**', '****'], ['toggleStrikethrough', '~~a~~', '~~~~']] as const) {
+			const el = await withValue(`Zie ${closed} nu`);
+			select(el, 4 + closed.length);
+			el[toggle]();
+			expect(el.value, toggle).toBe(`Zie ${closed} ${pair} nu`);
+			expect(el.view.state.selection.main.head, toggle).toBe(5 + closed.length + pair.length / 2);
+			cleanup(el);
+		}
+		// On, type, off, on: the second run starts after a space.
+		const el = await withValue('Zie ');
+		select(el, 4);
+		el.toggleInlineCode();
+		type(el, 'a');
+		el.toggleInlineCode();
+		el.toggleInlineCode();
+		type(el, 'b');
+		expect(el.value).toBe('Zie `a` `b`');
+		cleanup(el);
+		// A third press takes the space away with the empty pair.
+		const again = await withValue('Zie **a**');
+		select(again, 9);
+		again.toggleBold();
+		again.toggleBold();
+		expect([again.value, again.view.state.selection.main.head]).toEqual(['Zie **a**', 9]);
+		cleanup(again);
+	});
+
+	it('unwraps code between two backticks whole, also with a backtick in it', async () => {
+		const el = await withValue('x ``a`b`` y');
+		select(el, 5);
+		el.toggleInlineCode();
+		expect([el.value, el.view.state.selection.main.head]).toEqual(['x a`b y', 3]);
+		cleanup(el);
+	});
+
 	it('leaves a selection of nothing but whitespace alone', async () => {
 		const el = await withValue('een woord hier');
 		select(el, 3, 4);

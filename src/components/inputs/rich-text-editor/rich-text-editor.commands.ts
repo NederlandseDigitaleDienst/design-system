@@ -102,12 +102,22 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 			while (word(from - 1) && word(from)) from--;
 			while (word(to - 1) && word(to)) to++;
 		}
+		// A run that closes right there: a pair against it would break it.
+		const closes = (pos: number) => enclosing(view, pos, nodeName, -1)?.to === pos;
 		// The run the range is in: parsed, or held while a typed space has broken it.
 		const wrap = enclosing(view, from, nodeName)
 			?? (held && held.name === nodeName && from >= held.from && to <= held.to ? held : null);
 		if (wrap) {
-			const content = state.sliceDoc(wrap.from + len, wrap.to - len);
-			if (range.empty && from === wrap.to - len && content.trim()) {
+			// Code takes as many backticks as it needs around a backtick in it.
+			const ticks = (pos: number, step: 1 | -1): number => {
+				let n = 0;
+				while (n < wrap.to - wrap.from && state.sliceDoc(step > 0 ? pos + n : pos - n - 1, step > 0 ? pos + n + 1 : pos - n) === '`') n++;
+				return n;
+			};
+			const open = nodeName === 'InlineCode' ? ticks(wrap.from, 1) : len;
+			const close = nodeName === 'InlineCode' ? ticks(wrap.to, -1) : len;
+			const content = state.sliceDoc(wrap.from + open, wrap.to - close);
+			if (range.empty && from === wrap.to - close && content.trim()) {
 				// Step out. Whitespace typed at the end goes outside the markers first,
 				// so the caret lands after it, and after any space already there: where
 				// the next word starts.
@@ -117,9 +127,11 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 				while (/[ \t]/.test(state.sliceDoc(pos, pos + 1))) pos++;
 				return { changes, range: EditorSelection.cursor(pos) };
 			}
+			// An empty pair takes the space put down before it along.
+			const space = !content && state.sliceDoc(wrap.from - 1, wrap.from) === ' ' && closes(wrap.from - 1) ? 1 : 0;
 			const changes = state.changes([
-				{ from: wrap.from, to: wrap.from + len },
-				{ from: wrap.to - len, to: wrap.to },
+				{ from: wrap.from - space, to: wrap.from + open },
+				{ from: wrap.to - close, to: wrap.to },
 			]);
 			return {
 				changes,
@@ -131,17 +143,21 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 		const touches = (pos: number) => state.sliceDoc(pos, pos + 1) === marker[0];
 		if (range.empty && state.sliceDoc(from - len, from) === marker && state.sliceDoc(from, from + len) === marker
 			&& !touches(from - len - 1) && !touches(from + len)) {
-			return { changes: { from: from - len, to: from + len }, range: EditorSelection.cursor(from - len) };
+			// The space put down before it goes with it.
+			const start = state.sliceDoc(from - len - 1, from - len) === ' ' && closes(from - len - 1) ? from - len - 1 : from - len;
+			return { changes: { from: start, to: from + len }, range: EditorSelection.cursor(start) };
 		}
+		const space = range.empty && closes(from) ? ' ' : '';
+		const at = from + space.length;
 		return {
 			changes: [
-				{ from, insert: marker },
+				{ from, insert: space + marker },
 				{ from: to, insert: marker },
 			],
-			range: EditorSelection.range(from + len, to + len),
+			range: EditorSelection.range(at + len, to + space.length + len),
 			// Empty markers parse as nothing, so the hold on them is started by hand.
 			effects: range.empty && range === state.selection.main && EMPHASIS_MARKERS.has(nodeName)
-				? holdEmphasis.of({ from, to: from + 2 * len, name: nodeName, marker })
+				? holdEmphasis.of({ from: at, to: at + 2 * len, name: nodeName, marker })
 				: undefined,
 		};
 	}));
