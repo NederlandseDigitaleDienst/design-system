@@ -98,7 +98,7 @@ function convert(node: Node): Node | null {
 	if (name in COMPONENTS) return COMPONENTS[name](node);
 	if (name === 'pre') return code(node, /\blanguage-([\w+#-]+)/.exec(node.querySelector('code')?.className ?? '')?.[1] ?? '');
 	// Not in KEPT with the rest: in a `pre` it is part of the block above.
-	if (name === 'code') return wrap('code', fragmentOf([new Text(node.textContent!)]));
+	if (name === 'code') return wrap('code', fragmentOf([new Text(textWithBreaks(node))]));
 	const content = convertAll(contentOf(node));
 	// The rich text draws the @ in front of a mention.
 	if (node.hasAttribute('data-mention')) content.prepend('@');
