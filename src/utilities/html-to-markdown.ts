@@ -30,9 +30,12 @@ function isBareAddress(link: Element): boolean {
 	const text = link.textContent!;
 	const href = link.getAttribute('href');
 	if (!href || /\s/.test(text)) return false;
-	// Only what a renderer makes a link of: not a path, an anchor or a `tel:`.
-	const typed = /^www\./i.test(text) ? `http://${text}` : /^[^:/]+@[^@/]+$/.test(text) ? `mailto:${text}` : /^https?:\/\//i.test(text) ? text : '';
-	if (!typed) return false;
+	// Only what a renderer makes a link of, whole: not a path, an anchor or a
+	// `tel:`, nor an address it would end before a sign at its end.
+	const mail = /^[\w.+-]+@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)+$/i.test(text);
+	const web = /^(?:https?:\/\/|www\.)[^\s<>]*[^\s<>?!.,:;*_'"~(]$/i.test(text) && (text.match(/\(/g)?.length ?? 0) >= (text.match(/\)/g)?.length ?? 0);
+	if (!mail && !web) return false;
+	const typed = mail ? `mailto:${text}` : /^www\./i.test(text) ? `http://${text}` : text;
 	if (text === href) return true;
 	try {
 		return new URL(typed).href === new URL(href, document.baseURI).href;
@@ -43,7 +46,10 @@ function isBareAddress(link: Element): boolean {
 
 /** A web address without markup of its own, which a renderer makes a link of.
  *  With a sign right after it: a backslash before that would go along. */
-const ADDRESS = /(?<![\p{L}\p{N}])(?:https?:\/\/|www\.)[^\s<>]*[^\s<>\\]/giu;
+const ADDRESS = /(?<![\p{L}\p{N}])(?:https?:\/\/|www\.)[^\s<]*[^\s<\\]/giu;
+
+/** What a renderer leaves out of the end of an address, from a `>` on. */
+const ADDRESS_END = />[>?!.,:;'")]*$/;
 
 /** What the Markdown has right before and after a text: a character, `SIGN`
  *  or `MARK`, or nothing at the edge of a block. And the text that follows it
@@ -56,9 +62,8 @@ const MARK = '\u0001';
 
 /** A backslash before what would read as markup, and before nothing else: a
  *  name like `aantal_dagen` or a sum like `2 * 3` stays as it is, and so does
- *  an ampersand that starts no entity (`&nbsp;`). A `*`, `_` or `~` that no
- *  other one follows in the block marks nothing either, as in `:-*` or `~/map`.
- *  A `>` right after an address is written `&gt;`, as it would go along. A backslash at the end gets
+ *  an ampersand that starts no entity (`&nbsp;`). A `>` that ends an address
+ *  is written `&gt;`, as it would go along. A backslash at the end gets
  *  one too, as what comes after it is not known here: a mark, or a line break
  *  that it would take away. In the text of a link or an image a bracket of
  *  either kind would end or start it, so there every bracket gets one. A web
@@ -67,26 +72,28 @@ const MARK = '\u0001';
 function escapeText(text: string, inBrackets = false, touches: Touches = {}): string {
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
-	const addresses = inBrackets ? [] : [...text.matchAll(ADDRESS)].map(({ 0: address, index }) => [index, index + address.length]);
-	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`[\]<>]|\*+|_+|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
+	// An address ends at a space; a `>` before that, with only signs after it,
+	// is no part of it. Against more text it is, as the renderer takes that along.
+	const ends: number[] = [];
+	const addresses = inBrackets ? [] : [...text.matchAll(ADDRESS)].map(({ 0: address, index }) => {
+		const end = ADDRESS_END.exec(address);
+		const last = index + address.length;
+		if (!end || !isSpace(last < text.length ? text[last] : touches.end)) return [index, last];
+		for (let at = index + end.index; at < last; at += 1) if (text[at] === '>') ends.push(at);
+		return [index, index + end.index];
+	});
+	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<>]|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
+		if (match === '>') return ends.includes(at) ? '&gt;' : match;
 		if (match === ']' && !inBrackets) return match;
 		if (addresses.some(([start, end]) => at >= start && at < end)) return match;
-		if (match === '>') return addresses.some(([, end]) => at === end) ? '&gt;' : match;
 		// The end of a link can come in a text further on.
 		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1) + (touches.following ?? ''))) return match;
 		// A sign or an element against the text is neither a space nor a word.
 		const before = at > 0 ? text[at - 1] : touches.start;
 		const after = at + match.length < text.length ? text[at + match.length] : touches.end;
 		// One `~` strikes through as well as two, in GitHub's Markdown and marked.
-		if ((match[0] === '*' || (match[0] === '~' && match.length < 3)) && isSpace(before) && isSpace(after)) return match;
-		if (match[0] === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
-		// With no other one after it in the block there is nothing to pair with,
-		// unless it stands against a sign of markup, whose run it would join. From
-		// three on at the start of a line, it would draw a rule or open code.
-		const markup = (character: string | undefined) => character === SIGN || character === MARK;
-		if ('*_~'.includes(match[0]) && match.length < 3 && !markup(before) && !markup(after)
-			&& !(text.slice(at + match.length) + (touches.following ?? '')).includes(match[0])) return match;
-		if (match[0] === '*' || match[0] === '_') return match.replace(/./g, '\\$&');
+		if ((match === '*' || (match[0] === '~' && match.length < 3)) && isSpace(before) && isSpace(after)) return match;
+		if (match === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
 		// Three or more at the start of a line would open a code block.
 		if (match[0] === '~') return match.replaceAll('~', '\\~');
 		// One `=` marks nothing, but against the sign of a mark it makes a run of
@@ -162,9 +169,11 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean, t
 		case 'a': {
 			const href = element.getAttribute('href');
 			if (!href) return content();
-			// Against a word or a sign it would take that along, and lose its own.
-			const apart = (character: string | undefined, signs: RegExp) => character === undefined || /\s/.test(character) || signs.test(character);
-			if (isBareAddress(element) && apart(touches.start, /[(“"']/) && apart(touches.end, /[.,:;!?)”"']/)) return element.textContent!;
+			// Against a word or a sign it would take that along, and lose its own. A
+			// renderer leaves signs at its end out of it, up to a space.
+			const before = touches.start === undefined || /[\s(“"']/.test(touches.start);
+			const after = touches.end === undefined || /\s/.test(touches.end) || /^[?!.,:;'")]*(?:\s|$)/.test(touches.following ?? '');
+			if (isBareAddress(element) && before && after) return element.textContent!;
 			return around(inline(element.childNodes, escape, true, { start: SIGN, end: SIGN }), '[', `](${destination(href)})`);
 		}
 		default: return content();
