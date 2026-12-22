@@ -30,9 +30,15 @@ export function dateTimeFormat(el: Element, options: Intl.DateTimeFormatOptions)
 }
 
 /** A `datetime` value as text, without the spaces around it. A framework can
- *  set the property to a `Date`, which becomes its moment in ISO. */
+ *  set the property to a `Date`, which becomes its moment in ISO. One at
+ *  midnight where you are is a day, as `new Date(2026, 11, 10)` sets one. */
 export function dateTimeValue(value: unknown): string {
-	if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toISOString();
+	if (value instanceof Date) {
+		if (Number.isNaN(value.getTime())) return '';
+		if (value.getHours() || value.getMinutes() || value.getSeconds() || value.getMilliseconds()) return value.toISOString();
+		const pad = (number: number) => String(number).padStart(2, '0');
+		return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+	}
 	return String(value ?? '').trim();
 }
 

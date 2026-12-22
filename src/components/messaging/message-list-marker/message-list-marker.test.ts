@@ -149,6 +149,14 @@ describe('nldd-message-list-marker', () => {
 			expect(text()).toBe('');
 		});
 
+		it('takes a Date at midnight where you are as that day, as a framework sets a day', async () => {
+			await make('');
+			const today = new Date();
+			(el as unknown as { datetime: unknown }).datetime = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+			await el.updateComplete;
+			expect(text()).toBe('Vandaag');
+		});
+
 		it('takes a date alone as that day where you are', async () => {
 			await make(`datetime="${daysAgo(0)}"`);
 			expect(text()).toBe('Vandaag');
