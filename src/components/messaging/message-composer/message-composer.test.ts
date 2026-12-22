@@ -1883,6 +1883,21 @@ describe('nldd-message-composer', () => {
 				expect(announced()).toBe('');
 			});
 
+			it('nothing for a draft the app puts back after it refused a file without showing it', async () => {
+				vi.useFakeTimers();
+				try {
+					el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+					paste(textarea(el), carrying([pdf()]));
+					vi.advanceTimersByTime(2000);
+					// Another conversation, with its own draft.
+					show(new File(['a'], 'Concept.pdf'));
+					await vi.advanceTimersByTimeAsync(100);
+					expect(announced()).toBe('');
+				} finally {
+					vi.useRealTimers();
+				}
+			});
+
 			it('nothing for attachments the app puts there itself, such as a draft', async () => {
 				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
 				show(pdf());

@@ -70,9 +70,9 @@
  * one is still `loading`. When a keyboard user removes one, focus goes to the
  * next attachment, else to the one before it, and to the field after the only
  * one. A screen reader hears the name of each attachment the user adds or
- * removes, from its `text`: one for each file of an `attach`, as it comes, and
- * one that goes after its `dismiss`. A draft you put back and the attachments
- * you clear after sending stay quiet.
+ * removes, from its `text`: one for each file of an `attach` that you show
+ * within two seconds, and one that goes after its `dismiss`. A draft you put
+ * back and the attachments you clear after sending stay quiet.
  *
  * `maxlength` is the most characters a message may have. You can type and
  * paste past it, so nothing is lost: the count shows under the field from 80%
@@ -95,11 +95,11 @@
  * not, as focus in the field would open the keyboard.
  *
  * The send button shows once there is text or an attachment: an empty field has
- * nothing to send. It is never disabled. Other controls go in `start` (more
- * options) and `end` (dictation, an emoji picker), where the composer sizes
- * them to fit inside the border and disables them with itself. Those in `end`
- * stand against the right edge while the field is empty, and move over for the
- * send button when it comes. What else belongs to the message you are writing,
+ * nothing to send. It is disabled only with the composer. Other controls go in
+ * `start` (more options) and `end` (dictation, an emoji picker), where the
+ * composer sizes them to fit inside the border and disables them with itself.
+ * Those in `end` stand against the right edge while the field is empty, and
+ * move over for the send button when it comes. What else belongs to the message you are writing,
  * such as the message you reply to, or suggestions for what to ask, goes in
  * `top`. When a keyboard user dismisses the nldd-message-quote of a reply
  * there and the app removes it, focus goes to the field. A message you edit
@@ -205,6 +205,10 @@ function focusIsSomewhere(): boolean {
 }
 
 const OVERLAY = ':popover-open, dialog[open]';
+
+/** How long the files of an `attach` are awaited: one the app has not shown by
+ *  then, it refused. */
+const FILES_WAIT_MS = 2000;
 
 /** What a press in the formatting toolbar is for. */
 const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
@@ -417,6 +421,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  are announced as they come, and not a draft the app puts back. */
 	private _filesToCome = 0;
 
+	/** Forgets the files the app did not show in time. */
+	private _filesWait?: ReturnType<typeof setTimeout>;
+
 	/** Attachments the user dismissed, announced once the app removes them, and
 	 *  not the ones the app clears after sending. */
 	private _dismissedAttachments = new WeakSet<Element>();
@@ -573,9 +580,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this.value;
 	}
 
-	/** The send and the stop button take each other's place, focus and all, and
-	 *  the send button goes when there is nothing left to send. Not after a tap:
-	 *  focus in the field would open the keyboard. */
+	/** The send and the stop button take each other's place, and the send
+	 *  button goes when there is nothing left to send: the focus on either goes
+	 *  to the field. Not after a tap: focus in the field would open the
+	 *  keyboard. */
 	override willUpdate(changed: PropertyValues): void {
 		// A framework can have no text yet, and says so with null.
 		this.value ??= '';
@@ -741,7 +749,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal */
 	_handleFilesPicked = (event: Event): void => {
-		event.stopPropagation();
 		const input = event.target as HTMLInputElement;
 		const files = [...(input.files ?? [])];
 		// The same file can be picked again after it was taken out.
@@ -761,6 +768,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _attach(files: File[]): void {
 		if (!files.length) return;
 		this._filesToCome += files.length;
+		clearTimeout(this._filesWait);
+		this._filesWait = setTimeout(() => { this._filesToCome = 0; }, FILES_WAIT_MS);
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them.

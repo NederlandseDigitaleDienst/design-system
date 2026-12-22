@@ -9,8 +9,8 @@ interface FieldHost extends ReactiveControllerHost, HTMLElement {
 /**
  * The `button` slot of a text field: gives the button a size one step below
  * the field, so it sits inside the border, and disables it with the field.
- * Used by nldd-text-field and nldd-multi-line-text-field, and for its `start`
- * and `end` slots by nldd-message-composer.
+ * Used by nldd-text-field and nldd-multi-line-text-field, and for its
+ * `attachment-action`, `start` and `end` slots by nldd-message-composer.
  */
 export class FieldButtonController implements ReactiveController {
 	/** Whether the slot holds anything, so an empty one reserves no space. */
