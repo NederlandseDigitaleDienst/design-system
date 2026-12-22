@@ -1133,7 +1133,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal Whether there is something to send, so the send button shows. */
 	get _canSend(): boolean {
-		return this.value.trim() !== '' || this._hasAttachments;
+		// Bold pressed on with nothing typed in it is no text yet.
+		const text = this._editor && this._editor.value === this.value ? this._editor._sendable() : this.value;
+		return text.trim() !== '' || this._hasAttachments;
 	}
 
 	/** @internal The stop button takes the place of the send button: while

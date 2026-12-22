@@ -1005,6 +1005,33 @@ describe('nldd-message-composer', () => {
 			</nldd-toolbar>
 		`;
 
+		it('sends no pair pressed on and left empty, and keeps the stop button for it', async () => {
+			el = await fixture('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView; toggleBold(): void };
+			const sent = vi.fn();
+			el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+			const icon = () => el.shadowRoot!.querySelector('.message-composer__primary-button nldd-icon-button, .message-composer__primary-button nldd-button')?.getAttribute('icon');
+			editor.focus();
+			editor.toggleBold();
+			await waitForUpdate(el);
+			expect([el.value, el._canSend]).toEqual(['****', false]);
+			el.waiting = true;
+			await waitForUpdate(el);
+			expect(icon()).toBe('stop-filled');
+			el.waiting = false;
+			await waitForUpdate(el);
+			pressEnter(editor.view.contentDOM);
+			await waitForUpdate(el);
+			expect(sent).not.toHaveBeenCalled();
+			editor.view.dispatch({ changes: { from: 0, to: editor.view.state.doc.length, insert: 'Hoi ' }, selection: { anchor: 4 }, userEvent: 'input.type' });
+			editor.toggleBold();
+			await waitForUpdate(el);
+			pressEnter(editor.view.contentDOM);
+			await waitForUpdate(el);
+			expect(sent.mock.calls.map(([value]) => value.trim())).toEqual(['Hoi']);
+		});
+
 		it('does not bring a sent text back with undo', async () => {
 			el = await fixture('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
 			await waitForUpdate(el);

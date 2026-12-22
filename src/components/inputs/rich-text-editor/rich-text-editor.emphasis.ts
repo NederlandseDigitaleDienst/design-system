@@ -52,6 +52,9 @@ export interface HeldEmphasis {
 	/** The tree parses the node right now, so the styling is its own and nothing
 	 *  is held. Remembered so the hold can take over the moment it stops. */
 	live: boolean;
+	/** The spaces the press that put the empty pair down put beside it, which
+	 *  go with the pair when it is left empty. */
+	spaced?: { before: boolean; after: boolean };
 }
 
 /** Starts a hold on markers just written around an empty selection: `****`
@@ -255,9 +258,13 @@ const repairOnRelease = ViewPlugin.fromClass(class {
 		if (!held || this.destroyed || this.view.state.readOnly) return;
 		// Bold with nothing typed in it: the caret left an empty pair, which no
 		// renderer makes anything of. Not on blur, where a toolbar click is
-		// about to add a second format to the first.
+		// about to add a second format to the first. The spaces the press put
+		// beside it go too.
 		if (this.view.state.sliceDoc(held.from, held.to) === held.marker + held.marker) {
-			this.view.dispatch({ changes: { from: held.from, to: held.to }, userEvent: 'input.emphasis' });
+			const { state } = this.view;
+			const from = held.from - (held.spaced?.before && state.sliceDoc(held.from - 1, held.from) === ' ' ? 1 : 0);
+			const to = held.to + (held.spaced?.after && state.sliceDoc(held.to, held.to + 1) === ' ' ? 1 : 0);
+			this.view.dispatch({ changes: { from, to }, userEvent: 'input.emphasis' });
 			return;
 		}
 		const spec = repairSpec(this.view.state, held, false);
@@ -269,23 +276,24 @@ const repairOnRelease = ViewPlugin.fromClass(class {
 	}
 });
 
-/** An empty pair a press put down with a space beside it, because a pair
- *  against a run that closes or opens there would break that run. */
-export interface SpacedPair {
+/** An empty pair a press put down, with whether it put a space beside it,
+ *  because a pair against a run that closes or opens there would break it. */
+export interface EmptyPair {
 	from: number;
 	to: number;
 	before: boolean;
 	after: boolean;
 }
 
-export const spacePair = StateEffect.define<SpacedPair>();
+export const putEmptyPair = StateEffect.define<EmptyPair>();
 
 /** Holds that pair while the caret stays in it and nothing is typed, so a
- *  second press takes the space along with the pair, and never one you typed. */
-export const spacedPairField = StateField.define<SpacedPair | null>({
+ *  second press takes the space along with the pair, and never one you typed,
+ *  and a send leaves it out. */
+export const emptyPairField = StateField.define<EmptyPair | null>({
 	create: () => null,
 	update(value, tr) {
-		const set = tr.effects.find((effect) => effect.is(spacePair));
+		const set = tr.effects.find((effect) => effect.is(putEmptyPair));
 		if (set) return set.value;
 		if (!value || tr.docChanged) return null;
 		const { empty, head } = tr.state.selection.main;
@@ -293,4 +301,25 @@ export const spacedPairField = StateField.define<SpacedPair | null>({
 	},
 });
 
-export const heldEmphasis: Extension = [heldEmphasisField, repairOnRelease, spacedPairField];
+/** The empty pair the caret is in, with the spaces the press put beside it. */
+function emptyPairRange(state: EditorState): { from: number; to: number } | null {
+	const pair = state.field(emptyPairField, false);
+	if (!pair) return null;
+	return { from: pair.from - (pair.before ? 1 : 0), to: pair.to + (pair.after ? 1 : 0) };
+}
+
+/** The text without the empty pair the caret is in, or null without one. */
+export function withoutEmptyPair(state: EditorState): string | null {
+	const range = emptyPairRange(state);
+	if (!range) return null;
+	const text = state.doc.toString();
+	return text.slice(0, range.from) + text.slice(range.to);
+}
+
+/** Takes away the empty pair the caret is in, as its value goes out. */
+export function dropEmptyPair(view: EditorView): void {
+	const range = emptyPairRange(view.state);
+	if (range) view.dispatch({ changes: range, selection: { anchor: range.from }, userEvent: 'input.emphasis' });
+}
+
+export const heldEmphasis: Extension = [heldEmphasisField, repairOnRelease, emptyPairField];

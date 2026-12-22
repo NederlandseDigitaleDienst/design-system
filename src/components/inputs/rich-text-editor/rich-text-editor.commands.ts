@@ -1,7 +1,7 @@
 import type { EditorView } from '@codemirror/view';
 import { EditorSelection, type EditorState, type StateEffect } from '@codemirror/state';
 import type { SyntaxNode } from '@lezer/common';
-import { EMPHASIS_MARKERS, heldEmphasisField, holdEmphasis, repairChangesFor, spacePair, spacedPairField } from './rich-text-editor.emphasis.js';
+import { EMPHASIS_MARKERS, emptyPairField, heldEmphasisField, holdEmphasis, putEmptyPair, repairChangesFor } from './rich-text-editor.emphasis.js';
 import { enclosingNamed, inCodeBlock, isRuleLine } from './rich-text-editor.syntax.js';
 import { isMentionLink } from './rich-text-editor.mention.js';
 import { caretToEndBeforeFirstFocus } from './rich-text-editor.focus-selection.js';
@@ -86,7 +86,7 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 	const { state } = view;
 	const len = marker.length;
 	const held = state.field(heldEmphasisField, false);
-	const spaced = state.field(spacedPairField, false);
+	const spaced = state.field(emptyPairField, false);
 	view.dispatch(state.changeByRange((range) => {
 		// A drag or a double-click takes the space after a word along, and
 		// `**woord **` is not bold: a closing run may not follow whitespace. So the
@@ -161,9 +161,10 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 		const at = from + before.length;
 		const main = range.empty && range === state.selection.main;
 		const effects: StateEffect<unknown>[] = [];
-		if (main && (before || after)) effects.push(spacePair.of({ from: at, to: at + 2 * len, before: Boolean(before), after: Boolean(after) }));
+		const spacedBy = { before: Boolean(before), after: Boolean(after) };
+		if (main) effects.push(putEmptyPair.of({ from: at, to: at + 2 * len, ...spacedBy }));
 		// Empty markers parse as nothing, so the hold on them is started by hand.
-		if (main && EMPHASIS_MARKERS.has(nodeName)) effects.push(holdEmphasis.of({ from: at, to: at + 2 * len, name: nodeName, marker }));
+		if (main && EMPHASIS_MARKERS.has(nodeName)) effects.push(holdEmphasis.of({ from: at, to: at + 2 * len, name: nodeName, marker, spaced: spacedBy }));
 		return {
 			changes: [
 				{ from, insert: before + marker },

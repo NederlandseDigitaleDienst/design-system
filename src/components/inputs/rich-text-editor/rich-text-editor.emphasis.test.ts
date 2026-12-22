@@ -374,6 +374,21 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		cleanup(el);
 	});
 
+	it('takes the space a press put beside an empty pair away with it, once the caret leaves it', async () => {
+		for (const [value, at] of [['Zie **a** en', 9], ['x **a**', 2], ['**Rijks**overheid', 9]] as const) {
+			const el = await withValue(value);
+			el.view.contentDOM.focus();
+			select(el, at);
+			el.toggleBold();
+			expect(el.value, value).not.toBe(value);
+			select(el, el.value.length);
+			await Promise.resolve();
+			await waitForUpdate(el);
+			expect(el.value, value).toBe(value);
+			cleanup(el);
+		}
+	});
+
 	it('keeps the pair once something is typed in it', async () => {
 		const el = await withValue('Ontwikkeling en onderhoud');
 		el.view.contentDOM.focus();
