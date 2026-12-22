@@ -923,6 +923,23 @@ describe('nldd-message-list', () => {
 			expect(el._newCount).toBe(0);
 		});
 
+		it('counts no answer as new that is done as a key scrolls up while the reader reads it', async () => {
+			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+			await vi.waitFor(() => expect(atEnd()).toBe(true));
+			el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy><p style="height: 100px; margin: 0">Begin</p></nldd-message>');
+			await frame();
+			await frame();
+			const answer = messages().at(-1)!;
+			answer.querySelector('p')!.style.height = '600px';
+			await frame();
+			await frame();
+			scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
+			scroller().scrollTop -= 40;
+			answer.busy = false;
+			await new Promise((resolve) => setTimeout(resolve, 150));
+			expect(el._newCount).toBe(0);
+		});
+
 		it('counts a message as new that comes as a key scrolls up, which takes it out of view', async () => {
 			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''), 'height: 300px');
 			await vi.waitFor(() => expect(atEnd()).toBe(true));

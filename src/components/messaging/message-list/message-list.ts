@@ -957,7 +957,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		}
 		const arrived = new Set([...added].filter((node) => !moved.has(node)));
 		const complete = finished.filter((message) => !arrived.has(message));
-		if (arrived.size) complete.push(...this._receive(arrived));
+		const received = arrived.size ? this._receive(arrived) : [];
+		complete.push(...received);
 		// Sent again, it arrived as the latest: the reader goes along, as with a new
 		// one. Moved alone it is no news.
 		const last = [...this.children].findLast((child) => !isTyping(child));
@@ -967,7 +968,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		}
 		// While the messages do not fill the list, nothing changes size.
 		if (added.size) requestAnimationFrame(this._handleResize);
-		this._announce(complete);
+		this._announce(complete, received);
 		for (const node of arrived) if (isMessage(node as Element)) this._announceStatus(node as NLDDMessage);
 		if (regroup) this._group();
 		if (arrived.size) this._seek();
@@ -1014,14 +1015,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._atEnd = true;
 	}
 
-	private _announce(messages: NLDDMessage[]): void {
+	private _announce(messages: NLDDMessage[], received: NLDDMessage[]): void {
 		const others = messages.filter((message) => !message.outgoing && !message.hidden);
 		if (!others.length) return;
 		if (!this._atEnd) {
 			// One that starts in view was seen, such as an answer the view stopped
-			// at. Not while a key scrolls up: that takes it out of view.
+			// at. Not one that just came while a key scrolls up: that takes it out of
+			// view. An answer that was there and is now done, the reader may be reading.
 			const bottom = this._active().getBoundingClientRect().bottom;
-			const unseen = this._goesUp() ? others : others.filter((message) => message.getBoundingClientRect().top >= bottom);
+			const unseen = others.filter((message) => (this._goesUp() && received.includes(message)) || message.getBoundingClientRect().top >= bottom);
 			if (unseen.length && !this._newCount) this._firstNew = unseen[0];
 			this._newCount += unseen.length;
 		}
