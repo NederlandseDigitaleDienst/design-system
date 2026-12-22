@@ -4746,3 +4746,100 @@ describe('nldd-menu fade where it scrolls', () => {
 		expect(scroller.scrollHeight).toBe(scroller.clientHeight);
 	});
 });
+
+describe('nldd-menu Tab out of a submenu', () => {
+	const NLDDMenuCtor = customElements.get('nldd-menu') as CustomElementConstructor;
+	let el: HTMLElement;
+	let drillInSpy: ReturnType<typeof vi.spyOn>;
+	const ignore = (event: Event) => event.stopImmediatePropagation();
+	const outside = ['resize', 'mouseenter', 'mouseover'];
+
+	afterEach(() => {
+		outside.forEach((type) => window.removeEventListener(type, ignore, { capture: true }));
+		drillInSpy.mockRestore();
+		if (el) cleanup(el);
+		document.querySelectorAll('nldd-menu').forEach((menu) => menu.remove());
+	});
+
+	async function render(drillIn: boolean, submenu = '<nldd-menu><nldd-menu-item text="Knip"></nldd-menu-item><nldd-menu-item text="Plak"></nldd-menu-item></nldd-menu>') {
+		outside.forEach((type) => window.addEventListener(type, ignore, { capture: true }));
+		drillInSpy = vi.spyOn(NLDDMenuCtor.prototype as unknown as { _drillInMode: boolean }, '_drillInMode', 'get');
+		drillInSpy.mockReturnValue(drillIn);
+		el = await fixture<HTMLElement>(`
+			<div>
+				<button id="submenu-tab-anchor">Meer</button>
+				<nldd-menu anchor="submenu-tab-anchor">
+					<nldd-menu-item text="Kopieer"></nldd-menu-item>
+					<nldd-menu-item text="Bewerken">${submenu}</nldd-menu-item>
+				</nldd-menu>
+				<button>Verder</button>
+			</div>
+		`);
+		const root = el.querySelector<HTMLElement>(':scope > nldd-menu')!;
+		await waitForUpdate(root);
+		const item = root.querySelector<HTMLElement>(':scope > nldd-menu-item:last-of-type')!;
+		const sub = item.querySelector<HTMLElement>(':scope > nldd-menu')!;
+		await waitForUpdate(sub);
+		root.showPopover();
+		await waitForUpdate(root);
+		item.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu: sub, item }, bubbles: true }));
+		await waitForUpdate(root);
+		await until(() => sub.matches(':popover-open'));
+		const anchor = el.querySelector<HTMLElement>('#submenu-tab-anchor')!;
+		const after = el.querySelector<HTMLElement>(':scope > button:last-child')!;
+		return { root, sub, anchor, after };
+	}
+
+	const tab = (target: Element, shiftKey = false) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, composed: true, cancelable: true }));
+	const focused = () => {
+		let active = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		return active;
+	};
+
+	for (const drillIn of [false, true]) {
+		it(`closes every menu past the last item and goes on after the control${drillIn ? ', also when the submenu slides over' : ''}`, async () => {
+			const { root, sub, after } = await render(drillIn);
+			const items = sub.querySelectorAll<HTMLElement>('nldd-menu-item');
+			items[1].focus();
+			tab(items[1]);
+			expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([false, false]);
+			expect(after.contains(focused())).toBe(true);
+		});
+	}
+
+	it('closes every menu before the first item and goes back to the control on Shift+Tab', async () => {
+		const { root, sub, anchor } = await render(false);
+		const first = sub.querySelector<HTMLElement>('nldd-menu-item')!;
+		first.focus();
+		tab(first, true);
+		expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([false, false]);
+		expect(anchor.contains(focused())).toBe(true);
+	});
+
+	it('stays open on Tab between the items of a submenu under the last item', async () => {
+		const { root, sub } = await render(false);
+		const first = sub.querySelector<HTMLElement>('nldd-menu-item')!;
+		first.focus();
+		expect(tab(first)).toBe(true);
+		expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([true, true]);
+	});
+
+	it('closes every menu past the last control of a popover', async () => {
+		const { root, sub, after } = await render(false, '<nldd-menu variant="popover"><button>👍</button><button>❤️</button></nldd-menu>');
+		const buttons = sub.querySelectorAll('button');
+		buttons[1].focus();
+		tab(buttons[1]);
+		expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([false, false]);
+		expect(after.contains(focused())).toBe(true);
+	});
+
+	it('closes every menu when Tab takes the focus out of a popover where Safari passes over a button', async () => {
+		const { root, sub, after } = await render(false, '<nldd-menu variant="popover"><input aria-label="Zoek"><button>👍</button></nldd-menu>');
+		const input = sub.querySelector('input')!;
+		input.focus();
+		tab(input);
+		after.focus();
+		expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([false, false]);
+	});
+});

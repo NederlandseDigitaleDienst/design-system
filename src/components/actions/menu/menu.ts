@@ -1557,7 +1557,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			this._handlePopoverKeydown(event);
 			return;
 		}
-		if (event.key === 'Tab' && this._tabOut(event)) return;
+		// A Tab from a submenu is the submenu's: it leaves the chain at its edge.
+		if (event.key === 'Tab' && (!inner || inner === this) && this._tabOut(event)) return;
 		// Only a navigation menu closes on a Tab out; see _handleFocusOut.
 		if (event.key === 'Tab' && this.variant === 'navigation') this._markTabbing();
 		const items = this._getVisibleItems();
@@ -1677,20 +1678,38 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		(next ?? anchor).focus();
 	}
 
+	/** Tab past the edge of a submenu: every menu of the chain closes, and the
+	 *  focus goes on from the control the root hangs off, as from the root.
+	 *  Left to the browser, it went to the next item of the parent, or to the
+	 *  page on a narrow screen, with the submenu still open. */
+	private _leaveChainByTab(event: KeyboardEvent): boolean {
+		const root = this._rootMenu;
+		const anchor = root._getAnchorEl() as HTMLElement | null;
+		if (!anchor) return false;
+		event.preventDefault();
+		event.stopPropagation();
+		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, root);
+		root._collapseChain();
+		(next ?? anchor).focus();
+		return true;
+	}
+
 	/** The keys of a popover: Escape and Tab. The rest belong to its content. */
 	private _handlePopoverKeydown(event: KeyboardEvent): void {
 		if (event.key === 'Escape') {
 			this._closeByEscape(event);
 			return;
 		}
-		if (event.key !== 'Tab' || this._isSubmenu) return;
+		if (event.key !== 'Tab') return;
 		const anchor = this._getAnchorEl() as HTMLElement | null;
 		if (!anchor || !(this as HTMLElement).matches(':popover-open')) return;
 		this._markTabbing();
 		const tabbables = tabbablesIn(this);
 		const active = tabbables.findIndex((el) => el.matches(':focus-within'));
 		const atEdge = event.shiftKey ? active <= 0 : active === tabbables.length - 1;
-		if (atEdge) this._leaveByTab(event, anchor);
+		if (!atEdge) return;
+		if (this._isSubmenu) this._leaveChainByTab(event);
+		else this._leaveByTab(event, anchor);
 	}
 
 	/**
@@ -1698,16 +1717,17 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * hangs off a control. The menu lives in the top layer, often in `<body>`,
 	 * so left to the browser that Tab goes on from the end of the document and
 	 * skips everything after the control. It closes the menu and goes on from
-	 * the control instead: to what follows it, or back to it. A submenu leaves
-	 * Tab to its root menu, which sees no focused item of its own and lets the
-	 * browser move between the items.
+	 * the control instead: to what follows it, or back to it. Past the edge of
+	 * a submenu the whole chain closes and the focus goes on from the control of
+	 * the root. Between the items the browser moves the focus.
 	 */
 	private _tabOut(event: KeyboardEvent): boolean {
 		const anchor = this._getAnchorEl() as HTMLElement | null;
-		if (!anchor || this._isSubmenu || !(this as HTMLElement).matches(':popover-open')) return false;
+		if (!anchor || !(this as HTMLElement).matches(':popover-open')) return false;
 		const items = this._getVisibleItems();
 		const index = items.findIndex((item) => item.matches(':focus-within'));
 		if (index === -1 || index !== (event.shiftKey ? 0 : items.length - 1)) return false;
+		if (this._isSubmenu) return this._leaveChainByTab(event);
 		this._leaveByTab(event, anchor);
 		return true;
 	}
@@ -1733,6 +1753,15 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const next = event.relatedTarget as Node | null;
 		if (this.variant === 'popover' && !this._tabbing) return;
 		if (next ? this.contains(next) || this._isAnchor(next) : !this._tabbing) return;
+		// A submenu that Tab leaves for a place outside its chain takes the chain along.
+		if (this._isSubmenu && this._tabbing) {
+			const root = this._rootMenu;
+			const chain = [root, ...root._openChain.map((level) => level.submenu)];
+			if (!next || !(chain.some((menu) => menu.contains(next)) || root._isAnchor(next))) {
+				root._collapseChain();
+				return;
+			}
+		}
 		(this as HTMLElement).hidePopover();
 	};
 
