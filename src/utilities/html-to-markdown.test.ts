@@ -40,11 +40,11 @@ describe('toMarkdown', () => {
 		['an asterisk against code', '<p>*<code>npm</code>* en</p>', '\\*`npm`\\* en'],
 		['the signs of a highlight against a link', '<p>zie ==<a href="https://x.nl/a">hier</a>== nu</p>', 'zie \\==[hier](https://x.nl/a)\\== nu'],
 		['a bracket before bold, which would make a link', '<p>[<strong>a</strong>](https://x.nl)</p>', '\\[**a**](https://x.nl)'],
-		['a lone tilde, which strikes through as well', '<p><b>Ongeveer</b> ~5 km~</p>', '**Ongeveer** \\~5 km\\~'],
+		['a lone tilde, which strikes through as well', '<p><b>Ongeveer</b> ~5 km~</p>', '**Ongeveer** \\~5 km~'],
 		['an equals sign against the sign of a highlight', '<p><mark>a=</mark> b</p>', '==a\\=== b'],
 		['a run of three equals signs', '<p><b>x</b> ===y=== z</p>', '**x** \\=\\=\\=y\\=\\=\\= z'],
-		['a sign in an element without one, against text', '<p><b>x</b> a<u>*</u>b<u>*</u> c</p>', '**x** a\\*b\\* c'],
-		['underscores in an element without one, against a word', '<p><b>x</b> <sub>_</sub>a<sub>_</sub></p>', '**x** \\_a\\_'],
+		['a sign in an element without one, against text', '<p><b>x</b> a<u>*</u>b<u>*</u> c</p>', '**x** a\\*b* c'],
+		['underscores in an element without one, against a word', '<p><b>x</b> <sub>_</sub>a<sub>_</sub></p>', '**x** \\_a_'],
 		['an equals sign against code, which makes no mark', '<p><b>x</b> a=<code>1</code></p>', '**x** a=`1`'],
 		['an equals sign against a highlight in an element', '<p><b>x</b> =<u><mark>y</mark></u></p>', '**x** \\===y=='],
 		['a bracket before bold that no link closes', '<p>[<b>concept</b>] Aanvraag</p>', '[**concept**] Aanvraag'],
@@ -69,7 +69,7 @@ describe('toMarkdown', () => {
 		['two lists as one', '<ul><li>Een</li></ul><ul><li>Twee</li></ul>', '- Een\n\n- Twee'],
 		['a bracket in the text of a link', '<p><a href="https://voorbeeld.nl/a">stuk [1] en ]</a></p>', '[stuk \\[1\\] en \\]](https://voorbeeld.nl/a)'],
 		['code in the text of a link', '<p><a href="https://voorbeeld.nl/a"><code>a]b</code></a></p>', '[`a]b`](https://voorbeeld.nl/a)'],
-		['an image with a bracket in its alt', '<p><img src="a.png" alt="Dak ]en[ *muur*"></p>', '![Dak \\]en\\[ \\*muur\\*](a.png)'],
+		['an image with a bracket in its alt', '<p><img src="a.png" alt="Dak ]en[ *muur*"></p>', '![Dak \\]en\\[ \\*muur*](a.png)'],
 		['an image with a space and brackets in its address', '<p><img src="foto (1) dak.png" alt="Dak"></p>', '![Dak](<foto (1) dak.png>)'],
 		['a numbered list from a start that is no number', '<ol start="abc"><li>Een</li><li>Twee</li></ol>', '1. Een\n2. Twee'],
 		['blocks in other elements', '<div><section><p>Een</p>los</section></div><em>Twee</em>', 'Een\n\nlos\n\n*Twee*'],
@@ -86,7 +86,7 @@ describe('toMarkdown', () => {
 	it('escapes only what would read as markup', () => {
 		const escaped = (text: string) => convert(`<p>${text}</p><hr>`).replace(/\n\n---$/, '');
 		expect(escaped('2 * 3, aantal_dagen, 1.5, - en C#, 5 ~ 10')).toBe('2 * 3, aantal_dagen, 1.5, - en C#, 5 ~ 10');
-		expect(escaped('*ster* _streep_ `code` ~~weg~~')).toBe('\\*ster\\* \\_streep\\_ \\`code\\` \\~\\~weg\\~\\~');
+		expect(escaped('*ster* _streep_ `code` ~~weg~~')).toBe('\\*ster* \\_streep_ \\`code\\` \\~\\~weg~~');
 		expect(escaped('[a](b) [los] &lt;b&gt; a &lt; b')).toBe('\\[a](b) [los] \\<b> a < b');
 		expect(escaped('# Kop')).toBe('\\# Kop');
 		expect(escaped('- Punt')).toBe('\\- Punt');
@@ -186,7 +186,33 @@ describe('toMarkdown', () => {
 			'<p>&lt;?php echo 1; ?&gt;</p>',
 		]) expect(back(html), html).toBe(html);
 		expect(back('<ul><li>[x] letterlijk</li></ul>')).not.toContain('<input');
-		expect(convert('<p>~5 <strong>km</strong></p>')).toBe('\\~5 **km**');
+		expect(convert('<p>~5 <strong>km</strong></p>')).toBe('~5 **km**');
+	});
+
+	it('reads back as the same text and links, with no backslash where nothing could pair', () => {
+		const back = (html: string) => {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const markdown = toMarkdown(template.content, { escape: true });
+			template.innerHTML = marked.parse(markdown, { async: false });
+			return [markdown, template.innerHTML.trim()];
+		};
+		for (const [html, markdown] of [
+			...[':-*', '*nix', '~/map', '5*3', 'a ** b', 'Map ~/Documenten/*.pdf', '_privé'].map((text) => [`<p>Een ${text} hier</p>`, `Een ${text} hier`]),
+			// In one block they can pair: all but the last get one.
+			['<p>Kusje :-* en *nix en 5*3</p>', 'Kusje :-\\* en \\*nix en 5*3'],
+			['<p>__init__ en H~2~O</p>', '\\_\\_init__ en H\\~2~O'],
+			['<p>Open <a href="/dossiers/D-318">/dossiers/D-318</a> of <a href="#stukken">#stukken</a> of <a href="tel:0612345678">tel:0612345678</a></p>', 'Open [/dossiers/D-318](/dossiers/D-318) of [#stukken](#stukken) of [tel:0612345678](tel:0612345678)'],
+			['<p>Zie <a href="https://x.nl/a">https://x.nl/a</a><strong>vet</strong> en <a href="https://x.nl/b">https://x.nl/b</a>.</p>', 'Zie [https://x.nl/a](https://x.nl/a)**vet** en https://x.nl/b.'],
+		]) {
+			const [written, read] = back(html);
+			expect(written, html).toBe(markdown);
+			expect(read, html).toBe(html);
+		}
+		// A typed address becomes a link, without the `>` after it.
+		expect(back('<p>&lt;https://x.nl&gt; en &lt;3</p>')).toEqual(['\\<https://x.nl&gt; en <3', '<p>&lt;<a href="https://x.nl">https://x.nl</a>&gt; en &lt;3</p>']);
+		const [quoted, read] = back('<blockquote><pre><code>a  \nb\n</code></pre></blockquote>');
+		expect([quoted, read]).toEqual(['> ```\n> a  \n> b\n> ```', '<blockquote>\n<pre><code>a  \nb\n</code></pre>\n</blockquote>']);
 	});
 
 	it('keeps a nested list that does not start at 1', () => {
