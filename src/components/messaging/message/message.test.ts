@@ -434,12 +434,39 @@ describe('nldd-message', () => {
 			expect(clip().getBoundingClientRect().height).toBeGreaterThan(29 * lineHeight());
 		});
 
-		it('shows the rest when the focus goes to a link in it', async () => {
+		it('shows the rest when the focus goes to a link in it, and not for its own buttons', async () => {
 			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk">${lines(30, '<p><a href="#">Onderaan</a></p>')}</nldd-message>`);
 			await vi.waitFor(() => expect(button()?.expanded).toBe(false));
+			button()!.shadowRoot!.querySelector('button')!.focus();
+			await el.updateComplete;
+			expect(button()!.expanded).toBe(false);
 			el.querySelector('a')!.focus();
 			await el.updateComplete;
 			expect(button()!.expanded).toBe(true);
+		});
+
+		it('folds a text that gets longer than twenty lines as the view gets narrower', async () => {
+			const words = Array.from({ length: 16 }, () => '<p style="margin: 0">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>').join('');
+			el = await fixture<NLDDMessage>(`<div style="width: 900px"><nldd-message variant="plain" author="Assistent">${words}</nldd-message></div>`).then((wrapper) => wrapper.querySelector<NLDDMessage>('nldd-message')!);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(button()).toBeNull();
+			el.parentElement!.style.width = '200px';
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+		});
+
+		it('keeps "Toon minder" where it was in the view as the text folds', async () => {
+			el = await fixture<NLDDMessage>(`<div style="height: 300px; overflow: auto"><nldd-message variant="plain" author="Anouk">${lines(40)}</nldd-message><div style="height: 1000px"></div></div>`).then((wrapper) => wrapper.querySelector<NLDDMessage>('nldd-message')!);
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+			button()!.click();
+			await el.updateComplete;
+			const box = el.parentElement!;
+			// The button in the middle of the view, with room under it to scroll.
+			box.scrollTop += button()!.getBoundingClientRect().top - box.getBoundingClientRect().top - 150;
+			const before = Math.round(button()!.getBoundingClientRect().top);
+			button()!.click();
+			await el.updateComplete;
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect(Math.round(button()!.getBoundingClientRect().top)).toBe(before);
 		});
 
 		it('puts the time of a long bubble on a line of its own, under the button, folded or not', async () => {

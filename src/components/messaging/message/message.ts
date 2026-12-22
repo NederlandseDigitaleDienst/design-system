@@ -40,8 +40,10 @@
  * A text of more than twenty lines folds, with the last lines fading out, and
  * "Toon meer" under it shows the rest; "Toon minder" folds it again. It does
  * not fold while it comes in, nor once an answer that came in `busy` is done,
- * as it was read as it grew. It opens when the focus goes to a link in it and
- * when an nldd-message-list goes to it. `no-collapse` shows a message whole.
+ * as it was read as it grew. It opens when the focus goes into the text, such
+ * as to a link in it, and when an nldd-message-list goes to it. The view stays
+ * where the reader is as it opens, also at the end of a list, and "Toon minder"
+ * stays where it was as it folds. `no-collapse` shows a message whole.
  *
  * For a person who is typing, put a message with `busy`, their `author` and
  * no text where their message will come, and set `hidden` on it when they
@@ -207,6 +209,7 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { createRef } from 'lit/directives/ref.js';
+import { getOverflowAncestors } from '@floating-ui/dom';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
@@ -348,6 +351,8 @@ interface MetadataFit {
 	width: number;
 	/** The text is longer than a message shows folded. */
 	long: boolean;
+	/** How high its folded part was. */
+	text: number;
 }
 
 /**
@@ -380,6 +385,17 @@ const widthObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) =>
 		// The first report of a probe is of the width it was just measured at.
 		const width = entriesOf(message).at(-1)?.contentRect.width;
 		if (width !== message._measuredWidth) metadataPass.schedule(message, message.ownerDocument);
+	}
+});
+
+/** A text that wraps to more lines or fewer, as the view gets narrower or an
+ *  image in it loads, can turn long or short: its folded part tells. */
+const textObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) => {
+	for (const message of messages) {
+		// Only its height tells: it gets as high as its lines up to the fold. The
+		// first report is of the height it was just measured at.
+		const height = entriesOf(message).at(-1)?.contentRect.height;
+		if (height !== undefined && Math.abs(height - message._measuredText) > 0.5) metadataPass.schedule(message, message.ownerDocument);
 	}
 });
 
@@ -842,8 +858,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
 		this.addEventListener('focusin', (event) => {
 			this._focusIn = !isPointerMode();
-			// A link in the part that is cut off is not in view.
-			if (this._long && !this._expanded && this.contains(event.target as Node)) this._expanded = true;
+			// A link in the part that is cut off is not in view. Only the text: the
+			// focus in its own buttons, "Toon meer" too, comes here as the message.
+			const path = event.composedPath();
+			if (!this._long || this._expanded || !this._collapses || !path.some((node) => node !== this && node instanceof Node && this.contains(node))) return;
+			this._unfold();
+			void this.updateComplete.then(() => (path[0] as Element).scrollIntoView?.({ block: 'nearest' }));
 		});
 		this.addEventListener('focusout', () => {
 			queueMicrotask(() => {
@@ -870,7 +890,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	_long = false;
 
 	/** @internal Shows the whole of a long text: "Toon meer" was pressed, the
-	 *  message was gone to, or it came in in view. */
+	 *  focus went into it, the message was gone to, or it came in `busy`. */
 	@state()
 	_expanded = false;
 
@@ -886,13 +906,29 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return parseFloat(style.getPropertyValue('--_message-text-folded-lines')) * parseFloat(style.lineHeight);
 	}
 
+	/** Shows the whole text, with the view where it is: in a list at the end,
+	 *  it would otherwise follow the text down to its end. */
+	private _unfold(): void {
+		this._list?._holdAt(this);
+		this._expanded = true;
+	}
+
 	/** @internal Shows the whole text, or folds it again. Folded, the button
-	 *  stays in view, as the text above it goes. */
+	 *  stays where it was in the view, as the text above it goes. */
 	_toggleExpanded = (): void => {
-		this._expanded = !this._expanded;
-		if (this._expanded) return;
+		if (!this._expanded) {
+			this._unfold();
+			return;
+		}
+		const button = this.renderRoot.querySelector('.message__expand-button');
+		this._expanded = false;
+		if (!button) return;
+		const before = button.getBoundingClientRect().top;
 		void this.updateComplete.then(() => {
-			this.renderRoot.querySelector('.message__expand-button')?.scrollIntoView({ block: 'nearest' });
+			const shift = button.getBoundingClientRect().top - before;
+			if (!shift) return;
+			const scroller = getOverflowAncestors(this).find((ancestor): ancestor is Element => ancestor instanceof Element && ancestor.scrollHeight > ancestor.clientHeight);
+			(scroller ?? window).scrollBy(0, shift);
 		});
 	};
 
@@ -906,6 +942,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** The probe whose width the shared observer watches for this message. */
 	private _observedWidth: Element | null = null;
+
+	/** @internal How high the folded part of the text was at the last measure,
+	 *  in px. */
+	_measuredText = -1;
 
 	/** @internal How wide the bubble could be at the last measure, in px. */
 	_measuredWidth = -1;
@@ -928,7 +968,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
 		const clip = this.renderRoot.querySelector<HTMLElement>('.message__text-clip');
 		const long = clip !== null && this._collapses && clip.scrollHeight > this._foldedHeight(clip) + 1;
-		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0, long };
+		const text = clip?.getBoundingClientRect().height ?? -1;
+		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0, long, text };
 		// Under its last line is the button, which takes the whole width: the
 		// time goes on a line of its own, folded or not.
 		if (long) return fit;
@@ -950,11 +991,23 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/** @internal Puts the metadata where `_measureMetadata` found it fits. */
-	_fitMetadata({ fits, room, width, long }: MetadataFit): void {
+	_fitMetadata({ fits, room, width, long, text }: MetadataFit): void {
 		this._long = long;
+		this._measuredText = text;
 		this._measuredWidth = width;
 		this._metadataFits = fits;
 		this._metadataRoom = room;
+	}
+
+	/** The folded part, whose size the shared observer watches for this message. */
+	private _observedClip: Element | null = null;
+
+	private _watchText(): void {
+		const clip = this.renderRoot.querySelector('.message__text-clip');
+		if (clip === this._observedClip) return;
+		if (this._observedClip) textObserver.unobserve(this._observedClip, this);
+		if (clip) textObserver.observe(clip, this);
+		this._observedClip = clip;
 	}
 
 	private _watchWidth(): void {
@@ -1076,7 +1129,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		metadataPass.cancel(this);
 		widthObserver.unobserveAll(this);
 		this._observedWidth = null;
+		textObserver.unobserveAll(this);
+		this._observedClip = null;
 		this._measuredWidth = -1;
+		this._measuredText = -1;
 		connectedMessages.delete(this);
 		if (!connectedMessages.size) document.fonts?.removeEventListener('loadingdone', measureAfterFonts);
 		this._setTapped(false);
@@ -1115,10 +1171,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
-		// An answer that came in in view was read as it grew: it does not fold
+		// An answer that came in `busy` was read as it grew: it does not fold
 		// away once it is done.
 		if (changed.get('busy') === true && !this.busy) this._expanded = true;
 		this._watchWidth();
+		this._watchText();
 		// A bare requestUpdate, such as from the translations or a move, too.
 		if (!changed.size || [...changed.keys()].some((key) => MEASURED.has(key))) this._scheduleMeasure();
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
