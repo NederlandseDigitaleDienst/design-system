@@ -822,7 +822,7 @@ describe('--fix', () => {
 			assert.equal(read(root, 'main.ts'), "import { NLDDShell } from '@nldd/design-system/shell';\nconst a = html`<nldd-shell></nldd-shell>`;");
 			assert.equal(read(root, 'style.css'), 'nldd-shell { color: red; }');
 			assert.equal(read(root, 'unrelated.ts'), 'const a = 1;');
-			assert.match(stderr, /Renamed 6 imports, classes, selectors and attributes with an old name in 3 files/);
+			assert.match(stderr, /Renamed 6 imports, classes and selectors with an old name in 3 files/);
 		});
 
 		it('leaves what only looks like the tag', () => {
