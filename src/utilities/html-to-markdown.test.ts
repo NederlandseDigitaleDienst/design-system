@@ -194,6 +194,26 @@ describe('toMarkdown', () => {
 		}
 	});
 
+	it('keeps a mark and the formatting around and in it in a word, with the mark outside', () => {
+		for (const [html, markdown, shownHtml] of [
+			['<p><b><i>on<mark>belang</mark></i></b></p>', '**_==onbelang==_**', '<strong><em><mark>onbelang</mark></em></strong>'],
+			['<p>Dit is on<mark><s>be</s></mark>langrijk</p>', 'Dit is ==on~~be~~langrijk==', 'Dit is <mark>on<del>be</del>langrijk</mark>'],
+			['<p>Dit is <b>be<mark>lang</mark></b>rijk</p>', 'Dit is ==**belang**rijk==', 'Dit is <mark><strong>belang</strong>rijk</mark>'],
+			['<p>on<b>be<mark>lang</mark>rijk</b></p>', '==on**belangrijk**==', '<mark>on<strong>belangrijk</strong></mark>'],
+			['<p>Dit is on<s>be<mark><b>lang</b></mark>rijk</s> nu</p>', 'Dit is ==on~~be**lang**rijk~~== nu', 'Dit is <mark>on<del>be<strong>lang</strong>rijk</del></mark> nu'],
+			// Where the bold goes on past the word, the mark stops at its sign.
+			['<p>x<b>on<mark>be</mark> nu</b></p>', 'x **==onbe== nu**', 'x <strong><mark>onbe</mark> nu</strong>'],
+			// Bold right inside italic at a word, or italic inside bold, is one run of `*`.
+			['<p>x <i><b>cd</b>e</i> f en <i>e<b>cd</b></i> en <b><i>cd</i>e</b></p>', 'x ***cd**e* f en *e**cd*** en ***cd*e**', 'x <em><strong>cd</strong>e</em> f en <em>e<strong>cd</strong></em> en <strong><em>cd</em>e</strong>'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
+		}
+	});
+
 	it('keeps an address with `==` in it whole in a mark', () => {
 		const template = document.createElement('template');
 		template.innerHTML = '<p><mark>zie https://x.nl/?s=ab==&amp;x=1 nu</mark></p>';

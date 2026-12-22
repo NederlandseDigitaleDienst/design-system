@@ -259,17 +259,21 @@ function settle(text: string): string {
 			if (skipped(parts[after]) || (kind === 'star' && parts[after] === '~')) after += 1;
 			else break;
 		}
-		const before = next(start - 1, -1);
-		const first = next(start + 1 + length, 1, through);
-		const last = next(end - 1 - length, -1, through);
+		// With the signs of a mark that moved there, as they will be written.
+		const beforeAt = nextAt(start - 1, -1);
+		const firstAt = nextAt(start + 1 + length, 1, through);
+		const lastAt = nextAt(end - 1 - length, -1, through);
+		const before = suffix.get(beforeAt)?.at(-1) ?? parts[beforeAt];
+		const first = prefix.get(firstAt)?.trim()[0] ?? parts[firstAt];
+		const last = suffix.get(lastAt)?.at(-1) ?? parts[lastAt];
 		const needs = (inside?: string) => kind === 'always' || !isWordLike(inside);
 		const opens = before !== undefined && (before.length > 1 || isWordLike(before)) && needs(first);
-		const closes = isWordLike(parts[after]) && needs(last);
+		const closes = isWordLike(prefix.get(after)?.[0] ?? parts[after]) && needs(last);
 		return { length, after: space ?? after, opens, closes, drop: (opens && isWordLike(first)) || (closes && isWordLike(last)) };
 	};
 	// Where a mark that goes on to the end of the word puts its signs.
-	const before = new Map<number, string>();
-	const after = new Map<number, string>();
+	const prefix = new Map<number, string>();
+	const suffix = new Map<number, string>();
 	const extended = new Map<[number, number, Kind], { opens: boolean; closes: boolean; after: number }>();
 	const inWord = (part: string) => part === '' || isMarker(part) || /^[\p{L}\p{N}\p{M}]/u.test(part);
 	const isSpace = (part?: string) => part !== undefined && /^\s/u.test(part);
@@ -280,9 +284,15 @@ function settle(text: string): string {
 	// in the word the mark goes over, punctuation in it too, and at a space in it
 	// it is split: `==Aanv**raag**== **nu**`. Then `marked` says the signs of the
 	// mark are in `inserts` already.
-	const wordEnd = (from: number, step: 1 | -1) => {
+	const wordEnd = (from: number, step: 1 | -1, within: [number, number, Kind]) => {
 		const inserts: [number, string][] = [];
 		let at = from;
+		// The signs of bold, italic or a strike around the mark end it there.
+		const edge = (index: number) => pairs.some((pair) => {
+			if (pair[0] >= within[0] || pair[1] <= within[1] || parts[pair[0] + 1] === '') return false;
+			const { length } = look(pair);
+			return step === 1 ? index >= pair[1] - length && index < pair[1] : index > pair[0] && index <= pair[0] + length;
+		});
 		while (parts[at] !== undefined && inWord(parts[at])) {
 			if (NO_SPACES.test(parts[at])) return undefined;
 			const other = pairs.find((pair) => pair[step === 1 ? 0 : 1] === at && pair[2] !== 'always' && parts[pair[0] + 1] !== '');
@@ -313,34 +323,41 @@ function settle(text: string): string {
 			}
 			at += step;
 		}
-		return isEnd(parts[at]) ? { at, inserts, marked: false } : undefined;
+		return isEnd(parts[at]) || edge(at) ? { at, inserts, marked: false } : undefined;
 	};
 	// Which edges of a mark are in a word: a letter on both sides of its sign,
-	// past bold or italic with `*` inside it, which can stand against a letter.
+	// past bold, italic or a strike with `*` or `~` inside it, which can stand
+	// against a letter. Two runs of signs cannot: in `~~**a` the `~~` stands
+	// against a `*`.
 	const reaches = ([start, end]: [number, number, Kind]) => {
 		const seen = look([start, end, 'always']);
+		const word = (from: number, step: 1 | -1) => {
+			const at = nextAt(from, step, /[*~]/);
+			const signs = new Set(parts.slice(Math.min(from, at), Math.max(from, at) + 1).filter((part) => part === '*' || part === '~'));
+			return signs.size < 2 && isWordLike(parts[at]);
+		};
 		return {
 			seen,
-			opens: seen.opens && isWordLike(next(start + 1 + seen.length, 1, /\*/)),
-			closes: seen.closes && isWordLike(next(end - 1 - seen.length, -1, /\*/)),
+			opens: seen.opens && word(start + 1 + seen.length, 1),
+			closes: seen.closes && word(end - 1 - seen.length, -1),
 		};
 	};
 	const extend = (pair: [number, number, Kind]) => {
 		const [start, end] = pair;
 		const { seen, opens, closes } = reaches(pair);
 		const stay = { at: -1, inserts: [] as [number, string][], marked: true };
-		const opener = opens ? wordEnd(start - 1, -1) : stay;
-		const closer = closes ? wordEnd(end + 1, 1) : stay;
+		const opener = opens ? wordEnd(start - 1, -1, pair) : stay;
+		const closer = closes ? wordEnd(end + 1, 1, pair) : stay;
 		if (opener === undefined || closer === undefined) return false;
-		for (const [index, text] of [...opener.inserts, ...closer.inserts]) before.set(index, (before.get(index) ?? '') + text);
+		for (const [index, text] of [...opener.inserts, ...closer.inserts]) prefix.set(index, (prefix.get(index) ?? '') + text);
 		if (opener !== stay) {
 			// A renderer reads half of a character outside the first plane before
 			// it, which is a letter there.
-			if (!opener.marked) before.set(opener.at + 1, (parts[opener.at]?.length > 1 ? ' ==' : '==') + (before.get(opener.at + 1) ?? ''));
+			if (!opener.marked) prefix.set(opener.at + 1, (parts[opener.at]?.length > 1 ? ' ==' : '==') + (prefix.get(opener.at + 1) ?? ''));
 			parts[start + 1] = parts[start + 2] = '';
 		}
 		if (closer !== stay) {
-			if (!closer.marked) after.set(closer.at - 1, (after.get(closer.at - 1) ?? '') + '==');
+			if (!closer.marked) suffix.set(closer.at - 1, (suffix.get(closer.at - 1) ?? '') + '==');
 			parts[end - 1] = parts[end - 2] = '';
 		}
 		extended.set(pair, { opens: opener === stay && seen.opens, closes: closer === stay && seen.closes, after: seen.after });
@@ -386,8 +403,12 @@ function settle(text: string): string {
 			changed = true;
 			const { length } = look(pair);
 			// Bold or italic with `_` against a word can take `*` again, in the middle
-			// of a word, unless that makes a run with a `*` before it.
-			const star = parts[start + 1] === '_' && next(start - 1, -1) !== '*';
+			// of a word, unless that makes a run with a `*` before it. Right inside
+			// a `*` that opens around it, alone in it, it is one run a renderer
+			// splits: `***cd**e*`.
+			const alone = (other: [number, number, Kind]) => pairs.every((inner) => inner === other || inner[0] < other[0] || inner[1] > other[1] || (inner[0] >= start && inner[1] <= end));
+			const opener = pairs.find((other) => other[0] < start && other[1] > end && parts[other[0] + 1] === '*' && nextAt(start - 1, -1) === other[0] + look(other).length && alone(other));
+			const star = parts[start + 1] === '_' && (next(start - 1, -1) !== '*' || opener !== undefined);
 			for (let at = 0; at < length; at += 1) parts[start + 1 + at] = parts[end - 1 - at] = star ? '*' : '';
 			if (star) pair[2] = 'star';
 		}
@@ -400,7 +421,7 @@ function settle(text: string): string {
 		if (opens) spaces.add(pair[0]);
 		if (closes) spaces.add(outside);
 	}
-	return parts.map((part, at) => (spaces.has(at) ? ' ' : '') + (before.get(at) ?? '') + (isMarker(part) ? '' : part) + (after.get(at) ?? '')).join('');
+	return parts.map((part, at) => (spaces.has(at) ? ' ' : '') + (prefix.get(at) ?? '') + (isMarker(part) ? '' : part) + (suffix.get(at) ?? '')).join('');
 }
 
 /** A script written without spaces, where a word has no end to find. */
@@ -700,18 +721,16 @@ function unwrapped(root: ParentNode & Node): Node {
 	return copy;
 }
 
-/** A mark at the edge of bold, italic or a strike in a word goes around it,
- *  as it goes on to the end of the word: `==**cd**e==`, not `**==cd==**e`,
- *  where the bold cannot close. */
+/** A mark in bold, italic or a strike that is one word with what is around
+ *  it goes around that: `==**cd**e==`, not `**==cd==**e`, where the bold cannot
+ *  close, and `==on**belang**rijk==`. */
 function hoist(mark: Element): void {
-	const word = /^[\p{L}\p{N}]/u;
 	for (let parent = mark.parentElement; parent && SIGNS[parent.localName] && SIGNS[parent.localName] !== '=='; parent = mark.parentElement) {
-		const children = [...parent.childNodes].filter(writes);
 		// Only over letters, which the mark goes on over anyway.
 		if (!/^[\p{L}\p{N}]+$/u.test(parent.textContent!)) return;
-		const first = children[0] === mark && word.test(parent.nextSibling?.textContent ?? '');
-		const last = children.at(-1) === mark && /[\p{L}\p{N}]$/u.test(parent.previousSibling?.textContent ?? '');
-		if (!first && !last) return;
+		const before = /[\p{L}\p{N}]$/u.test(parent.previousSibling?.textContent ?? '');
+		const after = /^[\p{L}\p{N}]/u.test(parent.nextSibling?.textContent ?? '');
+		if (!before && !after) return;
 		mark.replaceWith(...mark.childNodes);
 		parent.replaceWith(mark);
 		mark.append(parent);
