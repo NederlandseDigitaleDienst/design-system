@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { inheritedTextReset, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset, slottedText, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 import { scrollFade } from '../../../assets/styles/scroll-fade.js';
 
 export const messageComposerStyles = css`
@@ -48,6 +48,9 @@ export const messageComposerStyles = css`
 		--_message-composer-validation-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-composer-error-text-color: var(--semantics-content-critical-color);
 		--_message-composer-counter-color: var(--semantics-content-secondary-color);
+		--_message-composer-supporting-text-padding-block-start: var(--primitives-space-8);
+		--_message-composer-supporting-text-color: var(--semantics-content-secondary-color);
+		--_message-composer-supporting-text-font: var(--primitives-font-body-xs-regular-tight);
 		--_message-composer-counter-is-over-color: var(--semantics-content-critical-color);
 
 		${inheritedTextReset}
@@ -379,6 +382,21 @@ export const messageComposerStyles = css`
 		color: var(--_message-composer-counter-color);
 		font-variant-numeric: tabular-nums;
 	}
+
+	.message-composer__supporting-text {
+		--context-content-color: var(--_message-composer-supporting-text-color);
+		padding-block-start: var(--_message-composer-supporting-text-padding-block-start);
+		color: var(--_message-composer-supporting-text-color);
+		font: var(--_message-composer-supporting-text-font);
+		text-wrap: pretty;
+	}
+
+	.message-composer__supporting-text[hidden] {
+		display: none;
+	}
+
+	/* An nldd-text in the slot takes the look of the line. */
+	${slottedText('nldd-text[slot="supporting-text"]')}
 
 	.message-composer__counter.is-over {
 		--context-content-color: var(--_message-composer-counter-is-over-color);

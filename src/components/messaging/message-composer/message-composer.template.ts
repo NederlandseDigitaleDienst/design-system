@@ -8,7 +8,7 @@ import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
 
 function renderPrimaryButton(component: NLDDMessageComposer): TemplateResult {
-	if (component.busy) {
+	if (component._stops) {
 		return html`
 			<nldd-icon-button
 				appearance="primary"
@@ -127,7 +127,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 		'is-empty': !component._canSend && !component.busy,
 		'is-invalid': component.invalid || component._count.tooLong,
 	};
-	const described = [component._count.counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : ''].filter(Boolean).join(' ');
+	const described = [component._count.counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : '', component._supportingText ? 'supporting-text' : ''].filter(Boolean).join(' ');
 	return html`
 		<div class="message-composer ${classMap(states)}"
 			@pointerdown=${component._handleFramePointerDown}
@@ -190,7 +190,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				</div>
 				<div class="message-composer__end">
 					<slot name="end" @slotchange=${component._handleEndSlotChange}></slot>
-					<span class="message-composer__primary-button ${classMap({ 'is-busy': component.busy })}">
+					<span class="message-composer__primary-button ${classMap({ 'is-busy': component._stops })}">
 						${renderPrimaryButton(component)}
 					</span>
 				</div>
@@ -198,6 +198,14 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			${component._dropZone === component ? dropArea : nothing}
 		</div>
 		${renderValidation(component)}
+		<div class="message-composer__supporting-text"
+			id="supporting-text"
+			?hidden=${!component._supportingText}
+		>
+			<slot name="supporting-text" @slotchange=${component._handleSupportingTextSlotChange}>
+				${component.supportingText}
+			</slot>
+		</div>
 		${component._dropZone === component ? nothing : dropArea}
 	`;
 }

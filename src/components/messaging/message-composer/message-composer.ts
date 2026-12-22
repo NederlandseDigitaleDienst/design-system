@@ -93,9 +93,12 @@
  * field's: it stands in the list, `unsent` on its nldd-message.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
- * process. The send button becomes a stop button that fires `stop`, and Enter
- * sends nothing, but you can keep writing. A press on the stop button leaves
- * the focus where it is. Clear `busy` when the answer is in: focus on the stop
+ * process. With an empty field the send button becomes a stop button that
+ * fires `stop`. What you write meanwhile you can send, with Enter or the send
+ * button that comes back with the text: the app decides whether it goes after
+ * the answer or stops it, and cancels `send` when it can take nothing now,
+ * which keeps the text in the field. A press on the stop button leaves the
+ * focus where it is. Clear `busy` when the answer is in: focus on the stop
  * button then goes to the field, after a key or a mouse. After a tap it does
  * not, as focus in the field would open the keyboard.
  *
@@ -117,12 +120,13 @@
  * @keywords chat, message, bericht, berichtveld, composer, prompt, send, text editor, teksteditor, textarea
  * @related nldd-messenger, nldd-message-list, nldd-message, nldd-message-list-marker, nldd-message-quote, nldd-attachment, nldd-rich-text-editor, nldd-multi-line-text-field
  *
+ * @attr {string} supporting-text - A line under the field that stays, such as that the answers of an assistant can be wrong: small, and with the field as its description, so a screen reader hears it once
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-rich-text-editor in it
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
  * @attr {string} error-text - What is wrong with the text, under the field while `invalid`, and its description
  * @attr {boolean} no-collapse - With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom of an nldd-messenger, such as on its own under the messages of a page: collapsed, it grows downward on focus and moves what stands under it.
- * @attr {boolean} busy - An answer is coming in: the send button becomes a stop button that fires `stop`, and Enter sends nothing.
+ * @attr {boolean} busy - An answer is coming in: with an empty field the send button becomes a stop button that fires `stop`. Text written meanwhile can be sent.
  * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
  * @attr {string} value - The text, with its line breaks. With an nldd-rich-text-editor in it, the editor's markdown.
@@ -135,6 +139,7 @@
  *
  * @slot - An nldd-rich-text-editor, in place of the plain textarea
  * @slot formatting-toolbar - With an nldd-rich-text-editor, an nldd-toolbar with its controls, each with `rich-text-editor-command`: above the text, while there is text or once the focus is in the text or the toolbar. The composer sets its `size`.
+ * @slot supporting-text - In place of `supporting-text`, for a line with a link: an nldd-text with a `<p>` in it. It takes the look of the line, whatever `size` or `color` it has.
  * @slot top - What belongs to the message you are writing, above the attachments and the text: the message you reply to, suggestions
  * @slot attachments - The files and images that go with the message, above the text: one or more nldd-attachments
  * @slot attachment-action - With `attachable`, a control in place of the paperclip, such as a plus with a menu that calls `showAttachmentPicker()`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets its `size`. Without `attachable` it is not shown.
@@ -283,6 +288,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal The controls in `attachment-action`, `start` and `end`: their size and their disabled state. */
 	_buttons = new FieldButtonController(this, ['attachment-action', 'start', 'end']);
 
+	@property({ type: String, attribute: 'supporting-text' })
+	supportingText = '';
+
 	@property({ type: String })
 	placeholder = '';
 
@@ -359,6 +367,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	get _showsToolbar(): boolean {
 		return this._hasToolbar && this._editor !== null && this._expanded;
 	}
+
+	/** @internal The text of what `supporting-text` holds, which describes the
+	 *  field; empty when nothing is in it. */
+	@state()
+	_supportingSlotText = '';
 
 	/** @internal Whether `top` holds anything, so an empty one takes no room. */
 	@state()
@@ -591,6 +604,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Whether it had the focus when the app disabled it, such as while it sends:
 	 *  the browser takes the focus away, and the user goes on writing after it. */
 	private _focusedBeforeDisabled = false;
+	/** Whether the stop button showed at the last update. */
+	private _stopped = false;
 
 	private _restoreFocus(): void {
 		this._focusedBeforeDisabled = false;
@@ -616,7 +631,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.value ??= '';
 		super.willUpdate(changed);
 		if (changed.has('disabled') && this.disabled) this._focusedBeforeDisabled = this._hasFocus();
-		const leaves = changed.has('busy') || (!this.busy && !this._canSend);
+		const swaps = this._stops !== this._stopped;
+		this._stopped = this._stops;
+		const leaves = swaps || (!this.busy && !this._canSend);
 		if (leaves && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
 	}
 
@@ -667,8 +684,19 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	get _descriptions(): string[] {
 		const limit = this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : '';
 		const error = this.invalid ? this.errorText : '';
-		return [limit, error].filter(Boolean);
+		return [limit, error, this._supportingText].filter(Boolean);
 	}
+
+	/** @internal The line under the field: what its slot holds, or the attribute. */
+	get _supportingText(): string {
+		return this._supportingSlotText || this.supportingText;
+	}
+
+	/** @internal */
+	_handleSupportingTextSlotChange = (event: Event): void => {
+		const elements = (event.target as HTMLSlotElement).assignedElements();
+		this._supportingSlotText = elements.map((element) => element.textContent!.replace(/\s+/g, ' ').trim()).join(' ').trim();
+	};
 
 	/** @internal The default slot. */
 	@query('slot:not([name])')
@@ -1028,6 +1056,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this.value.trim() !== '' || this._hasAttachments;
 	}
 
+	/** @internal The stop button takes the place of the send button: while
+	 *  `busy`, with nothing to send. */
+	get _stops(): boolean {
+		return this.busy && !this._canSend;
+	}
+
 	/** @internal */
 	_handleTopSlotChange = (event: Event): void => {
 		this._hasTop = (event.target as HTMLSlotElement).assignedElements().length > 0;
@@ -1164,7 +1198,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	private _send(): void {
-		if (this.busy) return;
 		this._editor?._settle();
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;

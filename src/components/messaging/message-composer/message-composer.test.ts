@@ -320,23 +320,36 @@ describe('nldd-message-composer', () => {
 		expect(sent).toHaveReturnedWith('');
 	});
 
-	it('turns the send button into a stop button while busy, and Enter sends nothing', async () => {
+	it('has a stop button while busy with an empty field, and sends what you write meanwhile', async () => {
 		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
-		const sent = vi.fn();
+		const sent = vi.fn((event: Event) => (event as CustomEvent).detail.value);
 		const stopped = vi.fn();
 		el.addEventListener('send', sent);
 		el.addEventListener('stop', stopped);
-		type(el, 'Nog een vraag');
-		await el.updateComplete;
 		expect(primaryButton(el).text).toBe('Stop');
 		pressEnter(textarea(el));
 		expect(sent).not.toHaveBeenCalled();
-		expect(el.value).toBe('Nog een vraag');
 		primaryButton(el).click();
 		expect(stopped).toHaveBeenCalledOnce();
-		el.busy = false;
+		type(el, 'Nog een vraag');
 		await el.updateComplete;
 		expect(primaryButton(el).text).toBe('Verstuur');
+		// An app that can take nothing now keeps it in the field.
+		el.addEventListener('send', (event) => event.preventDefault(), { once: true });
+		pressEnter(textarea(el));
+		await el.updateComplete;
+		expect([sent.mock.results.at(-1)!.value, el.value]).toEqual(['Nog een vraag', 'Nog een vraag']);
+		pressEnter(textarea(el));
+		await el.updateComplete;
+		expect([sent.mock.calls.length, el.value, primaryButton(el).text]).toEqual([2, '', 'Stop']);
+		// Sent with the button, which turns into the stop button: the focus goes
+		// to the field.
+		type(el, 'En nog een');
+		await el.updateComplete;
+		primaryButton(el).focus();
+		primaryButton(el).click();
+		await el.updateComplete;
+		expect([sent.mock.calls.length, primaryButton(el).text, el.shadowRoot!.activeElement]).toEqual([3, 'Stop', textarea(el)]);
 	});
 
 	it('sends nothing while Enter is held down, also after a press that brought the focus here', async () => {
@@ -344,12 +357,12 @@ describe('nldd-message-composer', () => {
 		const sent = vi.fn((event: Event) => event.preventDefault());
 		el.addEventListener('send', sent);
 		el.addEventListener('stop', () => { el.busy = false; });
-		type(el, 'Half bericht');
-		await el.updateComplete;
 		primaryButton(el).focus();
 		primaryButton(el).click();
 		await el.updateComplete;
 		expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		type(el, 'Half bericht');
+		await el.updateComplete;
 		// Swallowed too: held down it types no line breaks.
 		expect(pressEnter(textarea(el), { repeat: true }).defaultPrevented).toBe(true);
 		expect(sent).not.toHaveBeenCalled();
@@ -529,7 +542,11 @@ describe('nldd-message-composer', () => {
 			const size = () => primaryButton(el).getBoundingClientRect();
 			expect(Math.round(size().width)).toBe(48);
 			expect(size().width).toBeGreaterThan(size().height);
+			// Busy, the text can still go.
 			el.busy = true;
+			await waitForUpdate(el);
+			expect(primaryButton(el).text).toBe('Verstuur');
+			el.value = '';
 			await waitForUpdate(el);
 			expect(primaryButton(el).text).toBe('Stop');
 			expect(size().width).toBe(size().height);
@@ -2306,6 +2323,32 @@ describe('nldd-message-composer', () => {
 			expect(textarea(el).getAttribute('aria-invalid')).toBe('true');
 			const error = el.shadowRoot!.getElementById(textarea(el).getAttribute('aria-describedby')!)!;
 			expect(error.textContent!.trim()).toBe('Dit woord mag niet');
+		});
+
+		it('has a line under the field that stays, at its start, which describes it, also from its slot and for an editor', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer style="display: block; width: 400px" supporting-text="Antwoorden kunnen fouten bevatten"></nldd-message-composer>');
+			const line = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__supporting-text')!;
+			const box = frame(el).getBoundingClientRect();
+			const rect = line.getBoundingClientRect();
+			expect(line.hidden).toBe(false);
+			expect(rect.top).toBeGreaterThanOrEqual(box.bottom);
+			const range = document.createRange();
+			range.selectNodeContents(line);
+			expect(Math.round(range.getBoundingClientRect().left)).toBe(Math.round(box.left));
+			const ids = () => textarea(el).getAttribute('aria-describedby')!.split(' ');
+			expect(el.shadowRoot!.getElementById(ids().at(-1)!)!.textContent!.trim()).toBe('Antwoorden kunnen fouten bevatten');
+			el.insertAdjacentHTML('beforeend', '<nldd-text slot="supporting-text" size="lg"><p>Lees <a href="#">hoe we antwoorden maken</a>.</p></nldd-text>');
+			await waitForUpdate(el);
+			const slotted = el.querySelector('nldd-text')!;
+			expect(getComputedStyle(slotted).fontSize).toBe(getComputedStyle(line).fontSize);
+			el.insertAdjacentHTML('afterbegin', '<nldd-rich-text-editor></nldd-rich-text-editor>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
+			await vi.waitFor(() => expect(editor.describedByParts).toContain('Lees hoe we antwoorden maken.'));
+			el.supportingText = '';
+			slotted.remove();
+			await waitForUpdate(el);
+			expect([line.hidden, editor.describedByParts]).toEqual([true, []]);
 		});
 
 		it('shows no line without error-text', async () => {
