@@ -22,8 +22,9 @@ export function fromTyped(value: string): HTMLElement {
 }
 
 /** Not inside a word, as `_` and the editor's `==`. A code span and the
- *  address of a link stay whole, also with `==` in them. */
-const HIGHLIGHT = /^==(?![\s=])((?:\\.|`[^`]*`|\]\([^)]*\)|[^\\=]|=(?!=))+?)(?<!\s)==(?![\p{L}\p{N}])/u;
+ *  address of a link stay whole, also with `==` in them. A `==` in the text
+ *  that cannot close stays in it, and of a longer run the last two close. */
+const HIGHLIGHT = /^==(?![\s=])((?:\\.|`[^`]*`|\]\([^)]*\)|[^\\])+?)(?<!\s)==(?![=\p{L}\p{N}])/u;
 
 /** `==text==` as marked text, which the editor writes and standard Markdown
  *  does not know: a renderer without it sets `no-text-highlight` on the editor. */

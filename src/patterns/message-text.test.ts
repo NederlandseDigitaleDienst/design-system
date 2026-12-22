@@ -25,6 +25,16 @@ describe('de tekst van een bericht', () => {
 		expect(fromMarkdown('==zie [dit](https://x.nl/?t=YQ==)== nu').querySelector('mark a')?.getAttribute('href')).toBe('https://x.nl/?t=YQ==');
 	});
 
+	it('markeert tekst met een == erin die niet kan sluiten, zoals de editor', () => {
+		for (const [value, marked] of [['==a == b== c', 'a == b'], ['==1 + 1 == 2==', '1 + 1 == 2'], ['==x a==b y== c', 'x a==b y']]) {
+			expect(fromMarkdown(value).querySelector('mark')?.textContent, value).toBe(marked);
+		}
+		// Of a longer run the last two close, so an address keeps its own.
+		const address = fromMarkdown('==zie https://x.nl/?t=YQ==== nu');
+		expect(address.querySelector('mark a')?.getAttribute('href')).toBe('https://x.nl/?t=YQ==');
+		expect(address.textContent!.trim()).toBe('zie https://x.nl/?t=YQ== nu');
+	});
+
 	it('geeft de tijd van nu als de lokale datetime van een bericht, op de minuut', () => {
 		const date = new Date(2026, 11, 10, 14, 32, 45);
 		expect(now(date)).toBe('2026-12-10T14:32');
