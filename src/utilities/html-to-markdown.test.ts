@@ -207,6 +207,13 @@ describe('toMarkdown', () => {
 			...['.nl en', '?a=1', "'s", ':8080', '!b', ')b'].map((after) => [`<p>Zie <a href="https://x.nl/">https://x.nl</a>${after}</p>`, `Zie [https://x.nl](https://x.nl/)${after}`]),
 			['<p>Zie <a href="https://x.nl">https://x.nl</a>. Daarna <a href="https://x.nl">https://x.nl</a>), en (<a href="https://x.nl">https://x.nl</a>)</p>', 'Zie https://x.nl. Daarna https://x.nl), en (https://x.nl)'],
 			['<p>“<a href="https://x.nl/">https://x.nl/</a>”</p>', '“[https://x.nl/](https://x.nl/)”'],
+			// Against an element it would take that along, and the signs of bold too.
+			['<p>Zie <a href="https://x.nl/">https://x.nl</a><img src="a.png" alt="Dak"> en <a href="https://x.nl/">https://x.nl</a><code>.</code> en</p>', 'Zie [https://x.nl](https://x.nl/)![Dak](a.png) en [https://x.nl](https://x.nl/)`.` en'],
+			['<p><strong>Zie <a href="https://x.nl/">https://x.nl</a></strong>.nl en</p>', '**Zie [https://x.nl](https://x.nl/)**.nl en'],
+			// What a renderer would end it before: a bracket that does not close, an entity.
+			['<p><a href="https://x.nl/a(b">https://x.nl/a(b</a> en <a href="https://x.nl/a&amp;lt">https://x.nl/a&amp;lt</a>; en</p>', '[https://x.nl/a(b](<https://x.nl/a(b>) en [https://x.nl/a&lt](https://x.nl/a&lt); en'],
+			// No address to a renderer: an e-mail that starts with a sign, `WWW.` in capitals.
+			['<p><a href="mailto:_jan@x.nl">_jan@x.nl</a> en <a href="http://www.x.nl/">WWW.X.NL</a> en</p>', '[\\_jan@x.nl](mailto:_jan@x.nl) en [WWW.X.NL](http://www.x.nl/) en'],
 			['<p><a href="https://x.nl/a*">https://x.nl/a*</a> en <a href="https://x.nl/a.">https://x.nl/a.</a> en <a href="https://x.nl/%3Ca%3E">https://x.nl/&lt;a&gt;</a> nu</p>', '[https://x.nl/a\\*](https://x.nl/a*) en [https://x.nl/a.](https://x.nl/a.) en [https://x.nl/\\<a>](https://x.nl/%3Ca%3E) nu'],
 			['<p><a href="mailto:jan@dossier">jan@dossier</a> en <a href="mailto:jos%C3%A9@x.nl">josé@x.nl</a> en <a href="mailto:info@x.nl">info@x.nl</a></p>', '[jan@dossier](mailto:jan@dossier) en [josé@x.nl](mailto:jos%C3%A9@x.nl) en info@x.nl'],
 		]) {
@@ -221,6 +228,10 @@ describe('toMarkdown', () => {
 			template.innerHTML = back(html)[1];
 			return [...template.content.querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')]);
 		};
+		// An address in the text that runs into an element ends there.
+		const [ran, ranBack] = back('<p><b>x</b> https://x.nl/a<i>b</i> en www.x.nl<code>c</code> en https://x.nl/e&gt;<b>y</b></p>');
+		expect(ran).toBe('**x** [https://x.nl/a](https://x.nl/a)*b* en [www.x.nl](http://www.x.nl)`c` en [https://x.nl/e>](<https://x.nl/e\\>>)**y**');
+		expect(ranBack).toBe('<p><strong>x</strong> <a href="https://x.nl/a">https://x.nl/a</a><em>b</em> en <a href="http://www.x.nl">www.x.nl</a><code>c</code> en <a href="https://x.nl/e%3E">https://x.nl/e&gt;</a><strong>y</strong></p>');
 		expect(links('<p><b>x</b> https://x.nl/a&gt;b en https://x.nl/c&gt;&gt; en https://x.nl/d&gt;.</p>')).toEqual([['https://x.nl/a>b', 'https://x.nl/a%3Eb'], ['https://x.nl/c', 'https://x.nl/c'], ['https://x.nl/d', 'https://x.nl/d']]);
 		// A typed address becomes a link, without the `>` after it.
 		expect(back('<p>&lt;https://x.nl&gt; en &lt;3</p>')).toEqual(['\\<https://x.nl&gt; en <3', '<p>&lt;<a href="https://x.nl">https://x.nl</a>&gt; en &lt;3</p>']);

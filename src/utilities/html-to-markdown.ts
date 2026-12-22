@@ -31,9 +31,10 @@ function isBareAddress(link: Element): boolean {
 	const href = link.getAttribute('href');
 	if (!href || /\s/.test(text)) return false;
 	// Only what a renderer makes a link of, whole: not a path, an anchor or a
-	// `tel:`, nor an address it would end before a sign at its end.
-	const mail = /^[\w.+-]+@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)+$/i.test(text);
-	const web = /^(?:https?:\/\/|www\.)[^\s<>]*[^\s<>?!.,:;*_'"~(]$/i.test(text) && (text.match(/\(/g)?.length ?? 0) >= (text.match(/\)/g)?.length ?? 0);
+	// `tel:`, nor an address it would end before a sign at its end, an entity
+	// or a bracket that does not close.
+	const mail = /^[a-z\d][\w.+-]*@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)+$/i.test(text);
+	const web = (/^https?:\/\//i.test(text) || /^www\./.test(text)) && /^[^\s<>]*[^\s<>?!.,:;*_'"~(]$/.test(text) && !/&[a-z\d]+$/i.test(text) && closes(text);
 	if (!mail && !web) return false;
 	const typed = mail ? `mailto:${text}` : /^www\./i.test(text) ? `http://${text}` : text;
 	if (text === href) return true;
@@ -44,17 +45,29 @@ function isBareAddress(link: Element): boolean {
 	}
 }
 
+/** Whether every bracket in a text closes, in order. */
+function closes(text: string): boolean {
+	let open = 0;
+	for (const character of text) {
+		if (character === '(') open += 1;
+		else if (character === ')' && (open -= 1) < 0) return false;
+	}
+	return open === 0;
+}
+
 /** A web address without markup of its own, which a renderer makes a link of.
- *  With a sign right after it: a backslash before that would go along. */
-const ADDRESS = /(?<![\p{L}\p{N}])(?:https?:\/\/|www\.)[^\s<]*[^\s<\\]/giu;
+ *  With a sign right after it: a backslash before that would go along. Only
+ *  `www.` in small letters is one. */
+const ADDRESS = /(?<![\p{L}\p{N}])(?:[hH][tT][tT][pP][sS]?:\/\/|www\.)[^\s<]*[^\s<\\]/gu;
 
 /** What a renderer leaves out of the end of an address, from a `>` on. */
 const ADDRESS_END = />[>?!.,:;'")]*$/;
 
 /** What the Markdown has right before and after a text: a character, `SIGN`
  *  or `MARK`, or nothing at the edge of a block. And the text that follows it
- *  further on, where a bracket can close. */
-type Touches = { start?: string; end?: string; following?: string };
+ *  further on, where a bracket can close. And `after`: the text that follows
+ *  up to the first element, which is a `SIGN`, or nothing at the edge. */
+type Touches = { start?: string; end?: string; following?: string; after?: string };
 /** Stands for a sign of markup, or an element whose text is not known there. */
 const SIGN = '\0';
 /** Stands for the `==` of a mark. */
@@ -70,6 +83,14 @@ const MARK = '\u0001';
  *  address elsewhere stays whole: a backslash in it would be part of it, and so
  *  would one right after it, which a space keeps apart. */
 function escapeText(text: string, inBrackets = false, touches: Touches = {}): string {
+	// An address against an element would take its markup along: a link of its
+	// own ends it there.
+	const last = inBrackets || (touches.end !== SIGN && touches.end !== MARK) ? undefined : [...text.matchAll(ADDRESS)].find(({ 0: address, index }) => index + address.length === text.length);
+	if (last) {
+		const address = last[0];
+		const href = address.startsWith('www.') ? `http://${address}` : address;
+		return `${escapeText(text.slice(0, last.index), false, { ...touches, end: '[' })}[${escapeText(address, true)}](${destination(href)})`;
+	}
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
 	// An address ends at a space; a `>` before that, with only signs after it,
@@ -172,7 +193,7 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean, t
 			// Against a word or a sign it would take that along, and lose its own. A
 			// renderer leaves signs at its end out of it, up to a space.
 			const before = touches.start === undefined || /[\s(“"']/.test(touches.start);
-			const after = touches.end === undefined || /\s/.test(touches.end) || /^[?!.,:;'")]*(?:\s|$)/.test(touches.following ?? '');
+			const after = /^[?!.,:;'")]*(?:\s|$)/.test(touches.after ?? '');
 			if (isBareAddress(element) && before && after) return element.textContent!;
 			return around(inline(element.childNodes, escape, true, { start: SIGN, end: SIGN }), '[', `](${destination(href)})`);
 		}
@@ -208,14 +229,21 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		const same = [node];
 		while (sign && all[index + 1] && isElement(all[index + 1]) && SIGNS[(all[index + 1] as Element).localName] === sign) same.push(all[index += 1]);
 		const following = all.slice(index + 1).map((next) => next.textContent).join('') + (touches.following ?? '');
+		let after = '';
+		let next = index + 1;
+		for (; next < all.length && !isElement(all[next]); next += 1) after += all[next].nodeType === Node.TEXT_NODE ? all[next].textContent!.replace(/[ \t\r\n\f]+/g, ' ') : '';
+		after += next < all.length ? ((all[next] as Element).localName === 'br' ? '\n' : SIGN) : (touches.after ?? '');
 		if (sign) {
 			const inner = sign === '==' ? MARK : SIGN;
-			text = mark(inline(same.flatMap((element) => [...element.childNodes]), escape, inBrackets, { start: inner, end: inner, following }), sign);
+			// A renderer leaves the signs of bold, italic and struck out of the end
+			// of an address, and not those of a mark.
+			text = mark(inline(same.flatMap((element) => [...element.childNodes]), escape, inBrackets, { start: inner, end: inner, following, after: sign === '==' ? SIGN : after }), sign);
 		} else {
 			const edges = {
 				start: first === 0 ? touches.start : edge(all[first - 1], true),
 				end: index === all.length - 1 ? touches.end : edge(all[index + 1], false),
 				following,
+				after,
 			};
 			if (node.nodeType === Node.TEXT_NODE) {
 				const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
