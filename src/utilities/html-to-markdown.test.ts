@@ -202,10 +202,11 @@ describe('toMarkdown', () => {
 			['<p>Zie <em>a *b</em> en <strong>c **d</strong></p>', 'Zie *a \\*b* en **c \\*\\*d**'],
 			['<p>Zie <em>a* b</em> c</p>', 'Zie *a\\* b* c'],
 			['<p>Open <a href="/dossiers/D-318">/dossiers/D-318</a> of <a href="#stukken">#stukken</a> of <a href="tel:0612345678">tel:0612345678</a></p>', 'Open [/dossiers/D-318](/dossiers/D-318) of [#stukken](#stukken) of [tel:0612345678](tel:0612345678)'],
-			['<p>Zie <a href="https://x.nl/a">https://x.nl/a</a><strong>vet</strong> en <a href="https://x.nl/b">https://x.nl/b</a>.</p>', 'Zie [https://x.nl/a](https://x.nl/a)**vet** en https://x.nl/b.'],
+			['<p>Zie <a href="https://x.nl/a">https://x.nl/a</a><strong>vet</strong> en <a href="https://x.nl/b">https://x.nl/b</a>.</p>', 'Zie [https://x.nl/a](https://x.nl/a)**vet** en [https://x.nl/b](https://x.nl/b).'],
 			// What a renderer would take along after an address, or leave out at its end.
 			...['.nl en', '?a=1', "'s", ':8080', '!b', ')b'].map((after) => [`<p>Zie <a href="https://x.nl/">https://x.nl</a>${after}</p>`, `Zie [https://x.nl](https://x.nl/)${after}`]),
-			['<p>Zie <a href="https://x.nl">https://x.nl</a>. Daarna <a href="https://x.nl">https://x.nl</a>), en (<a href="https://x.nl">https://x.nl</a>)</p>', 'Zie https://x.nl. Daarna https://x.nl), en (https://x.nl)'],
+			// Bare only between spaces.
+			['<p>Zie <a href="https://x.nl">https://x.nl</a>. Daarna <a href="https://x.nl">https://x.nl</a>), en (<a href="https://x.nl">https://x.nl</a>) of <a href="https://x.nl">https://x.nl</a> nu</p>', 'Zie [https://x.nl](https://x.nl). Daarna [https://x.nl](https://x.nl)), en ([https://x.nl](https://x.nl)) of https://x.nl nu'],
 			['<p>“<a href="https://x.nl/">https://x.nl/</a>”</p>', '“[https://x.nl/](https://x.nl/)”'],
 			// Against an element it would take that along, and the signs of bold too.
 			['<p>Zie <a href="https://x.nl/">https://x.nl</a><img src="a.png" alt="Dak"> en <a href="https://x.nl/">https://x.nl</a><code>.</code> en</p>', 'Zie [https://x.nl](https://x.nl/)![Dak](a.png) en [https://x.nl](https://x.nl/)`.` en'],
@@ -228,6 +229,21 @@ describe('toMarkdown', () => {
 			template.innerHTML = back(html)[1];
 			return [...template.content.querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')]);
 		};
+		// An address in the text against an element ends there, with what a renderer
+		// leaves out of its end after it; a sign before it stays a sign.
+		for (const [html, markdown, read] of [
+			['<p><strong>Zie https://x.nl.</strong> en</p>', '**Zie [https://x.nl](https://x.nl).** en', '<p><strong>Zie <a href="https://x.nl">https://x.nl</a>.</strong> en</p>'],
+			['<p><strong>(zie https://x.nl)</strong></p>', '**(zie [https://x.nl](https://x.nl))**', '<p><strong>(zie <a href="https://x.nl">https://x.nl</a>)</strong></p>'],
+			['<p>Kijk!https://x.nl<b>y</b></p>', 'Kijk\\![https://x.nl](https://x.nl)**y**', '<p>Kijk!<a href="https://x.nl">https://x.nl</a><strong>y</strong></p>'],
+			['<p><q>zie https://x.nl/a</q> en <q><a href="https://x.nl/">https://x.nl/</a></q></p>', '“zie [https://x.nl/a](https://x.nl/a)” en “[https://x.nl/](https://x.nl/)”', '<p>“zie <a href="https://x.nl/a">https://x.nl/a</a>” en “<a href="https://x.nl/">https://x.nl/</a>”</p>'],
+			['<p><b>x</b> https://x.nl/a\\*b<b>y</b></p>', '**x** [https://x.nl/a\\\\\\*b](https://x.nl/a\\\\*b)**y**', '<p><strong>x</strong> <a href="https://x.nl/a%5C*b">https://x.nl/a\\*b</a><strong>y</strong></p>'],
+			// Where a renderer starts no address, it gets no link and its signs a backslash.
+			['<p><b>a</b> zie “www.x.nl/*a*” nu</p>', '**a** zie “www.x.nl/\\*a\\*” nu', '<p><strong>a</strong> zie “www.x.nl/*a*” nu</p>'],
+		]) expect(back(html), html).toEqual([markdown, read]);
+		// Plain text stays plain.
+		const plain = document.createElement('template');
+		plain.innerHTML = '<p>Zie <a href="https://x.nl/">https://x.nl</a>. En <a href="https://x.nl/">https://x.nl</a><span> en</span></p>';
+		expect(toMarkdown(plain.content)).toBe('Zie https://x.nl. En https://x.nl en');
 		// An address in the text that runs into an element ends there.
 		const [ran, ranBack] = back('<p><b>x</b> https://x.nl/a<i>b</i> en www.x.nl<code>c</code> en https://x.nl/e&gt;<b>y</b></p>');
 		expect(ran).toBe('**x** [https://x.nl/a](https://x.nl/a)*b* en [www.x.nl](http://www.x.nl)`c` en [https://x.nl/e>](<https://x.nl/e\\>>)**y**');
