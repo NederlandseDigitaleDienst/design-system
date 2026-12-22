@@ -7,6 +7,7 @@ import '../../inputs/rich-text-editor/rich-text-editor.ts';
 import '../../actions/icon-button/icon-button.ts';
 import '../../actions/toolbar/toolbar.ts';
 import '../../inputs/toggle-button/toggle-button.ts';
+import '../../inputs/segmented-control/segmented-control.ts';
 import '../../actions/menu/menu.ts';
 import '../../content/attachment/attachment.ts';
 import '../../layout/container/container.ts';
@@ -444,6 +445,28 @@ describe('nldd-message-composer', () => {
 		expect(press(inner(el.shadowRoot!.querySelector('.message-composer__attach-button nldd-icon-button')!))).toBe(true);
 		expect(press(textarea(el))).toBe(false);
 		expect(press(frame(el))).toBe(false);
+	});
+
+	it('leaves the focus in the text on a press on Bold in the formatting toolbar, so Safari does not fold the toolbar away under it', async () => {
+		el = await fixture(`
+			<nldd-message-composer placeholder="Schrijf een bericht">
+				<nldd-rich-text-editor single-line></nldd-rich-text-editor>
+				<nldd-toolbar slot="formatting-toolbar" accessible-label="Opmaak">
+					<nldd-toolbar-item slot="start">
+						<nldd-segmented-control type="checkbox" variant="icon" accessible-label="Nadruk">
+							<nldd-segmented-control-item value="bold" text="Vet" icon="bold" rich-text-editor-command="bold"></nldd-segmented-control-item>
+						</nldd-segmented-control>
+					</nldd-toolbar-item>
+				</nldd-toolbar>
+			</nldd-message-composer>
+		`);
+		await waitForUpdate(el);
+		const item = el.querySelector('nldd-segmented-control-item')!;
+		await waitForUpdate(item);
+		const input = item.shadowRoot?.querySelector('input') ?? item.closest('nldd-segmented-control')!.shadowRoot!.querySelector('input')!;
+		const event = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true });
+		input.dispatchEvent(event);
+		expect(event.defaultPrevented).toBe(true);
 	});
 
 	it('takes a press on the error to the field, and leaves other presses to the browser', async () => {
@@ -1046,6 +1069,22 @@ describe('nldd-message-composer', () => {
 			await vi.waitFor(() => expect(toolbar().hasAttribute('hidden')).toBe(true));
 		});
 
+		it('stays open while the caret is in the text, also after a selection dragged out of it ends in a click elsewhere', async () => {
+			el = await fixture(`<div><nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor>${TOOLBAR}</nldd-message-composer><p>Elders</p></div>`);
+			const composer = el.querySelector('nldd-message-composer')!;
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView };
+			const hidden = () => composer.shadowRoot!.querySelector('.message-composer__formatting-toolbar')!.hasAttribute('hidden');
+			await waitForUpdate(composer);
+			composer.focus();
+			composer.value = '````';
+			await waitForUpdate(composer);
+			el.querySelector('p')!.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+			editor.view.dispatch({ changes: { from: 0, to: editor.view.state.doc.length }, userEvent: 'delete' });
+			editor.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			await waitForUpdate(composer);
+			expect([composer.value, hidden()]).toEqual(['', false]);
+		});
+
 		it('stays open in a popover of controls elsewhere, also on a press beside them, until a press elsewhere', async () => {
 			el = await fixture(`
 				<div>
@@ -1497,9 +1536,10 @@ describe('nldd-message-composer', () => {
 				el.focus();
 				await waitForUpdate(el);
 				expect(stacked(el)).toBe(true);
+				// A press elsewhere takes the focus out of the text first.
+				(el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView }).view.contentDOM.blur();
 				document.body.click();
-				await waitForUpdate(el);
-				expect(stacked(el)).toBe(false);
+				await vi.waitFor(() => expect(stacked(el)).toBe(false));
 			});
 
 			it('without a toolbar: one row on focus, stacked once the text needs a second line beside the controls', async () => {

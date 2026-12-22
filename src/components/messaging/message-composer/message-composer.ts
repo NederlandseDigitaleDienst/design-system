@@ -595,6 +595,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  stand elsewhere in the page; one the composer itself stands in is no place
 	 *  it opened. */
 	private _handleElsewhere = (event: Event): void => {
+		// A selection dragged out of the composer ends in a click outside it, with
+		// the caret still in the text.
+		if (this._editor?.matches(':focus-within')) return;
 		const target = event.composedPath()[0];
 		if (target instanceof Node) {
 			if (isWithinAcross(target, this)) return;
@@ -975,15 +978,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		};
 	}
 
-	/** A press on a button or link leaves the focus where it is. Safari focuses
-	 *  no button on a press, and delegatesFocus then hands it to the field: on a
-	 *  phone that opens the keyboard. The field and the editor take a press as
-	 *  usual, and so does the frame around them. */
+	/** A press on a button, a link, a checkbox or a radio button leaves the
+	 *  focus where it is. Safari focuses none of them on a press, and
+	 *  delegatesFocus then hands it to the field: on a phone that opens the
+	 *  keyboard. Or the focus goes nowhere, and an editor that lost it folds its
+	 *  toolbar away under the pointer, as with Bold. The field and the editor take
+	 *  a press as usual, and so does the frame around them. */
 	private _handlePress = (event: MouseEvent): void => {
 		const path = event.composedPath();
 		if (this._editor && path.includes(this._editor)) return;
 		// A tap on the frame focuses the text on its click.
-		if (this._frameTouched || path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"]'))) event.preventDefault();
+		if (this._frameTouched || path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"], input:is([type="checkbox"], [type="radio"])'))) event.preventDefault();
 	};
 
 	/** The app removes the attachment, now or later, and focus goes with it. Only
