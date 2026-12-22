@@ -25645,11 +25645,20 @@
         },
         {
           "kind": "variable",
+          "name": "spacePair"
+        },
+        {
+          "kind": "variable",
+          "name": "spacedPairField",
+          "description": "Holds that pair while the caret stays in it and nothing is typed, so a\nsecond press takes the space along with the pair, and never one you typed."
+        },
+        {
+          "kind": "variable",
           "name": "heldEmphasis",
           "type": {
             "text": "Extension"
           },
-          "default": "[heldEmphasisField, repairOnRelease]"
+          "default": "[heldEmphasisField, repairOnRelease, spacedPairField]"
         }
       ],
       "exports": [
@@ -25690,6 +25699,22 @@
           "name": "repairHeldEmphasis",
           "declaration": {
             "name": "repairHeldEmphasis",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "spacePair",
+          "declaration": {
+            "name": "spacePair",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "spacedPairField",
+          "declaration": {
+            "name": "spacedPairField",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
           }
         },
@@ -53819,7 +53844,7 @@
               },
               "default": "''",
               "fieldName": "datetime",
-              "description": "For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day: it writes \"Vandaag\", \"Gisteren\" or the date. For `system`, when it happened: its time follows the text."
+              "description": "For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day for `moment`: it writes \"Vandaag\", \"Gisteren\" or the date. For `system`, when it happened: its time follows the text."
             },
             {
               "name": "translations",
@@ -53891,7 +53916,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A conversation: nldd-message elements from old to new. On its own the list grows with its messages and the page scrolls, as for messages on a page about an application. Put it in an nldd-messenger, with the nldd-message-composer under it, and the messenger makes it `scrollable`: it scrolls in the height the messenger gives it. Elsewhere `scrollable` needs a height from you. It opens at the latest message. With an nldd-message-list-marker with `variant=\"new\"`, and more new messages than fit under it, it opens with that marker at the top: the reader starts where they left off. Put the marker in with the messages, also when the list gets another conversation: one that comes after them moves nothing. It stays at the latest while new ones come in or an answer grows, as long as you are there: while the end of the latest message is in view, or within a line of it. A message of someone else that no longer fits in the view, such as a long answer, stops it at its start, so you read it from its first line. Scroll up further to read back and it leaves you where you are, also when something above grows, such as an image that loads. Once the latest message is out of view, a button goes back to it. Do messages of others come in meanwhile, the button says how many, \"2 nieuwe berichten\", and goes to the first of them, with its start at the top: you read on from there, and the button then goes to the latest. A message you send yourself (`outgoing`) always takes you to the latest, and so does one of yours that arrives after all as the latest, when you take its `unsent` away. Give it the latest messages, some 50, and older ones as they are asked for: every message takes time to draw, and a long history at once keeps a phone busy for seconds. Near the top it fires `load-more`, and so it does while the messages all fit in it, with nothing to scroll: put the older messages before the first one, with `loading-older` on while they come, and the messages you were reading stay in place. Add a message that comes in to the list, also one from a server, such as with `hx-swap=\"beforeend\"` in htmx. A new list in its place starts the conversation again: the reader loses their place, and hears nothing of what came in. A reply links to the message it replies to: give each message an `id`, and the nldd-message-quote in the reply an `href` of `#` followed by that id, such as `href=\"#message-42\"`. A click on the quote scrolls to the message, puts the focus on it, so Tab goes on to its actions, and rings it for a moment. Is it not there yet, the list fires `load-more` with its id in `detail.id`, and again as each batch of older messages comes in, until it is there. It stops looking when the reader scrolls themselves or presses in the list, when a batch brings no older messages (`loading-older` goes off and the first message is still the same), or when another conversation takes the place of this one. `goToMessage()` does the same from your own code, such as for a search result. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. One with another `ai` or `author-role` starts a new run, so its label shows, and so does one after an nldd-message-list-marker: a moment, \"Nieuw\" above the first message the reader has not seen, or something that happened, such as someone who was added. See nldd-message-list-marker. It puts the room between its messages and markers, as they have none of their own: less before a message that follows one of the same author, and none above the first. A message of someone who is typing grows in and out with the room above it, so the conversation slides instead of jumping. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. In a personal conversation between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Nor what comes into a list with nothing to read yet, empty or with only someone who is typing: the list cannot tell a conversation that loads from one that starts, so that is the conversation opening. A first message that comes as someone who was typing, a `busy` message that gets its text, is heard. While such an answer comes in, it hears its `busy-text`, what the answer does: the latest, and the next not within three seconds. Name the conversation with `accessible-label`. Without `scrollable` it groups, announces and links to a quoted message as it does in a messenger, and scrolls the page there. What belongs to a pane of its own stays out: it opens where the page starts, follows no new message, has no button to the latest and fires `load-more` only for a quote.",
+          "description": "A conversation: nldd-message elements from old to new. On its own the list grows with its messages and the page scrolls, as for messages on a page about an application. In an nldd-messenger, with the nldd-message-composer under it, it always scrolls, in the height the messenger gives it: also when it comes in through a slot of an element of your own. Elsewhere `scrollable` makes it scroll, in a height you give it. It opens at the latest message. With an nldd-message-list-marker with `variant=\"new\"`, and more new messages than fit under it, it opens with that marker at the top: the reader starts where they left off. Put the marker in with the messages, also when the list gets another conversation: one that comes after them moves nothing. It stays at the latest while new ones come in or an answer grows, as long as you are there: while the end of the latest message is in view, or within a line of it. A message of someone else that no longer fits in the view, such as a long answer, stops it at its start, so you read it from its first line. Scroll up further to read back and it leaves you where you are, also when something above grows, such as an image that loads. Once the latest message is out of view, a button goes back to it. Do messages of others come in meanwhile, the button says how many, \"2 nieuwe berichten\", and goes to the first of them, with its start at the top: you read on from there, and the button then goes to the latest. A message you send yourself (`outgoing`) always takes you to the latest, and so does one of yours that arrives after all as the latest, when you take its `unsent` away. Give it the latest messages, some 50, and older ones as they are asked for: every message takes time to draw, and a long history at once keeps a phone busy for seconds. Near the top it fires `load-more`, and so it does while the messages all fit in it, with nothing to scroll: put the older messages before the first one, with `loading-older` on while they come, and the messages you were reading stay in place. Add a message that comes in to the list, also one from a server, such as with `hx-swap=\"beforeend\"` in htmx. A new list in its place starts the conversation again: the reader loses their place, and hears nothing of what came in. A reply links to the message it replies to: give each message an `id`, and the nldd-message-quote in the reply an `href` of `#` followed by that id, such as `href=\"#message-42\"`. A click on the quote scrolls to the message, puts the focus on it, so Tab goes on to its actions, and rings it for a moment. Is it not there yet, the list fires `load-more` with its id in `detail.id`, and again as each batch of older messages comes in, until it is there. It stops looking when the reader scrolls themselves or presses in the list, when a batch brings no older messages (`loading-older` goes off and the first message is still the same), or when another conversation takes the place of this one. `goToMessage()` does the same from your own code, such as for a search result. A message that follows one of the same author, within five minutes when both have a `datetime`, is set `continued`: its avatar and its name step aside, so a run of messages reads as one. One with another `ai` or `author-role` starts a new run, so its label shows, and so does one after an nldd-message-list-marker: a moment, \"Nieuw\" above the first message the reader has not seen, or something that happened, such as someone who was added. See nldd-message-list-marker. It puts the room between its messages and markers, as they have none of their own: less before a message that follows one of the same author, and none above the first. A message of someone who is typing grows in and out with the room above it, so the conversation slides instead of jumping. `variant` says how all its messages look, also those that come in later. A message with a `variant` of its own wins from it: between the bubbles of the questions, the answer of an assistant is `plain`. In a personal conversation between two people the side of a bubble says who wrote it, and the title of the page who it is. Set `hide-authors` there. Leave it off in a group, also while one person has written: the list cannot tell, the app can. A screen reader hears a new message of someone else once, when it is complete: when it comes in, or when an answer that came in `busy` is done. Not the messages you send yourself (`outgoing`), not the older messages that load, and not every word of an answer while it grows. Nor what comes into a list with nothing to read yet, empty or with only someone who is typing: the list cannot tell a conversation that loads from one that starts, so that is the conversation opening. A first message that comes as someone who was typing, a `busy` message that gets its text, is heard. While such an answer comes in, it hears its `busy-text`, what the answer does: the latest, and the next not within three seconds. Name the conversation with `accessible-label`. When it does not scroll, it groups, announces and links to a quoted message as it does in a messenger, and scrolls the page there. What belongs to a pane of its own stays out: it opens where the page starts, follows no new message, has no button to the latest and fires `load-more` only for a quote.",
           "name": "NLDDMessageList",
           "members": [
             {
@@ -54021,7 +54046,7 @@
               },
               "default": "false",
               "fieldName": "scrollable",
-              "description": "Scrolls its messages in the height it gets, instead of growing with them. nldd-messenger sets it on the list in it"
+              "description": "Scrolls its messages in the height it gets, instead of growing with them. In an nldd-messenger it always scrolls"
             },
             {
               "name": "accessible-label",
@@ -55214,7 +55239,7 @@
           "slots": [
             {
               "name": "",
-              "description": "The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view."
+              "description": "The nldd-message-list, which scrolls here: straight in it, or through a slot of an element of your own. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view."
             },
             {
               "name": "footer",
@@ -65809,7 +65834,7 @@
                   "default": "{}"
                 }
               ],
-              "description": "Forget everything, without showing or hiding: for a new overlay or a\ndisconnect. `keepDismissed` keeps an Escape in force until the pointer\nand focus have both left, for a control that only stops showing."
+              "description": "Forget everything, without showing or hiding: for a new overlay or a\ndisconnect. `keepDismissed` keeps an Escape in force until the pointer\nand focus have both left, for a control that only stops showing: it\nkeeps the keyboard focus too, as only a blur says that left."
             },
             {
               "kind": "method",
@@ -66221,9 +66246,13 @@
               "type": {
                 "text": "unknown"
               }
+            },
+            {
+              "name": "day",
+              "default": "false"
             }
           ],
-          "description": "A `datetime` value as text, without the spaces around it. A framework can\nset the property to a `Date`, which becomes its moment in ISO. One at\nmidnight where you are is a day, as `new Date(2026, 11, 10)` sets one."
+          "description": "A `datetime` value as text, without the spaces around it. A framework can\nset the property to a `Date`, which becomes its moment in ISO. With `day`,\none at midnight where you are is that day, as `new Date(2026, 11, 10)` sets\none: for what shows a day, where a moment at 00:00 is rare."
         },
         {
           "kind": "function",
