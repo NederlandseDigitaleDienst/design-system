@@ -202,7 +202,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('value')) {
-			if (this._scrollsInside) this._fade.release();
+			this._fade.release();
 			// A value the app sets is not read, so the count read last no longer holds.
 			if (!this._valueFromInput) {
 				this._count.cancel();

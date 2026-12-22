@@ -381,21 +381,14 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 		expect(mask().maxHeight).toBe('none');
 	});
 
-	it('leaves the fade alone on a value change while the field grows with its text', async () => {
+	it('watches no scroller while the field grows with its text, and starts once it scrolls inside', async () => {
 		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
-		// The resize observer releases the fade too, at least once as it starts
-		// to observe: wait for that, so only a release on the value counts.
-		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-		const release = vi.spyOn((el as any)._fade, 'release');
 		(el as any).value = 'Tekst';
 		await waitForUpdate(el);
-		expect(release).not.toHaveBeenCalled();
+		expect((el as any)._fade._scroller).toBeNull();
 		(el as any).maxRows = 3;
 		await waitForUpdate(el);
-		release.mockClear();
-		(el as any).value = 'Meer tekst';
-		await waitForUpdate(el);
-		expect(release).toHaveBeenCalled();
+		expect((el as any)._fade._scroller).toBe(el.shadowRoot!.querySelector('textarea'));
 	});
 
 	it('does no fade work while the field grows with its text, and starts with max-rows or resize', async () => {

@@ -165,7 +165,7 @@ export class ToolbarBinding {
 	disconnect(): void {
 		bindings.delete(this);
 		bindingOf.delete(this.target);
-		if (this._container) containerOf.delete(this._container);
+		this._releaseContainer();
 		if (bindings.size === 0) {
 			for (const [type, listener] of LISTENERS) document.removeEventListener(type, listener, CAPTURE.has(type));
 		}
@@ -174,9 +174,14 @@ export class ToolbarBinding {
 	/** Takes the controls in `container` as its own, as those in its slot, or
 	 *  lets go of the container it had with null. */
 	bind(container: Element | null): void {
-		if (this._container && containerOf.get(this._container) === this) containerOf.delete(this._container);
+		this._releaseContainer();
 		this._container = container;
 		if (container && bindings.has(this)) containerOf.set(container, this);
+	}
+
+	/** Lets go of the container it was handed, unless another editor has it now. */
+	private _releaseContainer(): void {
+		if (this._container && containerOf.get(this._container) === this) containerOf.delete(this._container);
 	}
 
 	/** Every control of this editor, in its slot, in the container it was

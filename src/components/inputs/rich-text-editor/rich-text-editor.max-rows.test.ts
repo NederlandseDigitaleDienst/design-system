@@ -101,21 +101,16 @@ describe('nldd-rich-text-editor – max-rows', () => {
 		expect(scroller.scrollHeight).toBe(scroller.clientHeight);
 	});
 
-	it('does no fade work without max-rows, and starts once it is set', async () => {
+	it('watches no scroller without max-rows, and starts once it is set', async () => {
 		el = await fixture<RichTextEditorEl>('<nldd-rich-text-editor accessible-label="Tekst"></nldd-rich-text-editor>');
 		await waitForUpdate(el);
-		const fade = (el as unknown as { _fade: { _scroller: HTMLElement | null; release: () => void } })._fade;
-		const release = vi.spyOn(fade, 'release');
+		const fade = (el as unknown as { _fade: { _scroller: HTMLElement | null } })._fade;
 		el.value = lines(5);
 		await waitForUpdate(el);
 		expect(fade._scroller).toBeNull();
-		expect(release).not.toHaveBeenCalled();
 		el.maxRows = 3;
 		await waitForUpdate(el);
 		expect(fade._scroller).toBe(el.shadowRoot!.querySelector('.cm-scroller'));
-		el.value = lines(6);
-		await waitForUpdate(el);
-		expect(release).toHaveBeenCalled();
 	});
 
 	it('scrolls to the caret on focusAtEnd() when the text is taller than max-rows', async () => {

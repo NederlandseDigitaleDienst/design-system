@@ -1686,8 +1686,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (!anchor || !(this as HTMLElement).matches(':popover-open')) return;
 		this._markTabbing();
 		const tabbables = tabbablesIn(this);
-		const active = tabbables.findIndex((el) => el.matches(':focus-within') || el === document.activeElement);
-		const atEdge = event.shiftKey ? active <= 0 : active === tabbables.length - 1 || tabbables.length === 0;
+		const active = tabbables.findIndex((el) => el.matches(':focus-within'));
+		const atEdge = event.shiftKey ? active <= 0 : active === tabbables.length - 1;
 		if (atEdge) this._leaveByTab(event, anchor);
 	}
 

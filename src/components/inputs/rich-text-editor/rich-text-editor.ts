@@ -513,7 +513,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			this._syntaxCompartment.of(this.syntax === 'hidden' ? [hiddenSyntax(), linkBadgeTooltip.of(true)] : []),
 			EditorView.updateListener.of((u) => {
 				if (u.docChanged || u.selectionSet) this._emitState();
-				if (u.docChanged && this.maxRows > 0) this._fade.release();
+				if (u.docChanged) this._fade.release();
 			}),
 			EditorView.domEventHandlers({
 				// Triple-click selects the whole paragraph (the doc line), like macOS.
