@@ -2968,6 +2968,30 @@ describe('nldd-menu anchor popup semantics', () => {
 		}
 	});
 
+	it('undoes the open of a menu that closed without a toggle at the next press on the page', async () => {
+		const el = await fixture<HTMLElement>(`
+			<div>
+				<nldd-button id="anchor-resync-page" text="Meer"></nldd-button>
+				<nldd-menu anchor="anchor-resync-page">
+					<nldd-menu-item text="Een"></nldd-menu-item>
+				</nldd-menu>
+			</div>
+		`);
+		await waitForUpdate(el);
+		const menu = el.querySelector('nldd-menu')! as unknown as HTMLElement & { _cleanupAutoUpdate: (() => void) | null };
+		menu.showPopover();
+		await until(() => menu._cleanupAutoUpdate !== null, { timeout: 1000, throwOnTimeout: false });
+		el.addEventListener('toggle', (event) => event.stopPropagation(), true);
+		try {
+			menu.hidePopover();
+			expect(menu._cleanupAutoUpdate).not.toBeNull();
+			document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			expect(menu._cleanupAutoUpdate).toBeNull();
+		} finally {
+			cleanup(el);
+		}
+	});
+
 	// A popover removed from the DOM closes without a toggle. Moved while open,
 	// the menu would come back with an anchor that still says open, and Enter
 	// on it would ask to hide a closed popover.

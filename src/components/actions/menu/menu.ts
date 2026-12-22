@@ -1010,6 +1010,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 */
 	private _handleDocumentPointerdown = (event: PointerEvent): void => {
 		if (this._finishBlinkForAnchorPress(event)) return;
+		// Closed without a `toggle`, as Safari does when a modal dialog opens.
+		this._resyncAnchorFromPopoverState();
 		if (!this._isOpen) return;
 		// Anchor pointerdown on a root menu while open: capture as a gesture
 		// so the trailing click — fired after native popover light-dismiss
