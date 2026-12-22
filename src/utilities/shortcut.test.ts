@@ -78,6 +78,10 @@ describe('shortcut', () => {
 		expect(labels('Shift+Tab')).toEqual(['⇧', '⇥']);
 		expect(labels('Esc')).toEqual(['⎋']);
 		expect(labels('Cmd+Backspace')).toEqual(['⌘', '⌫']);
+		expect(labels('Delete')).toEqual(['⌦']);
+		expect(displayKeys('Backspace', 'mac').map((key) => key.name)).toEqual(['Delete']);
+		expect(displayKeys('Delete', 'mac').map((key) => key.name)).toEqual(['Forward Delete']);
+		expect(displayKeys('Delete', 'windows')).toEqual([{ label: 'Delete', name: 'Delete' }]);
 		expect(labels('Option+ArrowUp')).toEqual(['⌥', '↑']);
 		expect(labels('Down')).toEqual(['↓']);
 		expect(displayKeys('Cmd+Enter', 'mac').map((key) => key.name)).toEqual(['Command', 'Return']);

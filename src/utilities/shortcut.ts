@@ -81,7 +81,9 @@ const MODIFIERS: Record<string, KeySymbol> = {
 const RETURN: KeySymbol = { symbol: '↩', name: 'Return' };
 const TAB: KeySymbol = { symbol: '⇥', name: 'Tab' };
 const ESCAPE: KeySymbol = { symbol: '⎋', name: 'Escape' };
+// The key a Mac calls Delete is the one the web calls Backspace.
 const DELETE: KeySymbol = { symbol: '⌫', name: 'Delete' };
+const FORWARD_DELETE: KeySymbol = { symbol: '⌦', name: 'Forward Delete' };
 const UP: KeySymbol = { symbol: '↑', name: 'Up Arrow' };
 const DOWN: KeySymbol = { symbol: '↓', name: 'Down Arrow' };
 const LEFT: KeySymbol = { symbol: '←', name: 'Left Arrow' };
@@ -91,7 +93,8 @@ const SYMBOL_KEYS: Record<string, KeySymbol> = {
 	enter: RETURN, return: RETURN, '↩': RETURN,
 	tab: TAB, '⇥': TAB,
 	escape: ESCAPE, esc: ESCAPE, '⎋': ESCAPE,
-	backspace: DELETE, delete: DELETE, '⌫': DELETE,
+	backspace: DELETE, '⌫': DELETE,
+	delete: FORWARD_DELETE, '⌦': FORWARD_DELETE,
 	arrowup: UP, up: UP, '↑': UP,
 	arrowdown: DOWN, down: DOWN, '↓': DOWN,
 	arrowleft: LEFT, left: LEFT, '←': LEFT,
@@ -107,9 +110,9 @@ function nameOfSymbol(key: string): string {
 /**
  * The keys of a spec as this OS shows them. On macOS the modifiers become
  * their symbols, in the macOS order (`Cmd+Shift+Z` is ⇧ ⌘ Z), and so do the
- * keys a macOS menu writes as one: Return ↩, Tab ⇥, Escape ⎋, Delete ⌫ and
- * the arrows. Elsewhere the keys stay as written. A symbol is read as its
- * name, as the speech engine says nothing for ⌘ ⌥ ⇧ ⌃.
+ * keys a macOS menu writes as one: Return ↩, Tab ⇥, Escape ⎋, Backspace ⌫,
+ * Delete ⌦ and the arrows. Elsewhere the keys stay as written. A symbol is
+ * read as its name, as the speech engine says nothing for ⌘ ⌥ ⇧ ⌃.
  */
 export function displayKeys(spec: string, os: OS): DisplayKey[] {
 	const keys = parseKeys(spec);

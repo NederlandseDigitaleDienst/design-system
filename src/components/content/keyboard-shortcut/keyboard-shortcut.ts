@@ -16,8 +16,10 @@
  * `Cmd+Shift+Z` becomes ⇧⌘Z. Write them as Cmd (or Command, Meta), Option (or
  * Alt, Opt), Shift and Ctrl (or Control), or as the symbols. So do the other
  * keys a macOS menu writes as a symbol: Enter (or Return) ↩, Tab ⇥, Escape (or
- * Esc) ⎋, Backspace (or Delete) ⌫ and the arrows (ArrowUp or Up) ↑ ↓ ← →. A
- * screen reader reads the name (Command, Return), not the symbol.
+ * Esc) ⎋, Backspace ⌫, Delete ⌦ and the arrows (ArrowUp or Up) ↑ ↓ ← →. Those
+ * are the names of `event.key`: Backspace is the key a Mac calls Delete, and
+ * Delete the one it calls Forward Delete. A screen reader reads the name
+ * (Command, Return, Delete), not the symbol.
  *
  * @element nldd-keyboard-shortcut
  * @keywords kbd, hotkey, sneltoets
