@@ -21,8 +21,9 @@ export function fromTyped(value: string): HTMLElement {
 	}));
 }
 
-/** Not inside a word, as `_` and the editor's `==`. */
-const HIGHLIGHT = /^==(?![\s=])((?:\\.|[^\\=]|=(?!=))+?)(?<!\s)==(?![\p{L}\p{N}])/u;
+/** Not inside a word, as `_` and the editor's `==`. A code span and the
+ *  address of a link stay whole, also with `==` in them. */
+const HIGHLIGHT = /^==(?![\s=])((?:\\.|`[^`]*`|\]\([^)]*\)|[^\\=]|=(?!=))+?)(?<!\s)==(?![\p{L}\p{N}])/u;
 
 /** `==text==` as marked text, which the editor writes and standard Markdown
  *  does not know: a renderer without it sets `no-text-highlight` on the editor. */
@@ -31,7 +32,10 @@ const marked = new Marked({ breaks: true }).use({
 		name: 'highlight',
 		level: 'inline',
 		start: (source) => source.match(/(?<![\p{L}\p{N}])==/u)?.index,
-		tokenizer(source) {
+		tokenizer(source, tokens) {
+			// `start` sees the source from the second character on: what came
+			// before is in the tokens.
+			if (/[\p{L}\p{N}]$/u.test(tokens.at(-1)?.raw ?? '')) return undefined;
 			const match = HIGHLIGHT.exec(source);
 			if (match) return { type: 'highlight', raw: match[0], tokens: this.lexer.inlineTokens(match[1]) };
 		},

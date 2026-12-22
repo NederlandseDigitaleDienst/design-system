@@ -35,6 +35,15 @@ describe('toMarkdown', () => {
 		['an underscore against bold', '<p>zie _<b>belangrijk</b>_ nu</p>', 'zie \\_**belangrijk**\\_ nu'],
 		['a typed table, whose second row would make it one', '<p><b>Stand</b><br>Stuk | Stand<br>--- | ---<br>Offerte | Mist</p>', '**Stand**\nStuk | Stand\n\\--- | ---\nOfferte | Mist'],
 		['a break in inline code', '<p><b>Doe</b> <code>npm ci<br>npm test</code></p>', '**Doe** `npm ci npm test`'],
+		['spaces at the edges of inline code', '<p><b>Zie</b> <code> a </code></p>', '**Zie** `  a  `'],
+		['an underscore against a link', '<p>zie _<a href="https://x.nl/a">hier</a>_ nu</p>', 'zie \\_[hier](https://x.nl/a)\\_ nu'],
+		['an asterisk against code', '<p>*<code>npm</code>* en</p>', '\\*`npm`\\* en'],
+		['the signs of a highlight against a link', '<p>zie ==<a href="https://x.nl/a">hier</a>== nu</p>', 'zie \\==[hier](https://x.nl/a)\\== nu'],
+		['a bracket before bold, which would make a link', '<p>[<strong>a</strong>](https://x.nl)</p>', '\\[**a**](https://x.nl)'],
+		['a lone tilde, which strikes through as well', '<p><b>Ongeveer</b> ~5 km~</p>', '**Ongeveer** \\~5 km\\~'],
+		['an equals sign against the sign of a highlight', '<p><mark>a=</mark> b</p>', '==a\\=== b'],
+		['a run of three equals signs', '<p><b>x</b> ===y=== z</p>', '**x** \\=\\=\\=y\\=\\=\\= z'],
+		['a typed table of one column', '<p><b>x</b><br>a<br>:-</p>', '**x**\na\n\\:-'],
 		['a definition list', '<dl><dt>Status</dt><dd>Open</dd><dt>Team</dt><dd>Beleid</dd><dd>Uitvoering</dd></dl>', '- **Status**: Open\n- **Team**: Beleid Uitvoering'],
 		['a list straight in a list', '<ul><li>Stukken</li><ul><li>Offerte</li></ul><li>Foto</li></ul>', '- Stukken\n  - Offerte\n- Foto'],
 		['a list that starts with a list', '<ul><ul><li>Offerte</li></ul></ul>', '- - Offerte'],
@@ -69,7 +78,7 @@ describe('toMarkdown', () => {
 
 	it('escapes only what would read as markup', () => {
 		const escaped = (text: string) => convert(`<p>${text}</p><hr>`).replace(/\n\n---$/, '');
-		expect(escaped('2 * 3, aantal_dagen, 1.5, - en C#, ~5')).toBe('2 * 3, aantal_dagen, 1.5, - en C#, ~5');
+		expect(escaped('2 * 3, aantal_dagen, 1.5, - en C#, 5 ~ 10')).toBe('2 * 3, aantal_dagen, 1.5, - en C#, 5 ~ 10');
 		expect(escaped('*ster* _streep_ `code` ~~weg~~')).toBe('\\*ster\\* \\_streep\\_ \\`code\\` \\~\\~weg\\~\\~');
 		expect(escaped('[a](b) [los] &lt;b&gt; a &lt; b')).toBe('\\[a](b) [los] \\<b> a < b');
 		expect(escaped('# Kop')).toBe('\\# Kop');
@@ -170,7 +179,7 @@ describe('toMarkdown', () => {
 			'<p>&lt;?php echo 1; ?&gt;</p>',
 		]) expect(back(html), html).toBe(html);
 		expect(back('<ul><li>[x] letterlijk</li></ul>')).not.toContain('<input');
-		expect(convert('<p>~5 <strong>km</strong></p>')).toBe('~5 **km**');
+		expect(convert('<p>~5 <strong>km</strong></p>')).toBe('\\~5 **km**');
 	});
 
 	it('keeps a nested list that does not start at 1', () => {

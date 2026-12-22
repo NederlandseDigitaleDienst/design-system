@@ -43,10 +43,11 @@ function isBareAddress(link: Element): boolean {
  *  With a sign right after it: a backslash before that would go along. */
 const ADDRESS = /(?<![\p{L}\p{N}])(?:https?:\/\/|www\.)[^\s<]*[^\s<\\]/giu;
 
-/** Whether the start and the end of a text meet the sign of a mark. */
+/** Whether the start and the end of a text meet the sign of a mark, or an
+ *  element whose text is not known there. */
 type Touches = { start: boolean; end: boolean };
 const NO_MARKS: Touches = { start: false, end: false };
-/** Stands for such a sign next to the text. */
+/** Stands for such a sign or element next to the text. */
 const SIGN = '\0';
 
 /** A backslash before what would read as markup, and before nothing else: a
@@ -61,22 +62,26 @@ function escapeText(text: string, inBrackets = false, touches: Touches = NO_MARK
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
 	const addresses = inBrackets ? [] : [...text.matchAll(ADDRESS)].map(({ 0: address, index }) => [index, index + address.length]);
-	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<]|~+|={2,}|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
+	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<]|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
 		if (match === ']' && !inBrackets) return match;
 		if (addresses.some(([start, end]) => at >= start && at < end)) return match;
-		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1))) return match;
-		// The sign of a mark against the text is neither a space nor a word.
+		// The end of a link can come after an element.
+		const rest = text.slice(at + 1);
+		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(rest) && !(touches.end && !rest.includes(']'))) return match;
+		// A sign or an element against the text is neither a space nor a word.
 		const before = at > 0 ? text[at - 1] : touches.start ? SIGN : undefined;
 		const after = at + match.length < text.length ? text[at + match.length] : touches.end ? SIGN : undefined;
-		if (match === '*' && isSpace(before) && isSpace(after)) return match;
+		// One `~` strikes through as well as two, in GitHub's Markdown and marked.
+		if ((match === '*' || match === '~') && isSpace(before) && isSpace(after)) return match;
 		if (match === '_' && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
-		// Three or more at the start of a line would open a code block. One on its
-		// own marks nothing, unless it meets the sign of a mark.
-		if (match === '~' && before !== SIGN && after !== SIGN) return match;
+		// Three or more at the start of a line would open a code block.
 		if (match[0] === '~') return match.replaceAll('~', '\\~');
-		// Only two at a time mark text, and like `_` not inside a word nor between
-		// spaces.
-		if (match[0] === '=' && (match.length > 2 || (isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
+		// One `=` marks nothing, but against the sign of a mark it makes a run of
+		// three. A run marks text like `_`: not inside a word nor between spaces.
+		if (match === '=' && before !== SIGN && after !== SIGN) return match;
+		if (match.length > 1 && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
+		// From three on, what is left after one would still be two.
+		if (match.length > 2) return match.replaceAll('=', '\\=');
 		if (match === '<' && !/[a-z/!?]/i.test(after ?? '')) return match;
 		if (addresses.some(([, end]) => at === end)) return ` \\${match}`;
 		return `\\${match}`;
@@ -90,7 +95,7 @@ function escapeText(text: string, inBrackets = false, touches: Touches = NO_MARK
 function escapeLine(line: string): string {
 	if (/^(?:-[-\s]*-|_[_\s]*_|=+)$/.test(line)) return `\\${line}`;
 	// The row under the head of a table.
-	if (/^(?=.*\|)(?=.*-)[\s|:-]+$/.test(line)) return `\\${line}`;
+	if (/^(?=.*[|:])(?=.*-)[\s|:-]+$/.test(line)) return `\\${line}`;
 	if (/^\[(?:\\.|[^\\\]])*\]:/.test(line)) return `\\${line}`;
 	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
@@ -115,7 +120,8 @@ function fence(text: string, least: number): string {
 function codeSpan(text: string): string {
 	if (!text) return '';
 	const ticks = fence(text, 1);
-	const space = /^`|`$/.test(text) ? ' ' : '';
+	// A renderer takes one space off each side, when there is one on both.
+	const space = /^`|`$/.test(text) || /^ (?=.*\S).* $/s.test(text) ? ' ' : '';
 	return `${ticks}${space}${text}${space}${ticks}`;
 }
 
@@ -127,8 +133,8 @@ function destination(address: string): string {
 
 const SIGNS: Record<string, string> = { strong: '**', b: '**', em: '*', i: '*', s: '~~', del: '~~', mark: '==' };
 
-function inlineElement(element: Element, escape: boolean, inBrackets: boolean): string {
-	const content = () => inline(element.childNodes, escape, inBrackets);
+function inlineElement(element: Element, escape: boolean, inBrackets: boolean, touches: Touches): string {
+	const content = () => inline(element.childNodes, escape, inBrackets, touches);
 	switch (element.localName) {
 		case 'br': return '\n';
 		// A code span is one line.
@@ -144,7 +150,7 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean): 
 			const href = element.getAttribute('href');
 			if (!href) return content();
 			if (isBareAddress(element)) return element.textContent!;
-			return around(inline(element.childNodes, escape, true), '[', `](${destination(href)})`);
+			return around(inline(element.childNodes, escape, true, { start: true, end: true }), '[', `](${destination(href)})`);
 		}
 		default: return content();
 	}
@@ -153,7 +159,8 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean): 
 function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touches: Touches = NO_MARKS): string {
 	let out = '';
 	const all = [...nodes];
-	const marks = (node: Node | undefined) => node !== undefined && isElement(node) && node.localName in SIGNS;
+	// A line break is a space, and the text of another element is not known here.
+	const touching = (node: Node | undefined) => node !== undefined && isElement(node) && node.localName !== 'br';
 	for (let index = 0; index < all.length; index += 1) {
 		const node = all[index];
 		let text = '';
@@ -165,14 +172,14 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 			while (all[index + 1] && isElement(all[index + 1]) && SIGNS[(all[index + 1] as Element).localName] === sign) same.push(all[index += 1]);
 			text = mark(inline(same.flatMap((element) => [...element.childNodes]), escape, inBrackets, { start: true, end: true }), sign);
 		}
+		const edges = {
+			start: index === 0 ? touches.start : touching(all[index - 1]),
+			end: index === all.length - 1 ? touches.end : touching(all[index + 1]),
+		};
 		if (node.nodeType === Node.TEXT_NODE) {
 			const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
-			const edges = {
-				start: index === 0 ? touches.start : marks(all[index - 1]),
-				end: index === all.length - 1 ? touches.end : marks(all[index + 1]),
-			};
 			text = escape ? escapeText(collapsed, inBrackets, edges) : collapsed;
-		} else if (!sign && isElement(node)) text = inlineElement(node, escape, inBrackets);
+		} else if (!sign && isElement(node)) text = inlineElement(node, escape, inBrackets, edges);
 		// With a sign right before it a link is an image.
 		if (text.startsWith('[') && isElement(node) && out.endsWith('!')) out = `${out.slice(0, -1)}\\!`;
 		// Whitespace collapses across elements too.

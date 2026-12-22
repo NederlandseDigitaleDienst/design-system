@@ -108,7 +108,8 @@ export const OpEenPagina = patternStory(contact, wireSend, 720);
 
 /** The text of a message, as it reads: for a quote. */
 function textOf(message: Element): string {
-	return [...message.querySelectorAll(':scope > nldd-rich-text > p')].map((paragraph) => paragraph.textContent).join('\n\n');
+	const lines = (paragraph: Element) => [...paragraph.childNodes].map((node) => (node.nodeName === 'BR' ? '\n' : node.textContent)).join('');
+	return [...message.querySelectorAll(':scope > nldd-rich-text > p')].map(lines).join('\n\n');
 }
 
 /** The message a reply is to: its author and its text, as plain text. */
@@ -239,7 +240,6 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 	};
 
 	composer.addEventListener('send', (event) => ask((event as CustomEvent<{ value: string }>).detail.value));
-	composer.addEventListener('stop', () => { composer.busy = false; });
 	suggestions?.querySelectorAll('nldd-button').forEach((button) => {
 		button.addEventListener('click', () => ask(button.getAttribute('text')!));
 	});

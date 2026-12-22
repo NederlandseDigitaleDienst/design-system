@@ -19,6 +19,12 @@ describe('de tekst van een bericht', () => {
 		expect(unsafe.querySelector('script, [onerror], [href]')).toBeNull();
 	});
 
+	it('markeert tekst niet midden in een woord, en wel om code en een link heen', () => {
+		for (const value of ['x==a== c', '1==2== 3', '**b**x==a== c']) expect(fromMarkdown(value).querySelector('mark'), value).toBeNull();
+		expect(fromMarkdown('==`x == y`==').innerHTML.trim()).toBe('<p><mark><code>x == y</code></mark></p>');
+		expect(fromMarkdown('==zie [dit](https://x.nl/?t=YQ==)== nu').querySelector('mark a')?.getAttribute('href')).toBe('https://x.nl/?t=YQ==');
+	});
+
 	it('geeft de tijd van nu als de lokale datetime van een bericht, op de minuut', () => {
 		const date = new Date(2026, 11, 10, 14, 32, 45);
 		expect(now(date)).toBe('2026-12-10T14:32');
