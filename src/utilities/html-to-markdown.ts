@@ -63,14 +63,17 @@ function closes(text: string): boolean {
  *  backslash at its end: one before a sign right after it would go along. */
 const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<]*[^\s<\\])?/g;
 
-/** The addresses in a text. One at its start goes by what the Markdown has
- *  before the text, as the pattern does inside it: after a sign of markup a
- *  renderer starts one in any case. */
+/** The addresses in a text. One at its start goes by the Markdown written
+ *  before the text: after a sign of markup or a backslash a renderer starts
+ *  one in any case, and after a character as it does inside a text. */
 function addressesIn(text: string, touches: Touches): RegExpExecArray[] {
 	const before = touches.start;
 	return [...text.matchAll(ADDRESS)].filter(({ 0: address, index }) => index > 0 || before === undefined || before === SIGN || before === MARK
-		|| (address.startsWith('www.') ? /[\s*_~(<`[]/.test(before) : !/[a-zA-Z]/.test(before)));
+		|| (address.startsWith('www.') ? /[\s*_~(]/.test(before) : !/[a-zA-Z]/.test(before)));
 }
+
+/** Where a renderer would start an address. */
+const STARTS_ADDRESS = /^(?:www\.|(?:https?|ftp):\/\/)/i;
 
 /** What a renderer keeps of an address, without the signs at its end. */
 const KEPT = /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/;
@@ -110,13 +113,17 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 	// An address against anything but a space would take that along, also the
 	// text of an element without a sign: a link of its own ends it there. What a
 	// renderer leaves out of its end comes after it.
-	const last = inBrackets || touches.end === undefined || /\s/.test(touches.end) ? undefined : addressesIn(text, touches).find(({ 0: address, index }) => index + address.length === text.length);
+	// So does one before a `<` or a backslash that gets a backslash of its own,
+	// which would go along too.
+	const against = (end: number) => (end === text.length ? touches.end !== undefined && !/\s/.test(touches.end) : /^(?:<[a-z/!?]|\\)/i.test(text.slice(end)));
+	const last = inBrackets ? undefined : addressesIn(text, touches).find(({ 0: address, index }) => against(index + address.length));
 	if (last) {
 		const link = kept(last[0]);
 		const href = link.startsWith('www.') ? `http://${link}` : link;
+		const end = last.index + link.length;
 		// With a sign right before it a link is an image.
 		const before = escapeText(text.slice(0, last.index), false, { ...touches, end: '[' }).replace(/!$/, '\\!');
-		return `${before}[${escapeText(link, true)}](${destination(href)})${escapeText(last[0].slice(link.length), false, { ...touches, start: ')' })}`;
+		return `${before}[${escapeText(link, true)}](${destination(href)})${escapeText(text.slice(end), false, { ...touches, start: SIGN })}`;
 	}
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
@@ -130,7 +137,9 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 		for (let at = index + end.index; at < last; at += 1) if (text[at] === '>') ends.push(at);
 		return [index, index + end.index];
 	});
-	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<>]|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
+	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<>()]|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
+		// In the text of a link `[a](b)` would read as a link of its own.
+		if (match === '(' || match === ')') return inBrackets && match === '(' && text[at - 1] === ']' ? '\\(' : match;
 		if (match === '>') return ends.includes(at) ? '&gt;' : match;
 		if (match === ']' && !inBrackets) return match;
 		if (addresses.some(([start, end]) => at >= start && at < end)) return match;
@@ -151,8 +160,10 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 		if (match.length > 1 && ((isWord(before) && isWord(after)) || (isSpace(before) && isSpace(after)))) return match;
 		// From three on, what is left after one would still be two.
 		if (match.length > 2) return match.replaceAll('=', '\\=');
+		// One against a mark. Before an address an entity, as after a backslash the
+		// address would start a link and take the backslashes in it along.
+		if (match === '=' && STARTS_ADDRESS.test(text.slice(at + 1))) return '&#61;';
 		if (match === '<' && !/[a-z/!?]/i.test(after ?? '')) return match;
-		if (addresses.some(([, end]) => at === end)) return ` \\${match}`;
 		return `\\${match}`;
 	});
 }
@@ -166,6 +177,8 @@ function escapeLine(line: string): string {
 	// The row under the head of a table.
 	if (/^(?=.*[|:])(?=.*-)[\s|:-]+$/.test(line)) return `\\${line}`;
 	if (/^\[(?:\\.|[^\\\]])*\]:/.test(line)) return `\\${line}`;
+	// Before an address an entity, as after a backslash it would start a link.
+	if (line.startsWith('>') && STARTS_ADDRESS.test(line.slice(1))) return `&gt;${line.slice(1)}`;
 	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
 
@@ -241,33 +254,59 @@ function edge(node: Node, end: boolean): string {
 	if (SIGNS[node.localName]) return SIGNS[node.localName] === '==' ? MARK : SIGN;
 	// The quotes of a quote are characters, not signs.
 	if (node.localName === 'q') return end ? '”' : '“';
-	if (['a', 'img', 'code', 'kbd', 'samp'].includes(node.localName)) return SIGN;
-	const child = end ? node.lastChild : node.firstChild;
+	if (['img', 'code', 'kbd', 'samp'].includes(node.localName) || (node.localName === 'a' && node.hasAttribute('href'))) return SIGN;
+	const children = [...node.childNodes].filter(writes);
+	const child = end ? children.at(-1) : children[0];
 	return child ? edge(child, end) : SIGN;
+}
+
+/** Whether a node writes any Markdown: a comment, an empty element or a
+ *  bookmark around nothing does not. */
+function writes(node: Node): boolean {
+	if (node.nodeType === Node.TEXT_NODE) return node.textContent !== '';
+	if (!isElement(node)) return false;
+	return ['br', 'img'].includes(node.localName) || [...node.childNodes].some(writes);
+}
+
+/** What a renderer sees right before what comes next: a sign of markup, an
+ *  escaped character or a link of its own, which end a run of text, or the
+ *  last character written. */
+function writtenEdge(node: Node, written: string): string {
+	if (/(?:^|[^\\])(?:\\\\)*\\[!-/:-@[-`{-~]$/.test(written)) return SIGN;
+	if (node.nodeType === Node.TEXT_NODE) return written.endsWith(')') && !node.textContent!.trimEnd().endsWith(')') ? SIGN : written.at(-1)!;
+	const sign = edge(node, true);
+	return sign === SIGN || sign === MARK ? sign : written.at(-1)!;
 }
 
 function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touches: Touches = {}): string {
 	let out = '';
 	const all = [...nodes];
+	let previous: { node: Node; text: string } | undefined;
+	const next = (from: number) => all.slice(from).find(writes);
 	for (let index = 0; index < all.length; index += 1) {
 		const node = all[index];
 		let text = '';
 		const sign = isElement(node) ? SIGNS[node.localName] : undefined;
-		const first = index;
 		// What follows with the same mark goes in it too: `**Een****Twee**` is
 		// not bold twice.
 		const same = [node];
 		while (sign && all[index + 1] && isElement(all[index + 1]) && SIGNS[(all[index + 1] as Element).localName] === sign) same.push(all[index += 1]);
-		const following = all.slice(index + 1).map((next) => next.textContent).join('') + (touches.following ?? '');
+		const following = all.slice(index + 1).map((node) => node.textContent).join('') + (touches.following ?? '');
+		const after = next(index + 1);
+		const edges = {
+			start: previous ? writtenEdge(previous.node, previous.text) : touches.start,
+			end: after ? edge(after, false) : touches.end,
+			following,
+		};
 		if (sign) {
 			const inner = sign === '==' ? MARK : SIGN;
-			text = mark(inline(same.flatMap((element) => [...element.childNodes]), escape, inBrackets, { start: inner, end: inner, following }), sign);
+			const children = same.flatMap((element) => [...element.childNodes]);
+			// A mark against a letter or a digit reads as text, as in the editor.
+			const word = (character?: string) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
+			text = sign === '==' && escape && (word(edges.start) || word(edges.end))
+				? inline(children, escape, inBrackets, edges)
+				: mark(inline(children, escape, inBrackets, { start: inner, end: inner, following }), sign);
 		} else {
-			const edges = {
-				start: first === 0 ? touches.start : edge(all[first - 1], true),
-				end: index === all.length - 1 ? touches.end : edge(all[index + 1], false),
-				following,
-			};
 			if (node.nodeType === Node.TEXT_NODE) {
 				const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
 				text = escape ? escapeText(collapsed, inBrackets, edges) : collapsed;
@@ -278,6 +317,7 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		// Whitespace collapses across elements too.
 		if (/^ /.test(text) && /\s$/.test(out)) text = text.slice(1);
 		out += text;
+		if (text) previous = { node: all[index], text };
 	}
 	return out;
 }

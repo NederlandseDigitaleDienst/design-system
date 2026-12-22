@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { marked } from 'marked';
 import { toMarkdown } from './html-to-markdown.js';
+import { fromMarkdown } from '../patterns/message-text.js';
 
 const convert = (html: string): string => {
 	const template = document.createElement('template');
@@ -123,6 +124,15 @@ describe('toMarkdown', () => {
 		const editor = escaped('<p>Map C:\\<br>volgende</p>');
 		expect(editor).toBe('Map C:\\\\\nvolgende');
 		expect(marked.parse(editor, { async: false })).toBe('<p>Map C:\\\nvolgende</p>\n');
+	});
+
+	it('reads a highlight back as the message shows it, and keeps the text of one against a word', () => {
+		for (const html of ['<p><mark>y</mark>=www.x.nl/*a* en</p>', '<p><mark>Aan</mark>vraag en Aan<mark>vraag</mark> en <mark>3</mark>e keer</p>']) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const shown = fromMarkdown(toMarkdown(template.content, { escape: true }));
+			expect(shown.textContent!.trim(), html).toBe(template.content.textContent);
+		}
 	});
 
 	it('keeps a line of only dashes or equals signs from becoming a heading or a rule', () => {
@@ -254,6 +264,25 @@ describe('toMarkdown', () => {
 			const text = template.content.textContent!.replace(/www\.x\.nl\/\*a\* b/, '“$&”').replace(/(?<= en )a(?=www)/, '“a”');
 			template.innerHTML = back(html)[1];
 			expect([template.content.textContent, template.content.querySelector('em, code')], html).toEqual([text, null]);
+			expect([...template.content.querySelectorAll('a')].every((link) => !link.textContent!.includes('\\')), html).toBe(true);
+		}
+		for (const html of [
+			// Pasted markup that writes nothing between a word and an address.
+			'<p><b>q</b> zie<a id="x"></a>https://x.nl/*a* en zie<!--StartFragment-->www.x.nl/*a* en a<span></span>www.x.nl/*a* en <a name="x">zie</a>www.x.nl/*a* en</p>',
+			'<p><b>q</b> <span>[</span>www.x.nl/*a* en</p>',
+			'<p><b>q</b> [<span>www.x.nl/*a*</span> en</p>',
+			'<p>GET https://api.x.nl/&lt;id&gt;/items en https://x.nl/a&lt;b en x https://x.nl/a\\<i>c</i> en</p>',
+			'<p><b>q</b> <span>C:\\</span>www.x.nl/*a* en</p>',
+			'<p><b>q</b><br>&gt;www.x.nl/*a* en</p>',
+			'<p><a href="https://x.nl/">Zie [1](bijlage)</a> en x https://x.nl/a[b](c)<i>c</i> en</p>',
+			'<p><mark>Aan</mark>vraag en Aan<mark>vraag</mark> en <mark>3</mark>e keer</p>',
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const text = template.content.textContent;
+			template.innerHTML = back(html)[1];
+			// A line break reads back as a new line.
+			expect(template.content.textContent!.replace(/\n/g, ''), html).toBe(text);
 			expect([...template.content.querySelectorAll('a')].every((link) => !link.textContent!.includes('\\')), html).toBe(true);
 		}
 		expect(back('<p><b>q</b> https://x.nl/a<span>*b*</span> en</p>')[0]).toBe('**q** [https://x.nl/a](https://x.nl/a)\\*b\\* en');
