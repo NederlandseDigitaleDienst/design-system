@@ -374,6 +374,91 @@ describe('nldd-message', () => {
 		expect(header.querySelector('nldd-tag')!.getAttribute('text')).toBe('Beheerder');
 	});
 
+	it('says beside the dots what the answer does, with busy-text, also set as a property', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy></nldd-message>');
+		const status = () => el.shadowRoot!.querySelector('.message__typing-indicator-status');
+		expect(status()).toBeNull();
+		expect(el.shadowRoot!.querySelector('.message__typing-indicator-text')!.textContent!.trim()).toBe('Bezig met schrijven');
+		el.busyText = 'Leest je vraag…';
+		await el.updateComplete;
+		expect(el.getAttribute('busy-text')).toBe('Leest je vraag…');
+		expect(status()!.textContent!.trim()).toBe('Leest je vraag…');
+		expect(el.shadowRoot!.querySelector('.message__typing-indicator-text')).toBeNull();
+		// On the line of the dots, after them.
+		const dot = el.shadowRoot!.querySelector('.message__typing-indicator-dot')!.getBoundingClientRect();
+		const box = status()!.getBoundingClientRect();
+		expect(box.left).toBeGreaterThan(dot.right);
+		expect(box.top).toBeLessThan(dot.bottom);
+		el.busy = false;
+		await el.updateComplete;
+		expect(status()).toBeNull();
+	});
+
+	describe('a long text', () => {
+		const lines = (count: number, extra = '') => Array.from({ length: count }, (_, i) => `<p style="margin: 0">Regel ${i}</p>`).join('') + extra;
+		const clip = () => el.shadowRoot!.querySelector<HTMLElement>('.message__text-clip')!;
+		const button = () => el.shadowRoot!.querySelector<HTMLElement & { text: string; expanded: boolean }>('.message__expand-button nldd-button');
+		const lineHeight = () => parseFloat(getComputedStyle(clip()).lineHeight);
+
+		it('folds after twenty lines, with "Toon meer", which shows the rest and folds it again', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk">${lines(30)}</nldd-message>`);
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+			expect(Math.round(clip().getBoundingClientRect().height)).toBe(Math.round(20 * lineHeight()));
+			expect([button()!.text, button()!.expanded]).toEqual(['Toon meer', false]);
+			expect(getComputedStyle(clip()).maskImage).not.toBe('none');
+			button()!.click();
+			await el.updateComplete;
+			expect(clip().getBoundingClientRect().height).toBeGreaterThan(29 * lineHeight());
+			expect([button()!.text, button()!.expanded, getComputedStyle(clip()).maskImage]).toEqual(['Toon minder', true, 'none']);
+			button()!.click();
+			await el.updateComplete;
+			expect(Math.round(clip().getBoundingClientRect().height)).toBe(Math.round(20 * lineHeight()));
+		});
+
+		it('does not fold a short text, one with no-collapse, or one that comes in', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk">${lines(5)}</nldd-message>`);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect([button(), getComputedStyle(clip()).maskImage]).toEqual([null, 'none']);
+			cleanup(el);
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" no-collapse>${lines(30)}</nldd-message>`);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(button()).toBeNull();
+			expect(clip().getBoundingClientRect().height).toBeGreaterThan(29 * lineHeight());
+			cleanup(el);
+			// Read as it grew, it stays whole once it is done.
+			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Assistent" busy>${lines(30)}</nldd-message>`);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(button()).toBeNull();
+			el.busy = false;
+			await vi.waitFor(() => expect(button()?.text).toBe('Toon minder'));
+			expect(clip().getBoundingClientRect().height).toBeGreaterThan(29 * lineHeight());
+		});
+
+		it('shows the rest when the focus goes to a link in it', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk">${lines(30, '<p><a href="#">Onderaan</a></p>')}</nldd-message>`);
+			await vi.waitFor(() => expect(button()?.expanded).toBe(false));
+			el.querySelector('a')!.focus();
+			await el.updateComplete;
+			expect(button()!.expanded).toBe(true);
+		});
+
+		it('puts the time of a long bubble on a line of its own, under the button, folded or not', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" datetime="2026-12-10T14:32">${lines(30)}</nldd-message>`);
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+			const under = () => {
+				const time = el.shadowRoot!.querySelector('.message__bubble-metadata')!.getBoundingClientRect();
+				const more = el.shadowRoot!.querySelector('.message__expand-button')!.getBoundingClientRect();
+				// On a line of its own, up to its small negative margin.
+				return time.top > more.bottom - 4;
+			};
+			expect(under()).toBe(true);
+			button()!.click();
+			await el.updateComplete;
+			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			expect(under()).toBe(true);
+		});
+	});
+
 	it('is busy while the answer comes in, with dots until it is done', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Assistent" busy></nldd-message>');
 		const article = el.shadowRoot!.querySelector('article')!;

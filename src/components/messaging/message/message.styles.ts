@@ -41,6 +41,9 @@ export const messageStyles = css`
 		--_message-bubble-padding-inline: var(--primitives-space-12);
 		--_message-bubble-actions-free-width: max(20%, 2 * var(--semantics-controls-sm-min-size) + 2 * var(--_message-main-gap));
 		--_message-bubble-metadata-room: 0px;
+		--_message-text-folded-lines: 20;
+		--_message-text-folded-fade-height: 3lh;
+		--_message-expand-button-margin-block-start: var(--primitives-space-4);
 		--_message-bubble-metadata-margin-inline-end: calc(-1 * var(--primitives-space-4));
 		--_message-bubble-metadata-gap: var(--primitives-space-8);
 		--_message-bubble-metadata-column-gap: var(--primitives-space-4);
@@ -62,6 +65,9 @@ export const messageStyles = css`
 		--_message-typing-indicator-dot-pulse-delay: 0.2s;
 		--_message-typing-indicator-dot-rest-opacity: var(--primitives-opacity-30);
 		--_message-typing-indicator-dot-pulse-opacity: var(--primitives-opacity-100);
+		--_message-typing-indicator-status-margin-inline-start: var(--primitives-space-8);
+		--_message-typing-indicator-status-color: var(--semantics-content-secondary-color);
+		--_message-typing-indicator-status-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-plain-corner-inset: var(--primitives-space-4);
 		--_message-plain-corner-z-index: 1;
 		--_message-plain-corner-fade-size: var(--primitives-space-20);
@@ -379,6 +385,22 @@ export const messageStyles = css`
 	}
 
 
+	/* # Folded text */
+
+	.message.is-foldable .message__text-clip {
+		max-height: calc(var(--_message-text-folded-lines) * 1lh);
+		overflow: clip;
+	}
+
+	.message.is-folded .message__text-clip {
+		mask-image: linear-gradient(to bottom, black calc(100% - var(--_message-text-folded-fade-height)), transparent);
+	}
+
+	.message__expand-button {
+		margin-block-start: var(--_message-expand-button-margin-block-start);
+	}
+
+
 	/* # Deleted */
 
 	.message.is-deleted .message__text {
@@ -477,11 +499,16 @@ export const messageStyles = css`
 	/* Holds the hidden text, which would stand out of the message while the
 	   list grows it in from nothing, and make the list scroll too soon. */
 	.message__typing-indicator {
-		display: flex;
+		display: block;
 		position: relative;
 		min-height: 1lh;
+	}
+
+	/* In the middle of the x-height, as the text beside them, which is smaller. */
+	.message__typing-indicator-dots {
+		display: inline-flex;
 		gap: var(--_message-typing-indicator-gap);
-		align-items: center;
+		vertical-align: middle;
 	}
 
 	.message__typing-indicator-dot {
@@ -507,6 +534,15 @@ export const messageStyles = css`
 
 	.message__typing-indicator-text {
 		${visuallyHidden}
+	}
+
+	.message__typing-indicator-status {
+		--context-content-color: var(--_message-typing-indicator-status-color);
+
+		margin-inline-start: var(--_message-typing-indicator-status-margin-inline-start);
+		min-width: 0;
+		color: var(--_message-typing-indicator-status-color);
+		font: var(--_message-typing-indicator-status-font);
 	}
 
 	@keyframes message-typing-indicator {

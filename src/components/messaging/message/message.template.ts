@@ -432,6 +432,8 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 		'shows-actions': opened || component._copy.state !== 'idle' || component._speaking,
 		'has-focus': component._focusIn,
 		'is-pointed': component._pointed,
+		'is-foldable': component._collapses && !component._expanded,
+		'is-folded': component._collapses && !component._expanded && component._long,
 		'has-footer': component._hasFooter && !component.deleted,
 		'has-quote': component._hasQuote && !component.deleted,
 		'has-attachments': component._hasAttachments && !component.deleted,
@@ -464,9 +466,24 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						<div class="message__attachments">
 							<slot name="attachments" @slotchange=${component._handleNamedSlotChange}></slot>
 						</div>
-						<slot class="message__text"
-							@slotchange=${component._handleSlotChange}
-						></slot>
+						<div class="message__text-clip">
+							<slot class="message__text"
+								@slotchange=${component._handleSlotChange}
+							></slot>
+						</div>
+						${component._long && component._collapses ? html`
+							<div class="message__expand-button">
+								<nldd-button
+									appearance="accent-transparent"
+									size="sm"
+									width="full"
+									text=${component._t(component._expanded ? 'components.message.show-less-action' : 'components.message.show-more-action')}
+									end-icon=${component._expanded ? 'chevron-up-small' : 'chevron-down-small'}
+									?expanded=${component._expanded}
+									@click=${component._toggleExpanded}
+								></nldd-button>
+							</div>
+						` : nothing}
 						${component.deleted ? html`
 							<span class="message__deleted-text">
 								${component._t('components.message.deleted-text')}
@@ -483,12 +500,13 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 						${component.editing ? renderEditor(component) : nothing}
 						${component.busy ? html`
 							<span class="message__typing-indicator">
-								<span class="message__typing-indicator-dot"></span>
-								<span class="message__typing-indicator-dot"></span>
-								<span class="message__typing-indicator-dot"></span>
-								<span class="message__typing-indicator-text">
-									${component._t('components.message.busy-label')}
-								</span>
+								<span class="message__typing-indicator-dots">
+									<span class="message__typing-indicator-dot"></span>
+									<span class="message__typing-indicator-dot"></span>
+									<span class="message__typing-indicator-dot"></span>
+								</span>${component.busyText
+									? html`<span class="message__typing-indicator-status">${component.busyText}</span>`
+									: html`<span class="message__typing-indicator-text">${component._t('components.message.busy-label')}</span>`}
 							</span>
 						` : nothing}
 					</div>

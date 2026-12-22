@@ -223,6 +223,8 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.message.ai-accessible-label': 'Hasí ku AI',
 	'components.message.busy-label': 'Ta skirbiendo',
 	'components.message.edited-label': 'Editá',
+	'components.message.show-more-action': 'Mustra mas',
+	'components.message.show-less-action': 'Mustra ménos',
 	'components.message.deleted-text': 'E mensahe aki a wòrdu kitá',
 	'components.message.not-sent-error-text': 'No a wordu mandá',
 	'components.message.delete-action': 'Kita',

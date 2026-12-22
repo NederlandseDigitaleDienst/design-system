@@ -470,7 +470,7 @@ tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
 showText, hideText, hideAuthors, noAvatars, overflowText, menuText, tooltipText, emptyText, closedText, reconnectingFailedText,
-emptySupportingText, loadingText, errorText, valueText, valueFormat, valueDisplay,
+emptySupportingText, loadingText, busyText, errorText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 
 [10. Elements A11y]

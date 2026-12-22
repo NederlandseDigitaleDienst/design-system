@@ -32,7 +32,16 @@
  * `busy` is for an answer that is still coming in, or a person who is typing.
  * The message says so to assistive software, which then waits for the text,
  * and shows three dots, under the text once there is some, so a pause does
- * not read as the end. Actions are hidden until it is done.
+ * not read as the end. Actions are hidden until it is done. While an
+ * assistant works on its answer, `busy-text` says what it does beside the
+ * dots, such as "Leest je vraag…" and then the source it consults: dots
+ * alone say nothing about a wait that takes long.
+ *
+ * A text of more than twenty lines folds, with the last lines fading out, and
+ * "Toon meer" under it shows the rest; "Toon minder" folds it again. It does
+ * not fold while it comes in, nor once an answer that came in `busy` is done,
+ * as it was read as it grew. It opens when the focus goes to a link in it and
+ * when an nldd-message-list goes to it. `no-collapse` shows a message whole.
  *
  * For a person who is typing, put a message with `busy`, their `author` and
  * no text where their message will come, and set `hidden` on it when they
@@ -167,7 +176,9 @@
  * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
  * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
+ * @attr {string} busy-text - While `busy`, what the answer is doing, beside the three dots, such as "Leest je vraag…" or the source it consults. In an nldd-message-list a screen reader hears it, at most once every few seconds. Reflected, so the list sees it also when the property is set
  * @attr {string} error-text - What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd")
+ * @attr {boolean} no-collapse - Shows a long text whole, without "Toon meer": for a message that should be read in full, such as an answer to a question the user just asked
  * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts.
  * @attr {boolean} busy - The text is still coming in. Assistive software waits for it, and three dots show under what there is. Actions stay hidden.
@@ -209,6 +220,7 @@ import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embed
 import { slottedNodes } from '../../../utilities/slot-content.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { styleState } from '../../../utilities/element-state.js';
+import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/html-to-markdown.js';
 import { toPlainHtml, toPlainText } from '../../../utilities/nodes-to-plain-html.js';
 import { nlddMessageTranslations } from './message.i18n.js';
@@ -334,6 +346,8 @@ interface MetadataFit {
 	room: number;
 	/** How wide the bubble could be, which the line was measured against. */
 	width: number;
+	/** The text is longer than a message shows folded. */
+	long: boolean;
 }
 
 /**
@@ -345,6 +359,7 @@ const MEASURED = new Set<PropertyKey>([
 	'variant', '_listVariant', 'outgoing', 'author', 'authorRole', 'ai', 'datetime', 'edited', 'deleted',
 	'busy', 'editing', 'unsent', 'continued', 'actions', 'showActions', 'translations',
 	'_hidesAuthor', '_hidesAvatar', '_hasAvatar', '_hasText', '_hasQuote', '_hasAttachments', '_menuItems',
+	'noCollapse', '_expanded',
 ]);
 
 /**
@@ -422,8 +437,14 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ type: Boolean, reflect: true, attribute: 'show-actions' })
 	showActions = false;
 
+	@property({ attribute: 'busy-text', reflect: true, converter: reflectNonDefault('') })
+	busyText = '';
+
 	@property({ type: String, attribute: 'error-text' })
 	errorText = '';
+
+	@property({ type: Boolean, reflect: true, attribute: 'no-collapse' })
+	noCollapse = false;
 
 	@property({ type: String, reflect: true })
 	rating?: MessageRating | '';
@@ -475,6 +496,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  a quote: it takes the focus, so Tab goes on to its actions, and shows a
 	 *  ring for a moment, whatever the user clicked or tapped with. */
 	_point(): void {
+		// Gone to, it is there to read.
+		this._expanded = true;
 		// The list scrolls to it itself, smoothly.
 		this._focusSelf({ preventScroll: true });
 		this._pointed = true;
@@ -817,7 +840,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this.addEventListener('click', this._handleClick);
 		this.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') this._pointerIn = true; });
 		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
-		this.addEventListener('focusin', () => { this._focusIn = !isPointerMode(); });
+		this.addEventListener('focusin', (event) => {
+			this._focusIn = !isPointerMode();
+			// A link in the part that is cut off is not in view.
+			if (this._long && !this._expanded && this.contains(event.target as Node)) this._expanded = true;
+		});
 		this.addEventListener('focusout', () => {
 			queueMicrotask(() => {
 				if (!this.matches(':focus-within')) this._focusIn = false;
@@ -836,6 +863,38 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** Text can come into an element that is there already, without a slotchange. */
 	private _textObserver: MutationObserver | null = null;
+
+	/** @internal The text is longer than a message shows folded: "Toon meer"
+	 *  shows the rest. Measured with the metadata. */
+	@state()
+	_long = false;
+
+	/** @internal Shows the whole of a long text: "Toon meer" was pressed, the
+	 *  message was gone to, or it came in in view. */
+	@state()
+	_expanded = false;
+
+	/** @internal Whether a long text folds: not while it comes in, is edited or
+	 *  is deleted. */
+	get _collapses(): boolean {
+		return !this.noCollapse && !this.busy && !this.editing && !this.deleted;
+	}
+
+	/** How high the text is folded, in px: a number of its lines. */
+	private _foldedHeight(clip: HTMLElement): number {
+		const style = getComputedStyle(clip);
+		return parseFloat(style.getPropertyValue('--_message-text-folded-lines')) * parseFloat(style.lineHeight);
+	}
+
+	/** @internal Shows the whole text, or folds it again. Folded, the button
+	 *  stays in view, as the text above it goes. */
+	_toggleExpanded = (): void => {
+		this._expanded = !this._expanded;
+		if (this._expanded) return;
+		void this.updateComplete.then(() => {
+			this.renderRoot.querySelector('.message__expand-button')?.scrollIntoView({ block: 'nearest' });
+		});
+	};
 
 	/** @internal Whether the metadata of a bubble fits on its last line. */
 	@state()
@@ -867,7 +926,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const content = this.renderRoot.querySelector<HTMLElement>('.message__content');
 		const metadata = this.renderRoot.querySelector<HTMLElement>('.message__bubble-metadata');
 		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
-		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0 };
+		const clip = this.renderRoot.querySelector<HTMLElement>('.message__text-clip');
+		const long = clip !== null && this._collapses && clip.scrollHeight > this._foldedHeight(clip) + 1;
+		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0, long };
+		// Under its last line is the button, which takes the whole width: the
+		// time goes on a line of its own, folded or not.
+		if (long) return fit;
 		const deleted = this.renderRoot.querySelector('.message__deleted-text');
 		if (!content || !metadata || !probe || !(this._hasText || deleted) || !metadata.offsetWidth) return fit;
 		const style = getComputedStyle(content);
@@ -886,7 +950,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/** @internal Puts the metadata where `_measureMetadata` found it fits. */
-	_fitMetadata({ fits, room, width }: MetadataFit): void {
+	_fitMetadata({ fits, room, width, long }: MetadataFit): void {
+		this._long = long;
 		this._measuredWidth = width;
 		this._metadataFits = fits;
 		this._metadataRoom = room;
@@ -1050,6 +1115,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
+		// An answer that came in in view was read as it grew: it does not fold
+		// away once it is done.
+		if (changed.get('busy') === true && !this.busy) this._expanded = true;
 		this._watchWidth();
 		// A bare requestUpdate, such as from the translations or a move, too.
 		if (!changed.size || [...changed.keys()].some((key) => MEASURED.has(key))) this._scheduleMeasure();

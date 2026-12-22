@@ -221,6 +221,8 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message.ai-accessible-label': 'Makke mei AI',
 	'components.message.busy-label': 'Dwaande mei skriuwen',
 	'components.message.edited-label': 'Bewurke',
+	'components.message.show-more-action': 'Mear sjen litte',
+	'components.message.show-less-action': 'Minder sjen litte',
 	'components.message.deleted-text': 'Dit berjocht is fuortsmiten',
 	'components.message.not-sent-error-text': 'Net ferstjoerd',
 	'components.message.delete-action': 'Smyt fuort',

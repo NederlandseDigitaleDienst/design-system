@@ -245,6 +245,8 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.message.ai-accessible-label': 'Made with AI',
 	'components.message.busy-label': 'Writing',
 	'components.message.edited-label': 'Edited',
+	'components.message.show-more-action': 'Show more',
+	'components.message.show-less-action': 'Show less',
 	'components.message.deleted-text': 'This message was deleted',
 	'components.message.not-sent-error-text': 'Not sent',
 	'components.message.delete-action': 'Delete',

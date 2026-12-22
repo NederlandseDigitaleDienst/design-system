@@ -42,7 +42,9 @@ export default {
 		reactionPopover: '',
 		actions: 'copy',
 		showActions: false,
+		busyText: '',
 		errorText: '',
+		noCollapse: false,
 		rating: undefined,
 		busy: false,
 		unsent: false,
@@ -74,11 +76,19 @@ export default {
 		showActions: {
 			description: 'De acties in een rij onder het bericht, altijd in beeld, in plaats van ernaast bij hover en focus',
 		},
+		busyText: {
+			name: 'busy-text',
+			description: 'Zolang het bericht `busy` is: wat de assistent doet, naast de drie puntjes',
+		},
 		rating: {
 			options: ['(geen)', 'good', 'bad'],
 			mapping: { '(geen)': undefined },
 			table: { defaultValue: { summary: '(geen)' } },
 			description: 'Hoe het antwoord beoordeeld is met `rate`',
+		},
+		noCollapse: {
+			name: 'no-collapse',
+			description: 'Een lange tekst helemaal tonen, zonder "Toon meer"',
 		},
 	},
 };
@@ -93,7 +103,9 @@ const Template = ({
 	reactionPopover,
 	actions,
 	showActions,
+	busyText,
 	errorText,
+	noCollapse,
 	rating,
 	busy,
 	unsent,
@@ -112,7 +124,9 @@ const Template = ({
 		reaction-popover=${reactionPopover || nothing}
 		actions=${actions ?? nothing}
 		?show-actions=${showActions}
+		busy-text=${busyText || nothing}
 		error-text=${errorText || nothing}
+		?no-collapse=${noCollapse}
 		rating=${rating || nothing}
 		?busy=${busy}
 		?unsent=${unsent}
@@ -248,10 +262,24 @@ export const MetReactionsZonderReact = {
 	},
 };
 
+export const EenLangBericht = {
+	name: 'Een lang bericht',
+	render: () => html`
+		<nldd-message author="Anouk de Vries" datetime="2026-12-10T14:32">
+			<nldd-rich-text spacing="tight">
+				${Array.from({ length: 16 }, () => html`<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet.</p>`)}
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Een tekst van meer dan twintig regels klapt in, met "Toon meer" eronder. Met `no-collapse` staat hij helemaal in beeld.' } },
+	},
+};
+
 export const ToestandBusy = {
 	name: 'Toestand busy',
 	render: () => html`
-		<nldd-message variant="plain" author="Assistent" ai busy>
+		<nldd-message variant="plain" author="Assistent" ai busy busy-text="Raadpleegt het Handelsregister…">
 			<nldd-avatar slot="avatar" icon="ai" decorative></nldd-avatar>
 		</nldd-message>
 		<nldd-spacer size="24"></nldd-spacer>
@@ -263,7 +291,7 @@ export const ToestandBusy = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Met `busy` komt het antwoord nog binnen. Er staan drie puntjes, onder de tekst die er al is, tot het klaar is. Een schermlezer wacht op de tekst, en hoort het antwoord pas als het klaar is.' } },
+		docs: { description: { story: 'Met `busy` komt het antwoord nog binnen. Er staan drie puntjes, onder de tekst die er al is, tot het klaar is. Met `busy-text` staat ernaast wat de assistent doet, zoals de bron die hij raadpleegt. Een schermlezer wacht op de tekst, en hoort het antwoord pas als het klaar is.' } },
 	},
 };
 
