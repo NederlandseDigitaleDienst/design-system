@@ -575,6 +575,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 	override disconnectedCallback(): void {
+		this._cancelledSend = null;
 		super.disconnectedCallback();
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
@@ -614,16 +615,18 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** As when it was before the press, the focus goes to the text and a screen
 	 *  reader hears why. Focus the app moved elsewhere, also onto something in
-	 *  the composer, stays there. Whether there was an answer to give. */
-	private _answerCancelledSend(): boolean {
+	 *  the composer, stays there. Later, focus the user moved stays too, and a
+	 *  screen reader hears it only in the composer. Whether there was an answer
+	 *  to give. */
+	private _answerCancelledSend(later = false): boolean {
 		const cancelled = this._cancelledSend;
 		if (!cancelled || !this.invalid) return false;
 		this._cancelledSend = null;
 		if (performance.now() - cancelled.at > CANCEL_ANSWER_MS) return false;
 		const after = deepActiveElement();
 		const inText = after !== null && (after === this._textarea || (this._editor !== null && isWithinAcross(after, this._editor)));
-		if (after === cancelled.active || !focusIsSomewhere() || inText) this.focus();
-		if (this.errorText) {
+		if (after === cancelled.active || (!later && !focusIsSomewhere()) || inText) this.focus();
+		if (this.errorText && (!later || this._hasFocus())) {
 			this._count.cancel();
 			this._live.say(this.errorText);
 		}
@@ -696,7 +699,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (changed.has('disabled') && !this.disabled && this._focusedBeforeDisabled) this._restoreFocus();
 		// What the app finds wrong as the user sends or types, a screen reader hears
 		// at once. Without the focus here, the field says it when it gets it.
-		const answered = changed.has('invalid') && this._answerCancelledSend();
+		const answered = changed.has('invalid') && this._answerCancelledSend(true);
 		if (!answered && (changed.has('invalid') || changed.has('errorText')) && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText'))) {
 			const active = deepActiveElement();
 			if (active && isWithinAcross(active, this)) {
@@ -1293,6 +1296,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	private _send(): void {
+		this._cancelledSend = null;
 		this._editor?._settle();
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;

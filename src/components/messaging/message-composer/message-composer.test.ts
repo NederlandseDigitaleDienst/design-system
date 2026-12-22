@@ -2491,6 +2491,48 @@ describe('nldd-message-composer', () => {
 			}
 		});
 
+		it('takes an invalid that comes after the focus moved on as no answer to a cancelled send', async () => {
+			const wrapper = await fixture<HTMLElement>('<div><button>Elders</button><nldd-message-composer error-text="Haal het burgerservicenummer uit je bericht"></nldd-message-composer></div>');
+			el = wrapper as unknown as NLDDMessageComposer;
+			const composer = wrapper.querySelector('nldd-message-composer')!;
+			const elsewhere = wrapper.querySelector('button')!;
+			composer.addEventListener('send', (event) => event.preventDefault());
+			composer.value = 'Mijn nummer is 123456782';
+			await waitForUpdate(composer);
+			textarea(composer).focus();
+			await userEvent.keyboard('{Enter}');
+			// The keyboard goes away on a phone, or the user tabs on.
+			textarea(composer).blur();
+			composer.invalid = true;
+			await waitForUpdate(composer);
+			expect(composer.shadowRoot!.activeElement).toBeNull();
+			composer.invalid = false;
+			await waitForUpdate(composer);
+			textarea(composer).focus();
+			await userEvent.keyboard('{Enter}');
+			elsewhere.focus();
+			composer.invalid = true;
+			await waitForUpdate(composer);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect([document.activeElement, composer.shadowRoot!.querySelector('.message-composer__announcer')!.textContent]).toEqual([elsewhere, '']);
+		});
+
+		it('forgets a cancelled send once a send goes', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer error-text="Fout"></nldd-message-composer>');
+			let cancel = true;
+			el.addEventListener('send', (event) => { if (cancel) event.preventDefault(); });
+			el.value = 'Een';
+			await waitForUpdate(el);
+			textarea(el).focus();
+			await userEvent.keyboard('{Enter}');
+			cancel = false;
+			await userEvent.keyboard('{Enter}');
+			textarea(el).blur();
+			el.invalid = true;
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBeNull();
+		});
+
 		it('leaves the focus on what the app focuses in the composer itself as it cancels a send', async () => {
 			el = await fixture<NLDDMessageComposer>('<nldd-message-composer error-text="Haal het bestand weg"><button slot="top">Weghalen</button></nldd-message-composer>');
 			const remove = el.querySelector('button')!;
