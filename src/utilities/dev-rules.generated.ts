@@ -263,9 +263,9 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "editor-needs-name",
-		"message": "An editor needs `accessible-label`, `input-id` or a labeled nldd-form-field around it, or it has no accessible name (WCAG SC 4.1.2).",
+		"message": "An editor needs `accessible-label`, `input-id`, a labeled nldd-form-field or a named nldd-message-composer around it, or it has no accessible name (WCAG SC 4.1.2).",
 		"context": "nldd-code-editor, nldd-rich-text-editor",
-		"assert": "[accessible-label]:not([accessible-label=\"\"]), [input-id]:not([input-id=\"\"])",
+		"assert": "[accessible-label]:not([accessible-label=\"\"]), [input-id]:not([input-id=\"\"]), nldd-message-composer[accessible-label]:not([accessible-label=\"\"]) > nldd-rich-text-editor, nldd-message > nldd-rich-text-editor[slot=\"editor\"]",
 		"properties": [
 			"accessibleLabel",
 			"inputId"

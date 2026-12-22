@@ -227,7 +227,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
 
 **Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](../../nldd-design/reference.md#nldd-message) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
 
-**Markeer de momenten in het gesprek.** Zet een [`nldd-message-list-marker`](../../nldd-design/reference.md#nldd-message-list-marker) met de dag in `datetime` boven het eerste bericht van een dag, en met de dag en de tijd waar het gesprek na een uur of langer verdergaat. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag, en daar opent de lijst, en een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde.
+**Markeer de momenten in het gesprek.** Zet een [`nldd-message-list-marker`](../../nldd-design/reference.md#nldd-message-list-marker) met de dag in `datetime` boven het eerste bericht van een dag, en met de dag en de tijd waar het gesprek na een uur of langer verdergaat. "Nieuw" staat boven het eerste bericht dat de lezer nog niet zag. Zijn er meer nieuwe berichten dan er passen, dan opent de lijst daar. Een gebeurtenis als "Noor Bakker is toegevoegd" staat waar hij gebeurde.
 
 ## Bestanden en foto's
 
