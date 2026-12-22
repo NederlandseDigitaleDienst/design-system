@@ -15,6 +15,10 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Added
+
+- **`@nldd/design-system/styles/colors`** exports the color scales on their own, for a build that generates its own tokens from them, such as a static site. `@nldd/design-system/styles/variables` still includes them, so an app that imports that one changes nothing.
+
 ## [0.33.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.1...v0.33.0) (2026-12-09)
 
 ### Highlights

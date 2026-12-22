@@ -531,6 +531,7 @@
     "./styles/open-font": "./dist/css/global-open-font.css",
     "./styles/system-font": "./dist/css/global-open-font.css",
     "./styles/variables": "./dist/css/variables.css",
+    "./styles/colors": "./dist/css/colors.generated.css",
     "./styles/tokens": "./dist/css/tokens.css",
     "./styles/fouc": "./dist/css/fouc.css",
     "./styles/text": "./dist/css/text.css",

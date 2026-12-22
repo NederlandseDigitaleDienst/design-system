@@ -103,6 +103,9 @@ const exports = {
 	// the components are not tuned to a system typeface; remove after 1 March 2027.
 	'./styles/system-font': './dist/css/global-open-font.css',
 	'./styles/variables': './dist/css/variables.css',
+	// Only the color scales, for a build that generates its own tokens from them.
+	// ./styles/variables imports the same file.
+	'./styles/colors': './dist/css/colors.generated.css',
 	// Deprecated alias of ./styles/variables. Kept pointing at a wrapper that
 	// also imports the fonts, because that is what this entry used to ship.
 	'./styles/tokens': './dist/css/tokens.css',
