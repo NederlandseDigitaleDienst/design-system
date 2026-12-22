@@ -875,6 +875,25 @@ describe('nldd-message-list', () => {
 			expect(button()).toBe(at);
 		});
 
+		it('keeps the view where it is as a message above it folds', async () => {
+			await make(`${long('Bram')}${Array.from({ length: 20 }, (_, i) => message('Anouk', `Na ${i}`)).join('')}`, 'height: 500px');
+			const answer = messages()[0];
+			await vi.waitFor(() => expect(more(answer)).not.toBeNull());
+			more(answer)!.click();
+			await frame();
+			await frame();
+			scroller().scrollTop += answer.getBoundingClientRect().bottom - scroller().getBoundingClientRect().top + 40;
+			scroller().dispatchEvent(new Event('scroll'));
+			await new Promise((resolve) => setTimeout(resolve, 300));
+			const after = messages()[3];
+			const before = Math.round(after.getBoundingClientRect().top);
+			more(answer)!.click();
+			await frame();
+			await frame();
+			await frame();
+			expect(Math.round(after.getBoundingClientRect().top)).toBe(before);
+		});
+
 		it('opens a folded message it goes to before it scrolls, in one scroll', async () => {
 			await make(`${long('Bram').replace('<nldd-message', '<nldd-message id="lang"')}${Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}`, 'height: 900px');
 			const answer = messages()[0];
@@ -902,6 +921,18 @@ describe('nldd-message-list', () => {
 			await frame();
 			await frame();
 			expect(el._newCount).toBe(0);
+		});
+
+		it('counts a message as new that comes as a key scrolls up, which takes it out of view', async () => {
+			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''), 'height: 300px');
+			await vi.waitFor(() => expect(atEnd()).toBe(true));
+			scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
+			el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+			// It comes in view, and the scroll of the key then takes it out of view.
+			await Promise.resolve();
+			scroller().scrollTop -= 300;
+			await new Promise((resolve) => setTimeout(resolve, 150));
+			expect(el._newCount).toBe(1);
 		});
 	});
 

@@ -798,6 +798,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._place = { scroller, scrollTop: scroller.scrollTop, element: message, offset: this._offsetOf(message, scroller) };
 	}
 
+	/** @internal Whether the view is held on a message after this one, which a
+	 *  change in its height does not move. */
+	_holdsAfter(message: NLDDMessage): boolean {
+		const element = this._place?.element;
+		return Boolean(!this.noScroll && element && element.parentElement === this && message.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+	}
+
 	/** Moves the view along with what the reader has at the top of it. Returns
 	 *  whether it had to. */
 	private _holdPlace(scroller: HTMLElement, reattached: boolean): boolean {
@@ -1011,9 +1018,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const others = messages.filter((message) => !message.outgoing && !message.hidden);
 		if (!others.length) return;
 		if (!this._atEnd) {
-			// One that starts in view was seen, such as an answer the view stopped at.
+			// One that starts in view was seen, such as an answer the view stopped
+			// at. Not while a key scrolls up: that takes it out of view.
 			const bottom = this._active().getBoundingClientRect().bottom;
-			const unseen = others.filter((message) => message.getBoundingClientRect().top >= bottom);
+			const unseen = this._goesUp() ? others : others.filter((message) => message.getBoundingClientRect().top >= bottom);
 			if (unseen.length && !this._newCount) this._firstNew = unseen[0];
 			this._newCount += unseen.length;
 		}
