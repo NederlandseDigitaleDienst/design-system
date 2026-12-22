@@ -126,6 +126,14 @@ describe('nldd-message-list-marker', () => {
 			expect(el.shadowRoot!.querySelector('.message-list-marker__line')).not.toBeNull();
 		});
 
+		it('says nothing, without lines, for a month, a year, a day that does not exist or what it cannot read', async () => {
+			for (const value of ['2026-12', '2026', '2026-02-31', '2026-13-01', 'garbage']) {
+				await make(`datetime="${value}"`);
+				expect([text(), el.shadowRoot!.querySelector('.message-list-marker__line')], value).toEqual(['', null]);
+				cleanup(el);
+			}
+		});
+
 		it('takes a date alone as that day where you are', async () => {
 			await make(`datetime="${daysAgo(0)}"`);
 			expect(text()).toBe('Vandaag');

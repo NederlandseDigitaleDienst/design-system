@@ -130,6 +130,11 @@ describe('nldd-message-list', () => {
 		expect(messages().map((m) => m.continued)).toEqual([false, true, false, false]);
 	});
 
+	it('breaks a run where the time between two messages is long, also with spaces around the times', async () => {
+		await make('<nldd-message author="Anouk" datetime=" 2026-12-10T09:00 ">Een</nldd-message><nldd-message author="Anouk" datetime=" 2026-12-10T17:00 ">Twee</nldd-message>');
+		expect(messages().map((m) => m.continued)).toEqual([false, false]);
+	});
+
 	it('continues a run again once the role of the author is gone', async () => {
 		await make([message('Anouk', 'Een'), message('Anouk', 'Twee', 'author-role="Adviseur"'), message('Anouk', 'Drie')].join(''));
 		expect(messages().map((m) => m.continued)).toEqual([false, false, false]);

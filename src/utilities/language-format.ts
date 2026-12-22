@@ -35,6 +35,22 @@ export function hasTime(value: string | null | undefined): boolean {
 	return /\d:\d{2}/.test(value ?? '');
 }
 
+/** A `datetime` value as a date, without the spaces around it. A whole day,
+ *  as `2026-12-10`, is that day where you are. `null` for anything else: a
+ *  month or a year alone says no day, and a day that does not exist none. */
+export function parseDateTime(value: string | null | undefined): Date | null {
+	const text = (value ?? '').trim();
+	const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+	if (day) {
+		const [year, month, date] = day.slice(1).map(Number);
+		const local = new Date(year, month - 1, date);
+		return local.getMonth() === month - 1 && local.getDate() === date ? local : null;
+	}
+	if (!hasTime(text)) return null;
+	const date = new Date(text);
+	return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** A number written in the language of the element. */
 export function numberFormat(el: Element, options: Intl.NumberFormatOptions): Intl.NumberFormat {
 	return cached('number', langOf(el) ?? '', options, (locales) => new Intl.NumberFormat(locales, options));

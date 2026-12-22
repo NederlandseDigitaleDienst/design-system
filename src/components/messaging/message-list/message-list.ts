@@ -121,6 +121,7 @@ import type { MessageVariant, NLDDMessage } from '../message/message.js';
 import type { NLDDMessageListMarker } from '../message-list-marker/message-list-marker.js';
 import '../message/message.js';
 import '../message-list-marker/message-list-marker.js';
+import { parseDateTime } from '../../../utilities/language-format.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
 const CONTINUE_WITHIN = 5 * 60 * 1000;
@@ -1090,8 +1091,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// A person who takes over from an assistant under the same name shows it.
 		if (previous.ai !== message.ai || (previous.authorRole || '') !== (message.authorRole || '')) return false;
 		if (previous.outgoing !== message.outgoing || previous._shownVariant !== message._shownVariant) return false;
-		const before = Date.parse(previous.datetime);
-		const now = Date.parse(message.datetime);
+		const before = parseDateTime(previous.datetime)?.getTime() ?? NaN;
+		const now = parseDateTime(message.datetime)?.getTime() ?? NaN;
 		if (Number.isNaN(before) || Number.isNaN(now)) return true;
 		return now - before >= 0 && now - before <= CONTINUE_WITHIN;
 	}

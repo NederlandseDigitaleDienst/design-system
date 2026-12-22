@@ -21,7 +21,7 @@ function renderSystem(component: NLDDMessageListMarker): TemplateResult {
 			<span class="message-list-marker__text">
 				${component._text}
 			</span>
-			${time ? html`<time class="message-list-marker__time" datetime=${component.datetime}>${time}</time>` : nothing}
+			${time ? html`<time class="message-list-marker__time" datetime=${component.datetime.trim()}>${time}</time>` : nothing}
 		</p>
 	`;
 }

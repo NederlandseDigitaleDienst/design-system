@@ -37,7 +37,7 @@
 
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { dateTimeFormat, hasTime } from '../../../utilities/language-format.js';
+import { dateTimeFormat, hasTime, parseDateTime } from '../../../utilities/language-format.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -49,14 +49,6 @@ export type MessageListMarkerVariant = 'moment' | 'new' | 'system';
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 const DAY = 24 * 60 * 60 * 1000;
-
-/** A date alone, also a month or a year, is a day where you are, not midnight
- *  in UTC. */
-function parse(value: string): Date | null {
-	const day = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(value.trim());
-	const date = day ? new Date(Number(day[1]), Number(day[2] ?? 1) - 1, Number(day[3] ?? 1)) : new Date(value.trim());
-	return Number.isNaN(date.getTime()) ? null : date;
-}
 
 const startOfDay = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
@@ -109,7 +101,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		clearTimeout(this._midnightTimer);
 		this._midnightTimer = 0;
 		if (this.variant !== 'moment' || this.text || !this.isConnected) return;
-		const date = parse(this.datetime);
+		const date = parseDateTime(this.datetime);
 		if (!date || Math.abs(daysAgo(date)) > 1) return;
 		const now = new Date();
 		const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
@@ -126,7 +118,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 
 	/** @internal The day of `datetime`, and its time when it has one, as the language of the page writes it. */
 	get _moment(): string {
-		const date = this.datetime ? parse(this.datetime) : null;
+		const date = parseDateTime(this.datetime);
 		if (!date) return '';
 		const clock = hasTime(this.datetime) ? { hour: '2-digit', minute: '2-digit' } as const : {};
 		const time = 'hour' in clock ? dateTimeFormat(this, clock).format(date) : '';
@@ -141,13 +133,13 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	/** @internal Whether it draws a line: for a day and for `new`, not for a moment with a time. */
 	get _hasLine(): boolean {
 		if (this.variant === 'new') return true;
-		return this.variant === 'moment' && !hasTime(this.datetime);
+		return this.variant === 'moment' && (!this.datetime.trim() || (!hasTime(this.datetime) && parseDateTime(this.datetime) !== null));
 	}
 
 	/** @internal The time of a `system` marker, as the language of the page writes it. */
 	get _time(): string {
 		if (this.variant !== 'system' || !hasTime(this.datetime)) return '';
-		const date = parse(this.datetime);
+		const date = parseDateTime(this.datetime);
 		if (!date) return '';
 		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
 	}

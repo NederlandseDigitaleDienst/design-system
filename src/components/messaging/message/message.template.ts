@@ -39,7 +39,7 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 				</span>
 			` : nothing}
 			${component._isEdited ? html`<span class="message__header-edited-label">${component._t('components.message.edited-label')}</span>` : nothing}
-			${time ? html`<time class="message__header-time" datetime=${component.datetime}>${time}</time>` : nothing}
+			${time ? html`<time class="message__header-time" datetime=${component.datetime.trim()}>${time}</time>` : nothing}
 		</div>
 	`;
 }
@@ -496,7 +496,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 								aria-hidden="true"
 							>
 								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
-								${time ? html`<time datetime=${component.datetime}>${time}</time>` : nothing}
+								${time ? html`<time datetime=${component.datetime.trim()}>${time}</time>` : nothing}
 							</span>
 						` : nothing}
 						${component.editing ? renderEditor(component) : nothing}
@@ -535,7 +535,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 								aria-hidden="true"
 							>
 								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
-								${time ? html`<time datetime=${component.datetime}>${time}</time>` : nothing}
+								${time ? html`<time datetime=${component.datetime.trim()}>${time}</time>` : nothing}
 							</span>
 						` : nothing}
 						${!row && hasActions ? renderActions(component, layout) : nothing}

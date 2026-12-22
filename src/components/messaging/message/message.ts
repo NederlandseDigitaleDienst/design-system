@@ -213,7 +213,7 @@ import { getOverflowAncestors } from '@floating-ui/dom';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { langOf } from '../../../utilities/carried-context.js';
-import { dateTimeFormat, hasTime } from '../../../utilities/language-format.js';
+import { dateTimeFormat, hasTime, parseDateTime } from '../../../utilities/language-format.js';
 import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/clipboard.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree } from '../../../utilities/return-focus.js';
@@ -1682,9 +1682,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */
 	get _time(): string {
-		if (!hasTime(this.datetime)) return '';
-		const date = new Date(this.datetime);
-		if (Number.isNaN(date.getTime())) return '';
+		const date = hasTime(this.datetime) ? parseDateTime(this.datetime) : null;
+		if (!date) return '';
 		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
 	}
 
