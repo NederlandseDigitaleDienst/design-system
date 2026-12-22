@@ -169,6 +169,8 @@ export const OudereBerichtenLaden = {
 
 const ask = (event: CustomEvent<{ value: string }>): void => {
 	const composer = event.target as HTMLElement & { busy: boolean };
+	// Sent while an answer comes in: this one stops it and asks at once.
+	if (composer.busy) composer.dispatchEvent(new CustomEvent('stop'));
 	const list = composer.closest('nldd-messenger')!.querySelector('nldd-message-list')!;
 	const question = document.createElement('nldd-message');
 	question.setAttribute('author', 'Jij');

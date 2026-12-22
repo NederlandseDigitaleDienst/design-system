@@ -849,6 +849,62 @@ describe('nldd-message-list', () => {
 		await vi.waitFor(() => expect(atEnd()).toBe(true));
 	});
 
+	describe('a long message that folds', () => {
+		const long = (author: string) => `<nldd-message author="${author}" variant="plain">${Array.from({ length: 30 }, (_, i) => `<p style="margin: 0">Regel ${i}</p>`).join('')}</nldd-message>`;
+		const more = (message: NLDDMessage) => message.shadowRoot!.querySelector<HTMLElement>('.message__expand-button nldd-button');
+
+		it('keeps the view where it is as it opens at the end, and keeps its button in place as it folds', async () => {
+			await make(`${message('Anouk', 'Bericht')}${long('Bram')}`, 'height: 500px');
+			const answer = messages().at(-1)!;
+			await vi.waitFor(() => expect(more(answer)).not.toBeNull());
+			await vi.waitFor(() => expect(atEnd()).toBe(true));
+			const line = () => Math.round(answer.querySelectorAll('p')[18].getBoundingClientRect().top);
+			const before = line();
+			more(answer)!.click();
+			await frame();
+			await frame();
+			expect(line()).toBe(before);
+			const button = () => Math.round(more(answer)!.getBoundingClientRect().top);
+			scroller().scrollTop = scroller().scrollHeight;
+			scroller().dispatchEvent(new Event('scroll'));
+			await frame();
+			const at = button();
+			more(answer)!.click();
+			await frame();
+			await frame();
+			expect(button()).toBe(at);
+		});
+
+		it('opens a folded message it goes to before it scrolls, in one scroll', async () => {
+			await make(`${long('Bram').replace('<nldd-message', '<nldd-message id="lang"')}${Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}`, 'height: 900px');
+			const answer = messages()[0];
+			await vi.waitFor(() => expect(more(answer)).not.toBeNull());
+			await vi.waitFor(() => expect(atEnd()).toBe(true));
+			const scrollTo = vi.spyOn(scroller(), 'scrollTo');
+			el.goToMessage('lang');
+			await vi.waitFor(() => expect(scrollTo).toHaveBeenCalled());
+			expect(answer._expanded).toBe(true);
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			expect(scrollTo.mock.calls.length).toBe(1);
+		});
+
+		it('counts no answer as new that the view stopped at', async () => {
+			await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+			await vi.waitFor(() => expect(atEnd()).toBe(true));
+			el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy><p style="height: 100px; margin: 0">Begin</p></nldd-message>');
+			await frame();
+			await frame();
+			const answer = messages().at(-1)!;
+			answer.querySelector('p')!.style.height = '600px';
+			await frame();
+			await frame();
+			answer.busy = false;
+			await frame();
+			await frame();
+			expect(el._newCount).toBe(0);
+		});
+	});
+
 	it('opens at the end of a conversation whose latest message does not fit', async () => {
 		await make(`${message('Anouk', 'Bericht')}<nldd-message author="Bram"><p style="height: 600px; margin: 0">Een lang antwoord</p></nldd-message>`);
 		await vi.waitFor(() => expect(atEnd()).toBe(true));

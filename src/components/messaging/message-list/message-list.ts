@@ -414,10 +414,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this._seekFrom = this.firstElementChild;
 			return;
 		}
+		// Folded, it opens first: where it goes depends on its whole height.
+		if (message._long && message._collapses) message._expanded = true;
 		// Just put in and not drawn yet, such as in another conversation the app
 		// opens at it: it has no place to scroll to until it has drawn itself, and
 		// no end to be away from until the others have.
-		if (!message.hasUpdated || [...this.children].some((child) => isMessage(child) && child.hasUpdated === false)) {
+		if (!message.hasUpdated || message.isUpdatePending || [...this.children].some((child) => isMessage(child) && child.hasUpdated === false)) {
 			this._seeking = id;
 			this._seekFrom = this.firstElementChild;
 			this._goNextFrame(id);
@@ -785,6 +787,17 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return true;
 	}
 
+	/** @internal Called by a message that opens its text: the view keeps it
+	 *  where it is, also at the end, which would otherwise follow the text down. */
+	_holdAt(message: NLDDMessage): void {
+		if (this.noScroll) return;
+		this._stopGoing();
+		this._atEnd = false;
+		this._toLatest = false;
+		const scroller = this._active();
+		this._place = { scroller, scrollTop: scroller.scrollTop, element: message, offset: this._offsetOf(message, scroller) };
+	}
+
 	/** Moves the view along with what the reader has at the top of it. Returns
 	 *  whether it had to. */
 	private _holdPlace(scroller: HTMLElement, reattached: boolean): boolean {
@@ -998,8 +1011,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const others = messages.filter((message) => !message.outgoing && !message.hidden);
 		if (!others.length) return;
 		if (!this._atEnd) {
-			if (!this._newCount) this._firstNew = others[0];
-			this._newCount += others.length;
+			// One that starts in view was seen, such as an answer the view stopped at.
+			const bottom = this._active().getBoundingClientRect().bottom;
+			const unseen = others.filter((message) => message.getBoundingClientRect().top >= bottom);
+			if (unseen.length && !this._newCount) this._firstNew = unseen[0];
+			this._newCount += unseen.length;
 		}
 		// Cleared first, so the same words said twice are heard twice. Read a
 		// frame later, once the elements in the message have drawn their text.
