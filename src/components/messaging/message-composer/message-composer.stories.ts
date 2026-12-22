@@ -65,7 +65,7 @@ export default {
 			description: 'Wat er mis is met de tekst, onder het veld zolang het `invalid` is',
 		},
 		busy: {
-			description: 'Er komt een antwoord binnen: de verstuurknop wordt een stopknop die `stop` vuurt, en Enter verstuurt niets',
+			description: 'Er komt een antwoord binnen: met een leeg veld wordt de verstuurknop een stopknop die `stop` vuurt. Wat je intussen schrijft, kun je versturen',
 		},
 		invalid: {
 			description: 'De tekst haalt een controle van de app niet: de rand wordt rood, `error-text` verschijnt en er wordt niets verstuurd',

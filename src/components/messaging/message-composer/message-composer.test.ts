@@ -352,6 +352,25 @@ describe('nldd-message-composer', () => {
 		expect([sent.mock.calls.length, primaryButton(el).text, el.shadowRoot!.activeElement]).toEqual([3, 'Stop', textarea(el)]);
 	});
 
+	it('does not stop the answer with the second click of a double click on send', async () => {
+		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+		const sent = vi.fn();
+		const stopped = vi.fn();
+		el.addEventListener('send', sent);
+		el.addEventListener('stop', stopped);
+		type(el, 'Nog een vraag');
+		await el.updateComplete;
+		await userEvent.dblClick(primaryButton(el));
+		await el.updateComplete;
+		expect([sent.mock.calls.length, stopped.mock.calls.length, primaryButton(el).text]).toEqual([1, 0, 'Stop']);
+		// A key stops it at once; a click once the half second is over.
+		primaryButton(el).dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 0 }));
+		expect(stopped).toHaveBeenCalledOnce();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await userEvent.click(primaryButton(el));
+		expect(stopped).toHaveBeenCalledTimes(2);
+	});
+
 	it('sends nothing while Enter is held down, also after a press that brought the focus here', async () => {
 		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
 		const sent = vi.fn((event: Event) => event.preventDefault());
@@ -2349,6 +2368,22 @@ describe('nldd-message-composer', () => {
 			slotted.remove();
 			await waitForUpdate(el);
 			expect([line.hidden, editor.describedByParts]).toEqual([true, []]);
+		});
+
+		it('shows and describes a line whose text comes into its slot later, such as a translation', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer><nldd-text slot="supporting-text"><p></p></nldd-text></nldd-message-composer>');
+			const line = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__supporting-text')!;
+			expect(line.hidden).toBe(true);
+			el.querySelector('p')!.textContent = 'Antwoorden kunnen fouten bevatten';
+			await vi.waitFor(() => expect(line.hidden).toBe(false));
+			const ids = textarea(el).getAttribute('aria-describedby')!.split(' ');
+			expect(ids).toContain('supporting-text');
+			// Moved: it still follows the text.
+			const parent = el.parentElement!;
+			el.remove();
+			parent.append(el);
+			el.querySelector('p')!.textContent = '';
+			await vi.waitFor(() => expect(line.hidden).toBe(true));
 		});
 
 		it('shows no line without error-text', async () => {

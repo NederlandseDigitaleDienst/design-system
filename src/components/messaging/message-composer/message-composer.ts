@@ -97,8 +97,10 @@
  * fires `stop`. What you write meanwhile you can send, with Enter or the send
  * button that comes back with the text: the app decides whether it goes after
  * the answer or stops it, and cancels `send` when it can take nothing now,
- * which keeps the text in the field. A press on the stop button leaves the
- * focus where it is. Clear `busy` when the answer is in: focus on the stop
+ * which keeps the text in the field. For half a second after it comes, the
+ * stop button takes no click of a mouse or a finger: the second click of a
+ * double click on send does not stop the answer. A key or a screen reader
+ * stops it at once. A press on the stop button leaves the focus where it is. Clear `busy` when the answer is in: focus on the stop
  * button then goes to the field, after a key or a mouse. After a tap it does
  * not, as focus in the field would open the keyboard.
  *
@@ -220,6 +222,10 @@ const OVERLAY = ':popover-open, dialog[open]';
 /** How long the files of an `attach` are awaited: one the app has not shown by
  *  then, it refused. */
 const FILES_WAIT_MS = 2000;
+
+/** How long a stop button that just came takes no click of a mouse or a
+ *  finger, in ms: about the time of a double click. */
+const STOP_AFTER = 500;
 
 /** What a press in the formatting toolbar is for. */
 const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
@@ -546,6 +552,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._watchAttachments();
 		this._watchSize();
 		this._watchDrops();
+		this._watchSupportingText();
 		// An editor defined while it was out of the page gets its class after this.
 		queueMicrotask(this._takeEditor);
 	}
@@ -561,6 +568,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		super.disconnectedCallback();
 		this._attachmentsObserver?.disconnect();
 		this._attachmentsObserver = null;
+		this._supportingObserver?.disconnect();
+		this._supportingObserver = null;
 		this._unwatchDrops();
 		sizeObserver.unobserveAll(this);
 		measurePass.cancel(this);
@@ -606,6 +615,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _focusedBeforeDisabled = false;
 	/** Whether the stop button showed at the last update. */
 	private _stopped = false;
+	/** When the stop button came, where the send button was just clicked: the
+	 *  second click of a double click does not stop the answer. */
+	private _stopCameAt = -Infinity;
 
 	private _restoreFocus(): void {
 		this._focusedBeforeDisabled = false;
@@ -633,6 +645,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (changed.has('disabled') && this.disabled) this._focusedBeforeDisabled = this._hasFocus();
 		const swaps = this._stops !== this._stopped;
 		this._stopped = this._stops;
+		if (swaps && this._stops) this._stopCameAt = performance.now();
 		const leaves = swaps || (!this.busy && !this._canSend);
 		if (leaves && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
 	}
@@ -692,9 +705,27 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this._supportingSlotText || this.supportingText;
 	}
 
+	/** What is in `supporting-text`, whose text can come later than the element,
+	 *  such as a translation: no slotchange says so. */
+	private _supportingObserver: MutationObserver | null = null;
+
 	/** @internal */
-	_handleSupportingTextSlotChange = (event: Event): void => {
-		const elements = (event.target as HTMLSlotElement).assignedElements();
+	_handleSupportingTextSlotChange = (): void => {
+		this._watchSupportingText();
+	};
+
+	private _watchSupportingText(): void {
+		this._supportingObserver?.disconnect();
+		const slot = this.renderRoot.querySelector<HTMLSlotElement>('slot[name="supporting-text"]');
+		const elements = slot?.assignedElements() ?? [];
+		this._readSupportingText();
+		if (!elements.length) return;
+		this._supportingObserver ??= new MutationObserver(this._readSupportingText);
+		for (const element of elements) this._supportingObserver.observe(element, { childList: true, subtree: true, characterData: true });
+	}
+
+	private _readSupportingText = (): void => {
+		const elements = this.renderRoot.querySelector<HTMLSlotElement>('slot[name="supporting-text"]')?.assignedElements() ?? [];
 		this._supportingSlotText = elements.map((element) => element.textContent!.replace(/\s+/g, ' ').trim()).join(' ').trim();
 	};
 
@@ -1191,7 +1222,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	/** @internal */
-	_handleStopClick = (): void => {
+	_handleStopClick = (event: MouseEvent): void => {
+		// A click of a mouse or a finger, which a keyboard and a screen reader
+		// make with a detail of 0: they stop at once.
+		if (event.detail > 0 && performance.now() - this._stopCameAt < STOP_AFTER) return;
 		// Held down, Enter would stop again and again.
 		ignoreHeldKey();
 		this.dispatchEvent(new CustomEvent('stop', { bubbles: true, composed: true }));

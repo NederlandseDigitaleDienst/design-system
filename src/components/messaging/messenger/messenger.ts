@@ -193,7 +193,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _handleSend = (event: Event): void => {
 		if (!this._holds) return;
 		// Only the composer's own: the `send` of an editor in it is a request the
-		// composer may still turn down, as empty, busy, invalid or too long.
+		// composer may still turn down, as empty, invalid or too long.
 		// It can stand in the shadow root of an element of the app.
 		const path = event.composedPath();
 		if ((path[0] as Element).localName !== 'nldd-message-composer') return;
