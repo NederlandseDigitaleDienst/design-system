@@ -91,6 +91,11 @@ describe('nldd-message-list-marker', () => {
 			el.datetime = `${year - 1}-03-05T16:02`;
 			await waitForUpdate(el);
 			expect(text()).toBe(`5 maart ${year - 1} om 16:02`);
+			// As many backends write it, with a space, and without a line.
+			el.datetime = `${daysAgo(0)} 14:32`;
+			await waitForUpdate(el);
+			expect(text()).toBe('Vandaag 14:32');
+			expect(el.shadowRoot!.querySelector('.message-list-marker__line')).toBeNull();
 		});
 
 		it('writes an older day as a date, in the language of the page, with the year when it is not this one', async () => {
@@ -161,10 +166,18 @@ describe('nldd-message-list-marker', () => {
 			expect(shadow.querySelector('time')!.textContent).toBe('09:10');
 			expect(shadow.querySelector('h2, .message-list-marker__line')).toBeNull();
 			expect(shadow.querySelector('p')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Noor Bakker is toegevoegd 09:10');
+			el.datetime = `${daysAgo(0)} 09:12`;
+			await waitForUpdate(el);
+			expect(shadow.querySelector('time')!.textContent).toBe('09:12');
 		});
 
-		it('takes null and undefined as no moment', async () => {
+		it('takes null and undefined as no moment, also for a day', async () => {
 			for (const datetime of [null, undefined]) {
+				await make('datetime="2026-12-10"');
+				(el as unknown as { datetime: unknown }).datetime = datetime;
+				await el.updateComplete;
+				expect(text()).toBe('');
+				cleanup(el);
 				await make('variant="system" text="Noor Bakker is toegevoegd"');
 				(el as unknown as { datetime: unknown }).datetime = datetime;
 				el.text = 'Bram is weg';

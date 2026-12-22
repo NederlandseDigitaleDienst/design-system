@@ -894,6 +894,10 @@ describe('nldd-message', () => {
 		el.datetime = '2026-12-10T14:32';
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector('time')).not.toBeNull();
+		// As many backends write it, with a space.
+		el.datetime = '2026-12-10 14:32';
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector('time')).not.toBeNull();
 	});
 
 	it('marks a plain message as a pointer does while the keyboard focus is in it, with the tooltip of its action', async () => {

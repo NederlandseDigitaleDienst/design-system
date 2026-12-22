@@ -29,6 +29,12 @@ export function dateTimeFormat(el: Element, options: Intl.DateTimeFormatOptions)
 	return cached('date', langOf(el) ?? '', options, (locales) => new Intl.DateTimeFormat(locales, options));
 }
 
+/** Whether a `datetime` value is a day alone, as `2026-12-10`, with no time
+ *  to show: read by `Date`, it would be midnight in UTC. */
+export function isDayAlone(value: string | null | undefined): boolean {
+	return /^\d{4}-\d{2}-\d{2}$/.test(value ?? '');
+}
+
 /** A number written in the language of the element. */
 export function numberFormat(el: Element, options: Intl.NumberFormatOptions): Intl.NumberFormat {
 	return cached('number', langOf(el) ?? '', options, (locales) => new Intl.NumberFormat(locales, options));
