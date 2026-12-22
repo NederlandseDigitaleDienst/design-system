@@ -216,7 +216,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (!this._holds) return;
 		if ((event as CustomEvent<{ action?: string }>).detail?.action !== 'retry') return;
 		const message = event.target instanceof Element ? event.target.closest<NLDDMessage>('nldd-message') : null;
-		if (!message?.unsent || !this.contains(message)) return;
+		if (!message?.unsent || !this._messages.includes(message)) return;
 		event.preventDefault();
 		event.stopPropagation();
 		this._repeatStatus();
@@ -308,8 +308,21 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 			?? this.querySelector<NLDDMessageList>(':scope > nldd-message-list');
 	}
 
-	/** The list it told it is in a messenger. */
+	/** The list it told it is in this messenger. */
 	private _heldList: NLDDMessageList | null = null;
+
+	/** The messages in it, also in a list that comes in through a slot. */
+	private get _messages(): NLDDMessage[] {
+		const list = this._list;
+		const messages = new Set(this.querySelectorAll<NLDDMessage>('nldd-message'));
+		if (list) for (const message of list.querySelectorAll<NLDDMessage>('nldd-message')) messages.add(message);
+		return [...messages];
+	}
+
+	/** A message offers no trying again while it cannot send. */
+	private _holdMessages(): void {
+		for (const message of this._messages) message._held = this._holds;
+	}
 
 	private _watch(): void {
 		this._resize?.disconnect();
@@ -357,9 +370,13 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	_handleSlotChange = (): void => {
 		const list = this._list;
 		if (list !== this._heldList) {
-			if (this._heldList) this._heldList._inMessenger = false;
-			if (list) list._inMessenger = true;
+			if (this._heldList?._messenger === this) {
+				this._heldList._messenger = null;
+				for (const message of this._heldList.querySelectorAll<NLDDMessage>('nldd-message')) message._held = false;
+			}
+			if (list) list._messenger = this;
 			this._heldList = list;
+			this._holdMessages();
 		}
 		this._lend();
 	};
@@ -389,7 +406,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.toggleAttribute('data-fills', this._fills);
 		if (changed.has('height') || changed.has('_inPage')) this._holdOverscroll();
 		if (changed.has('reconnecting') || changed.has('closed')) {
-			for (const message of this.querySelectorAll<NLDDMessage>('nldd-message')) message._held = this._holds;
+			this._holdMessages();
 		}
 		// The surface under the messages can be another one now.
 		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();

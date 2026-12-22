@@ -120,6 +120,7 @@ import { messageListStyles } from './message-list.styles.js';
 import { messageListTemplate } from './message-list.template.js';
 import type { MessageVariant, NLDDMessage } from '../message/message.js';
 import type { NLDDMessageListMarker } from '../message-list-marker/message-list-marker.js';
+import type { NLDDMessenger } from '../messenger/messenger.js';
 import '../message/message.js';
 import '../message-list-marker/message-list-marker.js';
 import { parseDateTime } from '../../../utilities/language-format.js';
@@ -222,15 +223,19 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@state()
 	_scrollsItself = false;
 
-	/** @internal Set by the nldd-messenger the list is in, also through a slot of
-	 *  an element of the app: there it scrolls, whatever its attributes say. */
+	/** @internal The nldd-messenger the list is in, also through a slot of an
+	 *  element of the app: there it scrolls, whatever its attributes say. */
 	@state()
-	_inMessenger = false;
+	_messenger: NLDDMessenger | null = null;
 
 	/** @internal Whether the list scrolls its messages, or grows with them. */
 	get _scrolls(): boolean {
-		return this.scrollable || this._inMessenger;
+		return this.scrollable || Boolean(this._messenger);
 	}
+
+	/** Asked for the latest before it rendered, without a scroller yet: a
+	 *  messenger it comes in through a slot may still make it scroll. */
+	private _latestAsked = false;
 
 	/** @internal Whether the list stands on the surface a bubble has itself. */
 	@state()
@@ -410,6 +415,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (records.length) this._handleMutations(records);
 		this._stopGoing();
 		this._toLatest = false;
+		this._latestAsked = false;
 		// The app chose where to go: no longer the new messages.
 		this._opening = false;
 		const message = this._messageById(id);
@@ -531,11 +537,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// Straight in a messenger it scrolls from its first update on, so it opens
 		// at the latest message or the new ones. The messenger says so itself once
 		// its slot has the list, also for a list it gets through another slot.
-		if (this.parentElement?.localName === 'nldd-messenger') this._inMessenger = true;
+		if (this.parentElement?.localName === 'nldd-messenger') this._messenger = this.parentElement as NLDDMessenger;
 		if (!this.hasUpdated) return;
-		// Moved with the messenger, it keeps the pane it was lent; moved out, it
-		// scrolls in its own. The messenger is moved first, and lends nothing again.
-		if (this._lent?.contains(this.assignedSlot)) this._listenTo(this._lent, true);
+		// Moved with the messenger, it keeps the pane it was lent, also through a
+		// slot of an element of the app; moved out, it scrolls in its own. The
+		// messenger is moved first, and lends nothing again.
+		if (this._lent && this._inLent(this._lent)) this._listenTo(this._lent, true);
 		else this._lent = null;
 		// Moved in the DOM: `firstUpdated` does not come again. Out of the page
 		// the scroller lost its scroll, so the place of the reader is put back.
@@ -546,8 +553,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	override firstUpdated(): void {
 		// Unless the app already went to a message in it, or to the latest.
 		this._opening = !this._seeking && !this._toLatest;
-		// Without a scroller of its own the page goes there.
-		if (this._toLatest && !this._scrolls) this._lastShown()?.scrollIntoView({ block: 'end' });
+		// Without a scroller of its own the page goes there, a frame later: a
+		// messenger it comes in through a slot finds it in the meantime.
+		if (this._toLatest && !this._scrolls) {
+			this._latestAsked = true;
+			requestAnimationFrame(() => {
+				if (this._latestAsked && !this._scrolls) this._lastShown()?.scrollIntoView({ block: 'end' });
+				this._latestAsked = false;
+			});
+		}
 		this._toLatest = false;
 		this._fresh = true;
 		this._watch();
@@ -557,8 +571,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// Into a messenger after it grew with the page: there it opens as it
 		// would have, at the new messages or the latest, unless the app went
 		// somewhere already. Only `scrollable` keeps the place it is at.
-		if (this.hasUpdated && changed.has('_inMessenger') && !changed.get('_inMessenger') && this._inMessenger && !this.scrollable) {
-			this._opening = !this._seeking && !this._going;
+		if (this.hasUpdated && changed.has('_messenger') && !changed.get('_messenger') && this._messenger && !this.scrollable) {
+			if (this._latestAsked) this._goToEnd();
+			else this._opening = !this._seeking && !this._going;
+			this._latestAsked = false;
 		}
 		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__go-to-latest-button'));
 		if (changed.has('_atEnd') && this._atEnd) this._clearNew();
@@ -582,7 +598,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			if (this._seeking && this.firstElementChild === this._seekFrom && !this._messageById(this._seeking)) this._stopSeeking();
 			this._askForOlder();
 		}
-		if (changed.has('scrollable') || changed.has('_inMessenger')) this._handleResize();
+		if (changed.has('scrollable') || changed.has('_messenger')) this._handleResize();
 	}
 
 	override disconnectedCallback(): void {
@@ -665,6 +681,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** @internal Scrolls the messages in `scroller` instead of its own pane, or
 	 *  in its own again with null. The nldd-messenger lends its pane on a low
 	 *  screen. */
+	/** Whether the list is in the pane, straight or through the slots it is
+	 *  passed along. */
+	private _inLent(pane: HTMLElement): boolean {
+		for (let slot = this.assignedSlot; slot; slot = slot.assignedSlot) {
+			if (pane.contains(slot)) return true;
+		}
+		return false;
+	}
+
 	_scrollIn(scroller: HTMLElement | null): void {
 		if (scroller === this._lent) return;
 		this._listenTo(this._lent, false);

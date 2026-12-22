@@ -1090,7 +1090,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super.connectedCallback();
 		// Only as it comes in: a move does not grow it from nothing again.
 		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
-		this._held = Boolean(this.closest<NLDDMessenger>('nldd-messenger')?._holds);
+		this._held = Boolean((this.closest<NLDDMessenger>('nldd-messenger') ?? this._list?._messenger)?._holds);
 		this._hiddenObserver = new MutationObserver(this._handleHidden);
 		this._hiddenObserver.observe(this, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 		// Before the first slotchange, so the button to copy does not come in later.
