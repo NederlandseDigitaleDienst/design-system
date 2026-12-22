@@ -66636,6 +66636,16 @@
                 }
               },
               "description": "Drops a text that is waiting to be said."
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Leaves a text that waits to its frames: the region moves with the host,\nand written at once it would not be announced."
             }
           ]
         }
