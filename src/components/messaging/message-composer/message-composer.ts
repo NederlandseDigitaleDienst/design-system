@@ -42,11 +42,12 @@
  * Cmd/Ctrl+Enter sends from a code block too, and checks a task on a task line.
  *
  * Sending fires `send` with the text. The composer then empties the field and
- * keeps focus in it, so the next message can follow; cancel the event to keep
- * the text, for instance when sending failed. Empty text, or only spaces, is
- * not sent: the press puts focus in the field. A press on another button,
- * such as the paperclip or the cross of an attachment, leaves the focus where
- * it is, so on a phone it does not open the keyboard. In a form, sending
+ * puts focus in it, so the next message can follow; on a touch screen only
+ * when the focus was in the text, so a closed keyboard stays closed. Cancel
+ * the event to keep the text, for instance when sending failed. Empty text, or
+ * only spaces, is not sent: the press puts focus in the field. A press on
+ * another button, such as the paperclip or the cross of an attachment, leaves
+ * the focus where it is, so on a phone it does not open the keyboard. In a form, sending
  * submits the form, with the text under `name`, before the field is emptied. A
  * form with another field that is not valid sends nothing: it shows what is
  * wrong there, and the text stays.
@@ -137,7 +138,7 @@
  * @slot start - Controls before the text, such as a menu with more options. A control that adds a file goes in `attachment-action`, with `attachable`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
- * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text). Cancelable: cancel it to keep the text in the field.
+ * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). Cancelable: cancel it to keep the text in the field.
  * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files }, an array of File). Show each as an nldd-attachment in `attachments`.
  * @fires stop - When the user presses the stop button, while `busy`
  * @fires input - When the user changes the text (detail: { value })
@@ -778,13 +779,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (shortcutsAvailable()) this.focus();
 	}
 
-	/** The attachments of the message, in the slot itself or in an element there. */
+	/** The attachments of the message, in the slot itself or in a plain element
+	 *  there: not in the shadow root of one. */
 	private get _attachments(): HTMLElement[] {
 		return [...this.querySelectorAll<HTMLElement>(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')];
 	}
 
 	private _watchAttachments(): void {
-		this._attachmentsObserver?.disconnect();
 		const sync = (): void => {
 			const attachments = this._attachments;
 			this._hasAttachments = attachments.length > 0;
@@ -827,8 +828,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			.join(', '));
 		// Its module can load after this one, such as with the autoloader. Until
 		// then it does not say whether it is refused.
-		if (customElements.get('nldd-attachment')) say();
-		else void customElements.whenDefined('nldd-attachment').then(say);
+		void customElements.whenDefined('nldd-attachment').then(say);
 	}
 
 	/** Past the limit the form gets no value it would refuse. */
@@ -1132,10 +1132,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	private _send(): void {
-		if (this.disabled || this.busy) return;
+		if (this.busy) return;
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
-		const value = this.value;
+		// Only spaces next to a file is no text.
+		const value = this.value.trim() ? this.value : '';
 		if (!this._canSend) {
 			this.focus();
 			return;
@@ -1164,6 +1165,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			composed: true,
 			cancelable: true,
 		});
+		// On a touch screen the keyboard stays as it was: open only with the text.
+		const active = deepActiveElement();
+		const refocus = !isTouchMode() || (active !== null && (active === this._textarea || (this._editor !== null && isWithinAcross(active, this._editor))));
 		if (!this.dispatchEvent(send)) return;
 		// What the user took out and the app left goes with the message now.
 		this._filesToCome = 0;
@@ -1182,7 +1186,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			});
 		}
 		this.commitFormValue();
-		this.focus();
+		if (refocus) this.focus();
 	}
 
 	override render() {

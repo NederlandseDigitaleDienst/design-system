@@ -69,7 +69,7 @@ export class EmbeddedEditorController implements ReactiveController {
 
 	hostConnected(): void {
 		// Moved in the DOM: the slot keeps its editor, and no slotchange comes again.
-		if (this.editor) this._watch();
+		this._watch();
 	}
 
 	hostDisconnected(): void {

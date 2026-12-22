@@ -287,6 +287,39 @@ describe('nldd-message-composer', () => {
 		}
 	});
 
+	it('leaves a closed keyboard closed after a tap on send, and keeps an open one', async () => {
+		el = await fixture('<nldd-message-composer accessible-label="Bericht"></nldd-message-composer>');
+		await waitForUpdate(el);
+		try {
+			document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+			type(el, 'Hallo');
+			await waitForUpdate(el);
+			(document.activeElement as HTMLElement | null)?.blur();
+			primaryButton(el).click();
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBeNull();
+			type(el, 'Nog een');
+			textarea(el).focus();
+			await waitForUpdate(el);
+			primaryButton(el).click();
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+		} finally {
+			_resetInputModalityForTesting();
+		}
+	});
+
+	it('sends only spaces next to a file as no text', async () => {
+		el = await fixture('<nldd-message-composer attachable><nldd-attachment slot="attachments" text="Offerte.pdf"></nldd-attachment></nldd-message-composer>');
+		await waitForUpdate(el);
+		const sent = vi.fn((event: CustomEvent) => event.detail.value);
+		el.addEventListener('send', sent as unknown as EventListener);
+		type(el, '   ');
+		await waitForUpdate(el);
+		pressEnter(textarea(el));
+		expect(sent).toHaveReturnedWith('');
+	});
+
 	it('turns the send button into a stop button while busy, and Enter sends nothing', async () => {
 		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
 		const sent = vi.fn();
