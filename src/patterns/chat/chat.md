@@ -56,7 +56,7 @@ function toParagraphs(value) {
 richText.replaceChildren(...toParagraphs(event.detail.value));
 ```
 
-Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) of van een assistent, zet die dan om met een Markdown-renderer en haal de HTML daarna door een sanitizer.
+Is de tekst Markdown, uit een [`nldd-rich-text-editor`](/componenten/rich-text-editor/) of van een assistent, zet die dan om met een Markdown-renderer en haal de HTML daarna door een sanitizer. De editor markeert tekst met `==tekst==`, en dat kent standaard-Markdown niet: leert je renderer het niet lezen, zet dan `no-text-highlight` op de editor. Anders ziet iemand een markering in het veld en isgelijktekens in het bericht.
 
 **Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](/componenten/message/) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
 

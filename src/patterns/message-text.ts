@@ -21,7 +21,25 @@ export function fromTyped(value: string): HTMLElement {
 	}));
 }
 
-const marked = new Marked({ breaks: true });
+/** Not inside a word, as `_` and the editor's `==`. */
+const HIGHLIGHT = /^==(?![\s=])((?:\\.|[^\\=]|=(?!=))+?)(?<!\s)==(?![\p{L}\p{N}])/u;
+
+/** `==text==` as marked text, which the editor writes and standard Markdown
+ *  does not know: a renderer without it sets `no-text-highlight` on the editor. */
+const marked = new Marked({ breaks: true }).use({
+	extensions: [{
+		name: 'highlight',
+		level: 'inline',
+		start: (source) => source.match(/(?<![\p{L}\p{N}])==/u)?.index,
+		tokenizer(source) {
+			const match = HIGHLIGHT.exec(source);
+			if (match) return { type: 'highlight', raw: match[0], tokens: this.lexer.inlineTokens(match[1]) };
+		},
+		renderer(token) {
+			return `<mark>${this.parser.parseInline(token.tokens!)}</mark>`;
+		},
+	}],
+});
 
 /**
  * The Markdown of an nldd-rich-text-editor as the text of a message. Markdown can

@@ -14,6 +14,7 @@ describe('de tekst van een bericht', () => {
 
 	it('maakt van Markdown opmaak, zonder wat een script kan draaien', () => {
 		expect(fromMarkdown('Er **mist**\nnog een foto').innerHTML.trim()).toBe('<p>Er <strong>mist</strong><br>nog een foto</p>');
+		expect(fromMarkdown('Let op: ==vóór **morgen**== insturen, a==b en \\==niet==').innerHTML.trim()).toBe('<p>Let op: <mark>vóór <strong>morgen</strong></mark> insturen, a==b en ==niet==</p>');
 		const unsafe = fromMarkdown('[a](javascript:alert(1)) <img src="/x" onerror="alert(1)"> <script>alert(1)</script>');
 		expect(unsafe.querySelector('script, [onerror], [href]')).toBeNull();
 	});

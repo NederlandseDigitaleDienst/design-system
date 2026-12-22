@@ -223,7 +223,7 @@ function toParagraphs(value) {
 richText.replaceChildren(...toParagraphs(event.detail.value));
 ```
 
-Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) of van een assistent, zet die dan om met een Markdown-renderer en haal de HTML daarna door een sanitizer.
+Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) of van een assistent, zet die dan om met een Markdown-renderer en haal de HTML daarna door een sanitizer. De editor markeert tekst met `==tekst==`, en dat kent standaard-Markdown niet: leert je renderer het niet lezen, zet dan `no-text-highlight` op de editor. Anders ziet iemand een markering in het veld en isgelijktekens in het bericht.
 
 **Kies per bericht wat er kan.** Noem in `actions` wat er met een [`nldd-message`](../../nldd-design/reference.md#nldd-message) kan. Het bericht kiest de volgorde, het icoon en de tekst, zodat elke app ze hetzelfde laat zien. Een actie van je eigen app gaat in het menu van het bericht. Mis je een actie die elke app nodig heeft, vraag hem dan aan in plaats van een eigen knop naast het bericht te zetten.
 
@@ -538,6 +538,6 @@ Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die 
 
 ## Regels
 
-`nldd lint` controleert dit:
+Hints: zo is het bedoeld. Die laten niets falen.
 
-- `attachment-needs-alt`: An image in a message needs `alt`: without it a screen reader hears only the file name. Let the sender write it with `describable` on the attachment in the composer, and send it along.
+- `attachment-needs-alt`: Give an image in a message the `alt` its sender wrote: without it a screen reader hears only the file name. Let them write it with `describable` on the attachment in the composer, and send it along.
