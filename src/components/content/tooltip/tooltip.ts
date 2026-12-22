@@ -250,6 +250,8 @@ export class NLDDTooltip extends LitElement {
 			this._updatePosition();
 		}
 		if (changed.has('timing') && this.timing === 'never') {
+			// Shown for the keyboard, it comes back when it turns on again.
+			this._missedFocus = this._interest.focused && this._visible;
 			// A pending show would otherwise open it after all.
 			this._interest.reset();
 			if (this._visible) this._visible = false;
@@ -385,6 +387,7 @@ export class NLDDTooltip extends LitElement {
 	 * `open` is the consumer's programmatic feedback state (e.g. "Gekopieerd"),
 	 * which activation must not cancel. */
 	_handleTriggerActivate(): void {
+		this._missedFocus = false;
 		if (this.open) return;
 		this._interest.close();
 	}
