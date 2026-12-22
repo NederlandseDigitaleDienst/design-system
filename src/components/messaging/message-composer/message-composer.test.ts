@@ -690,6 +690,55 @@ describe('nldd-message-composer', () => {
 		});
 	});
 
+	it('completes a link address being typed in the editor before the send button sends it', async () => {
+		el = await fixture<NLDDMessageComposer>('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+		await waitForUpdate(el);
+		const editor = el.querySelector('nldd-rich-text-editor')! as unknown as NLDDRichTextEditor & { view: EditorView };
+		editor.value = '[site]()';
+		await waitForUpdate(el);
+		await waitForUpdate(editor);
+		const at = editor.view.state.doc.length - 1;
+		editor.view.dispatch({ changes: { from: at, insert: 'example.nl' }, selection: { anchor: at + 'example.nl'.length }, userEvent: 'input.type' });
+		await waitForUpdate(el);
+		const sent: string[] = [];
+		el.addEventListener('send', (event) => sent.push((event as CustomEvent<{ value: string }>).detail.value));
+		primaryButton(el).click();
+		expect(sent).toEqual(['[site](https://example.nl)']);
+	});
+
+	it('takes the focus to its text when a form with it is not valid, also with an editor and attachable', async () => {
+		for (const editor of ['', '<nldd-rich-text-editor></nldd-rich-text-editor>']) {
+			const form = await fixture<HTMLFormElement>(`<form><nldd-message-composer name="bericht" maxlength="5" attachable value="Te lange tekst">${editor}</nldd-message-composer><button>Verstuur</button></form>`);
+			const composer = form.querySelector('nldd-message-composer')!;
+			await waitForUpdate(composer);
+			await waitForUpdate(composer);
+			expect(form.reportValidity(), editor).toBe(false);
+			const active = composer._editor ? composer._editor.shadowRoot!.activeElement : composer.shadowRoot!.activeElement;
+			expect(active?.matches('.cm-content, textarea'), editor).toBe(true);
+			cleanup(form);
+		}
+	});
+
+	it('puts the caret after a draft that comes in with the editor, or that the app sets on it', async () => {
+		for (const markup of [
+			'<nldd-message-composer value="Mijn concept"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>',
+			'<nldd-message-composer><nldd-rich-text-editor value="Mijn concept"></nldd-rich-text-editor></nldd-message-composer>',
+			'<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>',
+		]) {
+			el = await fixture<NLDDMessageComposer>(markup);
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor')! as unknown as NLDDRichTextEditor & { view: EditorView };
+			if (!editor.value) {
+				editor.value = 'Mijn concept';
+				await waitForUpdate(el);
+			}
+			await waitForUpdate(editor);
+			el.focus();
+			expect(editor.view.state.selection.main.head, markup).toBe('Mijn concept'.length);
+			cleanup(el);
+		}
+	});
+
 	it('puts the caret after a text the app set, on focus() or Tab, and leaves it where the user put it', async () => {
 		for (const editor of ['', '<nldd-rich-text-editor></nldd-rich-text-editor>']) {
 			const wrapper = await fixture<HTMLElement>(`<div><button>Voor</button><nldd-message-composer>${editor}</nldd-message-composer></div>`);
@@ -1732,6 +1781,23 @@ describe('nldd-message-composer', () => {
 				await el.updateComplete;
 				expect(added).toEqual([['Offerte.pdf']]);
 				expect(dropArea()).toBeNull();
+			} finally {
+				cleanup(messenger);
+			}
+		});
+
+		it('puts the focus in the text after a drop, but leaves it in a field elsewhere', async () => {
+			const messenger = await fixture<HTMLElement>('<nldd-messenger><div>Gesprek <input aria-label="Bewerk"></div><nldd-message-composer slot="footer" attachable></nldd-message-composer></nldd-messenger>');
+			try {
+				el = messenger.querySelector('nldd-message-composer')!;
+				await waitForUpdate(el);
+				const conversation = messenger.querySelector('div')!;
+				drag('drop', conversation, carrying([pdf()]));
+				expect(el.shadowRoot!.activeElement).toBe(textarea(el));
+				const field = messenger.querySelector('input')!;
+				field.focus();
+				drag('drop', conversation, carrying([pdf()]));
+				expect(document.activeElement).toBe(field);
 			} finally {
 				cleanup(messenger);
 			}

@@ -118,6 +118,11 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 		this.view?.focus();
 	}
 
+	/** @internal The element that takes the text, once the editor is drawn. */
+	_editable(): HTMLElement | undefined {
+		return this.view?.contentDOM;
+	}
+
 	/** @internal Puts the caret after the last character, without the focus. */
 	_moveCaretToEnd(): void {
 		this.view?.dispatch({ selection: { anchor: this.view.state.doc.length } });

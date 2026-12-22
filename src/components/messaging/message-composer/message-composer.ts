@@ -58,9 +58,12 @@
  * with the files, and the composer does nothing else with them: show each as an
  * nldd-attachment and upload it. Check the type and the size there, for every
  * file: `accept` only filters the file picker, as on a native input, and what is
- * dropped or pasted can be anything. A dropped folder is left out. A control of
- * your own in `attachment-action`, such as a plus with a menu, takes the place
- * of the paperclip: call `showAttachmentPicker()` from it.
+ * dropped or pasted can be anything. A dropped folder is left out. With the
+ * files the focus goes to the text, so you can write what goes with them, but
+ * not from a field elsewhere, such as a message you are editing, nor on a
+ * touch screen. A control of your own in `attachment-action`, such as a plus
+ * with a menu, takes the place of the paperclip: call `showAttachmentPicker()`
+ * from it.
  *
  * Files and images the user adds go in `attachments`, each an nldd-attachment
  * with `dismissible`. They stand in one row above the text, which scrolls
@@ -451,9 +454,19 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  the editor has updated. */
 	private _editorValue: ReactiveController = {
 		hostUpdated: () => {
+			// The editor is drawn anew when it moves: the form points at the new one.
+			this.commitValidity();
 			if (!this._editor || this._editor.value === this._editorValueSeen) return;
 			this._editorValueSeen = this._editor.value;
-			if (this._editor.value !== this.value) this.value = this._editor.value;
+			if (this._editor.value === this.value) return;
+			this.value = this._editor.value;
+			// A draft put back goes on after its text, as with a value set on the
+			// composer, once the editor drew it: a controller hears of the update
+			// before the editor's own `updated()`. Someone in the text keeps the
+			// caret where the editor puts it.
+			const editor = this._editor;
+			if (editor.matches(':focus-within')) return;
+			void editor.updateComplete.then(() => editor._moveCaretToEnd());
 		},
 	};
 
@@ -685,6 +698,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (this.value && !editor.value) editor.value = this.value;
 		else this.value = editor.value;
 		this._editorValueSeen = editor.value;
+		// The user goes on writing after it.
+		if (editor.value) void editor.updateComplete.then(() => editor._moveCaretToEnd());
 		editor.addController(this._editorValue);
 	};
 
@@ -775,8 +790,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._filesWait = setTimeout(() => { this._filesToCome = 0; }, FILES_WAIT_MS);
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
-		// would open the keyboard over them.
-		if (shortcutsAvailable()) this.focus();
+		// would open the keyboard over them. A field elsewhere keeps the focus.
+		if (shortcutsAvailable() && (!focusIsSomewhere() || this._hasFocus())) this.focus();
 	}
 
 	/** The attachments of the message, in the slot itself or in a plain element
@@ -829,6 +844,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// Its module can load after this one, such as with the autoloader. Until
 		// then it does not say whether it is refused.
 		void customElements.whenDefined('nldd-attachment').then(say);
+	}
+
+	/** The text, not the hidden input of the paperclip before it. */
+	override validationTarget(): HTMLTextAreaElement | null {
+		return this._textarea ?? null;
+	}
+
+	/** Where a form that is not valid puts the focus: the text. The browser
+	 *  focuses this element itself, so in an editor it is the one that edits. */
+	override validationAnchor(): HTMLElement | undefined {
+		return this._editor?._editable() ?? this._textarea ?? undefined;
 	}
 
 	/** Past the limit the form gets no value it would refuse. */
@@ -1133,6 +1159,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _send(): void {
 		if (this.busy) return;
+		this._editor?._settle();
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
 		// Only spaces next to a file is no text.
