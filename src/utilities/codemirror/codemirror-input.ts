@@ -6,6 +6,7 @@ import { FormAssociated, type FormValue } from '../form-associated-mixin.js';
 import { reflectNonDefault } from '../reflect-non-default.js';
 import { DescribedBy } from '../described-by-mixin.js';
 import { NLDDCodeMirrorElement } from './codemirror-element.js';
+import { deferFocus } from '../defer-focus.js';
 
 /**
  * Shared base for the CodeMirror editors that are form controls
@@ -227,6 +228,25 @@ export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLD
 		this.focusFromPoint(event.clientX, event.clientY);
 		event.preventDefault();
 	};
+
+	/**
+	 * Focus the editor with the caret after the last character, as it is after
+	 * typing the text. For a field that opens with text to change in it, such as
+	 * a message in nldd-message that is being edited.
+	 */
+	focusAtEnd(): void {
+		if (deferFocus(this, undefined, () => this.focusAtEnd())) return;
+		const view = this.view;
+		if (!view) return;
+		const toEnd = () => view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
+		toEnd();
+		view.focus();
+		// A `value` set just before is in the text only after the update.
+		if (!this.isUpdatePending) return;
+		void this.updateComplete.then(() => {
+			if (view === this.view && view.hasFocus) toEnd();
+		});
+	}
 
 	override formValue(): FormValue {
 		return this.value ?? '';

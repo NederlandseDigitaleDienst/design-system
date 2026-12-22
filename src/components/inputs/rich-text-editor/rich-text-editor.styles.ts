@@ -202,9 +202,7 @@ export const richTextEditorStyles = css`
 		--_rich-text-editor-input-field-border-shadow: none;
 		--_rich-text-editor-toolbar-background-color: var(--context-background-color);
 		--_rich-text-editor-toolbar-padding: 0px;
-		--_rich-text-editor-toolbar-gap: var(--context-rich-text-editor-toolbar-gap, var(--primitives-space-8));
-		--_rich-text-editor-toolbar-text-gap: var(--context-rich-text-editor-toolbar-text-gap, var(--primitives-space-12));
-		--_rich-text-editor-stuck-gap: var(--context-rich-text-editor-stuck-gap, var(--_rich-text-editor-toolbar-gap));
+		--_rich-text-editor-stuck-gap: var(--_rich-text-editor-toolbar-gap);
 		--_rich-text-editor-padding-block: var(--context-rich-text-editor-padding-block, 0px);
 		/* Room for the caret's own ink at the first and last position of a line.
 		   Without it the edge carets are clipped. nldd-message-composer insets the

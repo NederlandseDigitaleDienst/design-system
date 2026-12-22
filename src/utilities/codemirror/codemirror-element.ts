@@ -124,25 +124,6 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 	}
 
 	/**
-	 * Focus the editor with the caret after the last character, as it is after
-	 * typing the text. For a field that opens with text to change in it, such as
-	 * a message in nldd-message that is being edited.
-	 */
-	focusAtEnd(): void {
-		if (deferFocus(this, undefined, () => this.focusAtEnd())) return;
-		const view = this.view;
-		if (!view) return;
-		const toEnd = () => view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
-		toEnd();
-		view.focus();
-		// A `value` set just before is in the text only after the update.
-		if (!this.isUpdatePending) return;
-		void this.updateComplete.then(() => {
-			if (view === this.view && view.hasFocus) toEnd();
-		});
-	}
-
-	/**
 	 * Focus the editor and place the caret on the line nearest a viewport point.
 	 * Lets a wrapping composition forward clicks from its own padding —
 	 * `editor.focusFromPoint(event.clientX, event.clientY)` — so a layout
