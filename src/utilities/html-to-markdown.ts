@@ -61,7 +61,7 @@ function closes(text: string): boolean {
  *  after a space or `*_~(`, or after a sign that gets a backslash (`<`, a
  *  backtick, a `[` before an address), which ends a run of text. Without a
  *  backslash at its end: one before a sign right after it would go along. */
-const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<]*[^\s<\\])?/g;
+const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<>]*[^\s<>\\])?/g;
 
 /** The addresses in a text. One at its start goes by the Markdown written
  *  before the text: after a sign of markup or a backslash a renderer starts
@@ -88,9 +88,8 @@ function kept(address: string): string {
 /** What the Markdown has right before and after a text: a character, `SIGN`
  *  or `MARK`, or nothing at the edge of a block. And the text that follows it
  *  further on, where a bracket can close. With `wrapStart` or `wrapEnd` that
- *  sign is of an element around the text, which spaces at its edge go outside.
- *  With `inSign` the text is in bold, italic, a strike or a mark. */
-type Touches = { start?: string; end?: string; following?: string; wrapStart?: boolean; wrapEnd?: boolean; inSign?: boolean };
+ *  sign is of an element around the text, which spaces at its edge go outside. */
+type Touches = { start?: string; end?: string; following?: string; wrapStart?: boolean; wrapEnd?: boolean };
 /** Stands for a sign of markup, or an element whose text is not known there. */
 const SIGN = '\0';
 /** Stands for the `==` of a mark. */
@@ -107,7 +106,7 @@ const MARK = '\u0001';
  *  with `http://` then. */
 function escapeText(text: string, inBrackets = false, touches: Touches = {}): string {
 	const [first] = inBrackets ? [] : addressesIn(text, touches);
-	const link = first && kept(first[0].split('>')[0]);
+	const link = first && kept(first[0]);
 	if (first && link) {
 		const href = link.startsWith('www.') ? `http://${link}` : link;
 		const end = first.index + link.length;
@@ -115,10 +114,9 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 	}
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
-	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<>()]|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
+	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<()]|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
 		// In the text of a link `[a](b)` would read as a link of its own.
 		if (match === '(' || match === ')') return inBrackets && match === '(' && (at > 0 ? text[at - 1] === ']' : touches.start === SIGN) ? '\\(' : match;
-		if (match === '>') return match;
 		if (match === ']' && !inBrackets) return match;
 		// The end of a link can come in a text further on.
 		// One at the end before a `www.` further on gets a backslash: a renderer
@@ -238,12 +236,13 @@ function settle(text: string): string {
 	});
 	pairs.sort(([a], [b]) => a - b);
 	const skipped = (part?: string) => part === '' || isMarker(part);
-	// The first character past `from`, past markers and signs that are gone.
-	const next = (from: number, step: 1 | -1, also?: RegExp) => {
+	// The first character from `from` on, past markers and signs that are gone.
+	const nextAt = (from: number, step: 1 | -1, also?: RegExp) => {
 		let at = from;
 		while (skipped(parts[at]) || (also && parts[at] !== undefined && also.test(parts[at]))) at += step;
-		return parts[at];
+		return at;
 	};
+	const next = (from: number, step: 1 | -1, also?: RegExp) => parts[nextAt(from, step, also)];
 	// Each pair as a renderer sees it: what is right inside its signs and right
 	// outside them. For bold and italic it reads past the `*` and `~` of other
 	// signs inside, and past the `~` of a strike right after it. Where that
@@ -293,13 +292,13 @@ function settle(text: string): string {
 				const first = other[0] + 1 + length;
 				const last = other[1] - 1 - length;
 				const inside = parts.slice(first, last + 1);
+				const spaces = inside.map(isSpace);
+				const broken = step === 1 ? spaces.indexOf(true) : spaces.lastIndexOf(true);
+				if (broken === -1 && !inside.some((part) => NO_SPACES.test(part))) {
+					at = step === 1 ? other[1] + 1 : other[0] - 1;
+					continue;
+				}
 				if (!inside.some(isMarker) && !inside.some((part) => NO_SPACES.test(part))) {
-					const spaces = inside.map(isSpace);
-					const broken = step === 1 ? spaces.indexOf(true) : spaces.lastIndexOf(true);
-					if (broken === -1) {
-						at = step === 1 ? other[1] + 1 : other[0] - 1;
-						continue;
-					}
 					// The run of spaces goes outside both.
 					const k = first + broken;
 					let space = k;
@@ -316,13 +315,22 @@ function settle(text: string): string {
 		}
 		return isEnd(parts[at]) ? { at, inserts, marked: false } : undefined;
 	};
+	// Which edges of a mark are in a word: a letter on both sides of its sign,
+	// past bold or italic with `*` inside it, which can stand against a letter.
+	const reaches = ([start, end]: [number, number, Kind]) => {
+		const seen = look([start, end, 'always']);
+		return {
+			seen,
+			opens: seen.opens && isWordLike(next(start + 1 + seen.length, 1, /\*/)),
+			closes: seen.closes && isWordLike(next(end - 1 - seen.length, -1, /\*/)),
+		};
+	};
 	const extend = (pair: [number, number, Kind]) => {
 		const [start, end] = pair;
-		const seen = look(pair);
-		if (parts[start + 1] !== '=') return false;
+		const { seen, opens, closes } = reaches(pair);
 		const stay = { at: -1, inserts: [] as [number, string][], marked: true };
-		const opener = seen.opens && isWordLike(next(start + 1 + seen.length, 1)) ? wordEnd(start - 1, -1) : stay;
-		const closer = seen.closes && isWordLike(next(end - 1 - seen.length, -1)) ? wordEnd(end + 1, 1) : stay;
+		const opener = opens ? wordEnd(start - 1, -1) : stay;
+		const closer = closes ? wordEnd(end + 1, 1) : stay;
 		if (opener === undefined || closer === undefined) return false;
 		for (const [index, text] of [...opener.inserts, ...closer.inserts]) before.set(index, (before.get(index) ?? '') + text);
 		if (opener !== stay) {
@@ -338,15 +346,44 @@ function settle(text: string): string {
 		extended.set(pair, { opens: opener === stay && seen.opens, closes: closer === stay && seen.closes, after: seen.after });
 		return true;
 	};
+	// Italic with `_` that is all of bold against a word, or bold that is all
+	// of italic, takes `*` instead of a space: `a***b***c`. Only where the
+	// letters in it are against the signs too, or the space stays needed.
+	const starred = (pair: [number, number, Kind]) => {
+		const [start, end, kind] = pair;
+		if (kind !== 'star') return false;
+		const seen = look(pair);
+		if (!seen.opens && !seen.closes) return false;
+		const first = nextAt(start + 1 + seen.length, 1);
+		const last = nextAt(end - 1 - seen.length, -1);
+		const inner = pairs.find(([from, to]) => from + 1 === first && to - 1 === last && parts[first] === '_');
+		if (!inner) return false;
+		const { length } = look(inner);
+		if (!isWordLike(next(inner[0] + 1 + length, 1, /\*/)) || !isWordLike(next(inner[1] - 1 - length, -1, /\*/))) return false;
+		for (let at = 0; at < length; at += 1) parts[inner[0] + 1 + at] = parts[inner[1] - 1 - at] = '*';
+		inner[2] = 'star';
+		return true;
+	};
 	// A sign that goes puts what was outside it against the signs next to it, so
 	// that goes on until none does.
 	for (let changed = true; changed;) {
 		changed = false;
 		for (const pair of pairs) {
 			const [start, end] = pair;
-			if (extended.has(pair) || parts[start + 1] === '' || !look(pair).drop) continue;
+			if (extended.has(pair) || parts[start + 1] === '') continue;
+			if (starred(pair)) {
+				changed = true;
+				continue;
+			}
+			const mark = parts[start + 1] === '=';
+			const { drop } = look(pair);
+			if (mark && (reaches(pair).opens || reaches(pair).closes) && extend(pair)) {
+				changed = true;
+				continue;
+			}
+			// With a sign at its edge inside, a space does.
+			if (!drop) continue;
 			changed = true;
-			if (extend(pair)) continue;
 			const { length } = look(pair);
 			// Bold or italic with `_` against a word can take `*` again, in the middle
 			// of a word, unless that makes a run with a `*` before it.
@@ -497,7 +534,6 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 			following,
 			wrapStart,
 			wrapEnd,
-			inSign: signs.size > 0,
 		};
 		if (sign) {
 			const children = same.flatMap((element) => [...element.childNodes]);
@@ -648,6 +684,10 @@ const KEPT_ELEMENTS = new Set([...Object.keys(SIGNS), ...CODE, 'br', 'q', 'img',
  *  here. */
 function unwrapped(root: ParentNode & Node): Node {
 	const copy = root.cloneNode(true) as ParentNode & Node;
+	const comments = document.createTreeWalker(copy, NodeFilter.SHOW_COMMENT);
+	const gone: ChildNode[] = [];
+	while (comments.nextNode()) gone.push(comments.currentNode as ChildNode);
+	for (const comment of gone) comment.remove();
 	const same = (element: Element) => Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
 	for (const element of [...copy.querySelectorAll('*')].reverse()) {
 		const name = element.localName;
@@ -656,7 +696,26 @@ function unwrapped(root: ParentNode & Node): Node {
 		element.replaceWith(...element.childNodes);
 	}
 	copy.normalize();
+	for (const mark of copy.querySelectorAll('mark')) hoist(mark);
 	return copy;
+}
+
+/** A mark at the edge of bold, italic or a strike in a word goes around it,
+ *  as it goes on to the end of the word: `==**cd**e==`, not `**==cd==**e`,
+ *  where the bold cannot close. */
+function hoist(mark: Element): void {
+	const word = /^[\p{L}\p{N}]/u;
+	for (let parent = mark.parentElement; parent && SIGNS[parent.localName] && SIGNS[parent.localName] !== '=='; parent = mark.parentElement) {
+		const children = [...parent.childNodes].filter(writes);
+		// Only over letters, which the mark goes on over anyway.
+		if (!/^[\p{L}\p{N}]+$/u.test(parent.textContent!)) return;
+		const first = children[0] === mark && word.test(parent.nextSibling?.textContent ?? '');
+		const last = children.at(-1) === mark && /[\p{L}\p{N}]$/u.test(parent.previousSibling?.textContent ?? '');
+		if (!first && !last) return;
+		mark.replaceWith(...mark.childNodes);
+		parent.replaceWith(mark);
+		mark.append(parent);
+	}
 }
 
 export interface ToMarkdownOptions {

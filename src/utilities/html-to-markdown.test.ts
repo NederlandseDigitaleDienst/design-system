@@ -181,6 +181,34 @@ describe('toMarkdown', () => {
 		}
 	});
 
+	it('lets a mark at the edge of bold run on past it to the end of the word, and italic in bold in a word take `*`', () => {
+		for (const [html, markdown, shownHtml] of [
+			['<p><b><mark>c</mark>d</b>e en e<b>d<mark>c</mark></b></p>', '==**cd**e== en ==e**dc**==', '<mark><strong>cd</strong>e</mark> en <mark>e<strong>dc</strong></mark>'],
+			['<p><mark>a</mark>b<b><i>c</i></b> en a<b><i>b</i></b>c</p>', '==ab***c***== en a***b***c', '<mark>ab<em><strong>c</strong></em></mark> en a<em><strong>b</strong></em>c'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
+		}
+	});
+
+	it('keeps an address with `==` in it whole in a mark', () => {
+		const template = document.createElement('template');
+		template.innerHTML = '<p><mark>zie https://x.nl/?s=ab==&amp;x=1 nu</mark></p>';
+		const written = toMarkdown(template.content, { escape: true });
+		expect(written).toBe('==zie <https://x.nl/?s=ab==&x=1> nu==');
+		const shown = fromMarkdown(written);
+		expect([shown.querySelector('mark')?.textContent, shown.querySelector('mark a')?.getAttribute('href')]).toEqual(['zie https://x.nl/?s=ab==&x=1 nu', 'https://x.nl/?s=ab==&x=1']);
+	});
+
+	it('reads past a comment, as the text on either side of it is one', () => {
+		const template = document.createElement('template');
+		template.innerHTML = '<p>Zie https://x.nl<!--x-->www.y.nl/a_b_ nu en <b>Let<!--StartFragment--></b> op</p>';
+		expect(toMarkdown(template.content, { escape: true })).toBe('Zie <https://x.nlwww.y.nl/a_b>\\_ nu en **Let** op');
+	});
+
 	it('keeps a line of only dashes or equals signs from becoming a heading or a rule', () => {
 		expect(convert('<p><strong>Kop</strong><br>---</p>')).toBe('**Kop**\n\\---');
 		expect(convert('<p><em>Kop</em><br>===</p>')).toBe('*Kop*\n\\===');
