@@ -467,9 +467,11 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 							<slot name="attachments" @slotchange=${component._handleNamedSlotChange}></slot>
 						</div>
 						<div class="message__text-clip">
-							<slot class="message__text"
-								@slotchange=${component._handleSlotChange}
-							></slot>
+							<div class="message__text-content">
+								<slot class="message__text"
+									@slotchange=${component._handleSlotChange}
+								></slot>
+							</div>
 						</div>
 						${component._long && component._collapses ? html`
 							<div class="message__expand-button">

@@ -454,6 +454,23 @@ describe('nldd-message', () => {
 			await vi.waitFor(() => expect(button()).not.toBeNull());
 		});
 
+		it('folds a text of twenty lines that gets longer as the view gets narrower', async () => {
+			const text = Array.from({ length: 20 }, (_, i) => `Regel ${i} met wat meer tekst erbij`).join('<br>');
+			el = await fixture<NLDDMessage>(`<div style="width: 900px"><nldd-message variant="plain" author="Assistent"><p style="margin: 0">${text}</p></nldd-message></div>`).then((wrapper) => wrapper.querySelector<NLDDMessage>('nldd-message')!);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(button()).toBeNull();
+			el.parentElement!.style.width = '150px';
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+		});
+
+		it('does not open for the focus in a source or a quote, which are not cut off', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk">${lines(40)}<a slot="footer" href="#bron">Bron</a></nldd-message>`);
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+			el.querySelector<HTMLElement>('[slot="footer"]')!.focus();
+			await el.updateComplete;
+			expect(el._expanded).toBe(false);
+		});
+
 		it('keeps "Toon minder" where it was in the view as the text folds', async () => {
 			el = await fixture<NLDDMessage>(`<div style="height: 300px; overflow: auto"><nldd-message variant="plain" author="Anouk">${lines(40)}</nldd-message><div style="height: 1000px"></div></div>`).then((wrapper) => wrapper.querySelector<NLDDMessage>('nldd-message')!);
 			await vi.waitFor(() => expect(button()).not.toBeNull());

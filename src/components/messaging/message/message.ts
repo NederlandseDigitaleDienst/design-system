@@ -392,8 +392,8 @@ const widthObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) =>
  *  image in it loads, can turn long or short: its folded part tells. */
 const textObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) => {
 	for (const message of messages) {
-		// Only its height tells: it gets as high as its lines up to the fold. The
-		// first report is of the height it was just measured at.
+		// Only its height tells, also where the fold cuts it off. The first report
+		// is of the height it was just measured at.
 		const height = entriesOf(message).at(-1)?.contentRect.height;
 		if (height !== undefined && Math.abs(height - message._measuredText) > 0.5) metadataPass.schedule(message, message.ownerDocument);
 	}
@@ -858,10 +858,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
 		this.addEventListener('focusin', (event) => {
 			this._focusIn = !isPointerMode();
-			// A link in the part that is cut off is not in view. Only the text: the
-			// focus in its own buttons, "Toon meer" too, comes here as the message.
+			// A link in the part that is cut off is not in view. Only the text: not
+			// a quote, a file or a source, nor its own buttons, "Toon meer" too.
 			const path = event.composedPath();
-			if (!this._long || this._expanded || !this._collapses || !path.some((node) => node !== this && node instanceof Node && this.contains(node))) return;
+			if (!this._long || this._expanded || !this._collapses || !path.includes(this.renderRoot.querySelector('.message__text')!)) return;
 			this._unfold();
 			void this.updateComplete.then(() => (path[0] as Element).scrollIntoView?.({ block: 'nearest' }));
 		});
@@ -924,6 +924,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._expanded = false;
 		if (!button) return;
 		const before = button.getBoundingClientRect().top;
+		// A list that holds the view on a message below this one keeps it.
+		if (this._list?._holdsAfter(this)) return;
 		void this.updateComplete.then(() => {
 			const shift = button.getBoundingClientRect().top - before;
 			if (!shift) return;
@@ -943,8 +945,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** The probe whose width the shared observer watches for this message. */
 	private _observedWidth: Element | null = null;
 
-	/** @internal How high the folded part of the text was at the last measure,
-	 *  in px. */
+	/** @internal How high the text was at the last measure, in px. */
 	_measuredText = -1;
 
 	/** @internal How wide the bubble could be at the last measure, in px. */
@@ -968,7 +969,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
 		const clip = this.renderRoot.querySelector<HTMLElement>('.message__text-clip');
 		const long = clip !== null && this._collapses && clip.scrollHeight > this._foldedHeight(clip) + 1;
-		const text = clip?.getBoundingClientRect().height ?? -1;
+		const text = clip?.firstElementChild?.getBoundingClientRect().height ?? -1;
 		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0, long, text };
 		// Under its last line is the button, which takes the whole width: the
 		// time goes on a line of its own, folded or not.
@@ -1000,14 +1001,14 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/** The folded part, whose size the shared observer watches for this message. */
-	private _observedClip: Element | null = null;
+	private _observedText: Element | null = null;
 
 	private _watchText(): void {
-		const clip = this.renderRoot.querySelector('.message__text-clip');
-		if (clip === this._observedClip) return;
-		if (this._observedClip) textObserver.unobserve(this._observedClip, this);
-		if (clip) textObserver.observe(clip, this);
-		this._observedClip = clip;
+		const text = this.renderRoot.querySelector('.message__text-content');
+		if (text === this._observedText) return;
+		if (this._observedText) textObserver.unobserve(this._observedText, this);
+		if (text) textObserver.observe(text, this);
+		this._observedText = text;
 	}
 
 	private _watchWidth(): void {
@@ -1130,7 +1131,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		widthObserver.unobserveAll(this);
 		this._observedWidth = null;
 		textObserver.unobserveAll(this);
-		this._observedClip = null;
+		this._observedText = null;
 		this._measuredWidth = -1;
 		this._measuredText = -1;
 		connectedMessages.delete(this);
