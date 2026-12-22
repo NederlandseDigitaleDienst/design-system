@@ -36,9 +36,10 @@
  *
  * For a person who is typing, put a message with `busy`, their `author` and
  * no text where their message will come, and set `hidden` on it when they
- * stop: it opens as it comes and closes again, so the conversation slides
- * instead of jumping. It stays three seconds before it closes, so a pause to
- * think does not make it come and go; typing again in that time keeps it.
+ * stop. In an nldd-message-list it grows in as it comes and out again, so the
+ * conversation slides instead of jumping. It stays three seconds before it
+ * goes, so a pause to think does not make it come and go; typing again in that
+ * time keeps it.
  * When the message comes, put the text in it and take `busy` away: it becomes
  * the message, and nothing moves. Taken out of the page, it goes at once.
  *
@@ -217,6 +218,7 @@ import type { NLDDMenu } from '../../actions/menu/menu.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
 import type { NLDDMessenger } from '../messenger/messenger.js';
+import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDAttachment } from '../../content/attachment/attachment.js';
 import { messageTemplate } from './message.template.js';
 import '../../actions/icon-button/icon-button.js';
@@ -246,7 +248,6 @@ const LINGER_MS = 3000;
 /** How long a message shows a ring after an nldd-message-list went to it. */
 const POINT_MS = 2000;
 /** How long a `busy` message takes to open or close. */
-const RESIZE_MS = 200;
 
 export type MessageVariant = 'bubble' | 'plain';
 export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
@@ -934,36 +935,29 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._lingerTimer = window.setTimeout(() => this._close(), LINGER_MS);
 	}
 
-	private get _still(): boolean {
-		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	/** The list it stands in, which grows it in and out with the room above it. */
+	private get _list(): NLDDMessageList | null {
+		return this.parentElement?.localName === 'nldd-message-list' ? this.parentElement as NLDDMessageList : null;
 	}
 
-	/** Grows from nothing, once it has rendered. The list follows the height. Not
-	 *  with text in it, such as an answer that was coming when the conversation
-	 *  opened: the list looks where to open while it would still be small. */
+	/** Grows in, once it has rendered. Not with text in it, such as an answer
+	 *  that was coming when the conversation opened: the list looks where to
+	 *  open while it would still be small. */
 	private async _open(): Promise<void> {
 		await this.updateComplete;
-		if (this._still || this.hidden || this._hasText || !this.isConnected) return;
-		const height = this.getBoundingClientRect().height;
+		if (this.hidden || this._hasText || !this.isConnected) return;
 		this._resizing?.cancel();
-		this._resizing = this.animate(
-			[{ height: '0px', overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }],
-			{ duration: RESIZE_MS, easing: 'ease-out' },
-		);
+		this._resizing = this._list?._resizeTyping(this, true) ?? undefined;
 	}
 
 	private _close(): void {
-		if (this._still) {
+		this._resizing?.cancel();
+		const closing = this._list?._resizeTyping(this, false);
+		this._resizing = closing ?? undefined;
+		if (!closing) {
 			this._setLingering(false);
 			return;
 		}
-		const height = this.getBoundingClientRect().height;
-		this._resizing?.cancel();
-		const closing = this.animate(
-			[{ height: `${height}px`, overflow: 'clip' }, { height: '0px', overflow: 'clip' }],
-			{ duration: RESIZE_MS, easing: 'ease-in', fill: 'forwards' },
-		);
-		this._resizing = closing;
 		closing.onfinish = () => {
 			this._setLingering(false);
 			closing.cancel();

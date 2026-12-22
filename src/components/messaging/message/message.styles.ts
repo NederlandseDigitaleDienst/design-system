@@ -487,8 +487,11 @@ export const messageStyles = css`
 
 	/* # Typing indicator */
 
+	/* Holds the hidden text, which would stand out of the message while the
+	   list grows it in from nothing, and make the list scroll too soon. */
 	.message__typing-indicator {
 		display: flex;
+		position: relative;
 		min-height: 1lh;
 		gap: var(--_message-typing-indicator-gap);
 		align-items: center;

@@ -209,6 +209,42 @@ describe('nldd-message-list', () => {
 		expect(shows(bubble)).toEqual(['author', 'avatar', 'time']);
 	});
 
+	it('grows someone who is typing in and out with the room above, so nothing jumps', async () => {
+		await make(message('Anouk', 'Hallo'));
+		const first = messages()[0];
+		const top = first.getBoundingClientRect().top;
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" busy></nldd-message>');
+		const typing = messages().at(-1)!;
+		await vi.waitFor(() => expect(typing.getAnimations().length).toBe(1));
+		const [opening] = typing.getAnimations();
+		opening.pause();
+		opening.currentTime = 0;
+		await frame();
+		expect([getComputedStyle(typing).marginBlockStart, typing.getBoundingClientRect().height]).toEqual(['0px', 0]);
+		expect(scroller().scrollTop).toBe(0);
+		expect(first.getBoundingClientRect().top).toBe(top);
+		opening.finish();
+		expect(getComputedStyle(typing).marginBlockStart).toBe('12px');
+
+		vi.useFakeTimers();
+		try {
+			typing.hidden = true;
+			await vi.advanceTimersByTimeAsync(3100);
+		} finally {
+			vi.useRealTimers();
+		}
+		const [closing] = typing.getAnimations();
+		closing.pause();
+		closing.currentTime = 200;
+		await frame();
+		expect([getComputedStyle(typing).marginBlockStart, typing.getBoundingClientRect().height]).toEqual(['0px', 0]);
+		const closed = first.getBoundingClientRect().top;
+		closing.finish();
+		await vi.waitFor(() => expect(getComputedStyle(typing).display).toBe('none'));
+		await frame();
+		expect(first.getBoundingClientRect().top).toBe(closed);
+	});
+
 	it('stays at the latest message while someone who is typing opens', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" busy></nldd-message>');
@@ -350,6 +386,8 @@ describe('nldd-message-list', () => {
 
 	it('goes to a message you send before someone who is typing, as it is new too', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + message('Anouk', '', 'busy'));
+		// Grown in: till then the list follows its end.
+		await Promise.all(messages().at(-1)!.getAnimations().map((animation) => animation.finished));
 		await frame();
 		scroller().scrollTop = 100;
 		scroller().dispatchEvent(new Event('scroll'));
@@ -703,6 +741,9 @@ describe('nldd-message-list', () => {
 		await frame();
 		el.insertAdjacentHTML('beforeend', message('Jij', 'Vraag', 'outgoing'));
 		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy></nldd-message>');
+		// The answer grows in, and the list follows it to the end.
+		await vi.waitFor(() => expect(messages().at(-1)!.getAnimations().length).toBe(1));
+		await Promise.all(messages().at(-1)!.getAnimations().map((animation) => animation.finished));
 		await frame();
 		expect(atEnd()).toBe(true);
 	});
@@ -800,6 +841,8 @@ describe('nldd-message-list', () => {
 		expect(el.getBoundingClientRect().height).toBeGreaterThan(480);
 		expect(scroller().scrollHeight).toBeLessThanOrEqual(scroller().clientHeight + 1);
 		expect([scroller().hasAttribute('tabindex'), el.shadowRoot!.querySelector('.message-list__go-to-latest-button')]).toEqual([false, null]);
+		// No fade, which would cut off the hover surface and focus ring of the first message.
+		expect(getComputedStyle(scroller()).maskImage).toBe('none');
 		expect(messages().map((m) => m.continued)).toEqual([false, true, true, true, true, true, true, true]);
 		el.insertAdjacentHTML('beforeend', message('Jij', 'Dag', 'outgoing'));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi'));

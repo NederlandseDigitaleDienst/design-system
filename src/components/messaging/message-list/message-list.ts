@@ -54,7 +54,8 @@
  *
  * It puts the room between its messages and markers, as they have none of
  * their own: less before a message that follows one of the same author, and
- * none above the first.
+ * none above the first. A message of someone who is typing grows in and out
+ * with the room above it, so the conversation slides instead of jumping.
  *
  * `variant` says how all its messages look, also those that come in later. A
  * message with a `variant` of its own wins from it: between the bubbles of the
@@ -132,6 +133,18 @@ const HANDS_OFF = 300;
 const REDRAWN = 100;
 /** The attributes of a message that change how it groups or what is heard. */
 const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'hidden'];
+/** How long a message of someone who is typing takes to grow in or out. */
+const RESIZE_MS = 200;
+/** What the room above a message is multiplied by: 0 to 1 as it grows in. */
+const GAP_SCALE = '--_message-list-item-gap-scale';
+
+// Registered once for the document, so the room can grow with the height.
+try {
+	CSS.registerProperty({ name: GAP_SCALE, syntax: '<number>', inherits: false, initialValue: '1' });
+} catch {
+	// Already registered by another copy of this module.
+}
+
 /** The keys that scroll the list. */
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 /** The keys that scroll it up. */
@@ -333,6 +346,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** Scrolls to the message with this id, puts the focus on it and rings it
 	 *  for a moment. Asks for older messages until it is there. */
+	/** Grows a message of someone who is typing in from nothing, or out to
+	 *  nothing, with the room above it. The message asks for it; with reduced
+	 *  motion it gets nothing, and comes and goes at once. */
+	_resizeTyping(message: NLDDMessage, growing: boolean): Animation | null {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+		const open = { height: `${message.getBoundingClientRect().height}px`, overflow: 'clip', [GAP_SCALE]: '1' };
+		const shut = { height: '0px', overflow: 'clip', [GAP_SCALE]: '0' };
+		return message.animate(growing ? [shut, open] : [open, shut], { duration: RESIZE_MS, easing: growing ? 'ease-out' : 'ease-in', fill: growing ? 'none' : 'forwards' });
+	}
+
 	goToMessage(id: string): void {
 		// Another conversation the app just put in opens first: where it opens
 		// gives way to this message, and not the other way around.
@@ -694,7 +717,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// By its property: a framework sets that, and the attribute follows only
 		// once the marker has drawn itself.
 		const marker = [...this.children].find((child): child is NLDDMessageListMarker => child.localName === 'nldd-message-list-marker'
-			&& ((child as Partial<NLDDMessageListMarker>).variant ?? child.getAttribute('variant')) === 'new');
+			&& (child as NLDDMessageListMarker).variant === 'new');
 		// The messages draw themselves after the list: it opens once they did.
 		if (marker && !marker.hasUpdated) return;
 		this._opening = false;

@@ -2060,14 +2060,36 @@ describe('nldd-message', () => {
 
 	describe('someone who is typing', () => {
 		const shown = () => getComputedStyle(el).display !== 'none';
+		// The list grows it in and out.
+		const typing = async (): Promise<void> => {
+			const list = await fixture('<nldd-message-list accessible-label="Gesprek"><nldd-message author="Anouk" busy></nldd-message></nldd-message-list>');
+			el = list.querySelector('nldd-message')!;
+			await vi.waitFor(() => expect(el.getAnimations().length).toBe(1));
+		};
 
 		it('opens as it comes', async () => {
-			el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
-			expect(el.getAnimations().length).toBe(1);
+			await typing();
+		});
+
+		it('comes and goes at once outside a list', async () => {
+			vi.useFakeTimers();
+			try {
+				el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+				await vi.advanceTimersByTimeAsync(0);
+				expect(el.getAnimations()).toEqual([]);
+				el.hidden = true;
+				await vi.advanceTimersByTimeAsync(2900);
+				expect(shown()).toBe(true);
+				await vi.advanceTimersByTimeAsync(200);
+			} finally {
+				vi.useRealTimers();
+			}
+			expect(el.getAnimations()).toEqual([]);
+			expect(shown()).toBe(false);
 		});
 
 		it('does not open again when it is moved', async () => {
-			el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+			await typing();
 			el.getAnimations().forEach((animation) => animation.finish());
 			const parent = el.parentElement!;
 			el.remove();
@@ -2080,7 +2102,7 @@ describe('nldd-message', () => {
 		it('stays three seconds after it gets hidden, then closes', async () => {
 			vi.useFakeTimers();
 			try {
-				el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+				await typing();
 				el.getAnimations().forEach((animation) => animation.finish());
 				el.hidden = true;
 				// The message hears it in a microtask, before anything is drawn.
@@ -2100,7 +2122,7 @@ describe('nldd-message', () => {
 		it('stays as it is when typing starts again in that time', async () => {
 			vi.useFakeTimers();
 			try {
-				el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+				await typing();
 				el.getAnimations().forEach((animation) => animation.finish());
 				el.hidden = true;
 				await vi.advanceTimersByTimeAsync(1000);
@@ -2122,7 +2144,9 @@ describe('nldd-message', () => {
 		it('does not move with reduced motion', async () => {
 			const media = vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
 			try {
-				el = await fixture('<nldd-message author="Anouk" busy></nldd-message>');
+				const list = await fixture('<nldd-message-list accessible-label="Gesprek"><nldd-message author="Anouk" busy></nldd-message></nldd-message-list>');
+				el = list.querySelector('nldd-message')!;
+				await el.updateComplete;
 				expect(el.getAnimations()).toEqual([]);
 			} finally {
 				media.mockRestore();

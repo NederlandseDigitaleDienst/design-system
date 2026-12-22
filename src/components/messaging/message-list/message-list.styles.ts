@@ -11,6 +11,7 @@ export const messageListStyles = css`
 		--_message-list-padding-inline: var(--context-messenger-padding-inline, var(--semantics-list-items-indicator-inline-inset));
 		--_message-list-padding-block: var(--primitives-space-16);
 		--_message-list-item-gap: var(--primitives-space-12);
+		--_message-list-item-gap-scale: 1;
 		--_message-list-bubble-continued-gap: var(--primitives-space-2);
 		--_message-list-plain-continued-gap: var(--primitives-space-4);
 		--_message-list-focus-ring-z-index: 1;
@@ -66,9 +67,12 @@ export const messageListStyles = css`
 		isolation: isolate;
 	}
 
+	/* No fade: it does not scroll, and the mask would cut off the hover surface
+	   and focus ring of the first and last message. */
 	:host([no-scroll]) .message-list__scroller {
 		overflow-anchor: auto;
 		overflow-y: visible;
+		mask-image: none;
 	}
 
 	/* Only when it scrolls: Chromium holds the wheel here otherwise, and the page
@@ -110,16 +114,16 @@ export const messageListStyles = css`
 
 	/* !important: any style of the app on a slotted element beats a ::slotted rule. */
 	::slotted(:not(:first-child)) {
-		margin-block-start: var(--_message-list-item-gap) !important;
+		margin-block-start: calc(var(--_message-list-item-gap) * var(--_message-list-item-gap-scale)) !important;
 	}
 
 	::slotted(nldd-message[continued]) {
-		margin-block-start: var(--_message-list-bubble-continued-gap) !important;
+		margin-block-start: calc(var(--_message-list-bubble-continued-gap) * var(--_message-list-item-gap-scale)) !important;
 	}
 
 	::slotted(nldd-message[continued][variant="plain"]),
 	:host([variant="plain"]) ::slotted(nldd-message[continued]:not([variant="bubble"])) {
-		margin-block-start: var(--_message-list-plain-continued-gap) !important;
+		margin-block-start: calc(var(--_message-list-plain-continued-gap) * var(--_message-list-item-gap-scale)) !important;
 	}
 
 

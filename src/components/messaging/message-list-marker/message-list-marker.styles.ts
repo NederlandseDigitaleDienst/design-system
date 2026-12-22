@@ -17,7 +17,6 @@ export const messageListMarkerStyles = css`
 		--_message-list-marker-text-font: var(--primitives-font-body-sm-medium-snug);
 
 		${inheritedTextReset}
-		box-sizing: border-box;
 		display: block;
 		flex-shrink: 0;
 	}
