@@ -252,6 +252,22 @@ describe('patroon: chat', () => {
 		await vi.waitFor(() => expect(answer.busy).toBe(false));
 	});
 
+	it('stopt het lopende antwoord als je intussen iets verstuurt, zodat er één tegelijk binnenkomt', async () => {
+		root = MetEenAssistent.render();
+		document.body.append(root);
+		const composer = root.querySelector<HTMLElement & { busy: boolean }>('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		const list = root.querySelector('nldd-message-list')!;
+		const ask = (value: string) => composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
+		ask('Eerste vraag');
+		const first = list.lastElementChild as HTMLElement & { busy: boolean };
+		ask('Tweede vraag');
+		const busy = [...list.querySelectorAll<HTMLElement & { busy: boolean }>('nldd-message')].filter((message) => message.busy);
+		const order = [...list.children].slice(-4).map((message) => message.hasAttribute('outgoing') ? 'vraag' : 'antwoord');
+		expect([first.busy, busy.length, composer.busy, order]).toEqual([false, 1, true, ['vraag', 'antwoord', 'vraag', 'antwoord']]);
+		composer.dispatchEvent(new CustomEvent('stop'));
+	});
+
 	it('laat op een pagina de namen staan, zonder avatars, met een andere weg onder het gesprek', async () => {
 		await render(contact);
 		const messenger = root.querySelector('nldd-messenger')!;

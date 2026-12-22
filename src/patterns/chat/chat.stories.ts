@@ -27,7 +27,9 @@ function focusQuietly(element: HTMLElement): void {
 /** Puts a message of the user last: where it arrives for the others too. Before
  *  someone who is typing, as their message comes after it. */
 function toLatest(list: Element, message: Element): void {
-	list.insertBefore(message, list.querySelector(':scope > nldd-message[busy]:not([outgoing])'));
+	// By the property: an answer that was just stopped has its attribute until it updates.
+	const typing = [...list.querySelectorAll<Message>(':scope > nldd-message:not([outgoing])')].find((other) => other.busy);
+	list.insertBefore(message, typing ?? null);
 }
 
 /** Adds what the user sent to the list, as a message of their own. */
@@ -220,6 +222,9 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 	const suggestions = composer.querySelector('[slot="top"]');
 
 	const ask = (value: string) => {
+		// Sent while an answer comes in: this one stops it and asks at once. An
+		// app can also hold the question until the answer is in.
+		if (composer.busy) composer.dispatchEvent(new CustomEvent('stop'));
 		suggestions?.remove();
 		addOwn(list, value);
 		const answer = document.createElement('nldd-message') as Message;
