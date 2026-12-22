@@ -147,7 +147,7 @@ try {
 
 /** The keys that scroll the list. */
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
-/** The keys that scroll it up. */
+/** The keys that scroll it up, with Shift+Space. */
 const UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
 
 /** Where an element of the conversation stood in the scroller. */
@@ -309,8 +309,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (event.key === ' ' && target instanceof HTMLElement && target.matches('button, [role="button"]')) return;
 		this._handleReaderScroll();
 		// Safari drops the scroll of a key when what is in view changes meanwhile,
-		// as it does with every part of an answer: the key says it all.
-		if (UP_KEYS.includes(event.key)) {
+		// as it does with every part of an answer: the key says it all. Only when
+		// there is anything above to go to.
+		const up = UP_KEYS.includes(event.key) || (event.key === ' ' && event.shiftKey);
+		if (up && this._active().scrollTop > 0) {
 			this._upAt = performance.now();
 			this._atEnd = false;
 		}
@@ -344,11 +346,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return this.querySelector<NLDDMessage>(`:scope > nldd-message#${CSS.escape(id)}`);
 	}
 
-	/** Scrolls to the message with this id, puts the focus on it and rings it
-	 *  for a moment. Asks for older messages until it is there. */
-	/** Grows a message of someone who is typing in from nothing, or out to
-	 *  nothing, with the room above it. The message asks for it; with reduced
-	 *  motion it gets nothing, and comes and goes at once. */
+	/** @internal Grows a message of someone who is typing in from nothing, or
+	 *  out to nothing, with the room above it. The message asks for it; with
+	 *  reduced motion it gets nothing, and comes and goes at once. */
 	_resizeTyping(message: NLDDMessage, growing: boolean): Animation | null {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
 		const open = { height: `${message.getBoundingClientRect().height}px`, overflow: 'clip', [GAP_SCALE]: '1' };
@@ -356,6 +356,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return message.animate(growing ? [shut, open] : [open, shut], { duration: RESIZE_MS, easing: growing ? 'ease-out' : 'ease-in', fill: growing ? 'none' : 'forwards' });
 	}
 
+	/** Scrolls to the message with this id, puts the focus on it and rings it
+	 *  for a moment. Asks for older messages until it is there. */
 	goToMessage(id: string): void {
 		// Another conversation the app just put in opens first: where it opens
 		// gives way to this message, and not the other way around.

@@ -247,7 +247,6 @@ function loadAvatar(): Promise<unknown> {
 const LINGER_MS = 3000;
 /** How long a message shows a ring after an nldd-message-list went to it. */
 const POINT_MS = 2000;
-/** How long a `busy` message takes to open or close. */
 
 export type MessageVariant = 'bubble' | 'plain';
 export type { MessageAction, MessageActionDetail, MessageActionLayout, MessageRating, MessageReaction } from './message.actions.js';
@@ -475,7 +474,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  a quote: it takes the focus, so Tab goes on to its actions, and shows a
 	 *  ring for a moment, whatever the user clicked or tapped with. */
 	_point(): void {
-		this._focusSelf();
+		// The list scrolls to it itself, smoothly.
+		this._focusSelf({ preventScroll: true });
 		this._pointed = true;
 		clearTimeout(this._pointTimer);
 		this._pointTimer = window.setTimeout(() => {
@@ -488,7 +488,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._focusSelf(options);
 	}
 
-	private _focusSelf(options: FocusOptions = { preventScroll: true }): void {
+	private _focusSelf(options?: FocusOptions): void {
 		const article = this.renderRoot.querySelector<HTMLElement>('.message');
 		if (!article) return;
 		// Only while it has the focus: a tap on the message would focus it too.
@@ -559,7 +559,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		const edit = intent.from.on === 'retry' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
 		if (edit) focusAsLastInput(edit);
-		else if (intent.from.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
+		else if (intent.from.on !== 'reaction' || !this._handBackFocus()) this._focusSelf({ preventScroll: true });
 	}
 
 	/** @internal The editor of the app in `editor`, used while editing in place of the plain field. */
@@ -946,12 +946,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	private async _open(): Promise<void> {
 		await this.updateComplete;
 		if (this.hidden || this._hasText || !this.isConnected) return;
-		this._resizing?.cancel();
 		this._resizing = this._list?._resizeTyping(this, true) ?? undefined;
 	}
 
 	private _close(): void {
-		this._resizing?.cancel();
 		const closing = this._list?._resizeTyping(this, false);
 		this._resizing = closing ?? undefined;
 		if (!closing) {

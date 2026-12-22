@@ -1074,14 +1074,14 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(false);
 	});
 
-	it('lets go of the end at a key up, also when the browser drops its scroll as an answer grows', async () => {
+	it.each([['ArrowUp', false], [' ', true]])('lets go of the end at a key up (%j, Shift %s), also when the browser drops its scroll as an answer grows', async (key, shiftKey) => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('') + '<nldd-message author="AI" ai busy><p>Antwoord</p></nldd-message>');
 		const answer = messages().at(-1)!;
 		const grow = setInterval(() => answer.insertAdjacentHTML('beforeend', '<p style="height: 20px; margin: 0">Regel</p>'), 30);
 		await new Promise((resolve) => setTimeout(resolve, 200));
 		const place = scroller().scrollTop;
 		// As Safari does: the key comes, its scroll does not.
-		scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
+		scroller().dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, composed: true }));
 		await new Promise((resolve) => setTimeout(resolve, 600));
 		clearInterval(grow);
 		expect(scroller().scrollTop).toBeCloseTo(place, -1);
@@ -1094,6 +1094,14 @@ describe('nldd-message-list', () => {
 		await new Promise((resolve) => setTimeout(resolve, 400));
 		el.insertAdjacentHTML('beforeend', message('Anouk', 'Nog een'));
 		await vi.waitFor(() => expect(atEnd()).toBe(true));
+	});
+
+	it('follows a message that does not fit after a key up when nothing scrolled yet', async () => {
+		await make(`${message('Anouk', 'Kort')}${message('Bram', 'Ook kort')}`);
+		scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		el.insertAdjacentHTML('beforeend', `<nldd-message author="Bram"><p style="height: 1200px; margin: 0">Lang</p></nldd-message>`);
+		await vi.waitFor(() => expect([scroller().scrollTop > 0, atEnd()]).toEqual([true, true]));
 	});
 
 	describe('a quote that links to a message', () => {

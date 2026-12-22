@@ -1663,10 +1663,14 @@ describe('nldd-message', () => {
 			cleanup(wrap);
 		});
 
-		it('takes the focus itself with focus()', async () => {
-			el = await fixture('<nldd-message author="Jij" outgoing>Die doe ik morgen.</nldd-message>');
+		it('takes the focus itself with focus(), and scrolls into view as any focus() does', async () => {
+			const wrap = await fixture<HTMLElement>('<div style="height: 100px; overflow: auto"><div style="height: 600px"></div><nldd-message author="Jij" outgoing>Die doe ik morgen.</nldd-message></div>');
+			el = wrap.querySelector('nldd-message')!;
+			await waitForUpdate(el);
 			el.focus();
 			expect(el.shadowRoot!.activeElement).toBe(frame());
+			expect(wrap.scrollTop).toBeGreaterThan(0);
+			cleanup(wrap);
 		});
 
 		it('leaves the focus alone when it was not on what goes', async () => {
