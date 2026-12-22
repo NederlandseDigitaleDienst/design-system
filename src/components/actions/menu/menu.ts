@@ -1315,8 +1315,14 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	/** @internal Focus to where the menu starts: its first item, or the first
 	 *  control of a popover. */
 	_focusStart(): void {
-		const first = this.variant === 'popover' ? tabbablesIn(this)[0] : this._getVisibleItems()[0];
+		const first = this.variant === 'popover' ? this._popoverStart() : this._getVisibleItems()[0];
 		first?.focus();
+	}
+
+	/** The first control of the content of a popover: on a phone the button
+	 *  back to its menu comes before it, and Shift+Tab reaches that. */
+	private _popoverStart(): HTMLElement | undefined {
+		return tabbablesIn(this).find((element) => !this.shadowRoot!.contains(element));
 	}
 
 	/**
@@ -1551,11 +1557,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		}
 		if (event.key === 'Tab' && this._tabOut(event)) return;
 		// Only a navigation menu closes on a Tab out; see _handleFocusOut.
-		if (event.key === 'Tab' && this.variant === 'navigation') {
-			this._tabbing = true;
-			clearTimeout(this._tabbingTimer);
-			this._tabbingTimer = setTimeout(() => { this._tabbing = false; });
-		}
+		if (event.key === 'Tab' && this.variant === 'navigation') this._markTabbing();
 		const items = this._getVisibleItems();
 		if (items.length === 0) return;
 
@@ -1675,6 +1677,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (event.key !== 'Tab' || this._isSubmenu) return;
 		const anchor = this._getAnchorEl() as HTMLElement | null;
 		if (!anchor || !(this as HTMLElement).matches(':popover-open')) return;
+		this._markTabbing();
 		const tabbables = tabbablesIn(this);
 		const active = tabbables.findIndex((el) => el.matches(':focus-within') || el === document.activeElement);
 		const atEdge = event.shiftKey ? active <= 0 : active === tabbables.length - 1 || tabbables.length === 0;
@@ -1719,14 +1722,26 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * light dismiss covers those. Tab past the last link of the page has no
 	 * target either, though, and that one does leave the menu.
 	 */
+	/**
+	 * A navigation menu closes when the focus leaves it, and a popover when Tab
+	 * takes it out. Safari passes over the buttons in it on Tab, so the popover
+	 * cannot tell from its own controls when Tab goes past the last one.
+	 */
 	private _handleFocusOut = (event: FocusEvent): void => {
 		this._spaceLink = null;
-		if (this.variant !== 'navigation') return;
+		if (this.variant !== 'navigation' && this.variant !== 'popover') return;
 		if (!(this as HTMLElement).matches(':popover-open')) return;
 		const next = event.relatedTarget as Node | null;
+		if (this.variant === 'popover' && !this._tabbing) return;
 		if (next ? this.contains(next) || this._isAnchor(next) : !this._tabbing) return;
 		(this as HTMLElement).hidePopover();
 	};
+
+	private _markTabbing(): void {
+		this._tabbing = true;
+		clearTimeout(this._tabbingTimer);
+		this._tabbingTimer = setTimeout(() => { this._tabbing = false; });
+	}
 
 	/**
 	 * Whether focus went to the control that opens this menu. Closing here
@@ -1903,7 +1918,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			this._scrollToSelected();
 			const keyboard = isKeyboardMode();
 			const items = this._getVisibleItems();
-			const first = this.variant === 'popover' ? tabbablesIn(this)[0] : undefined;
+			const first = this.variant === 'popover' ? this._popoverStart() : undefined;
 			if (keyboard && first) {
 				first.focus({ preventScroll: true });
 			} else if (keyboard && items.length > 0) {

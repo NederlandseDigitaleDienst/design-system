@@ -4633,6 +4633,58 @@ describe('nldd-menu variant="popover"', () => {
 		}
 	});
 
+	it('starts at its first control when it slid in, after the button back to its menu', async () => {
+		drillInSpy.mockReturnValue(true);
+		const { root, item, submenu, buttons } = await render();
+		await openChain(root, item, submenu);
+		await waitForUpdate(submenu);
+		expect(submenu.shadowRoot!.querySelector('.menu__back-button')).not.toBeNull();
+		(submenu as unknown as { _focusStart(): void })._focusStart();
+		expect(document.activeElement).toBe(buttons[0]);
+	});
+
+	it('closes when Tab takes the focus out, also where it counts a button Safari passes over', async () => {
+		el = await fixture<HTMLElement>(`
+			<div>
+				<button id="popover-root-anchor">Reageer</button>
+				<nldd-menu variant="popover" anchor="popover-root-anchor">
+					<input aria-label="Zoek">
+					<button>👍</button>
+				</nldd-menu>
+				<button>Verder</button>
+			</div>
+		`);
+		const popover = el.querySelector<HTMLElement>('nldd-menu')!;
+		await waitForUpdate(popover);
+		popover.showPopover();
+		await waitForUpdate(popover);
+		const input = popover.querySelector('input')!;
+		input.focus();
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, composed: true }));
+		// Safari leaves the button out and goes on after the popover.
+		el.querySelector<HTMLElement>(':scope > button:last-child')!.focus();
+		expect(popover.matches(':popover-open')).toBe(false);
+	});
+
+	it('stays open when the focus goes elsewhere without Tab, as to a dialog it opens', async () => {
+		el = await fixture<HTMLElement>(`
+			<div>
+				<button id="popover-stay-anchor">Reageer</button>
+				<nldd-menu variant="popover" anchor="popover-stay-anchor">
+					<input aria-label="Zoek">
+				</nldd-menu>
+				<button>Elders</button>
+			</div>
+		`);
+		const popover = el.querySelector<HTMLElement>('nldd-menu')!;
+		await waitForUpdate(popover);
+		popover.showPopover();
+		await waitForUpdate(popover);
+		popover.querySelector('input')!.focus();
+		el.querySelector<HTMLElement>(':scope > button:last-child')!.focus();
+		expect(popover.matches(':popover-open')).toBe(true);
+	});
+
 	it('gives the focus to its first control on ArrowRight from its item', async () => {
 		const { root, item, buttons } = await render();
 		root.showPopover();
