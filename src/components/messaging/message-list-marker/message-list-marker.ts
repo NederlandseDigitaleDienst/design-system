@@ -31,7 +31,7 @@
  * @attr {'moment'|'new'|'system'} variant - What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with "Nieuw" above the first unread message; `system`, centered text without a line for what happened, such as someone who was added
  * @attr {string} text - What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `system`.
  * @attr {1|2|3|4|5|6} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. A `system` marker is no heading.
- * @attr {string} datetime - For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day: it writes "Vandaag", "Gisteren" or the date. For `system`, when it happened: its time follows the text.
+ * @attr {string} datetime - For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day for `moment`: it writes "Vandaag", "Gisteren" or the date. For `system`, when it happened: its time follows the text.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  */
 
@@ -80,6 +80,12 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		if (this.hasUpdated) this.requestUpdate();
 	}
 
+	/** @internal `datetime` as text. For `moment` a `Date` at midnight is its
+	 *  day; elsewhere it is the moment, also at 00:00. */
+	get _dateTime(): string {
+		return dateTimeValue(this.datetime, this.variant === 'moment');
+	}
+
 	override willUpdate(): void {
 		// Null and undefined, which a framework passes on, are no moment.
 		this.datetime ??= '';
@@ -101,7 +107,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		clearTimeout(this._midnightTimer);
 		this._midnightTimer = 0;
 		if (this.variant !== 'moment' || this.text || !this.isConnected) return;
-		const date = parseDateTime(this.datetime);
+		const date = parseDateTime(this._dateTime);
 		if (!date || Math.abs(daysAgo(date)) > 1) return;
 		const now = new Date();
 		const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
@@ -118,9 +124,9 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 
 	/** @internal The day of `datetime`, and its time when it has one, as the language of the page writes it. */
 	get _moment(): string {
-		const date = parseDateTime(this.datetime);
+		const date = parseDateTime(this._dateTime);
 		if (!date) return '';
-		const clock = hasTime(this.datetime) ? { hour: '2-digit', minute: '2-digit' } as const : {};
+		const clock = hasTime(this._dateTime) ? { hour: '2-digit', minute: '2-digit' } as const : {};
 		const time = 'hour' in clock ? dateTimeFormat(this, clock).format(date) : '';
 		const now = new Date();
 		const ago = daysAgo(date);
@@ -133,13 +139,13 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	/** @internal Whether it draws a line: for a day and for `new`, not for a moment with a time. */
 	get _hasLine(): boolean {
 		if (this.variant === 'new') return true;
-		return this.variant === 'moment' && (!dateTimeValue(this.datetime) || (!hasTime(this.datetime) && parseDateTime(this.datetime) !== null));
+		return this.variant === 'moment' && (!this._dateTime || (!hasTime(this._dateTime) && parseDateTime(this._dateTime) !== null));
 	}
 
 	/** @internal The time of a `system` marker, as the language of the page writes it. */
 	get _time(): string {
-		if (this.variant !== 'system' || !hasTime(this.datetime)) return '';
-		const date = parseDateTime(this.datetime);
+		if (this.variant !== 'system' || !hasTime(this._dateTime)) return '';
+		const date = parseDateTime(this._dateTime);
 		if (!date) return '';
 		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
 	}

@@ -440,7 +440,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	authorRole = '';
 
 	// A `Date` shows in the attribute as the value it stands for.
-	@property({ type: String, reflect: true, converter: { toAttribute: (value: unknown) => dateTimeValue(value) } })
+	@property({ type: String, reflect: true, converter: { toAttribute: (value: unknown) => (value === null || value === undefined ? undefined : dateTimeValue(value)) } })
 	datetime: string | Date = '';
 
 	@property({ type: Boolean, reflect: true })

@@ -2,7 +2,6 @@ import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { NLDDMessageListMarker } from './message-list-marker.js';
-import { dateTimeValue } from '../../../utilities/language-format.js';
 
 // SAFETY: the only tags unsafeStatic ever sees. A heading-level outside the map
 // renders a <span>, so no tag name is derived from input.
@@ -22,7 +21,7 @@ function renderSystem(component: NLDDMessageListMarker): TemplateResult {
 			<span class="message-list-marker__text">
 				${component._text}
 			</span>
-			${time ? html`<time class="message-list-marker__time" datetime=${dateTimeValue(component.datetime)}>${time}</time>` : nothing}
+			${time ? html`<time class="message-list-marker__time" datetime=${component._dateTime}>${time}</time>` : nothing}
 		</p>
 	`;
 }

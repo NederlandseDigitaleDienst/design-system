@@ -65,6 +65,17 @@ describe('nldd-message', () => {
 		expect([time.textContent!.trim(), time.getAttribute('datetime'), el.getAttribute('datetime')]).toEqual(['14:32', date.toISOString(), date.toISOString()]);
 	});
 
+	it('shows the time of a Date at midnight, which is a moment like any other', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk">Hallo</nldd-message>');
+		const date = new Date(2026, 11, 10, 0, 0);
+		el.datetime = date;
+		await el.updateComplete;
+		expect([el.shadowRoot!.querySelector('time')?.textContent!.trim(), el.getAttribute('datetime')]).toEqual(['00:00', date.toISOString()]);
+		(el as unknown as { datetime: unknown }).datetime = null;
+		await el.updateComplete;
+		expect(el.hasAttribute('datetime')).toBe(false);
+	});
+
 	describe('the time of a bubble', () => {
 		const time = () => el.shadowRoot!.querySelector<HTMLElement>('.message__bubble-metadata')!;
 		const content = () => el.shadowRoot!.querySelector<HTMLElement>('.message__content')!;

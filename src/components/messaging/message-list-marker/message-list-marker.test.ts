@@ -157,6 +157,13 @@ describe('nldd-message-list-marker', () => {
 			expect(text()).toBe('Vandaag');
 		});
 
+		it('shows the time of a Date at midnight on a system marker', async () => {
+			await make('variant="system" text="Noor Bakker is toegevoegd"');
+			(el as unknown as { datetime: unknown }).datetime = new Date(2026, 11, 10, 0, 0);
+			await el.updateComplete;
+			expect(el.shadowRoot!.querySelector('time')?.textContent!.trim()).toBe('00:00');
+		});
+
 		it('takes a date alone as that day where you are', async () => {
 			await make(`datetime="${daysAgo(0)}"`);
 			expect(text()).toBe('Vandaag');

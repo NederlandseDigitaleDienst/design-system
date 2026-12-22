@@ -82,7 +82,7 @@ const anouk = (text: string, datetime: string) => html`
  */
 export const Varianten = {
 	render: () => html`
-		<nldd-message-list accessible-label="Gesprek van team Uitvoering" variant="plain" style="height: 480px">
+		<nldd-message-list accessible-label="Gesprek van team Uitvoering" variant="plain">
 			<nldd-message-list-marker datetime=${daysAgo(1)} heading-level="2"></nldd-message-list-marker>
 			${anouk('Dossier D-318 is compleet.', `${daysAgo(1)}T16:02`)}
 			<nldd-message-list-marker datetime=${daysAgo(0)} heading-level="2"></nldd-message-list-marker>
