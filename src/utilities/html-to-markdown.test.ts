@@ -214,6 +214,33 @@ describe('toMarkdown', () => {
 		}
 	});
 
+	it('writes no sign against a mark that moved, and keeps bold and italic a renderer reads', () => {
+		for (const [html, markdown, shownHtml] of [
+			// The `==` of a mark that moved next to bold or italic counts as what is next to it.
+			['<p><b><mark>Zie aan</mark>vraag</b>s<mark>nummer</mark> nu</p>', '**==Zie aanvraag==**==snummer== nu', '<strong><mark>Zie aanvraag</mark></strong><mark>snummer</mark> nu'],
+			['<p><mark>a</mark>n<b>v<mark>r</mark>aag n</b>u.</p>', '==an==**==vraag== n**u.', '<mark>an</mark><strong><mark>vraag</mark> n</strong>u.'],
+			['<p><i><mark>Zie <s>de</s></mark>aan<s>vraag</s></i>s nu</p>', '*==Zie ~~de~~aan~~vraag~~==* s nu', '<em><mark>Zie <del>de</del>aan<del>vraag</del></mark></em> s nu'],
+			['<p>Zie aa<b><i>nv</i>r<mark>a</mark>ag nu.</b></p>', 'Zie aa **==nvraag== nu.**', 'Zie aa <strong><mark>nvraag</mark> nu.</strong>'],
+			// A mark next to another one stays in the bold or italic it is in.
+			['<p><b>Dit is <i>be<mark>lang</mark></i><mark>rijk</mark></b></p>', '**Dit is _==belang==_==rijk==**', '<strong>Dit is <em><mark>belang</mark></em><mark>rijk</mark></strong>'],
+			['<p><i>Dit is <mark>be</mark><b><mark>lang</mark>rijk</b></i></p>', '*Dit is ==be==__==langrijk==__*', '<em>Dit is <mark>be</mark><strong><mark>langrijk</mark></strong></em>'],
+			// Bold punctuation after a word is no part of it.
+			['<p>x <mark>Aan</mark>vraag<b>.</b> nu</p>', 'x ==Aanvraag==**.** nu', 'x <mark>Aanvraag</mark><strong>.</strong> nu'],
+			// Two bolds that end up against each other are one between letters, and apart else.
+			['<p><b>Zie aa</b><i><b>nv</b>raag n</i>u.</p>', '**Zie aanv**raag nu.', '<strong>Zie aanv</strong>raag nu.'],
+			['<p><b>Zie a<mark>anv</mark></b><i><b>r</b>aag n</i>u.</p>', '**Zie ==aanv==** **r**aag nu.', '<strong>Zie <mark>aanv</mark></strong> <strong>r</strong>aag nu.'],
+			// In a `*` around it, `marked` miscounts italic or bold with `*`: it goes.
+			['<p><b>Zie (<i>bijlage</i>n)</b></p>', '**Zie (bijlagen)**', '<strong>Zie (bijlagen)</strong>'],
+			['<p><i>Lees aan<b>vraag</b>.</i></p>', '*Lees aanvraag.*', '<em>Lees aanvraag.</em>'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
+		}
+	});
+
 	it('keeps an address with `==` in it whole in a mark', () => {
 		const template = document.createElement('template');
 		template.innerHTML = '<p><mark>zie https://x.nl/?s=ab==&amp;x=1 nu</mark></p>';
