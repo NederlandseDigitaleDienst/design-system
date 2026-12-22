@@ -40,7 +40,7 @@ describe('toMarkdown', () => {
 		['an underscore against a link', '<p>zie _<a href="https://x.nl/a">hier</a>_ nu</p>', 'zie \\_[hier](https://x.nl/a)\\_ nu'],
 		['an asterisk against code', '<p>*<code>npm</code>* en</p>', '\\*`npm`\\* en'],
 		['the signs of a highlight against a link', '<p>zie ==<a href="https://x.nl/a">hier</a>== nu</p>', 'zie \\==[hier](https://x.nl/a)\\== nu'],
-		['a bracket before bold, which would make a link', '<p>[<strong>a</strong>](https://x.nl)</p>', '\\[**a**](https://x.nl)'],
+		['a bracket before bold, which would make a link', '<p>[<strong>a</strong>](https://x.nl)</p>', '\\[**a**](<https://x.nl>)'],
 		['a lone tilde, which strikes through as well', '<p><b>Ongeveer</b> ~5 km~</p>', '**Ongeveer** \\~5 km\\~'],
 		['an equals sign against the sign of a highlight', '<p><mark>a=</mark> b</p>', '==a\\=== b'],
 		['a run of three equals signs', '<p><b>x</b> ===y=== z</p>', '**x** \\=\\=\\=y\\=\\=\\= z'],
@@ -126,20 +126,18 @@ describe('toMarkdown', () => {
 		expect(marked.parse(editor, { async: false })).toBe('<p>Map C:\\\nvolgende</p>\n');
 	});
 
-	it('keeps bold, italic and struck text with punctuation at its edge against a letter', () => {
-		for (const [html, markdown] of [
-			['<p><b>Let op:</b>morgen</p>', '**Let op**:morgen'],
-			['<p>Bijlage<b>(1)</b> en a<i>(x)</i>b</p>', 'Bijlage(**1)** en a(*x*)b'],
-			['<p>Zo<s>.</s>en</p>', 'Zo.en'],
-			['<p>Zie<b><a href="https://x.nl/">hier</a></b>nu</p>', 'Zie[hier](https://x.nl/)nu'],
+	it('keeps bold, italic and struck text with punctuation at its edge against a letter, with a space between them', () => {
+		for (const [html, markdown, shownHtml] of [
+			['<p><b>Let op:</b>morgen</p>', '**Let op:** morgen', '<strong>Let op:</strong> morgen'],
+			['<p>Bijlage<b>(1)</b> en a<i>(x)</i>b</p>', 'Bijlage **(1)** en a *(x)* b', 'Bijlage <strong>(1)</strong> en a <em>(x)</em> b'],
+			['<p>Zo<s>.</s>en</p>', 'Zo ~~.~~ en', 'Zo <del>.</del> en'],
+			['<p>Zie<b><a href="https://x.nl/">hier</a></b>nu</p>', 'Zie **[hier](https://x.nl/)** nu', 'Zie <strong><a href="https://x.nl/">hier</a></strong> nu'],
 		]) {
 			const template = document.createElement('template');
 			template.innerHTML = html;
-			const text = template.content.textContent;
 			const written = toMarkdown(template.content, { escape: true });
 			expect(written, html).toBe(markdown);
-			template.innerHTML = marked.parse(written, { async: false });
-			expect([template.content.textContent!.trim(), /[*~]/.test(template.content.textContent!)], html).toEqual([text, false]);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
 		}
 		// A link, an image or a sign of a mark inside stays whole.
 		for (const html of [
@@ -155,17 +153,31 @@ describe('toMarkdown', () => {
 			const text = template.content.textContent;
 			const links = [...template.content.querySelectorAll('a[href], img')].map((link) => link.getAttribute('href') ?? link.getAttribute('src'));
 			const shown = fromMarkdown(toMarkdown(template.content, { escape: true }));
-			expect(shown.textContent!.trim(), html).toBe(text);
+			// A space can go between a sign and a letter, and `http://` before a
+			// `www.` address.
+			expect(shown.textContent!.replace(/\s+|http:\/\/(?=www\.)/g, ''), html).toBe(text!.replace(/\s+/g, ''));
 			expect([...shown.querySelectorAll('a[href]:not([href^="http://www"]), img')].map((link) => link.getAttribute('href') ?? link.getAttribute('src')), html).toEqual(links);
 		}
 	});
 
 	it('reads a highlight back as the message shows it, and keeps the text of one against a word', () => {
-		for (const html of ['<p><mark>y</mark>=www.x.nl/*a* en</p>', '<p><mark>Aan</mark>vraag en Aan<mark>vraag</mark> en <mark>3</mark>e keer</p>']) {
+		for (const [html, markdown] of [
+			['<p><mark>y</mark>=www.x.nl/*a* en</p>', '==y==&#61;www.x.nl/\\*a\\* en'],
+			// Against a letter it goes on to the end of the word.
+			['<p><mark>Aan</mark>vraag en Aan<mark>vraag</mark> en <mark>3</mark>e keer</p>', '==Aanvraag== en ==Aanvraag== en ==3e== keer'],
+			// Over bold, italic or a strike in the word, split at a space in it.
+			['<p><mark>Aan</mark>v<b>raag</b> en <mark>Aan</mark>v<b>raag nu</b> en <mark>Aan</mark>v<s>raag, nu</s> en <mark>Aan</mark>v<b>raag.</b></p>', '==Aanv**raag**== en ==Aanv**raag**== **nu** en ==Aanv~~raag,~~== ~~nu~~ en ==Aanv**raag.**=='],
+			['<p><b>nu Aan</b>v<mark>raag</mark> en <i>nu,Aan</i>v<mark>raag</mark></p>', '**nu** ==**Aan**vraag== en ==*nu,Aan*vraag=='],
+			// Not where a word has no end to find, nor where it would run into a sign.
+			['<p>请看<mark>附件</mark>了解 en a=b<mark>c</mark></p>', '请看附件了解 en a=bc'],
+			// Against an address it stays: the address goes between angle brackets.
+			['<p><mark>Zie</mark>https://x.nl/_a_ en Aan<mark>vraag</mark>www.x.nl/*a* en</p>', '==Zie==<https://x.nl/_a>\\_ en ==Aanvraag==<http://www.x.nl/*a>\\* en'],
+		]) {
 			const template = document.createElement('template');
 			template.innerHTML = html;
-			const shown = fromMarkdown(toMarkdown(template.content, { escape: true }));
-			expect(shown.textContent!.trim(), html).toBe(template.content.textContent);
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).textContent!.replace(/\s+|http:\/\/(?=www\.)/g, ''), html).toBe(template.content.textContent!.replace(/\s+/g, ''));
 		}
 	});
 
@@ -180,7 +192,7 @@ describe('toMarkdown', () => {
 
 	it('keeps a line that reads as a link reference definition as text', () => {
 		const markdown = convert('<p>[1]: https://voorbeeld.nl</p><hr>');
-		expect(markdown).toBe('\\[1]: https://voorbeeld.nl\n\n---');
+		expect(markdown).toBe('\\[1]: <https://voorbeeld.nl>\n\n---');
 		expect(marked.parse(markdown)).toMatch(/^<p>\[1\]: <a href="https:\/\/voorbeeld.nl">/);
 		expect(convert('<p><a href="https://voorbeeld.nl/">[a]: b</a></p>')).toBe('[\\[a\\]: b](https://voorbeeld.nl/)');
 	});
@@ -246,15 +258,14 @@ describe('toMarkdown', () => {
 			['<p>Zie <em>a *b</em> en <strong>c **d</strong></p>', 'Zie *a \\*b* en **c \\*\\*d**'],
 			['<p>Zie <em>a* b</em> c</p>', 'Zie *a\\* b* c'],
 			['<p>Open <a href="/dossiers/D-318">/dossiers/D-318</a> of <a href="#stukken">#stukken</a> of <a href="tel:0612345678">tel:0612345678</a></p>', 'Open [/dossiers/D-318](/dossiers/D-318) of [#stukken](#stukken) of [tel:0612345678](tel:0612345678)'],
-			['<p>Zie <a href="https://x.nl/a">https://x.nl/a</a><strong>vet</strong> en <a href="https://x.nl/b">https://x.nl/b</a>.</p>', 'Zie [https://x.nl/a](https://x.nl/a)**vet** en [https://x.nl/b](https://x.nl/b).'],
+			['<p>Zie <a href="https://x.nl/a">https://x.nl/a</a><strong>vet</strong> en <a href="https://x.nl/b">https://x.nl/b</a>.</p>', 'Zie <https://x.nl/a>**vet** en <https://x.nl/b>.'],
 			// What a renderer would take along after an address, or leave out at its end.
-			...['.nl en', '?a=1', "'s", ':8080', '!b', ')b'].map((after) => [`<p>Zie <a href="https://x.nl/">https://x.nl</a>${after}</p>`, `Zie [https://x.nl](https://x.nl/)${after}`]),
-			// Bare only between spaces.
-			['<p>Zie <a href="https://x.nl">https://x.nl</a>. Daarna <a href="https://x.nl">https://x.nl</a>), en (<a href="https://x.nl">https://x.nl</a>) of <a href="https://x.nl">https://x.nl</a> nu</p>', 'Zie [https://x.nl](https://x.nl). Daarna [https://x.nl](https://x.nl)), en ([https://x.nl](https://x.nl)) of https://x.nl nu'],
-			['<p>“<a href="https://x.nl/">https://x.nl/</a>”</p>', '“[https://x.nl/](https://x.nl/)”'],
-			// Against an element it would take that along, and the signs of bold too.
-			['<p>Zie <a href="https://x.nl/">https://x.nl</a><img src="a.png" alt="Dak"> en <a href="https://x.nl/">https://x.nl</a><code>.</code> en</p>', 'Zie [https://x.nl](https://x.nl/)![Dak](a.png) en [https://x.nl](https://x.nl/)`.` en'],
-			['<p><strong>Zie <a href="https://x.nl/">https://x.nl</a></strong>.nl en</p>', '**Zie [https://x.nl](https://x.nl/)**.nl en'],
+			...['.nl en', '?a=1', "'s", ':8080', '!b', ')b'].map((after) => [`<p>Zie <a href="https://x.nl/">https://x.nl</a>${after}</p>`, `Zie <https://x.nl>${after}`]),
+			// Between angle brackets it ends where they do, against anything.
+			['<p>Zie <a href="https://x.nl">https://x.nl</a>. Daarna <a href="https://x.nl">https://x.nl</a>), en (<a href="https://x.nl">https://x.nl</a>) of <a href="https://x.nl">https://x.nl</a> nu</p>', 'Zie <https://x.nl>. Daarna <https://x.nl>), en (<https://x.nl>) of <https://x.nl> nu'],
+			['<p>“<a href="https://x.nl/">https://x.nl/</a>”</p>', '“<https://x.nl/>”'],
+			['<p>Zie <a href="https://x.nl/">https://x.nl</a><img src="a.png" alt="Dak"> en <a href="https://x.nl/">https://x.nl</a><code>.</code> en</p>', 'Zie <https://x.nl>![Dak](a.png) en <https://x.nl>`.` en'],
+			['<p><strong>Zie <a href="https://x.nl/">https://x.nl</a></strong>.nl en</p>', '**Zie <https://x.nl>**.nl en'],
 			// What a renderer would end it before: a bracket that does not close, an entity.
 			['<p><a href="https://x.nl/a(b">https://x.nl/a(b</a> en <a href="https://x.nl/a&amp;lt">https://x.nl/a&amp;lt</a>; en</p>', '[https://x.nl/a(b](<https://x.nl/a(b>) en [https://x.nl/a&lt](https://x.nl/a&lt); en'],
 			// No address to a renderer: an e-mail that starts with a sign, `WWW.` in capitals.
@@ -264,7 +275,10 @@ describe('toMarkdown', () => {
 		]) {
 			const [written, read] = back(html);
 			expect(written, html).toBe(markdown);
-			expect(read, html).toBe(html);
+			// An address between angle brackets has itself as its link: `https://x.nl`
+			// for `https://x.nl/`.
+			const normal = (markup: string) => markup.replace(/href="([^"]+)"/g, (_, href: string) => `href="${URL.canParse(href) ? new URL(href).href : href}"`);
+			expect(normal(read), html).toBe(normal(html));
 		}
 		expect(back('<table><thead><tr><th>Stand</th></tr></thead><tbody><tr><td><p>a *b</p><p>c* d</p></td></tr></tbody></table>')[1]).not.toContain('<em>');
 		// A `>` that more text follows goes along with the address; one at its end does not.
@@ -273,14 +287,14 @@ describe('toMarkdown', () => {
 			template.innerHTML = back(html)[1];
 			return [...template.content.querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')]);
 		};
-		// An address in the text against an element ends there, with what a renderer
+		// An address in the text goes between angle brackets, with what a renderer
 		// leaves out of its end after it; a sign before it stays a sign.
 		for (const [html, markdown, read] of [
-			['<p><strong>Zie https://x.nl.</strong> en</p>', '**Zie [https://x.nl](https://x.nl).** en', '<p><strong>Zie <a href="https://x.nl">https://x.nl</a>.</strong> en</p>'],
-			['<p><strong>(zie https://x.nl)</strong></p>', '**(zie [https://x.nl](https://x.nl))**', '<p><strong>(zie <a href="https://x.nl">https://x.nl</a>)</strong></p>'],
-			['<p>Kijk!https://x.nl<b>y</b></p>', 'Kijk\\![https://x.nl](https://x.nl)**y**', '<p>Kijk!<a href="https://x.nl">https://x.nl</a><strong>y</strong></p>'],
-			['<p><q>zie https://x.nl/a</q> en <q><a href="https://x.nl/">https://x.nl/</a></q></p>', '“zie [https://x.nl/a](https://x.nl/a)” en “[https://x.nl/](https://x.nl/)”', '<p>“zie <a href="https://x.nl/a">https://x.nl/a</a>” en “<a href="https://x.nl/">https://x.nl/</a>”</p>'],
-			['<p><b>x</b> https://x.nl/a\\*b<b>y</b></p>', '**x** [https://x.nl/a\\\\\\*b](https://x.nl/a\\\\*b)**y**', '<p><strong>x</strong> <a href="https://x.nl/a%5C*b">https://x.nl/a\\*b</a><strong>y</strong></p>'],
+			['<p><strong>Zie https://x.nl.</strong> en</p>', '**Zie <https://x.nl>.** en', '<p><strong>Zie <a href="https://x.nl">https://x.nl</a>.</strong> en</p>'],
+			['<p><strong>(zie https://x.nl)</strong></p>', '**(zie <https://x.nl>)**', '<p><strong>(zie <a href="https://x.nl">https://x.nl</a>)</strong></p>'],
+			['<p>Kijk!https://x.nl<b>y</b></p>', 'Kijk!<https://x.nl>**y**', '<p>Kijk!<a href="https://x.nl">https://x.nl</a><strong>y</strong></p>'],
+			['<p><q>zie https://x.nl/a</q> en <q><a href="https://x.nl/">https://x.nl/</a></q></p>', '“zie <https://x.nl/a>” en “<https://x.nl/>”', '<p>“zie <a href="https://x.nl/a">https://x.nl/a</a>” en “<a href="https://x.nl/">https://x.nl/</a>”</p>'],
+			['<p><b>x</b> https://x.nl/a\\*b<b>y</b></p>', '**x** <https://x.nl/a\\*b>**y**', '<p><strong>x</strong> <a href="https://x.nl/a%5C*b">https://x.nl/a\\*b</a><strong>y</strong></p>'],
 			// Where a renderer starts no address, it gets no link and its signs a backslash.
 			['<p><b>a</b> zie “www.x.nl/*a*” nu</p>', '**a** zie “www.x.nl/\\*a\\*” nu', '<p><strong>a</strong> zie “www.x.nl/*a*” nu</p>'],
 		]) expect(back(html), html).toEqual([markdown, read]);
@@ -297,7 +311,7 @@ describe('toMarkdown', () => {
 			template.innerHTML = html;
 			const text = template.content.textContent!.replace(/www\.x\.nl\/\*a\* b/, '“$&”').replace(/(?<= en )a(?=www)/, '“a”');
 			template.innerHTML = back(html)[1];
-			expect([template.content.textContent, template.content.querySelector('em, code')], html).toEqual([text, null]);
+			expect([template.content.textContent!.replace(/http:\/\/(?=www\.)/g, ''), template.content.querySelector('em, code')], html).toEqual([text, null]);
 			expect([...template.content.querySelectorAll('a')].every((link) => !link.textContent!.includes('\\')), html).toBe(true);
 		}
 		for (const html of [
@@ -309,13 +323,10 @@ describe('toMarkdown', () => {
 			'<p><b>q</b> <span>C:\\</span>www.x.nl/*a* en</p>',
 			'<p><b>q</b><br>&gt;www.x.nl/*a* en</p>',
 			'<p><a href="https://x.nl/">Zie [1](bijlage)</a> en x https://x.nl/a[b](c)<i>c</i> en</p>',
-			'<p><mark>Aan</mark>vraag en Aan<mark>vraag</mark> en <mark>3</mark>e keer</p>',
 			// A `[` before an address in the next element, as Word pastes a bookmark.
 			'<p><b>Zie</b> [<span>www.x.nl/~jan</span>] en [<span>www.x.nl/*a*</span> of elders] en [<a name="x"></a>www.x.nl/~jan]</p>',
 			// An address with a link of its own right before another one.
 			'<p><b>q</b> <a>zie https://x.nl/a</a>www.x.nl/~jan en zie https://x.nl/(a)<span>www.x.nl/~jan</span> en</p>',
-			// A mark written as text against an address.
-			'<p><mark>Zie</mark>https://x.nl/_a_ en Aan<mark>vraag</mark>www.x.nl/*a* en</p>',
 			// The text of a link that reads as a link of its own.
 			'<p><a href="https://x.nl/">Zie <span>[1]</span>(bijlage)</a> en <a href="https://x.nl/">[1]<span>(bijlage)</span></a></p>',
 		]) {
@@ -323,14 +334,15 @@ describe('toMarkdown', () => {
 			template.innerHTML = html;
 			const text = template.content.textContent;
 			template.innerHTML = back(html)[1];
-			// A line break reads back as a new line.
-			expect(template.content.textContent!.replace(/\n/g, ''), html).toBe(text);
+			// A line break reads back as a new line, and a `www.` address with `http://`.
+			expect(template.content.textContent!.replace(/\n|http:\/\/(?=www\.)/g, ''), html).toBe(text);
 			expect([...template.content.querySelectorAll('a')].every((link) => !link.textContent!.includes('\\')), html).toBe(true);
 		}
-		expect(back('<p><b>q</b> https://x.nl/a<span>*b*</span> en</p>')[0]).toBe('**q** [https://x.nl/a](https://x.nl/a)\\*b\\* en');
+		// A `<span>` writes nothing, so the address goes on as typed text would.
+		expect(back('<p><b>q</b> https://x.nl/a<span>*b*</span> en</p>')[0]).toBe('**q** <https://x.nl/a*b>\\* en');
 		expect(links('<p><a href="https://x.nl/">Zie <span>[1]</span>(bijlage)</a> en <a href="https://x.nl/">[1]<span>(bijlage)</span></a></p>')).toEqual([['Zie [1](bijlage)', 'https://x.nl/'], ['[1](bijlage)', 'https://x.nl/']]);
 		// An empty quote still writes its quotes, which end an address before it.
-		expect(links('<p><b>q</b> zie www.x.nl/~jan<q></q> en</p>')).toEqual([['www.x.nl/~jan', 'http://www.x.nl/~jan']]);
+		expect(links('<p><b>q</b> zie www.x.nl/~jan<q></q> en</p>')).toEqual([['http://www.x.nl/~jan', 'http://www.x.nl/~jan']]);
 		// An address as its own link, with markup in it, keeps that markup.
 		expect(back('<p>x <a href="https://x.nl/"><strong>https://x.nl/</strong></a> y</p>')).toEqual(['x [**https://x.nl/**](https://x.nl/) y', '<p>x <a href="https://x.nl/"><strong>https://x.nl/</strong></a> y</p>']);
 		// Plain text stays plain.
@@ -339,11 +351,11 @@ describe('toMarkdown', () => {
 		expect(toMarkdown(plain.content)).toBe('Zie https://x.nl. En https://x.nl en');
 		// An address in the text that runs into an element ends there.
 		const [ran, ranBack] = back('<p><b>x</b> https://x.nl/a<i>b</i> en www.x.nl<code>c</code> en https://x.nl/e&gt;<b>y</b></p>');
-		expect(ran).toBe('**x** [https://x.nl/a](https://x.nl/a)*b* en [www.x.nl](http://www.x.nl)`c` en [https://x.nl/e>](<https://x.nl/e\\>>)**y**');
-		expect(ranBack).toBe('<p><strong>x</strong> <a href="https://x.nl/a">https://x.nl/a</a><em>b</em> en <a href="http://www.x.nl">www.x.nl</a><code>c</code> en <a href="https://x.nl/e%3E">https://x.nl/e&gt;</a><strong>y</strong></p>');
-		expect(links('<p><b>x</b> https://x.nl/a&gt;b en https://x.nl/c&gt;&gt; en https://x.nl/d&gt;.</p>')).toEqual([['https://x.nl/a>b', 'https://x.nl/a%3Eb'], ['https://x.nl/c', 'https://x.nl/c'], ['https://x.nl/d', 'https://x.nl/d']]);
-		// A typed address becomes a link, without the `>` after it.
-		expect(back('<p>&lt;https://x.nl&gt; en &lt;3</p>')).toEqual(['\\<https://x.nl&gt; en <3', '<p>&lt;<a href="https://x.nl">https://x.nl</a>&gt; en &lt;3</p>']);
+		expect(ran).toBe('**x** <https://x.nl/a>*b* en <http://www.x.nl>`c` en <https://x.nl/e>>**y**');
+		expect(ranBack).toBe('<p><strong>x</strong> <a href="https://x.nl/a">https://x.nl/a</a><em>b</em> en <a href="http://www.x.nl">http://www.x.nl</a><code>c</code> en <a href="https://x.nl/e">https://x.nl/e</a>&gt;<strong>y</strong></p>');
+		// It ends before a `>`, which angle brackets cannot hold.
+		expect(links('<p><b>x</b> https://x.nl/a&gt;b en https://x.nl/c&gt;&gt; en https://x.nl/d&gt;.</p>')).toEqual([['https://x.nl/a', 'https://x.nl/a'], ['https://x.nl/c', 'https://x.nl/c'], ['https://x.nl/d', 'https://x.nl/d']]);
+		expect(back('<p>&lt;https://x.nl&gt; en &lt;3</p>')).toEqual(['<<https://x.nl>> en <3', '<p>&lt;<a href="https://x.nl">https://x.nl</a>&gt; en &lt;3</p>']);
 		const [quoted, read] = back('<blockquote><pre><code>a  \nb\n</code></pre></blockquote>');
 		expect([quoted, read]).toEqual(['> ```\n> a  \n> b\n> ```', '<blockquote>\n<pre><code>a  \nb\n</code></pre>\n</blockquote>']);
 	});
@@ -391,8 +403,22 @@ describe('toMarkdown', () => {
 			expect(hrefs(`<p>Zie <a href="${address}">${address}</a><br>Groet</p>`), address).toEqual([address]);
 		}
 		expect(hrefs('<p><b>Zie</b> *https://x.nl* en _https://x.nl_</p>')).toEqual(['https://x.nl', 'https://x.nl']);
-		expect(convert('<p><b>Zie</b> *https://x.nl*</p>')).toBe('**Zie** \\*https://x.nl*');
+		expect(convert('<p><b>Zie</b> *https://x.nl*</p>')).toBe('**Zie** \\*<https://x.nl>\\*');
 		expect(convert('<p><a href="https://x.nl/a">Zaak</a><br>Groet</p>')).toBe('[Zaak](https://x.nl/a)\nGroet');
+	});
+
+	it('writes an address with a `*` or `~` in bold, italic, a strike or a mark between angle brackets', () => {
+		for (const [html, markdown] of [
+			['<p><b>Zie www.x.nl/~jan</b> nu</p>', '**Zie <http://www.x.nl/~jan>** nu'],
+			['<p><s>https://x.nl/*a*/b</s></p>', '~~<https://x.nl/*a*/b>~~'],
+			['<p><i>https://x.nl/a~b</i> en <mark>www.x.nl/*a*/b</mark></p>', '*<https://x.nl/a~b>* en ==<http://www.x.nl/*a*/b>=='],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			expect(convert(html), html).toBe(markdown);
+			const link = fromMarkdown(markdown).querySelector('a')!;
+			expect([link.textContent, link.getAttribute('href')], html).toEqual([/<(.+?)>/.exec(markdown)![1], /<(.+?)>/.exec(markdown)![1]]);
+		}
 	});
 
 	it('keeps a tag right after a web address text', () => {
