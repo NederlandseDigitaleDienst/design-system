@@ -7,12 +7,12 @@ import '../../status-and-feedback/activity-indicator/activity-indicator.js';
 
 export function messageListTemplate(component: NLDDMessageList): TemplateResult {
 	return html`
-		<div class="message-list">
+		<div class="message-list ${classMap({ 'is-scrolling': component._scrolls })}">
 			<div class="message-list__scroller ${classMap({ 'is-scrollable': component._scrollsItself })}"
 				role="log"
 				aria-live="off"
 				aria-label=${component.accessibleLabel || nothing}
-				tabindex=${component.scrollable ? '0' : nothing}
+				tabindex=${component._scrolls ? '0' : nothing}
 				@scroll=${component._handleScroll}
 			>
 				${component.loadingOlder ? html`
@@ -27,7 +27,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 					<slot></slot>
 				</div>
 			</div>
-			${!component.scrollable ? nothing : html`
+			${!component._scrolls ? nothing : html`
 				<div class="message-list__go-to-latest-button-anchor">
 					<div class="message-list__go-to-latest-button"
 						?hidden=${component._atEnd || component._latestInView}

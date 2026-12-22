@@ -69,7 +69,7 @@
  * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text. Also without a field, to say you can no longer reply
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
- * @slot - The nldd-message-list. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view.
+ * @slot - The nldd-message-list, which scrolls here: straight in it, or through a slot of an element of your own. Something about the whole conversation, such as an nldd-banner, can go before it and stays in view.
  * @slot footer - The nldd-message-composer, under the messages. Empty, it is a conversation you can only read.
  * @slot closed - Under `closed-text` while `closed`: a button that takes the conversation up again here, such as "Hier verdergaan"
  */
@@ -299,9 +299,17 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		clearTimeout(this._failTimer);
 	}
 
+	/** The list in the default slot, also one that comes in through a slot of
+	 *  an element of the app. */
 	private get _list(): NLDDMessageList | null {
-		return this.querySelector<NLDDMessageList>(':scope > nldd-message-list');
+		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+		const assigned = slot?.assignedElements({ flatten: true }) ?? [];
+		return (assigned.find((element) => element.localName === 'nldd-message-list') as NLDDMessageList | undefined)
+			?? this.querySelector<NLDDMessageList>(':scope > nldd-message-list');
 	}
+
+	/** The list it told it is in a messenger. */
+	private _heldList: NLDDMessageList | null = null;
 
 	private _watch(): void {
 		this._resize?.disconnect();
@@ -344,8 +352,15 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._list?._scrollIn(this._isLow ? this._scroller : null);
 	}
 
-	/** @internal A list that comes in scrolls where the others did. */
+	/** @internal A list that comes in scrolls, and where the others did; one
+	 *  that goes is a list on its own again. */
 	_handleSlotChange = (): void => {
+		const list = this._list;
+		if (list !== this._heldList) {
+			if (this._heldList) this._heldList._inMessenger = false;
+			if (list) list._inMessenger = true;
+			this._heldList = list;
+		}
 		this._lend();
 	};
 

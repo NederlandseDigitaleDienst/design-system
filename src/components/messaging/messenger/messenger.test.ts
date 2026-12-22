@@ -4,11 +4,13 @@ import { loadTokens } from '../../../test-tokens.js';
 import './messenger.js';
 import '../message/message.js';
 import '../message-list/message-list.js';
+import '../message-list-marker/message-list-marker.js';
 import '../message-composer/message-composer.js';
 import '../../layout/page/page.js';
 import '../../layout/shell/shell.js';
 import '../../layout/window/window.js';
 import type { NLDDMessenger } from './messenger.js';
+import type { NLDDMessageList } from '../message-list/message-list.js';
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 const message = (text: string, attributes = '') => `<nldd-message author="Anouk" ${attributes}>${text}</nldd-message>`;
@@ -50,17 +52,52 @@ describe('nldd-messenger', () => {
 		expect(root.shadowRoot).not.toBeNull();
 	});
 
-	it('makes the list in it scrollable, also one that comes in later, and opens it at the latest message', async () => {
+	it('lets the list in it scroll, without an attribute a morph could take away, and opens it at the latest message', async () => {
 		await make(markup(30));
-		expect(list().hasAttribute('scrollable')).toBe(true);
+		expect([list()._scrolls, list().hasAttribute('scrollable')]).toEqual([true, false]);
 		expect(scroller().scrollTop).toBeGreaterThan(0);
-		const later = document.createElement('nldd-message-list');
-		later.innerHTML = conversation(3);
-		list().replaceWith(later);
-		expect(later.scrollable).toBe(true);
-		const alone = await fixture<HTMLElement>(`<nldd-message-list accessible-label="Gesprek">${conversation(3)}</nldd-message-list>`);
-		expect(alone.hasAttribute('scrollable')).toBe(false);
+		const alone = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek">${conversation(3)}</nldd-message-list>`);
+		expect(alone._scrolls).toBe(false);
 		cleanup(alone);
+	});
+
+	it('lets a list scroll that comes in through a slot of an element of the app, and not once it goes', async () => {
+		if (!customElements.get('zz-chat')) {
+			customElements.define('zz-chat', class extends HTMLElement {
+				constructor() {
+					super();
+					this.attachShadow({ mode: 'open' }).innerHTML = '<nldd-messenger height="300px"><slot></slot><nldd-message-composer slot="footer" accessible-label="Bericht"></nldd-message-composer></nldd-messenger>';
+				}
+			});
+		}
+		root = await fixture(`<zz-chat><nldd-message-list accessible-label="Gesprek">${conversation(30)}</nldd-message-list></zz-chat>`);
+		const inner = root.querySelector<NLDDMessageList>('nldd-message-list')!;
+		for (let i = 0; i < 4; i++) await frame();
+		const pane = inner.shadowRoot!.querySelector<HTMLElement>('.message-list__scroller')!;
+		const frameBox = root.shadowRoot!.querySelector('nldd-messenger')!.getBoundingClientRect();
+		expect(inner._scrolls).toBe(true);
+		expect(pane.scrollTop).toBeGreaterThan(0);
+		expect(inner.getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBox.bottom);
+		const section = document.createElement('section');
+		document.body.append(section);
+		section.append(inner);
+		await frame();
+		expect([inner._scrolls, pane.getAttribute('tabindex')]).toEqual([false, null]);
+		section.remove();
+	});
+
+	it('opens a list at the new messages when it goes into a messenger after it was drawn on its own', async () => {
+		const many = (name: string) => Array.from({ length: 12 }, (_, i) => message(`${name} ${i}`)).join('');
+		const loose = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek">${many('Oud')}<nldd-message-list-marker variant="new"></nldd-message-list-marker>${many('Nieuw')}</nldd-message-list>`);
+		await frame();
+		root = await fixture('<nldd-messenger height="300px"><nldd-message-composer slot="footer" accessible-label="Bericht"></nldd-message-composer></nldd-messenger>');
+		await waitForUpdate(messenger());
+		messenger().prepend(loose);
+		for (let i = 0; i < 4; i++) await frame();
+		const pane = loose.shadowRoot!.querySelector<HTMLElement>('.message-list__scroller')!;
+		const marker = loose.querySelector('nldd-message-list-marker')!;
+		expect(Math.abs(marker.getBoundingClientRect().top - pane.getBoundingClientRect().top)).toBeLessThan(24);
+		cleanup(loose);
 	});
 
 	it('is as high as you ask, up to 80% of the screen', async () => {
