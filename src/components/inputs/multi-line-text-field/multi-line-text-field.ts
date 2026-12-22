@@ -229,7 +229,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 			// The attribute stays when it is 0 in markup, so the styles read this instead.
 			styleState(this, 'max-rows', this.maxRows > 0);
 		}
-		if (changed.has('resize') && this.resize === 'auto' && this._textarea) {
+		if (changed.has('resize') && this.resize === 'auto') {
 			// Manual resize sets inline width/height on the textarea, which would
 			// override field-sizing: content. Clear them when switching to auto.
 			this._textarea.style.width = '';
@@ -250,7 +250,6 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	focusAtEnd(options?: FocusOptions): void {
 		if (deferFocus(this, options, () => this.focusAtEnd(options))) return;
 		const textarea = this._textarea;
-		if (!textarea) return;
 		textarea.focus(options);
 		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 	}

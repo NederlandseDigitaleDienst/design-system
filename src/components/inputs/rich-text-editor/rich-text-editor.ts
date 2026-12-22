@@ -650,7 +650,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			this._toolbar.reflect();
 			if (this.view) closeCompletion(this.view);
 		}
-		if ((changed.has('embedded') || changed.has('_hasSlottedToolbar')) && this.hasUpdated) this._stuck.update();
+		if (changed.has('embedded') || changed.has('_hasSlottedToolbar')) this._stuck.update();
 		if (import.meta.env?.DEV && changed.has('typeaheads')) setState(this, 'invalid-typeahead-query', hasInvalidQuery(this.typeaheads));
 		if (!this.view) return;
 		// A render after setTranslations() or a new `translations`: the labels

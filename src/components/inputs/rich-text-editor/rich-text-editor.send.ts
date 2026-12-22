@@ -28,9 +28,10 @@ function caretInCodeBlock(state: EditorState): boolean {
  * Held down it sends no more than once: the repeats do nothing.
  */
 export function sendOnEnter(enabled: () => boolean, send: () => void): Extension {
-	const applies = (view: EditorView): boolean => enabled() && shortcutsAvailable() && !view.composing;
-	const enterSends = (view: EditorView): boolean => applies(view) && !typeaheadOpen(view.state) && !caretInCodeBlock(view.state);
-	const modEnterSends = (view: EditorView): boolean => applies(view) && !selectsTask(view.state);
+	// A composition keeps Enter for its candidate: CodeMirror drops the key then.
+	const applies = (): boolean => enabled() && shortcutsAvailable();
+	const enterSends = (view: EditorView): boolean => applies() && !typeaheadOpen(view.state) && !caretInCodeBlock(view.state);
+	const modEnterSends = (view: EditorView): boolean => applies() && !selectsTask(view.state);
 	// Also after a press that brought the focus here or chose from a list. The
 	// keymap does not say whether a key repeats.
 	const ignoreRepeats = EditorView.domEventHandlers({
@@ -48,7 +49,7 @@ export function sendOnEnter(enabled: () => boolean, send: () => void): Extension
 		},
 		{
 			key: 'Shift-Enter',
-			run: (view) => applies(view) && continueMarkup(view),
+			run: (view) => applies() && continueMarkup(view),
 		},
 		{
 			key: 'Mod-Enter',
