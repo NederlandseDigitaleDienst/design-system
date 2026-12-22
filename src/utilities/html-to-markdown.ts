@@ -139,13 +139,16 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 	});
 	return text.replace(/\\(?=[!-/:-@[-`{-~]|\s*$)|[`*_[\]<>()]|~+|=+|&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, (match, at: number) => {
 		// In the text of a link `[a](b)` would read as a link of its own.
-		if (match === '(' || match === ')') return inBrackets && match === '(' && text[at - 1] === ']' ? '\\(' : match;
+		if (match === '(' || match === ')') return inBrackets && match === '(' && (at > 0 ? text[at - 1] === ']' : touches.start === SIGN) ? '\\(' : match;
 		if (match === '>') return ends.includes(at) ? '&gt;' : match;
 		if (match === ']' && !inBrackets) return match;
 		if (addresses.some(([start, end]) => at >= start && at < end)) return match;
 		// The end of a link can come in a text further on.
 		// One right before an address gets a backslash, so the address starts a link.
-		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1) + (touches.following ?? '')) && !addresses.some(([start]) => start === at + 1)) return match;
+		// So does one at the end before a `www.` further on: a renderer starts that
+		// address after a `[` it leaves as text.
+		if (match === '[' && !inBrackets && !/^[^\]]*\][([]/.test(text.slice(at + 1) + (touches.following ?? '')) && !addresses.some(([start]) => start === at + 1)
+			&& !(at === text.length - 1 && /^www\./.test(touches.following ?? ''))) return match;
 		// A sign or an element against the text is neither a space nor a word.
 		const before = at > 0 ? text[at - 1] : touches.start;
 		const after = at + match.length < text.length ? text[at + match.length] : touches.end;
@@ -191,6 +194,30 @@ function around(text: string, start: string, end = start): string {
 /** A mark ends with its paragraph, so with an empty line in it there are two. */
 function mark(text: string, sign: string): string {
 	return text.split(/(\n{2,})/).map((part) => around(part, sign)).join('');
+}
+
+/** Punctuation as written that reads the same on either side of a sign: an
+ *  escaped character, an entity, or a sign that starts no markup. */
+const LOOSE = /(?:\\[!-/:-@[-`{-~]|&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);|[^\s\p{L}\p{N}\p{M}[\]`<>\\&!]|!(?!\[))/iu.source;
+const LEADING = new RegExp(`^${LOOSE}+`, 'iu');
+const TRAILING = new RegExp(`${LOOSE}+$`, 'iu');
+
+/**
+ * Bold, italic or struck text against a letter or a digit outside it needs one
+ * inside it too, or the signs stay signs. Punctuation at its edge goes outside
+ * the signs, where it reads the same: `Bijlage(**1**)`. Without anything left,
+ * or with a link or code at that edge, it is plain text: `null`.
+ */
+function flanked(inner: string, sign: string, start?: string, end?: string): string | null {
+	if (inner.includes('\n\n')) return mark(inner, sign);
+	const words = inner.trim();
+	if (!words) return inner;
+	const word = (character?: string) => character !== undefined && /[\p{L}\p{N}\p{M}]/u.test(character);
+	const lead = word(start) && !word(words[0]) ? LEADING.exec(words)?.[0] ?? '' : '';
+	const tail = word(end) && !word(words.at(-1)) ? TRAILING.exec(words.slice(lead.length))?.[0] ?? '' : '';
+	const rest = words.slice(lead.length, words.length - tail.length);
+	if (!rest || (word(start) && !word(rest[0])) || (word(end) && !word(rest.at(-1)))) return null;
+	return inner.replace(words, () => `${lead}${sign}${rest}${sign}${tail}`);
 }
 
 /** A run of backticks in the code asks for a longer one around it. */
@@ -265,7 +292,7 @@ function edge(node: Node, end: boolean): string {
 function writes(node: Node): boolean {
 	if (node.nodeType === Node.TEXT_NODE) return node.textContent !== '';
 	if (!isElement(node)) return false;
-	return ['br', 'img'].includes(node.localName) || [...node.childNodes].some(writes);
+	return ['br', 'img', 'q'].includes(node.localName) || [...node.childNodes].some(writes);
 }
 
 /** What a renderer sees right before what comes next: a sign of markup, an
@@ -273,10 +300,18 @@ function writes(node: Node): boolean {
  *  last character written. */
 function writtenEdge(node: Node, written: string): string {
 	if (/(?:^|[^\\])(?:\\\\)*\\[!-/:-@[-`{-~]$/.test(written)) return SIGN;
-	if (node.nodeType === Node.TEXT_NODE) return written.endsWith(')') && !node.textContent!.trimEnd().endsWith(')') ? SIGN : written.at(-1)!;
+	const link = LINK_END.exec(written);
+	if (link && !node.textContent!.trimEnd().endsWith(link[0])) return SIGN;
+	if (node.nodeType === Node.TEXT_NODE) return written.at(-1)!;
+	// A mark or a sign written as text, or with punctuation moved after it, is
+	// that text.
 	const sign = edge(node, true);
-	return sign === SIGN || sign === MARK ? sign : written.at(-1)!;
+	if (sign === MARK) return written.endsWith('==') ? MARK : written.at(-1)!;
+	return sign === SIGN && /[*~`)>]$/.test(written) ? SIGN : written.at(-1)!;
 }
+
+/** The end of a link: `](address)` or `](<address>)`. */
+const LINK_END = /\]\((?:<(?:\\.|[^\\>\n])*>|[^\s()<>]*)\)$/;
 
 function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touches: Touches = {}): string {
 	let out = '';
@@ -303,9 +338,10 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 			const children = same.flatMap((element) => [...element.childNodes]);
 			// A mark against a letter or a digit reads as text, as in the editor.
 			const word = (character?: string) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
-			text = sign === '==' && escape && (word(edges.start) || word(edges.end))
-				? inline(children, escape, inBrackets, edges)
-				: mark(inline(children, escape, inBrackets, { start: inner, end: inner, following }), sign);
+			const marked = () => inline(children, escape, inBrackets, { start: inner, end: inner, following });
+			if (sign === '==') {
+				text = escape && (word(edges.start) || word(edges.end)) ? inline(children, escape, inBrackets, edges) : mark(marked(), sign);
+			} else text = escape ? flanked(marked(), sign, edges.start, edges.end) ?? inline(children, escape, inBrackets, edges) : mark(marked(), sign);
 		} else {
 			if (node.nodeType === Node.TEXT_NODE) {
 				const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');

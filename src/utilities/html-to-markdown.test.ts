@@ -126,6 +126,23 @@ describe('toMarkdown', () => {
 		expect(marked.parse(editor, { async: false })).toBe('<p>Map C:\\\nvolgende</p>\n');
 	});
 
+	it('keeps bold, italic and struck text with punctuation at its edge against a letter', () => {
+		for (const [html, markdown] of [
+			['<p><b>Let op:</b>morgen</p>', '**Let op**:morgen'],
+			['<p>Bijlage<b>(1)</b> en a<i>(x)</i>b</p>', 'Bijlage(**1)** en a(*x*)b'],
+			['<p>Zo<s>.</s>en</p>', 'Zo.en'],
+			['<p>Zie<b><a href="https://x.nl/">hier</a></b>nu</p>', 'Zie[hier](https://x.nl/)nu'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const text = template.content.textContent;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			template.innerHTML = marked.parse(written, { async: false });
+			expect([template.content.textContent!.trim(), /[*~]/.test(template.content.textContent!)], html).toEqual([text, false]);
+		}
+	});
+
 	it('reads a highlight back as the message shows it, and keeps the text of one against a word', () => {
 		for (const html of ['<p><mark>y</mark>=www.x.nl/*a* en</p>', '<p><mark>Aan</mark>vraag en Aan<mark>vraag</mark> en <mark>3</mark>e keer</p>']) {
 			const template = document.createElement('template');
@@ -276,6 +293,14 @@ describe('toMarkdown', () => {
 			'<p><b>q</b><br>&gt;www.x.nl/*a* en</p>',
 			'<p><a href="https://x.nl/">Zie [1](bijlage)</a> en x https://x.nl/a[b](c)<i>c</i> en</p>',
 			'<p><mark>Aan</mark>vraag en Aan<mark>vraag</mark> en <mark>3</mark>e keer</p>',
+			// A `[` before an address in the next element, as Word pastes a bookmark.
+			'<p><b>Zie</b> [<span>www.x.nl/~jan</span>] en [<span>www.x.nl/*a*</span> of elders] en [<a name="x"></a>www.x.nl/~jan]</p>',
+			// An address with a link of its own right before another one.
+			'<p><b>q</b> <a>zie https://x.nl/a</a>www.x.nl/~jan en zie https://x.nl/(a)<span>www.x.nl/~jan</span> en</p>',
+			// A mark written as text against an address.
+			'<p><mark>Zie</mark>https://x.nl/_a_ en Aan<mark>vraag</mark>www.x.nl/*a* en</p>',
+			// The text of a link that reads as a link of its own.
+			'<p><a href="https://x.nl/">Zie <span>[1]</span>(bijlage)</a> en <a href="https://x.nl/">[1]<span>(bijlage)</span></a></p>',
 		]) {
 			const template = document.createElement('template');
 			template.innerHTML = html;
@@ -286,6 +311,9 @@ describe('toMarkdown', () => {
 			expect([...template.content.querySelectorAll('a')].every((link) => !link.textContent!.includes('\\')), html).toBe(true);
 		}
 		expect(back('<p><b>q</b> https://x.nl/a<span>*b*</span> en</p>')[0]).toBe('**q** [https://x.nl/a](https://x.nl/a)\\*b\\* en');
+		expect(links('<p><a href="https://x.nl/">Zie <span>[1]</span>(bijlage)</a> en <a href="https://x.nl/">[1]<span>(bijlage)</span></a></p>')).toEqual([['Zie [1](bijlage)', 'https://x.nl/'], ['[1](bijlage)', 'https://x.nl/']]);
+		// An empty quote still writes its quotes, which end an address before it.
+		expect(links('<p><b>q</b> zie www.x.nl/~jan<q></q> en</p>')).toEqual([['www.x.nl/~jan', 'http://www.x.nl/~jan']]);
 		// An address as its own link, with markup in it, keeps that markup.
 		expect(back('<p>x <a href="https://x.nl/"><strong>https://x.nl/</strong></a> y</p>')).toEqual(['x [**https://x.nl/**](https://x.nl/) y', '<p>x <a href="https://x.nl/"><strong>https://x.nl/</strong></a> y</p>']);
 		// Plain text stays plain.
