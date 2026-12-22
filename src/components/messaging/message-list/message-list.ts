@@ -13,11 +13,15 @@
  * with the messages, also when the list gets another conversation: one that
  * comes after them moves nothing. It stays at the latest while new ones come in
  * or an answer grows, as long as you are there: while the end of the latest
- * message is in view, or within a line of it. Scroll up further to read back
- * and it leaves you where you are, also when something above grows, such as an
- * image that loads. Once the latest message is out of view, a button goes back
- * to it. Do messages of others come in meanwhile, the button says how many:
- * "2 nieuwe berichten". A message you send yourself (`outgoing`) always takes
+ * message is in view, or within a line of it. A message of someone else that
+ * no longer fits in the view, such as a long answer, stops it at its start, so
+ * you read it from its first line. Scroll up further to read back and it
+ * leaves you where you are, also when something above grows, such as an image
+ * that loads. Once the latest message is out of view, a button goes back to
+ * it. Do messages of others come in meanwhile, the button says how many,
+ * "2 nieuwe berichten", and goes to the first of them, with its start at the
+ * top: you read on from there, and the button then goes to the latest. A
+ * message you send yourself (`outgoing`) always takes
  * you to the latest, and so does one of yours that arrives after all as the
  * latest, when you take its `unsent` away.
  *
@@ -75,8 +79,10 @@
  * into a list with nothing to read yet, empty or with only someone who is
  * typing: the list cannot tell a conversation that loads from one that
  * starts, so that is the conversation opening. A first message that comes as
- * someone who was typing, a `busy` message that gets its text, is heard. Name
- * the conversation with `accessible-label`.
+ * someone who was typing, a `busy` message that gets its text, is heard.
+ * While such an answer comes in, it hears its `busy-text`, what the answer
+ * does: the latest, and the next not within three seconds. Name the
+ * conversation with `accessible-label`.
  *
  * With `no-scroll` it groups, announces and links to a quoted message as it
  * does in a messenger, and scrolls the page there. What belongs to a pane of
@@ -131,11 +137,13 @@ const STOPPED = 200;
 /** How long after a wheel, a finger or a key the list leaves the scroll to the
  *  reader. */
 const HANDS_OFF = 300;
+/** How long after one step of an answer a screen reader hears the next. */
+const STATUS_EVERY = 3000;
 /** How long after a message is drawn anew a scroll up can come from that. */
 const REDRAWN = 100;
 /** The attributes of a message that change how it groups, what is heard, or
  *  where the reader goes: an `unsent` message that arrives after all. */
-const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'hidden', 'unsent'];
+const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'busy-text', 'hidden', 'unsent'];
 /** How long a message of someone who is typing takes to grow in or out. */
 const RESIZE_MS = 200;
 /** What the room above a message is multiplied by: 0 to 1 as it grows in. */
@@ -166,6 +174,8 @@ interface Going {
 	message: NLDDMessage;
 	scroller: HTMLElement;
 	top: number;
+	/** With its start at the top of the view, instead of in the middle. */
+	start: boolean;
 }
 
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
@@ -218,6 +228,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  further up, for the button to the latest. */
 	@state()
 	_newCount = 0;
+	/** The first of the messages that `_newCount` counts. */
+	private _firstNew: NLDDMessage | null = null;
 
 	/** @internal What the live region says: the new messages of someone else. */
 	@state()
@@ -249,6 +261,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _askTimer = 0;
 	private _upTimer = 0;
 	private _toAnnounce: NLDDMessage[] = [];
+	/** The latest message that came in of someone else: one that is too long to
+	 *  fit is read from its start. One of a conversation that opens is not. */
+	private _readFrom: NLDDMessage | null = null;
+	/** The answer whose step is to be said next, and the wait before it may. */
+	private _statusOf: NLDDMessage | null = null;
+	private _statusTimer = 0;
 	/** The message a quote links to that has not loaded yet, and the first
 	 *  message there was when it was asked for. */
 	private _seeking: string | null = null;
@@ -423,15 +441,18 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** Where `scroller` has the message in the middle, or its start in view when
 	 *  it is taller, as far as it can scroll. */
-	private _topFor(message: NLDDMessage, scroller: HTMLElement): number {
+	private _topFor(message: NLDDMessage, scroller: HTMLElement, start = false): number {
 		const room = scroller.clientHeight - message.getBoundingClientRect().height;
-		const top = this._offsetOf(message, scroller) - Math.max(0, room) / 2;
+		// At the start with the room above it that the first message has.
+		const top = start
+			? this._offsetOf(message, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop)
+			: this._offsetOf(message, scroller) - Math.max(0, room) / 2;
 		return Math.max(0, Math.min(top, scroller.scrollHeight - scroller.clientHeight));
 	}
 
-	private _scrollToMessage(message: NLDDMessage, scroller: HTMLElement, behavior: ScrollBehavior): void {
-		const top = this._topFor(message, scroller);
-		this._going = { message, scroller, top };
+	private _scrollToMessage(message: NLDDMessage, scroller: HTMLElement, behavior: ScrollBehavior, start = false): void {
+		const top = this._topFor(message, scroller, start);
+		this._going = { message, scroller, top, start };
 		scroller.scrollTo({ top, behavior });
 		if (this._hasArrived(this._going)) this._arrive();
 		else this._watchGoing();
@@ -514,7 +535,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	override willUpdate(changed: PropertyValues): void {
 		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__go-to-latest-button'));
-		if (changed.has('_atEnd') && this._atEnd) this._newCount = 0;
+		if (changed.has('_atEnd') && this._atEnd) this._clearNew();
 		// The button to the latest hides once it is there: the focus it holds
 		// stays in the list instead of falling to the page.
 		const hides = changed.has('_atEnd') || changed.has('_latestInView');
@@ -550,6 +571,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		clearTimeout(this._askTimer);
 		clearTimeout(this._handsOffTimer);
 		clearTimeout(this._upTimer);
+		clearTimeout(this._statusTimer);
+		this._statusTimer = 0;
+		this._statusOf = null;
 		this._stopGoing();
 	}
 
@@ -576,6 +600,30 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		}
 		this._toLatest = scroller.scrollTop < scroller.scrollHeight - scroller.clientHeight - 1;
 		scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
+	}
+
+	/** @internal Goes to the first of the new messages that the button counts,
+	 *  with its start at the top, so the reader reads on from there. */
+	_goToNew(): void {
+		const first = this._firstNew;
+		const scroller = this._active();
+		if (this.noScroll || first?.parentElement !== this || !first.checkVisibility() || !scroller.clientHeight) {
+			this.scrollToLatest();
+			return;
+		}
+		this._stopSeeking();
+		this._stopGoing();
+		this._toLatest = false;
+		this._opening = false;
+		this._readerAt = -Infinity;
+		// Counted: what comes after it is the latest, which the button goes to next.
+		this._clearNew();
+		this._scrollToMessage(first, scroller, this._behavior(), true);
+	}
+
+	private _clearNew(): void {
+		this._newCount = 0;
+		this._firstNew = null;
 	}
 
 	private _behavior(): ScrollBehavior {
@@ -684,14 +732,14 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			// to where the message is now. Unless something moved it is left alone:
 			// every scroll ends the one before.
 			const held = this._holdPlace(scroller, reattached);
-			if (held || going.scroller !== scroller || Math.abs(this._topFor(going.message, scroller) - going.top) >= 1) {
-				this._scrollToMessage(going.message, scroller, 'auto');
+			if (held || going.scroller !== scroller || Math.abs(this._topFor(going.message, scroller, going.start) - going.top) >= 1) {
+				this._scrollToMessage(going.message, scroller, 'auto', going.start);
 			}
 		} else if (this._toLatest && !this._atEnd) {
 			// The end moved on while it scrolled there: it jumps the rest, as a
 			// scroll that starts anew with every line would not get there.
 			if (scroller.scrollHeight - scroller.clientHeight !== this._range) this._pin(scroller);
-		} else if (this._atEnd) this._pin(scroller);
+		} else if (this._atEnd) this._pin(scroller, true);
 		else this._holdPlace(scroller, reattached);
 		if (this._going && !going) this._stopGoing();
 		this._range = scroller.scrollHeight - scroller.clientHeight;
@@ -706,16 +754,35 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	/** Puts the view at the end, once the reader leaves the scroll alone: they may
-	 *  be on their way up. */
-	private _pin(scroller: HTMLElement): void {
+	 *  be on their way up. With `fromStart`, a message of someone else that no
+	 *  longer fits stops it at its start. */
+	private _pin(scroller: HTMLElement, fromStart = false): void {
 		clearTimeout(this._handsOffTimer);
 		const wait = this._readerAt + HANDS_OFF - performance.now();
 		if (wait > 0) {
 			this._handsOffTimer = window.setTimeout(this._handleResize, wait);
 			return;
 		}
+		if (fromStart && this._stopAtStart(scroller)) return;
 		scroller.scrollTop = scroller.scrollHeight;
 		this._endTop = scroller.scrollTop;
+	}
+
+	/** Puts the start of the latest message at the top of the view, when it came
+	 *  in of someone else and the end would take its start out of view: a long
+	 *  answer is read from its first line. It stays there as the message grows.
+	 *  Returns whether it did. */
+	private _stopAtStart(scroller: HTMLElement): boolean {
+		const latest = this._lastShown();
+		if (!latest || latest !== this._readFrom) return false;
+		// With the room above it that the first message has.
+		const top = this._offsetOf(latest, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop);
+		// Its start went out of view before, or the end still shows it.
+		if (top < scroller.scrollTop - 1 || top >= scroller.scrollHeight - scroller.clientHeight) return false;
+		scroller.scrollTop = top;
+		this._atEnd = false;
+		this._rememberPlace();
+		return true;
 	}
 
 	/** Moves the view along with what the reader has at the top of it. Returns
@@ -800,7 +867,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const entry = entries.findLast(({ target }) => target === this._latest);
 		if (!entry) return;
 		this._latestInView = entry.isIntersecting;
-		if (entry.isIntersecting) this._newCount = 0;
+		if (entry.isIntersecting) this._clearNew();
 	};
 
 	/** Whether a scroll is one someone chose, also with the keyboard elsewhere or
@@ -828,7 +895,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		} else if (this._atEnd) {
 			// By how far the reader went, not by how far the end moved on meanwhile.
 			if (scroller.scrollTop < this._endTop - AT_END && this._isChosen(settled)) this._atEnd = false;
-			else this._pin(scroller);
+			else this._pin(scroller, true);
 		}
 		if (settled) this._rememberPlace();
 		if (!this._atEnd) this._askForOlder();
@@ -863,7 +930,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 				const message = target as NLDDMessage;
 				if (attributeName === 'unsent') {
 					if (oldValue !== null && !message.hasAttribute('unsent')) arrivedAfterAll.push(message);
-				} else if (attributeName !== 'busy') regroup = true;
+				} else if (attributeName === 'busy-text') this._announceStatus(message);
+				else if (attributeName !== 'busy') regroup = true;
 				else if (oldValue !== null && !message.hasAttribute('busy')) finished.push(message);
 			} else if (attributeName === 'hidden' && target.parentNode === this) regroup = true;
 		}
@@ -880,6 +948,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// While the messages do not fill the list, nothing changes size.
 		if (added.size) requestAnimationFrame(this._handleResize);
 		this._announce(complete);
+		for (const node of arrived) if (isMessage(node as Element)) this._announceStatus(node as NLDDMessage);
 		if (regroup) this._group();
 		if (arrived.size) this._seek();
 	};
@@ -895,13 +964,14 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (!children.some((child) => !added.has(child) && isMessage(child) && !isTyping(child))) {
 			// What was counted came in the conversation before, and so did the message
 			// it still scrolled to.
-			this._newCount = 0;
+			this._clearNew();
 			this._fresh = true;
 			this._stopGoing();
 			this._asked = false;
 			// The message a quote linked to in the conversation before is not in this
 			// one. One the app goes to in this one places the view.
 			if (this._seekFrom && this._seekFrom.parentElement !== this) this._stopSeeking();
+			this._readFrom = null;
 			if (this._seeking) return [];
 			this._goToEnd();
 			this._opening = true;
@@ -912,6 +982,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (children.slice(0, known + 1).some((child) => added.has(child))) this._asked = false;
 		// The reader wrote it, so that is where they are now.
 		if (fresh.some((message) => message.outgoing)) this._goToEnd();
+		const last = fresh.at(-1);
+		if (last) this._readFrom = last.outgoing ? null : last;
 		return fresh.filter((message) => !message.busy);
 	}
 
@@ -925,7 +997,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _announce(messages: NLDDMessage[]): void {
 		const others = messages.filter((message) => !message.outgoing && !message.hidden);
 		if (!others.length) return;
-		if (!this._atEnd) this._newCount += others.length;
+		if (!this._atEnd) {
+			if (!this._newCount) this._firstNew = others[0];
+			this._newCount += others.length;
+		}
 		// Cleared first, so the same words said twice are heard twice. Read a
 		// frame later, once the elements in the message have drawn their text.
 		this._announcements = [];
@@ -938,6 +1013,29 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this._toAnnounce = [];
 		});
 	}
+
+	/** Says what an answer of someone else does while it comes in, its
+	 *  `busy-text`: the latest step, and the next not within a few seconds, as
+	 *  steps can follow each other fast. */
+	private _announceStatus(message: NLDDMessage): void {
+		if (message.outgoing || message.hidden || !message.busy || !message.busyText) return;
+		this._statusOf = message;
+		if (!this._statusTimer) this._sayStatus();
+	}
+
+	private _sayStatus = (): void => {
+		const message = this._statusOf;
+		this._statusOf = null;
+		this._statusTimer = 0;
+		if (!message?.isConnected || message.hidden || !message.busy || !message.busyText) return;
+		const said = [message.author, message.busyText].filter(Boolean).join(': ');
+		// Cleared first, so the same words said twice are heard twice.
+		this._announcements = [];
+		requestAnimationFrame(() => {
+			this._announcements = [said];
+		});
+		this._statusTimer = window.setTimeout(this._sayStatus, STATUS_EVERY);
+	};
 
 	/** Sets `continued` on a message that follows one of the same author, and
 	 *  tells each how to look and whether to show its author. */

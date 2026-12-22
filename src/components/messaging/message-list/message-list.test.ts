@@ -420,7 +420,8 @@ describe('nldd-message-list', () => {
 	});
 
 	it('goes on to the end when an answer grows while it scrolls to the latest', async () => {
-		await make(`${Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}<nldd-message author="Bram"><p style="height: 40px; margin: 0">Een antwoord</p></nldd-message>`);
+		// Longer than the view already: its start is no place to stop.
+		await make(`${Array.from({ length: 20 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}<nldd-message author="Bram"><p style="height: 400px; margin: 0">Een antwoord</p></nldd-message>`);
 		const answer = el.querySelector<HTMLElement>('nldd-message:last-child p')!;
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));
@@ -731,6 +732,25 @@ describe('nldd-message-list', () => {
 		expect(shown().localName).toBe('nldd-icon-button');
 	});
 
+	it('goes with the count to the first of the new messages, with its start at the top, and then to the latest', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await el.updateComplete;
+		el.insertAdjacentHTML('beforeend', Array.from({ length: 6 }, (_, i) => message('Bram', `Nieuw ${i}`)).join(''));
+		await frame();
+		const first = messages()[10];
+		const shown = () => el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button > *')!;
+		shown().click();
+		const start = () => Math.round(first.getBoundingClientRect().top - scroller().getBoundingClientRect().top - parseFloat(getComputedStyle(scroller()).paddingTop));
+		await vi.waitFor(() => expect(start()).toBe(0));
+		await el.updateComplete;
+		// Counted: the button goes on to the latest.
+		expect(shown().localName).toBe('nldd-icon-button');
+		shown().click();
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
+	});
+
 	it('keeps the count on the button to the latest on one line, centered, in a narrow list', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''), 'height: 300px; width: 343px');
 		scroller().scrollTop = 0;
@@ -797,6 +817,41 @@ describe('nldd-message-list', () => {
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Nog een'));
 		await vi.waitFor(() => expect(button.hidden).toBe(false));
 		expect([scroller().scrollTop, button.querySelector('nldd-button')?.getAttribute('text')]).toEqual([top, '1 nieuw bericht']);
+	});
+
+	it('stops at the start of a message of someone else that does not fit, as it comes or as it grows, and not for your own', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
+		const start = (message: HTMLElement) => Math.round(message.getBoundingClientRect().top - scroller().getBoundingClientRect().top - parseFloat(getComputedStyle(scroller()).paddingTop));
+		// Complete as it comes.
+		el.insertAdjacentHTML('beforeend', `<nldd-message author="Bram"><p style="height: 500px; margin: 0">Lang</p></nldd-message>`);
+		await frame();
+		await frame();
+		expect(start(messages().at(-1)!)).toBe(0);
+		// An answer that grows: followed while it fits, then held at its start.
+		el.scrollToLatest();
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy><p style="height: 100px; margin: 0">Begin</p></nldd-message>');
+		await frame();
+		await frame();
+		const answer = messages().at(-1)!;
+		expect(atEnd()).toBe(true);
+		for (const height of [200, 400, 600]) {
+			answer.querySelector('p')!.style.height = `${height}px`;
+			await frame();
+			await frame();
+		}
+		expect(start(answer)).toBe(0);
+		// Your own goes to its end.
+		el.scrollToLatest();
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
+		el.insertAdjacentHTML('beforeend', `<nldd-message author="Jij" outgoing><p style="height: 500px; margin: 0">Lang</p></nldd-message>`);
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
+	});
+
+	it('opens at the end of a conversation whose latest message does not fit', async () => {
+		await make(`${message('Anouk', 'Bericht')}<nldd-message author="Bram"><p style="height: 600px; margin: 0">Een lang antwoord</p></nldd-message>`);
+		await vi.waitFor(() => expect(atEnd()).toBe(true));
 	});
 
 	it('leaves a reader of a long latest message at its start as it grows, without a button', async () => {
@@ -964,6 +1019,33 @@ describe('nldd-message-list', () => {
 		const scrolled = vi.spyOn(first, 'scrollIntoView');
 		el.goToMessage('eerste');
 		expect(scrolled).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+	});
+
+	it('announces what an answer of someone else does while it comes in, not more than every three seconds', async () => {
+		await make(message('Anouk', 'Een'));
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		onTestFinished(() => { vi.useRealTimers(); });
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" busy busy-text="Leest je vraag…"></nldd-message>');
+		await frame();
+		expect(announcer()).toBe('Assistent: Leest je vraag…');
+		const answer = messages().at(-1)!;
+		answer.busyText = 'Raadpleegt het Handelsregister…';
+		await answer.updateComplete;
+		answer.busyText = 'Raadpleegt de Belastingdienst…';
+		await answer.updateComplete;
+		await frame();
+		expect(announcer()).toBe('Assistent: Leest je vraag…');
+		// Only the latest, once the wait is over.
+		vi.advanceTimersByTime(3000);
+		await frame();
+		expect(announcer()).toBe('Assistent: Raadpleegt de Belastingdienst…');
+		// Not once the answer is done.
+		vi.advanceTimersByTime(3000);
+		answer.busy = false;
+		answer.busyText = 'Klaar';
+		await answer.updateComplete;
+		await frame();
+		expect(announcer()).not.toContain('Klaar');
 	});
 
 	it('announces a new message of someone else, not your own or older ones', async () => {
@@ -1212,7 +1294,9 @@ describe('nldd-message-list', () => {
 		scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
 		await new Promise((resolve) => setTimeout(resolve, 400));
 		el.insertAdjacentHTML('beforeend', `<nldd-message author="Bram"><p style="height: 1200px; margin: 0">Lang</p></nldd-message>`);
-		await vi.waitFor(() => expect([scroller().scrollTop > 0, atEnd()]).toEqual([true, true]));
+		// To its start, as it does not fit.
+		const start = () => Math.round(messages().at(-1)!.getBoundingClientRect().top - scroller().getBoundingClientRect().top - parseFloat(getComputedStyle(scroller()).paddingTop));
+		await vi.waitFor(() => expect([scroller().scrollTop > 0, start()]).toEqual([true, 0]));
 	});
 
 	it('keeps following after a key up in a popover of a message, which scrolls nothing', async () => {

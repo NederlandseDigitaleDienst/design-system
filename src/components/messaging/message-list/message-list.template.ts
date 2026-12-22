@@ -38,7 +38,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 								size="sm"
 								text=${component._t(component._newCount === 1 ? 'components.message-list.go-to-new-message-action' : 'components.message-list.go-to-new-messages-action', { count: component._newCount })}
 								end-icon="arrow-down"
-								@click=${() => component.scrollToLatest()}
+								@click=${() => component._goToNew()}
 							></nldd-button>
 						` : html`
 							<nldd-icon-button
