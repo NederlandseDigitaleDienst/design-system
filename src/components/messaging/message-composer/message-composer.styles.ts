@@ -56,8 +56,8 @@ export const messageComposerStyles = css`
 		${inheritedTextReset}
 		box-sizing: border-box;
 		display: block;
-		isolation: isolate;
 		width: 100%;
+		isolation: isolate;
 		-webkit-tap-highlight-color: transparent;
 	}
 

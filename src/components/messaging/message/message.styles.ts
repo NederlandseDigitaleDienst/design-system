@@ -512,10 +512,10 @@ export const messageStyles = css`
 	}
 
 	.message__typing-indicator-dot {
-		width: var(--_message-typing-indicator-dot-size);
-		height: var(--_message-typing-indicator-dot-size);
 		border-radius: var(--_message-typing-indicator-dot-corner-radius);
 		background-color: var(--_message-typing-indicator-dot-color);
+		width: var(--_message-typing-indicator-dot-size);
+		height: var(--_message-typing-indicator-dot-size);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
