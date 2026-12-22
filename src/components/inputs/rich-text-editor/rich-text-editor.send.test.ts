@@ -133,6 +133,18 @@ describe('nldd-rich-text-editor – enter-sends', () => {
 		expect(sent).not.toHaveBeenCalled();
 	});
 
+	it('sends on Enter after the fence that closes a code block, also in a list', async () => {
+		for (const text of ['```\nconst a = 1;\n```', 'Kijk:\n\n```js\nx\n```', '- een\n\n  ```\n  x\n  ```']) {
+			el = await editor(text);
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			press(el);
+			expect(sent, text).toHaveBeenCalledTimes(1);
+			expect(el.view.state.doc.toString()).toBe(text);
+			cleanup(el);
+		}
+	});
+
 	it('sends on Cmd/Ctrl+Enter, also from a code block', async () => {
 		el = await editor('```\nconst a = 1;');
 		const sent = vi.fn();

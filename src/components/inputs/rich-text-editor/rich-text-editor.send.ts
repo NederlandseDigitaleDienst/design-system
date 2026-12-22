@@ -8,9 +8,13 @@ import { typeaheadOpen } from './rich-text-editor.mentions.js';
 
 /** Whether the caret is in a code block, where Enter stays a new line. Looks at
  *  the node that ends at the caret: an unclosed fence runs to the end of the
- *  text, with the caret after its last character. */
+ *  text, with the caret after its last character. After the closing fence the
+ *  code is done, and Enter sends. */
 function caretInCodeBlock(state: EditorState): boolean {
-	return enclosingNamed(state, state.selection.main.head, -1, CODE_BLOCK_NODES) !== null;
+	const head = state.selection.main.head;
+	const block = enclosingNamed(state, head, -1, CODE_BLOCK_NODES);
+	const closing = block?.lastChild;
+	return block !== null && !(closing?.name === 'CodeMark' && closing !== block.firstChild && head >= closing.to);
 }
 
 /**
