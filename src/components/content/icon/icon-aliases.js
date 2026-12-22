@@ -228,6 +228,9 @@ export const aliases = {
 	// dismiss-extra-small
 	'close-extra-small': 'dismiss-extra-small',
 
+	// display
+	'system-color-mode': 'display',
+
 	// ear
 	'hearing': 'ear',
 
@@ -443,6 +446,9 @@ export const aliases = {
 
 	// languages
 	'translate': 'languages',
+
+	// laptop-mobile
+	'responsive': 'laptop-mobile',
 
 	// lightbulb
 	'idea': 'lightbulb',
