@@ -37,7 +37,7 @@
  * line then says in red that it was not sent, until the text changes or the
  * connection is back. After 10 seconds the line says it cannot connect, with
  * `reconnecting-failed-text` if the app has a way around it, such as a phone
- * number. Once it is, the user sends it again. "Probeer opnieuw"
+ * number. Once the connection is back, the user sends it again. "Probeer opnieuw"
  * under a message that did not arrive is not there meanwhile, and comes back
  * with the connection; a click right as it goes is held as sending is, and its
  * `action` with `retry` does not reach anything. Editing and deleting it go on,
