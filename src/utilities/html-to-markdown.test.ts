@@ -27,6 +27,8 @@ describe('toMarkdown', () => {
 		['a block of code', '<pre><code class="language-js">const a = 1;\n  // twee  spaties\n</code></pre>', '```js\nconst a = 1;\n  // twee  spaties\n```'],
 		['code with a fence in it', '<pre><code>```\na\n```</code></pre>', '````\n```\na\n```\n````'],
 		['a table', '<table><thead><tr><th>Stuk</th><th>Stand</th></tr></thead><tbody><tr><td>A|B</td><td><strong>Mist</strong></td></tr><tr><td>C</td></tr></tbody></table>', '| Stuk | Stand |\n| --- | --- |\n| A\\|B | **Mist** |\n| C |  |'],
+		['a line of spaced underscores, which would be a rule', '<p>_ _ _</p><p><strong>a</strong></p>', '\\_ _ _\n\n**a**'],
+		['a heading that ends in a hash', '<h2>Issue #</h2>', '## Issue \\#'],
 		['a definition list', '<dl><dt>Status</dt><dd>Open</dd><dt>Team</dt><dd>Beleid</dd><dd>Uitvoering</dd></dl>', '- **Status**: Open\n- **Team**: Beleid Uitvoering'],
 		['a list straight in a list', '<ul><li>Stukken</li><ul><li>Offerte</li></ul><li>Foto</li></ul>', '- Stukken\n  - Offerte\n- Foto'],
 		['a list that starts with a list', '<ul><ul><li>Offerte</li></ul></ul>', '- - Offerte'],

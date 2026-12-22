@@ -76,10 +76,10 @@ function escapeText(text: string, inBrackets = false): string {
 
 /** The same for what only means something at the start of a line. A line of
  *  only `-` or `=` would underline the line above it as a heading, or draw a
- *  rule, and `[1]: https://…` would be a link reference definition, which a
- *  renderer takes out of the text. */
+ *  rule, as `_ _ _` would, and `[1]: https://…` would be a link reference
+ *  definition, which a renderer takes out of the text. */
 function escapeLine(line: string): string {
-	if (/^(?:-[-\s]*-|=+)$/.test(line)) return `\\${line}`;
+	if (/^(?:-[-\s]*-|_[_\s]*_|=+)$/.test(line)) return `\\${line}`;
 	if (/^\[(?:\\.|[^\\\]])*\]:/.test(line)) return `\\${line}`;
 	return line.replace(/^(#{1,6}|[-+*]|\d+(?=[.)]))(?=[.)]?(\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
 }
@@ -217,7 +217,8 @@ function block(element: Element, escape: boolean): string[] {
 	const name = element.localName;
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
-			return [`${'#'.repeat(Number(name[1]))} ${inline(element.childNodes, escape).replace(/\n+/g, ' ').trim()}`];
+			// A `#` at the end would close the heading, and go.
+			return [`${'#'.repeat(Number(name[1]))} ${inline(element.childNodes, escape).replace(/\n+/g, ' ').trim().replace(/(?<=^|\s)#+$/, '\\$&')}`];
 		case 'hr': return ['---'];
 		case 'table': return table(element, escape);
 		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/ $/gm, '')];

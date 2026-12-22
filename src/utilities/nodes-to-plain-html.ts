@@ -59,7 +59,7 @@ const COMPONENTS: Record<string, (element: Element) => Node> = {
 		const href = element.getAttribute('href');
 		if (!href || content.querySelector('a')) return content;
 		const link = wrap('a', content) as HTMLAnchorElement;
-		try { setAddress(link, 'href', href); } catch { return fragmentOf([...link.childNodes]); }
+		try { setAddress(link, 'href', href); } catch { /* No address. */ }
 		return link;
 	},
 	'nldd-code-viewer': (element) => code(element, element.getAttribute('language') ?? ''),

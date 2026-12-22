@@ -51,8 +51,8 @@ describe('toPlainHtml', () => {
 			.toBe('<p>Een<br>twee</p><p>Met <a href="https://voorbeeld.nl/">link</a></p><p>Nieuw</p>');
 	});
 
-	it('gives a link without an address it can read as its text', async () => {
-		expect(await convert('<p><nldd-link href="http://[" text="kapot"></nldd-link> en <a href="http://[">ook</a></p>')).toBe('<p>kapot en <a>ook</a></p>');
+	it('gives a link without an address it can read without one', async () => {
+		expect(await convert('<p><nldd-link href="http://[" text="kapot"></nldd-link></p><p><a href="http://[">ook</a></p>')).toBe('<p><a>kapot</a></p><p><a>ook</a></p>');
 	});
 
 	it('gives the code of a code viewer with its language', async () => {
