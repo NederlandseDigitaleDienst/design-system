@@ -56,6 +56,15 @@ describe('nldd-message', () => {
 		expect(header.querySelector('time')!.getAttribute('datetime')).toBe('2026-12-10T14:32');
 	});
 
+	it('takes a Date as its time, as a framework can set one', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk">Hallo</nldd-message>');
+		const date = new Date(2026, 11, 10, 14, 32);
+		(el as unknown as { datetime: unknown }).datetime = date;
+		await el.updateComplete;
+		const time = el.shadowRoot!.querySelector('time')!;
+		expect([time.textContent!.trim(), time.getAttribute('datetime')]).toEqual(['14:32', date.toISOString()]);
+	});
+
 	describe('the time of a bubble', () => {
 		const time = () => el.shadowRoot!.querySelector<HTMLElement>('.message__bubble-metadata')!;
 		const content = () => el.shadowRoot!.querySelector<HTMLElement>('.message__content')!;

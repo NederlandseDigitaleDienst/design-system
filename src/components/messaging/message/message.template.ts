@@ -4,6 +4,7 @@ import { ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
+import { dateTimeValue } from '../../../utilities/language-format.js';
 import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
 
 /** Beside the message they are as light as can be; in the row, the buttons of an answer. */
@@ -39,7 +40,7 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 				</span>
 			` : nothing}
 			${component._isEdited ? html`<span class="message__header-edited-label">${component._t('components.message.edited-label')}</span>` : nothing}
-			${time ? html`<time class="message__header-time" datetime=${component.datetime.trim()}>${time}</time>` : nothing}
+			${time ? html`<time class="message__header-time" datetime=${dateTimeValue(component.datetime)}>${time}</time>` : nothing}
 		</div>
 	`;
 }
@@ -496,7 +497,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 								aria-hidden="true"
 							>
 								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
-								${time ? html`<time datetime=${component.datetime.trim()}>${time}</time>` : nothing}
+								${time ? html`<time datetime=${dateTimeValue(component.datetime)}>${time}</time>` : nothing}
 							</span>
 						` : nothing}
 						${component.editing ? renderEditor(component) : nothing}
@@ -535,7 +536,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 								aria-hidden="true"
 							>
 								${component._isEdited ? html`<span>${component._t('components.message.edited-label')}</span>` : nothing}
-								${time ? html`<time datetime=${component.datetime.trim()}>${time}</time>` : nothing}
+								${time ? html`<time datetime=${dateTimeValue(component.datetime)}>${time}</time>` : nothing}
 							</span>
 						` : nothing}
 						${!row && hasActions ? renderActions(component, layout) : nothing}

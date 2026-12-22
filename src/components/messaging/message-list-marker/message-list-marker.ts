@@ -37,7 +37,7 @@
 
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { dateTimeFormat, hasTime, parseDateTime } from '../../../utilities/language-format.js';
+import { dateTimeFormat, dateTimeValue, hasTime, parseDateTime } from '../../../utilities/language-format.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -133,7 +133,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	/** @internal Whether it draws a line: for a day and for `new`, not for a moment with a time. */
 	get _hasLine(): boolean {
 		if (this.variant === 'new') return true;
-		return this.variant === 'moment' && (!this.datetime.trim() || (!hasTime(this.datetime) && parseDateTime(this.datetime) !== null));
+		return this.variant === 'moment' && (!dateTimeValue(this.datetime) || (!hasTime(this.datetime) && parseDateTime(this.datetime) !== null));
 	}
 
 	/** @internal The time of a `system` marker, as the language of the page writes it. */

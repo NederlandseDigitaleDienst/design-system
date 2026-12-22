@@ -29,17 +29,24 @@ export function dateTimeFormat(el: Element, options: Intl.DateTimeFormatOptions)
 	return cached('date', langOf(el) ?? '', options, (locales) => new Intl.DateTimeFormat(locales, options));
 }
 
+/** A `datetime` value as text, without the spaces around it. A framework can
+ *  set the property to a `Date`, which becomes its moment in ISO. */
+export function dateTimeValue(value: unknown): string {
+	if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toISOString();
+	return String(value ?? '').trim();
+}
+
 /** Whether a `datetime` value has a time of day to show. A day alone, as
  *  `2026-12-10`, has none: read by `Date`, it would be midnight in UTC. */
-export function hasTime(value: string | null | undefined): boolean {
-	return /\d:\d{2}/.test(value ?? '');
+export function hasTime(value: unknown): boolean {
+	return /\d:\d{2}/.test(dateTimeValue(value));
 }
 
 /** A `datetime` value as a date, without the spaces around it. A whole day,
  *  as `2026-12-10`, is that day where you are. `null` for anything else: a
  *  month or a year alone says no day, and a day that does not exist none. */
-export function parseDateTime(value: string | null | undefined): Date | null {
-	const text = (value ?? '').trim();
+export function parseDateTime(value: unknown): Date | null {
+	const text = dateTimeValue(value);
 	const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
 	if (day) {
 		const [year, month, date] = day.slice(1).map(Number);

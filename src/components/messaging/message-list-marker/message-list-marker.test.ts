@@ -134,6 +134,21 @@ describe('nldd-message-list-marker', () => {
 			}
 		});
 
+		it('is no heading with heading-level when it says nothing', async () => {
+			const shadow = await make('datetime="garbage" heading-level="2"');
+			expect(shadow.querySelector('h2')).toBeNull();
+		});
+
+		it('takes a Date as its moment, as a framework can set one', async () => {
+			await make('');
+			(el as unknown as { datetime: unknown }).datetime = new Date();
+			await el.updateComplete;
+			expect(text()).toMatch(/^Vandaag \d{2}:\d{2}$/);
+			(el as unknown as { datetime: unknown }).datetime = new Date('garbage');
+			await el.updateComplete;
+			expect(text()).toBe('');
+		});
+
 		it('takes a date alone as that day where you are', async () => {
 			await make(`datetime="${daysAgo(0)}"`);
 			expect(text()).toBe('Vandaag');
