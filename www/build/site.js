@@ -306,7 +306,7 @@ function themePicker({ compact = false } = {}) {
 						<nldd-popover
 							slot="popup"
 							placement="bottom-end"
-							width="360px"
+							width="376px"
 							accessible-label="Weergave"
 						>
 							<nldd-page>
@@ -351,18 +351,18 @@ function themePicker({ compact = false } = {}) {
 									>
 										<nldd-toggle-button
 											text="Systeem"
-											icon="display"
+											icon="system-color-mode"
 											value="system"
 											selected
 										></nldd-toggle-button>
 										<nldd-toggle-button
 											text="Donker"
-											icon="moon"
+											icon="dark-mode"
 											value="dark"
 										></nldd-toggle-button>
 										<nldd-toggle-button
 											text="Licht"
-											icon="sun"
+											icon="light-mode"
 											value="light"
 										></nldd-toggle-button>
 									</nldd-toggle-button-group>
