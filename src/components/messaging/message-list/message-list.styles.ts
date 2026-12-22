@@ -14,6 +14,7 @@ export const messageListStyles = css`
 		--_message-list-item-gap-scale: 1;
 		--_message-list-bubble-continued-gap: var(--primitives-space-2);
 		--_message-list-plain-continued-gap: var(--primitives-space-4);
+		--_message-list-raised-item-z-index: 1;
 		--_message-list-focus-ring-z-index: 1;
 		--_message-list-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
@@ -96,8 +97,11 @@ export const messageListStyles = css`
 		content: '';
 	}
 
+	/* Every item has the room above it, so the first that shows also after a
+	   hidden one: the list takes that room of the first back. */
 	.message-list__items {
 		display: flex;
+		margin-block-start: calc(var(--_message-list-item-gap) * -1);
 		flex-direction: column;
 		flex-grow: 1;
 		justify-content: flex-end;
@@ -113,8 +117,14 @@ export const messageListStyles = css`
 	/* # Items */
 
 	/* !important: any style of the app on a slotted element beats a ::slotted rule. */
-	::slotted(:not(:first-child)) {
+	::slotted(*) {
 		margin-block-start: calc(var(--_message-list-item-gap) * var(--_message-list-item-gap-scale)) !important;
+	}
+
+	::slotted(:focus-within),
+	::slotted(:state(pointed)) {
+		position: relative !important;
+		z-index: var(--_message-list-raised-item-z-index) !important;
 	}
 
 	::slotted(nldd-message[continued]) {

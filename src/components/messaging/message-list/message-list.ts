@@ -18,7 +18,8 @@
  * image that loads. Once the latest message is out of view, a button goes back
  * to it. Do messages of others come in meanwhile, the button says how many:
  * "2 nieuwe berichten". A message you send yourself (`outgoing`) always takes
- * you to the latest.
+ * you to the latest, and so does one of yours that arrives after all as the
+ * latest, when you take its `unsent` away.
  *
  * Give it the latest messages, some 50, and older ones as they are asked for:
  * every message takes time to draw, and a long history at once keeps a phone
@@ -132,8 +133,9 @@ const STOPPED = 200;
 const HANDS_OFF = 300;
 /** How long after a message is drawn anew a scroll up can come from that. */
 const REDRAWN = 100;
-/** The attributes of a message that change how it groups or what is heard. */
-const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'hidden'];
+/** The attributes of a message that change how it groups, what is heard, or
+ *  where the reader goes: an `unsent` message that arrives after all. */
+const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'hidden', 'unsent'];
 /** How long a message of someone who is typing takes to grow in or out. */
 const RESIZE_MS = 200;
 /** What the room above a message is multiplied by: 0 to 1 as it grows in. */
@@ -245,6 +247,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** Whether the older messages were asked for, and have not come yet. */
 	private _asked = false;
 	private _askTimer = 0;
+	private _upTimer = 0;
 	private _toAnnounce: NLDDMessage[] = [];
 	/** The message a quote links to that has not loaded yet, and the first
 	 *  message there was when it was asked for. */
@@ -319,6 +322,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (up && this._active().scrollTop > 0) {
 			this._upAt = performance.now();
 			this._atEnd = false;
+			// The end may still be in view once the key is done, as in a list that
+			// is less than a line too long.
+			clearTimeout(this._upTimer);
+			this._upTimer = window.setTimeout(this._handleScroll, HANDS_OFF);
 		}
 	};
 
@@ -538,6 +545,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._listenTo(this._lent, false);
 		clearTimeout(this._askTimer);
 		clearTimeout(this._handsOffTimer);
+		clearTimeout(this._upTimer);
 		this._stopGoing();
 	}
 
@@ -638,7 +646,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (this._atEnd) return;
 		const scroller = this._active();
 		const top = scroller.getBoundingClientRect().top;
-		const element = [...this.children].find((child) => child.getBoundingClientRect().bottom > top);
+		// One that is hidden has no place to keep.
+		const element = [...this.children].find((child) => {
+			const { height, bottom } = child.getBoundingClientRect();
+			return height > 0 && bottom > top;
+		});
 		if (!element) return;
 		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
 	}
@@ -835,6 +847,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// Taken out before it was put in: it was there already, and is moved.
 		const moved = new Set<Node>();
 		const finished: NLDDMessage[] = [];
+		const arrivedAfterAll: NLDDMessage[] = [];
 		let regroup = false;
 		for (const { type, target, addedNodes, removedNodes, attributeName, oldValue } of records) {
 			if (type === 'childList') {
@@ -844,13 +857,22 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 				for (const node of addedNodes) added.add(node);
 			} else if (isMessage(target as Element) && target.parentNode === this) {
 				const message = target as NLDDMessage;
-				if (attributeName !== 'busy') regroup = true;
+				if (attributeName === 'unsent') {
+					if (oldValue !== null && !message.hasAttribute('unsent')) arrivedAfterAll.push(message);
+				} else if (attributeName !== 'busy') regroup = true;
 				else if (oldValue !== null && !message.hasAttribute('busy')) finished.push(message);
 			} else if (attributeName === 'hidden' && target.parentNode === this) regroup = true;
 		}
 		const arrived = new Set([...added].filter((node) => !moved.has(node)));
 		const complete = finished.filter((message) => !arrived.has(message));
 		if (arrived.size) complete.push(...this._receive(arrived));
+		// Sent again, it arrived as the latest: the reader goes along, as with a new
+		// one. Moved alone it is no news.
+		const last = [...this.children].findLast((child) => !isTyping(child));
+		if (last && arrivedAfterAll.includes(last as NLDDMessage) && (last as NLDDMessage).outgoing) {
+			this._goToEnd();
+			requestAnimationFrame(this._handleResize);
+		}
 		// While the messages do not fill the list, nothing changes size.
 		if (added.size) requestAnimationFrame(this._handleResize);
 		this._announce(complete);

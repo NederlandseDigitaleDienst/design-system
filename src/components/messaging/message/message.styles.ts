@@ -94,12 +94,6 @@ export const messageStyles = css`
 		display: block;
 	}
 
-	:host(:focus-within),
-	:host(:state(pointed)) {
-		position: relative;
-		z-index: 1;
-	}
-
 
 	/* # Message */
 
@@ -107,6 +101,7 @@ export const messageStyles = css`
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		column-gap: var(--_message-column-gap);
+		isolation: isolate;
 		-webkit-tap-highlight-color: transparent;
 	}
 
@@ -126,7 +121,6 @@ export const messageStyles = css`
 
 	.message--plain:is(.has-actions, .has-corner):not(.is-busy) {
 		position: relative;
-		isolation: isolate;
 	}
 
 	.message--plain.has-actions:not(.is-busy)::before {

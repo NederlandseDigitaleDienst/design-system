@@ -412,6 +412,27 @@ describe('nldd-message', () => {
 		expect(getComputedStyle(actions).display).toBe('flex');
 	});
 
+	it('keeps its avatar and its focus under a bar of the page that stands over it', async () => {
+		const page = await fixture<HTMLElement>(`
+			<div>
+				<div style="position: relative; z-index: 1; height: 40px; background: white">Balk</div>
+				<nldd-message author="Anouk" style="margin-block-start: -40px"><span slot="avatar">A</span><button>Bericht</button></nldd-message>
+			</div>
+		`);
+		try {
+			const message = page.querySelector('nldd-message')!;
+			await message.updateComplete;
+			const avatar = message.shadowRoot!.querySelector('.message__avatar')!.getBoundingClientRect();
+			const bar = page.firstElementChild!;
+			const onTop = () => document.elementFromPoint(avatar.left + avatar.width / 2, avatar.top + 2);
+			expect(onTop()).toBe(bar);
+			message.querySelector('button')!.focus();
+			expect(onTop()).toBe(bar);
+		} finally {
+			cleanup(page);
+		}
+	});
+
 	it('puts an outgoing bubble on the end side, without an avatar', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing><span slot="avatar">J</span>Hallo</nldd-message>');
 		const avatar = el.shadowRoot!.querySelector<HTMLElement>('.message__avatar')!;
