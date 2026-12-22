@@ -300,6 +300,27 @@ describe('nldd-tooltip – show/hide', () => {
 		tooltip.timing = 'delay';
 		await until(() => isTooltipVisible(tooltip));
 	});
+
+	it('blijft weg na Escape of activeren, ook als timing even op never staat', async () => {
+		for (const key of ['{Escape}', '{Enter}']) {
+			const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip></div>');
+			el = wrapper as unknown as NLDDTooltip;
+			const tooltip = wrapper.querySelector('nldd-tooltip')!;
+			await waitForUpdate(tooltip);
+			wrapper.querySelector('button')!.focus();
+			await userEvent.keyboard('{Tab}');
+			await until(() => isTooltipVisible(tooltip));
+			await userEvent.keyboard(key);
+			await until(() => !isTooltipVisible(tooltip));
+			tooltip.timing = 'never';
+			await waitForUpdate(tooltip);
+			tooltip.timing = 'delay';
+			await waitForUpdate(tooltip);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			expect(isTooltipVisible(tooltip), key).toBe(false);
+			cleanup(el);
+		}
+	});
 });
 
 describe('nldd-tooltip – aria-describedby', () => {

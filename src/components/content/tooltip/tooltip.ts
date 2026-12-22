@@ -254,9 +254,13 @@ export class NLDDTooltip extends LitElement {
 			this._interest.reset();
 			if (this._visible) this._visible = false;
 		}
-		// Turned on while the keyboard is already on its trigger, it has missed the
-		// focus: it shows as it would have then.
-		else if (changed.get('timing') === 'never' && this._getTriggerElement()?.matches(':focus-within')) this._handleFocusIn();
+		// Turned on while the keyboard is still on the trigger it came to while
+		// off: it shows as it would have then. One the user dismissed or used
+		// stays away.
+		else if (changed.get('timing') === 'never' && this._missedFocus) {
+			this._missedFocus = false;
+			if (this._getTriggerElement()?.matches(':focus-within')) this._handleFocusIn();
+		}
 	}
 
 	private _syncAriaDescribedBy(): void {
@@ -342,7 +346,10 @@ export class NLDDTooltip extends LitElement {
 	}
 
 	_handleFocusIn(): void {
-		if (this.timing === 'never') return;
+		if (this.timing === 'never') {
+			this._missedFocus = !isPointerMode();
+			return;
+		}
 		this._syncAriaDescribedBy();
 		// After a mouse or a finger, hovering is what shows it: a press focuses a
 		// button before its click, and an overlay hands focus back as it closes.
@@ -363,8 +370,12 @@ export class NLDDTooltip extends LitElement {
 			el.contains(related) || (el as HTMLElement).shadowRoot?.contains(related)
 		);
 		if (stillInside) return;
+		this._missedFocus = false;
 		this._interest.blur();
 	}
+
+	/** Keyboard focus that came to the trigger while `timing` was `never`. */
+	private _missedFocus = false;
 
 	/* A tooltip is transient help for a control; once you activate that control
 	 * it has done its job. Without this it lingers on top of whatever the click
