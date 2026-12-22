@@ -67,6 +67,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`nldd-rich-text-editor` and `nldd-code-editor` fire `input` once per change, with the text in `detail.value`.** The native `input` of the text came out as well, without a value, so a listener that read `event.detail.value` got `undefined` after every key.
 - **An emoji in the `text` of `nldd-button`, `nldd-toggle-button` and `nldd-tag` stands in the middle in Chrome on a Retina display.** Chrome reserves more width for a small emoji than it draws, so it stood 2px to the left. It is now as large in Chrome as in Safari too. An emoji you put in a slot stays as the browser draws it.
 - **The button of an `nldd-menu` opens it again with Enter or Space after the menu closed without a `toggle`**, as when the menu moved in the page while open. The button kept saying it was open, and only a click with the mouse set that right.
 - **An `nldd-menu` that Safari closed without a `toggle`, such as when a modal dialog opens, stops following its button.** It kept positioning itself and listening for presses on the page, and a next open did that twice. With a submenu open, its button no longer did anything; now it opens the menu again.
