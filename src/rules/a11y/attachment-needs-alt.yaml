@@ -1,7 +1,7 @@
-severity: warn
+severity: hint
 context: 'nldd-message nldd-attachment[src]'
 assert: '[alt]'
-message: 'An image in a message needs `alt`: without it a screen reader hears only the file name. Let the sender write it with `describable` on the attachment in the composer, and send it along.'
+message: 'Give an image in a message the `alt` its sender wrote: without it a screen reader hears only the file name. Let them write it with `describable` on the attachment in the composer, and send it along.'
 wcag: ['1.1.1']
 see: patronen/chat
 examples:
