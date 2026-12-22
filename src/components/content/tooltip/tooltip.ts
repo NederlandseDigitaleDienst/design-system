@@ -250,10 +250,12 @@ export class NLDDTooltip extends LitElement {
 			this._updatePosition();
 		}
 		if (changed.has('timing') && this.timing === 'never') {
-			// Shown for the keyboard, it comes back when it turns on again.
-			this._missedFocus = this._interest.focused && this._visible;
-			// A pending show would otherwise open it after all.
-			this._interest.reset();
+			// Shown for the keyboard, it comes back when it turns on again. Back
+			// to never in the same update, nothing showed in between.
+			if (changed.get('timing') !== 'never') this._missedFocus = this._interest.focused && this._visible;
+			// A pending show would otherwise open it after all. One the user
+			// dismissed stays away while focus moves inside the trigger.
+			this._interest.reset({ keepDismissed: true });
 			if (this._visible) this._visible = false;
 		}
 		// Turned on while the keyboard is still on the trigger it came to while

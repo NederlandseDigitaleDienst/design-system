@@ -118,12 +118,14 @@ export class InterestIntent {
 		this.update();
 	}
 
-	/** Forget everything, without showing or hiding: for a new overlay or a disconnect. */
-	reset(): void {
+	/** Forget everything, without showing or hiding: for a new overlay or a
+	 *  disconnect. `keepDismissed` keeps an Escape in force until the pointer
+	 *  and focus have both left, for a control that only stops showing. */
+	reset({ keepDismissed = false } = {}): void {
 		this._hovered = false;
 		this._focused = false;
 		this._held = false;
-		this._dismissed = false;
+		this._dismissed = keepDismissed && this._dismissed;
 		this._clearShow();
 		this._clearHide();
 	}
