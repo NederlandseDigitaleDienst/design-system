@@ -1055,6 +1055,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!changed.size || [...changed.keys()].some((key) => MEASURED.has(key))) this._scheduleMeasure();
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
+		// The list raises it over its neighbors, whose surface its own overlaps.
+		if (['_menuOpen', '_reactionsOpen', '_tapped'].some((key) => changed.has(key))) styleState(this, 'highlighted', this._menuOpen || this._reactionsOpen || this._tapped);
 		// Only when it turns on: one that loads editing takes no focus from the page.
 		if (changed.get('editing') === false && this.editing) this._focusField();
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();

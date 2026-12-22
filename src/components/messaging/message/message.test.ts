@@ -412,22 +412,43 @@ describe('nldd-message', () => {
 		expect(getComputedStyle(actions).display).toBe('flex');
 	});
 
-	it('keeps its avatar and its focus under a bar of the page that stands over it', async () => {
+	it('keeps its avatar, its focus and its highlight under a bar of the page that stands over it', async () => {
 		const page = await fixture<HTMLElement>(`
 			<div>
 				<div style="position: relative; z-index: 1; height: 40px; background: white">Balk</div>
 				<nldd-message author="Anouk" style="margin-block-start: -40px"><span slot="avatar">A</span><button>Bericht</button></nldd-message>
+				<div style="position: relative; z-index: 1; height: 16px; background: white">Balk</div>
+				<nldd-message variant="plain" author="Bram" style="margin-block-start: -16px">Bericht</nldd-message>
 			</div>
 		`);
 		try {
-			const message = page.querySelector('nldd-message')!;
+			const [message, plain] = page.querySelectorAll('nldd-message');
 			await message.updateComplete;
-			const avatar = message.shadowRoot!.querySelector('.message__avatar')!.getBoundingClientRect();
+			await plain.updateComplete;
+			const onTop = (element: Element) => {
+				const box = element.getBoundingClientRect();
+				return document.elementFromPoint(box.left + 8, box.top + 2);
+			};
+			const avatar = message.shadowRoot!.querySelector('.message__avatar')!;
 			const bar = page.firstElementChild!;
-			const onTop = () => document.elementFromPoint(avatar.left + avatar.width / 2, avatar.top + 2);
-			expect(onTop()).toBe(bar);
+			expect(onTop(avatar)).toBe(bar);
 			message.querySelector('button')!.focus();
-			expect(onTop()).toBe(bar);
+			expect(onTop(avatar)).toBe(bar);
+			// A plain message with its menu open, or under the pointer, paints its
+			// surface higher.
+			const second = page.children[2];
+			const frame = plain.shadowRoot!.querySelector('.message')!;
+			(plain as NLDDMessage)._menuOpen = true;
+			await plain.updateComplete;
+			expect(frame.classList.contains('is-highlighted')).toBe(true);
+			expect(onTop(frame)).toBe(second);
+			(plain as NLDDMessage)._menuOpen = false;
+			await plain.updateComplete;
+			// Where the bar leaves it free.
+			const { height } = frame.getBoundingClientRect();
+			await userEvent.hover(frame, { position: { x: 8, y: height - 4 } });
+			expect(frame.matches(':hover')).toBe(true);
+			expect(onTop(frame)).toBe(second);
 		} finally {
 			cleanup(page);
 		}
@@ -504,8 +525,9 @@ describe('nldd-message', () => {
 			el._reactionsOpen = true;
 			await waitForUpdate(el);
 			const message = el.shadowRoot!.querySelector('.message')!;
-			// Its surface goes over the corner of a neighbor that stays.
-			expect(Number(getComputedStyle(message).zIndex)).toBeGreaterThan(Number(getComputedStyle(el, null).zIndex) || 1);
+			// Its surface goes over the corner of a neighbor that stays: the list
+			// raises it.
+			expect(el.matches(':state(highlighted)')).toBe(true);
 			const box = message.getBoundingClientRect();
 			const surface = getComputedStyle(message, '::before');
 			const button = buttons().at(-1)!.getBoundingClientRect();

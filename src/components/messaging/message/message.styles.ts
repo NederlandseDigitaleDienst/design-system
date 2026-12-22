@@ -21,7 +21,6 @@ export const messageStyles = css`
 		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
 		--_message-plain-focus-ring-outline-offset: calc(-1 * var(--primitives-border-width-regular));
 		--_message-avatar-z-index: 1;
-		--_message-plain-highlighted-z-index: 2;
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-time-color: var(--semantics-content-secondary-color);
 		--_message-plain-corner-metadata-padding-inline: var(--primitives-space-4);
@@ -84,6 +83,7 @@ export const messageStyles = css`
 
 		${inheritedTextReset}
 		display: block;
+		isolation: isolate;
 	}
 
 	:host([hidden]) {
@@ -101,7 +101,6 @@ export const messageStyles = css`
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		column-gap: var(--_message-column-gap);
-		isolation: isolate;
 		-webkit-tap-highlight-color: transparent;
 	}
 
@@ -138,12 +137,8 @@ export const messageStyles = css`
 		inset-block: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
 	}
 
-	/* Over a neighbor, whose surface it overlaps and whose corner can stay,
-	   also one with focus in it, which its host raises. */
 	.message--plain.has-actions.is-highlighted:not(.is-busy) {
 		--context-background-color: var(--_message-plain-indicator-background-color);
-
-		z-index: var(--_message-plain-highlighted-z-index);
 	}
 
 	.message--plain.has-actions.is-highlighted:not(.is-busy)::before {
@@ -153,8 +148,6 @@ export const messageStyles = css`
 	@media (any-hover: hover) {
 		.message--plain.has-actions:not(.is-busy):hover {
 			--context-background-color: var(--_message-plain-indicator-background-color);
-
-			z-index: var(--_message-plain-highlighted-z-index);
 		}
 
 		.message--plain.has-actions:not(.is-busy):hover::before {

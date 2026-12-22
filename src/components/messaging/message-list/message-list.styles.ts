@@ -15,6 +15,7 @@ export const messageListStyles = css`
 		--_message-list-bubble-continued-gap: var(--primitives-space-2);
 		--_message-list-plain-continued-gap: var(--primitives-space-4);
 		--_message-list-raised-item-z-index: 1;
+		--_message-list-highlighted-item-z-index: 2;
 		--_message-list-focus-ring-z-index: 1;
 		--_message-list-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
@@ -125,6 +126,20 @@ export const messageListStyles = css`
 	::slotted(:state(pointed)) {
 		position: relative !important;
 		z-index: var(--_message-list-raised-item-z-index) !important;
+	}
+
+	/* Over a neighbor, whose surface a plain message overlaps and whose corner
+	   can stay, also one with focus in it. */
+	::slotted(:state(highlighted)) {
+		position: relative !important;
+		z-index: var(--_message-list-highlighted-item-z-index) !important;
+	}
+
+	@media (any-hover: hover) {
+		::slotted(:hover) {
+			position: relative !important;
+			z-index: var(--_message-list-highlighted-item-z-index) !important;
+		}
 	}
 
 	::slotted(nldd-message[continued]) {

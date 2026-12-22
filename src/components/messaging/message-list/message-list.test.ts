@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, onTestFinished, vi } from 'vitest';
 import { fixture, cleanup } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message-list.js';
@@ -78,6 +78,40 @@ describe('nldd-message-list', () => {
 		first.append(button);
 		button.focus();
 		expect(getComputedStyle(first).zIndex).toBe('1');
+	});
+
+	it('keeps the button to the latest over a message that it raises', async () => {
+		await make(Array.from({ length: 12 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;
+		scroller().scrollTop = 0;
+		scroller().dispatchEvent(new Event('scroll'));
+		await vi.waitFor(() => expect(button.hidden).toBe(false));
+		const box = button.getBoundingClientRect();
+		const x = box.left + box.width / 2;
+		// A point of the button with a message under it.
+		const under = messages().find((item) => {
+			const { top, bottom } = item.getBoundingClientRect();
+			return top < box.bottom - 2 && bottom > box.top + 2;
+		})!;
+		const { top, bottom } = under.getBoundingClientRect();
+		const y = (Math.max(top, box.top) + Math.min(bottom, box.bottom)) / 2;
+		(under as NLDDMessage)._menuOpen = true;
+		await under.updateComplete;
+		expect(button.contains(el.shadowRoot!.elementFromPoint(x, y))).toBe(true);
+	});
+
+	it('puts a message with its menu open over its neighbors, also one with focus', async () => {
+		await make(`${message('Anouk', 'Een')}${message('Bram', 'Twee')}`);
+		const [first, second] = messages();
+		const button = document.createElement('button');
+		first.append(button);
+		button.focus();
+		(second as NLDDMessage)._menuOpen = true;
+		await second.updateComplete;
+		expect([getComputedStyle(first).zIndex, getComputedStyle(second).zIndex]).toEqual(['1', '2']);
+		(second as NLDDMessage)._menuOpen = false;
+		await second.updateComplete;
+		expect(getComputedStyle(second).zIndex).toBe('auto');
 	});
 
 	it('renders a log named by accessible-label', async () => {
@@ -332,11 +366,17 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
-	it('follows again after a key up in a list that is less than a line too long', async () => {
+	it('follows again after a key up in a list that is less than a line too long, also with a coarse clock', async () => {
 		await make(Array.from({ length: 4 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		el.style.height = `${el.offsetHeight - scroller().clientHeight + scroller().scrollHeight - 10}px`;
 		await frame();
 		await vi.waitFor(() => expect([scroller().scrollTop > 0, atEnd()]).toEqual([true, true]));
+		// A browser can round the clock, so the timer can run before it says the
+		// time of the key is past: here the time it takes for the key is ahead.
+		const real = performance.now.bind(performance);
+		let reads = 0;
+		const now = vi.spyOn(performance, 'now').mockImplementation(() => real() + (++reads === 2 ? 50 : 0));
+		onTestFinished(() => now.mockRestore());
 		messages().at(-1)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
 		scroller().scrollTop = 0;
 		scroller().dispatchEvent(new Event('scroll'));

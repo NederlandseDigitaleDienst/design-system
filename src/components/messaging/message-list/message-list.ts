@@ -24,9 +24,9 @@
  * Give it the latest messages, some 50, and older ones as they are asked for:
  * every message takes time to draw, and a long history at once keeps a phone
  * busy for seconds. Near the top it fires `load-more`, and so it does while
- * the messages do not fill it yet: put the older messages before the first
- * one, with `loading` on while they come, and the messages you were reading
- * stay in place.
+ * the messages all fit in it, with nothing to scroll: put the older messages
+ * before the first one, with `loading` on while they come, and the messages
+ * you were reading stay in place.
  *
  * Add a message that comes in to the list, also one from a server, such as
  * with `hx-swap="beforeend"` in htmx. A new list in its place starts the
@@ -97,7 +97,7 @@
  *
  * @slot - nldd-message elements, oldest first, with an nldd-message-list-marker between them for a moment, where the new messages start, or something that happened
  *
- * @fires load-more - When the user scrolls near the oldest message, or the messages do not fill the list: put older ones before the first. While it looks for a message a quote links to, `detail.id` is its id
+ * @fires load-more - When the user scrolls near the oldest message, or all messages fit in the list, so there is nothing to scroll: put older ones before the first. While it looks for a message a quote links to, `detail.id` is its id
  *
  * @method scrollToLatest - Scrolls to the latest message
  * @method goToMessage - Scrolls to the message with this id, puts the focus on it and rings it for a moment; asks for older messages until it is there
@@ -325,7 +325,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			// The end may still be in view once the key is done, as in a list that
 			// is less than a line too long.
 			clearTimeout(this._upTimer);
-			this._upTimer = window.setTimeout(this._handleScroll, HANDS_OFF);
+			this._upTimer = window.setTimeout(() => {
+				// The clock can be a little coarse: the key is past when this runs.
+				this._upAt = -Infinity;
+				this._handleScroll();
+			}, HANDS_OFF);
 		}
 	};
 
@@ -749,17 +753,17 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._rememberPlace();
 	}
 
-	/** Fires `load-more` near the first message, or with room to spare above it:
-	 *  once, until older ones came or the reader went away and back. */
+	/** Fires `load-more` near the first message, or when they all fit: once,
+	 *  until older ones came or the reader went away and back. */
 	private _askForOlder(): void {
 		const scroller = this._active();
-		// The first one that takes up room: a hidden one has no place.
-		const first = [...this.children].find((child) => child.getBoundingClientRect().height);
-		if (this.noScroll || this.loading || !first || !scroller.clientHeight) return;
+		// One that takes up room: a hidden one has no place.
+		const shown = [...this.children].some((child) => child.getBoundingClientRect().height);
+		if (this.noScroll || this.loading || !shown || !scroller.clientHeight) return;
 		const start = this._items.getBoundingClientRect().top;
-		const near = scroller.scrollHeight > scroller.clientHeight + 1
-			? scroller.getBoundingClientRect().top - start < NEAR_START
-			: first.getBoundingClientRect().top - start > 1;
+		// All in view: there is nothing to scroll that could ask for them.
+		const near = scroller.scrollHeight <= scroller.clientHeight + 1
+			|| scroller.getBoundingClientRect().top - start < NEAR_START;
 		if (near && !this._asked) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true }));
 		this._asked = near;
 	}
@@ -869,7 +873,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// Sent again, it arrived as the latest: the reader goes along, as with a new
 		// one. Moved alone it is no news.
 		const last = [...this.children].findLast((child) => !isTyping(child));
-		if (last && arrivedAfterAll.includes(last as NLDDMessage) && (last as NLDDMessage).outgoing) {
+		if (arrivedAfterAll.includes(last as NLDDMessage) && (last as NLDDMessage).outgoing) {
 			this._goToEnd();
 			requestAnimationFrame(this._handleResize);
 		}
