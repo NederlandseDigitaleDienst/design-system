@@ -25645,12 +25645,48 @@
         },
         {
           "kind": "variable",
-          "name": "spacePair"
+          "name": "putEmptyPair"
         },
         {
           "kind": "variable",
-          "name": "spacedPairField",
-          "description": "Holds that pair while the caret stays in it and nothing is typed, so a\nsecond press takes the space along with the pair, and never one you typed."
+          "name": "emptyPairField",
+          "description": "Holds that pair while the caret stays in it and nothing is typed, so a\nsecond press takes the space along with the pair, and never one you typed,\nand a send leaves it out."
+        },
+        {
+          "kind": "function",
+          "name": "withoutEmptyPair",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "state",
+              "type": {
+                "text": "EditorState"
+              }
+            }
+          ],
+          "description": "The text without the empty pair the caret is in, or null without one."
+        },
+        {
+          "kind": "function",
+          "name": "dropEmptyPair",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "view",
+              "type": {
+                "text": "EditorView"
+              }
+            }
+          ],
+          "description": "Takes away the empty pair the caret is in, as its value goes out."
         },
         {
           "kind": "variable",
@@ -25658,7 +25694,7 @@
           "type": {
             "text": "Extension"
           },
-          "default": "[heldEmphasisField, repairOnRelease, spacedPairField]"
+          "default": "[heldEmphasisField, repairOnRelease, emptyPairField]"
         }
       ],
       "exports": [
@@ -25704,17 +25740,33 @@
         },
         {
           "kind": "js",
-          "name": "spacePair",
+          "name": "putEmptyPair",
           "declaration": {
-            "name": "spacePair",
+            "name": "putEmptyPair",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
           }
         },
         {
           "kind": "js",
-          "name": "spacedPairField",
+          "name": "emptyPairField",
           "declaration": {
-            "name": "spacedPairField",
+            "name": "emptyPairField",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "withoutEmptyPair",
+          "declaration": {
+            "name": "withoutEmptyPair",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "dropEmptyPair",
+          "declaration": {
+            "name": "dropEmptyPair",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
           }
         },
