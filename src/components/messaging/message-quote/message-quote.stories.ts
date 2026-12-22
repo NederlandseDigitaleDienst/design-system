@@ -107,7 +107,6 @@ export const InEenBericht = {
 	render: () => html`
 		<nldd-message-list
 			accessible-label="Berichten over Dossier D-318"
-			no-scroll
 		>
 			<nldd-message
 				id="bericht-1"

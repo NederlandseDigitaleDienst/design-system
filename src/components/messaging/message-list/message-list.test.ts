@@ -27,7 +27,7 @@ describe('nldd-message-list', () => {
 	});
 
 	async function make(children: string, style = 'height: 300px'): Promise<NLDDMessageList> {
-		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="${style}">${children}</nldd-message-list>`);
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" scrollable style="${style}">${children}</nldd-message-list>`);
 		await frame();
 		return el;
 	}
@@ -447,8 +447,8 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
-	it('lets the page keep the place of the reader with no-scroll', async () => {
-		el = await fixture<NLDDMessageList>(`<nldd-message-list no-scroll>${Array.from({ length: 30 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}</nldd-message-list>`);
+	it('lets the page keep the place of the reader without scrollable', async () => {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list>${Array.from({ length: 30 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('')}</nldd-message-list>`);
 		await frame();
 		const target = messages()[20];
 		window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY);
@@ -467,11 +467,11 @@ describe('nldd-message-list', () => {
 		scroller().dispatchEvent(new Event('scroll'));
 		await frame();
 		const before = top();
-		el.loading = true;
+		el.loadingOlder = true;
 		await el.updateComplete;
 		await frame();
 		expect(Math.abs(top() - before)).toBeLessThan(1);
-		el.loading = false;
+		el.loadingOlder = false;
 		await el.updateComplete;
 		await frame();
 		expect(Math.abs(top() - before)).toBeLessThan(1);
@@ -480,7 +480,7 @@ describe('nldd-message-list', () => {
 	it('stays at the latest message while the loading indicator shows', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		expect(atEnd()).toBe(true);
-		el.loading = true;
+		el.loadingOlder = true;
 		await el.updateComplete;
 		await frame();
 		expect(atEnd()).toBe(true);
@@ -523,7 +523,7 @@ describe('nldd-message-list', () => {
 	});
 
 	it('leaves room beside the messages for a surface that runs past the text', async () => {
-		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="height: 300px; margin: 0 40px; --semantics-list-items-indicator-inline-inset: 8px">${message('Anouk', 'Hallo', 'variant="plain"')}</nldd-message-list>`);
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px; margin: 0 40px; --semantics-list-items-indicator-inline-inset: 8px">${message('Anouk', 'Hallo', 'variant="plain"')}</nldd-message-list>`);
 		await frame();
 		const host = el.getBoundingClientRect();
 		const pane = scroller().getBoundingClientRect();
@@ -594,6 +594,7 @@ describe('nldd-message-list', () => {
 			for (const after of [fresh, `<nldd-message author="AI" ai busy><div style="height: 900px">Antwoord</div></nldd-message>`]) {
 				const list = document.createElement('nldd-message-list');
 				list.style.height = '300px';
+				list.scrollable = true;
 				list.innerHTML = read;
 				const line = document.createElement('nldd-message-list-marker');
 				line.variant = 'new';
@@ -611,7 +612,7 @@ describe('nldd-message-list', () => {
 		});
 
 		it('not when the app goes to a message first', async () => {
-			el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" style="height: 300px">${message('Anouk', 'Eerste', 'id="r1"')}${read}${marker}${fresh}</nldd-message-list>`);
+			el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px">${message('Anouk', 'Eerste', 'id="r1"')}${read}${marker}${fresh}</nldd-message-list>`);
 			await el.updateComplete;
 			el.goToMessage('r1');
 			await new Promise((resolve) => setTimeout(resolve, 600));
@@ -631,11 +632,11 @@ describe('nldd-message-list', () => {
 			expect(scroller().scrollTop).toBe(300);
 		});
 
-		it('not after no-scroll, which opens where the page starts', async () => {
-			el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" no-scroll>${read}${marker}${fresh}</nldd-message-list>`);
+		it('not after growing with the page, which opens where the page starts', async () => {
+			el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek">${read}${marker}${fresh}</nldd-message-list>`);
 			await frame();
 			el.style.height = '300px';
-			el.noScroll = false;
+			el.scrollable = true;
 			await frame();
 			await frame();
 			expect(atEnd()).toBe(true);
@@ -1030,7 +1031,7 @@ describe('nldd-message-list', () => {
 	});
 
 	it('asks for older messages past a first child that is hidden', async () => {
-		el = await fixture<NLDDMessageList>('<nldd-message-list accessible-label="Gesprek" style="height: 300px"></nldd-message-list>');
+		el = await fixture<NLDDMessageList>('<nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px"></nldd-message-list>');
 		const more = vi.fn();
 		el.addEventListener('load-more', more);
 		el.innerHTML = `<nldd-message author="Noor" busy hidden></nldd-message>${message('Anouk', 'Een')}`;
@@ -1049,9 +1050,9 @@ describe('nldd-message-list', () => {
 		await rest();
 		expect(more).toHaveBeenCalledTimes(1);
 		// Nothing older came: not asked again, also not after the loading.
-		el.loading = true;
+		el.loadingOlder = true;
 		await rest();
-		el.loading = false;
+		el.loadingOlder = false;
 		await rest();
 		expect(more).toHaveBeenCalledTimes(1);
 		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder'));
@@ -1078,8 +1079,8 @@ describe('nldd-message-list', () => {
 		expect(more).toHaveBeenCalledTimes(2);
 	});
 
-	it('scrolls by itself with a height of its own, also while its messages still fit', async () => {
-		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" style="height: 300px">${message('Anouk', 'Hallo')}</nldd-message-list><div style="height: 2000px"></div></div>`);
+	it('scrolls by itself with scrollable and a height of its own, also while its messages still fit', async () => {
+		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px">${message('Anouk', 'Hallo')}</nldd-message-list><div style="height: 2000px"></div></div>`);
 		el = wrap.querySelector('nldd-message-list')!;
 		for (let i = 0; i < 4; i++) await frame();
 		expect(window.scrollY).toBe(0);
@@ -1090,10 +1091,10 @@ describe('nldd-message-list', () => {
 		cleanup(wrap);
 	});
 
-	it('grows with its messages with no-scroll, and leaves the scrolling to the page', async () => {
+	it('grows with its messages without scrollable, and leaves the scrolling to the page', async () => {
 		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
 		const many = Array.from({ length: 8 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
-		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek" no-scroll>${many}</nldd-message-list><div style="height: 2000px"></div></div>`);
+		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek">${many}</nldd-message-list><div style="height: 2000px"></div></div>`);
 		el = wrap.querySelector('nldd-message-list')!;
 		const more = vi.fn();
 		el.addEventListener('load-more', more);
@@ -1112,17 +1113,17 @@ describe('nldd-message-list', () => {
 		cleanup(wrap);
 	});
 
-	it('goes to the latest message with no-scroll, past one that is hidden', async () => {
+	it('goes to the latest message without scrollable, past one that is hidden', async () => {
 		await make(`${Array.from({ length: 30 }, (_, i) => message('Anouk', `${i}`)).join('')}<nldd-message author="Bram" busy hidden></nldd-message>`, '');
-		el.noScroll = true;
+		el.scrollable = false;
 		await frame();
 		const scroll = vi.spyOn(messages().at(-2)!, 'scrollIntoView');
 		el.scrollToLatest();
 		expect(scroll).toHaveBeenCalledOnce();
 	});
 
-	it('scrolls the page to a quoted message with no-scroll', async () => {
-		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek" no-scroll>${message('Anouk', 'Hallo', 'id="eerste"')}${message('Bram', 'Dag')}</nldd-message-list>`);
+	it('scrolls the page to a quoted message without scrollable', async () => {
+		el = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek">${message('Anouk', 'Hallo', 'id="eerste"')}${message('Bram', 'Dag')}</nldd-message-list>`);
 		await frame();
 		const first = messages()[0];
 		const scrolled = vi.spyOn(first, 'scrollIntoView');
@@ -1314,7 +1315,7 @@ describe('nldd-message-list', () => {
 
 	it('shows an indicator while older messages load', async () => {
 		await make(message('Anouk', 'Een'));
-		el.loading = true;
+		el.loadingOlder = true;
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector('nldd-activity-indicator')!.getAttribute('text')).toBe('Oudere berichten laden');
 	});
@@ -1323,6 +1324,7 @@ describe('nldd-message-list', () => {
 		const list = document.createElement('nldd-message-list');
 		expect(() => list.scrollToLatest()).not.toThrow();
 		list.style.height = '300px';
+		list.scrollable = true;
 		const many = Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
 		list.innerHTML = `${many}<nldd-message-list-marker variant="new"></nldd-message-list-marker>${many}`;
 		el = await fixture<NLDDMessageList>('<nldd-message-list></nldd-message-list>');
@@ -1551,9 +1553,9 @@ describe('nldd-message-list', () => {
 			await make(reply('vraag'));
 			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
 			link().click();
-			el.loading = true;
+			el.loadingOlder = true;
 			await el.updateComplete;
-			el.loading = false;
+			el.loadingOlder = false;
 			await el.updateComplete;
 			// Arrives later, on its own: no jump.
 			el.insertAdjacentHTML('afterbegin', quoted('vraag'));
@@ -1607,6 +1609,7 @@ describe('nldd-message-list', () => {
 			const parent = await fixture<HTMLElement>('<div></div>');
 			el = document.createElement('nldd-message-list');
 			el.style.height = '300px';
+			el.scrollable = true;
 			el.innerHTML = '<nldd-message author="Noor" busy hidden></nldd-message>';
 			parent.append(el);
 			el.goToMessage('vraag');
@@ -1710,7 +1713,7 @@ describe('nldd-message-list', () => {
 
 		it('goes to the message once the list is in the page, and asks for nothing until then', async () => {
 			const wrapper = document.createElement('div');
-			wrapper.innerHTML = `<nldd-message-list accessible-label="Gesprek" style="height: 300px">${[quoted('vraag'), ...others].join('')}</nldd-message-list>`;
+			wrapper.innerHTML = `<nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px">${[quoted('vraag'), ...others].join('')}</nldd-message-list>`;
 			el = wrapper.firstElementChild as NLDDMessageList;
 			const next = vi.spyOn(window, 'requestAnimationFrame');
 			el.goToMessage('vraag');

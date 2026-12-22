@@ -50,6 +50,19 @@ describe('nldd-messenger', () => {
 		expect(root.shadowRoot).not.toBeNull();
 	});
 
+	it('makes the list in it scrollable, also one that comes in later, and opens it at the latest message', async () => {
+		await make(markup(30));
+		expect(list().hasAttribute('scrollable')).toBe(true);
+		expect(scroller().scrollTop).toBeGreaterThan(0);
+		const later = document.createElement('nldd-message-list');
+		later.innerHTML = conversation(3);
+		list().replaceWith(later);
+		expect(later.scrollable).toBe(true);
+		const alone = await fixture<HTMLElement>(`<nldd-message-list accessible-label="Gesprek">${conversation(3)}</nldd-message-list>`);
+		expect(alone.hasAttribute('scrollable')).toBe(false);
+		cleanup(alone);
+	});
+
 	it('is as high as you ask, up to 80% of the screen', async () => {
 		await make(markup(1, 'height="300px"'));
 		expect(box(root).height).toBe(300);

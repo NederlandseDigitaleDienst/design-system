@@ -32,12 +32,12 @@ export default {
 		},
 	},
 	args: {
-		supportingText: '',
+		helpText: '',
 		placeholder: 'Schrijf een bericht',
 		attachable: false,
 		accessibleLabel: 'Bericht',
 		errorText: '',
-		busy: false,
+		waiting: false,
 		invalid: false,
 		name: '',
 		value: '',
@@ -46,8 +46,8 @@ export default {
 		disabled: false,
 	},
 	argTypes: {
-		supportingText: {
-			name: 'supporting-text',
+		helpText: {
+			name: 'help-text',
 			description: 'Een regel onder het veld die blijft staan, zoals dat antwoorden fouten kunnen bevatten. Een schermlezer hoort hem één keer, bij het veld',
 		},
 		placeholder: {
@@ -64,7 +64,7 @@ export default {
 			name: 'error-text',
 			description: 'Wat er mis is met de tekst, onder het veld zolang het `invalid` is',
 		},
-		busy: {
+		waiting: {
 			description: 'Er komt een antwoord binnen: met een leeg veld wordt de verstuurknop een stopknop die `stop` vuurt. Wat je intussen schrijft, kun je versturen',
 		},
 		invalid: {
@@ -113,12 +113,12 @@ const openPicker = (event: Event) => {
 };
 
 const Template = ({
-	supportingText,
+	helpText,
 	placeholder,
 	attachable,
 	accessibleLabel,
 	errorText,
-	busy,
+	waiting,
 	invalid,
 	name,
 	value,
@@ -127,12 +127,12 @@ const Template = ({
 	disabled,
 }: Record<string, unknown>) => html`
 	<nldd-message-composer
-		supporting-text=${supportingText || nothing}
+		help-text=${helpText || nothing}
 		placeholder=${placeholder || nothing}
 		?attachable=${attachable}
 		accessible-label=${accessibleLabel || nothing}
 		error-text=${errorText || nothing}
-		?busy=${busy}
+		?waiting=${waiting}
 		?invalid=${invalid}
 		name=${name || nothing}
 		.value=${value as string}
@@ -199,17 +199,17 @@ export const MetAttachable = {
 	},
 };
 
-export const ToestandBusy = {
-	name: 'Toestand busy',
+export const ToestandWaiting = {
+	name: 'Toestand waiting',
 	render: () => html`
 		<nldd-message-composer
 			placeholder="Stel een vraag over je aanvraag"
 			accessible-label="Vraag"
-			busy
+			waiting
 			@send=${log}
 			@stop=${(event: Event) => {
 				log(event);
-				(event.currentTarget as HTMLElement).removeAttribute('busy');
+				(event.currentTarget as HTMLElement).removeAttribute('waiting');
 			}}
 		></nldd-message-composer>
 	`,
@@ -217,21 +217,21 @@ export const ToestandBusy = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Terwijl een antwoord binnenkomt, van een assistent of een proces, is de verstuurknop een stopknop zolang het veld leeg is. Wat je intussen schrijft, kun je versturen: de knop wordt dan weer een verstuurknop. De app kiest of het na het antwoord komt of het antwoord stopt. Hier zet de stopknop `busy` uit.',
+				story: 'Terwijl een antwoord binnenkomt, van een assistent of een proces, is de verstuurknop een stopknop zolang het veld leeg is. Wat je intussen schrijft, kun je versturen: de knop wordt dan weer een verstuurknop. De app kiest of het na het antwoord komt of het antwoord stopt. Hier zet de stopknop `waiting` uit.',
 			},
 		},
 	},
 };
 
-export const MetSupportingText = {
-	name: 'Met supporting-text',
+export const MetHelpText = {
+	name: 'Met help-text',
 	render: () => html`
 		<nldd-message-composer
 			placeholder="Stel een vraag over je aanvraag"
 			accessible-label="Vraag"
 			@send=${log}
 		>
-			<nldd-text slot="supporting-text">
+			<nldd-text slot="help-text">
 				<p>Antwoorden kunnen fouten bevatten. <a href="#">Lees hoe de assistent werkt</a></p>
 			</nldd-text>
 		</nldd-message-composer>
@@ -240,7 +240,7 @@ export const MetSupportingText = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Een regel onder het veld die blijft staan, zoals dat antwoorden van een assistent fouten kunnen bevatten. Met een link zet je een `nldd-text` in het slot `supporting-text`; anders is het attribuut genoeg.',
+				story: 'Een regel onder het veld die blijft staan, zoals dat antwoorden van een assistent fouten kunnen bevatten. Met een link zet je een `nldd-text` in het slot `help-text`; anders is het attribuut genoeg.',
 			},
 		},
 	},

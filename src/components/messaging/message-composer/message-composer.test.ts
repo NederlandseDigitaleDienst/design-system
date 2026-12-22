@@ -135,8 +135,8 @@ describe('nldd-message-composer', () => {
 		expect(button()).not.toBe('none');
 	});
 
-	it('shows the stop button while busy, also with an empty field', async () => {
-		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+	it('shows the stop button while waiting, also with an empty field', async () => {
+		el = await fixture('<nldd-message-composer waiting></nldd-message-composer>');
 		expect(frame(el).classList.contains('is-empty')).toBe(false);
 		expect(primaryButton(el).text).toBe('Stop');
 	});
@@ -162,18 +162,18 @@ describe('nldd-message-composer', () => {
 	});
 
 	it('gives focus on the stop button to the field when the answer is in, and only then', async () => {
-		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" waiting></nldd-message-composer>');
 		await waitForUpdate(el);
 		const active = () => el.shadowRoot!.activeElement?.localName;
 		el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
 		expect(active()).toBe('nldd-icon-button');
-		el.busy = false;
+		el.waiting = false;
 		await waitForUpdate(el);
 		expect(active()).toBe('textarea');
 		(document.activeElement as HTMLElement).blur();
-		el.busy = true;
+		el.waiting = true;
 		await waitForUpdate(el);
-		el.busy = false;
+		el.waiting = false;
 		await waitForUpdate(el);
 		expect(document.activeElement).toBe(document.body);
 	});
@@ -263,7 +263,7 @@ describe('nldd-message-composer', () => {
 	});
 
 	it('leaves the focus where it is on a press on the stop button', async () => {
-		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" waiting></nldd-message-composer>');
 		el.insertAdjacentHTML('afterend', '<button>Elders</button>');
 		const outside = el.nextElementSibling as HTMLElement;
 		outside.focus();
@@ -275,12 +275,12 @@ describe('nldd-message-composer', () => {
 	});
 
 	it('leaves focus on the stop button off the field after a tap when the answer is in', async () => {
-		el = await fixture('<nldd-message-composer accessible-label="Bericht" busy></nldd-message-composer>');
+		el = await fixture('<nldd-message-composer accessible-label="Bericht" waiting></nldd-message-composer>');
 		await waitForUpdate(el);
 		try {
 			document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
 			el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button')!.focus();
-			el.busy = false;
+			el.waiting = false;
 			await waitForUpdate(el);
 			expect(el.shadowRoot!.activeElement?.localName).not.toBe('textarea');
 		} finally {
@@ -321,8 +321,8 @@ describe('nldd-message-composer', () => {
 		expect(sent).toHaveReturnedWith('');
 	});
 
-	it('has a stop button while busy with an empty field, and sends what you write meanwhile', async () => {
-		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+	it('has a stop button while waiting with an empty field, and sends what you write meanwhile', async () => {
+		el = await fixture('<nldd-message-composer waiting></nldd-message-composer>');
 		const sent = vi.fn((event: Event) => (event as CustomEvent).detail.value);
 		const stopped = vi.fn();
 		el.addEventListener('send', sent);
@@ -354,7 +354,7 @@ describe('nldd-message-composer', () => {
 	});
 
 	it('does not stop the answer with the second click of a double click on send', async () => {
-		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+		el = await fixture('<nldd-message-composer waiting></nldd-message-composer>');
 		const sent = vi.fn();
 		const stopped = vi.fn();
 		el.addEventListener('send', sent);
@@ -373,10 +373,10 @@ describe('nldd-message-composer', () => {
 	});
 
 	it('sends nothing while Enter is held down, also after a press that brought the focus here', async () => {
-		el = await fixture('<nldd-message-composer busy></nldd-message-composer>');
+		el = await fixture('<nldd-message-composer waiting></nldd-message-composer>');
 		const sent = vi.fn((event: Event) => event.preventDefault());
 		el.addEventListener('send', sent);
-		el.addEventListener('stop', () => { el.busy = false; });
+		el.addEventListener('stop', () => { el.waiting = false; });
 		primaryButton(el).focus();
 		primaryButton(el).click();
 		await el.updateComplete;
@@ -482,7 +482,7 @@ describe('nldd-message-composer', () => {
 			target.dispatchEvent(event);
 			return event.defaultPrevented;
 		};
-		const error = el.shadowRoot!.querySelector('.message-composer__error')!;
+		const error = el.shadowRoot!.querySelector('.message-composer__error-text')!;
 		expect(press(error, 2)).toBe(false);
 		expect(el.shadowRoot!.activeElement).toBeNull();
 		expect(press(error)).toBe(true);
@@ -500,7 +500,7 @@ describe('nldd-message-composer', () => {
 
 	it('focuses the text on a tap on the frame, and not on a swipe that starts there', async () => {
 		el = await fixture('<nldd-message-composer invalid error-text="Te lang" value="Hallo"></nldd-message-composer>');
-		const error = el.shadowRoot!.querySelector('.message-composer__error')!;
+		const error = el.shadowRoot!.querySelector('.message-composer__error-text')!;
 		const down = new PointerEvent('pointerdown', { bubbles: true, composed: true, cancelable: true, pointerType: 'touch' });
 		const click = (target: Element) => target.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
 		error.dispatchEvent(down);
@@ -584,8 +584,8 @@ describe('nldd-message-composer', () => {
 			const size = () => primaryButton(el).getBoundingClientRect();
 			expect(Math.round(size().width)).toBe(48);
 			expect(size().width).toBeGreaterThan(size().height);
-			// Busy, the text can still go.
-			el.busy = true;
+			// Waiting, the text can still go.
+			el.waiting = true;
 			await waitForUpdate(el);
 			expect(primaryButton(el).text).toBe('Verstuur');
 			el.value = '';
@@ -2408,7 +2408,7 @@ describe('nldd-message-composer', () => {
 			type(el, 'abcdefgh');
 			await waitForUpdate(el);
 			const box = frame(el).getBoundingClientRect();
-			const error = el.shadowRoot!.querySelector('.message-composer__error')!.getBoundingClientRect();
+			const error = el.shadowRoot!.querySelector('.message-composer__error-text')!.getBoundingClientRect();
 			const count = el.shadowRoot!.querySelector('.message-composer__counter')!.getBoundingClientRect();
 			expect(Math.round(error.left)).toBe(Math.round(box.left));
 			expect(Math.round(count.left)).toBe(Math.round(box.left));
@@ -2424,8 +2424,8 @@ describe('nldd-message-composer', () => {
 		});
 
 		it('has a line under the field that stays, at its start, which describes it, also from its slot and for an editor', async () => {
-			el = await fixture<NLDDMessageComposer>('<nldd-message-composer style="display: block; width: 400px" supporting-text="Antwoorden kunnen fouten bevatten"></nldd-message-composer>');
-			const line = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__supporting-text')!;
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer style="display: block; width: 400px" help-text="Antwoorden kunnen fouten bevatten"></nldd-message-composer>');
+			const line = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__help-text')!;
 			const box = frame(el).getBoundingClientRect();
 			const rect = line.getBoundingClientRect();
 			expect(line.hidden).toBe(false);
@@ -2435,7 +2435,7 @@ describe('nldd-message-composer', () => {
 			expect(Math.round(range.getBoundingClientRect().left)).toBe(Math.round(box.left));
 			const ids = () => textarea(el).getAttribute('aria-describedby')!.split(' ');
 			expect(el.shadowRoot!.getElementById(ids().at(-1)!)!.textContent!.trim()).toBe('Antwoorden kunnen fouten bevatten');
-			el.insertAdjacentHTML('beforeend', '<nldd-text slot="supporting-text" size="lg"><p>Lees <a href="#">hoe we antwoorden maken</a>.</p></nldd-text>');
+			el.insertAdjacentHTML('beforeend', '<nldd-text slot="help-text" size="lg"><p>Lees <a href="#">hoe we antwoorden maken</a>.</p></nldd-text>');
 			await waitForUpdate(el);
 			const slotted = el.querySelector('nldd-text')!;
 			expect(getComputedStyle(slotted).fontSize).toBe(getComputedStyle(line).fontSize);
@@ -2443,20 +2443,20 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(el);
 			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor;
 			await vi.waitFor(() => expect(editor.describedByParts).toContain('Lees hoe we antwoorden maken.'));
-			el.supportingText = '';
+			el.helpText = '';
 			slotted.remove();
 			await waitForUpdate(el);
 			expect([line.hidden, editor.describedByParts]).toEqual([true, []]);
 		});
 
 		it('shows and describes a line whose text comes into its slot later, such as a translation', async () => {
-			el = await fixture<NLDDMessageComposer>('<nldd-message-composer><nldd-text slot="supporting-text"><p></p></nldd-text></nldd-message-composer>');
-			const line = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__supporting-text')!;
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer><nldd-text slot="help-text"><p></p></nldd-text></nldd-message-composer>');
+			const line = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__help-text')!;
 			expect(line.hidden).toBe(true);
 			el.querySelector('p')!.textContent = 'Antwoorden kunnen fouten bevatten';
 			await vi.waitFor(() => expect(line.hidden).toBe(false));
 			const ids = textarea(el).getAttribute('aria-describedby')!.split(' ');
-			expect(ids).toContain('supporting-text');
+			expect(ids).toContain('help-text');
 			// Moved: it still follows the text.
 			const parent = el.parentElement!;
 			el.remove();

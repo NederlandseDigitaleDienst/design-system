@@ -10,7 +10,7 @@ export default {
 	title: 'Patronen/Applicaties/Chat',
 };
 
-type Composer = HTMLElement & { busy: boolean };
+type Composer = HTMLElement & { waiting: boolean };
 type Message = HTMLElement & { busy: boolean };
 
 /**
@@ -224,7 +224,7 @@ export const MetEenAssistent = patternStory(assistant, (root) => {
 	const ask = (value: string) => {
 		// Sent while an answer comes in: this one stops it and asks at once. An
 		// app can also hold the question until the answer is in.
-		if (composer.busy) composer.dispatchEvent(new CustomEvent('stop'));
+		if (composer.waiting) composer.dispatchEvent(new CustomEvent('stop'));
 		suggestions?.remove();
 		addOwn(list, value);
 		const answer = document.createElement('nldd-message') as Message;

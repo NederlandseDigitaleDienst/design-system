@@ -11,10 +11,10 @@ import type { NLDDMessage } from '../message/message.js';
 import { fromTyped, now, streamAnswer } from '../../../patterns/message-text.js';
 
 /**
- * `nldd-message-list` is een gesprek: berichten van oud naar nieuw, in een
- * eigen vlak dat scrollt. Meestal staat hij in een `nldd-messenger`, met het
- * veld eronder; los geef je hem zelf een hoogte, of groeit hij met `no-scroll`
- * mee met de pagina. Hij opent bij het nieuwste bericht en blijft daar zolang
+ * `nldd-message-list` is een gesprek: berichten van oud naar nieuw. Meestal
+ * staat hij in een `nldd-messenger`, met het veld eronder, en dan scrollt hij
+ * in een eigen vlak. Los groeit hij mee met de pagina, of geef je hem met
+ * `scrollable` zelf een hoogte. Hij opent bij het nieuwste bericht en blijft daar zolang
  * je er bent; scroll je terug, dan blijf je staan waar je leest. Opeenvolgende
  * berichten van dezelfde persoon horen bij elkaar, en een schermlezer hoort een
  * nieuw bericht van een ander één keer, als het compleet is.
@@ -31,11 +31,11 @@ export default {
 	},
 	args: {
 		variant: 'bubble',
+		scrollable: false,
 		accessibleLabel: 'Gesprek met Anouk de Vries',
 		hideAuthors: false,
 		noAvatars: false,
-		noScroll: false,
-		loading: false,
+		loadingOlder: false,
 	},
 };
 
@@ -66,15 +66,15 @@ const own = (text: string, datetime: string, plain = false) => html`
 	</nldd-message>
 `;
 
-const Template = ({ variant, accessibleLabel, hideAuthors, noAvatars, noScroll, loading }: Record<string, unknown>) => html`
+const Template = ({ variant, scrollable, accessibleLabel, hideAuthors, noAvatars, loadingOlder }: Record<string, unknown>) => html`
 	<nldd-message-list
 		variant=${variant || nothing}
-		style=${noScroll ? nothing : 'height: 480px'}
+		style=${scrollable ? 'height: 480px' : nothing}
 		accessible-label=${accessibleLabel}
 		?hide-authors=${hideAuthors}
 		?no-avatars=${noAvatars}
-		?no-scroll=${noScroll}
-		?loading=${loading}
+		?scrollable=${scrollable}
+		?loading-older=${loadingOlder}
 	>
 		<nldd-message-list-marker datetime=${daysAgo(1)} heading-level="2"></nldd-message-list-marker>
 		${anouk('Hoi, ik heb een vraag over Aanvraag A-1042.', `${daysAgo(1)}T16:02`)}
@@ -99,6 +99,15 @@ export const VariantPlain = {
 	},
 };
 
+export const MetScrollable = {
+	name: 'Met scrollable',
+	render: Template,
+	args: { scrollable: true },
+	parameters: {
+		docs: { description: { story: 'Met `scrollable` scrolt de lijst zijn berichten in de hoogte die hij krijgt, hier 480px. Hij opent bij het nieuwste bericht, of bij "Nieuw" als de nieuwe er niet allemaal in passen, en toont een knop naar het nieuwste zodra dat uit beeld is. Een `nldd-messenger` zet het op de lijst erin. Zonder groeit de lijst met zijn berichten en scrolt de pagina, voor berichten op een pagina over iets anders.' } },
+	},
+};
+
 export const MetHideAuthors = {
 	name: 'Met hide-authors',
 	render: Template,
@@ -117,21 +126,12 @@ export const MetNoAvatars = {
 	},
 };
 
-export const MetNoScroll = {
-	name: 'Met no-scroll',
-	render: Template,
-	args: { variant: 'plain', noScroll: true, accessibleLabel: 'Berichten over Aanvraag A-1042' },
-	parameters: {
-		docs: { description: { story: 'Met `no-scroll` groeit de lijst met zijn berichten en scrolt de pagina, voor berichten op een pagina over iets anders. Hij groepeert nog en leest nieuwe berichten voor, maar heeft geen knop naar het nieuwste en vraagt bovenaan niet om oudere berichten.' } },
-	},
-};
-
 let older = 0;
 
 const loadOlder = (event: Event): void => {
 	const list = event.target as NLDDMessageList;
-	if (list.loading || older >= 3) return;
-	list.loading = true;
+	if (list.loadingOlder || older >= 3) return;
+	list.loadingOlder = true;
 	window.setTimeout(() => {
 		older += 1;
 		const first = list.firstElementChild;
@@ -144,7 +144,7 @@ const loadOlder = (event: Event): void => {
 			message.innerHTML = `${avatar}<nldd-rich-text spacing="tight"><p>Ouder bericht ${older}.${i}</p></nldd-rich-text>`;
 			list.insertBefore(message, first);
 		}
-		list.loading = false;
+		list.loadingOlder = false;
 	}, 800);
 };
 
@@ -156,6 +156,7 @@ export const OudereBerichtenLaden = {
 			<nldd-message-list
 				style="height: 360px"
 				accessible-label="Gesprek met Anouk de Vries"
+				scrollable
 				@load-more=${loadOlder}
 			>
 				${Array.from({ length: 8 }, (_, i) => (i % 2 ? own : anouk)(`Bericht ${i + 1}`, `${daysAgo(1)}T10:0${i + 1}`))}
@@ -163,14 +164,14 @@ export const OudereBerichtenLaden = {
 		`;
 	},
 	parameters: {
-		docs: { description: { story: 'Scroll naar boven: bij de bovenkant vuurt de lijst `load-more`, en ook als de berichten de lijst nog niet vullen. Zet `loading` aan, zet de oudere berichten voor het eerste, en zet `loading` weer uit. Het bericht dat je las blijft staan waar het stond.' } },
+		docs: { description: { story: 'Scroll naar boven: bij de bovenkant vuurt de lijst `load-more`, en ook als de berichten de lijst nog niet vullen. Zet `loading-older` aan, zet de oudere berichten voor het eerste, en zet `loading-older` weer uit. Het bericht dat je las blijft staan waar het stond.' } },
 	},
 };
 
 const ask = (event: CustomEvent<{ value: string }>): void => {
-	const composer = event.target as HTMLElement & { busy: boolean };
+	const composer = event.target as HTMLElement & { waiting: boolean };
 	// Sent while an answer comes in: this one stops it and asks at once.
-	if (composer.busy) composer.dispatchEvent(new CustomEvent('stop'));
+	if (composer.waiting) composer.dispatchEvent(new CustomEvent('stop'));
 	const list = composer.closest('nldd-messenger')!.querySelector('nldd-message-list')!;
 	const question = document.createElement('nldd-message');
 	question.setAttribute('author', 'Jij');
@@ -190,7 +191,7 @@ const ask = (event: CustomEvent<{ value: string }>): void => {
 };
 
 const stop = (event: Event): void => {
-	(event.target as HTMLElement & { busy: boolean }).busy = false;
+	(event.target as HTMLElement & { waiting: boolean }).waiting = false;
 };
 
 export const MetEenAssistent = {

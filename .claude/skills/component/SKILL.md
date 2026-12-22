@@ -454,7 +454,7 @@ websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
 [6. Key behavior]
 control, group, button, checkbox, radio, navigation, embedded, expandable,
 disclosure, popupType, haspopup, popovertarget, reactionPopover, interestfor, controls,
-selectable, reorderable, attachable, exclusive, collapsible
+selectable, reorderable, attachable, exclusive, collapsible, scrollable
 
 [7. A11y]
 accessibleLabel, accessibleLabeledBy, accessibleDescription,
@@ -479,14 +479,14 @@ showAccessibleLabel, hideAccessibleLabel
 [11. Behavior]
 modeless, movable, hasContent, alwaysVisible,
 showLoadMore, lazyLoad, collapseAnchor, contentPriority, priority, anchor,
-noTab, roving, timing, tooltipPlacement, tooltipTiming, duration, noLightDismiss, noCollapse, noScroll,
+noTab, roving, timing, tooltipPlacement, tooltipTiming, duration, noLightDismiss, noCollapse,
 wrap, singleLine, uppercase, syntax, annotatable, enterSends, query,
 queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
 richTextEditorFor, richTextEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
 selected, checked, indeterminate, rating, reactions, expanded, collapsed, open, active, reconnecting, closed,
-loading, progress, busy, complete, shrunk, valid, invalid, unsent, editing, edited, deleted, judging, unmet, masked,
+loading, loadingOlder, progress, busy, waiting, complete, shrunk, valid, invalid, unsent, editing, edited, deleted, judging, unmet, masked,
 current, continued, empty, visible, hidden, copyUnavailable
 
 [13. Form]

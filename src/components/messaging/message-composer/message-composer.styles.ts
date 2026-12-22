@@ -48,9 +48,9 @@ export const messageComposerStyles = css`
 		--_message-composer-validation-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-composer-error-text-color: var(--semantics-content-critical-color);
 		--_message-composer-counter-color: var(--semantics-content-secondary-color);
-		--_message-composer-supporting-text-padding-block-start: var(--primitives-space-8);
-		--_message-composer-supporting-text-color: var(--semantics-content-secondary-color);
-		--_message-composer-supporting-text-font: var(--primitives-font-body-xs-regular-tight);
+		--_message-composer-help-text-padding-block-start: var(--primitives-space-4);
+		--_message-composer-help-text-color: var(--semantics-content-secondary-color);
+		--_message-composer-help-text-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-composer-counter-is-over-color: var(--semantics-content-critical-color);
 
 		${inheritedTextReset}
@@ -240,7 +240,7 @@ export const messageComposerStyles = css`
 		transition-behavior: allow-discrete;
 	}
 
-	.message-composer__primary-button.is-busy {
+	.message-composer__primary-button.is-waiting {
 		width: auto;
 	}
 
@@ -372,7 +372,7 @@ export const messageComposerStyles = css`
 		display: none;
 	}
 
-	.message-composer__error {
+	.message-composer__error-text {
 		--context-content-color: var(--_message-composer-error-text-color);
 		color: var(--_message-composer-error-text-color);
 	}
@@ -383,20 +383,20 @@ export const messageComposerStyles = css`
 		font-variant-numeric: tabular-nums;
 	}
 
-	.message-composer__supporting-text {
-		--context-content-color: var(--_message-composer-supporting-text-color);
-		padding-block-start: var(--_message-composer-supporting-text-padding-block-start);
-		color: var(--_message-composer-supporting-text-color);
-		font: var(--_message-composer-supporting-text-font);
+	.message-composer__help-text {
+		--context-content-color: var(--_message-composer-help-text-color);
+		padding-block-start: var(--_message-composer-help-text-padding-block-start);
+		color: var(--_message-composer-help-text-color);
+		font: var(--_message-composer-help-text-font);
 		text-wrap: pretty;
 	}
 
-	.message-composer__supporting-text[hidden] {
+	.message-composer__help-text[hidden] {
 		display: none;
 	}
 
 	/* An nldd-text in the slot takes the look of the line. */
-	${slottedText('nldd-text[slot="supporting-text"]')}
+	${slottedText('nldd-text[slot="help-text"]')}
 
 	.message-composer__counter.is-over {
 		--context-content-color: var(--_message-composer-counter-is-over-color);

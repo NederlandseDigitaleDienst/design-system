@@ -1,6 +1,6 @@
 export const nlddMessageComposerTranslations = {
 	// The button that sends the text, and the one it turns into while an answer
-	// comes in (`busy`).
+	// comes in (`waiting`).
 	'components.message-composer.send-action': 'Verstuur',
 	'components.message-composer.stop-action': 'Stop',
 	// The button that opens the file picker, with `attachable`.

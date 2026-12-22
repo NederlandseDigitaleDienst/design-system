@@ -91,7 +91,7 @@ function renderValidation(component: NLDDMessageComposer): TemplateResult {
 			@click=${component._handleFrameClick}
 		>
 			${error ? html`
-				<div class="message-composer__error"
+				<div class="message-composer__error-text"
 					id="error"
 				>
 					${component.errorText}
@@ -124,10 +124,10 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 		'is-stacked': component._stacked,
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
-		'is-empty': !component._canSend && !component.busy,
+		'is-empty': !component._canSend && !component.waiting,
 		'is-invalid': component.invalid || component._count.tooLong,
 	};
-	const described = [component._count.counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : '', component._supportingText ? 'supporting-text' : ''].filter(Boolean).join(' ');
+	const described = [component._count.counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : '', component._helpText ? 'help-text' : ''].filter(Boolean).join(' ');
 	return html`
 		<div class="message-composer ${classMap(states)}"
 			@pointerdown=${component._handleFramePointerDown}
@@ -192,7 +192,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				</div>
 				<div class="message-composer__end">
 					<slot name="end" @slotchange=${component._handleEndSlotChange}></slot>
-					<span class="message-composer__primary-button ${classMap({ 'is-busy': component._stops })}">
+					<span class="message-composer__primary-button ${classMap({ 'is-waiting': component._stops })}">
 						${renderPrimaryButton(component)}
 					</span>
 				</div>
@@ -200,12 +200,12 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			${component._dropZone === component ? dropArea : nothing}
 		</div>
 		${renderValidation(component)}
-		<div class="message-composer__supporting-text"
-			id="supporting-text"
-			?hidden=${!component._supportingText}
+		<div class="message-composer__help-text"
+			id="help-text"
+			?hidden=${!component._helpText}
 		>
-			<slot name="supporting-text" @slotchange=${component._handleSupportingTextSlotChange}>
-				${component.supportingText}
+			<slot name="help-text" @slotchange=${component._handleHelpTextSlotChange}>
+				${component.helpText}
 			</slot>
 		</div>
 		${component._dropZone === component ? nothing : dropArea}

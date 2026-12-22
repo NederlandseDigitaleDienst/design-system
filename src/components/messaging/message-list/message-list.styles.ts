@@ -29,11 +29,11 @@ export const messageListStyles = css`
 		flex-direction: column;
 	}
 
-	:host(:not([no-scroll])) {
+	:host([scrollable]) {
 		overflow-anchor: none;
 	}
 
-	:host([no-scroll]) {
+	:host(:not([scrollable])) {
 		--_message-list-padding-block: 0;
 	}
 
@@ -71,7 +71,7 @@ export const messageListStyles = css`
 
 	/* No fade: it does not scroll, and the mask would cut off the hover surface
 	   and focus ring of the first and last message. */
-	:host([no-scroll]) .message-list__scroller {
+	:host(:not([scrollable])) .message-list__scroller {
 		overflow-anchor: auto;
 		overflow-y: visible;
 		mask-image: none;

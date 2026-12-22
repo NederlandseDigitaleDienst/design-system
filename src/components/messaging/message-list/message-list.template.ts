@@ -12,10 +12,10 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 				role="log"
 				aria-live="off"
 				aria-label=${component.accessibleLabel || nothing}
-				tabindex=${component.noScroll ? nothing : '0'}
+				tabindex=${component.scrollable ? '0' : nothing}
 				@scroll=${component._handleScroll}
 			>
-				${component.loading ? html`
+				${component.loadingOlder ? html`
 					<div class="message-list__older-items-activity-indicator">
 						<nldd-activity-indicator
 							text=${component._t('components.message-list.loading-label')}
@@ -27,7 +27,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 					<slot></slot>
 				</div>
 			</div>
-			${component.noScroll ? nothing : html`
+			${!component.scrollable ? nothing : html`
 				<div class="message-list__go-to-latest-button-anchor">
 					<div class="message-list__go-to-latest-button"
 						?hidden=${component._atEnd || component._latestInView}

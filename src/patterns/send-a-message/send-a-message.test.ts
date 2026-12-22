@@ -23,7 +23,7 @@ describe('patroon: bericht sturen', () => {
 		for (const html of [markup, rich]) {
 			await render(html);
 			const list = root.querySelector('nldd-message-list')!;
-			expect([list.hasAttribute('no-scroll'), list.getAttribute('variant')]).toEqual([true, 'plain']);
+			expect([list.hasAttribute('scrollable'), list.getAttribute('variant')]).toEqual([false, 'plain']);
 			expect(list.querySelectorAll(':scope > nldd-message').length).toBeGreaterThan(0);
 			root.remove();
 		}

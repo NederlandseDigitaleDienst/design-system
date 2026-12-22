@@ -68,18 +68,19 @@ export function now(date = new Date()): string {
 }
 
 type Busy = HTMLElement & { busy: boolean };
+type Waiting = HTMLElement & { waiting: boolean };
 
 /**
  * Writes `text` into an answer that came in `busy`, word by word, the way a
- * model streams it. `composer` is `busy` meanwhile. Once the last word is
- * there, or the user stopped it, neither is `busy` any longer. An answer
- * stopped before its first word goes.
+ * model streams it. `composer` is `waiting` meanwhile. Once the last word is
+ * there, or the user stopped it, the answer is no longer `busy` and the
+ * composer no longer `waiting`. An answer stopped before its first word goes.
  */
-export function streamAnswer(answer: Busy, composer: Busy, text: string): void {
+export function streamAnswer(answer: Busy, composer: Waiting, text: string): void {
 	const words = text.split(' ');
 	const content = fromTyped('');
 	let shown = 0;
-	composer.busy = true;
+	composer.waiting = true;
 	const timer = window.setInterval(() => {
 		if (shown === 0) answer.append(content);
 		shown += 1;
@@ -91,7 +92,7 @@ export function streamAnswer(answer: Busy, composer: Busy, text: string): void {
 		window.clearInterval(timer);
 		composer.removeEventListener('stop', end);
 		answer.busy = false;
-		composer.busy = false;
+		composer.waiting = false;
 		// Stopped before its first word, it is no answer.
 		if (shown === 0) answer.remove();
 	};

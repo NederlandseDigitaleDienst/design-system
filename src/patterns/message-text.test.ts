@@ -43,7 +43,7 @@ describe('de tekst van een bericht', () => {
 
 	it('stopt een antwoord meteen, zodat een bericht direct daarna geen tweede antwoord ernaast start', async () => {
 		const busy = () => Object.assign(document.createElement('div'), { busy: true });
-		const composer = busy();
+		const composer = Object.assign(document.createElement('div'), { waiting: true });
 		const first = busy();
 		streamAnswer(first, composer, 'een twee drie vier vijf zes');
 		await new Promise((resolve) => setTimeout(resolve, 300));
@@ -55,6 +55,6 @@ describe('de tekst van een bericht', () => {
 		expect(first.textContent).toBe(stopped);
 		expect(first.busy).toBe(false);
 		expect(second.textContent).toContain('zeven acht');
-		expect(composer.busy).toBe(false);
+		expect(composer.waiting).toBe(false);
 	});
 });

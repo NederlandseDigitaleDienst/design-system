@@ -234,10 +234,10 @@ describe('patroon: chat', () => {
 		}
 	});
 
-	it('haalt de suggesties weg na de eerste vraag, en is busy tot het antwoord er is of stop', async () => {
+	it('haalt de suggesties weg na de eerste vraag, en wacht tot het antwoord er is of stop', async () => {
 		root = MetEenAssistent.render();
 		document.body.append(root);
-		const composer = root.querySelector<HTMLElement & { busy: boolean }>('nldd-message-composer')!;
+		const composer = root.querySelector<HTMLElement & { waiting: boolean }>('nldd-message-composer')!;
 		await waitForUpdate(composer);
 		const suggestion = composer.querySelector<HTMLElement>(':scope > [slot="top"] nldd-button')!;
 		suggestion.click();
@@ -245,17 +245,17 @@ describe('patroon: chat', () => {
 		const answer = root.querySelector('nldd-message-list')!.lastElementChild as HTMLElement & { busy: boolean };
 		const question = answer.previousElementSibling!;
 		expect([question.hasAttribute('outgoing'), question.textContent!.trim()]).toEqual([true, suggestion.getAttribute('text')]);
-		expect([answer.hasAttribute('ai'), answer.busy, composer.busy]).toEqual([true, true, true]);
+		expect([answer.hasAttribute('ai'), answer.busy, composer.waiting]).toEqual([true, true, true]);
 
 		composer.dispatchEvent(new CustomEvent('stop'));
-		expect(composer.busy).toBe(false);
+		expect(composer.waiting).toBe(false);
 		await vi.waitFor(() => expect(answer.busy).toBe(false));
 	});
 
 	it('stopt het lopende antwoord als je intussen iets verstuurt, zodat er één tegelijk binnenkomt', async () => {
 		root = MetEenAssistent.render();
 		document.body.append(root);
-		const composer = root.querySelector<HTMLElement & { busy: boolean }>('nldd-message-composer')!;
+		const composer = root.querySelector<HTMLElement & { waiting: boolean }>('nldd-message-composer')!;
 		await waitForUpdate(composer);
 		const list = root.querySelector('nldd-message-list')!;
 		const ask = (value: string) => composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
@@ -265,7 +265,7 @@ describe('patroon: chat', () => {
 		ask('Tweede vraag');
 		const busy = [...list.querySelectorAll<HTMLElement & { busy: boolean }>('nldd-message')].filter((message) => message.busy);
 		const order = [...list.children].slice(-4).map((message) => message.hasAttribute('outgoing') ? 'vraag' : 'antwoord');
-		expect([first.busy, busy.length, composer.busy, order]).toEqual([false, 1, true, ['vraag', 'antwoord', 'vraag', 'antwoord']]);
+		expect([first.busy, busy.length, composer.waiting, order]).toEqual([false, 1, true, ['vraag', 'antwoord', 'vraag', 'antwoord']]);
 		// Stopped before its first word, it is no answer.
 		const second = list.lastElementChild!;
 		composer.dispatchEvent(new CustomEvent('stop'));
