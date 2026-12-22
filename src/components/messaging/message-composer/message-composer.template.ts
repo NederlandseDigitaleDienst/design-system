@@ -49,10 +49,8 @@ function renderAttachButton(component: NLDDMessageComposer): TemplateResult {
 			<slot name="attachment-action" @slotchange=${component._handleAttachmentActionSlotChange}>
 				<nldd-icon-button
 					appearance="neutral-transparent"
-					size="sm"
 					icon="paperclip"
 					text=${component._t('components.message-composer.to-add-file-action')}
-					?disabled=${component.disabled}
 					@click=${component.showAttachmentPicker}
 				></nldd-icon-button>
 			</slot>

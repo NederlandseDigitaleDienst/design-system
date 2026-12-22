@@ -4,7 +4,8 @@
  * The field you write a message in, as in a chat: text, a send button, and
  * room for what goes with a message. Plain text by default, in a textarea of
  * its own that grows with the text and scrolls past ten lines, or past 40% of
- * the nldd-messenger it is in, so the messages stay in view. One line stands
+ * the nldd-messenger it is in (without one, of the nearest container with a
+ * size of its own, or the screen), so the messages stay in view. One line stands
  * between the controls; text that does not fit there gets the full width, with
  * the controls in a row under it, until it fits on one line again. With only
  * the send button, without controls in `start` and `end` or `attachable`, the
@@ -493,7 +494,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 				if (!focusIsSomewhere() && document.hasFocus() && !this.disabled) this._collapse();
 			});
 		});
-		this.addEventListener('dismiss', this._handleAttachmentDismiss);
+		// Before a listener on the attachment itself, which can remove it at once.
+		this.addEventListener('dismiss', this._handleAttachmentDismiss, true);
 		this.addEventListener('mousedown', this._handlePress, true);
 		// Before the editor, which would put the text of a file in the message.
 		this.addEventListener('paste', this._handlePaste, true);
@@ -886,7 +888,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const { neighbors } = this._dismissed;
 		this._dismissed = null;
 		// Focus that the app or the user put somewhere else in the meantime stays there.
-		if (document.activeElement && document.activeElement !== document.body) return;
+		if (focusIsSomewhere()) return;
 		// One without a button or a link, such as while it uploads, takes no focus.
 		if (!neighbors.some((neighbor) => neighbor.isConnected && focusFirstWithin(neighbor))) this.focus();
 		ignoreHeldKey();
@@ -916,8 +918,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return Boolean(textarea) && textarea!.scrollHeight > textarea!.clientHeight + 1;
 	}
 
-	private get _besideProbe(): HTMLElement | null {
-		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure');
+	private get _besideProbe(): HTMLElement {
+		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure')!;
 	}
 
 	/** @internal The width the text has beside the controls. */
@@ -929,19 +931,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal The width of the text beside the controls: on the copy of the
 	 *  text, or on the editor itself, until null takes it off again. */
 	_setBesideWidth(width: number | null, editor = false): void {
-		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area') : this._besideProbe;
-		if (!target) return;
+		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area')! : this._besideProbe;
 		target.style.width = width === null ? '' : `${width}px`;
 		// Measured with the padding it has beside the controls.
 		if (editor) target.classList.toggle('is-measured-beside', width !== null);
 	}
 
-	/** @internal Whether the text, beside the controls, would show whole. */
+	/** @internal Whether the text, beside the controls, would show whole. Only
+	 *  without an editor, so with the textarea. */
 	_textFitsBeside(): boolean {
-		const textarea = this._textarea;
-		const probe = this._besideProbe;
-		if (!textarea || !probe) return false;
-		return probe.getBoundingClientRect().height <= parseFloat(getComputedStyle(textarea).maxHeight) + 1;
+		return this._besideProbe.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
 	}
 
 	/** @internal Set by a change the user made in the text, until the layout

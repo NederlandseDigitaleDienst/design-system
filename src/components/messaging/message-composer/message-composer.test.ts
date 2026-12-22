@@ -774,6 +774,17 @@ describe('nldd-message-composer', () => {
 		expect(button.hasAttribute('disabled')).toBe(true);
 	});
 
+	it('sizes and disables its own paperclip, and says when a control had a size of its own', async () => {
+		el = await fixture('<nldd-message-composer attachable disabled></nldd-message-composer>');
+		await waitForUpdate(el);
+		const paperclip = el.shadowRoot!.querySelector('.message-composer__attach-button nldd-icon-button')!;
+		expect([paperclip.getAttribute('size'), paperclip.hasAttribute('disabled')]).toEqual(['sm', true]);
+		expect(el.matches(':state(own-button-size-overwritten)')).toBe(false);
+		el.insertAdjacentHTML('beforeend', '<nldd-icon-button slot="end" size="md" icon="microphone" text="Dicteer"></nldd-icon-button>');
+		await waitForUpdate(el);
+		expect(el.matches(':state(own-button-size-overwritten)')).toBe(true);
+	});
+
 	describe('with an nldd-rich-text-editor', () => {
 		const TOOLBAR = `
 			<nldd-toolbar slot="formatting-toolbar" accessible-label="Opmaak">
@@ -1552,6 +1563,18 @@ describe('nldd-message-composer', () => {
 			expect(el.shadowRoot!.activeElement).toBe(textarea(el));
 		});
 
+		it('moves focus to the next attachment also when the app removes it from the attachment itself', async () => {
+			el = await fixture(withFiles('a.pdf', 'b.pdf'));
+			await waitForUpdate(el);
+			const [first, second] = el.querySelectorAll<HTMLElement>('nldd-attachment');
+			first.focus();
+			// As `hx-on:dismiss="this.remove()"` does.
+			first.addEventListener('dismiss', () => first.remove());
+			cross(first).click();
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(second);
+		});
+
 		it('moves focus past an attachment that has nothing to focus', async () => {
 			el = await fixture('<nldd-message-composer><nldd-attachment slot="attachments" text="a.pdf" dismissible></nldd-attachment><nldd-attachment slot="attachments" text="b.pdf" loading></nldd-attachment></nldd-message-composer>');
 			await waitForUpdate(el);
@@ -1910,6 +1933,15 @@ describe('nldd-message-composer', () => {
 				const attachment = show(pdf());
 				await waitForUpdate(el);
 				el.addEventListener('dismiss', (event) => (event.target as Element).remove());
+				await (attachment as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+				attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!.click();
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf verwijderd'));
+			});
+
+			it('an attachment the app removes from the attachment itself', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				const attachment = show(pdf());
+				attachment.addEventListener('dismiss', () => attachment.remove());
 				await (attachment as unknown as { updateComplete: Promise<unknown> }).updateComplete;
 				attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!.click();
 				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf verwijderd'));
