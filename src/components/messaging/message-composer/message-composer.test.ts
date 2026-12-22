@@ -854,6 +854,22 @@ describe('nldd-message-composer', () => {
 		expect(field.selectionStart).toBe(composer.value.length);
 	});
 
+	it('puts the caret back on a focus after a press in the text while it had the focus', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer></div>');
+		el = wrapper as NLDDMessageComposer;
+		const composer = wrapper.querySelector('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		const field = textarea(composer);
+		field.focus();
+		field.setSelectionRange(5, 5);
+		field.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+		field.addEventListener('focus', () => queueMicrotask(() => field.setSelectionRange(0, 0)));
+		wrapper.querySelector('button')!.focus();
+		await userEvent.keyboard('{Tab}');
+		await frames(2);
+		expect([composer.shadowRoot!.activeElement, field.selectionStart]).toEqual([field, 5]);
+	});
+
 	it('leaves the caret at the start of the text where a press puts it', async () => {
 		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer></div>');
 		el = wrapper as NLDDMessageComposer;
@@ -2443,6 +2459,22 @@ describe('nldd-message-composer', () => {
 			el.errorText = 'Iets anders';
 			await frames(3);
 			expect(announcer().textContent).toBe('Haal het telefoonnummer uit je bericht');
+		});
+
+		it('puts the focus in the text and says the error-text the app sets on a press with the focus elsewhere', async () => {
+			const wrapper = await fixture<HTMLElement>('<div><button>Elders</button><nldd-message-composer error-text="Haal het burgerservicenummer uit je bericht"></nldd-message-composer></div>');
+			el = wrapper as unknown as NLDDMessageComposer;
+			const composer = wrapper.querySelector('nldd-message-composer')!;
+			composer.addEventListener('send', (event) => {
+				event.preventDefault();
+				composer.invalid = true;
+			});
+			composer.value = 'Mijn nummer is 123456782';
+			await waitForUpdate(composer);
+			wrapper.querySelector('button')!.focus();
+			await userEvent.click(primaryButton(composer));
+			await vi.waitFor(() => expect(composer.shadowRoot!.querySelector('.message-composer__announcer')!.textContent).toBe('Haal het burgerservicenummer uit je bericht'));
+			expect(composer.shadowRoot!.activeElement).toBe(textarea(composer));
 		});
 	});
 });

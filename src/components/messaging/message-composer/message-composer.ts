@@ -89,9 +89,9 @@
  * `invalid` is for a check of the app itself, such as a word that is not
  * allowed. The border turns red and `error-text`, when set, stands under the
  * field and describes it. The press sends nothing while it is `invalid`; take
- * it away when the text changes. Set in a `send` listener that cancels it, a
- * screen reader hears it at once, as with each new `error-text` while the
- * focus is in the composer. A message the server did not take is not the
+ * it away when the text changes. Set in a `send` listener that cancels it, the
+ * focus goes to the text and a screen reader hears it at once, as with each
+ * new `error-text` while the focus is in the composer. A message the server did not take is not the
  * field's: it stands in the list, `unsent` on its nldd-message.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
@@ -208,10 +208,10 @@ function closestAcross(node: Node, selector: string): Element | null {
 	return null;
 }
 
-/** Whether `node` is `ancestor` or in it, through the shadow roots and the slots. */
 /** How long after a press on the textarea its focus still comes from it. */
 const PRESS_FOCUS_MS = 1000;
 
+/** Whether `node` is `ancestor` or in it, through the shadow roots and the slots. */
 function isWithinAcross(node: Node, ancestor: Element): boolean {
 	for (const around of drawnIn(node)) if (around === ancestor) return true;
 	return false;
@@ -1150,8 +1150,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_pressedAt = -Infinity;
 
 	/** @internal */
-	_handleTextPress = (): void => {
-		this._pressedAt = performance.now();
+	_handleTextPress = (event: PointerEvent): void => {
+		// Only a press that gives it the focus: one in a field that has it moves
+		// the caret itself.
+		if (this.shadowRoot?.activeElement !== event.currentTarget) this._pressedAt = performance.now();
 	};
 
 	/** @internal Safari puts the caret at the start when the text gets the focus
@@ -1161,7 +1163,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const textarea = event.target as HTMLTextAreaElement;
 		// A press puts the caret where it lands, also at the start. On a phone the
 		// focus comes after the finger lifts.
-		if (performance.now() - this._pressedAt < PRESS_FOCUS_MS) return;
+		const pressed = performance.now() - this._pressedAt < PRESS_FOCUS_MS;
+		this._pressedAt = -Infinity;
+		if (pressed) return;
 		// The browser sets the caret after this event. Before the next paint, so it
 		// never shows at the start.
 		requestAnimationFrame(() => {
@@ -1294,7 +1298,16 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// On a touch screen the keyboard stays as it was: open only with the text.
 		const active = deepActiveElement();
 		const refocus = !isTouchMode() || (active !== null && (active === this._textarea || (this._editor !== null && isWithinAcross(active, this._editor))));
-		if (!this.dispatchEvent(send)) return;
+		if (!this.dispatchEvent(send)) {
+			// The app found it wrong: as when it was before the press, the focus
+			// goes to the text and a screen reader hears why.
+			if (this.invalid && this.errorText) {
+				this.focus();
+				this._count.cancel();
+				this._live.say(this.errorText);
+			}
+			return;
+		}
 		// What the user took out and the app left goes with the message now.
 		this._filesToCome = 0;
 		this._dismissedAttachments = new WeakSet();
