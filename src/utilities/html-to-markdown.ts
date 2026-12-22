@@ -15,9 +15,28 @@ export function textWithBreaks(element: Element): string {
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
 const isBlock = (node: Node): node is Element => isElement(node) && BLOCK.has(node.localName);
 
-/** Whether there is anything in it that plain text cannot say. */
+/** Whether there is anything in it that plain text cannot say. An address
+ *  that is its own link says nothing more: a renderer makes that link again. */
 export function hasMarkup(root: ParentNode): boolean {
-	return root.querySelector(MARKUP) !== null;
+	return [...root.querySelectorAll(MARKUP)].some((element) => element.localName !== 'a' || !isBareAddress(element));
+}
+
+/**
+ * Whether a link is an address as typed, which a renderer made a link of:
+ * `https://voorbeeld.nl`, `www.voorbeeld.nl` or `info@voorbeeld.nl`. Its
+ * address can be written out in full, as `https://voorbeeld.nl/`.
+ */
+function isBareAddress(link: Element): boolean {
+	const text = link.textContent!;
+	const href = link.getAttribute('href');
+	if (!href || /\s/.test(text)) return false;
+	if (text === href) return true;
+	const typed = /^www\./i.test(text) ? `http://${text}` : /^[^:/]+@[^@/]+$/.test(text) ? `mailto:${text}` : text;
+	try {
+		return new URL(typed).href === new URL(href, document.baseURI).href;
+	} catch {
+		return false;
+	}
 }
 
 /** A web address without markup of its own, which a renderer makes a link of.
@@ -112,7 +131,7 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean): 
 		case 'a': {
 			const href = element.getAttribute('href');
 			if (!href) return content();
-			if (element.textContent === href) return href;
+			if (isBareAddress(element)) return element.textContent!;
 			return around(inline(element.childNodes, escape, true), '[', `](${destination(href)})`);
 		}
 		default: return content();

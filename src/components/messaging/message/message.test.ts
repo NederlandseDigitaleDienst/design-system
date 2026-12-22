@@ -1637,6 +1637,39 @@ describe('nldd-message', () => {
 			expect(el.shadowRoot!.activeElement).toBe(errorButtons()[0]);
 		});
 
+		it('keeps the focus on the message when the app moves it on a retry', async () => {
+			const wrap = await fixture<HTMLElement>('<div><nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message><nldd-message author="Sam">Goed.</nldd-message></div>');
+			el = wrap.querySelector('nldd-message')!;
+			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
+			el.addEventListener('action', () => {
+				el.removeAttribute('unsent');
+				wrap.append(el);
+			});
+			errorButtons()[0].focus();
+			errorButtons()[0].click();
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBe(frame());
+			cleanup(wrap);
+		});
+
+		it('keeps the focus on the retry when the app moves the message and it stays unsent', async () => {
+			const wrap = await fixture<HTMLElement>('<div><nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message><nldd-message author="Sam">Goed.</nldd-message></div>');
+			el = wrap.querySelector('nldd-message')!;
+			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());
+			el.addEventListener('action', () => wrap.append(el));
+			errorButtons()[0].focus();
+			errorButtons()[0].click();
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.activeElement).toBe(errorButtons()[0]);
+			cleanup(wrap);
+		});
+
+		it('takes the focus itself with focus()', async () => {
+			el = await fixture('<nldd-message author="Jij" outgoing>Die doe ik morgen.</nldd-message>');
+			el.focus();
+			expect(el.shadowRoot!.activeElement).toBe(frame());
+		});
+
 		it('leaves the focus alone when it was not on what goes', async () => {
 			el = await fixture('<div><button>Elders</button><nldd-message author="Jij" outgoing unsent>Die doe ik morgen.</nldd-message></div>').then((wrap) => wrap.querySelector('nldd-message')!);
 			await vi.waitFor(() => expect(customElements.get('nldd-button')).toBeTruthy());

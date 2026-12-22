@@ -315,13 +315,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const href = link.getAttribute('href') ?? '';
 		if (!href.startsWith('#') || href.length < 2) return;
 		event.preventDefault();
-		let id = href.slice(1);
-		try {
-			id = decodeURIComponent(id);
-		} catch {
-			// A `%` that starts no escape, such as in `#100%`: the id as written.
-		}
-		this.goToMessage(id);
+		this.goToMessage(href.slice(1));
 	};
 
 	/** Whether it has a size to scroll in: not in a pane that is not shown. */

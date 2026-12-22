@@ -203,7 +203,7 @@ function wireActions(root: HTMLElement): void {
 				deleting.setAttribute('deleted', '');
 				// The button that opened the menu is gone with the actions.
 				const deleted = deleting as HTMLElement;
-				dialog.addEventListener('close', () => focusQuietly(deleted), { once: true });
+				dialog.addEventListener('close', () => deleted.focus(), { once: true });
 			}
 			deleting = null;
 			dialog.open = false;

@@ -191,6 +191,13 @@ describe('toMarkdown', () => {
 		expect(convert('<p>tekst<i><br>nadruk</i></p>')).toBe('tekst\n*nadruk*');
 	});
 
+	it('gives an address that is its own link as it was typed, also when its address is written out', () => {
+		expect(convert('<p>Kijk op <a href="https://voorbeeld.nl/">https://voorbeeld.nl</a>, 5*3</p>')).toBe('Kijk op https://voorbeeld.nl, 5*3');
+		expect(convert('<p><a href="http://www.voorbeeld.nl/">www.voorbeeld.nl</a></p>')).toBe('www.voorbeeld.nl');
+		expect(convert('<p><a href="mailto:info@voorbeeld.nl">info@voorbeeld.nl</a></p>')).toBe('info@voorbeeld.nl');
+		expect(convert('<p><a href="https://voorbeeld.nl/a">https://voorbeeld.nl</a></p>')).toBe('[https://voorbeeld.nl](https://voorbeeld.nl/a)');
+	});
+
 	it('keeps a web address whole', () => {
 		const hrefs = (html: string) => {
 			const template = document.createElement('template');

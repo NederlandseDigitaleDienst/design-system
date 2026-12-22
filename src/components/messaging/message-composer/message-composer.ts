@@ -68,10 +68,11 @@
  * without text, with an empty `value`. The composer does not keep the files:
  * send them along and remove the attachments yourself, and cancel `send` while
  * one is still `loading`. When a keyboard user removes one, focus goes to the
- * next attachment, or to the field after the last one. A screen reader hears
- * the name of each attachment the user adds or removes, from its `text`: one
- * that stands there after an `attach`, and one that goes after its `dismiss`.
- * A draft you put back and the attachments you clear after sending stay quiet.
+ * next attachment, else to the one before it, and to the field after the only
+ * one. A screen reader hears the name of each attachment the user adds or
+ * removes, from its `text`: one for each file of an `attach`, as it comes, and
+ * one that goes after its `dismiss`. A draft you put back and the attachments
+ * you clear after sending stay quiet.
  *
  * `maxlength` is the most characters a message may have. You can type and
  * paste past it, so nothing is lost: the count shows under the field from 80%
@@ -154,6 +155,7 @@ import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
 import { focusFirstWithin, ignoreHeldKey } from '../../../utilities/return-focus.js';
+import { deepActiveElement } from '../../../utilities/deep-active-element.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
@@ -196,16 +198,9 @@ function isWithinAcross(node: Node, ancestor: Element): boolean {
 	return false;
 }
 
-/** The element with the focus, down through the shadow roots. */
-function focusedElement(): Element | null {
-	let active: Element | null = document.activeElement;
-	while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-	return active;
-}
-
 /** Whether the focus is on an element, and not nowhere. */
 function focusIsSomewhere(): boolean {
-	const active = focusedElement();
+	const active = deepActiveElement();
 	return active !== null && active !== document.body;
 }
 
@@ -418,9 +413,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The attachments the last sync saw, to tell which came and which went. */
 	private _knownAttachments: HTMLElement[] = [];
 
-	/** Whether the user added files since the last message: only then are new
-	 *  attachments announced, and not the ones of a draft the app puts back. */
-	private _addedFiles = false;
+	/** How many files the user added that have no attachment yet: only those
+	 *  are announced as they come, and not a draft the app puts back. */
+	private _filesToCome = 0;
 
 	/** Attachments the user dismissed, announced once the app removes them, and
 	 *  not the ones the app clears after sending. */
@@ -550,7 +545,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** Whether the focus is in the composer now. */
 	private _hasFocus(): boolean {
-		const active = focusedElement();
+		const active = deepActiveElement();
 		return active !== null && isWithinAcross(active, this);
 	}
 
@@ -686,10 +681,19 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _watchDrops(): void {
 		this._unwatchDrops();
 		if (!this.attachable || !this.isConnected) return;
-		this._dropZone = this.closest<HTMLElement>('nldd-messenger') ?? this;
+		this._dropZone = this._messenger() ?? this;
 		this._dropZone.addEventListener('dragover', this._handleDragOver, true);
 		this._dropZone.addEventListener('drop', this._handleDrop, true);
 		watchDrags(this);
+	}
+
+	/** The nldd-messenger it is in, also from the shadow root of an element of the app. */
+	private _messenger(): HTMLElement | null {
+		for (let node: Element | null = this; node; node = (node.getRootNode() as ShadowRoot).host ?? null) {
+			const messenger = node.closest<HTMLElement>('nldd-messenger');
+			if (messenger) return messenger;
+		}
+		return null;
 	}
 
 	private _unwatchDrops(): void {
@@ -711,11 +715,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return !this.disabled && this.checkVisibility();
 	}
 
-	/** Whether it comes from an attachment, which can have a field of its own. */
-	private _fromAttachment(event: Event): boolean {
-		return event.composedPath().some((node) => node instanceof Element && node.localName === 'nldd-attachment');
-	}
-
 	private _handleDragOver = (event: DragEvent): void => {
 		// Left alone when it cannot take it: the window listeners then refuse the drop.
 		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
@@ -731,7 +730,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _handlePaste = (event: ClipboardEvent): void => {
 		const data = event.clipboardData;
-		if (!this.attachable || this.disabled || !data || this._fromAttachment(event)) return;
+		if (!this.attachable || this.disabled || !data) return;
 		// Text copied from an app such as Word brings a picture of itself along.
 		if (data.types.includes('text/html') && data.types.includes('text/plain')) return;
 		const files = looseFiles(data);
@@ -761,7 +760,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _attach(files: File[]): void {
 		if (!files.length) return;
-		this._addedFiles = true;
+		this._filesToCome += files.length;
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them.
@@ -802,9 +801,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			if (invalid) return `${name(attachment)}: ${_shownError}`;
 			return this._t('components.message-composer.attachment-added-text', { name: name(attachment) });
 		};
-		// An app can render those that were there anew.
-		const names = before.map(name);
-		const added = this._addedFiles ? attachments.filter((attachment) => !before.includes(attachment) && !names.includes(name(attachment))) : [];
+		// An app can render those that were there anew: per name, only those
+		// past the number there were are new, as a second pasted `image.png`.
+		const count = (list: Element[], text: string): number => list.filter((attachment) => name(attachment) === text).length;
+		const added = attachments
+			.filter((attachment, index) => !before.includes(attachment) && count(attachments.slice(0, index + 1), name(attachment)) > count(before, name(attachment)))
+			.slice(0, this._filesToCome);
+		this._filesToCome -= added.length;
 		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
 		const named = [...added, ...removed].filter(name);
 		if (!named.length) return;
@@ -840,8 +843,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The app removes the attachment, now or later, and focus goes with it. Only
 	 *  for a keyboard: after a tap, focus in the field would open the keyboard. */
 	private _handleAttachmentDismiss = (event: Event): void => {
-		let focused = document.activeElement;
-		while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+		const focused = deepActiveElement();
 		const byKeyboard = Boolean(focused?.matches(':focus-visible'));
 		const attachments = this._attachments;
 		const index = attachments.indexOf(event.target as HTMLElement);
@@ -1156,7 +1158,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		});
 		if (!this.dispatchEvent(send)) return;
 		// What the user took out and the app left goes with the message now.
-		this._addedFiles = false;
+		this._filesToCome = 0;
 		this._dismissedAttachments = new WeakSet();
 		this._dismissed = null;
 		// A listener can have changed the text that the form submits.

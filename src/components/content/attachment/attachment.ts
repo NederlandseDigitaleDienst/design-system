@@ -351,12 +351,6 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		if (target) focusAsLastInput(target);
 	};
 
-	/** @internal The field is the attachment's own: its input is not the
-	 *  composer's text. */
-	_stopFieldEvent = (event: Event): void => {
-		event.stopPropagation();
-	};
-
 	/** @internal */
 	_handleSaveDescription = (event: SubmitEvent): void => {
 		event.preventDefault();

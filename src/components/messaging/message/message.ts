@@ -181,6 +181,7 @@
  * @slot footer - What stands under the message and is always in view, such as the sources of an answer. Each element gets a row of its own; put buttons that stand side by side in an nldd-container. At the end side under an `outgoing` bubble
  *
  * @method showReactions(anchor) - Opens the popover of `react` at `anchor`. Without an anchor at the button of `react`.
+ * @method focus(options) - Puts the focus on the message itself, so Tab goes on to its actions. For when what had the focus went with an action, such as the button that opened the menu after deleting the message.
  *
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
  * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`.
@@ -478,13 +479,17 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/** Puts the focus on the message itself, so Tab goes on to its actions. */
-	private _focusSelf(): void {
+	override focus(options?: FocusOptions): void {
+		this._focusSelf(options);
+	}
+
+	private _focusSelf(options: FocusOptions = { preventScroll: true }): void {
 		const article = this.renderRoot.querySelector<HTMLElement>('.message');
 		if (!article) return;
 		// Only while it has the focus: a tap on the message would focus it too.
 		article.tabIndex = -1;
 		article.addEventListener('blur', () => article.removeAttribute('tabindex'), { once: true });
-		focusAsLastInput(article, { preventScroll: true });
+		focusAsLastInput(article, options);
 	}
 
 	/** @internal The text in the field while `editing`, and what it started as. */
@@ -523,7 +528,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const focused = this.hasUpdated ? this._focusInside() : null;
 		const ended = this._focusIntent?.to === 'back' ? this._focusIntent : null;
 		const active = deepActiveElement();
-		// Gone with the editor before now, and nothing else took it.
+		// Gone before now, with the editor or as the message moved, and nothing
+		// else took it.
 		const free = !focused && (!active || active === document.body);
 		this._focusIntent = focused?.element.checkVisibility() ? { to: 'back', from: focused } : free ? ended : null;
 	}
@@ -539,7 +545,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const intent = this._focusIntent;
 		if (intent?.to === 'field') return;
 		this._focusIntent = null;
-		if (!intent || (intent.from.element.isConnected && intent.from.element.checkVisibility())) return;
+		if (!intent) return;
+		const { element } = intent.from;
+		if (element.isConnected && element.checkVisibility()) {
+			// Moved with the message, which takes the focus from it.
+			if (!this._focusInside() && focusIsFree(this)) focusAsLastInput(element as HTMLElement);
+			return;
+		}
 		const edit = intent.from.on === 'retry' ? this.renderRoot.querySelector<HTMLElement>('.message__error-actions [data-action="edit"]') : null;
 		if (edit) focusAsLastInput(edit);
 		else if (intent.from.on !== 'reaction' || !this._handBackFocus()) this._focusSelf();
@@ -1285,6 +1297,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal A button beside the message or in the row. */
 	_handleAction = (event: Event): void => {
+		// The app can move the message at once, as to the end for a retry,
+		// which takes the focus before the update reads it.
+		const focused = this._shownFocus();
+		if (focused) {
+			this._focusIntent = { to: 'back', from: focused };
+			this.requestUpdate();
+		}
 		this._emit({ action: (event.currentTarget as HTMLElement).dataset.action as MessageAction });
 	};
 

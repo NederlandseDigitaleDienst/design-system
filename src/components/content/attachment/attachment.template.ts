@@ -211,11 +211,7 @@ export function describeSheetTemplate(component: NLDDAttachment): TemplateResult
 					></nldd-image>
 					<nldd-spacer size="24"></nldd-spacer>
 					<nldd-form>
-						<form
-							@submit=${component._handleSaveDescription}
-							@input=${component._stopFieldEvent}
-							@change=${component._stopFieldEvent}
-						>
+						<form @submit=${component._handleSaveDescription}>
 							<nldd-form-field
 								label=${component._t('components.attachment.description-label')}
 								help-text=${component._t('components.attachment.description-help-text')}

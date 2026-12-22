@@ -378,11 +378,11 @@ describe('nldd-attachment', () => {
 			expect(field().value).toBe('Een witte vlinder');
 		});
 
-		it('keeps the input of its field to itself', async () => {
+		it('keeps the input of its field from what holds the attachment, such as a composer', async () => {
 			const wrapper = await fixture<HTMLDivElement>(`<div><nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment></div>`);
 			el = wrapper.querySelector('nldd-attachment')!;
 			const outside = vi.fn();
-			for (const type of ['input', 'change']) document.addEventListener(type, outside);
+			for (const type of ['input', 'change']) wrapper.addEventListener(type, outside);
 			try {
 				await open();
 				await field().updateComplete;
@@ -393,7 +393,6 @@ describe('nldd-attachment', () => {
 				expect(field().value).toBe('Een vlinder');
 				expect(outside).not.toHaveBeenCalled();
 			} finally {
-				for (const type of ['input', 'change']) document.removeEventListener(type, outside);
 				cleanup(wrapper);
 			}
 		});

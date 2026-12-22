@@ -1681,6 +1681,21 @@ describe('nldd-message-composer', () => {
 			}
 		});
 
+		it('takes a drop on the messenger also from the shadow root of an element of the app', async () => {
+			const messenger = await fixture<HTMLElement>('<nldd-messenger><div>Gesprek</div><div slot="footer"></div></nldd-messenger>');
+			try {
+				const host = messenger.querySelector('[slot="footer"]')!;
+				host.attachShadow({ mode: 'open' }).innerHTML = '<nldd-message-composer attachable></nldd-message-composer>';
+				el = host.shadowRoot!.querySelector('nldd-message-composer')!;
+				await waitForUpdate(el);
+				const added = listen();
+				drag('drop', messenger.querySelector('div')!, carrying([pdf()]));
+				expect(added).toEqual([['Offerte.pdf']]);
+			} finally {
+				cleanup(messenger);
+			}
+		});
+
 		it('takes no drop while the messenger is closed, or while it is not shown', async () => {
 			const messenger = await fixture<HTMLElement & { closed: boolean; updateComplete: Promise<boolean> }>('<nldd-messenger closed><div>Gesprek</div><nldd-message-composer slot="footer" attachable></nldd-message-composer></nldd-messenger>');
 			try {
@@ -1725,7 +1740,7 @@ describe('nldd-message-composer', () => {
 			expect(added).toEqual([]);
 		});
 
-		it('takes a file dropped on an attachment, and leaves one pasted in it alone', async () => {
+		it('takes a file dropped or pasted on an attachment', async () => {
 			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
 			const attachment = document.createElement('nldd-attachment');
 			attachment.slot = 'attachments';
@@ -1734,13 +1749,11 @@ describe('nldd-message-composer', () => {
 			await (attachment as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
 			const inside = attachment.shadowRoot!.querySelector('.attachment')!;
 			const added = listen();
-			expect(paste(inside, carrying([pdf()])).defaultPrevented).toBe(false);
-			expect(added).toEqual([]);
+			expect(paste(inside, carrying([pdf()])).defaultPrevented).toBe(true);
+			expect(added).toEqual([['Offerte.pdf']]);
 			// The drop area is over the attachment too.
 			expect(drag('dragover', inside, carrying([pdf()])).defaultPrevented).toBe(true);
 			drag('drop', inside, carrying([pdf()]));
-			expect(added).toEqual([['Offerte.pdf']]);
-			paste(textarea(el), carrying([pdf()]));
 			expect(added).toEqual([['Offerte.pdf'], ['Offerte.pdf']]);
 		});
 
@@ -1843,6 +1856,31 @@ describe('nldd-message-composer', () => {
 				show(pdf());
 				show(new File(['a'], 'Foto.png'));
 				await vi.waitFor(() => expect(announced()).toBe('Foto.png toegevoegd'));
+			});
+
+			it('a second file with the same name, as each pasted screenshot is image.png', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				el.addEventListener('attach', (event) => (event as CustomEvent<{ files: File[] }>).detail.files.forEach(show));
+				const screenshot = () => new File(['a'], 'image.png');
+				paste(textarea(el), carrying([screenshot()]));
+				await vi.waitFor(() => expect(announced()).toBe('image.png toegevoegd'));
+				el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent = '';
+				paste(textarea(el), carrying([screenshot()]));
+				await vi.waitFor(() => expect(announced()).toBe('image.png toegevoegd'));
+				expect(el.querySelectorAll('nldd-attachment')).toHaveLength(2);
+			});
+
+			it('nothing for a draft the app puts back after the files of the user arrived', async () => {
+				el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+				el.addEventListener('attach', (event) => (event as CustomEvent<{ files: File[] }>).detail.files.forEach(show));
+				paste(textarea(el), carrying([pdf()]));
+				await vi.waitFor(() => expect(announced()).toBe('Offerte.pdf toegevoegd'));
+				el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent = '';
+				// Another conversation, with its own draft.
+				el.querySelector('nldd-attachment')!.remove();
+				show(new File(['a'], 'Concept.pdf'));
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+				expect(announced()).toBe('');
 			});
 
 			it('nothing for attachments the app puts there itself, such as a draft', async () => {
