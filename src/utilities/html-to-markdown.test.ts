@@ -240,6 +240,25 @@ describe('toMarkdown', () => {
 			// Where a renderer starts no address, it gets no link and its signs a backslash.
 			['<p><b>a</b> zie “www.x.nl/*a*” nu</p>', '**a** zie “www.x.nl/\\*a\\*” nu', '<p><strong>a</strong> zie “www.x.nl/*a*” nu</p>'],
 		]) expect(back(html), html).toEqual([markdown, read]);
+		// The text stays as it was, where a renderer starts an address or not: after
+		// a sign with a backslash, after a letter of the element before, in a quote,
+		// or running on into an element.
+		for (const html of [
+			'<p><b>q</b> &lt;www.x.nl&gt; en a`www.x.nl/*a*` en a[www.x.nl/*a*](b) en a[www.x.nl/*a* en</p>',
+			'<p><b>q</b> <span>x</span>https://x.nl/*a* en <span>x</span>www.x.nl/*a* en</p>',
+			'<p><b>q</b> <q>www.x.nl/*a* b</q> en <q>a</q>www.x.nl/*a*</p>',
+			'<p><b>q</b> https://x.nl/a<span>*b*</span> en</p>',
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const text = template.content.textContent!.replace(/www\.x\.nl\/\*a\* b/, '“$&”').replace(/(?<= en )a(?=www)/, '“a”');
+			template.innerHTML = back(html)[1];
+			expect([template.content.textContent, template.content.querySelector('em, code')], html).toEqual([text, null]);
+			expect([...template.content.querySelectorAll('a')].every((link) => !link.textContent!.includes('\\')), html).toBe(true);
+		}
+		expect(back('<p><b>q</b> https://x.nl/a<span>*b*</span> en</p>')[0]).toBe('**q** [https://x.nl/a](https://x.nl/a)\\*b\\* en');
+		// An address as its own link, with markup in it, keeps that markup.
+		expect(back('<p>x <a href="https://x.nl/"><strong>https://x.nl/</strong></a> y</p>')).toEqual(['x [**https://x.nl/**](https://x.nl/) y', '<p>x <a href="https://x.nl/"><strong>https://x.nl/</strong></a> y</p>']);
 		// Plain text stays plain.
 		const plain = document.createElement('template');
 		plain.innerHTML = '<p>Zie <a href="https://x.nl/">https://x.nl</a>. En <a href="https://x.nl/">https://x.nl</a><span> en</span></p>';
