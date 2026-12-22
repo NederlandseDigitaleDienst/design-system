@@ -1,0 +1,4 @@
+severity: warn
+runtime: true
+context: 'nldd-message-composer:state(own-button-size-overwritten)'
+message: 'A control in `attachment-action`, `start` or `end` has a size of its own, but the composer sets it to `sm`. Leave the size off the control.'

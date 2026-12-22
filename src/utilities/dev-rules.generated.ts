@@ -670,6 +670,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-menu-item:state(late-submenu)"
 	},
 	{
+		"id": "message-composer-button-size-no-effect",
+		"message": "A control in `attachment-action`, `start` or `end` has a size of its own, but the composer sets it to `sm`. Leave the size off the control.",
+		"context": "nldd-message-composer:state(own-button-size-overwritten)"
+	},
+	{
 		"id": "modal-dialog-destructive-goes-last",
 		"message": "Put the way out above the destructive action: reaching it should not mean passing the button to avoid.",
 		"context": "nldd-modal-dialog > [slot=\"actions\"][appearance=\"destructive\"] + [slot=\"actions\"]"
