@@ -1187,7 +1187,7 @@ describe('nldd-message', () => {
 				['🙏 Gevouwen handen', 'Jij en nog 1 persoon'],
 			]);
 			el.reactions = [{ emoji: '👍', count: 4, mine: true, names: ['Anouk de Vries', 'Bram Jansen'] }];
-			el.translations = { 'components.message.you-label': 'You', 'components.message.names-and-label': '{names} and {last}', 'components.message.one-more-person-label': '1 more person' };
+			el.translations = { 'components.message.you-label': 'You', 'components.message.names-and-label': '{names} and {last}', 'components.message.one-more-person-lowercase-label': '1 more person' };
 			await waitForUpdate(el);
 			expect(el.shadowRoot!.querySelector('.message__reactions nldd-popover nldd-text:last-child')!.getAttribute('text')).toBe('You, Anouk de Vries, Bram Jansen and 1 more person');
 		});

@@ -72,7 +72,8 @@
  * same editor in `editor`, with the same toolbar: the message fills it with
  * the text, as markdown, sets its toolbar to `sm` as the composer does, and
  * uses it in place of its plain field, so a message is edited as it was
- * written. While it is `editing`, its actions, its reactions, its footer and
+ * written. The text comes from what the message shows: a mention you render
+ * as a link or as text comes back as that, not as a mention. While it is `editing`, its actions, its reactions, its footer and
  * the line of `unsent` step aside, and a bubble gives up its surface, so the
  * field has the width it can get. Focus goes back to the message afterwards,
  * so Tab goes on from there.
@@ -886,8 +887,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Puts the metadata where `_measureMetadata` found it fits. */
 	_fitMetadata({ fits, room, width }: MetadataFit): void {
 		this._measuredWidth = width;
-		if (this._metadataFits !== fits) this._metadataFits = fits;
-		if (this._metadataRoom !== room) this._metadataRoom = room;
+		this._metadataFits = fits;
+		this._metadataRoom = room;
 	}
 
 	private _watchWidth(): void {
@@ -925,19 +926,20 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			if (this._lingering) {
 				this._resizing?.cancel();
 				this._setLingering(false);
-			} else if (this.busy && this.isConnected) {
+			} else if (this.busy) {
 				void this._open();
 			}
 			return;
 		}
-		if (!this.busy || !this.isConnected) return;
+		if (!this.busy) return;
 		this._setLingering(true);
 		this._lingerTimer = window.setTimeout(() => this._close(), LINGER_MS);
 	}
 
-	/** The list it stands in, which grows it in and out with the room above it. */
+	/** The list it stands in, which grows it in and out with the room above it.
+	 *  Its module can load after this one, such as with the autoloader. */
 	private get _list(): NLDDMessageList | null {
-		return this.parentElement?.localName === 'nldd-message-list' ? this.parentElement as NLDDMessageList : null;
+		return this.parentElement?.localName === 'nldd-message-list' && customElements.get('nldd-message-list') ? this.parentElement as NLDDMessageList : null;
 	}
 
 	/** Grows in, once it has rendered. Not with text in it, such as an answer
@@ -1166,7 +1168,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (reaction.mine) names.unshift(this._t('components.message.you-label'));
 		const rest = Number(reaction.count) - names.length;
 		if (rest > 0 && !names.length) return rest === 1 ? this._t('components.message.one-person-label') : this._t('components.message.people-label', { count: rest });
-		if (rest > 0) names.push(rest === 1 ? this._t('components.message.one-more-person-label') : this._t('components.message.more-people-label', { count: rest }));
+		if (rest > 0) names.push(rest === 1 ? this._t('components.message.one-more-person-lowercase-label') : this._t('components.message.more-people-lowercase-label', { count: rest }));
 		const last = names.pop() ?? '';
 		// "and" from the translations: the language of the page need not be theirs.
 		return names.length ? this._t('components.message.names-and-label', { names: names.join(', '), last }) : last;
@@ -1352,7 +1354,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal Its own six emoji, opened or closed. */
 	_handleEmojiToggle = (event: Event): void => {
-		if (event.target !== event.currentTarget) return;
 		const menu = event.currentTarget as Element;
 		this._reactionsOpen = (event as ToggleEvent).newState === 'open';
 		if (this._reactionsOpen) return;

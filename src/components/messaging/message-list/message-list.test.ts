@@ -1104,6 +1104,22 @@ describe('nldd-message-list', () => {
 		await vi.waitFor(() => expect([scroller().scrollTop > 0, atEnd()]).toEqual([true, true]));
 	});
 
+	it('keeps following after a key up in a popover of a message, which scrolls nothing', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		await vi.waitFor(() => expect([scroller().scrollTop > 0, atEnd()]).toEqual([true, true]));
+		const popover = document.createElement('div');
+		popover.popover = 'manual';
+		popover.textContent = 'Emoji';
+		messages().at(-1)!.append(popover);
+		popover.showPopover();
+		popover.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
+		popover.hidePopover();
+		popover.remove();
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Nieuw'));
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		expect(atEnd()).toBe(true);
+	});
+
 	describe('a quote that links to a message', () => {
 		const quoted = (id: string) => `<nldd-message id="${id}" author="Anouk">Wie pakt het op?</nldd-message>`;
 		const reply = (id: string) => `<nldd-message author="Bram" outgoing><nldd-message-quote slot="quote" author="Anouk" text="Wie pakt het op?" href="#${id}"></nldd-message-quote>Ik.</nldd-message>`;

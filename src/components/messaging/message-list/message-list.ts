@@ -38,9 +38,10 @@
  * puts the focus on it, so Tab goes on to its actions, and rings it for a
  * moment. Is it not there yet, the list fires `load-more` with its id in
  * `detail.id`, and again as each batch of older messages comes in, until it is
- * there. It stops looking when the reader scrolls themselves, when a batch
- * brings no older messages (`loading` goes off and the first message is still
- * the same), or when another conversation takes the place of this one.
+ * there. It stops looking when the reader scrolls themselves or presses in
+ * the list, when a batch brings no older messages (`loading` goes off and the
+ * first message is still the same), or when another conversation takes the
+ * place of this one.
  * `goToMessage()` does the same from your own code, such as for a
  * search result.
  *
@@ -301,10 +302,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	/** A scroll key the reader presses, unless what has focus takes it: a
-	 *  field, a menu that moves through its items, a button that Space presses. */
+	 *  field, a menu that moves through its items, a button that Space presses,
+	 *  or a popover of a message, which stands above the list. */
 	private _handleKeydown = (event: KeyboardEvent): void => {
 		if (!SCROLL_KEYS.includes(event.key) || event.defaultPrevented) return;
-		const target = event.composedPath()[0];
+		const path = event.composedPath();
+		if (path.some((node) => node instanceof Element && node.matches(':popover-open'))) return;
+		const target = path[0];
 		if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
 		if (event.key === ' ' && target instanceof HTMLElement && target.matches('button, [role="button"]')) return;
 		this._handleReaderScroll();
@@ -531,7 +535,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._resize = null;
 		this._intersection?.disconnect();
 		this._intersection = null;
-		this._latest = null;
 		this._listenTo(this._lent, false);
 		clearTimeout(this._askTimer);
 		clearTimeout(this._handsOffTimer);
@@ -621,7 +624,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	private _overflows(): boolean {
 		const own = this._scroller;
-		return Boolean(own) && own.scrollHeight > own.clientHeight + 1;
+		return own.scrollHeight > own.clientHeight + 1;
 	}
 
 	/** Where `element` stands in what `scroller` scrolls, wherever that is now. */
@@ -927,7 +930,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			// to follow, and keeps how it looked while it closes.
 			if (child.hidden) continue;
 			const continued = previous !== null && this._continues(previous, child);
-			if (child.continued !== continued) child.continued = continued;
+			child.continued = continued;
 			previous = child;
 		}
 	}
