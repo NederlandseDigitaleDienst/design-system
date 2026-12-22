@@ -4808,6 +4808,29 @@ describe('nldd-menu Tab out of a submenu', () => {
 		});
 	}
 
+	it('closes every menu and goes back to the control when nothing comes after it, as the submenu slides over', async () => {
+		const { root, sub, anchor, after } = await render(true);
+		after.remove();
+		const items = sub.querySelectorAll<HTMLElement>('nldd-menu-item');
+		items[1].focus();
+		tab(items[1]);
+		expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([false, false]);
+		expect(anchor.contains(focused())).toBe(true);
+	});
+
+	it('leaves Shift+Tab from the first item to the button back as the submenu slides over, and closes every menu from there', async () => {
+		const { root, sub, anchor } = await render(true);
+		const first = sub.querySelector<HTMLElement>('nldd-menu-item')!;
+		first.focus();
+		expect(tab(first, true)).toBe(true);
+		expect(sub.matches(':popover-open')).toBe(true);
+		const back = sub.shadowRoot!.querySelector<HTMLElement>('.menu__back-button')!;
+		back.focus();
+		tab(back, true);
+		expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([false, false]);
+		expect(anchor.contains(focused())).toBe(true);
+	});
+
 	it('closes every menu before the first item and goes back to the control on Shift+Tab', async () => {
 		const { root, sub, anchor } = await render(false);
 		const first = sub.querySelector<HTMLElement>('nldd-menu-item')!;

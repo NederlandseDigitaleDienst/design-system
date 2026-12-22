@@ -1688,8 +1688,9 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (!anchor) return false;
 		event.preventDefault();
 		event.stopPropagation();
-		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, root);
+		// Closed first: on a phone an open level stands in <body>, after the control.
 		root._collapseChain();
+		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, root);
 		(next ?? anchor).focus();
 		return true;
 	}
@@ -1724,10 +1725,16 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _tabOut(event: KeyboardEvent): boolean {
 		const anchor = this._getAnchorEl() as HTMLElement | null;
 		if (!anchor || !(this as HTMLElement).matches(':popover-open')) return false;
+		if (this._isSubmenu) {
+			// Counted with all Tab reaches: on a phone the button back comes first.
+			const tabbables = tabbablesIn(this);
+			const active = tabbables.findIndex((el) => el.matches(':focus-within'));
+			if (active === -1 || active !== (event.shiftKey ? 0 : tabbables.length - 1)) return false;
+			return this._leaveChainByTab(event);
+		}
 		const items = this._getVisibleItems();
 		const index = items.findIndex((item) => item.matches(':focus-within'));
 		if (index === -1 || index !== (event.shiftKey ? 0 : items.length - 1)) return false;
-		if (this._isSubmenu) return this._leaveChainByTab(event);
 		this._leaveByTab(event, anchor);
 		return true;
 	}
