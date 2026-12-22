@@ -126,6 +126,13 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 				range: EditorSelection.range(changes.mapPos(range.anchor), changes.mapPos(range.head)),
 			};
 		}
+		// The caret between an empty pair it put down: empty code parses as
+		// nothing, and two more backticks would make the four of a code block.
+		const touches = (pos: number) => state.sliceDoc(pos, pos + 1) === marker[0];
+		if (range.empty && state.sliceDoc(from - len, from) === marker && state.sliceDoc(from, from + len) === marker
+			&& !touches(from - len - 1) && !touches(from + len)) {
+			return { changes: { from: from - len, to: from + len }, range: EditorSelection.cursor(from - len) };
+		}
 		return {
 			changes: [
 				{ from, insert: marker },

@@ -74,6 +74,24 @@ describe('nldd-rich-text-editor emphasis: wrapping a selection', () => {
 		cleanup(el);
 	});
 
+	it('takes an empty pair away on a second press, also of inline code, which would otherwise become a code block', async () => {
+		for (const [toggle, pair] of [['toggleInlineCode', '``'], ['toggleBold', '****'], ['toggleStrikethrough', '~~~~']] as const) {
+			const el = await withValue('Zie ');
+			select(el, 4);
+			el[toggle]();
+			expect(el.value, toggle).toBe(`Zie ${pair}`);
+			el[toggle]();
+			expect([el.value, el.view.state.selection.main.head], toggle).toEqual(['Zie ', 4]);
+			cleanup(el);
+		}
+		// Not one pair of a longer run.
+		const el = await withValue('a ``` b');
+		select(el, 4);
+		el.toggleInlineCode();
+		expect(el.value).toBe('a ``` b'.slice(0, 4) + '``' + 'a ``` b'.slice(4));
+		cleanup(el);
+	});
+
 	it('leaves a selection of nothing but whitespace alone', async () => {
 		const el = await withValue('een woord hier');
 		select(el, 3, 4);
