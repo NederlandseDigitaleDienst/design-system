@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.ts';
 import { loadTokens } from '../../../test-tokens.ts';
 import './message-composer.ts';
@@ -852,6 +852,18 @@ describe('nldd-message-composer', () => {
 		await waitForUpdate(composer);
 		await refocus();
 		expect(field.selectionStart).toBe(composer.value.length);
+	});
+
+	it('leaves the caret at the start of the text where a press puts it', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer></div>');
+		el = wrapper as NLDDMessageComposer;
+		const composer = wrapper.querySelector('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		const field = textarea(composer);
+		wrapper.querySelector('button')!.focus();
+		await page.elementLocator(field).click({ position: { x: 1, y: 10 } });
+		await frames(2);
+		expect([composer.shadowRoot!.activeElement, field.selectionStart]).toEqual([field, 0]);
 	});
 
 	it('keeps a new line clear of the fade at the bottom as you type in the middle of a long text', async () => {
@@ -2405,6 +2417,32 @@ describe('nldd-message-composer', () => {
 			await waitForUpdate(el);
 			pressEnter(textarea(el));
 			expect(sent).toHaveBeenCalledOnce();
+		});
+
+		it('says the error-text the app sets as the user sends, while the focus is here', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer error-text="Haal het burgerservicenummer uit je bericht"></nldd-message-composer>');
+			const announcer = () => el.shadowRoot!.querySelector('.message-composer__announcer')!;
+			el.addEventListener('send', (event) => {
+				event.preventDefault();
+				el.invalid = true;
+			});
+			textarea(el).focus();
+			type(el, 'Mijn nummer is 123456782');
+			await waitForUpdate(el);
+			pressEnter(textarea(el));
+			await vi.waitFor(() => expect(announcer().textContent).toBe('Haal het burgerservicenummer uit je bericht'));
+			// A new reason is said too; without the focus here, none is.
+			el.errorText = 'Haal het telefoonnummer uit je bericht';
+			await vi.waitFor(() => expect(announcer().textContent).toBe('Haal het telefoonnummer uit je bericht'));
+			textarea(el).blur();
+			el.invalid = false;
+			await waitForUpdate(el);
+			el.invalid = true;
+			await frames(3);
+			expect(announcer().textContent).toBe('Haal het telefoonnummer uit je bericht');
+			el.errorText = 'Iets anders';
+			await frames(3);
+			expect(announcer().textContent).toBe('Haal het telefoonnummer uit je bericht');
 		});
 	});
 });

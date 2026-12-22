@@ -177,6 +177,8 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
 								@input=${component._handleInput}
 								@keydown=${component._handleKeydown}
+								@pointerdown=${component._handleTextPress}
+								@touchstart=${component._handleTextPress}
 								@focus=${component._handleTextFocus}
 								@blur=${component._handleTextBlur}
 							></textarea>

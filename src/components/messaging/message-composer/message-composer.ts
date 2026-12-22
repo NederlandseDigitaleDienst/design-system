@@ -89,7 +89,9 @@
  * `invalid` is for a check of the app itself, such as a word that is not
  * allowed. The border turns red and `error-text`, when set, stands under the
  * field and describes it. The press sends nothing while it is `invalid`; take
- * it away when the text changes. A message the server did not take is not the
+ * it away when the text changes. Set in a `send` listener that cancels it, a
+ * screen reader hears it at once, as with each new `error-text` while the
+ * focus is in the composer. A message the server did not take is not the
  * field's: it stands in the list, `unsent` on its nldd-message.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
@@ -207,6 +209,9 @@ function closestAcross(node: Node, selector: string): Element | null {
 }
 
 /** Whether `node` is `ancestor` or in it, through the shadow roots and the slots. */
+/** How long after a press on the textarea its focus still comes from it. */
+const PRESS_FOCUS_MS = 1000;
+
 function isWithinAcross(node: Node, ancestor: Element): boolean {
 	for (const around of drawnIn(node)) if (around === ancestor) return true;
 	return false;
@@ -664,6 +669,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._valueFromInput = false;
 		}
 		if (changed.has('disabled') && !this.disabled && this._focusedBeforeDisabled) this._restoreFocus();
+		// What the app finds wrong as the user sends or types, a screen reader hears
+		// at once. Without the focus here, the field says it when it gets it.
+		if ((changed.has('invalid') || changed.has('errorText')) && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText'))) {
+			const active = deepActiveElement();
+			if (active && isWithinAcross(active, this)) {
+				this._count.cancel();
+				this._live.say(this.errorText);
+			}
+		}
 		if (changed.has('attachable')) this._watchDrops();
 		if (changed.has('_editor')) {
 			// An editor taken out lets go of the toolbar.
@@ -1132,15 +1146,26 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  forgets it. */
 	private _caret: [number, number] | null = null;
 
+	/** @internal When the textarea was last pressed. */
+	_pressedAt = -Infinity;
+
+	/** @internal */
+	_handleTextPress = (): void => {
+		this._pressedAt = performance.now();
+	};
+
 	/** @internal Safari puts the caret at the start when the text gets the focus
 	 *  in any way, Tab and `focus()` too. It goes back where it was, or after the
 	 *  text: you go on writing. A press in the text puts it where it lands. */
 	_handleTextFocus = (event: FocusEvent): void => {
 		const textarea = event.target as HTMLTextAreaElement;
+		// A press puts the caret where it lands, also at the start. On a phone the
+		// focus comes after the finger lifts.
+		if (performance.now() - this._pressedAt < PRESS_FOCUS_MS) return;
 		// The browser sets the caret after this event. Before the next paint, so it
 		// never shows at the start.
 		requestAnimationFrame(() => {
-			if (textarea.selectionEnd || !textarea.value || textarea.matches(':active')) return;
+			if (textarea.selectionEnd || !textarea.value) return;
 			const [start, end] = this._caret ?? [textarea.value.length, textarea.value.length];
 			textarea.setSelectionRange(start, end);
 		});
