@@ -4831,6 +4831,18 @@ describe('nldd-menu Tab out of a submenu', () => {
 		expect(anchor.contains(focused())).toBe(true);
 	});
 
+	it('closes every menu past the last item of a submenu, also with a deeper level open from it', async () => {
+		const { root, sub, after } = await render(false, '<nldd-menu><nldd-menu-item text="Knip"></nldd-menu-item><nldd-menu-item text="Plak"><nldd-menu><nldd-menu-item text="Als tekst"></nldd-menu-item></nldd-menu></nldd-menu-item></nldd-menu>');
+		const opener = sub.querySelector<HTMLElement>(':scope > nldd-menu-item:last-of-type')!;
+		const deeper = opener.querySelector<HTMLElement>(':scope > nldd-menu')!;
+		opener.dispatchEvent(new CustomEvent('submenu-open', { detail: { submenu: deeper, item: opener }, bubbles: true }));
+		await until(() => deeper.matches(':popover-open'));
+		opener.focus();
+		tab(opener);
+		expect([root, sub, deeper].map((menu) => menu.matches(':popover-open'))).toEqual([false, false, false]);
+		expect(after.contains(focused())).toBe(true);
+	});
+
 	it('closes every menu before the first item and goes back to the control on Shift+Tab', async () => {
 		const { root, sub, anchor } = await render(false);
 		const first = sub.querySelector<HTMLElement>('nldd-menu-item')!;

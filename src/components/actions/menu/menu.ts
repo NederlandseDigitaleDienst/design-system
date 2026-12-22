@@ -63,6 +63,14 @@ const HOVER_SLOW_PX_PER_MS = 0.1;
 /** Or, at the latest, when it has stayed on the item this long. */
 const HOVER_OPEN_MAX_MS = 150;
 
+/** The menu an element is in, through the shadow roots on the way up. */
+function menuAround(node: Node): NLDDMenu | null {
+	for (let at: Node | null = node; at; at = at.parentNode ?? (at instanceof ShadowRoot ? at.host : null)) {
+		if (at instanceof NLDDMenu) return at;
+	}
+	return null;
+}
+
 /**
  * A floating menu component using the Popover API.
  * Positioned relative to an anchor element using Floating UI.
@@ -1727,7 +1735,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (!anchor || !(this as HTMLElement).matches(':popover-open')) return false;
 		if (this._isSubmenu) {
 			// Counted with all Tab reaches: on a phone the button back comes first.
-			const tabbables = tabbablesIn(this);
+			// A deeper level that is open counts for itself.
+			const tabbables = tabbablesIn(this).filter((el) => menuAround(el) === this);
 			const active = tabbables.findIndex((el) => el.matches(':focus-within'));
 			if (active === -1 || active !== (event.shiftKey ? 0 : tabbables.length - 1)) return false;
 			return this._leaveChainByTab(event);
