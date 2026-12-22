@@ -65442,6 +65442,14 @@
           "name": "following"
         },
         {
+          "kind": "variable",
+          "name": "wrapStart"
+        },
+        {
+          "kind": "variable",
+          "name": "wrapEnd"
+        },
+        {
           "kind": "function",
           "name": "toMarkdown",
           "return": {
@@ -65786,7 +65794,13 @@
                   "text": "void"
                 }
               },
-              "description": "Forget everything, without showing or hiding: for a new overlay or a disconnect."
+              "parameters": [
+                {
+                  "name": "{ keepDismissed = false }",
+                  "default": "{}"
+                }
+              ],
+              "description": "Forget everything, without showing or hiding: for a new overlay or a\ndisconnect. `keepDismissed` keeps an Escape in force until the pointer\nand focus have both left, for a control that only stops showing."
             },
             {
               "kind": "method",
@@ -66186,6 +66200,24 @@
         },
         {
           "kind": "function",
+          "name": "dateTimeValue",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "unknown"
+              }
+            }
+          ],
+          "description": "A `datetime` value as text, without the spaces around it. A framework can\nset the property to a `Date`, which becomes its moment in ISO."
+        },
+        {
+          "kind": "function",
           "name": "hasTime",
           "return": {
             "type": {
@@ -66196,7 +66228,7 @@
             {
               "name": "value",
               "type": {
-                "text": "string | null | undefined"
+                "text": "unknown"
               }
             }
           ],
@@ -66214,7 +66246,7 @@
             {
               "name": "value",
               "type": {
-                "text": "string | null | undefined"
+                "text": "unknown"
               }
             }
           ],
@@ -66251,6 +66283,14 @@
           "name": "dateTimeFormat",
           "declaration": {
             "name": "dateTimeFormat",
+            "module": "src/utilities/language-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "dateTimeValue",
+          "declaration": {
+            "name": "dateTimeValue",
             "module": "src/utilities/language-format.ts"
           }
         },
