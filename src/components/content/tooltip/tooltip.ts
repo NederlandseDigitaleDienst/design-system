@@ -263,12 +263,9 @@ export class NLDDTooltip extends LitElement {
 		// stays away.
 		else if (changed.get('timing') === 'never' && this._missedFocus) {
 			this._missedFocus = false;
-			if (this._getTriggerElement()?.matches(':focus-within')) this._handleFocusIn();
-		}
-		// One the user dismissed knows the focus is still there, so the pointer
-		// leaving it does not end the Escape.
-		else if (changed.get('timing') === 'never' && this._interest.dismissed && this._getTriggerElement()?.matches(':focus-within')) {
-			this._interest.focus();
+			if (!this._getTriggerElement()?.matches(':focus-within')) return;
+			if (this._interest.focused) this._interest.update();
+			else this._handleFocusIn();
 		}
 	}
 
@@ -367,6 +364,8 @@ export class NLDDTooltip extends LitElement {
 	}
 
 	_handleTriggerLeave(): void {
+		// Off, the pointer counts for nothing, also not for ending an Escape.
+		if (this.timing === 'never') return;
 		this._interest.leave();
 	}
 

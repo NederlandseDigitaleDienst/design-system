@@ -395,6 +395,49 @@ describe('nldd-tooltip – show/hide', () => {
 		expect(isTooltipVisible(tooltip)).toBe(false);
 	});
 
+	it('blijft weg na Escape als de muis over de trigger gaat terwijl timing op never staat', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-tooltip text="Tab"><span><button>Tab</button><button>Sluit</button></span></nldd-tooltip></div>');
+		el = wrapper as unknown as NLDDTooltip;
+		const tooltip = wrapper.querySelector('nldd-tooltip')!;
+		await waitForUpdate(tooltip);
+		wrapper.querySelector('button')!.focus();
+		await userEvent.keyboard('{Tab}');
+		await until(() => isTooltipVisible(tooltip));
+		await userEvent.keyboard('{Escape}');
+		await until(() => !isTooltipVisible(tooltip));
+		tooltip.timing = 'never';
+		await waitForUpdate(tooltip);
+		const trigger = tooltip.shadowRoot!.querySelector('slot')!;
+		trigger.dispatchEvent(new MouseEvent('mouseenter'));
+		trigger.dispatchEvent(new MouseEvent('mouseleave'));
+		tooltip.timing = 'delay';
+		await waitForUpdate(tooltip);
+		await userEvent.keyboard('{Tab}');
+		expect(document.activeElement!.textContent).toBe('Sluit');
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		expect(isTooltipVisible(tooltip)).toBe(false);
+	});
+
+	it('laat een Escape los als de muis weggaat na een klik, ook als timing even op never stond', async () => {
+		el = await fixture<NLDDTooltip>('<nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip>');
+		instantShow(el);
+		instantHide(el);
+		await userEvent.click(el.querySelector('button')!);
+		const trigger = el.shadowRoot!.querySelector('slot')!;
+		trigger.dispatchEvent(new MouseEvent('mouseleave'));
+		trigger.dispatchEvent(new MouseEvent('mouseenter'));
+		await until(() => isTooltipVisible(el));
+		await userEvent.keyboard('{Escape}');
+		await until(() => !isTooltipVisible(el));
+		el.timing = 'never';
+		await waitForUpdate(el);
+		el.timing = 'delay';
+		await waitForUpdate(el);
+		trigger.dispatchEvent(new MouseEvent('mouseleave'));
+		trigger.dispatchEvent(new MouseEvent('mouseenter'));
+		await until(() => isTooltipVisible(el));
+	});
+
 	it('komt terug als timing in één update naar never, aan en weer naar never gaat', async () => {
 		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-tooltip text="Kopieer"><button>Trigger</button></nldd-tooltip></div>');
 		el = wrapper as unknown as NLDDTooltip;
