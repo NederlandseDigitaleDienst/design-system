@@ -53,8 +53,7 @@ export const messageStyles = css`
 		--_message-bubble-metadata-media-margin-block-start: var(--primitives-space-4);
 		--_message-deleted-text-color: var(--semantics-content-secondary-color);
 		--_message-editor-gap: var(--primitives-space-8);
-		--_message-plain-quote-margin-block-end: var(--primitives-space-8);
-		--_message-bubble-quote-margin-block-end: var(--primitives-space-4);
+		--_message-quote-margin-block-end: var(--primitives-space-4);
 		--_message-attachments-gap: var(--primitives-space-8);
 		--_message-typing-indicator-gap: var(--primitives-space-3);
 		--_message-typing-indicator-dot-size: var(--primitives-space-6);
@@ -455,12 +454,8 @@ export const messageStyles = css`
 		max-width: 100%;
 	}
 
-	.message--plain.has-quote:is(.has-attachments, .has-text) .message__quote {
-		margin-block-end: var(--_message-plain-quote-margin-block-end);
-	}
-
-	.message--bubble.has-quote:is(.has-attachments, .has-text) .message__quote {
-		margin-block-end: var(--_message-bubble-quote-margin-block-end);
+	.message.has-quote:is(.has-attachments, .has-text) .message__quote {
+		margin-block-end: var(--_message-quote-margin-block-end);
 	}
 
 

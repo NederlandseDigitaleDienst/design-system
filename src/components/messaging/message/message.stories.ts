@@ -1,6 +1,7 @@
 import { html, nothing } from 'lit';
 import './message.js';
 import '../message-list/message-list.js';
+import '../message-quote/message-quote.js';
 import '../../content/attachment/attachment.js';
 import '../../content/avatar/avatar.js';
 import '../../content/text/text.js';
@@ -202,7 +203,6 @@ export const MetReactions = {
 		<nldd-message-list
 			accessible-label="Gesprek met Anouk de Vries"
 			hide-authors
-			no-scroll
 		>
 			<nldd-message
 				author="Anouk de Vries"
@@ -449,6 +449,37 @@ export const MetBijlagen = {
 	parameters: {
 		controls: { disable: true },
 		docs: { description: { story: 'Bestanden en foto\'s staan als `nldd-attachment` in `attachments`, boven de tekst. Met `href` opent een klik het bestand. Meer foto\'s staan als tegels naast elkaar en lopen door op de volgende regel. Eén foto kan met `size="lg"` in zijn geheel. Een foto met `alt` heeft een ALT-knop, die de tekst in een popover toont. Tekst hoeft niet; zonder tekst is er ook niets om te kopiëren.' } },
+	},
+};
+
+export const MetEenQuote = {
+	name: 'Met een quote',
+	render: () => html`
+		<nldd-message author="Jij" datetime="2026-12-10T14:33" outgoing>
+			<nldd-message-quote
+				slot="quote"
+				author="Anouk de Vries"
+				text="De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?"
+			></nldd-message-quote>
+			<nldd-rich-text spacing="tight">
+				<p>Ja, graag. Dan kan team Uitvoering verder.</p>
+			</nldd-rich-text>
+		</nldd-message>
+		<nldd-spacer size="12"></nldd-spacer>
+		<nldd-message variant="plain" author="Bram Jansen" datetime="2026-12-10T14:35">
+			<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
+			<nldd-message-quote
+				slot="quote"
+				author="Anouk de Vries"
+				text="De offerte voor de dakisolatie is binnen. Zal ik hem bij Aanvraag A-1042 zetten?"
+			></nldd-message-quote>
+			<nldd-rich-text spacing="tight">
+				<p>Ik pak hem morgen op.</p>
+			</nldd-rich-text>
+		</nldd-message>
+	`,
+	parameters: {
+		docs: { description: { story: 'Een `nldd-message-quote` in `slot="quote"` staat boven de tekst van het antwoord: in een bubbel op het vlak van de bubbel, in een `plain` bericht onder de naam en de tijd.' } },
 	},
 };
 
