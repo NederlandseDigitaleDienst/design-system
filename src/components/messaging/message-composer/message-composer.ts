@@ -89,10 +89,10 @@
  * `invalid` is for a check of the app itself, such as a word that is not
  * allowed. The border turns red and `error-text`, when set, stands under the
  * field and describes it. The press sends nothing while it is `invalid`; take
- * it away when the text changes. Set in a `send` listener that cancels it, the
- * focus goes to the text, unless the listener moves it elsewhere, and a screen
- * reader hears it at once, as with each new `error-text` while the focus is in
- * the composer. A message the server did not take is not the
+ * it away when the text changes. Set in a `send` listener that cancels it, or
+ * through a binding right after it, the focus goes to the text, unless the
+ * listener moves it elsewhere, and a screen reader hears it at once, as with
+ * each new `error-text` while the focus is in the composer. A message the server did not take is not the
  * field's: it stands in the list, `unsent` on its nldd-message.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
@@ -208,6 +208,9 @@ function closestAcross(node: Node, selector: string): Element | null {
 	for (const around of drawnIn(node)) if (around instanceof Element && around.matches(selector)) return around;
 	return null;
 }
+
+/** How long after a send the app cancels its `invalid` still answers it. */
+const CANCEL_ANSWER_MS = 1000;
 
 /** How long after a press on the textarea its focus still comes from it. */
 const PRESS_FOCUS_MS = 1000;
@@ -606,6 +609,27 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		document.removeEventListener('click', this._handleElsewhere, true);
 	}
 
+	/** A send the app cancelled, and where the focus was as it went. */
+	private _cancelledSend: { active: Element | null; at: number } | null = null;
+
+	/** As when it was before the press, the focus goes to the text and a screen
+	 *  reader hears why. Focus the app moved elsewhere, also onto something in
+	 *  the composer, stays there. Whether there was an answer to give. */
+	private _answerCancelledSend(): boolean {
+		const cancelled = this._cancelledSend;
+		if (!cancelled || !this.invalid) return false;
+		this._cancelledSend = null;
+		if (performance.now() - cancelled.at > CANCEL_ANSWER_MS) return false;
+		const after = deepActiveElement();
+		const inText = after !== null && (after === this._textarea || (this._editor !== null && isWithinAcross(after, this._editor)));
+		if (after === cancelled.active || !focusIsSomewhere() || inText) this.focus();
+		if (this.errorText) {
+			this._count.cancel();
+			this._live.say(this.errorText);
+		}
+		return true;
+	}
+
 	/** Whether the focus is in the composer now. */
 	private _hasFocus(): boolean {
 		const active = deepActiveElement();
@@ -672,7 +696,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (changed.has('disabled') && !this.disabled && this._focusedBeforeDisabled) this._restoreFocus();
 		// What the app finds wrong as the user sends or types, a screen reader hears
 		// at once. Without the focus here, the field says it when it gets it.
-		if ((changed.has('invalid') || changed.has('errorText')) && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText'))) {
+		const answered = changed.has('invalid') && this._answerCancelledSend();
+		if (!answered && (changed.has('invalid') || changed.has('errorText')) && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText'))) {
 			const active = deepActiveElement();
 			if (active && isWithinAcross(active, this)) {
 				this._count.cancel();
@@ -1305,16 +1330,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const active = deepActiveElement();
 		const refocus = !isTouchMode() || (active !== null && (active === this._textarea || (this._editor !== null && isWithinAcross(active, this._editor))));
 		if (!this.dispatchEvent(send)) {
-			// The app found it wrong: as when it was before the press, the focus
-			// goes to the text and a screen reader hears why. Focus the app moved
-			// elsewhere stays there.
-			if (!this.invalid) return;
-			const after = deepActiveElement();
-			if (after === active || !focusIsSomewhere() || this._hasFocus()) this.focus();
-			if (this.errorText) {
-				this._count.cancel();
-				this._live.say(this.errorText);
-			}
+			// The app found it wrong. A framework sets `invalid` after the event,
+			// so the answer waits for it a moment.
+			this._cancelledSend = { active, at: performance.now() };
+			this._answerCancelledSend();
 			return;
 		}
 		// What the user took out and the app left goes with the message now.

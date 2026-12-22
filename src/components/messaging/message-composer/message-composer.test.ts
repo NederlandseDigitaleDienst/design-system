@@ -2472,6 +2472,40 @@ describe('nldd-message-composer', () => {
 			expect(announcer().textContent).toBe('Haal het telefoonnummer uit je bericht');
 		});
 
+		it('answers a cancelled send when a framework sets invalid a moment later', async () => {
+			for (const later of [(set: () => void) => queueMicrotask(set), (set: () => void) => setTimeout(set)]) {
+				const wrapper = await fixture<HTMLElement>('<div><button>Elders</button><nldd-message-composer error-text="Haal het burgerservicenummer uit je bericht"></nldd-message-composer></div>');
+				el = wrapper as unknown as NLDDMessageComposer;
+				const composer = wrapper.querySelector('nldd-message-composer')!;
+				composer.addEventListener('send', (event) => {
+					event.preventDefault();
+					later(() => { composer.invalid = true; });
+				});
+				composer.value = 'Mijn nummer is 123456782';
+				await waitForUpdate(composer);
+				wrapper.querySelector('button')!.focus();
+				await userEvent.click(primaryButton(composer));
+				await vi.waitFor(() => expect(composer.shadowRoot!.querySelector('.message-composer__announcer')!.textContent).toBe('Haal het burgerservicenummer uit je bericht'));
+				expect(composer.shadowRoot!.activeElement).toBe(textarea(composer));
+				cleanup(el);
+			}
+		});
+
+		it('leaves the focus on what the app focuses in the composer itself as it cancels a send', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer error-text="Haal het bestand weg"><button slot="top">Weghalen</button></nldd-message-composer>');
+			const remove = el.querySelector('button')!;
+			el.addEventListener('send', (event) => {
+				event.preventDefault();
+				el.invalid = true;
+				remove.focus();
+			});
+			el.value = 'Zie bijlage';
+			await waitForUpdate(el);
+			await userEvent.click(primaryButton(el));
+			await waitForUpdate(el);
+			expect(document.activeElement).toBe(remove);
+		});
+
 		it('leaves the focus where the app puts it in a send it cancels, and focuses the text for invalid without error-text', async () => {
 			const wrapper = await fixture<HTMLElement>('<div><button>Elders</button><input aria-label="Uitleg"><nldd-message-composer></nldd-message-composer></div>');
 			el = wrapper as unknown as NLDDMessageComposer;
