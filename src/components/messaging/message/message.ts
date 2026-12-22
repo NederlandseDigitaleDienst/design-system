@@ -1257,7 +1257,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
 	get _needsParts(): boolean {
-		return this._isUnsent || this.editing || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._appMenuItems.length > 0;
+		// A long text needs the button to show the rest.
+		return this._isUnsent || this.editing || this._long || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._appMenuItems.length > 0;
 	}
 
 	/** @internal Whether it shows that it did not arrive: a deleted message does not. */
