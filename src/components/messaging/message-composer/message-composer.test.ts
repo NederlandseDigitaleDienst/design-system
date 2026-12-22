@@ -463,6 +463,36 @@ describe('nldd-message-composer', () => {
 		expect(el.shadowRoot!.activeElement).toBe(textarea(el));
 	});
 
+	it('submits the text under a name set as a property, as the other fields do', async () => {
+		const form = await fixture<HTMLFormElement>('<form><nldd-message-composer></nldd-message-composer></form>');
+		el = form as unknown as NLDDMessageComposer;
+		const composer = form.querySelector('nldd-message-composer')!;
+		composer.name = 'bericht';
+		composer.value = 'Hallo';
+		await waitForUpdate(composer);
+		expect(composer.getAttribute('name')).toBe('bericht');
+		expect(new FormData(form).get('bericht')).toBe('Hallo');
+	});
+
+	it('has the text of the editor in the form at its input, and lets no change of the editor out', async () => {
+		const form = await fixture<HTMLFormElement>('<form><nldd-message-composer name="bericht"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer></form>');
+		el = form as unknown as NLDDMessageComposer;
+		const composer = form.querySelector('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		const editor = composer.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView };
+		await editor.updateComplete;
+		const seen: unknown[] = [];
+		form.addEventListener('input', () => seen.push(new FormData(form).get('bericht')));
+		const changes = vi.fn();
+		form.addEventListener('change', changes);
+		editor.view.focus();
+		editor.view.dispatch({ changes: { from: 0, insert: 'abc' }, selection: { anchor: 3 }, userEvent: 'input.type' });
+		expect(seen).toEqual(['abc']);
+		editor.view.contentDOM.blur();
+		await waitForUpdate(composer);
+		expect(changes).not.toHaveBeenCalled();
+	});
+
 	it('submits the text as it is at that moment, also one a send listener changed', async () => {
 		const form = await fixture<HTMLFormElement>('<form><nldd-message-composer name="tekst"></nldd-message-composer></form>');
 		el = form as unknown as NLDDMessageComposer;
@@ -1798,6 +1828,11 @@ describe('nldd-message-composer', () => {
 				field.focus();
 				drag('drop', conversation, carrying([pdf()]));
 				expect(document.activeElement).toBe(field);
+				// After a finger, as on a tablet with a touchpad, whose keyboard would open.
+				field.blur();
+				conversation.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, pointerType: 'touch' }));
+				drag('drop', conversation, carrying([pdf()]));
+				expect(el.shadowRoot!.activeElement).toBeNull();
 			} finally {
 				cleanup(messenger);
 			}

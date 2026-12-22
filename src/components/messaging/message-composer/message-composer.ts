@@ -60,8 +60,8 @@
  * file: `accept` only filters the file picker, as on a native input, and what is
  * dropped or pasted can be anything. A dropped folder is left out. With the
  * files the focus goes to the text, so you can write what goes with them, but
- * not from a field elsewhere, such as a message you are editing, nor on a
- * touch screen. A control of your own in `attachment-action`, such as a plus
+ * not when it is elsewhere on the page, such as in a message you are editing,
+ * nor on a touch screen. A control of your own in `attachment-action`, such as a plus
  * with a menu, takes the place of the paperclip: call `showAttachmentPicker()`
  * from it.
  *
@@ -159,6 +159,7 @@ import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
+import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { focusFirstWithin, ignoreHeldKey } from '../../../utilities/return-focus.js';
 import { deepActiveElement } from '../../../utilities/deep-active-element.js';
 import { deferFocus } from '../../../utilities/defer-focus.js';
@@ -303,7 +304,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: Boolean, reflect: true })
 	invalid = false;
 
-	@property({ type: String })
+	// Reflected: the form takes the name of the attribute, also when a framework
+	// sets the property.
+	@property({ reflect: true, converter: reflectNonDefault('') })
 	name = '';
 
 	@property({ type: String })
@@ -478,7 +481,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			this._valueFromInput = this._editor.value !== this.value;
 			this._followsCaret = true;
 			this.value = this._editor.value;
+			// The form has the text before the `input` reaches the page, as from the
+			// textarea.
+			this.commitFormValue();
 			this._count.schedule();
+		});
+		// The textarea fires no `change` that leaves the composer, nor does the
+		// editor in it.
+		this.addEventListener('change', (event) => {
+			if (this._editor && event.target === this._editor) event.stopPropagation();
 		});
 		// The ring goes round the composer for the text only: a control in the
 		// toolbar has a ring of its own, as a button in a text field does.
@@ -791,7 +802,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them. A field elsewhere keeps the focus.
-		if (shortcutsAvailable() && (!focusIsSomewhere() || this._hasFocus())) this.focus();
+		if (shortcutsAvailable() && !isTouchMode() && (!focusIsSomewhere() || this._hasFocus())) this.focus();
 	}
 
 	/** The attachments of the message, in the slot itself or in a plain element
@@ -844,11 +855,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// Its module can load after this one, such as with the autoloader. Until
 		// then it does not say whether it is refused.
 		void customElements.whenDefined('nldd-attachment').then(say);
-	}
-
-	/** The text, not the hidden input of the paperclip before it. */
-	override validationTarget(): HTMLTextAreaElement | null {
-		return this._textarea ?? null;
 	}
 
 	/** Where a form that is not valid puts the focus: the text. The browser
