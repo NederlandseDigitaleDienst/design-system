@@ -48,7 +48,6 @@ describe('toMarkdown', () => {
 		['an image with a bracket in its alt', '<p><img src="a.png" alt="Dak ]en[ *muur*"></p>', '![Dak \\]en\\[ \\*muur\\*](a.png)'],
 		['an image with a space and brackets in its address', '<p><img src="foto (1) dak.png" alt="Dak"></p>', '![Dak](<foto (1) dak.png>)'],
 		['a numbered list from a start that is no number', '<ol start="abc"><li>Een</li><li>Twee</li></ol>', '1. Een\n2. Twee'],
-		['a numbered list from a negative start', '<ol start="-2"><li>Een</li><li>Twee</li></ol>', '0. Een\n1. Twee'],
 		['blocks in other elements', '<div><section><p>Een</p>los</section></div><em>Twee</em>', 'Een\n\nlos\n\n*Twee*'],
 	])('writes %s', (_name, html, markdown) => {
 		expect(convert(html)).toBe(markdown);

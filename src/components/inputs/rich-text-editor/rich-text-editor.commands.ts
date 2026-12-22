@@ -323,7 +323,7 @@ export function indentListItems(view: EditorView): void {
 	const { from, to } = state.selection.main;
 	const first = state.doc.lineAt(from).number;
 	const last = state.doc.lineAt(to).number;
-	const changes: { from: number; to?: number; insert: string }[] = [];
+	const changes: { from: number; insert: string }[] = [];
 	for (let i = first; i <= last; i++) {
 		const line = state.doc.line(i);
 		const match = line.text.match(LIST_STRIP_RE);
@@ -351,7 +351,7 @@ export function outdentListItems(view: EditorView): void {
 	const { from, to } = state.selection.main;
 	const first = state.doc.lineAt(from).number;
 	const last = state.doc.lineAt(to).number;
-	const changes: { from: number; to: number; insert?: string }[] = [];
+	const changes: { from: number; to: number }[] = [];
 	for (let i = first; i <= last; i++) {
 		const line = state.doc.line(i);
 		const match = line.text.match(LIST_STRIP_RE);

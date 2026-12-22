@@ -1626,18 +1626,9 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 				}
 				break;
 			}
-			case 'Escape': {
-				event.preventDefault();
-				event.stopPropagation();
-				(this as HTMLElement).hidePopover();
-				// On a submenu close, return focus to the parent item rather
-				// than the root anchor — keeps the user oriented in the chain.
-				const focusTarget = this._isSubmenu
-					? this._parentItem
-					: (this._getAnchorEl() as HTMLElement | null);
-				focusTarget?.focus();
+			case 'Escape':
+				this._closeByEscape(event);
 				break;
-			}
 			default: {
 				// Typeahead (ARIA APG menu pattern): typing a single printable
 				// character jumps to the next item whose visible text starts
@@ -1664,14 +1655,30 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		}
 	};
 
+	/** Closes the menu, with the focus back on the item a submenu hangs off, so
+	 *  the user stays where they were in the chain, or on the control. */
+	private _closeByEscape(event: KeyboardEvent): void {
+		event.preventDefault();
+		event.stopPropagation();
+		(this as HTMLElement).hidePopover();
+		const focusTarget = this._isSubmenu ? this._parentItem : (this._getAnchorEl() as HTMLElement | null);
+		focusTarget?.focus();
+	}
+
+	/** Closes the menu and goes on from `anchor`, the control it hangs off: to
+	 *  what follows it, or back to it with Shift+Tab. */
+	private _leaveByTab(event: KeyboardEvent, anchor: HTMLElement): void {
+		event.preventDefault();
+		event.stopPropagation();
+		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, this);
+		(this as HTMLElement).hidePopover();
+		(next ?? anchor).focus();
+	}
+
 	/** The keys of a popover: Escape and Tab. The rest belong to its content. */
 	private _handlePopoverKeydown(event: KeyboardEvent): void {
 		if (event.key === 'Escape') {
-			event.preventDefault();
-			event.stopPropagation();
-			(this as HTMLElement).hidePopover();
-			const focusTarget = this._isSubmenu ? this._parentItem : (this._getAnchorEl() as HTMLElement | null);
-			focusTarget?.focus();
+			this._closeByEscape(event);
 			return;
 		}
 		if (event.key !== 'Tab' || this._isSubmenu) return;
@@ -1681,12 +1688,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const tabbables = tabbablesIn(this);
 		const active = tabbables.findIndex((el) => el.matches(':focus-within') || el === document.activeElement);
 		const atEdge = event.shiftKey ? active <= 0 : active === tabbables.length - 1 || tabbables.length === 0;
-		if (!atEdge) return;
-		event.preventDefault();
-		event.stopPropagation();
-		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, this);
-		(this as HTMLElement).hidePopover();
-		(next ?? anchor).focus();
+		if (atEdge) this._leaveByTab(event, anchor);
 	}
 
 	/**
@@ -1704,11 +1706,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const items = this._getVisibleItems();
 		const index = items.findIndex((item) => item.matches(':focus-within'));
 		if (index === -1 || index !== (event.shiftKey ? 0 : items.length - 1)) return false;
-		event.preventDefault();
-		event.stopPropagation();
-		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, this);
-		(this as HTMLElement).hidePopover();
-		(next ?? anchor).focus();
+		this._leaveByTab(event, anchor);
 		return true;
 	}
 
@@ -1721,11 +1719,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * is the window losing focus or a press on something that takes none, and
 	 * light dismiss covers those. Tab past the last link of the page has no
 	 * target either, though, and that one does leave the menu.
-	 */
-	/**
-	 * A navigation menu closes when the focus leaves it, and a popover when Tab
-	 * takes it out. Safari passes over the buttons in it on Tab, so the popover
-	 * cannot tell from its own controls when Tab goes past the last one.
+	 *
+	 * A popover closes only when Tab takes the focus out. Safari passes over the
+	 * buttons in it on Tab, so the popover cannot tell from its own controls
+	 * when Tab goes past the last one.
 	 */
 	private _handleFocusOut = (event: FocusEvent): void => {
 		this._spaceLink = null;

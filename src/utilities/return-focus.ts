@@ -36,8 +36,7 @@ export function returnFocus(target: HTMLElement | null | undefined, overlay: Ele
 export function focusAsLastInput(target: HTMLElement, options?: FocusOptions): void {
 	// A text field keeps its ring, as it does on any click.
 	if (!isPointerMode() || isTextEntry(target)) {
-		if (options) target.focus(options);
-		else target.focus();
+		target.focus(options);
 		return;
 	}
 	const active = deepActiveElement();

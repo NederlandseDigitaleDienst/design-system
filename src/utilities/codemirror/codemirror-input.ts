@@ -249,7 +249,7 @@ export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLD
 	}
 
 	override formValue(): FormValue {
-		return this.value ?? '';
+		return this.value;
 	}
 
 	formResetCallback(): void {

@@ -51,7 +51,7 @@ export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): T
 				rows=${component.rows}
 				inputmode=${component.keyboard || nothing}
 				enterkeyhint=${component.enterKey || nothing}
-				.value=${live(component.value ?? '')}
+				.value=${live(component.value)}
 				placeholder=${component.placeholder || nothing}
 				?disabled=${component.disabled}
 				?readonly=${component.readonly}

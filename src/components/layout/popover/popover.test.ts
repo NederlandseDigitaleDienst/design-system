@@ -341,7 +341,7 @@ describe('nldd-popover', () => {
 
 			it('laat de ring staan na het toetsenbord', async () => {
 				const { trigger, focus } = await openAndClose('keyboard');
-				expect(focus).toHaveBeenCalledWith();
+				expect(focus).toHaveBeenCalledWith(undefined);
 				expect(document.activeElement).toBe(trigger);
 				expect(trigger.matches(':focus-visible')).toBe(true);
 			});
@@ -579,7 +579,7 @@ describe('nldd-popover', () => {
 			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 			popover.show();
 			await waitForUpdate(popover);
-			expect(focus).toHaveBeenLastCalledWith();
+			expect(focus).toHaveBeenLastCalledWith(undefined);
 		});
 
 		it('focust de popover-host zelf als er geen [autofocus] is', async () => {

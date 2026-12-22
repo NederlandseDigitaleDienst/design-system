@@ -28,7 +28,7 @@ describe('returnFocus', () => {
 		keyboard();
 		const focus = vi.spyOn(els.target, 'focus');
 		returnFocus(els.target, els.overlay);
-		expect(focus).toHaveBeenCalledWith();
+		expect(focus).toHaveBeenCalledWith(undefined);
 		expect(document.activeElement).toBe(els.target);
 	});
 
@@ -141,7 +141,7 @@ describe('focusAsLastInput', () => {
 		pointer();
 		const focus = vi.spyOn(field, 'focus');
 		focusAsLastInput(field);
-		expect(focus).toHaveBeenCalledWith();
+		expect(focus).toHaveBeenCalledWith(undefined);
 		expect(field.shadowRoot!.querySelector('input')!.matches(':focus-visible')).toBe(true);
 	});
 });

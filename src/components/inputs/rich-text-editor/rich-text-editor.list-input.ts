@@ -53,7 +53,6 @@ const ordered = (marker: string): boolean => /\d/.test(marker);
 export interface Item {
 	markerCol: number;
 	contentCol: number;
-	marker: string;
 }
 
 /** The list items above `lineNumber` that a new item can sit under or next to,
@@ -79,7 +78,7 @@ export function itemsAbove(state: EditorState, lineNumber: number): Item[] {
 		blanks = 0;
 		const markerCol = match[1].length;
 		if (markerCol >= limit) continue;
-		chain.push({ markerCol, marker: match[2], contentCol: markerCol + match[2].length + Math.max(1, Math.min(match[3].length, 4)) });
+		chain.push({ markerCol, contentCol: markerCol + match[2].length + Math.max(1, Math.min(match[3].length, 4)) });
 		limit = markerCol;
 		if (markerCol === 0) break;
 	}

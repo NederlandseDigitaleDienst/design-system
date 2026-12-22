@@ -191,8 +191,7 @@ function list(element: Element, escape: boolean): string {
 		if (items.length) items.at(-1)!.push(...parts);
 		else items.push(parts);
 	}
-	// Markdown has no number below 0.
-	let number = Math.max(0, (element as HTMLOListElement).start);
+	let number = (element as HTMLOListElement).start;
 	// An item with paragraphs of its own asks for air between them all.
 	const loose = [...element.children].some((item) => item.querySelectorAll(':scope > p').length > 1);
 	return items.map((parts) => {

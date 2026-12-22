@@ -39,9 +39,9 @@ export class CharacterCountController implements ReactiveController {
 		return typeof max === 'number' && max >= 0;
 	}
 
-	/** A framework can have no text yet, and says so with null. */
+	/** The characters of the text. */
 	private get _length(): number {
-		return (this._options.value() ?? '').length;
+		return this._options.value().length;
 	}
 
 	/** Characters left; below zero, how many are too many. */

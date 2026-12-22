@@ -270,6 +270,9 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		return this.stickyHeader || this.stickyFooter;
 	}
 
+	/** The element that scrolls the page, to read and set `scrollTop` on: the
+	 *  document in root-scroll mode, `.page__scroll` with a sticky header or
+	 *  footer, and the page itself otherwise. Listen to `scrollEventTarget`. */
 	get scrollTarget(): HTMLElement {
 		if (this._isRoot) return (document.scrollingElement ?? document.documentElement) as HTMLElement;
 		return this._scrollsInside ? (this._scrollEl ?? this) : this;

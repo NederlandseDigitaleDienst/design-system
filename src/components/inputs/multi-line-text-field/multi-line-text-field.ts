@@ -194,6 +194,12 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 		return maximum ? [maximum] : [];
 	}
 
+	override willUpdate(changed: PropertyValues): void {
+		super.willUpdate(changed);
+		// Null, which React and Vue pass on, is no text, as on a native field.
+		this.value ??= '';
+	}
+
 	override updated(changed: PropertyValues): void {
 		if (changed.has('value')) {
 			if (this._scrollsInside) this._fade.release();
@@ -250,8 +256,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	}
 
 	override formValue(): FormValue {
-		// Null, which React and Vue pass on, is no text, as on a native field.
-		return this.value ?? '';
+		return this.value;
 	}
 
 	public _handleInput(e: Event): void {
