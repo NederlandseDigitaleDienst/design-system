@@ -198,7 +198,7 @@ function mark(text: string, sign: string): string {
 
 /** Punctuation as written that reads the same on either side of a sign: an
  *  escaped character, an entity, or a sign that starts no markup. */
-const LOOSE = /(?:\\[!-/:-@[-`{-~]|&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);|[^\s\p{L}\p{N}\p{M}[\]`<>\\&!]|!(?!\[))/iu.source;
+const LOOSE = /(?:\\[!-/:-@[-`{-~]|&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);|[^\s\p{L}\p{N}\p{M}[\]`<>\\&!*_~=]|=(?!=)(?<!==)|!(?!\[))/iu.source;
 const LEADING = new RegExp(`^${LOOSE}+`, 'iu');
 const TRAILING = new RegExp(`${LOOSE}+$`, 'iu');
 
@@ -214,7 +214,10 @@ function flanked(inner: string, sign: string, start?: string, end?: string): str
 	if (!words) return inner;
 	const word = (character?: string) => character !== undefined && /[\p{L}\p{N}\p{M}]/u.test(character);
 	const lead = word(start) && !word(words[0]) ? LEADING.exec(words)?.[0] ?? '' : '';
-	const tail = word(end) && !word(words.at(-1)) ? TRAILING.exec(words.slice(lead.length))?.[0] ?? '' : '';
+	// Nothing of a link goes: its address ends in what reads as punctuation.
+	const link = [...words.matchAll(LINK_ENDS)].at(-1);
+	const from = Math.max(lead.length, link ? link.index + link[0].length : 0);
+	const tail = word(end) && !word(words.at(-1)) ? TRAILING.exec(words.slice(from))?.[0] ?? '' : '';
 	const rest = words.slice(lead.length, words.length - tail.length);
 	if (!rest || (word(start) && !word(rest[0])) || (word(end) && !word(rest.at(-1)))) return null;
 	return inner.replace(words, () => `${lead}${sign}${rest}${sign}${tail}`);
@@ -301,17 +304,19 @@ function writes(node: Node): boolean {
 function writtenEdge(node: Node, written: string): string {
 	if (/(?:^|[^\\])(?:\\\\)*\\[!-/:-@[-`{-~]$/.test(written)) return SIGN;
 	const link = LINK_END.exec(written);
-	if (link && !node.textContent!.trimEnd().endsWith(link[0])) return SIGN;
+	const unescaped = link?.[0].replace(/\\([!-/:-@[-`{-~])/g, '$1');
+	if (unescaped && !node.textContent!.replace(/[ \t\r\n\f]+/g, ' ').trimEnd().endsWith(unescaped)) return SIGN;
 	if (node.nodeType === Node.TEXT_NODE) return written.at(-1)!;
 	// A mark or a sign written as text, or with punctuation moved after it, is
 	// that text.
 	const sign = edge(node, true);
 	if (sign === MARK) return written.endsWith('==') ? MARK : written.at(-1)!;
-	return sign === SIGN && /[*~`)>]$/.test(written) ? SIGN : written.at(-1)!;
+	return sign === SIGN && /[*~`>]$/.test(written) ? SIGN : written.at(-1)!;
 }
 
 /** The end of a link: `](address)` or `](<address>)`. */
 const LINK_END = /\]\((?:<(?:\\.|[^\\>\n])*>|[^\s()<>]*)\)$/;
+const LINK_ENDS = new RegExp(LINK_END.source.slice(0, -1), 'g');
 
 function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touches: Touches = {}): string {
 	let out = '';

@@ -141,6 +141,23 @@ describe('toMarkdown', () => {
 			template.innerHTML = marked.parse(written, { async: false });
 			expect([template.content.textContent!.trim(), /[*~]/.test(template.content.textContent!)], html).toEqual([text, false]);
 		}
+		// A link, an image or a sign of a mark inside stays whole.
+		for (const html of [
+			'<p>Lees <b><a href="https://x.nl/regels">de regels</a>.</b>Daarna en <i><a href="https://x.nl/regels">de regels</a></i>s</p>',
+			'<p><b>Zie </b><b><a href="https://x.nl/a">hier</a></b>voor en <b><a href="https://x.nl/">链接</a></b>和更多</p>',
+			'<p>Zie <b>www.x.nl.</b>Daarna en <b><img src="https://x.nl/a.png" alt="logo"></b>tekst</p>',
+			'<p><b><s>Let op:</s></b>morgen en <b><i>Let op:</i></b>morgen en <s><b>Let op:</b></s>morgen</p>',
+			'<p>a<b><mark>x.</mark></b>b en a<b>x.<mark>y</mark></b>b en a<b><i>(x)</i></b>b</p>',
+			'<p>zie [a](x*y)<span>www.x.nl/*a*</span> en a<b>(x)</b>www.x.nl/*a* en</p>',
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const text = template.content.textContent;
+			const links = [...template.content.querySelectorAll('a[href], img')].map((link) => link.getAttribute('href') ?? link.getAttribute('src'));
+			const shown = fromMarkdown(toMarkdown(template.content, { escape: true }));
+			expect(shown.textContent!.trim(), html).toBe(text);
+			expect([...shown.querySelectorAll('a[href]:not([href^="http://www"]), img')].map((link) => link.getAttribute('href') ?? link.getAttribute('src')), html).toEqual(links);
+		}
 	});
 
 	it('reads a highlight back as the message shows it, and keeps the text of one against a word', () => {
