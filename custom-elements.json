@@ -66204,6 +66204,24 @@
         },
         {
           "kind": "function",
+          "name": "parseDateTime",
+          "return": {
+            "type": {
+              "text": "Date | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string | null | undefined"
+              }
+            }
+          ],
+          "description": "A `datetime` value as a date, without the spaces around it. A whole day,\nas `2026-12-10`, is that day where you are. `null` for anything else: a\nmonth or a year alone says no day, and a day that does not exist none."
+        },
+        {
+          "kind": "function",
           "name": "numberFormat",
           "return": {
             "type": {
@@ -66241,6 +66259,14 @@
           "name": "hasTime",
           "declaration": {
             "name": "hasTime",
+            "module": "src/utilities/language-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseDateTime",
+          "declaration": {
+            "name": "parseDateTime",
             "module": "src/utilities/language-format.ts"
           }
         },
