@@ -261,11 +261,15 @@ describe('patroon: chat', () => {
 		const ask = (value: string) => composer.dispatchEvent(new CustomEvent('send', { detail: { value } }));
 		ask('Eerste vraag');
 		const first = list.lastElementChild as HTMLElement & { busy: boolean };
+		await vi.waitFor(() => expect(first.querySelector('nldd-rich-text')).not.toBeNull());
 		ask('Tweede vraag');
 		const busy = [...list.querySelectorAll<HTMLElement & { busy: boolean }>('nldd-message')].filter((message) => message.busy);
 		const order = [...list.children].slice(-4).map((message) => message.hasAttribute('outgoing') ? 'vraag' : 'antwoord');
 		expect([first.busy, busy.length, composer.busy, order]).toEqual([false, 1, true, ['vraag', 'antwoord', 'vraag', 'antwoord']]);
+		// Stopped before its first word, it is no answer.
+		const second = list.lastElementChild!;
 		composer.dispatchEvent(new CustomEvent('stop'));
+		expect(second.isConnected).toBe(false);
 	});
 
 	it('laat op een pagina de namen staan, zonder avatars, met een andere weg onder het gesprek', async () => {

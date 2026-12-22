@@ -100,9 +100,10 @@
  * which keeps the text in the field. For half a second after it comes, the
  * stop button takes no click of a mouse or a finger: the second click of a
  * double click on send does not stop the answer. A key or a screen reader
- * stops it at once. A press on the stop button leaves the focus where it is. Clear `busy` when the answer is in: focus on the stop
- * button then goes to the field, after a key or a mouse. After a tap it does
- * not, as focus in the field would open the keyboard.
+ * stops it at once. A press on the stop button leaves the focus where it is.
+ * Clear `busy` when the answer is in: focus on the stop button then goes to
+ * the field, after a key or a mouse. After a tap it does not, as focus in the
+ * field would open the keyboard.
  *
  * The send button shows once there is text or an attachment: an empty field has
  * nothing to send. It is disabled only with the composer. Other controls go in
