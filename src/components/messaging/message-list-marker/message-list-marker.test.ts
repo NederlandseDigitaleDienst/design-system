@@ -120,6 +120,12 @@ describe('nldd-message-list-marker', () => {
 			}
 		});
 
+		it('says a day with spaces around it as that day, with its line', async () => {
+			await make(`datetime=" ${daysAgo(0)} "`);
+			expect(text()).toBe('Vandaag');
+			expect(el.shadowRoot!.querySelector('.message-list-marker__line')).not.toBeNull();
+		});
+
 		it('takes a date alone as that day where you are', async () => {
 			await make(`datetime="${daysAgo(0)}"`);
 			expect(text()).toBe('Vandaag');
@@ -187,9 +193,12 @@ describe('nldd-message-list-marker', () => {
 			}
 		});
 
-		it('shows no time for a date alone', async () => {
-			const shadow = await make(`variant="system" text="Het gesprek is gesloten" datetime="${daysAgo(0)}"`);
-			expect(shadow.querySelector('time')).toBeNull();
+		it('shows no time for a date alone, also a month, a year or one with spaces', async () => {
+			for (const day of [daysAgo(0), daysAgo(0).slice(0, 7), daysAgo(0).slice(0, 4), ` ${daysAgo(0)} `]) {
+				const shadow = await make(`variant="system" text="Het gesprek is gesloten" datetime="${day}"`);
+				expect(shadow.querySelector('time'), day).toBeNull();
+				cleanup(el);
+			}
 		});
 	});
 });

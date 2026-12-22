@@ -898,6 +898,11 @@ describe('nldd-message', () => {
 		el.datetime = '2026-12-10 14:32';
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector('time')).not.toBeNull();
+		for (const day of ['2026-12', '2026', ' 2026-12-10 ']) {
+			el.datetime = day;
+			await el.updateComplete;
+			expect(el.shadowRoot!.querySelector('time'), day).toBeNull();
+		}
 	});
 
 	it('marks a plain message as a pointer does while the keyboard focus is in it, with the tooltip of its action', async () => {

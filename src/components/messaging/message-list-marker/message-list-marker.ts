@@ -37,7 +37,7 @@
 
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { dateTimeFormat, isDayAlone } from '../../../utilities/language-format.js';
+import { dateTimeFormat, hasTime } from '../../../utilities/language-format.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -50,10 +50,11 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** A date alone is a day where you are, not midnight in UTC. */
+/** A date alone, also a month or a year, is a day where you are, not midnight
+ *  in UTC. */
 function parse(value: string): Date | null {
-	const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-	const date = day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(value);
+	const day = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(value.trim());
+	const date = day ? new Date(Number(day[1]), Number(day[2] ?? 1) - 1, Number(day[3] ?? 1)) : new Date(value.trim());
 	return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -127,7 +128,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	get _moment(): string {
 		const date = this.datetime ? parse(this.datetime) : null;
 		if (!date) return '';
-		const clock = isDayAlone(this.datetime) ? {} : { hour: '2-digit', minute: '2-digit' } as const;
+		const clock = hasTime(this.datetime) ? { hour: '2-digit', minute: '2-digit' } as const : {};
 		const time = 'hour' in clock ? dateTimeFormat(this, clock).format(date) : '';
 		const now = new Date();
 		const ago = daysAgo(date);
@@ -140,12 +141,12 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	/** @internal Whether it draws a line: for a day and for `new`, not for a moment with a time. */
 	get _hasLine(): boolean {
 		if (this.variant === 'new') return true;
-		return this.variant === 'moment' && (!this.datetime || isDayAlone(this.datetime));
+		return this.variant === 'moment' && !hasTime(this.datetime);
 	}
 
 	/** @internal The time of a `system` marker, as the language of the page writes it. */
 	get _time(): string {
-		if (this.variant !== 'system' || !this.datetime || isDayAlone(this.datetime)) return '';
+		if (this.variant !== 'system' || !hasTime(this.datetime)) return '';
 		const date = parse(this.datetime);
 		if (!date) return '';
 		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
