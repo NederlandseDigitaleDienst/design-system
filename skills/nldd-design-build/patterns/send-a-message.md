@@ -17,7 +17,7 @@ nldd-shell
             ├─ nldd-title               slot="header", waar het over gaat
             ├─ nldd-title               heading-level="2", "Berichten"
             ├─ nldd-spacer              size="16"
-            ├─ nldd-message-list        variant="plain", no-scroll, no-avatars
+            ├─ nldd-message-list        variant="plain", no-avatars
             │    └─ nldd-message        een per bericht
             │         └─ nldd-attachment     slot="attachments", een per bestand of foto
             ├─ nldd-spacer              size="24"
@@ -47,7 +47,6 @@ nldd-shell
         accessible-label="Berichten"
         variant="plain"
         no-avatars
-        no-scroll
       >
         <nldd-message
           author="Team Uitvoering"
@@ -76,7 +75,7 @@ nldd-shell
 
 **Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) heeft een eigen tekstvak dat meegroeit. Dat is genoeg voor de meeste berichten.
 
-**De berichten zijn `plain`, in een lijst die niet zelf scrolt.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: alle aan de beginkant, onder elkaar in de sectie. Een [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) met `no-scroll` groeit met zijn berichten en laat het scrollen aan de pagina, maar groepeert ze wel: twee berichten van dezelfde persoon kort na elkaar lezen als één. Met `variant="plain"` op de lijst hoeft het niet op elk bericht. Gebruik hier geen [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
+**De berichten zijn `plain`, in een lijst die niet zelf scrolt.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: alle aan de beginkant, onder elkaar in de sectie. Een [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) buiten een messenger groeit met zijn berichten en laat het scrollen aan de pagina, maar groepeert ze wel: twee berichten van dezelfde persoon kort na elkaar lezen als één. Met `variant="plain"` op de lijst hoeft het niet op elk bericht. Gebruik hier geen [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
 
 **De tekst van een bericht is een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text).** Zo blijven de regeleinden staan die iemand typt. Bij [chat](chat.md) staat hoe je getypte tekst veilig omzet, ook als het Markdown is.
 
@@ -108,7 +107,6 @@ nldd-shell
         accessible-label="Berichten"
         variant="plain"
         no-avatars
-        no-scroll
       >
         <nldd-message
           author="Team Uitvoering"
