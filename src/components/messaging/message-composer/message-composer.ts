@@ -90,8 +90,9 @@
  * allowed. The border turns red and `error-text`, when set, stands under the
  * field and describes it. The press sends nothing while it is `invalid`; take
  * it away when the text changes. Set in a `send` listener that cancels it, the
- * focus goes to the text and a screen reader hears it at once, as with each
- * new `error-text` while the focus is in the composer. A message the server did not take is not the
+ * focus goes to the text, unless the listener moves it elsewhere, and a screen
+ * reader hears it at once, as with each new `error-text` while the focus is in
+ * the composer. A message the server did not take is not the
  * field's: it stands in the list, `unsent` on its nldd-message.
  *
  * `busy` is for an answer that is still coming in, from an assistant or a
@@ -1149,6 +1150,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal When the textarea was last pressed. */
 	_pressedAt = -Infinity;
 
+	/** @internal A press that turns into a scroll gives no focus. */
+	_handleTextPressCancel = (): void => {
+		this._pressedAt = -Infinity;
+	};
+
 	/** @internal */
 	_handleTextPress = (event: PointerEvent): void => {
 		// Only a press that gives it the focus: one in a field that has it moves
@@ -1300,9 +1306,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const refocus = !isTouchMode() || (active !== null && (active === this._textarea || (this._editor !== null && isWithinAcross(active, this._editor))));
 		if (!this.dispatchEvent(send)) {
 			// The app found it wrong: as when it was before the press, the focus
-			// goes to the text and a screen reader hears why.
-			if (this.invalid && this.errorText) {
-				this.focus();
+			// goes to the text and a screen reader hears why. Focus the app moved
+			// elsewhere stays there.
+			if (!this.invalid) return;
+			const after = deepActiveElement();
+			if (after === active || !focusIsSomewhere() || this._hasFocus()) this.focus();
+			if (this.errorText) {
 				this._count.cancel();
 				this._live.say(this.errorText);
 			}

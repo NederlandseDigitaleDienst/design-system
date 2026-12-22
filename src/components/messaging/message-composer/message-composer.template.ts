@@ -178,6 +178,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								@input=${component._handleInput}
 								@keydown=${component._handleKeydown}
 								@pointerdown=${component._handleTextPress}
+								@pointercancel=${component._handleTextPressCancel}
 								@focus=${component._handleTextFocus}
 								@blur=${component._handleTextBlur}
 							></textarea>

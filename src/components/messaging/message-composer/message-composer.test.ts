@@ -870,6 +870,17 @@ describe('nldd-message-composer', () => {
 		expect([composer.shadowRoot!.activeElement, field.selectionStart]).toEqual([field, 5]);
 	});
 
+	it('forgets a press that turns into a scroll', async () => {
+		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer></div>');
+		el = wrapper as NLDDMessageComposer;
+		const composer = wrapper.querySelector('nldd-message-composer')!;
+		await waitForUpdate(composer);
+		const field = textarea(composer);
+		field.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+		field.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true }));
+		expect(composer._pressedAt).toBe(-Infinity);
+	});
+
 	it('leaves the caret at the start of the text where a press puts it', async () => {
 		const wrapper = await fixture<HTMLElement>('<div><button>Voor</button><nldd-message-composer value="Ik stuur de offerte morgen op"></nldd-message-composer></div>');
 		el = wrapper as NLDDMessageComposer;
@@ -2459,6 +2470,30 @@ describe('nldd-message-composer', () => {
 			el.errorText = 'Iets anders';
 			await frames(3);
 			expect(announcer().textContent).toBe('Haal het telefoonnummer uit je bericht');
+		});
+
+		it('leaves the focus where the app puts it in a send it cancels, and focuses the text for invalid without error-text', async () => {
+			const wrapper = await fixture<HTMLElement>('<div><button>Elders</button><input aria-label="Uitleg"><nldd-message-composer></nldd-message-composer></div>');
+			el = wrapper as unknown as NLDDMessageComposer;
+			const composer = wrapper.querySelector('nldd-message-composer')!;
+			const explain = wrapper.querySelector('input')!;
+			let moveFocus = true;
+			composer.addEventListener('send', (event) => {
+				event.preventDefault();
+				composer.invalid = true;
+				if (moveFocus) explain.focus();
+			});
+			composer.value = 'Mijn nummer is 123456782';
+			await waitForUpdate(composer);
+			wrapper.querySelector('button')!.focus();
+			await userEvent.click(primaryButton(composer));
+			expect(document.activeElement).toBe(explain);
+			moveFocus = false;
+			composer.invalid = false;
+			await waitForUpdate(composer);
+			wrapper.querySelector('button')!.focus();
+			await userEvent.click(primaryButton(composer));
+			await vi.waitFor(() => expect(composer.shadowRoot!.activeElement).toBe(textarea(composer)));
 		});
 
 		it('puts the focus in the text and says the error-text the app sets on a press with the focus elsewhere', async () => {
