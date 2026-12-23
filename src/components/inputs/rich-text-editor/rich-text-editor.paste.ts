@@ -33,7 +33,8 @@ const BLOCK_START_RE = /^(?:#{1,6}[ \t]|>|\||```|~~~|[-*+][ \t]|\d{1,9}[.)][ \t]
  *  right after a quote, table or list would be part of it. A table also needs
  *  an empty line before it. A list pasted at the end of a line is left to
  *  planPaste(), which starts it on the next line, and so is one on an empty
- *  item. */
+ *  item; text under it still gets an empty line. Other blocks on an empty item
+ *  are indented under it, so all their lines are in it. */
 export function onLinesOfItsOwn(state: EditorState, markdown: string): string {
 	const lines = markdown.split('\n');
 	const first = lines[0];
@@ -46,12 +47,12 @@ export function onLinesOfItsOwn(state: EditorState, markdown: string): string {
 	const end = state.doc.lineAt(to);
 	const before = line.text.slice(0, from - line.from);
 	const after = end.text.slice(to - end.from);
-	if (EMPTY_ITEM_RE.test(before)) return markdown;
 	const list = /^(?:[-*+]|\d{1,9}[.)])[ \t]/.test(first);
-	if (startsBlock && list && before.trim() && !after.trim() && markdown.includes('\n')) return markdown;
+	if (EMPTY_ITEM_RE.test(before)) return list ? markdown : lines.map((text, index) => (index && text ? ' '.repeat(before.length) + text : text)).join('\n');
 	// Text before it on this line, or right above it.
 	const textBefore = before.trim() !== '' || (!before && line.number > 1 && state.doc.line(line.number - 1).text.trim() !== '');
 	const textAfter = after.trim() !== '' || (!after && end.number < state.doc.lines && state.doc.line(end.number + 1).text.trim() !== '');
+	if (startsBlock && list && before.trim() && !after.trim() && markdown.includes('\n')) return textAfter && endsBlock ? `${markdown}\n` : markdown;
 	const apart = first.startsWith('|');
 	const head = startsBlock && textBefore ? (before.trim() ? '\n' : '') + (apart ? '\n' : '') : '';
 	const continues = /^(?:>|\||[-*+][ \t]|\d{1,9}[.)][ \t])/.test(last);

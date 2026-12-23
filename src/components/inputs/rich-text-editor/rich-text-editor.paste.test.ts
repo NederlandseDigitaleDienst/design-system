@@ -315,6 +315,18 @@ describe('nldd-rich-text-editor paste of formatted text', () => {
 		expect(doc()).toBe('Eerst\n\n> Citaat\n\ntekst');
 	});
 
+	it('keeps the line under a list pasted at the end of a line out of that list', async () => {
+		await editor('Zie:\nVolgende', 4);
+		paste('<ul><li>a</li><li><b>b</b></li></ul>', 'a\nb');
+		expect(doc()).toBe('Zie:\n- a\n- **b**\n\nVolgende');
+	});
+
+	it('puts all rows of a table pasted on an empty item in that item', async () => {
+		await editor('- x\n- \n- y', 6);
+		paste('<table><tr><th>h</th><th>i</th></tr><tr><td>1</td><td>2</td></tr></table>', 'h\ti\n1\t2');
+		expect(doc()).toBe('- x\n- | h | i |\n  | --- | --- |\n  | 1 | 2 |\n- y');
+	});
+
 	it('puts an empty line before a table under a line of text', async () => {
 		await editor('Zie\n');
 		paste('<table><tr><th>A</th></tr><tr><td>1</td></tr></table>', 'A\n1');
