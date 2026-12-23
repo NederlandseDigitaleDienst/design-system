@@ -11,7 +11,10 @@ import { inCodeBlock } from './rich-text-editor.syntax.js';
  * - A link without an address keeps its text: `[tekst]()` sends `tekst`.
  * - A block without text goes, line and all: a bullet, a numbered item or a
  *   task with nothing after its marker, a heading of only `#`, a quote of only
- *   `>`. Nobody means to send one, and a renderer makes an empty block of it. */
+ *   `>`. Nobody means to send one, and a renderer makes an empty block of it.
+ * - A marker typed on its own, without the space a list item gets, is text:
+ *   `-` or `1.` alone sends `\-` or `1\.`, so it shows as it was typed.
+ * - Empty lines at the end go. */
 
 const PARSE_BUDGET = 1000;
 const HEADINGS = /^ATXHeading[1-6]$/;
@@ -33,12 +36,19 @@ function linkWithoutAddress(state: EditorState, node: SyntaxNode): { from: numbe
 	return { from: node.from, to: node.to, insert: state.sliceDoc(marks[0].to, marks[1].from) };
 }
 
+/** The marker of a list item that holds nothing at all, not even the space
+ *  after it: a `-` or `1.` that was typed as text. */
+function bareMark(state: EditorState, node: SyntaxNode): SyntaxNode | null {
+	const mark = node.name === 'ListItem' ? node.getChild('ListMark') : null;
+	return mark && mark.to === node.to && !/[ \t]/.test(state.sliceDoc(mark.to, mark.to + 1)) ? mark : null;
+}
+
 /** Whether a block holds nothing but its markers and white space. */
 function emptyBlock(state: EditorState, node: SyntaxNode): boolean {
 	const text = state.sliceDoc(node.from, node.to);
 	if (node.name === 'ListItem') {
 		const mark = node.getChild('ListMark');
-		return !!mark && !state.sliceDoc(mark.to, node.to).replace(/^\s*\[[ xX]\]/, '').trim();
+		return !!mark && !bareMark(state, node) && !state.sliceDoc(mark.to, node.to).replace(/^\s*\[[ xX]\]/, '').trim();
 	}
 	if (HEADINGS.test(node.name)) return !text.replace(/^#{1,6}/, '').replace(/(?:^|\s)#+\s*$/, '').trim();
 	if (node.name === 'Blockquote') return !text.replace(/^[ \t]*>/gm, '').trim();
@@ -76,6 +86,9 @@ function blockChanges(state: EditorState): { from: number; to: number }[] {
 	});
 	for (let number = 1; number <= state.doc.lines; number++) {
 		const line = state.doc.line(number);
+		// An indented line right under it is the text of the item.
+		const below = number < state.doc.lines ? state.doc.line(number + 1).text : '';
+		if (/^[ \t]+\S/.test(below)) continue;
 		if (EMPTY_ITEM_RE.test(line.text) && !inCodeBlock(state, line.from)) take(line.from, line.to);
 	}
 	const merged: { from: number; to: number }[] = [];
@@ -87,13 +100,35 @@ function blockChanges(state: EditorState): { from: number; to: number }[] {
 	return merged;
 }
 
+/** A backslash before each marker typed on its own: before the `.` or `)` of
+ *  a number, before a bullet. */
+function bareMarkChanges(state: EditorState): { from: number; insert: string }[] {
+	const changes: { from: number; insert: string }[] = [];
+	parsed(state).iterate({
+		enter: (ref) => {
+			if (ref.name !== 'ListItem') return undefined;
+			const mark = bareMark(state, ref.node);
+			if (mark) changes.push({ from: /\d/.test(state.sliceDoc(mark.from, mark.from + 1)) ? mark.to - 1 : mark.from, insert: '\\' });
+			return undefined;
+		},
+	});
+	return changes;
+}
+
+/** The white space at the end, unless it is in code. */
+function endChanges(state: EditorState): { from: number; to: number }[] {
+	const end = /\s*$/.exec(state.doc.toString())!;
+	if (!end[0] || inCodeBlock(state, end.index)) return [];
+	return [{ from: end.index, to: state.doc.length }];
+}
+
 /** The changes that make the text ready to send, in one set, or null when
  *  there is nothing to change. Each step reads the text the step before it
  *  left: `- []()` is an empty bullet once its link has gone. */
 export function sendChanges(state: EditorState): ChangeSet | null {
 	let all: ChangeSet | null = null;
 	let current = state;
-	for (const step of [emptyPairChanges, linkChanges, blockChanges]) {
+	for (const step of [emptyPairChanges, linkChanges, blockChanges, bareMarkChanges, endChanges]) {
 		const specs = step(current);
 		if (!specs.length) continue;
 		const changes = current.changes(specs);

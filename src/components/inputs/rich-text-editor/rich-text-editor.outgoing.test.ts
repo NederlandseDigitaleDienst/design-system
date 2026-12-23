@@ -52,6 +52,20 @@ describe('nldd-rich-text-editor: a link with neither text nor address', () => {
 		expect(el.value).toBe('Zie ');
 	});
 
+	it('stays while the caret is in its address, and keeps the address typed there', async () => {
+		el = await withValue('Zie ');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleLink();
+		select(el, 7);
+		await settled(el);
+		expect(el.value).toBe('Zie []()');
+		el.view.dispatch({ changes: { from: 7, insert: 'voorbeeld.nl' }, selection: { anchor: 19 }, userEvent: 'input.type' });
+		select(el, 0);
+		await settled(el);
+		expect(el.value).toBe('Zie [](https://voorbeeld.nl)');
+	});
+
 	it('comes back with undo, with the caret in it', async () => {
 		el = await withValue('Zie ');
 		el.view.contentDOM.focus();
@@ -107,6 +121,10 @@ describe('nldd-rich-text-editor: the text to send', () => {
 		['a heading of only # goes', '#', ''],
 		['a heading of only marks goes', 'Dakisolatie\n## #', 'Dakisolatie'],
 		['a quote of only > goes', '>', ''],
+		['a bullet typed on its own is text', '-', '\\-'],
+		['a number typed on its own is text', 'Kies\n\n1.', 'Kies\n\n1\\.'],
+		['empty lines at the end go, with the empty bullet before them', 'Zie [de notitie]() en\n\n- ', 'Zie de notitie en'],
+		['white space at the end goes', 'Dakisolatie  \n\n', 'Dakisolatie'],
 	])('%s', async (_name, value, sent) => {
 		el = await withValue(value);
 		expect(el._sendable()).toBe(sent);
@@ -119,9 +137,29 @@ describe('nldd-rich-text-editor: the text to send', () => {
 		['a rule', 'Dakisolatie\n\n---'],
 		['markers in code', '`- `\n\n```\n- \n#\n```'],
 		['a heading with text', '# Dakisolatie'],
+		['a bullet whose text is on the indented line under it', '- \n  vervolg'],
+		['an empty line at the end of code', '```\nx\n\n'],
 	])('keeps %s', async (_name, value) => {
 		el = await withValue(value);
 		expect(el._sendable()).toBe(value);
+	});
+
+	it('counts the scheme of the address the caret is still in, as the send writes it', async () => {
+		el = await withValue('Zie [x]()');
+		el.view.contentDOM.focus();
+		el.view.dispatch({ changes: { from: 8, insert: 'voorbeeld.nl' }, selection: { anchor: 20 }, userEvent: 'input.type' });
+		await settled(el);
+		expect(el.value).toBe('Zie [x](voorbeeld.nl)');
+		expect(el._sendable()).toBe('Zie [x](https://voorbeeld.nl)');
+		el._settle(true);
+		expect(el.value).toBe('Zie [x](https://voorbeeld.nl)');
+	});
+
+	it('tidies nothing in a readonly editor, neither what it counts nor what it sends', async () => {
+		el = await withValue('Dakisolatie\n- ', 'readonly');
+		expect(el._sendable()).toBe('Dakisolatie\n- ');
+		el._settle(true);
+		expect(el.value).toBe('Dakisolatie\n- ');
 	});
 
 	it('leaves the text alone while typing, and on a blur', async () => {

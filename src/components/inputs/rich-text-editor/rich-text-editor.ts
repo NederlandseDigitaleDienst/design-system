@@ -149,7 +149,7 @@
  * @attr {boolean} wrap - Wrap long lines (default true; prose wraps)
  * @attr {string} syntax - 'hidden' (default) or 'visible'. 'visible': every formatting mark stays in view, dimmed, a bullet as the character you typed (`-`, `*` or `+`), for people who write markdown. 'hidden': the marks of bold, italic, strikethrough, highlight, inline code, links and the `#` of a heading are hidden and come back where the caret or the selection touches that construct, so the text reads closer to the result while what you edit is still the markdown. A bullet reads as a dot, and shows its character on the line the caret is on. A quote reads as a line on the left per level, at the level the result gives each line, as in nldd-rich-text, with the spaces after a `>` beyond the first hidden and a missing one made room for, so every level is the same step; with the caret anywhere in it, its `>` marks and spaces show instead. A `---` line reads as a divider until the caret is on it, and a code block loses its closing ``` line until the caret is in it, since its own tint and edge already say what it is. Its opening line stays as the head of the block, with only the backticks hidden: the language as a label on the left, the copy button on the right. The numbers of a numbered list stay, in the color of the text: they are content. Read-only and disabled hide every mark, which makes a clean read view. The value is plain markdown either way.
  * @attr {boolean} annotatable - Enable the annotation overlay (off by default). Annotations only render when this is set.
- * @attr {boolean} enter-sends - Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Cmd/Ctrl+Enter sends too, also from a code block, except on a task line, where it checks the task. Set automatically by nldd-message-composer and nldd-message.
+ * @attr {boolean} enter-sends - Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Cmd/Ctrl+Enter sends too, also from a code block and with a typeahead open, except on a task line, where it checks the task. Set automatically by nldd-message-composer and nldd-message.
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Field name for form submission
  * @attr {string} input-id - Sets the id on the editable element. Set automatically by nldd-form-field.
@@ -178,7 +178,7 @@
  * @fires state-change - When the selection or content changes (detail: RichTextEditorState), for toolbar toggle state
  * @fires mention - When an @-mention is inserted (detail: MentionInsertedDetail with id, text, from, to; clean offsets, like getSelection())
  * @fires typeahead - When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)
- * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a link without an address keeps its text, and a bullet, task, heading or quote without text goes, line and all. Clearing it is up to whoever sends.
+ * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a pair pressed on and left empty goes, a link without an address keeps its text, a bullet, numbered item, task, heading or quote without text goes, line and all, and so do empty lines at the end. A `-` or `1.` typed on its own, without a space, goes as text. A readonly editor tidies nothing. Clearing it is up to whoever sends.
  * @fires annotation-click - When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it
  *
  * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
@@ -207,7 +207,7 @@ import {
 } from './rich-text-editor.mentions.js';
 import { dropEmptyPairs, repairHeldEmphasis } from './rich-text-editor.emphasis.js';
 import { sendChanges } from './rich-text-editor.outgoing.js';
-import { completeLinkDestination } from './rich-text-editor.link-destination.js';
+import { completeLinkDestination, pendingDestinationChanges } from './rich-text-editor.link-destination.js';
 import { setVariables, variableTokens, type RichTextEditorVariable } from './rich-text-editor.variables.js';
 import { spellcheck } from './rich-text-editor.spellcheck.js';
 import { annotations as annotationExtension, setAnnotations, currentAnnotations, type Annotation } from './rich-text-editor.annotations.js';
@@ -639,8 +639,12 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  left empty, also with the caret still in one, links without an address
 	 *  and blocks without text. See rich-text-editor.outgoing.ts. */
 	_sendable(): string {
-		const changes = this.view && sendChanges(this.view.state);
-		return changes ? stripSentinels(changes.apply(this.view!.state.doc).toString()) : this.value;
+		if (!this.view || this.view.state.readOnly) return this.value;
+		// The address being typed counts with the scheme it gets on the send.
+		const scheme = pendingDestinationChanges(this.view);
+		const state = scheme.length ? this.view.state.update({ changes: scheme }).state : this.view.state;
+		const changes = sendChanges(state);
+		return scheme.length || changes ? stripSentinels((changes ? changes.apply(state.doc) : state.doc).toString()) : this.value;
 	}
 
 	/** @internal Does what a blur does to the text before its value goes out

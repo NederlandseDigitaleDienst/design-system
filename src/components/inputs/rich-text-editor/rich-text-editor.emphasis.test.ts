@@ -524,7 +524,7 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		await Promise.resolve();
 		await waitForUpdate(el);
 		expect(el.value).toBe('Zie ****');
-		expect(el._sendable()).toBe('Zie ');
+		expect(el._sendable()).toBe('Zie');
 		cleanup(el);
 	});
 
@@ -536,7 +536,7 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		type(el, ' ');
 		el.toggleItalic();
 		expect(el.value).toBe('Hoi ** ****');
-		expect(el._sendable()).toBe('Hoi ');
+		expect(el._sendable()).toBe('Hoi');
 		cleanup(el);
 	});
 
@@ -624,7 +624,7 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		// other goes as any empty pair the caret is not in.
 		expect(el.value).toBe('Zie **** en ');
 		expect(el.view.state.selection.main.head).toBe(6);
-		expect(el._sendable()).toBe('Zie  en ');
+		expect(el._sendable()).toBe('Zie  en');
 		cleanup(el);
 	});
 

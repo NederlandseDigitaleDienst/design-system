@@ -72,14 +72,12 @@ function parsedTo(state: EditorState, pos: number) {
 	return ensureSyntaxTree(state, pos, PARSE_BUDGET) ?? syntaxTree(state);
 }
 
-/** Writes the scheme in front of each destination that starts at one of
- *  `starts` and still needs one, in one change: one step for Cmd/Ctrl+Z, and
- *  one tree to find them all in. */
-function complete(view: EditorView, starts: number[]): void {
-	const { state } = view;
-	if (state.readOnly || !starts.length) return;
+/** The scheme in front of each destination that starts at one of `starts`
+ *  and still needs one: one tree to find them all in. */
+function schemeChanges(state: EditorState, starts: number[]): { from: number; insert: string }[] {
+	if (state.readOnly || !starts.length) return [];
 	const tree = parsedTo(state, state.doc.lineAt(Math.max(...starts)).to);
-	const changes = starts.flatMap((from) => {
+	return starts.flatMap((from) => {
 		let node: SyntaxNode | null = tree.resolveInner(from, 1);
 		while (node && !(isDestination(node) && node.from === from)) node = node.parent;
 		if (!node) return [];
@@ -88,6 +86,11 @@ function complete(view: EditorView, starts: number[]): void {
 		if (href === text || !href.endsWith(text)) return [];
 		return [{ from, insert: href.slice(0, href.length - text.length) }];
 	});
+}
+
+/** Writes those schemes in one change: one step for Cmd/Ctrl+Z. */
+function complete(view: EditorView, starts: number[]): void {
+	const changes = schemeChanges(view.state, starts);
 	if (changes.length) view.dispatch({ changes, userEvent: 'input.link' });
 }
 
@@ -137,4 +140,11 @@ export function completeLinkDestination(view: EditorView): void {
 	if (!plugin || !editing) return;
 	plugin.editing = null;
 	complete(view, [editing.from]);
+}
+
+/** What completeLinkDestination() would write, without writing it: the text
+ *  that goes out is counted with its scheme. */
+export function pendingDestinationChanges(view: EditorView): { from: number; insert: string }[] {
+	const editing = view.plugin(linkDestination)?.editing;
+	return editing ? schemeChanges(view.state, [editing.from]) : [];
 }

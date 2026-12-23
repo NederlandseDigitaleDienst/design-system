@@ -406,7 +406,9 @@ const restoreOnUndo = invertedEffects.of((tr) => {
 /** Whether the caret is between the markers of `pair`. */
 function inside(state: EditorState, pair: EmptyPair): boolean {
 	const { empty, head } = state.selection.main;
-	return empty && head >= pair.from + pair.marker.length && head <= pair.to - closeOf(pair).length;
+	// A link has a second part to type in: its address, before the `)`.
+	const end = closeOf(pair).endsWith('()') ? pair.to - 1 : pair.to - closeOf(pair).length;
+	return empty && head >= pair.from + pair.marker.length && head <= end;
 }
 
 /** An empty pair goes with its spaces once the caret leaves it: no renderer
