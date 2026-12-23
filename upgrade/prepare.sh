@@ -110,9 +110,10 @@ sudo sysctl --quiet --write kernel.apparmor_restrict_unprivileged_userns=0
 # A plain clone, and not the checkout action. The token is asked for when git needs it and is
 # never written to disk, so a later step without it cannot push. And the action stops on a
 # repository whose tree holds a submodule without an address, which a real app turned out to have.
-# The history comes along without its files, for a merge with the branch of an open pull request.
+# The history comes along whole: a site generator may read it for the date of a page, and confined
+# code cannot fetch what is missing.
 gh auth setup-git
-git clone --quiet --filter=blob:none --branch "$BASE" "https://github.com/$REPOSITORY" "$PROJECT"
+git clone --quiet --branch "$BASE" "https://github.com/$REPOSITORY" "$PROJECT"
 cp "$PROJECT/.git/config" "$TOOLS/git-config"
 cd "$PROJECT"
 
@@ -139,5 +140,5 @@ fi
 remember MERGE "$merge"
 
 # The project as it was before the upgrade: where the pull request leaves the default branch, as
-# GitHub shows its diff. Checked out here, since a clone without files fetches them with the token.
+# GitHub shows its diff.
 git worktree add --quiet --detach "$TOOLS/before" "$(git merge-base "origin/$BASE" HEAD)"

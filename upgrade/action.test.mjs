@@ -133,12 +133,13 @@ function world() {
 describe('the action, step by step', { skip: process.platform !== 'linux' && 'the scripts use GNU tools: run this on Linux' }, () => {
 	it('opens a pull request with the version, the fixes, what is left and its state', () => {
 		const { run, state, show } = world();
-		const { upgrade } = run();
+		const { upgrade, tools } = run();
 		assert.equal(upgrade.changed, 'true');
 		const [pr] = state().prs;
 		assert.equal(pr.title, `chore: designsysteem naar ${version}`);
 		assert.match(pr.body, new RegExp(`^# Designsysteem van 0\\.20\\.0 naar ${version.replaceAll('.', '\\.')}\\n\\n- \\*\\*1 plek vraagt om een keuze`));
 		assert.deepEqual(readState(pr.body), { from: '0.20.0', places: { 'title-color-no-effect|page.html|nldd-title': 1 }, pending: [] });
+		assert.doesNotMatch(readFileSync(join(tools, 'git-config'), 'utf8'), /promisor|partialclone/i, 'the history is whole: a build that is confined cannot fetch it');
 		assert.match(show(BRANCH, 'page.html'), /size="display-2"/);
 		assert.match(show(BRANCH, 'package.json'), new RegExp(`"\\^${version}"`));
 	});

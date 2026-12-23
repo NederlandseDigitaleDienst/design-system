@@ -45,6 +45,14 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(readFileSync(output, 'utf8'), '');
 	});
 
+	it('shows the credentials of the runner as empty', () => {
+		const files = ['.docker/config.json', '.ssh/id_ed25519', 'actions-runner/extracted/.credentials', 'actions-runner/extracted/.runner'];
+		const { stdout, status, stderr } = run(`for file in ${files.join(' ')}; do mkdir -p "$HOME/\${file%/*}"; echo secret > "$HOME/$file"; done
+			confine -- sh -c 'cd "$HOME"; cat "$@"; echo "read $#"' sh ${files.join(' ')}`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, `read ${files.length}\n`);
+	});
+
 	it('gives no token, and the caches to the next command that is confined', () => {
 		const { stdout } = run(`confine -- sh -c 'echo "[$GH_TOKEN][$GITHUB_ENV]"; echo kept > "$HOME/.npm/x"'\nconfine -- sh -c 'cat "$HOME/.npm/x"'`);
 		assert.equal(stdout, '[][]\nkept\n');

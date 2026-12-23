@@ -37,18 +37,26 @@ export PATH="${NLDD_SYSTEM_PATH:-${NODE%/*}:/usr/bin:/bin}"
 git() { command git -c core.hooksPath=/dev/null "$@"; }
 output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 
+# The files of the runner that hold a credential, one per line: its own, and those of the tools on it.
+# The network is open to code of the project, so what it can read it can send.
+credentials() {
+	find "$HOME/actions-runner" "${RUNNER_TEMP%/*/*}" -maxdepth 2 -type f \( -name '.credentials*' -o -name .runner \) 2> /dev/null || true
+	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.git-credentials" -type f 2> /dev/null || true
+}
+
 # confine <directory>... -- <command>
 #
 # Everything is read-only except the directories named. The caches in the home directory are others
 # than those of the runner, so nothing left there reaches a later step. The history of the project
 # stays as it is, the files through which a step reaches the next are out of reach, and no token is in
-# the environment. The network stays, because a build installs what it needs.
+# the environment. The credentials of the runner read as empty. The network stays, because a build installs what it needs.
 confine() {
-	local binds=() dir
+	local binds=() dir file
 	for dir in .cache .npm .local; do
 		mkdir -p "$HOME/$dir" "$TOOLS/home/$dir"
 		binds+=(--bind "$TOOLS/home/$dir" "$HOME/$dir")
 	done
+	while read -r file; do binds+=(--ro-bind /dev/null "$file"); done < <(credentials | sort --unique)
 	while [ "$1" != -- ]; do
 		mkdir -p "$1"
 		binds+=(--bind "$1" "$1")

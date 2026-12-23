@@ -31,9 +31,9 @@ printf '#!/bin/sh\nif [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" 
 chmod +x "$TOOLS/sees-key.sh"
 # In the sandbox a build may write to its caches in the home directory, and to nothing else outside the clone.
 mkdir -p "$HOME/.npm" "$HOME/.cache"
-jq --null-input --arg hook "$TOOLS/sees-key.sh" --arg home "$HOME" --arg work "$WORK" --argjson sandboxed "$sandboxed" '{
+jq --null-input --arg hook "$TOOLS/sees-key.sh" --arg home "$HOME" --arg work "$WORK" --argjson sandboxed "$sandboxed" --arg hidden "$(credentials | sort --unique)" '{
 	hooks: { SessionStart: [{ hooks: [{ type: "command", command: $hook }] }] },
-	sandbox: { enabled: $sandboxed, filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work] } }
+	sandbox: { enabled: $sandboxed, filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work], denyRead: ($hidden | split("\n") | map(select(. != ""))) } }
 }' > "$TOOLS/settings.json"
 
 # The sandbox puts an empty, locked file in the project for each protected path that is not
