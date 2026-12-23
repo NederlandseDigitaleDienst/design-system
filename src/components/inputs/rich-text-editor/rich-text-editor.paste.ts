@@ -28,21 +28,35 @@ const EMPTY_ITEM_RE = /^( *)([-*+]|\d{1,9}[.)]) $/;
 /** The start of a block: a heading, quote, table, code block or list. */
 const BLOCK_START_RE = /^(?:#{1,6}[ \t]|>|\||```|~~~|[-*+][ \t]|\d{1,9}[.)][ \t])/;
 
-/** Formatted text that starts with a block, on lines of its own when it lands
- *  in a line with text: `## Kop` after `Zie ` would be no heading. A list
- *  pasted at the end of a line is left to planPaste(), which starts it on the
- *  next line, and so is one on an empty item. */
+/** Formatted text that starts or ends with a block, on lines of its own when
+ *  it lands among text: `## Kop` after `Zie ` would be no heading, and text
+ *  right after a quote, table or list would be part of it. A table also needs
+ *  an empty line before it. A list pasted at the end of a line is left to
+ *  planPaste(), which starts it on the next line, and so is one on an empty
+ *  item. */
 export function onLinesOfItsOwn(state: EditorState, markdown: string): string {
-	if (!BLOCK_START_RE.test(markdown)) return markdown;
+	const lines = markdown.split('\n');
+	const first = lines[0];
+	const last = lines[lines.length - 1].trimStart();
+	const startsBlock = BLOCK_START_RE.test(first);
+	const endsBlock = BLOCK_START_RE.test(last);
+	if (!startsBlock && !endsBlock) return markdown;
 	const { from, to } = state.selection.main;
 	const line = state.doc.lineAt(from);
 	const end = state.doc.lineAt(to);
 	const before = line.text.slice(0, from - line.from);
 	const after = end.text.slice(to - end.from);
 	if (EMPTY_ITEM_RE.test(before)) return markdown;
-	const list = /^(?:[-*+]|\d{1,9}[.)])[ \t]/.test(markdown);
-	if (list && before.trim() && !after.trim() && markdown.includes('\n')) return markdown;
-	return `${before.trim() ? '\n' : ''}${markdown}${after.trim() ? '\n' : ''}`;
+	const list = /^(?:[-*+]|\d{1,9}[.)])[ \t]/.test(first);
+	if (startsBlock && list && before.trim() && !after.trim() && markdown.includes('\n')) return markdown;
+	// Text before it on this line, or right above it.
+	const textBefore = before.trim() !== '' || (!before && line.number > 1 && state.doc.line(line.number - 1).text.trim() !== '');
+	const textAfter = after.trim() !== '' || (!after && end.number < state.doc.lines && state.doc.line(end.number + 1).text.trim() !== '');
+	const apart = first.startsWith('|');
+	const head = startsBlock && textBefore ? (before.trim() ? '\n' : '') + (apart ? '\n' : '') : '';
+	const continues = /^(?:>|\||[-*+][ \t]|\d{1,9}[.)][ \t])/.test(last);
+	const tail = endsBlock && textAfter ? (after.trim() ? '\n' : '') + (continues ? '\n' : '') : '';
+	return `${head}${markdown}${tail}`;
 }
 
 /** Leading tabs as four columns each. */

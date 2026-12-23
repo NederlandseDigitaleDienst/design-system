@@ -290,11 +290,35 @@ describe('nldd-rich-text-editor paste of formatted text', () => {
 		cleanup(el);
 		await editor('tekst', 0);
 		paste('<blockquote><p><b>Citaat</b></p></blockquote>', 'Citaat');
-		expect(doc()).toBe('> **Citaat**\ntekst');
+		expect(doc()).toBe('> **Citaat**\n\ntekst');
 		cleanup(el);
 		await editor('Zie  hier', 4);
 		paste('<table><tr><th>A</th></tr><tr><td>1</td></tr></table>', 'A\n1');
-		expect(doc()).toBe('Zie \n| A |\n| --- |\n| 1 |\n hier');
+		expect(doc()).toBe('Zie \n\n| A |\n| --- |\n| 1 |\n\n hier');
+		cleanup(el);
+		await editor('tekst', 0);
+		paste('<ul><li>a</li><li>b</li></ul>', 'a\nb');
+		expect(doc()).toBe('- a\n- b\n\ntekst');
+	});
+
+	it('keeps the text after a paste that ends in a block out of that block', async () => {
+		await editor('Zie  hier', 4);
+		paste('<p>Eerst</p><ul><li>a</li><li>b</li></ul>', 'Eerst\na\nb');
+		expect(doc()).toBe('Zie Eerst\n\n- a\n- b\n\n hier');
+		cleanup(el);
+		await editor('Zie  hier', 4);
+		paste('<p><b>Eerst</b></p><h2>Kop</h2>', 'Eerst\nKop');
+		expect(doc()).toBe('Zie **Eerst**\n\n## Kop\n hier');
+		cleanup(el);
+		await editor('\ntekst', 0);
+		paste('<p>Eerst</p><blockquote><p>Citaat</p></blockquote>', 'Eerst\nCitaat');
+		expect(doc()).toBe('Eerst\n\n> Citaat\n\ntekst');
+	});
+
+	it('puts an empty line before a table under a line of text', async () => {
+		await editor('Zie\n');
+		paste('<table><tr><th>A</th></tr><tr><td>1</td></tr></table>', 'A\n1');
+		expect(doc()).toBe('Zie\n\n| A |\n| --- |\n| 1 |');
 	});
 
 	it('pastes one cell of a spreadsheet as its text', async () => {
@@ -310,6 +334,12 @@ describe('nldd-rich-text-editor paste of formatted text', () => {
 <p class=MsoListParagraphCxSpLast style='margin-left:.5in;mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>·<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp; </span></span><![endif]>Warmtepomp</p>
 <p class=MsoListParagraph style='mso-list:l1 level1 lfo2'><![if !supportLists]><span style='mso-list:Ignore'>1.<span>&nbsp;&nbsp; </span></span><![endif]><i>Eerst</i></p>`, 'Dakisolatie\nOfferte\nWarmtepomp\nEerst');
 		expect(doc()).toBe('- **Dakisolatie**\n  - Offerte\n- Warmtepomp\n\n1. *Eerst*');
+	});
+
+	it('nests a level Word skips one deeper, and numbers a list of 1.1.', async () => {
+		await editor('');
+		paste(`<p style='mso-list:l0 level1 lfo1'><span style='mso-list:Ignore'>1.<span>&nbsp; </span></span>Hoofdstuk</p><p style='mso-list:l0 level2 lfo1'><span style='mso-list:Ignore'>1.1.<span>&nbsp; </span></span>Paragraaf</p><p style='mso-list:l0 level4 lfo1'><span style='mso-list:Ignore'>§<span>&nbsp; </span></span>Diep</p><p style='mso-list:l0 level4 lfo1'><span style='mso-list:Ignore'>§<span>&nbsp; </span></span>Ook diep</p><p style='mso-list:l0 level2 lfo1'><span style='mso-list:Ignore'>1.2.<span>&nbsp; </span></span>Tweede</p><p style='mso-list:l0 level1 lfo1'><span style='mso-list:Ignore'>2.<span>&nbsp; </span></span>Slot</p>`, 'x');
+		expect(doc()).toBe('1. Hoofdstuk\n   1. Paragraaf\n      - Diep\n      - Ook diep\n   2. Tweede\n2. Slot');
 	});
 
 	it('keeps bold, italic and struck text that Google Docs writes in the style of a span', async () => {

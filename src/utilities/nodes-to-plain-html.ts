@@ -168,10 +168,12 @@ export function toPlainText(nodes: Iterable<Node>): string {
 /** The paragraphs Word and Outlook write for a list, as the list they are: a
  *  `<p>` with `mso-list:l0 level1` in its style and the bullet or number in a
  *  span of its own. Paragraphs of the same list right after each other are one
- *  list, nested by their level; a number or letter makes it a numbered one. */
+ *  list, nested by their level, at most one deeper than the item before; a
+ *  number or letter makes it a numbered one, also `1.1.`. */
 function wordLists(body: HTMLElement): void {
 	const document = body.ownerDocument;
-	let current: { id: string; root: Element; lists: Element[] } | null = null;
+	// Each open list with the Word level of its items.
+	let current: { id: string; root: Element; lists: Element[]; levels: number[] } | null = null;
 	for (const paragraph of body.querySelectorAll<HTMLElement>('[style*="mso-list"]')) {
 		const found = /mso-list:\s*(l\d+)\s+level(\d+)/i.exec(paragraph.getAttribute('style')!);
 		if (!found) continue;
@@ -179,20 +181,27 @@ function wordLists(body: HTMLElement): void {
 		const mark = [...paragraph.querySelectorAll('[style]')].find((span) => /mso-list:\s*ignore/i.test(span.getAttribute('style')!));
 		const marker = mark?.textContent!.replace(/[\s\u00a0]/g, '') ?? '';
 		mark?.remove();
-		const kind = /^\w{1,4}[.)]$/.test(marker) ? 'ol' : 'ul';
+		const kind = /^(?:\w{1,4}[.)])+$/.test(marker) ? 'ol' : 'ul';
 		let previous = paragraph.previousElementSibling;
 		if (current && previous !== current.root) previous = null;
 		if (!current || current.id !== id || !previous) {
 			const root = document.createElement(kind);
 			paragraph.before(root);
-			current = { id, root, lists: [root] };
+			current = { id, root, lists: [root], levels: [Number(level)] };
 		}
-		const depth = Math.max(1, Number(level));
-		current.lists.length = Math.min(current.lists.length, depth);
-		while (current.lists.length < depth) {
+		// Back up to a list of this level or less deep. A deeper one is one list
+		// deeper, also when Word skips a level, which has no item to hang in.
+		const depth = Number(level);
+		while (current.levels.length > 1 && current.levels.at(-1)! > depth) {
+			current.levels.pop();
+			current.lists.pop();
+		}
+		if (depth < current.levels[0]) current.levels[0] = depth;
+		if (depth > current.levels.at(-1)!) {
 			const parent = current.lists.at(-1)!;
 			const item = parent.lastElementChild ?? parent.appendChild(document.createElement('li'));
 			current.lists.push(item.appendChild(document.createElement(kind)));
+			current.levels.push(depth);
 		}
 		const item = document.createElement('li');
 		item.append(...paragraph.childNodes);
