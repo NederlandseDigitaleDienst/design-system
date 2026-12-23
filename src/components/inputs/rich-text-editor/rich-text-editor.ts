@@ -199,7 +199,7 @@ import {
 	type Typeahead,
 	type TypeaheadChoice,
 } from './rich-text-editor.mentions.js';
-import { dropEmptyPair, repairHeldEmphasis, withoutEmptyPair } from './rich-text-editor.emphasis.js';
+import { dropEmptyPairs, repairHeldEmphasis, withoutEmptyPairs } from './rich-text-editor.emphasis.js';
 import { completeLinkDestination } from './rich-text-editor.link-destination.js';
 import { setVariables, variableTokens, type RichTextEditorVariable } from './rich-text-editor.variables.js';
 import { spellcheck } from './rich-text-editor.spellcheck.js';
@@ -620,10 +620,10 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		completeLinkDestination(view);
 	}
 
-	/** @internal The text there is to send: without a pair pressed on and
-	 *  left empty, with the caret still in it. */
+	/** @internal The text there is to send: without the pairs pressed on and
+	 *  left empty, also with the caret still in one. */
 	_sendable(): string {
-		return (this.view && withoutEmptyPair(this.view.state)) ?? this.value;
+		return (this.view && withoutEmptyPairs(this.view.state)) ?? this.value;
 	}
 
 	/** @internal Does what a blur does to the text before its value goes out
@@ -631,8 +631,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  takes no focus. */
 	_settle(): void {
 		if (!this.view) return;
-		// A pair pressed on and left empty is nothing to send.
-		dropEmptyPair(this.view);
+		// Pairs pressed on and left empty are nothing to send.
+		dropEmptyPairs(this.view);
 		// The text can stay, and the next word goes after the space.
 		repairHeldEmphasis(this.view, false);
 		completeLinkDestination(this.view);

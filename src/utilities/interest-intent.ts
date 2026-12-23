@@ -43,11 +43,6 @@ export class InterestIntent {
 		return this._focused;
 	}
 
-	/** Whether Escape keeps it away. */
-	get dismissed(): boolean {
-		return this._dismissed;
-	}
-
 	get wanted(): boolean {
 		return (this.options.available?.() ?? true) && !this._dismissed
 			&& (this._hovered || this._focused || this._held);
@@ -123,15 +118,12 @@ export class InterestIntent {
 		this.update();
 	}
 
-	/** Forget everything, without showing or hiding: for a new overlay or a
-	 *  disconnect. `keepDismissed` keeps an Escape in force until the pointer
-	 *  and focus have both left, for a control that only stops showing: it
-	 *  keeps the keyboard focus too, as only a blur says that left. */
-	reset({ keepDismissed = false } = {}): void {
+	/** Forget everything, without showing or hiding: for a new overlay or a disconnect. */
+	reset(): void {
 		this._hovered = false;
-		this._focused = keepDismissed && this._focused;
+		this._focused = false;
 		this._held = false;
-		this._dismissed = keepDismissed && this._dismissed;
+		this._dismissed = false;
 		this._clearShow();
 		this._clearHide();
 	}

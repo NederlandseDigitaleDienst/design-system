@@ -1,5 +1,5 @@
-import { EditorSelection, EditorState, StateEffect, StateField, type ChangeSpec, type Extension, type TransactionSpec } from '@codemirror/state';
-import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
+import { EditorSelection, EditorState, Prec, StateEffect, StateField, type ChangeSpec, type Extension, type TransactionSpec } from '@codemirror/state';
+import { EditorView, ViewPlugin, keymap, type ViewUpdate } from '@codemirror/view';
 import type { SyntaxNode } from '@lezer/common';
 import { enclosingNamed, enclosingNode } from './rich-text-editor.syntax.js';
 
@@ -52,9 +52,6 @@ export interface HeldEmphasis {
 	/** The tree parses the node right now, so the styling is its own and nothing
 	 *  is held. Remembered so the hold can take over the moment it stops. */
 	live: boolean;
-	/** The spaces the press that put the empty pair down put beside it, which
-	 *  go with the pair when it is left empty. */
-	spaced?: { before: boolean; after: boolean };
 }
 
 /** Starts a hold on markers just written around an empty selection: `****`
@@ -256,17 +253,8 @@ const repairOnRelease = ViewPlugin.fromClass(class {
 		const held = this.pending;
 		this.pending = null;
 		if (!held || this.destroyed || this.view.state.readOnly) return;
-		// Bold with nothing typed in it: the caret left an empty pair, which no
-		// renderer makes anything of. Not on blur, where a toolbar click is
-		// about to add a second format to the first. The spaces the press put
-		// beside it go too.
-		if (this.view.state.sliceDoc(held.from, held.to) === held.marker + held.marker) {
-			const { state } = this.view;
-			const from = held.from - (held.spaced?.before && state.sliceDoc(held.from - 1, held.from) === ' ' ? 1 : 0);
-			const to = held.to + (held.spaced?.after && state.sliceDoc(held.to, held.to + 1) === ' ' ? 1 : 0);
-			this.view.dispatch({ changes: { from, to }, userEvent: 'input.emphasis' });
-			return;
-		}
+		// Bold with nothing typed in it: dropOnLeave takes it away.
+		if (this.view.state.sliceDoc(held.from, held.to) === held.marker + held.marker) return;
 		const spec = repairSpec(this.view.state, held, false);
 		if (spec) this.view.dispatch(spec);
 	}
@@ -276,50 +264,136 @@ const repairOnRelease = ViewPlugin.fromClass(class {
 	}
 });
 
-/** An empty pair a press put down, with whether it put a space beside it,
- *  because a pair against a run that closes or opens there would break it. */
+/** A pair a press put down around nothing, with whether it put a space beside
+ *  it, because a pair against a run that closes or opens there would break it. */
 export interface EmptyPair {
 	from: number;
 	to: number;
+	marker: string;
 	before: boolean;
 	after: boolean;
 }
 
 export const putEmptyPair = StateEffect.define<EmptyPair>();
 
-/** Holds that pair while the caret stays in it and nothing is typed, so a
- *  second press takes the space along with the pair, and never one you typed,
- *  and a send leaves it out. */
-export const emptyPairField = StateField.define<EmptyPair | null>({
-	create: () => null,
-	update(value, tr) {
-		const set = tr.effects.find((effect) => effect.is(putEmptyPair));
-		if (set) return set.value;
-		if (!value || tr.docChanged) return null;
-		const { empty, head } = tr.state.selection.main;
-		return empty && head > value.from && head < value.to ? value : null;
+/** Whether the markers of `pair` are still at its edges. */
+function intact(state: EditorState, pair: EmptyPair): boolean {
+	const len = pair.marker.length;
+	return pair.to - pair.from >= 2 * len
+		&& state.sliceDoc(pair.from, pair.from + len) === pair.marker
+		&& state.sliceDoc(pair.to - len, pair.to) === pair.marker;
+}
+
+/** Every pair a press put down, followed through the edits for as long as its
+ *  markers stay: bold and then italic puts down two. Whether one is still
+ *  empty is asked of the text when it counts. */
+export const emptyPairsField = StateField.define<readonly EmptyPair[]>({
+	create: () => [],
+	update(pairs, tr) {
+		const mapped = tr.docChanged
+			? pairs.map((pair) => ({ ...pair, from: tr.changes.mapPos(pair.from, 1), to: tr.changes.mapPos(pair.to, -1) }))
+			: [...pairs];
+		for (const effect of tr.effects) if (effect.is(putEmptyPair)) mapped.push(effect.value);
+		return tr.docChanged || mapped.length !== pairs.length ? mapped.filter((pair) => intact(tr.state, pair)) : pairs;
 	},
 });
 
-/** The empty pair the caret is in, with the spaces the press put beside it. */
-function emptyPairRange(state: EditorState): { from: number; to: number } | null {
-	const pair = state.field(emptyPairField, false);
-	if (!pair) return null;
-	return { from: pair.from - (pair.before ? 1 : 0), to: pair.to + (pair.after ? 1 : 0) };
+/** The pairs that hold nothing but other empty pairs, each with the spaces its
+ *  press put beside it. */
+function emptyRanges(state: EditorState): { pair: EmptyPair; from: number; to: number }[] {
+	const pairs = [...state.field(emptyPairsField, false) ?? []].sort((one, two) => (one.to - one.from) - (two.to - two.from));
+	const empty: { pair: EmptyPair; from: number; to: number }[] = [];
+	for (const pair of pairs) {
+		const len = pair.marker.length;
+		let at = pair.from + len;
+		for (const inner of [...empty].sort((one, two) => one.from - two.from)) {
+			if (inner.from === at && inner.to <= pair.to - len) at = inner.to;
+		}
+		if (at !== pair.to - len) continue;
+		const from = pair.from - (pair.before && state.sliceDoc(pair.from - 1, pair.from) === ' ' ? 1 : 0);
+		const to = pair.to + (pair.after && state.sliceDoc(pair.to, pair.to + 1) === ' ' ? 1 : 0);
+		empty.push({ pair, from, to });
+	}
+	return empty;
 }
 
-/** The text without the empty pair the caret is in, or null without one. */
-export function withoutEmptyPair(state: EditorState): string | null {
-	const range = emptyPairRange(state);
-	if (!range) return null;
-	const text = state.doc.toString();
-	return text.slice(0, range.from) + text.slice(range.to);
+/** The outermost empty pairs, as changes that take them away. */
+function emptyChanges(state: EditorState, keep?: (pair: EmptyPair) => boolean): { from: number; to: number }[] {
+	const ranges = emptyRanges(state).filter((range) => !keep?.(range.pair)).sort((one, two) => one.from - two.from);
+	const outer: { from: number; to: number }[] = [];
+	for (const range of ranges) {
+		const last = outer[outer.length - 1];
+		if (last && range.from < last.to) last.to = Math.max(last.to, range.to);
+		else outer.push({ from: range.from, to: range.to });
+	}
+	return outer;
 }
 
-/** Takes away the empty pair the caret is in, as its value goes out. */
-export function dropEmptyPair(view: EditorView): void {
-	const range = emptyPairRange(view.state);
-	if (range) view.dispatch({ changes: range, selection: { anchor: range.from }, userEvent: 'input.emphasis' });
+/** The empty pair put down at `from`–`to`, if the editor put it there. */
+export function emptyPairAt(state: EditorState, from: number, to: number): EmptyPair | null {
+	return state.field(emptyPairsField, false)?.find((pair) => pair.from === from && pair.to === to) ?? null;
 }
 
-export const heldEmphasis: Extension = [heldEmphasisField, repairOnRelease, emptyPairField];
+/** The text without the empty pairs a press put down, or null without them. */
+export function withoutEmptyPairs(state: EditorState): string | null {
+	const changes = emptyChanges(state);
+	return changes.length ? state.changes(changes).apply(state.doc).toString() : null;
+}
+
+/** Takes away every empty pair a press put down, as the value goes out. */
+export function dropEmptyPairs(view: EditorView): void {
+	const changes = emptyChanges(view.state);
+	if (changes.length) view.dispatch({ changes, userEvent: 'input.emphasis' });
+}
+
+/** Whether the caret is between the markers of `pair`. */
+function inside(state: EditorState, pair: EmptyPair): boolean {
+	const { empty, head } = state.selection.main;
+	return empty && head >= pair.from + pair.marker.length && head <= pair.to - pair.marker.length;
+}
+
+/** An empty pair goes with its spaces once the caret leaves it: no renderer
+ *  makes anything of it. Not on blur, where a toolbar click is about to add a
+ *  second format to the first. A dispatch during an update is an error, so it
+ *  waits for the update to finish, and a microtask lands before the paint. */
+const dropOnLeave = ViewPlugin.fromClass(class {
+	private destroyed = false;
+
+	constructor(private readonly view: EditorView) {}
+
+	update(update: ViewUpdate): void {
+		if (!update.selectionSet || !update.state.field(emptyPairsField).length) return;
+		queueMicrotask(() => {
+			if (this.destroyed || this.view.state.readOnly) return;
+			const { state } = this.view;
+			const changes = emptyChanges(state, (pair) => inside(state, pair));
+			if (changes.length) this.view.dispatch({ changes, userEvent: 'input.emphasis' });
+		});
+	}
+
+	destroy(): void {
+		this.destroyed = true;
+	}
+});
+
+/** Backspace or Delete with the caret in an empty pair takes the pair away,
+ *  with the spaces its press put beside it: the innermost one, so bold and
+ *  italic go one press at a time. */
+function deleteEmptyPair(view: EditorView): boolean {
+	const { state } = view;
+	if (state.readOnly) return false;
+	const { empty, head } = state.selection.main;
+	if (!empty) return false;
+	const range = emptyRanges(state).find(({ pair }) => head === pair.from + pair.marker.length && head === pair.to - pair.marker.length);
+	if (!range) return false;
+	view.dispatch({ changes: { from: range.from, to: range.to }, selection: { anchor: range.from }, userEvent: 'delete.emphasis' });
+	return true;
+}
+
+export const heldEmphasis: Extension = [
+	heldEmphasisField,
+	repairOnRelease,
+	emptyPairsField,
+	dropOnLeave,
+	Prec.high(keymap.of([{ key: 'Backspace', run: deleteEmptyPair }, { key: 'Delete', run: deleteEmptyPair }])),
+];

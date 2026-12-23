@@ -389,6 +389,40 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		}
 	});
 
+	it('takes away every pair pressed on and left empty once the caret leaves, code too', async () => {
+		for (const toggles of [['toggleBold', 'toggleItalic'], ['toggleInlineCode'], ['toggleStrikethrough', 'toggleBold']] as const) {
+			const el = await withValue('Zie en');
+			el.view.contentDOM.focus();
+			select(el, 4);
+			for (const toggle of toggles) el[toggle]();
+			expect(el.value, toggles.join()).not.toBe('Zie en');
+			select(el, 0);
+			await Promise.resolve();
+			await waitForUpdate(el);
+			expect(el.value, toggles.join()).toBe('Zie en');
+			cleanup(el);
+		}
+	});
+
+	it('takes an empty pair away with Backspace or Delete, the innermost first, with the space its press put beside it', async () => {
+		const press = (el: Api, key: string): void => {
+			el.view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+		};
+		for (const key of ['Backspace', 'Delete']) {
+			const el = await withValue('Zie **a** en');
+			el.view.contentDOM.focus();
+			select(el, 9);
+			el.toggleBold();
+			el.toggleItalic();
+			press(el, key);
+			expect(el.value, key).toBe('Zie **a** **** en');
+			press(el, key);
+			expect(el.value, key).toBe('Zie **a** en');
+			expect(el.view.state.selection.main.head, key).toBe(9);
+			cleanup(el);
+		}
+	});
+
 	it('keeps the pair once something is typed in it', async () => {
 		const el = await withValue('Ontwikkeling en onderhoud');
 		el.view.contentDOM.focus();
