@@ -802,12 +802,18 @@ function block(element: Element, escape: boolean): string[] {
 					terms.push({ term: term ? `- ${term}:` : '-', descriptions: [] });
 				} else {
 					if (!terms.length) terms.push({ term: '-', descriptions: [] });
-					// A list is what the HTML says, not text that starts with a number.
-					const first = [...part.childNodes].find((node) => isElement(node) || node.textContent?.trim());
-					const list = first !== undefined && isElement(first) && (first.localName === 'ul' || first.localName === 'ol');
+					const parts = blocks(part, escape);
+					// One without text is no description.
+					if (!parts.length) continue;
 					// Blocks in it stay apart: text after a list is not its last item. Right
 					// under text only a list is a block of its own, as in an item.
-					const text = blocks(part, escape).reduce((all, block) => `${all}${/^(?:-|1\.) /.test(block) ? '\n' : '\n\n'}${block}`);
+					const text = parts.reduce((all, block) => `${all}${/^(?:-|1\.) /.test(block) ? '\n' : '\n\n'}${block}`);
+					// A list is what the HTML says, also in an element around it, not text
+					// that starts with a number.
+					let first: Node | undefined = part;
+					do first = [...first.childNodes].find((node) => isElement(node) || node.textContent?.trim());
+					while (first && isElement(first) && BLOCK.has(first.localName) && !['ul', 'ol', 'dl'].includes(first.localName));
+					const list = first !== undefined && isElement(first) && ['ul', 'ol', 'dl'].includes(first.localName);
 					terms.at(-1)!.descriptions.push({ text, list });
 				}
 			}
