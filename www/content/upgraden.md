@@ -22,7 +22,7 @@ Een keuze maakt hij nooit. Waar de bron niet zegt wat er komt te staan, staat de
 Met `--report` schrijft de opdracht het verslag naar een bestand. Dat is de tekst van een pull request.
 
 ```bash
-npx @nldd/design-system@latest upgrade --install --report upgrade.md
+npx @nldd/design-system@latest upgrade --install full --report upgrade.md
 ```
 
 - **Nog te doen.** Plekken waar iemand moet kiezen. Een fout breekt iets, een waarschuwing hoort bij deze upgrade.
@@ -30,14 +30,14 @@ npx @nldd/design-system@latest upgrade --install --report upgrade.md
 - **Brekende wijzigingen onderweg.** De wijzigingen uit de changelog die een component noemen dat je gebruikt.
 - **Stond er al.** Waarschuwingen die je project al had. Ze horen niet bij deze upgrade.
 
-Met `--install` installeert hij ook de afhankelijkheden, zonder hun scripts. Dan leest de linter de typen van je project. In een React-app maakt dat veel plekken op de lijst zeker.
+Met `--install full` installeert hij ook de afhankelijkheden, zonder hun scripts. Dan leest de linter de typen van je project. In een React-app maakt dat veel plekken op de lijst zeker.
 
 ## De lijst afwerken
 
 Dat doe je zelf, of met de skill `nldd-design-upgrade` in Claude Code of Cursor. Bewaar de eerste run als JSON, dan zie je daarna wat er nog openstaat:
 
 ```bash
-npx @nldd/design-system@latest upgrade --install --format json > upgrade.json
+npx @nldd/design-system@latest upgrade --install full --format json > upgrade.json
 # de lijst afwerken
 npx @nldd/design-system@latest upgrade --since upgrade.json --report upgrade.md
 ```
@@ -78,6 +78,7 @@ on:
 jobs:
   upgrade:
     runs-on: ubuntu-latest
+    concurrency: nldd-upgrade
     permissions:
       contents: write
       pull-requests: write
@@ -113,6 +114,8 @@ Soms kan een upgrade niet goed binnen wat het designsysteem biedt: na de upgrade
 - **Een blokkerende bevinding zet de pull request op concept**, met bovenaan dat hij wacht op het designsysteem. Merge hem niet eerder.
 - **De eerste run na de release die het oplost**, zet hem weer op klaar. Tot dan staat de bevinding in de tekst van de pull request, met het issue erbij.
 - **Een bevinding die niet blokkeert**, wordt alleen gemeld.
+
+Is het issue gesloten als dubbel, dan telt het issue waar het naar verwijst.
 
 Draai je de action zelf, dan krijg je per bevinding een link die het issue ingevuld opent. Lees het na en open het. Staat je repository op de lijst van het designsysteem, dan doet de vloot dat voor je: zie hieronder.
 

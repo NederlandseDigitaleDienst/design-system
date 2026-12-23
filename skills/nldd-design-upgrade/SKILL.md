@@ -29,7 +29,7 @@ Een upgrade heeft twee delen. Wat zeker is, doet een opdracht. Wat een keuze vra
 ### 1. Laat de opdracht het zekere deel doen
 
 ```sh
-npx @nldd/design-system@<doelversie> upgrade --install --report upgrade.md
+npx @nldd/design-system@<doelversie> upgrade --install full --report upgrade.md
 ```
 
 Kies de doelversie één keer, bijvoorbeeld `0.27.1`, en gebruik die in elke stap. Met `@latest` krijg je wat vandaag de nieuwste is. De opdracht upgradet naar zijn eigen versie, want een linter kent de API van de versie waar hij bij hoort.
@@ -37,7 +37,7 @@ Kies de doelversie één keer, bijvoorbeeld `0.27.1`, en gebruik die in elke sta
 Hij doet vier dingen, in het hele project:
 
 - **De versie ophogen op elke plek die hij kent**: de naam van het pakket als sleutel in JSON (een afhankelijkheid, een override, een resolution), een adres of opdracht met `@nldd/design-system@<versie>` erin, het adres van de tarball, en een eigen JSON-bestand dat de versie vastlegt. Staat daar een hash bij, dan gaat de versie alleen omhoog als die hash de hash van het pakket is, en krijgt hij die van de nieuwe versie. Een adres in een tag met `integrity` laat hij staan, want dat is de hash van één bestand. Het verslag noemt wat bleef staan.
-- **De lockfile herschrijven**, met npm, pnpm, yarn of bun. Met `--install` installeert hij ook wat erin staat, zonder scripts van afhankelijkheden. Doe dat in een app met React en TypeScript: met de typen van het project erbij weet de linter dat `{rij.label}` tekst is, en dan past hij zelf aan wat anders een plek op de lijst was. Zonder `--install` gebruikt hij de `node_modules` die er staan.
+- **De lockfile herschrijven**, met npm, pnpm, yarn of bun. Met `--install full` installeert hij ook wat erin staat, zonder scripts van afhankelijkheden. Doe dat in een app met React en TypeScript: met de typen van het project erbij weet de linter dat `{rij.label}` tekst is, en dan past hij zelf aan wat anders een plek op de lijst was. Zonder die optie gebruikt hij de `node_modules` die er staan.
 - **Elke fix toepassen die zeker is**: een naam of waarde die anders heet en hetzelfde betekent, en tekst die in een element van zichzelf hoort. Ook in strings van Python en JavaScript, en in Markdown waar een pagina de markup rendert.
 - **Opschrijven wat overblijft**, in `upgrade.md`.
 
