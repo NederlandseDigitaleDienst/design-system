@@ -107,6 +107,12 @@ if ! command -v bwrap > /dev/null || ! command -v socat > /dev/null; then
 	sudo apt-get install --yes --quiet --quiet --no-install-recommends bubblewrap socat
 fi
 sudo sysctl --quiet --write kernel.apparmor_restrict_unprivileged_userns=0
+# Claude Code makes a second namespace inside its sandbox, and the profile Ubuntu 26.04 has for
+# bubblewrap denies that. Whether the sandbox holds without it, agent.sh finds out before it starts.
+profile=/etc/apparmor.d/bwrap-userns-restrict
+if [ "$AGENT" = true ] && [ -f "$profile" ]; then
+	sudo apparmor_parser --remove "$profile" || echo "::warning::The AppArmor profile for bubblewrap stays, so the agent may not start."
+fi
 
 # A plain clone, and not the checkout action. The token is asked for when git needs it and is
 # never written to disk, so a later step without it cannot push. And the action stops on a
