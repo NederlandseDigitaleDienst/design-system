@@ -146,6 +146,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 		>
 			<div class="message-composer__top"
 				?hidden=${!component._hasTop}
+				?inert=${component.disabled}
 			>
 				<slot name="top" @slotchange=${component._handleTopSlotChange}></slot>
 			</div>

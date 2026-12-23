@@ -76,6 +76,25 @@ describe('nldd-message-composer', () => {
 		expect(textarea(el).value).toBe('');
 	});
 
+	it('counts no limit with an empty maxlength, as a framework can write it', async () => {
+		el = await fixture('<nldd-message-composer maxlength=""></nldd-message-composer>');
+		await el.updateComplete;
+		expect(el._count.counting).toBe(false);
+		expect(el._count.tooLong).toBe(false);
+		type(el, 'Hallo');
+		await el.updateComplete;
+		expect(el._count.tooLong).toBe(false);
+	});
+
+	it('takes the quote at the top out of reach while disabled, as the attachments', async () => {
+		el = await fixture('<nldd-message-composer disabled><nldd-message-quote slot="top" dismissible author="Noor" text="Die doe ik morgen."></nldd-message-quote></nldd-message-composer>');
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-composer__top')!.inert).toBe(true);
+		el.disabled = false;
+		await el.updateComplete;
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-composer__top')!.inert).toBe(false);
+	});
+
 	it('starts a new line on Shift+Enter', async () => {
 		el = await fixture('<nldd-message-composer></nldd-message-composer>');
 		const sent = vi.fn();
@@ -2408,6 +2427,20 @@ describe('nldd-message-composer', () => {
 			await vi.waitFor(() => expect(sent).toHaveBeenCalled());
 			paste(content(), carrying([], { 'text/plain': 'Drie', 'text/html': `<p><b>Drie</b> ${image}</p>` }));
 			await vi.waitFor(() => expect(added).toEqual([['afbeelding.png'], ['afbeelding-2.png'], ['afbeelding.png']]));
+		});
+
+		it('forgets the names of pasted images once the draft is empty again', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			const content = () => el.querySelector('nldd-rich-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
+			const image = '<img src="data:image/png;base64,iVBORw0KGgo=" alt="Omzet">';
+			paste(content(), carrying([], { 'text/plain': 'Een', 'text/html': `<p><b>Een</b> ${image}</p>` }));
+			await vi.waitFor(() => expect(added).toHaveLength(1));
+			el.value = '';
+			await el.updateComplete;
+			paste(content(), carrying([], { 'text/plain': 'Twee', 'text/html': `<p><b>Twee</b> ${image}</p>` }));
+			await vi.waitFor(() => expect(added).toEqual([['afbeelding.png'], ['afbeelding.png']]));
 		});
 
 		it('takes no image for an editor that left it', async () => {

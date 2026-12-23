@@ -137,7 +137,7 @@
  * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
  * @attr {string} value - The text, with its line breaks. With an nldd-rich-text-editor in it, the editor's markdown.
- * @attr {number} maxlength - Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent.
+ * @attr {number} maxlength - Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent. Empty or 0 is no limit.
  * @attr {string} accept - The file types the picker of `attachable` offers, as on a native file input (e.g. 'image/*,.pdf')
  * @attr {boolean} disabled - Disabled state, also of the editor, the attachments and the controls in `start` and `end`
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
@@ -489,7 +489,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal The count under the field, with `maxlength`. */
 	_count = new CharacterCountController(this, {
-		max: () => this.maxlength,
+		// Empty, as a framework can write it, is no limit: none is 0 characters.
+		max: () => this.maxlength || undefined,
 		// What is sent: Bold pressed on and left empty is not.
 		value: () => this._sendableText,
 		text: (key, count) => this._t(`components.message-composer.${key}`, { count }),
@@ -716,6 +717,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	override updated(changed: PropertyValues): void {
 		super.updated(changed);
 		if (changed.has('value')) {
+			this._forgetImageNames();
 			measurePass.schedule(this);
 			// A value the app sets is not read, so a count still to be read no longer
 			// holds.
@@ -931,9 +933,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Images that came with pasted text, to attach once the paste is in. */
 	private _pastedImages: { file: File; alt: string }[] = [];
 
-	/** The names given to pasted images until the message goes: the app can
-	 *  show an attachment only after an upload, and the text names them. */
+	/** The names given to pasted images until the message goes or the draft
+	 *  is empty again: the app can show an attachment only after an upload, and
+	 *  the text names them. */
 	private _imageNames = new Set<string>();
+
+	/** An empty draft, with no text and no files, names no image any more. */
+	private _forgetImageNames(): void {
+		if (!this.value.trim() && !this._attachments.length) this._imageNames.clear();
+	}
 
 	/** Takes an image that is only in the clipboard, which came with pasted text,
 	 *  as a file to attach once the paste is in, named for what it is:
@@ -1231,6 +1239,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		}
 		markListItems(items);
 		measurePass.schedule(this);
+		this._forgetImageNames();
 		// The first ones show from the start; what comes later scrolls into view.
 		const added = items.filter((item) => !before.includes(item));
 		if (before.some((item) => items.includes(item)) && added.length) void this._revealAttachment(added[added.length - 1]);
