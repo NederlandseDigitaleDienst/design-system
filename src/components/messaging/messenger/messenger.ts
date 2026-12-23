@@ -37,7 +37,8 @@
  * line then says in red that it was not sent, until the text changes or the
  * connection is back. After 10 seconds the line says it cannot connect, with
  * `reconnecting-failed-text` if the app has a way around it, such as a phone
- * number. Once the connection is back, the user sends it again. "Probeer opnieuw"
+ * number. Once the connection is back, the line says so for 3 seconds in the
+ * color of success, and the user sends it again. "Probeer opnieuw"
  * under a message that did not arrive is not there meanwhile, and comes back
  * with the connection; a click right as it goes is held as sending is, and its
  * `action` with `retry` does not reach anything. Editing and deleting it go on,
@@ -101,6 +102,8 @@ export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
 
 /** How long it reconnects before the line says it cannot connect. */
 const RECONNECTING_FAILS_AFTER = 10_000;
+/** How long the line says the connection is back. */
+const RECONNECTED_SHOWS_FOR = 3_000;
 
 @customElement('nldd-messenger')
 export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTranslations) {
@@ -137,6 +140,12 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	_failed = false;
 
 	private _failTimer = 0;
+
+	/** @internal The connection came back just now: the line says so, a moment. */
+	@state()
+	_reconnected = false;
+
+	private _reconnectedTimer = 0;
 
 	/** @internal The user sent while it reconnects, and has not changed the text since. */
 	@state()
@@ -261,6 +270,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
 	get _statusText(): string {
 		if (this.closed) return this.closedText || this._t('components.messenger.closed-text');
+		if (this._reconnected && !this.reconnecting) return this._t('components.messenger.reconnected-text');
 		if (this.reconnecting && this._failed) {
 			const text = this.reconnectingFailedText || this._t('components.messenger.reconnecting-failed-text');
 			return this._unsent ? this._t('components.messenger.unsent-failed-text', { text }) : text;
@@ -276,6 +286,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 			this._failed = false;
 			return;
 		}
+		this._showReconnected(false);
 		if (this._failed || !this.isConnected) return;
 		this._failTimer = window.setTimeout(() => {
 			this._failed = true;
@@ -311,6 +322,14 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._holding?.holdOverscroll(this, false);
 		this._holding = null;
 		clearTimeout(this._failTimer);
+		this._showReconnected(false);
+	}
+
+	/** The line says the connection is back, and goes after a moment. */
+	private _showReconnected(show: boolean): void {
+		clearTimeout(this._reconnectedTimer);
+		this._reconnected = show;
+		if (show) this._reconnectedTimer = window.setTimeout(() => this._showReconnected(false), RECONNECTED_SHOWS_FOR);
 	}
 
 	/** The list in the default slot, also one that comes in through a slot of
@@ -402,7 +421,9 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		// Also on the first update: set in the task that put it in the page, it
 		// was still off when `connectedCallback` counted.
 		if (changed.has('reconnecting')) this._countReconnecting();
-		if (this.hasUpdated && ['reconnecting', '_failed', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._say(this._statusText);
+		// Back from reconnecting, not as it loads: the line says so a moment.
+		if (changed.get('reconnecting') === true && !this.reconnecting && !this.closed) this._showReconnected(true);
+		if (this.hasUpdated && ['reconnecting', '_failed', '_reconnected', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._say(this._statusText);
 		if (!changed.has('closed')) return;
 		// Focus in what goes out of view goes to what takes its place: the button
 		// that takes the conversation up again, and back to the field.

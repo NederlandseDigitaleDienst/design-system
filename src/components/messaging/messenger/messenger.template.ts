@@ -19,7 +19,7 @@ export function messengerTemplate(component: NLDDMessenger): TemplateResult {
 					<div class="messenger__status ${classMap({ 'has-text': Boolean(status) })}">
 						${status ? html`
 							<nldd-text
-								color=${component._unsent ? 'critical' : 'secondary'}
+								color=${component._unsent ? 'critical' : component._reconnected && !component.reconnecting && !closed ? 'success' : 'secondary'}
 								size="sm"
 								horizontal-alignment="center"
 								text=${status}

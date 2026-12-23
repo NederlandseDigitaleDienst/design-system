@@ -539,9 +539,48 @@ describe('nldd-messenger', () => {
 		expect([line()!.getAttribute('text'), line()!.getAttribute('color')]).toEqual(['Niet verstuurd. Verbinden lukt niet. Bel 088 123 4567.', 'critical']);
 		messenger().reconnecting = false;
 		await waitForUpdate(messenger());
-		expect(line()).toBeNull();
+		expect(line()!.getAttribute('text')).toBe('Verbinding hersteld');
 		await reconnect(0);
 		expect(line()!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+	});
+
+	it('says for 3 seconds in the color of success that the connection is back, also to a screen reader', async () => {
+		await make(markup(1, 'height="400px" reconnecting'));
+		const line = () => messenger().shadowRoot!.querySelector('.messenger__status nldd-text');
+		const heard = () => messenger().shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			messenger().reconnecting = false;
+			await messenger().updateComplete;
+			expect([line()!.getAttribute('text'), line()!.getAttribute('color')]).toEqual(['Verbinding hersteld', 'success']);
+			await new Promise(requestAnimationFrame);
+			await new Promise(requestAnimationFrame);
+			expect(heard()).toBe('Verbinding hersteld');
+			await vi.advanceTimersByTimeAsync(2_999);
+			expect(line()!.getAttribute('text')).toBe('Verbinding hersteld');
+			// Lost again meanwhile: the line says that, and not that it is back.
+			messenger().reconnecting = true;
+			await messenger().updateComplete;
+			expect(line()!.getAttribute('text')).toBe('Verbinding verbroken. Opnieuw verbinden…');
+			messenger().reconnecting = false;
+			await messenger().updateComplete;
+			await vi.advanceTimersByTimeAsync(3_000);
+			await messenger().updateComplete;
+			expect(line()).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('says nothing of a connection that is back as it loads, or of one that closes', async () => {
+		await make(markup(1, 'height="400px"'));
+		expect(messenger().shadowRoot!.querySelector('.messenger__status nldd-text')).toBeNull();
+		messenger().reconnecting = true;
+		await waitForUpdate(messenger());
+		messenger().reconnecting = false;
+		messenger().closed = true;
+		await waitForUpdate(messenger());
+		expect(messenger().shadowRoot!.querySelector('.messenger__status nldd-text')!.getAttribute('text')).toBe('Je kunt niet meer reageren.');
 	});
 
 	it('counts the 10 seconds also when reconnecting is set in the task that puts it in the page', async () => {
@@ -650,7 +689,7 @@ describe('nldd-messenger', () => {
 
 		messenger().reconnecting = false;
 		await waitForUpdate(messenger());
-		expect(status().querySelector('nldd-text')).toBeNull();
+		expect([line().getAttribute('text'), line().getAttribute('color')]).toEqual(['Verbinding hersteld', 'success']);
 		composer.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button[icon="send"]')!.click();
 		await waitForUpdate(composer);
 		expect(sent).toEqual(['Hallo daar']);

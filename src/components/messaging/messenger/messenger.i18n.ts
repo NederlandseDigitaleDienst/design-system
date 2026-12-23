@@ -9,6 +9,8 @@ export const nlddMessengerTranslations = {
 	'components.messenger.reconnecting-failed-text': 'Verbinden lukt niet. Probeer het later opnieuw.',
 	// That line after the user sent; {text} is the line.
 	'components.messenger.unsent-failed-text': 'Niet verstuurd. {text}',
+	// The same line for 3 seconds once the connection is back.
+	'components.messenger.reconnected-text': 'Verbinding hersteld',
 };
 
 export type NLDDMessengerTranslations = typeof nlddMessengerTranslations;

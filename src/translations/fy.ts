@@ -285,6 +285,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.messenger.unsent-text': 'Net ferstjoerd. Opnij ferbine…',
 	'components.messenger.reconnecting-failed-text': 'Ferbine slagget net. Besykje it letter nochris.',
 	'components.messenger.unsent-failed-text': 'Net ferstjoerd. {text}',
+	'components.messenger.reconnected-text': 'Ferbining wersteld',
 	'components.password-field.show-action': 'Toan',
 	'components.password-field.hide-action': 'Ferbergje',
 	'components.password-field.show-accessible-label': 'Toan wachtwurd',

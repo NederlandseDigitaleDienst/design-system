@@ -287,6 +287,7 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.messenger.unsent-text': 'No a wordu mandá. Ta konektá atrobe…',
 	'components.messenger.reconnecting-failed-text': 'No ta logra konektá. Purba atrobe mas despues.',
 	'components.messenger.unsent-failed-text': 'No a wordu mandá. {text}',
+	'components.messenger.reconnected-text': 'Konekshon ta bèk',
 	'components.password-field.show-action': 'Mustra',
 	'components.password-field.hide-action': 'Skonde',
 	'components.password-field.show-accessible-label': 'Mustra kontraseña',
