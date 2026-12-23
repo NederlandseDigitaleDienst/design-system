@@ -14,8 +14,9 @@ export const messageListStyles = css`
 		--_message-list-item-gap-scale: 1;
 		--_message-list-bubble-continued-gap: var(--primitives-space-2);
 		--_message-list-plain-continued-gap: var(--primitives-space-4);
-		--_message-list-raised-item-z-index: 1;
-		--_message-list-highlighted-item-z-index: 2;
+		--_message-list-hovered-item-z-index: 1;
+		--_message-list-focused-item-z-index: 2;
+		--_message-list-highlighted-item-z-index: 3;
 		--_message-list-focus-ring-z-index: 1;
 		--_message-list-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-list-focus-ring-outline-offset: calc(-2 * var(--primitives-border-width-regular));
@@ -119,10 +120,19 @@ export const messageListStyles = css`
 		margin-block-start: calc(var(--_message-list-item-gap) * var(--_message-list-item-gap-scale)) !important;
 	}
 
+	@media (any-hover: hover) {
+		::slotted(:hover) {
+			position: relative !important;
+			z-index: var(--_message-list-hovered-item-z-index) !important;
+		}
+	}
+
+	/* Over a neighbor under the pointer, so nothing covers the focus ring. */
 	::slotted(:focus-within),
+	::slotted(:state(focused)),
 	::slotted(:state(pointed)) {
 		position: relative !important;
-		z-index: var(--_message-list-raised-item-z-index) !important;
+		z-index: var(--_message-list-focused-item-z-index) !important;
 	}
 
 	/* Over a neighbor, whose surface a plain message overlaps and whose corner
@@ -130,13 +140,6 @@ export const messageListStyles = css`
 	::slotted(:state(highlighted)) {
 		position: relative !important;
 		z-index: var(--_message-list-highlighted-item-z-index) !important;
-	}
-
-	@media (any-hover: hover) {
-		::slotted(:hover) {
-			position: relative !important;
-			z-index: var(--_message-list-highlighted-item-z-index) !important;
-		}
 	}
 
 	::slotted(nldd-message[continued]) {

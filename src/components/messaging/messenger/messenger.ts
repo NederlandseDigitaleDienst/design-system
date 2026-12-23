@@ -276,8 +276,12 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		super.connectedCallback();
 		this._inPage = this.parentElement?.localName === 'nldd-page';
 		this._lowScreen.addEventListener('change', this._handleResize);
-		// Moved in the DOM: `firstUpdated` does not come again.
-		if (this.hasUpdated) this._watch();
+		// Moved in the DOM: `firstUpdated` does not come again, and the pane it
+		// lends starts at the top again.
+		if (this.hasUpdated) {
+			this._watch();
+			if (this._heldList?.isConnected) this._heldList._paneMoved();
+		}
 		this._countReconnecting();
 		whenScrollModeProviderDefined(this, () => this._holdOverscroll());
 	}
@@ -370,12 +374,14 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	_handleSlotChange = (): void => {
 		const list = this._list;
 		if (list !== this._heldList) {
-			if (this._heldList?._messenger === this) {
-				this._heldList._messenger = null;
-				for (const message of this._heldList.querySelectorAll<NLDDMessage>('nldd-message')) message._held = false;
-			}
-			if (list) list._messenger = this;
+			// The one that went looks where it is now, and holds as that says.
+			const gone = this._heldList;
 			this._heldList = list;
+			if (gone) {
+				gone._findMessenger();
+				for (const message of gone.querySelectorAll<NLDDMessage>('nldd-message')) message._held = Boolean(gone._messenger?._holds);
+			}
+			list?._findMessenger();
 			this._holdMessages();
 		}
 		this._lend();
@@ -424,11 +430,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** Where the focus goes when nothing takes the place of what had it, such
 	 *  as `closed` without a button: the messages, or else the messenger. */
 	private _focusConversation(): void {
-		const scroller = this._list?._scroller;
-		if (scroller && scroller.tabIndex >= 0) {
-			focusAsLastInput(scroller, { preventScroll: true });
-			return;
-		}
+		if (this._list?._focusStop()) return;
 		// Only while it has the focus: a click in the messenger would focus it too.
 		this._frame.tabIndex = -1;
 		this._frame.addEventListener('blur', () => this._frame.removeAttribute('tabindex'), { once: true });

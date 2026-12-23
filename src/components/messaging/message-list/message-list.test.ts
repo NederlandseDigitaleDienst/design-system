@@ -1,4 +1,5 @@
 import { describe, it, expect, afterAll, afterEach, beforeAll, onTestFinished, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { fixture, cleanup } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message-list.js';
@@ -48,6 +49,102 @@ describe('nldd-message-list', () => {
 		});
 	};
 
+	describe('the keyboard', () => {
+		/** The element that has the focus, inside shadow roots too. */
+		const deepActive = (): Element | null => {
+			let active: Element | null = document.activeElement;
+			while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+			return active;
+		};
+		const article = (message: NLDDMessage): Element => message.shadowRoot!.querySelector('.message')!;
+		const text = (i: number): string => `<nldd-message author="Anouk"><p style="margin: 0">Bericht ${i} met <a href="#x">een link</a></p></nldd-message>`;
+
+		async function conversation(count = 4): Promise<void> {
+			const wrapper = await fixture<HTMLElement>(`<div><button>Voor</button><nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px">${Array.from({ length: count }, (_, i) => text(i)).join('')}</nldd-message-list><button>Na</button></div>`);
+			el = wrapper.querySelector('nldd-message-list')!;
+			await frame();
+			await Promise.all(messages().map((message) => message.updateComplete));
+		}
+
+		it('is one stop for Tab: the newest message, then what is in it, then out of the list', async () => {
+			await conversation();
+			const newest = messages().at(-1)!;
+			const copy = (): Element => newest.shadowRoot!.querySelector('nldd-icon-button')!.shadowRoot!.querySelector('button')!;
+			(el.parentElement!.querySelector('button') as HTMLButtonElement).focus();
+			await userEvent.keyboard('{Tab}');
+			expect(deepActive()).toBe(article(newest));
+			// The scroller is no stop of its own while a message is.
+			expect(scroller().hasAttribute('tabindex')).toBe(false);
+			await userEvent.keyboard('{Tab}');
+			expect(deepActive()).toBe(newest.querySelector('a'));
+			await userEvent.keyboard('{Tab}');
+			expect(deepActive()).toBe(copy());
+			await userEvent.keyboard('{Tab}');
+			expect(deepActive()).toBe(el.nextElementSibling);
+			// Back: the links of the other messages are not on the way.
+			await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+			expect(deepActive()).toBe(copy());
+			await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Shift>}{Tab}{/Shift}{Shift>}{Tab}{/Shift}');
+			expect(deepActive()).toBe(el.previousElementSibling);
+		});
+
+		it('goes from message to message with the arrows, Home and End, and comes back to where the user was', async () => {
+			await conversation();
+			messages().at(-1)!.focus();
+			await userEvent.keyboard('{ArrowUp}');
+			expect(deepActive()).toBe(article(messages()[2]));
+			await userEvent.keyboard('{Home}');
+			expect(deepActive()).toBe(article(messages()[0]));
+			// At the first, an arrow up scrolls as it would, and the focus stays.
+			await userEvent.keyboard('{ArrowUp}');
+			expect(deepActive()).toBe(article(messages()[0]));
+			await userEvent.keyboard('{ArrowDown}');
+			expect(deepActive()).toBe(article(messages()[1]));
+			await userEvent.keyboard('{End}');
+			expect(deepActive()).toBe(article(messages()[3]));
+			await userEvent.keyboard('{Home}');
+			// Out of the list and back in: the message the user was at.
+			(el.parentElement!.querySelector('button') as HTMLButtonElement).focus();
+			await userEvent.keyboard('{Tab}');
+			expect(deepActive()).toBe(article(messages()[0]));
+			// Its link is next, and none of another message.
+			await userEvent.keyboard('{Tab}');
+			expect(deepActive()).toBe(messages()[0].querySelector('a'));
+			expect(messages().slice(1).map((message) => message.getAttribute('tabindex'))).toEqual(['-1', '-1', '-1']);
+			expect(messages()[0].hasAttribute('tabindex')).toBe(false);
+		});
+
+		it('makes a message the user clicks in where Tab comes back, and keeps the focus there', async () => {
+			await conversation();
+			await userEvent.click(messages()[1].querySelector('p')!, { position: { x: 4, y: 4 } });
+			// The pointer would stay over the next test.
+			onTestFinished(() => userEvent.hover(document.body, { position: { x: 0, y: 0 } }));
+			await vi.waitFor(() => expect(messages()[1]._tabStop).toBe(true));
+			expect(messages()[3].getAttribute('tabindex')).toBe('-1');
+			// Chromium drops the focus in a host that loses its tabindex.
+			expect(messages()[1].matches(':focus-within')).toBe(true);
+		});
+
+		it('puts the focus back on the message with Escape from what is in it', async () => {
+			await conversation();
+			messages()[2].focus();
+			await userEvent.keyboard('{Tab}');
+			expect(deepActive()).toBe(messages()[2].querySelector('a'));
+			await userEvent.keyboard('{Escape}');
+			expect(deepActive()).toBe(article(messages()[2]));
+		});
+
+		it('leaves a message that goes out of the list in the Tab order as anywhere', async () => {
+			await conversation();
+			const first = messages()[0];
+			expect(first.getAttribute('tabindex')).toBe('-1');
+			document.body.append(first);
+			onTestFinished(() => first.remove());
+			await vi.waitFor(() => expect(first.hasAttribute('tabindex')).toBe(false));
+			expect(first._tabStop).toBe(false);
+		});
+	});
+
 	it('puts room between its messages and markers, less before a message of the same author, and none above the first', async () => {
 		await make(`
 			<nldd-message-list-marker datetime="2026-12-10"></nldd-message-list-marker>
@@ -70,14 +167,18 @@ describe('nldd-message-list', () => {
 		expect(gaps()[0]).toBe(0);
 	});
 
-	it('puts a message with focus over its neighbors', async () => {
+	it('puts a message with focus over its neighbors, also one under the pointer', async () => {
 		await make(`${message('Anouk', 'Een')}${message('Bram', 'Twee')}`);
-		const [first] = messages();
+		const [first, second] = messages();
 		expect(getComputedStyle(first).zIndex).toBe('auto');
 		const button = document.createElement('button');
 		first.append(button);
 		button.focus();
-		expect(getComputedStyle(first).zIndex).toBe('1');
+		await userEvent.hover(second);
+		onTestFinished(() => userEvent.hover(document.body, { position: { x: 0, y: 0 } }));
+		expect([getComputedStyle(first).zIndex, getComputedStyle(second).zIndex]).toEqual(['2', '1']);
+		await userEvent.hover(first);
+		expect(getComputedStyle(first).zIndex).toBe('2');
 	});
 
 	it('keeps the button to the latest over a message that it raises', async () => {
@@ -100,6 +201,20 @@ describe('nldd-message-list', () => {
 		expect(button.contains(el.shadowRoot!.elementFromPoint(x, y))).toBe(true);
 	});
 
+	it('keeps a message that shows its actions for the keyboard over its neighbors, also without :focus-within', async () => {
+		await make(`${message('Anouk', 'Een')}${message('Anouk', 'Twee')}`);
+		const [first] = messages() as NLDDMessage[];
+		// What a window in the background can do: the message has the focus as
+		// far as it knows, the browser no longer matches :focus-within.
+		first._focusIn = true;
+		await first.updateComplete;
+		expect(first.matches(':focus-within')).toBe(false);
+		expect(getComputedStyle(first).zIndex).toBe('2');
+		first._focusIn = false;
+		await first.updateComplete;
+		expect(getComputedStyle(first).zIndex).toBe('auto');
+	});
+
 	it('puts a message with its menu open over its neighbors, also one with focus', async () => {
 		await make(`${message('Anouk', 'Een')}${message('Bram', 'Twee')}`);
 		const [first, second] = messages();
@@ -108,7 +223,7 @@ describe('nldd-message-list', () => {
 		button.focus();
 		(second as NLDDMessage)._menuOpen = true;
 		await second.updateComplete;
-		expect([getComputedStyle(first).zIndex, getComputedStyle(second).zIndex]).toEqual(['1', '2']);
+		expect([getComputedStyle(first).zIndex, getComputedStyle(second).zIndex]).toEqual(['2', '3']);
 		(second as NLDDMessage)._menuOpen = false;
 		await second.updateComplete;
 		expect(getComputedStyle(second).zIndex).toBe('auto');
@@ -798,7 +913,8 @@ describe('nldd-message-list', () => {
 		scroller().dispatchEvent(new Event('scroll'));
 		await el.updateComplete;
 		expect(el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!.hidden).toBe(true);
-		expect(el.shadowRoot!.activeElement).toBe(scroller());
+		// On the latest message, now where Tab comes into the list.
+		expect(document.activeElement).toBe(messages().at(-1));
 	});
 
 	it('follows within a line of the end, and shows the button once the latest message is out of view', async () => {
@@ -1456,9 +1572,12 @@ describe('nldd-message-list', () => {
 			}
 			await vi.waitFor(() => expect(target.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller().getBoundingClientRect().top - 1));
 			expect(atEnd()).toBe(false);
-			// Only while it has the focus.
+			// Tab comes back into the list there; the last message is no stop now.
 			(document.activeElement as HTMLElement).blur();
-			expect(target.shadowRoot!.querySelector('.message')!.hasAttribute('tabindex')).toBe(false);
+			await target.updateComplete;
+			await messages().at(-1)!.updateComplete;
+			expect(target.shadowRoot!.querySelector('.message')!.getAttribute('tabindex')).toBe('0');
+			expect(messages().at(-1)!.shadowRoot!.querySelector('.message')!.hasAttribute('tabindex')).toBe(false);
 		});
 
 		it('leaves a click that opens the link elsewhere to the browser', async () => {

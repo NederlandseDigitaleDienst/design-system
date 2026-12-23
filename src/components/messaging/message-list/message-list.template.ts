@@ -12,7 +12,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 				role="log"
 				aria-live="off"
 				aria-label=${component.accessibleLabel || nothing}
-				tabindex=${component._scrolls ? '0' : nothing}
+				tabindex=${component._scrolls && !component._hasTabStop ? '0' : nothing}
 				@scroll=${component._handleScroll}
 			>
 				${component.loadingOlder ? html`

@@ -109,6 +109,30 @@ describe('nldd-messenger', () => {
 		expect(window.scrollY).toBe(pageAt);
 	});
 
+	it('lets a list go that leaves it in the task it came in, and finds the one it ends up in', async () => {
+		defineChat();
+		root = await fixture(`<div><zz-chat><nldd-message-list accessible-label="Gesprek">${conversation(3)}</nldd-message-list></zz-chat>${markup(2)}</div>`);
+		for (let i = 0; i < 4; i++) await frame();
+		const chat = root.querySelector('zz-chat')!;
+		const inChat = chat.shadowRoot!.querySelector<NLDDMessenger>('nldd-messenger')!;
+		const plain = root.querySelector<NLDDMessenger>(':scope > nldd-messenger')!;
+		const moving = chat.querySelector('nldd-message-list')!;
+		// Through the plain messenger and back into the chat.
+		plain.append(moving);
+		chat.append(moving);
+		for (let i = 0; i < 4; i++) await frame();
+		expect(moving._messenger).toBe(inChat);
+		// Into the plain messenger and out again, to no messenger at all.
+		const fresh = document.createElement('nldd-message-list');
+		fresh.setAttribute('accessible-label', 'Ander gesprek');
+		fresh.innerHTML = conversation(2);
+		plain.append(fresh);
+		root.append(fresh);
+		for (let i = 0; i < 4; i++) await frame();
+		expect(fresh._messenger).toBeNull();
+		expect(fresh._scrolls).toBe(false);
+	});
+
 	it('offers no trying again in a list through a slot of an element of the app while it reconnects', async () => {
 		defineChat();
 		root = await fixture(`<zz-chat><nldd-message-list accessible-label="Gesprek">${message('Hallo', 'outgoing unsent')}</nldd-message-list></zz-chat>`);
@@ -378,6 +402,24 @@ describe('nldd-messenger', () => {
 			expect(whole().scrollTop).toBeCloseTo(whole().scrollHeight - whole().clientHeight, 0);
 			home.append(messenger());
 			elsewhere.remove();
+		});
+
+		it('keeps the place of the reader when the app moves the messenger that lends its pane', async () => {
+			defineChat();
+			root = await fixture(`<zz-chat height="200px"><nldd-message-list accessible-label="Gesprek">${conversation(30)}</nldd-message-list></zz-chat>`);
+			await settle();
+			const chatMessenger = root.shadowRoot!.querySelector<NLDDMessenger>('nldd-messenger')!;
+			const pane = () => chatMessenger.shadowRoot!.querySelector('.messenger__scroller')!;
+			pane().scrollTop = 400;
+			pane().dispatchEvent(new Event('scroll'));
+			await settle();
+			const top = pane().scrollTop;
+			expect(top).toBeGreaterThan(100);
+			const wrap = document.createElement('div');
+			root.shadowRoot!.append(wrap);
+			wrap.append(chatMessenger);
+			await settle();
+			expect(pane().scrollTop).toBeCloseTo(top, -1);
 		});
 
 		it('follows a new message after an element of the app it comes through moved in the DOM', async () => {
@@ -788,8 +830,10 @@ describe('nldd-messenger', () => {
 		expect(document.activeElement).toBe(composer);
 		messenger().closed = true;
 		await waitForUpdate(messenger());
-		expect(document.activeElement).toBe(list());
-		expect(list().shadowRoot!.activeElement).toBe(scroller());
+		// The newest message, where Tab comes into the list.
+		const newest = [...list().querySelectorAll('nldd-message')].at(-1)!;
+		expect(document.activeElement).toBe(newest);
+		expect(newest.shadowRoot!.activeElement).toBe(newest.shadowRoot!.querySelector('.message'));
 	});
 
 	it('leaves Enter in an editor to the composer while it reconnects: empty, nothing is held', async () => {
