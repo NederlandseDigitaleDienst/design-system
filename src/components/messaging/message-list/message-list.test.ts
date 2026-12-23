@@ -157,48 +157,43 @@ describe('nldd-message-list', () => {
 			expect(first._tabStop).toBe(false);
 		});
 
-		it('puts the focus on the message before one that goes with it, or else the one after, or else the list', async () => {
+		it('puts the focus on the message in the place of one that goes, or the one before at the end, or else the list', async () => {
 			await conversation();
-			messages()[2].focus();
-			messages()[2].remove();
-			await vi.waitFor(() => expect(deepActive()).toBe(article(messages()[1])));
-			expect(messages()[1]._tabStop).toBe(true);
-			messages()[1].hidden = true;
-			await vi.waitFor(() => expect(deepActive()).toBe(article(messages()[0])));
-			messages()[0].remove();
-			await vi.waitFor(() => expect(deepActive()).toBe(article(messages()[1])));
+			const [first, second, third, fourth] = messages();
+			third.focus();
+			third.remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(fourth)));
+			expect(fourth._tabStop).toBe(true);
+			fourth.hidden = true;
+			await vi.waitFor(() => expect(deepActive()).toBe(article(second)));
+			first.focus();
+			first.remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(second)));
 			for (const message of messages()) message.remove();
 			await vi.waitFor(() => expect(deepActive()).toBe(scroller()));
 		});
 
-		it('puts the focus on the message before two that go in one go', async () => {
-			await conversation();
-			const [first, , , last] = messages();
-			messages()[2].focus();
-			messages()[2].remove();
-			messages()[1].remove();
-			await vi.waitFor(() => expect(deepActive()).toBe(article(first)));
-			expect(messages()).toEqual([first, last]);
-		});
-
-		it('puts the focus on the message before the one that had it and both beside it, gone in one go', async () => {
+		it('puts the focus on the message in its place when more go in one go, or the last one', async () => {
 			await conversation(5);
 			const [first, previous, focused, next, last] = messages();
 			focused.focus();
 			focused.remove();
 			previous.remove();
-			next.remove();
-			await vi.waitFor(() => expect(deepActive()).toBe(article(first)));
-			expect(messages()).toEqual([first, last]);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(last)));
+			expect(messages()).toEqual([first, next, last]);
 		});
 
-		it('puts the focus on the message before, not on one beside it that moved in the same go', async () => {
+		it('puts the focus on the message the app puts in its place, also when it draws them all anew', async () => {
 			await conversation();
-			const [first, previous, focused] = messages();
+			const focused = messages()[2];
 			focused.focus();
-			focused.remove();
-			el.append(previous);
-			await vi.waitFor(() => expect(deepActive()).toBe(article(first)));
+			const anew = messages().map((message) => message.cloneNode(true) as NLDDMessage);
+			el.replaceChildren(...anew);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(anew[2])));
+			anew[2].focus();
+			const [first, second, , fourth] = messages();
+			el.replaceChildren(first, second, fourth);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(fourth)));
 		});
 
 		it('leaves the focus to a message the app puts it on as the one with it goes', async () => {
@@ -209,6 +204,24 @@ describe('nldd-message-list', () => {
 			answer.setAttribute('author', 'Assistent');
 			answer.textContent = 'Het antwoord';
 			focused.replaceWith(answer);
+			answer.focus();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(answer)));
+			await frame();
+			expect(deepActive()).toBe(article(answer));
+		});
+
+		it('leaves the focus to a message the app puts it on in another list', async () => {
+			await conversation(3);
+			const other = document.createElement('nldd-message-list');
+			other.setAttribute('accessible-label', 'Draad');
+			el.parentElement!.append(other);
+			await other.updateComplete;
+			const focused = messages()[2];
+			focused.focus();
+			const answer = document.createElement('nldd-message');
+			answer.textContent = 'Het antwoord';
+			other.append(answer);
+			focused.remove();
 			answer.focus();
 			await vi.waitFor(() => expect(deepActive()).toBe(article(answer)));
 			await frame();

@@ -76,6 +76,12 @@ describe('nldd-message', () => {
 		expect(el.hasAttribute('datetime')).toBe(false);
 	});
 
+	it('takes no focus and throws nothing when it is not in the page', () => {
+		const loose = document.createElement('nldd-message');
+		expect(() => loose.focus()).not.toThrow();
+		expect(document.activeElement).not.toBe(loose);
+	});
+
 	describe('the time of a bubble', () => {
 		const time = () => el.shadowRoot!.querySelector<HTMLElement>('.message__bubble-metadata')!;
 		const content = () => el.shadowRoot!.querySelector<HTMLElement>('.message__content')!;
@@ -2121,6 +2127,23 @@ describe('nldd-message', () => {
 				await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(field()));
 				await field().updateComplete;
 				expect(field().value).toBe('1. Ja *ster*');
+			});
+
+			it('cancels a send of the markdown of the app unchanged, with what a send would tidy in it, and saves it tidied once changed', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				el.markdown = 'Zie [de notitie]() en\n\n- ';
+				await begin();
+				const events: string[] = [];
+				el.addEventListener('edit-save', (event) => events.push(`save ${(event as CustomEvent<{ value: string }>).detail.value}`));
+				el.addEventListener('edit-cancel', () => events.push('cancel'));
+				editor().dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, detail: { value: editor().value } }));
+				expect(events).toEqual(['cancel']);
+				await waitForUpdate(el);
+				await begin();
+				editor().value = `Ja. ${editor().value}`;
+				await editor().updateComplete;
+				editor().dispatchEvent(new CustomEvent('send', { bubbles: true, composed: true, detail: { value: editor().value } }));
+				expect(events).toEqual(['cancel', 'save Ja. Zie de notitie en']);
 			});
 
 			it('saves on send, which goes no further than the message', async () => {

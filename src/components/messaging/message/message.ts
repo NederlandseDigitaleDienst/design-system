@@ -262,11 +262,17 @@ function loadAvatar(): Promise<unknown> {
 	return avatar ??= import('../../content/avatar/avatar.js');
 }
 
-/** How long a `busy` message stays after it gets `hidden`. */
 /** The message whose focus() waits for it to render, of the last one asked:
  *  the focus goes where it was asked last. */
 let waitingForFocus: NLDDMessage | null = null;
 
+/** Whether the app asked the focus for a message that waits to render, in any
+ *  list: a list whose message with the focus went leaves the focus to it. */
+export function focusWaits(): boolean {
+	return Boolean(waitingForFocus?.isConnected);
+}
+
+/** How long a `busy` message stays after it gets `hidden`. */
 const LINGER_MS = 3000;
 /** How long a message shows a ring after an nldd-message-list went to it. */
 const POINT_MS = 2000;
@@ -541,6 +547,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** Puts the focus on the message itself, so Tab goes on to its actions. */
 	override focus(options?: FocusOptions): void {
+		// Not in the page: nothing takes the focus, as with any element.
+		if (!this.isConnected) return;
 		waitingForFocus = null;
 		this._focusSelf(options);
 	}
@@ -765,14 +773,16 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal */
 	_saveEdit = (): void => {
+		// Unchanged is a cancel, also when the text the app gave holds what a send
+		// would tidy: only changed text is tidied and saved.
+		if ((this._editField?.value ?? this._draft) === this._original) {
+			this._cancelEdit();
+			return;
+		}
 		this._editor?._settle(true);
 		const value = this._editField?.value ?? this._draft;
 		if (!value.trim()) {
 			this._focusField();
-			return;
-		}
-		if (value === this._original) {
-			this._cancelEdit();
 			return;
 		}
 		const focused = this._shownFocus();

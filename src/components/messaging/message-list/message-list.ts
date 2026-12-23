@@ -127,7 +127,7 @@ import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { nlddMessageListTranslations } from './message-list.i18n.js';
 import { messageListStyles } from './message-list.styles.js';
 import { messageListTemplate } from './message-list.template.js';
-import type { MessageVariant, NLDDMessage } from '../message/message.js';
+import { focusWaits, type MessageVariant, type NLDDMessage } from '../message/message.js';
 import type { NLDDMessageListMarker } from '../message-list-marker/message-list-marker.js';
 import type { NLDDMessenger } from '../messenger/messenger.js';
 import '../message/message.js';
@@ -329,6 +329,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _current: NLDDMessage | null = null;
 	/** The message with the focus, still as it goes: no focusout says so then. */
 	private _focused: NLDDMessage | null = null;
+	/** The messages Tab goes to, in order, as they were before a change: where
+	 *  the one with the focus stood, when it goes. */
+	private _order: NLDDMessage[] = [];
 	/** @internal Whether a message is where Tab comes in, so the scroller needs
 	 *  no stop of its own. */
 	@state()
@@ -382,6 +385,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _handleFocusIn = (event: FocusEvent): void => {
 		const message = event.composedPath().find((node): node is NLDDMessage => isMessage(node as Element) && (node as Element).parentElement === this);
 		this._focused = message ?? null;
+		// Now, not later: the app may take it out in the same go.
+		if (message) this._order = this._stops();
 		if (!message || message === this._current) return;
 		this._current = message;
 		// Not in the middle of handing the focus over.
@@ -470,26 +475,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return rect.height > 0 && rect.bottom > Math.max(area.top, 0) && rect.top < Math.min(area.bottom, window.innerHeight);
 	}
 
-	/** The focus was on a message that went: it goes to the one before it, or
-	 *  else the one after it, or else into the list. What was beside it may
-	 *  have gone, or moved, in the same go: `beside` says what was beside that.
-	 *  A message the app asked the focus for, which waits to render, gets it. */
-	private _focusAfterGone(previous: Node | null, next: Node | null, beside: Map<Node, { previous: Node | null; next: Node | null }>): void {
-		if ([...this.children].some((child) => isMessage(child) && (child as NLDDMessage)._focusPending)) return;
+	/** The focus was on a message that went: it goes to the message that now
+	 *  stands in its place, or the one before it if it was the last, or else
+	 *  into the list. The place is what holds when the app puts messages in,
+	 *  takes them out or draws them all anew in the same go. A message the app
+	 *  asked the focus for, which waits to render, gets it. */
+	private _focusAfterGone(place: number): void {
+		if (focusWaits()) return;
 		const stops = this._stops();
-		let to: NLDDMessage | undefined;
-		const here = (node: Node | null, side: 'previous' | 'next'): Node | null => {
-			const seen = new Set<Node>();
-			while (node && beside.has(node) && !seen.has(node)) {
-				seen.add(node);
-				node = beside.get(node)![side];
-			}
-			return node?.parentNode === this ? node : null;
-		};
-		const after = here(next, 'next');
-		const before = here(previous, 'previous') ?? after?.previousSibling ?? null;
-		for (let node = before; node && !to; node = node.previousSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
-		for (let node = after; node && !to; node = node.nextSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
+		const to: NLDDMessage | undefined = stops[place < 0 ? stops.length - 1 : Math.min(place, stops.length - 1)];
 		if (to) {
 			this._current = to;
 			this._rove();
@@ -1221,25 +1215,20 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const finished: NLDDMessage[] = [];
 		const arrivedAfterAll: NLDDMessage[] = [];
 		let regroup = false;
-		// The message with the focus, if it went, and what was beside it.
+		// Whether the message with the focus went.
 		const active = deepActiveElement();
 		const lost = !active || active === document.body || !active.isConnected;
-		let gone: { previous: Node | null; next: Node | null } | null = null;
-		const beside = new Map<Node, { previous: Node | null; next: Node | null }>();
-		for (const { type, target, addedNodes, removedNodes, attributeName, oldValue, previousSibling, nextSibling } of records) {
+		let gone = false;
+		for (const { type, target, addedNodes, removedNodes, attributeName, oldValue } of records) {
 			if (type === 'childList') {
 				if (target !== this) continue;
 				regroup = true;
-				removedNodes.forEach((node, index) => beside.set(node, {
-					previous: index ? removedNodes[index - 1] : previousSibling,
-					next: index < removedNodes.length - 1 ? removedNodes[index + 1] : nextSibling,
-				}));
 				for (const node of removedNodes) if (!added.has(node)) moved.add(node);
 				for (const node of addedNodes) added.add(node);
-				if (this._focused && [...removedNodes].includes(this._focused) && this._focused.parentNode !== this && lost) gone ??= { previous: previousSibling, next: nextSibling };
+				if (this._focused && [...removedNodes].includes(this._focused) && this._focused.parentNode !== this && lost) gone = true;
 			} else if (isMessage(target as Element) && target.parentNode === this) {
 				const message = target as NLDDMessage;
-				if (attributeName === 'hidden' && message === this._focused && message.hidden && (lost || within(active!, message))) gone ??= { previous: message.previousSibling, next: message.nextSibling };
+				if (attributeName === 'hidden' && message === this._focused && message.hidden && (lost || within(active!, message))) gone = true;
 				if (attributeName === 'unsent') {
 					if (oldValue !== null && !message.hasAttribute('unsent')) arrivedAfterAll.push(message);
 				} else if (attributeName === 'busy-text') this._announceStatus(message);
@@ -1263,7 +1252,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._announce(complete, received);
 		for (const node of arrived) if (isMessage(node as Element)) this._announceStatus(node as NLDDMessage);
 		if (regroup) this._group();
-		if (gone) this._focusAfterGone(gone.previous, gone.next, beside);
+		if (gone) this._focusAfterGone(this._order.indexOf(this._focused!));
+		this._order = this._stops();
 		if (arrived.size) this._seek();
 	};
 
