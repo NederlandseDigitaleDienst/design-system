@@ -52,7 +52,9 @@ export function onLinesOfItsOwn(state: EditorState, markdown: string): string {
 	// Text before it on this line, or right above it.
 	const textBefore = before.trim() !== '' || (!before && line.number > 1 && state.doc.line(line.number - 1).text.trim() !== '');
 	const textAfter = after.trim() !== '' || (!after && end.number < state.doc.lines && state.doc.line(end.number + 1).text.trim() !== '');
-	if (startsBlock && list && before.trim() && !after.trim() && markdown.includes('\n')) return textAfter && endsBlock ? `${markdown}\n` : markdown;
+	// The list goes on in an item under it, which stays tight.
+	const itemBelow = end.number < state.doc.lines && /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/.test(state.doc.line(end.number + 1).text);
+	if (startsBlock && list && before.trim() && !after.trim() && markdown.includes('\n')) return textAfter && endsBlock && !itemBelow ? `${markdown}\n` : markdown;
 	const apart = first.startsWith('|');
 	const head = startsBlock && textBefore ? (before.trim() ? '\n' : '') + (apart ? '\n' : '') : '';
 	const continues = /^(?:>|\||[-*+][ \t]|\d{1,9}[.)][ \t])/.test(last);
