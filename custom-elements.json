@@ -65598,7 +65598,7 @@
               }
             }
           ],
-          "description": "The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.\nHTML without any markup, only paragraphs and line breaks, comes out as the\nplain text it is, so nothing in it gets a backslash: for the clipboard or a\nplain field. Where the text is read as Markdown again, as in an\nnldd-rich-text-editor, pass `escape`, so `1. Ja` does not become a list.\nA line break is a plain one, as the editor writes it and chats read it."
+          "description": "The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.\nHTML without any markup, only paragraphs and line breaks, comes out as the\nplain text it is, so nothing in it gets a backslash: for the clipboard or a\nplain field. Where the text is read as Markdown again, as in an\nnldd-rich-text-editor, pass `escape`, so `2 * 3 * 4` keeps its stars.\nA line break is a plain one, as the editor writes it and chats read it."
         }
       ],
       "exports": [
