@@ -1095,6 +1095,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	override connectedCallback(): void {
 		super.connectedCallback();
+		// Out of a list, it is in the Tab order as anywhere: a list leaves out
+		// all but one of its messages.
+		if (this.parentElement?.localName !== 'nldd-message-list') {
+			this._tabStop = false;
+			if (this.getAttribute('tabindex') === '-1') this.removeAttribute('tabindex');
+		}
 		// Only as it comes in: a move does not grow it from nothing again.
 		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
 		this._held = Boolean((this.closest<NLDDMessenger>('nldd-messenger') ?? this._list?._messenger)?._holds);

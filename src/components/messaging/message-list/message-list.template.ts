@@ -12,8 +12,10 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 				role="log"
 				aria-live="off"
 				aria-label=${component.accessibleLabel || nothing}
-				tabindex=${component._scrolls && !component._hasTabStop ? '0' : nothing}
+				tabindex=${component._scrolls && (!component._hasTabStop || component._scrollerFocused) ? '0' : nothing}
 				@scroll=${component._handleScroll}
+				@focus=${component._handleScrollerFocus}
+				@blur=${component._handleScrollerBlur}
 			>
 				${component.loadingOlder ? html`
 					<div class="message-list__older-items-activity-indicator">

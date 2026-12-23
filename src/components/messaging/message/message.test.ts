@@ -629,6 +629,15 @@ describe('nldd-message', () => {
 		}
 	});
 
+	it('draws the ring of a continued bubble around it too, whatever the offset of the ring', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk" style="--semantics-focus-ring-outline-offset: 6px">Hallo</nldd-message>');
+		el.continued = true;
+		el._pointed = true;
+		await el.updateComplete;
+		const ring = getComputedStyle(el.shadowRoot!.querySelector<HTMLElement>('.message')!, '::after');
+		expect([ring.top, ring.bottom]).toEqual(['0px', '0px']);
+	});
+
 	it('starts an outgoing bubble at its top, as its header shows nothing, and keeps a tag above it', async () => {
 		const top = async (markup: string) => {
 			el = await fixture<NLDDMessage>(markup);

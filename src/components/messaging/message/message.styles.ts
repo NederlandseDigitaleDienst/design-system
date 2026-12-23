@@ -185,7 +185,7 @@ export const messageStyles = css`
 		pointer-events: none;
 	}
 
-	.message.is-continued:is(.is-pointed, :focus-visible)::after {
+	.message--plain.is-continued:is(.is-pointed, :focus-visible)::after {
 		inset-block: calc(var(--_message-focus-ring-spacing) - var(--_message-plain-indicator-continued-block-inset));
 	}
 

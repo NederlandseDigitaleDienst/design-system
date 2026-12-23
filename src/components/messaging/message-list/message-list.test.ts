@@ -125,6 +125,17 @@ describe('nldd-message-list', () => {
 			expect(messages()[1].matches(':focus-within')).toBe(true);
 		});
 
+		it('shows the ring and the actions of a message End goes to after a click', async () => {
+			await conversation();
+			await userEvent.click(messages()[1].querySelector('p')!, { position: { x: 4, y: 4 } });
+			onTestFinished(() => userEvent.hover(document.body, { position: { x: 0, y: 0 } }));
+			await userEvent.keyboard('{End}');
+			const last = messages().at(-1)!;
+			expect(deepActive()).toBe(article(last));
+			expect(article(last).matches(':focus-visible')).toBe(true);
+			expect(last._focusIn).toBe(true);
+		});
+
 		it('puts the focus back on the message with Escape from what is in it', async () => {
 			await conversation();
 			messages()[2].focus();
@@ -142,6 +153,75 @@ describe('nldd-message-list', () => {
 			onTestFinished(() => first.remove());
 			await vi.waitFor(() => expect(first.hasAttribute('tabindex')).toBe(false));
 			expect(first._tabStop).toBe(false);
+		});
+
+		it('puts the focus on the message before one that goes with it, or else the one after, or else the list', async () => {
+			await conversation();
+			messages()[2].focus();
+			messages()[2].remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(messages()[1])));
+			expect(messages()[1]._tabStop).toBe(true);
+			messages()[1].hidden = true;
+			await vi.waitFor(() => expect(deepActive()).toBe(article(messages()[0])));
+			messages()[0].remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(messages()[1])));
+			for (const message of messages()) message.remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(scroller()));
+		});
+
+		it('keeps the focus on the scroller of an empty list when a message comes in', async () => {
+			await conversation(0);
+			scroller().focus();
+			el.insertAdjacentHTML('beforeend', text(0));
+			await messages()[0].updateComplete;
+			await el.updateComplete;
+			await frame();
+			expect(deepActive()).toBe(scroller());
+			expect(messages()[0]._tabStop).toBe(true);
+			// Out of it, the message is the stop.
+			(el.parentElement!.querySelector('button') as HTMLButtonElement).focus();
+			await el.updateComplete;
+			expect(scroller().hasAttribute('tabindex')).toBe(false);
+		});
+
+		it('makes a message moved from another list the stop it is there', async () => {
+			const wrapper = await fixture<HTMLElement>(`<div><nldd-message-list accessible-label="A">${text(0)}</nldd-message-list><nldd-message-list accessible-label="B">${text(1)}${text(2)}</nldd-message-list></div>`);
+			el = wrapper.querySelector('nldd-message-list')!;
+			const [one, two] = wrapper.querySelectorAll('nldd-message-list');
+			await frame();
+			const moved = two.querySelector('nldd-message')!;
+			expect(moved.getAttribute('tabindex')).toBe('-1');
+			one.append(moved);
+			await vi.waitFor(() => expect(moved._tabStop).toBe(true));
+			await frame();
+			expect([moved._tabStop, moved.hasAttribute('tabindex')]).toEqual([true, false]);
+			expect(one.querySelector('nldd-message')!.getAttribute('tabindex')).toBe('-1');
+		});
+
+		it('lets a message go of the list it was in, also when the list left the page first', async () => {
+			await conversation();
+			const first = messages()[0];
+			const parent = el.parentElement!;
+			el.remove();
+			parent.append(first);
+			expect([first.hasAttribute('tabindex'), first._tabStop]).toEqual([false, false]);
+		});
+
+		it('puts the focus on the first message the reader sees, when the stop is out of view', async () => {
+			await conversation(16);
+			scroller().scrollTop = 0;
+			await frame();
+			expect(el._focusStop()).toBe(true);
+			expect(deepActive()).toBe(article(messages()[0]));
+			expect(scroller().scrollTop).toBe(0);
+			// In view, the stop keeps it.
+			scroller().scrollTop = scroller().scrollHeight;
+			await frame();
+			messages().at(-1)!.focus();
+			await Promise.resolve();
+			(el.parentElement!.querySelector('button') as HTMLButtonElement).focus();
+			el._focusStop();
+			expect(deepActive()).toBe(article(messages().at(-1)!));
 		});
 	});
 
