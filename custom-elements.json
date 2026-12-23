@@ -53797,7 +53797,7 @@
                 "text": "number | undefined"
               },
               "fieldName": "maxlength",
-              "description": "Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent."
+              "description": "Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent. Empty or 0 is no limit."
             },
             {
               "name": "accept",
@@ -62591,6 +62591,17 @@
                 }
               },
               "description": "Build the textbox attributes again, after something `contentAttributes()`\nreads has changed."
+            },
+            {
+              "kind": "method",
+              "name": "getRemountDoc",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "A `value` the app set while the editor was out of the page wins: the\nview was not there to take it."
             },
             {
               "kind": "method",

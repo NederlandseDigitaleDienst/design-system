@@ -4449,7 +4449,7 @@ The field you write a message in, as in a chat: text, a send button, and room fo
 | `invalid` | `boolean` | The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent |
 | `name` | `string` | Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it |
 | `value` | `string` | The text, with its line breaks. With an nldd-rich-text-editor in it, the editor's markdown. |
-| `maxlength` | `number` | Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent. |
+| `maxlength` | `number` | Most characters a message may have. Typing goes on past it; the count shows from 80% of it, and past it nothing is sent. Empty or 0 is no limit. |
 | `accept` | `string` | The file types the picker of `attachable` offers, as on a native file input (e.g. 'image/*,.pdf') |
 | `disabled` | `boolean` | Disabled state, also of the editor, the attachments and the controls in `start` and `end` |
 | `translations` | `object` | Override translation keys; unset keys fall back to Dutch |

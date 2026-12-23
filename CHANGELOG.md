@@ -93,6 +93,7 @@ here; consult the commit history if you need that level of detail.
 - **The suggestions in `nldd-rich-text-editor` come back after your source failed or gave no answer**, at the next letter. Before, there were none until the user left the word.
 - **`nldd-rich-text-editor` closes its suggestions when it becomes `readonly` or `disabled`.** A choice from the open list was still written into the text.
 - **`nldd-rich-text-editor` and `nldd-code-editor` keep the caret where it was when they are moved in the page**, such as by a framework that redraws a list. It went to the start of the text.
+- **`nldd-rich-text-editor` and `nldd-code-editor` show a `value` your app sets while they are out of the page**, once they are back. They showed the text they had, while the form sent the new one.
 - **Escape with text selected in `nldd-rich-text-editor` or `nldd-code-editor` reaches what is around it**, such as a sheet that closes on it. The editor took the first press to drop the selection.
 - **`nldd-top-title-bar` with `collapse-anchor` follows its `nldd-page` when that scrolls in another element.** A bar that was there before its page had rendered, or in a page that got `sticky-header` or `sticky-footer` later, listened to an element that no longer scrolled, and did not turn compact.
 - **`nldd-multi-line-text-field` with `counter` says "Maximaal aantal tekens bereikt" at its `maxlength`**, not "Nog 0 tekens". It comes with the key `components.multi-line-text-field.limit-reached-text`.
