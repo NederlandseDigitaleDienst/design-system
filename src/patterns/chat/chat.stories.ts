@@ -176,7 +176,11 @@ function wireActions(root: HTMLElement): void {
 	list.addEventListener('edit-save', (event) => {
 		const message = event.target as HTMLElement;
 		const { value } = (event as CustomEvent<{ value: string }>).detail;
-		message.querySelector(':scope > nldd-rich-text')!.replaceWith(fromTyped(value));
+		// A message of only files can get text, and lose it again.
+		const text = message.querySelector(':scope > nldd-rich-text');
+		if (!value.trim()) text?.remove();
+		else if (text) text.replaceWith(fromTyped(value));
+		else message.prepend(fromTyped(value));
 		// One that never arrived was not edited for anyone. It is sent now, or,
 		// without a connection, keeps its new text for "Probeer opnieuw".
 		if (!message.hasAttribute('unsent')) {

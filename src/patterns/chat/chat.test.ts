@@ -194,6 +194,16 @@ describe('patroon: chat', () => {
 		expect(own.hasAttribute('edited')).toBe(false);
 		expect(isLatest()).toBe(true);
 
+		// A message of only files gets text by an edit, and loses it again.
+		own.querySelector(':scope > nldd-rich-text')!.remove();
+		act('edit');
+		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Met tekst' } }));
+		expect(own.querySelector(':scope > nldd-rich-text')?.textContent).toContain('Met tekst');
+		act('edit');
+		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: '' } }));
+		expect(own.querySelector(':scope > nldd-rich-text')).toBeNull();
+		own.prepend(Object.assign(document.createElement('nldd-rich-text'), { textContent: 'Korter' }));
+
 		// Without a connection the edit keeps its new text, and waits to be sent.
 		list.insertBefore(own, list.firstElementChild);
 		own.setAttribute('unsent', '');
