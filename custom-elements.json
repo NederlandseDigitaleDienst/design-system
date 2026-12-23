@@ -25684,10 +25684,10 @@
         },
         {
           "kind": "function",
-          "name": "withoutEmptyPairs",
+          "name": "emptyPairChanges",
           "return": {
             "type": {
-              "text": "string | null"
+              "text": "{ from: number; to: number; insert: string }[]"
             }
           },
           "parameters": [
@@ -25698,7 +25698,7 @@
               }
             }
           ],
-          "description": "The text without the empty pairs a press put down, or null without them."
+          "description": "The changes that take away the empty pairs a press put down."
         },
         {
           "kind": "function",
@@ -25794,9 +25794,9 @@
         },
         {
           "kind": "js",
-          "name": "withoutEmptyPairs",
+          "name": "emptyPairChanges",
           "declaration": {
-            "name": "withoutEmptyPairs",
+            "name": "emptyPairChanges",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.emphasis.ts"
           }
         },
@@ -27030,6 +27030,40 @@
           "declaration": {
             "name": "orderedListRenumber",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.ordered-list.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/inputs/rich-text-editor/rich-text-editor.outgoing.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "sendChanges",
+          "return": {
+            "type": {
+              "text": "ChangeSet | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "state",
+              "type": {
+                "text": "EditorState"
+              }
+            }
+          ],
+          "description": "The changes that make the text ready to send, in one set, or null when\nthere is nothing to change. Each step reads the text the step before it\nleft: `- []()` is an empty bullet once its link has gone."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "sendChanges",
+          "declaration": {
+            "name": "sendChanges",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.outgoing.ts"
           }
         }
       ]
@@ -29136,7 +29170,7 @@
             },
             {
               "name": "send",
-              "description": "With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. Clearing it is up to whoever sends."
+              "description": "With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a link without an address keeps its text, and a bullet, task, heading or quote without text goes, line and all. Clearing it is up to whoever sends."
             },
             {
               "name": "annotation-click",
@@ -53593,7 +53627,7 @@
           "events": [
             {
               "name": "send",
-              "description": "When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). Cancelable: cancel it to keep the text in the field."
+              "description": "When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). With an nldd-rich-text-editor in it, the value is tidied as that editor's `send` says. Cancelable: cancel it to keep the text in the field."
             },
             {
               "name": "attach",

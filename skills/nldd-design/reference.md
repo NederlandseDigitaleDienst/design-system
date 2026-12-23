@@ -2162,7 +2162,7 @@ A hybrid markdown editor built on CodeMirror 6 (via NLDDCodeMirrorElement): the 
 | `state-change` | When the selection or content changes (detail: RichTextEditorState), for toolbar toggle state |
 | `mention` | When an @-mention is inserted (detail: MentionInsertedDetail with id, text, from, to; clean offsets, like getSelection()) |
 | `typeahead` | When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets) |
-| `send` | With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. Clearing it is up to whoever sends. |
+| `send` | With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a link without an address keeps its text, and a bullet, task, heading or quote without text goes, line and all. Clearing it is up to whoever sends. |
 | `annotation-click` | When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it |
 
 ### `<nldd-search-field>`
@@ -4471,7 +4471,7 @@ The field you write a message in, as in a chat: text, a send button, and room fo
 
 | Event | Description |
 | --- | --- |
-| `send` | When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). Cancelable: cancel it to keep the text in the field. |
+| `send` | When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). With an nldd-rich-text-editor in it, the value is tidied as that editor's `send` says. Cancelable: cancel it to keep the text in the field. |
 | `attach` | When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files }, an array of File). Show each as an nldd-attachment in `attachments`. |
 | `stop` | When the user presses the stop button, while `waiting` |
 | `input` | When the user changes the text (detail: { value }) |
