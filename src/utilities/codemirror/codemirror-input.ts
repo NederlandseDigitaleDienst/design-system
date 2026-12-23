@@ -167,7 +167,9 @@ export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLD
 	 *  view was not there to take it. */
 	protected override getRemountDoc(): string {
 		const preserved = super.getRemountDoc();
-		return this.docToValue(preserved) === this.value ? preserved : this.docToValue(this.value);
+		// Null, as React and Vue pass it, before the update reads it as no text.
+		const value = this.value ?? '';
+		return this.docToValue(preserved) === value ? preserved : this.docToValue(value);
 	}
 
 	/* Runs on the initial mount and on every re-mount after a detach/reattach

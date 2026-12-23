@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './rich-text-editor.js';
 import { mentionToken, unescapeMentionLabel, decodeMentionId } from './rich-text-editor.mention.js';
@@ -1173,5 +1173,37 @@ describe('nldd-rich-text-editor – focus() before the view', () => {
 		box.querySelector('button')!.focus();
 		await waitForUpdate(el);
 		expect(document.activeElement).toBe(box.querySelector('button'));
+	});
+});
+
+describe('nldd-rich-text-editor – moved', () => {
+	it('comes back empty and editable with a null value set while it was out of the page', async () => {
+		const el = await fixture<HTMLElement & { value: string | null }>('<nldd-rich-text-editor value="Eerste tekst"></nldd-rich-text-editor>');
+		await waitForUpdate(el);
+		const parent = el.parentElement!;
+		el.remove();
+		el.value = null;
+		parent.append(el);
+		const view = (el as unknown as { view?: { state: { doc: { toString(): string } } } }).view;
+		expect(view?.state.doc.toString()).toBe('');
+		cleanup(el);
+	});
+});
+
+describe('nldd-rich-text-editor – placeholder', () => {
+	beforeAll(() => loadTokens());
+
+	it('fits the placeholder in the lines of the field, and never makes it taller', async () => {
+		const long = 'Schrijf een bericht aan team Uitvoering over de aanvraag voor dakisolatie, met de offerte erbij';
+		const wrap = await fixture<HTMLElement>(`<div style="width: 200px"><nldd-rich-text-editor rows="1" placeholder="${long}"></nldd-rich-text-editor><nldd-rich-text-editor rows="1"></nldd-rich-text-editor><nldd-rich-text-editor rows="3" placeholder="${long}"></nldd-rich-text-editor></div>`);
+		const [one, none, three] = [...wrap.querySelectorAll<HTMLElement>('nldd-rich-text-editor')];
+		await waitForUpdate(one);
+		await waitForUpdate(three);
+		const line = parseFloat(getComputedStyle(one.shadowRoot!.querySelector('.cm-content')!).lineHeight);
+		const placeholder = (el: HTMLElement) => el.shadowRoot!.querySelector<HTMLElement>('.cm-placeholder')!.offsetHeight;
+		expect(one.offsetHeight).toBe(none.offsetHeight);
+		expect(placeholder(one)).toBe(line);
+		expect(placeholder(three)).toBe(3 * line);
+		cleanup(wrap);
 	});
 });

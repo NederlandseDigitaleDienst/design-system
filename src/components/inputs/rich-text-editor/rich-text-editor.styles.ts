@@ -322,6 +322,15 @@ export const richTextEditorStyles = css`
 		min-height: calc(var(--_rich-text-editor-min-rows) * 1lh);
 	}
 
+	/* The placeholder takes the lines the field has, and never makes it taller. */
+	:host .cm-placeholder {
+		display: -webkit-inline-box;
+		overflow: hidden;
+		vertical-align: top;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: var(--_rich-text-editor-min-rows);
+	}
+
 	/* drawSelection() keeps drawing its own cursors; .cm-nldd-cursorLayer takes
 	   over, with the blink CodeMirror gives its own layer. */
 	:host .cm-cursorLayer {
