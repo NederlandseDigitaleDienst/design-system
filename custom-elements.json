@@ -9352,7 +9352,7 @@
               "expandedType": {
                 "text": "'delay' | 'instant' | 'never'"
               },
-              "description": "When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus from the keyboard shows it at once; focus from a mouse or a finger does not show it."
+              "description": "When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus shows it at once, but only after a key press: focus after a click or a tap does not, nor focus that assistive software or the app moves there after one."
             },
             {
               "name": "open",
@@ -25724,7 +25724,7 @@
           "type": {
             "text": "Extension"
           },
-          "default": "[ heldEmphasisField, repairOnRelease, emptyPairsField, dropOnLeave, Prec.high(keymap.of([{ key: 'Backspace', run: deleteEmptyPair }, { key: 'Delete', run: deleteEmptyPair }])), ]"
+          "default": "[ heldEmphasisField, repairOnRelease, emptyPairsField, restoreOnUndo, dropOnLeave, Prec.high(keymap.of([{ key: 'Backspace', run: deleteEmptyPair }, { key: 'Delete', run: deleteEmptyPair }])), ]"
         }
       ],
       "exports": [
@@ -65870,7 +65870,7 @@
                   "text": "void"
                 }
               },
-              "description": "Keyboard focus came into the control. A tap that focuses is no keyboard intent."
+              "description": "Keyboard focus came into the control. A click or a tap that focuses is no\nkeyboard intent: Chrome focuses a button as it is pressed."
             },
             {
               "kind": "method",
