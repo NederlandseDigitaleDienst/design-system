@@ -127,6 +127,10 @@ describe('nldd-rich-text-editor: the text to send', () => {
 		['white space at the end goes', 'Dakisolatie  \n\n', 'Dakisolatie'],
 		['a bullet whose text is on the indented line under it gets that text', '- \n  vervolg', '- vervolg'],
 		['a task whose text is on the indented line under it keeps its box', '- [ ] \n  vervolg', '- [ ] vervolg'],
+		['a task or bullet whose text comes after an empty line, as the editor shows it', '- [ ] \n\n  vervolg\n- \n\n  ook', '- [ ] vervolg\n- ook'],
+		['a numbered item whose text comes after an empty line', '1. \n\n   vervolg', '1. vervolg'],
+		['empty lines at the start go', '\n  \nHallo', 'Hallo'],
+		['an empty item before the next item goes', '- \n\n- b', '- b'],
 		['a ticked one too', '- [x] \n  vervolg', '- [x] vervolg'],
 		['an empty bullet under text with its text under it gets that text, and makes no heading', 'Dakisolatie\n- \n  vervolg', 'Dakisolatie\n- vervolg'],
 		['an empty bullet under text with an item under it goes, and makes no heading', 'Dakisolatie\n- \n  - vervolg', 'Dakisolatie\n  - vervolg'],
@@ -135,6 +139,9 @@ describe('nldd-rich-text-editor: the text to send', () => {
 		['a link without text is its address', 'Zie [](https://voorbeeld.nl)', 'Zie <https://voorbeeld.nl>'],
 		['a link without text and without a scheme gets its address as text', 'Zie [](/pad)', 'Zie [/pad](/pad)'],
 		['with a backslash before what would format it', 'Zie [](foo*bar*_x)', 'Zie [foo\\*bar\\*\\_x](foo*bar*_x)'],
+		['a link without text keeps its address in angle brackets', 'Zie [](<mijn bestand.pdf>) en [](<a)b>)', 'Zie [mijn bestand.pdf](<mijn bestand.pdf>) en [a)b](<a)b>)'],
+		['a link without text with a space in its address, or a title', 'Zie [](<https://x.nl/a b>) en [](/a "Titel")', 'Zie [https://x.nl/a b](<https://x.nl/a b>) en [/a](/a "Titel")'],
+		['a link without text keeps a bracket that is not a pair', 'Zie [](a>)', 'Zie [a\\>](a>)'],
 	])('%s', async (_name, value, sent) => {
 		el = await withValue(value);
 		expect(el._sendable()).toBe(sent);
@@ -162,6 +169,16 @@ describe('nldd-rich-text-editor: the text to send', () => {
 		expect(el._sendable()).toBe('Zie [x](https://voorbeeld.nl)');
 		el._settle(true);
 		expect(el.value).toBe('Zie [x](https://voorbeeld.nl)');
+	});
+
+	it('sends a link without text with the scheme of the address the caret is still in', async () => {
+		el = await withValue('Zie []()');
+		el.view.contentDOM.focus();
+		el.view.dispatch({ changes: { from: 7, insert: 'voorbeeld.nl' }, selection: { anchor: 19 }, userEvent: 'input.type' });
+		await settled(el);
+		expect(el._sendable()).toBe('Zie <https://voorbeeld.nl>');
+		el._settle(true);
+		expect(el.value).toBe('Zie <https://voorbeeld.nl>');
 	});
 
 	it('tidies nothing in a readonly editor, neither what it counts nor what it sends', async () => {

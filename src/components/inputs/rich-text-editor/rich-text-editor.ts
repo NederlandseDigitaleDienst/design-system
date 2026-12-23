@@ -185,7 +185,7 @@
  * @fires state-change - When the selection or content changes (detail: RichTextEditorState), for toolbar toggle state
  * @fires mention - When an @-mention is inserted (detail: MentionInsertedDetail with id, text, from, to; clean offsets, like getSelection())
  * @fires typeahead - When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)
- * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a pair pressed on and left empty goes, a link without an address keeps its text, a link without text gets its address (`<https://…>` with a scheme, `[/pad](/pad)` without), a bullet, numbered item, task, heading or quote without text goes, line and all (with its text on the indented line under it, that text joins it, and a task keeps its box), and so do empty lines at the end. A `-` or `1.` typed on its own, without a space, goes as text. A readonly editor tidies nothing. In nldd-message-composer and nldd-message it leaves the text as it is, and they tidy it once their checks let it go out. Clearing it is up to whoever sends.
+ * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a pair pressed on and left empty goes, a link without an address keeps its text, a link without text gets its address (`<https://…>` with a scheme, `[/pad](/pad)` without, its address as written), a bullet, numbered item, task, heading or quote without text goes, line and all (with text the editor shows under it, also after an empty line, that text joins it, and a task keeps its box), and so do empty lines at the start and the end. A `-` or `1.` typed on its own, without a space, goes as text. A readonly editor tidies nothing. In nldd-message-composer and nldd-message it leaves the text as it is, and they tidy it once their checks let it go out. Clearing it is up to whoever sends.
  * @fires annotation-click - When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it
  *
  * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
@@ -674,13 +674,14 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  takes no focus. When it is sent, what _sendable() leaves out goes too. */
 	_settle(sending = false): void {
 		if (!this.view) return;
+		// The address being typed gets its scheme first, as _sendable() counts it.
+		completeLinkDestination(this.view);
 		const changes = sending && !this.view.state.readOnly ? sendChanges(this.view.state) : null;
 		if (changes) this.view.dispatch({ changes, userEvent: 'input.send' });
 		// Pairs pressed on and left empty are nothing to send.
 		else dropEmptyPairs(this.view);
 		// The text can stay, and the next word goes after the space.
 		repairHeldEmphasis(this.view, false);
-		completeLinkDestination(this.view);
 	}
 
 	/* Runs on the initial mount and on every re-mount after a detach/reattach

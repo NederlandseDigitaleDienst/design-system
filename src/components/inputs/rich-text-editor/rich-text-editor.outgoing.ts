@@ -14,12 +14,13 @@ import { inCodeBlock } from './rich-text-editor.syntax.js';
  * - A block without text goes, line and all: a bullet, a numbered item or a
  *   task with nothing after its marker, a heading of only `#`, a quote of only
  *   `>`. Nobody means to send one, and a renderer makes an empty block of it.
- *   A bullet whose text is on the indented line under it gets that text:
- *   `- ` and `  vervolg` send `- vervolg`. No empty bullet stays, so none can
- *   make the line of text above it a heading.
+ *   A bullet or task whose text the editor shows in it, on an indented line
+ *   under it, also after an empty line, gets that text: `- ` and `  vervolg`
+ *   send `- vervolg`. No empty bullet stays, so none can make the line of
+ *   text above it a heading.
  * - A marker typed on its own, without the space a list item gets, is text:
  *   `-` or `1.` alone sends `\-` or `1\.`, so it shows as it was typed.
- * - Empty lines at the end go. */
+ * - Empty lines at the start and the end go. */
 
 const PARSE_BUDGET = 1000;
 const HEADINGS = /^ATXHeading[1-6]$/;
@@ -43,18 +44,22 @@ function linkWithoutAddress(state: EditorState, node: SyntaxNode): { from: numbe
 	return { from: node.from, to: node.to, insert: state.sliceDoc(marks[0].to, marks[1].from) };
 }
 
-/** `[](https://x.nl)` as `<https://x.nl>`, or the address as it is when it
- *  has no scheme: a link without text shows nothing. */
+/** `[](https://x.nl)` as `<https://x.nl>`, or the address as its text when it
+ *  has no scheme or a space: a link without text shows nothing. The address
+ *  goes as it was written, in `<…>` and with its title. */
 function linkWithoutText(state: EditorState, node: SyntaxNode): { from: number; to: number; insert: string } | null {
 	const marks = node.getChildren('LinkMark');
 	const url = node.getChild('URL');
-	if (!url || marks.length < 2 || state.sliceDoc(marks[0].to, marks[1].from).trim()) return null;
-	const address = state.sliceDoc(url.from, url.to).replace(/^<|>$/g, '');
-	// With a scheme it can be an autolink. Without, `<…>` would read as HTML, so
-	// the address is the text of the link, with a backslash before what would
-	// format it.
+	if (!url || marks.length < 4 || state.sliceDoc(marks[0].to, marks[1].from).trim()) return null;
+	const written = state.sliceDoc(url.from, url.to);
+	const address = /^<.*>$/.test(written) ? written.slice(1, -1) : written;
+	// With a scheme it can be an autolink, when nothing else came with it.
+	// Otherwise `<…>` would read as HTML, so the address is the text of the
+	// link, with a backslash before what would format it.
+	const destination = state.sliceDoc(marks.at(-2)!.to, marks.at(-1)!.from).trim();
+	if (destination === written && /^[a-z][a-z\d+.-]*:[^\s<>]+$/i.test(address)) return { from: node.from, to: node.to, insert: `<${address}>` };
 	const text = address.replace(/[\\`*_[\]<>~|!]/g, '\\$&');
-	return { from: node.from, to: node.to, insert: /^[a-z][a-z\d+.-]*:\S+$/i.test(address) ? `<${address}>` : `[${text}](${address})` };
+	return { from: node.from, to: node.to, insert: `[${text}](${destination})` };
 }
 
 /** The marker of a list item that holds nothing at all, not even the space
@@ -110,14 +115,13 @@ function blockChanges(state: EditorState): { from: number; to: number; insert?: 
 	for (let number = 1; number <= state.doc.lines; number++) {
 		const line = state.doc.line(number);
 		if (!EMPTY_ITEM_RE.test(line.text) || inCodeBlock(state, line.from)) continue;
-		// Text on an indented line right under it is the text of the item. An
+		// Text the editor shows in the item, on a line under it, is its text. An
 		// item there is an item of its own.
-		const below = number < state.doc.lines ? state.doc.line(number + 1) : null;
-		const indent = below ? /^[ \t]+(?=\S)/.exec(below.text) : null;
-		if (below && indent && !ITEM_RE.test(below.text)) {
+		const text = itemText(state, line.from + /^[ \t]*/.exec(line.text)![0].length, line.to);
+		if (text) {
 			// A task keeps its box, ticked or not.
 			const mark = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+\[[ xX]\])?/.exec(line.text)![0];
-			joins.push({ from: line.from + mark.length, to: below.from + indent[0].length, insert: ' ' });
+			joins.push({ from: line.from + mark.length, to: text.from, insert: ' ' });
 		} else take(line.from, line.to);
 	}
 	const merged: { from: number; to: number }[] = [];
@@ -128,6 +132,27 @@ function blockChanges(state: EditorState): { from: number; to: number; insert?: 
 	}
 	return [...merged, ...joins.filter((join) => !merged.some((range) => join.from < range.to && join.to > range.from))]
 		.sort((one, two) => one.from - two.from);
+}
+
+/** Where the text of the item whose marker is at `at` starts, when it starts
+ *  under the line of the marker, which ends at `end`: its first paragraph, or
+ *  the text a task runs on with. A `- ` under a line of text reads as the
+ *  line of a heading: then it is the text on the indented line under it. */
+function itemText(state: EditorState, at: number, end: number): { from: number } | null {
+	let node: SyntaxNode | null = parsed(state).resolveInner(at, 1);
+	while (node && !(node.name === 'ListItem' && node.from === at)) node = node.parent;
+	if (!node) {
+		const below = state.doc.lineAt(end).number < state.doc.lines ? state.doc.lineAt(end + 1) : null;
+		const indent = below ? /^[ \t]+(?=\S)/.exec(below.text) : null;
+		return below && indent && !ITEM_RE.test(below.text) ? { from: below.from + indent[0].length } : null;
+	}
+	const task = node?.getChild('Task');
+	if (task && task.to > end) {
+		const text = /\S/.exec(state.sliceDoc(end, task.to));
+		return text ? { from: end + text.index } : null;
+	}
+	const first = node?.getChildren('Paragraph')[0];
+	return first && first.from > end ? first : null;
 }
 
 /** A backslash before each marker typed on its own: before the `.` or `)` of
@@ -145,11 +170,15 @@ function bareMarkChanges(state: EditorState): { from: number; insert: string }[]
 	return changes;
 }
 
-/** The white space at the end, unless it is in code. */
+/** The empty lines at the start, and the white space at the end, unless it
+ *  is in code. */
 function endChanges(state: EditorState): { from: number; to: number }[] {
+	const changes: { from: number; to: number }[] = [];
+	const start = /^(?:[ \t]*\n)+/.exec(state.doc.toString());
+	if (start) changes.push({ from: 0, to: start[0].length });
 	const end = /\s*$/.exec(state.doc.toString())!;
-	if (!end[0] || inCodeBlock(state, end.index)) return [];
-	return [{ from: end.index, to: state.doc.length }];
+	if (end[0] && !inCodeBlock(state, end.index) && end.index > (start?.[0].length ?? 0)) changes.push({ from: end.index, to: state.doc.length });
+	return changes;
 }
 
 /** The changes that make the text ready to send, in one set, or null when
