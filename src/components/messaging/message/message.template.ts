@@ -49,7 +49,7 @@ function renderButton(component: NLDDMessage, action: MessageAction): TemplateRe
 	if (action === 'copy') {
 		return html`
 			<div class="message__copy-button">
-				${component._copy.renderButton(component._actionsInView ? 'delay' : 'never', appearanceOf(component))}
+				${component._copy.renderButton(appearanceOf(component))}
 			</div>
 		`;
 	}
@@ -70,10 +70,7 @@ function renderButton(component: NLDDMessage, action: MessageAction): TemplateRe
 	if (action === 'react') {
 		return html`
 			<div class="message__react-button">
-				<nldd-tooltip
-					text=${component._t(text)}
-					timing=${component._actionsInView ? 'delay' : 'never'}
-				>
+				<nldd-tooltip text=${component._t(text)}>
 					<nldd-icon-button
 						appearance=${appearanceOf(component)}
 						size="sm"
@@ -92,10 +89,7 @@ function renderButton(component: NLDDMessage, action: MessageAction): TemplateRe
 	}
 	// The tooltip says what it does; the name says whose message too.
 	return html`
-		<nldd-tooltip
-			text=${component._t(text)}
-			timing=${component._actionsInView ? 'delay' : 'never'}
-		>
+		<nldd-tooltip text=${component._t(text)}>
 			<nldd-icon-button
 				appearance=${appearanceOf(component)}
 				size="sm"
@@ -312,7 +306,7 @@ function renderReactionRow(component: NLDDMessage): TemplateResult | typeof noth
 			${repeat(reactions, (reaction) => reaction.emoji, (reaction) => canReact ? html`
 				<nldd-toggle-button
 					appearance="neutral-base"
-					size="xs"
+					size="sm"
 					text=${component._reactionText(reaction)}
 					accessible-label=${component._reactionLabel(reaction)}
 					value=${reaction.emoji}
@@ -324,7 +318,7 @@ function renderReactionRow(component: NLDDMessage): TemplateResult | typeof noth
 			` : html`
 				<nldd-button
 					appearance="neutral-base"
-					size="xs"
+					size="sm"
 					text=${component._reactionText(reaction)}
 					accessible-label=${component._reactionLabel(reaction)}
 				>
@@ -336,7 +330,7 @@ function renderReactionRow(component: NLDDMessage): TemplateResult | typeof noth
 					<nldd-tooltip text=${component._t(text)}>
 						<nldd-icon-button
 							appearance="neutral-base"
-							size="xs"
+							size="sm"
 							width="full"
 							icon=${icon}
 							accessible-label=${component._actionLabel(component._t(text))}
@@ -442,6 +436,7 @@ export function messageTemplate(component: NLDDMessage): TemplateResult {
 	};
 	return html`
 		<article class="message ${classMap({ ...modifiers, ...states })}"
+			tabindex=${component._tabStop ? '0' : nothing}
 			aria-labelledby="header"
 			aria-busy=${component.busy ? 'true' : nothing}
 		>

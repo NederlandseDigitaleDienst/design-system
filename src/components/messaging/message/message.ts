@@ -131,7 +131,8 @@
  *
  * `copy` copies the text, without the author and the time. Formatted text goes
  * along twice, with its formatting for an app like Word and as Markdown for a
- * plain field. The button says whether it worked, as that of nldd-code-viewer
+ * plain field: the `markdown` of the app, or else what the message makes of
+ * its text. The button says whether it worked, as that of nldd-code-viewer
  * does; from the menu, the button of the menu says so. Leave `copy` out where
  * copying makes no sense, such as on a fixed line of the app itself in an
  * nldd-text. There is no button where there is no text, and none where the
@@ -176,6 +177,7 @@
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`), or as a `Date` in the property. Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
+ * @attr {string} markdown - The text of the message as the app keeps it, in Markdown. Editing starts from it, and copying writes it. Without it the message makes Markdown of the text in its slot, which can lose what Markdown cannot say, such as italic that starts inside a word.
  * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
  * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
@@ -446,6 +448,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ type: Boolean, reflect: true })
 	ai = false;
 
+	@property({ type: String })
+	markdown = '';
+
 	@property({ type: String, reflect: true, attribute: 'reaction-popover' })
 	reactionPopover = '';
 
@@ -504,6 +509,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_listOnTinted = false;
 
+	/** @internal Set by an nldd-message-list: Tab comes into the list at this
+	 *  message. The list leaves its other messages out of the Tab order whole. */
+	@state()
+	_tabStop = false;
+
 	/** @internal Ringed for a moment after an nldd-message-list went to it. */
 	@state()
 	_pointed = false;
@@ -534,8 +544,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const article = this.renderRoot.querySelector<HTMLElement>('.message');
 		if (!article) return;
 		// Only while it has the focus: a tap on the message would focus it too.
-		article.tabIndex = -1;
-		article.addEventListener('blur', () => article.removeAttribute('tabindex'), { once: true });
+		// The stop of a list keeps its own.
+		if (!article.hasAttribute('tabindex')) {
+			article.tabIndex = -1;
+			article.addEventListener('blur', () => {
+				if (!this._tabStop) article.removeAttribute('tabindex');
+			}, { once: true });
+		}
 		focusAsLastInput(article, options);
 	}
 
@@ -642,7 +657,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/**
-	 * Puts the text in the field as Markdown. The editor of the app reads it as
+	 * Puts the text in the field as Markdown: the `markdown` of the app, or else
+	 * what the message makes of its text. The editor of the app reads it as
 	 * Markdown too, so there a text without markup gets its backslashes, and
 	 * `1. Ja` stays a line of text; the plain field shows it as it is. Lets
 	 * Enter save in the editor.
@@ -657,7 +673,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  not changed yet starts again as that field reads it; a changed one moves
 	 *  with it as it is. */
 	private _useEditor(editor: NLDDRichTextEditor | null): void {
-		const original = toMarkdown(toPlainHtml(this._content, { tasks: Boolean(editor) }), { escape: Boolean(editor) });
+		const original = this.markdown || toMarkdown(toPlainHtml(this._content, { tasks: Boolean(editor) }), { escape: Boolean(editor) });
 		if (this._draft === this._original) this._draft = original;
 		this._original = original;
 		this._editor = editor;
@@ -872,15 +888,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 				if (!this.matches(':focus-within')) this._focusIn = false;
 			});
 		});
-	}
-
-	/**
-	 * @internal Whether the actions are in view, as the styles decide. A tooltip
-	 * stands in the top layer, where their opacity does not reach it, so it is
-	 * closed when they leave.
-	 */
-	get _actionsInView(): boolean {
-		return this.showActions || this._pointerIn || this._focusIn || this._menuOpen || this._reactionsOpen || this._tapped || this._copy.state !== 'idle' || this._speaking;
 	}
 
 	/** Text can come into an element that is there already, without a slotchange. */
@@ -1183,6 +1190,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!changed.size || [...changed.keys()].some((key) => MEASURED.has(key))) this._scheduleMeasure();
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
+		// Read by the list, which raises it as long as its actions show: a browser
+		// can stop matching :focus-within in a window in the background.
+		if (changed.has('_focusIn')) styleState(this, 'focused', this._focusIn);
 		// The list raises it over its neighbors, whose surface its own overlaps.
 		if (['_menuOpen', '_reactionsOpen', '_tapped'].some((key) => changed.has(key))) styleState(this, 'highlighted', this._menuOpen || this._reactionsOpen || this._tapped);
 		// Only when it turns on: one that loads editing takes no focus from the page.
@@ -1378,10 +1388,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	private _write(): Promise<void> {
 		const content = toPlainHtml(this._content);
-		if (!hasMarkup(content)) return copyToClipboard(toMarkdown(content));
+		const text = this.markdown || toMarkdown(content);
+		if (!hasMarkup(content)) return copyToClipboard(text);
 		const box = document.createElement('div');
 		box.append(content.cloneNode(true));
-		return copyToClipboard(toMarkdown(content), box.innerHTML);
+		return copyToClipboard(text, box.innerHTML);
 	}
 
 	/**

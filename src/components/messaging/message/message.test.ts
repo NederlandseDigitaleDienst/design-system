@@ -613,6 +613,34 @@ describe('nldd-message', () => {
 		expect(content.getBoundingClientRect().left).toBeGreaterThan(body.getBoundingClientRect().left);
 	});
 
+	it('draws its focus ring with the halo of the system, outside a bubble and over the corner of a plain message', async () => {
+		for (const variant of ['bubble', 'plain']) {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="${variant}" author="Anouk" datetime="2026-12-23T10:00">Hallo</nldd-message>`);
+			el._pointed = true;
+			await el.updateComplete;
+			const article = el.shadowRoot!.querySelector<HTMLElement>('.message')!;
+			const ring = getComputedStyle(article, '::after');
+			expect(ring.boxShadow).not.toBe('none');
+			// A bubble's ring lies around the message, outside the bubble.
+			if (variant === 'bubble') expect([ring.top, ring.bottom]).toEqual(['0px', '0px']);
+			const corner = el.shadowRoot!.querySelector<HTMLElement>('.message__plain-corner')!;
+			if (variant === 'plain') expect(Number(ring.zIndex)).toBeGreaterThan(Number(getComputedStyle(corner).zIndex));
+			cleanup(el);
+		}
+	});
+
+	it('starts an outgoing bubble at its top, as its header shows nothing, and keeps a tag above it', async () => {
+		const top = async (markup: string) => {
+			el = await fixture<NLDDMessage>(markup);
+			const article = el.shadowRoot!.querySelector<HTMLElement>('.message')!.getBoundingClientRect();
+			const content = el.shadowRoot!.querySelector<HTMLElement>('.message__content')!.getBoundingClientRect();
+			cleanup(el);
+			return Math.round(content.top - article.top);
+		};
+		expect(await top('<nldd-message author="Jij" datetime="2026-12-23T10:00" outgoing>Hallo</nldd-message>')).toBe(0);
+		expect(await top('<nldd-message author="Jij" author-role="Behandelaar" outgoing>Hallo</nldd-message>')).toBeGreaterThan(0);
+	});
+
 	it('keeps the avatar of a plain outgoing message', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Jij" outgoing><span slot="avatar">J</span>Hallo</nldd-message>');
 		const avatar = el.shadowRoot!.querySelector<HTMLElement>('.message__avatar')!;
@@ -1003,6 +1031,15 @@ describe('nldd-message', () => {
 			expect(await copy()).toEqual({ 'text/plain': 'Kosten 2 * 3 euro' });
 		});
 
+		it('copies the markdown of the app as the text, beside the formatting', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Assistent"><nldd-rich-text><p>Er <strong>m<em>is</em>t</strong></p></nldd-rich-text></nldd-message>');
+			el.markdown = 'Er **m<em>is</em>t**';
+			await waitForUpdate(el);
+			const copied = await copy();
+			expect(copied['text/plain']).toBe('Er **m<em>is</em>t**');
+			expect(copied['text/html']).toBe('<p>Er <strong>m<em>is</em>t</strong></p>');
+		});
+
 		it('copies formatted text as Markdown and with its formatting', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Assistent"><nldd-rich-text><p>Er <strong>mist</strong>:</p><ul><li>een foto</li></ul></nldd-rich-text></nldd-message>');
 			await waitForUpdate(el);
@@ -1151,11 +1188,6 @@ describe('nldd-message', () => {
 			expect(reply.getAttribute('accessible-label')).toBe('Beantwoorden, bericht van Anouk');
 			const tooltip = reply.closest('nldd-tooltip')!;
 			expect(tooltip.getAttribute('text')).toBe('Beantwoorden');
-			// Shut while the buttons are out of view, as they stand in the top layer.
-			expect(tooltip.getAttribute('timing')).toBe('never');
-			el._pointerIn = true;
-			await waitForUpdate(el);
-			expect(tooltip.getAttribute('timing')).toBe('delay');
 			el.outgoing = true;
 			await waitForUpdate(el);
 			expect(reply.getAttribute('accessible-label')).toBe('Beantwoorden, je bericht');
@@ -1426,7 +1458,7 @@ describe('nldd-message', () => {
 			const fired = actions();
 			const add = el.shadowRoot!.querySelector<HTMLElement>('.message__add-reaction-button nldd-icon-button')!;
 			expect(add.getAttribute('accessible-label')).toBe('Emoji toevoegen, bericht van Anouk');
-			expect(add.getBoundingClientRect().width).toBe(34);
+			expect(add.getBoundingClientRect().width).toBe(44);
 			press(add);
 			// Drawn on the first press, without a hover before it.
 			await vi.waitFor(() => expect(el.shadowRoot!.querySelector('nldd-menu[accessible-label="Emoji"]')?.matches(':popover-open')).toBe(true));
@@ -2053,6 +2085,13 @@ describe('nldd-message', () => {
 				expect(editor().value).toBe('Die doe ik **morgen**.');
 				expect(editor().enterSends).toBe(true);
 				expect(editor().accessibleLabel).toBe('Bericht bewerken');
+			});
+
+			it('starts from the markdown of the app when it gives one', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				el.markdown = 'Die doe ik __morgen__.';
+				await begin();
+				expect(editor().value).toBe('Die doe ik __morgen__.');
 			});
 
 			it('gives the editor a text without markup with its backslashes, and the plain field without', async () => {

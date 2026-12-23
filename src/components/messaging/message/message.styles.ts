@@ -16,10 +16,11 @@ export const messageStyles = css`
 		--_message-plain-indicator-corner-radius: var(--primitives-corner-radius-md);
 		--_message-plain-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
 		--_message-plain-indicator-continued-block-inset: var(--primitives-space-4);
+		--_message-focus-ring-spacing: calc(var(--semantics-focus-ring-outline-offset) + var(--primitives-border-width-regular));
+		--_message-focus-ring-z-index: 2;
 		--_message-focus-ring-outline: var(--semantics-focus-ring-outline);
 		--_message-focus-ring-outline-offset: var(--semantics-focus-ring-outline-offset);
 		--_message-focus-ring-box-shadow: var(--semantics-focus-ring-box-shadow);
-		--_message-plain-focus-ring-outline-offset: calc(-1 * var(--primitives-border-width-regular));
 		--_message-avatar-z-index: 1;
 		--_message-content-font: var(--primitives-font-body-md-regular-snug);
 		--_message-time-color: var(--semantics-content-secondary-color);
@@ -77,7 +78,7 @@ export const messageStyles = css`
 		--_message-reactions-gap: var(--primitives-space-4);
 		--_message-reactions-overlap: var(--primitives-space-4);
 		--_message-reactions-inset: var(--primitives-space-8);
-		--_message-add-reaction-button-width: calc(var(--primitives-space-32) + var(--primitives-space-2));
+		--_message-add-reaction-button-width: var(--primitives-space-44);
 		--_message-error-gap: var(--primitives-space-8);
 		--_message-error-bubble-padding-block-start: var(--primitives-space-4);
 		--_message-error-content-gap: var(--primitives-space-4);
@@ -167,29 +168,29 @@ export const messageStyles = css`
 		outline: none;
 	}
 
-	.message--bubble:is(.is-pointed, :focus-visible) .message__content {
-		outline: var(--_message-focus-ring-outline);
-		outline-offset: var(--_message-focus-ring-outline-offset);
-		box-shadow: var(--_message-focus-ring-box-shadow);
-	}
-
-	.message--plain:is(.is-pointed, :focus-visible) {
+	.message:is(.is-pointed, :focus-visible) {
 		position: relative;
 	}
 
-	.message--plain:is(.is-pointed, :focus-visible)::after {
+	.message:is(.is-pointed, :focus-visible)::after {
 		content: '';
 		position: absolute;
-		inset-block: calc(-1 * var(--_message-plain-indicator-block-inset));
-		inset-inline: calc(-1 * var(--_message-plain-indicator-inline-inset));
+		inset-block: calc(var(--_message-focus-ring-spacing) - var(--_message-plain-indicator-block-inset));
+		inset-inline: calc(var(--_message-focus-ring-spacing) - var(--_message-plain-indicator-inline-inset));
+		z-index: var(--_message-focus-ring-z-index);
 		outline: var(--_message-focus-ring-outline);
-		outline-offset: var(--_message-plain-focus-ring-outline-offset);
+		outline-offset: var(--_message-focus-ring-outline-offset);
 		border-radius: var(--_message-plain-indicator-corner-radius);
+		box-shadow: var(--_message-focus-ring-box-shadow);
 		pointer-events: none;
 	}
 
-	.message--plain.is-continued:is(.is-pointed, :focus-visible)::after {
-		inset-block: calc(-1 * var(--_message-plain-indicator-continued-block-inset));
+	.message.is-continued:is(.is-pointed, :focus-visible)::after {
+		inset-block: calc(var(--_message-focus-ring-spacing) - var(--_message-plain-indicator-continued-block-inset));
+	}
+
+	.message--bubble:is(.is-pointed, :focus-visible)::after {
+		inset-block: 0;
 	}
 
 
@@ -246,7 +247,8 @@ export const messageStyles = css`
 		display: none;
 	}
 
-	.message.is-continued .message__header {
+	.message.is-continued .message__header,
+	.message--bubble:is(.is-outgoing, .hides-author):not(:has(.message__author-tag)) .message__header {
 		${visuallyHidden}
 	}
 

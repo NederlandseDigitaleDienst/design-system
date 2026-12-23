@@ -446,7 +446,7 @@ initials, src, srcset, sizes, alt, image, imageSrcset, avatarSrc,
 avatarSrcset, avatarAlt, mediaSrc, mediaSrcset, mediaSizes, mediaAlt,
 objectFit, objectPosition,
 lqip, decoding, fetchPriority, caption, credit,
-quote, attribution, cite, author, authorRole, datetime, ai, definition, source, sourceHref, keys, macKeys,
+quote, attribution, cite, author, authorRole, datetime, ai, markdown, definition, source, sourceHref, keys, macKeys,
 windowsKeys, linuxKeys, language, diff, hyphens,
 logoTitle, logoSubtitle, logoSupportingText1, logoSupportingText2, logoHref,
 websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
