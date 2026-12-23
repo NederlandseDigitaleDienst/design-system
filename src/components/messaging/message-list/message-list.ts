@@ -339,8 +339,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  the one with the focus stood, when it goes. */
 	private _order: NLDDMessage[] = [];
 
-	/** The message the focus left to nothing, in this task. */
+	/** The message the focus left to nothing, in this task, and what in it had
+	 *  the focus. */
 	private _leftFrom: NLDDMessage | null = null;
+	private _leftFromElement: Element | null = null;
 	/** @internal Whether a message is where Tab comes in, so the scroller needs
 	 *  no stop of its own. */
 	@state()
@@ -416,7 +418,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// A move takes the focus too. Within this task the message that had it is
 		// known, for the mutations to give it back.
 		this._leftFrom = this._focused;
-		setTimeout(() => { this._leftFrom = null; });
+		this._leftFromElement = event.composedPath()[0] as Element;
+		setTimeout(() => {
+			this._leftFrom = null;
+			this._leftFromElement = null;
+		});
 		// To nothing, such as a click on text beside the list: let go once it is
 		// clear the focus left. A message taken out keeps it, for the focus to go
 		// on; a window left behind keeps the focus where it was.
@@ -1279,8 +1285,14 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (regroup) this._group();
 		if (gone) this._focusAfterGone(this._order.indexOf(this._focused!), this._focused!.id);
 		else if (back) {
+			// Back where it was in the message, such as in the field of an edit.
 			const message = (this._focused ?? this._leftFrom)!;
-			if (!message.hidden && !focusWaits()) message.focus({ preventScroll: true });
+			const element = this._leftFromElement;
+			if (!message.hidden && !focusWaits()) {
+				if (element instanceof HTMLElement && element !== message && element.isConnected && within(element, message)) element.focus({ preventScroll: true });
+				// The message itself knows where its own focus goes.
+				if (deepActiveElement() !== element) message.focus({ preventScroll: true });
+			}
 		}
 		this._order = this._readable();
 		if (arrived.size) this._seek();

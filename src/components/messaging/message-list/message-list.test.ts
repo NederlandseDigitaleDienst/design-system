@@ -228,6 +228,20 @@ describe('nldd-message-list', () => {
 			await vi.waitFor(() => expect(deepActive()).toBe(article(second)));
 		});
 
+		it('gives the focus back to what had it in a message that is moved, as the field of an edit', async () => {
+			await conversation();
+			const [, second] = messages();
+			second.setAttribute('actions', 'edit');
+			second.outgoing = true;
+			second.editing = true;
+			await vi.waitFor(() => expect(deepActive()?.localName).toBe('textarea'));
+			const field = deepActive();
+			el.append(second);
+			await vi.waitFor(() => expect(deepActive()).toBe(field));
+			await frame();
+			expect(deepActive()).toBe(field);
+		});
+
 		it('leaves the focus to a message the app puts it on as the one with it goes', async () => {
 			await conversation(3);
 			const focused = messages()[2];
