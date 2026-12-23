@@ -263,6 +263,10 @@ function loadAvatar(): Promise<unknown> {
 }
 
 /** How long a `busy` message stays after it gets `hidden`. */
+/** The message whose focus() waits for it to render, of the last one asked:
+ *  the focus goes where it was asked last. */
+let waitingForFocus: NLDDMessage | null = null;
+
 const LINGER_MS = 3000;
 /** How long a message shows a ring after an nldd-message-list went to it. */
 const POINT_MS = 2000;
@@ -537,16 +541,26 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** Puts the focus on the message itself, so Tab goes on to its actions. */
 	override focus(options?: FocusOptions): void {
+		waitingForFocus = null;
 		this._focusSelf(options);
+	}
+
+	/** @internal Whether a focus() asked for waits for this message to render:
+	 *  the list leaves the focus to it then, as the app put it there. */
+	get _focusPending(): boolean {
+		return waitingForFocus === this;
 	}
 
 	private _focusSelf(options?: FocusOptions): void {
 		const article = this.renderRoot.querySelector<HTMLElement>('.message');
 		if (!article) {
 			// Not rendered yet, as one just put in: once it is, unless the focus
-			// went somewhere meanwhile.
+			// went somewhere meanwhile or was asked for elsewhere since.
 			const before = deepActiveElement();
+			waitingForFocus = this;
 			void this.updateComplete.then(() => {
+				if (waitingForFocus !== this) return;
+				waitingForFocus = null;
 				const active = deepActiveElement();
 				if (this.isConnected && (!active || active === document.body || active === before) && this.renderRoot.querySelector('.message')) this._focusSelf(options);
 			});

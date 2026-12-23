@@ -192,6 +192,46 @@ describe('nldd-message-list', () => {
 			expect(messages()).toEqual([first, last]);
 		});
 
+		it('puts the focus on the message before, not on one beside it that moved in the same go', async () => {
+			await conversation();
+			const [first, previous, focused] = messages();
+			focused.focus();
+			focused.remove();
+			el.append(previous);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(first)));
+		});
+
+		it('leaves the focus to a message the app puts it on as the one with it goes', async () => {
+			await conversation(3);
+			const focused = messages()[2];
+			focused.focus();
+			const answer = document.createElement('nldd-message');
+			answer.setAttribute('author', 'Assistent');
+			answer.textContent = 'Het antwoord';
+			focused.replaceWith(answer);
+			answer.focus();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(answer)));
+			await frame();
+			expect(deepActive()).toBe(article(answer));
+		});
+
+		it('puts the focus on the last of two messages it was asked for before they rendered', async () => {
+			await conversation(1);
+			el.parentElement!.querySelector('button')!.focus();
+			const [one, two] = ['Het antwoord', 'Nog een antwoord'].map((text) => {
+				const message = document.createElement('nldd-message');
+				message.setAttribute('author', 'Assistent');
+				message.textContent = text;
+				return message;
+			});
+			el.append(one, two);
+			one.focus();
+			two.focus();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(two)));
+			await frame();
+			expect(deepActive()).toBe(article(two));
+		});
+
 		it('keeps the focus on a list in the shadow root of an app when the window lets go of it', async () => {
 			const host = await fixture<HTMLElement>('<div></div>');
 			const root = host.attachShadow({ mode: 'open' });

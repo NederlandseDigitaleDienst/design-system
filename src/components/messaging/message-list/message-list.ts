@@ -472,13 +472,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** The focus was on a message that went: it goes to the one before it, or
 	 *  else the one after it, or else into the list. What was beside it may
-	 *  have gone in the same go: `beside` says what was beside that. */
+	 *  have gone, or moved, in the same go: `beside` says what was beside that.
+	 *  A message the app asked the focus for, which waits to render, gets it. */
 	private _focusAfterGone(previous: Node | null, next: Node | null, beside: Map<Node, { previous: Node | null; next: Node | null }>): void {
+		if ([...this.children].some((child) => isMessage(child) && (child as NLDDMessage)._focusPending)) return;
 		const stops = this._stops();
 		let to: NLDDMessage | undefined;
 		const here = (node: Node | null, side: 'previous' | 'next'): Node | null => {
 			const seen = new Set<Node>();
-			while (node && node.parentNode !== this && beside.has(node) && !seen.has(node)) {
+			while (node && beside.has(node) && !seen.has(node)) {
 				seen.add(node);
 				node = beside.get(node)![side];
 			}
