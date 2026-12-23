@@ -302,6 +302,35 @@ describe('toMarkdown', () => {
 		expect(fromMarkdown(written).querySelector('p')!.innerHTML).toBe('<em>map\\</em><strong>bestand</strong>');
 	});
 
+	it('keeps the text around an address in angle brackets as it shows, a bracket before it too', () => {
+		for (const [html, markdown] of [
+			['<p>[&lt;jan@x.nl&gt;](mailto:a)</p>', '\\[<jan@x.nl>](mailto:a)'],
+			['<p>[zie &lt;https://x.nl&gt;](c)</p>', '\\[zie <https://x.nl>](c)'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			expect(toMarkdown(template.content, { escape: true }), html).toBe(markdown);
+		}
+	});
+
+	it('links an address up to a bracket that opens in it, and only web and mail addresses in angle brackets', () => {
+		for (const [html, markdown] of [
+			['<p>https://x.nl/search?q={naam</p>', '<https://x.nl/search?q={naam>'],
+			['<p>https://x.nl/a[b</p>', '<https://x.nl/a[b>'],
+			['<p>&lt;javascript:alert(1)&gt; &lt;Tab:1&gt; &lt;mailto:jan@x.nl&gt;</p>', '\\<javascript:alert(1)> \\<Tab:1> <mailto:jan@x.nl>'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			expect(toMarkdown(template.content, { escape: true }), html).toBe(markdown);
+		}
+	});
+
+	it('leaves out bold or italic around blocks, as Google Docs puts around what it copies', () => {
+		const template = document.createElement('template');
+		template.innerHTML = '<b style="font-weight: normal" id="docs-internal-guid-1"><p>Hier</p><ul><li>Een</li><li><b>Twee</b></li></ul></b>';
+		expect(toMarkdown(template.content, { escape: true })).toBe('Hier\n\n- Een\n- **Twee**');
+	});
+
 	it('writes a summary and a term as bold, with bold in them part of it and italic kept', () => {
 		for (const [html, markdown] of [
 			['<details><summary><b>a</b>b</summary></details>', '**ab**'],
@@ -309,6 +338,9 @@ describe('toMarkdown', () => {
 			['<details><summary>*</summary></details>', '**\\***'],
 			// A term without text is none.
 			['<dl><dt><b>a</b>b</dt><dd>x</dd><dt></dt><dd>y</dd></dl>', '- **ab**: x\n- y'],
+			// Blocks in it are lines of one line.
+			['<dl><dt><p>Naam</p><p>Twee</p></dt><dd>Jan</dd></dl>', '- **Naam Twee**: Jan'],
+			['<details><summary><div>Meer</div><div>info</div></summary></details>', '**Meer info**'],
 		]) {
 			const template = document.createElement('template');
 			template.innerHTML = html;

@@ -64,7 +64,7 @@ function closes(text: string): boolean {
 const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<>]*[^\s<>\\])?/g;
 
 /** An address between angle brackets, which a renderer makes a link of. */
-const AUTOLINK = /<(?:[a-zA-Z][a-zA-Z0-9+.-]{1,31}:[^\s<>]*|[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/;
+const AUTOLINK = /<(?:(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]|[mM][aA][iI][lL][tT][oO]):[^\s<>]*|[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/;
 
 /** The addresses in a text. One at its start goes by the Markdown written
  *  before the text: after a sign of markup or a backslash a renderer starts
@@ -78,7 +78,7 @@ function addressesIn(text: string, touches: Touches): RegExpExecArray[] {
 /** What a renderer keeps of an address, without the signs at its end. A
  *  closing quote, backtick or bracket at its end goes too: `‘https://x.nl’`
  *  links to `https://x.nl`. A bracket only when it does not close. */
-const KEPT = /(?:[^?!.,:;*_'"~()[\]{}&`’”»…]+|\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)\]}`’”»…]+(?!$))+/;
+const KEPT = /(?:[^?!.,:;*_'"~()[\]{}&`’”»…]+|\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)\]}`’”»…[{]+(?!$))+/;
 
 /** The part of an address a renderer makes a link of, as marked does it. */
 function kept(address: string): string {
@@ -116,14 +116,14 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 	const [first] = inBrackets ? [] : addressesIn(text, touches);
 	if (typed && (!first || typed.index <= first.index)) {
 		const end = typed.index + typed[0].length;
-		return `${escapeText(text.slice(0, typed.index), false, { ...touches, end: '<' })}${typed[0]}${escapeText(text.slice(end), false, { ...touches, start: SIGN })}`;
+		return `${escapeText(text.slice(0, typed.index), false, { ...touches, end: '<', following: text.slice(typed.index) + (touches.following ?? '') })}${typed[0]}${escapeText(text.slice(end), false, { ...touches, start: SIGN })}`;
 	}
 	// A backslash its end comes to after a bracket goes stays text.
 	const link = first && kept(first[0]).replace(/\\+$/, '');
 	if (first && link) {
 		const href = link.startsWith('www.') ? `http://${link}` : link;
 		const end = first.index + link.length;
-		return `${escapeText(text.slice(0, first.index), false, { ...touches, end: '<' })}<${href}>${escapeText(text.slice(end), false, { ...touches, start: SIGN })}`;
+		return `${escapeText(text.slice(0, first.index), false, { ...touches, end: '<', following: `<${text.slice(first.index)}${touches.following ?? ''}` })}<${href}>${escapeText(text.slice(end), false, { ...touches, start: SIGN })}`;
 	}
 	const isWord = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 	const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
@@ -670,6 +670,11 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 function bold(element: Element, escape: boolean): string {
 	const wrapper = element.ownerDocument.createElement('b');
 	wrapper.append(...[...element.childNodes].map((node) => node.cloneNode(true)));
+	// Blocks in it are lines of one line: a space between them.
+	for (const part of wrapper.querySelectorAll([...BLOCK].join(', '))) {
+		part.before(' ');
+		part.after(' ');
+	}
 	return settle(inline([wrapper], escape)).replace(/\n+/g, ' ').trim();
 }
 
@@ -779,7 +784,9 @@ const KEPT_ELEMENTS = new Set([...Object.keys(SIGNS), ...CODE, 'br', 'q', 'img',
 	'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'colgroup', 'col']);
 
 /** A copy without the elements around text that write nothing, as a `<span>`,
- *  a link without an address or bold in bold, and with the text on either side
+ *  a link without an address or bold in bold, and without bold, italic or the
+ *  like around blocks, which Markdown has no way to write: Google Docs puts a
+ *  `<b>` around all it copies. With the text on either side
  *  of them as one: what is next to each other in the HTML is next to each other
  *  here. */
 function unwrapped(root: ParentNode & Node): Node {
@@ -788,11 +795,13 @@ function unwrapped(root: ParentNode & Node): Node {
 	const gone: ChildNode[] = [];
 	while (comments.nextNode()) gone.push(comments.currentNode as ChildNode);
 	for (const comment of gone) comment.remove();
+	const aroundBlocks = (element: Element) => SIGNS[element.localName] !== undefined && [...element.querySelectorAll('*')].some((child) => BLOCK.has(child.localName));
 	const same = (element: Element) => Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
 	for (const element of [...copy.querySelectorAll('*')].reverse()) {
 		const name = element.localName;
-		const inSame = SIGNS[name] !== undefined && element.parentElement?.closest(same(element)) !== null && element.parentElement?.closest(same(element)) !== undefined && copy.contains(element.parentElement!.closest(same(element)));
-		if (!inSame && (BLOCK.has(name) || KEPT_ELEMENTS.has(name) || (name === 'a' && element.hasAttribute('href')))) continue;
+		const outer = SIGNS[name] !== undefined ? element.parentElement?.closest(same(element)) : null;
+		const inSame = Boolean(outer && copy.contains(outer) && !aroundBlocks(outer));
+		if (!inSame && !aroundBlocks(element) && (BLOCK.has(name) || KEPT_ELEMENTS.has(name) || (name === 'a' && element.hasAttribute('href')))) continue;
 		element.replaceWith(...element.childNodes);
 	}
 	copy.normalize();
