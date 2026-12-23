@@ -657,7 +657,7 @@
     "build:components:modules": "tsc -p tsconfig.build.json",
     "build:exports": "node scripts/generate-exports.js",
     "clean": "rm -rf dist",
-    "clean:components": "rm -rf dist/components dist/nldd.min.js",
+    "clean:components": "rm -rf dist/components dist/utilities dist/translations dist/nldd.min.js",
     "prewww": "npm run build:icons",
     "www": "vite --config www/vite.config.ts",
     "prebuild:www": "npm run build:icons",
