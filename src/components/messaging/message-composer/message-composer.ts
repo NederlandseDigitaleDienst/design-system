@@ -468,7 +468,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal The count under the field, with `maxlength`. */
 	_count = new CharacterCountController(this, {
 		max: () => this.maxlength,
-		value: () => this.value,
+		// What is sent: Bold pressed on and left empty is not.
+		value: () => this._sendableText,
 		text: (key, count) => this._t(`components.message-composer.${key}`, { count }),
 		announce: (message) => this._live.say(message),
 	});
@@ -609,6 +610,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _collapse(): void {
 		this._focusWithin = false;
+		// What the blur of the text left for a press in the toolbar goes now, so
+		// the app gets the text alone and the composer closes.
+		this._editor?._settle();
 		document.removeEventListener('focusin', this._handleElsewhere, true);
 		document.removeEventListener('click', this._handleElsewhere, true);
 	}
@@ -1133,9 +1137,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal Whether there is something to send, so the send button shows. */
 	get _canSend(): boolean {
-		// Bold pressed on with nothing typed in it is no text yet.
-		const text = this._editor && this._editor.value === this.value ? this._editor._sendable() : this.value;
-		return text.trim() !== '' || this._hasAttachments;
+		return this._sendableText.trim() !== '' || this._hasAttachments;
+	}
+
+	/** The text as it would be sent: Bold pressed on with nothing typed in it is
+	 *  no text yet. */
+	private get _sendableText(): string {
+		return this._editor && this._editor.value === this.value ? this._editor._sendable() : this.value;
 	}
 
 	/** @internal The stop button takes the place of the send button: while

@@ -1032,6 +1032,39 @@ describe('nldd-message-composer', () => {
 			expect(sent.mock.calls.map(([value]) => value.trim())).toEqual(['Hoi']);
 		});
 
+		it('takes an empty pair away when the focus leaves the composer, so it closes and the app gets no markers', async () => {
+			const host = await fixture<HTMLDivElement>(`<div><nldd-message-composer>${TOOLBAR}<nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer><button>Elders</button></div>`);
+			el = host.querySelector('nldd-message-composer')!;
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView; toggleBold(): void };
+			const inputs: string[] = [];
+			el.addEventListener('input', () => inputs.push(el.value));
+			editor.focus();
+			editor.toggleBold();
+			await waitForUpdate(el);
+			expect(el.value).toBe('****');
+			host.querySelector('button')!.focus();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			await waitForUpdate(el);
+			expect(el.value).toBe('');
+			expect(inputs.at(-1)).toBe('');
+			expect(el._showsToolbar).toBe(false);
+			cleanup(host);
+		});
+
+		it('counts the text as it is sent, without a pair pressed on and left empty', async () => {
+			el = await fixture('<nldd-message-composer maxlength="10"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView; toggleBold(): void };
+			editor.focus();
+			editor.view.dispatch({ changes: { from: 0, insert: 'Hallo hoi ' }, selection: { anchor: 10 }, userEvent: 'input.type' });
+			editor.toggleBold();
+			await waitForUpdate(el);
+			expect(el.value).toBe('Hallo hoi ****');
+			expect(el._count.tooLong).toBe(false);
+			expect(editor.invalid).toBe(false);
+		});
+
 		it('sends no pairs pressed on and left empty, nested or code', async () => {
 			el = await fixture('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
 			await waitForUpdate(el);
@@ -1429,8 +1462,10 @@ describe('nldd-message-composer', () => {
 			const bolded = editor.value;
 			expect(bolded).toContain('**');
 			editor.remove();
+			// Taken out, it lets go of the pair it would forget.
+			expect(editor.value).toBe('Hallo');
 			bold.shadowRoot!.querySelector('button')!.click();
-			expect(editor.value).toBe(bolded);
+			expect(editor.value).toBe('Hallo');
 			await waitForUpdate(el);
 			// Without an editor there is nothing to format.
 			el.focus();
