@@ -1305,6 +1305,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  Markdown, which reads as plain text: a list stays a list, and a link
 	 *  keeps its address. Text without formatting comes in as it is. */
 	_handleTextPaste = (event: ClipboardEvent): void => {
+		// Taken as files already: an image copied from a page brings its <img> along.
+		if (event.defaultPrevented) return;
 		const html = event.clipboardData?.getData('text/html');
 		const textarea = event.target as HTMLTextAreaElement;
 		const markdown = html ? clipboardMarkdown(html, { nameImage: this._imageTaker.name }) : null;

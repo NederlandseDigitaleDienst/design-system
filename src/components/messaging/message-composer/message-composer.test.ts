@@ -2446,6 +2446,17 @@ describe('nldd-message-composer', () => {
 			expect(el.value).toBe('Zie:');
 		});
 
+		it('takes an image copied from a page once, as a file, and not as text in the plain field too', async () => {
+			el = await fixture('<nldd-message-composer attachable accessible-label="Bericht"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			textarea(el).focus();
+			paste(textarea(el), carrying([new File(['x'], 'image.png', { type: 'image/png' })], { 'text/html': '<meta charset="utf-8"><img src="https://x.nl/grafiek.png" alt="Grafiek">' }));
+			await el.updateComplete;
+			expect(added).toEqual([['image.png']]);
+			expect(el.value).toBe('');
+		});
+
 		it('leaves text without formatting to the browser, in the plain field', async () => {
 			el = await fixture('<nldd-message-composer accessible-label="Bericht"></nldd-message-composer>');
 			await waitForUpdate(el);
