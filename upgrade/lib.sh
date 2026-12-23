@@ -46,13 +46,14 @@ credentials() {
 	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.git-credentials" -type f 2> /dev/null || true
 }
 
-# confine <directory>... -- <command>
+# seal <directory>... -- <command>
 #
 # Everything is read-only except the directories named. The caches in the home directory are others
 # than those of the runner, so nothing left there reaches a later step. The history of the project
-# stays as it is, the files through which a step reaches the next are out of reach, and no token is in
-# the environment. The credentials of the runner read as empty. The network stays, because a build installs what it needs.
-confine() {
+# stays as it is, the files through which a step reaches the next are out of reach, and no token of
+# GitHub is in the environment. The credentials of the runner read as empty. The network stays,
+# because a build installs what it needs.
+seal() {
 	local binds=() dir file
 	for dir in .cache .npm .local; do
 		mkdir -p "$HOME/$dir" "$TOOLS/home/$dir"
@@ -67,10 +68,13 @@ confine() {
 	done
 	shift
 	env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
-		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL -u CLAUDE_CODE_OAUTH_TOKEN -u ANTHROPIC_API_KEY \
+		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
 		PATH="$TOOLS/bin:$RUNNER_PATH" \
 		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp "${binds[@]}" --unshare-pid --die-with-parent -- "$@"
 }
+
+# The same for code of the project, which gets no key for the model either.
+confine() { (unset OAUTH_TOKEN API_KEY CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY && seal "$@"); }
 
 # After an agent worked in the project: the git configuration as it was cloned, and no hooks, so
 # nothing it left there runs in a step after it.

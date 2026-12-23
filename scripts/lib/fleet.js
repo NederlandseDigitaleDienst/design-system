@@ -11,7 +11,7 @@
 export const FIELDS = {
 	repository: { type: 'string', text: 'owner/name on GitHub' },
 	agent: { type: 'boolean', text: 'an agent works the list of what is left before the pull request opens' },
-	sandbox: { type: 'boolean', text: '`false` runs the commands of the agent without a sandbox; only for a repository whose content the design system trusts as its own' },
+	sandbox: { type: 'boolean', text: '`false` lets the commands of the agent read the key for the model, for a build that does not run in its sandbox; only for a repository whose content the design system trusts as its own' },
 	build: { type: 'string', text: 'the command that builds the site from a clean checkout, for pictures of before and after' },
 	site: { type: 'string', text: 'the directory `build` writes to' },
 };

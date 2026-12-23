@@ -7,7 +7,7 @@
 # Without an open pull request of the action, it starts from the default branch. With one, it
 # continues that branch: what the team and an earlier agent did there stays, the default branch
 # is merged in, and the upgrade goes on from there. Nothing is pushed with force.
-rm -rf "${RUNNER_TEMP:?}/nldd" "$RUNNER_TEMP/nldd-work" "$RUNNER_TEMP/nldd-project"
+rm -rf "${RUNNER_TEMP:?}/nldd" "$RUNNER_TEMP/nldd-work" "$RUNNER_TEMP/nldd-project" "$RUNNER_TEMP/nldd-claude"
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 remember REPOSITORY "$REPOSITORY"

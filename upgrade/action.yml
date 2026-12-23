@@ -63,7 +63,7 @@ inputs:
     description: 'The model the agent works with. Fixed, so the same run does the same work, and named in the pull request.'
     default: claude-opus-5-5
   sandbox:
-    description: 'Keep the key for the model out of the commands the agent runs, by running them in a sandbox. Some builds do not run in it. Turn it off only for a repository whose content you trust as your own.'
+    description: 'Keep the key for the model out of the commands the agent runs, by running them in a sandbox. Some builds do not run in it. Without it the agent still writes only in the clone and its own directory. Turn it off only for a repository whose content you trust as your own.'
     default: 'true'
   findings:
     description: 'What becomes of what the agent finds the design system cannot do: `link`, a link in the pull request that opens the issue filled in, or `fleet`, the findings go to the job of the fleet that files them.'

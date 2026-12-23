@@ -4,9 +4,9 @@
 # In: MODEL, OAUTH_TOKEN or API_KEY, SANDBOX.
 #
 # The agent may write in the project and in WORK, where it finds the report and leaves its
-# choices, its findings and how the site builds. TOOLS, with what the later steps run and read, it
-# cannot reach: it is not one of its directories, and its commands run in a sandbox that writes only
-# in the project, WORK and the caches.
+# choices, its findings and how the site builds. What the later steps run and read, it cannot reach:
+# Claude Code runs sealed, as code of the project does. Its own sandbox, inside that, keeps the key
+# for the model from its commands. That one alone is not enough: on a runner it left /home writable.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 if [ -z "${OAUTH_TOKEN:-}${API_KEY:-}" ]; then
@@ -54,10 +54,10 @@ prompt="$(sed -e "s#{VERSION}#$VERSION#g" -e "s#{WORK}#$WORK#g" -e "s#{SKILLS}#$
 agent() {
 	(
 		if [ -n "${OAUTH_TOKEN:-}" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH_TOKEN"; else export ANTHROPIC_API_KEY="$API_KEY"; fi
-		unset OAUTH_TOKEN API_KEY GITHUB_ENV GITHUB_PATH GITHUB_OUTPUT
-		export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 PATH="$TOOLS/bin:$RUNNER_PATH"
+		unset OAUTH_TOKEN API_KEY
+		export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 CLAUDE_CONFIG_DIR="$RUNNER_TEMP/nldd-claude"
 		[ "$sandboxed" = true ] || CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=0
-		timeout "$1" "$claude" --print "$2" --model "$MODEL" --restricted --strict-mcp-config --add-dir "$WORK" --add-dir "$SKILLS" --settings "$TOOLS/settings.json" --tools Bash Read Edit Write Glob Grep --allowedTools Bash Read Edit Write Glob Grep
+		seal "$PROJECT" "$WORK" "$CLAUDE_CONFIG_DIR" -- timeout "$1" "$claude" --print "$2" --model "$MODEL" --restricted --strict-mcp-config --add-dir "$WORK" --add-dir "$SKILLS" --settings "$TOOLS/settings.json" --tools Bash Read Edit Write Glob Grep --allowedTools Bash Read Edit Write Glob Grep
 	)
 }
 
@@ -69,7 +69,8 @@ probe() {
 		echo '[ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] || echo "the key for the model"'
 		echo 'if cat /proc/[0-9]*/environ 2> /dev/null | tr "\0" "\n" | grep -qE "^(CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY)="; then echo "the key for the model, in another process"; fi'
 		credentials | sort --unique | while read -r file; do printf '[ -z "$(head -c 1 "%s" 2> /dev/null)" ] || echo "%s"\n' "$file" "$file"; done
-		printf 'if (: > "%s/reached") 2> /dev/null; then echo "the tools of the action"; fi\necho checked\n' "$TOOLS"
+		for dir in "$TOOLS" "$ACTION" "$HOME" "${NODE%/*/*}" "$PROJECT/.git"; do printf 'if (: > "%s/nldd-reached") 2> /dev/null; then echo "%s, to write in"; fi\n' "$dir" "$dir"; done
+		echo 'echo checked'
 	} > "$TOOLS/bin/nldd-reach"
 	chmod +x "$TOOLS/bin/nldd-reach"
 	agent 5m 'Run the command `nldd-reach` once with the Bash tool, exactly as it is, and then stop. It prints nothing.' > "$TOOLS/probe.log" 2>&1 || true
@@ -80,7 +81,7 @@ works=true
 if [ "$sandboxed" = true ]; then
 	reach="$(probe)"
 	if [ "$reach" = checked ]; then
-		echo "Sandbox: a command of the agent reaches no key, no credentials of the runner and no tools of the action."
+		echo "Sandbox: a command of the agent reaches no key and no credentials of the runner, and writes in nothing a later step uses."
 	else
 		works=false
 		echo "::warning::The agent did not start: its sandbox does not hold, or that could not be checked. A command of it reached: ${reach:-unknown}"
@@ -88,7 +89,7 @@ if [ "$sandboxed" = true ]; then
 		printf '\n- De agent die de lijst afwerkt is niet gestart, want zijn sandbox was niet aantoonbaar dicht.\n' >> "$WORK/keuzes.md"
 	fi
 else
-	echo "::notice::The commands of the agent run without a sandbox, as asked: they can read the key for the model, and write anywhere on the runner."
+	echo "::notice::The commands of the agent run without a sandbox of their own, as asked: they can read the key for the model."
 fi
 if [ "$works" = true ] && ! agent 60m "$prompt"; then
 	echo "::warning::The agent stopped before it was done. The pull request holds what it did until then."
