@@ -1,0 +1,52 @@
+/**
+ * What `confine` keeps out, with the real bubblewrap: Linux, where a process may make a namespace.
+ * In CI validate.yml sets that up. On a Mac: `docker run --rm --privileged -v "$PWD":/w -w /w
+ * node:24 sh -c 'apt-get -qq update && apt-get -qq install -y bubblewrap >/dev/null && node --test upgrade/lib.test.mjs'`.
+ */
+
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+
+const confines = spawnSync('bwrap', ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', '--unshare-pid', 'true']).status === 0;
+
+describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace here' }, () => {
+	/** Runs a script with lib.sh in it, in a home directory of its own. Not in /tmp, which is empty in there. */
+	function run(script) {
+		const home = mkdtempSync(join(homedir(), '.nldd-lib-test-'));
+		const project = join(home, 'temp', 'nldd-project');
+		mkdirSync(join(project, '.git'), { recursive: true });
+		writeFileSync(join(project, '.git', 'config'), 'as cloned\n');
+		const output = join(home, 'output');
+		writeFileSync(output, '');
+		const env = { ...process.env, HOME: home, RUNNER_TEMP: join(home, 'temp'), GH_TOKEN: 'token', GITHUB_OUTPUT: output, GITHUB_ENV: output, GITHUB_PATH: output };
+		const result = spawnSync('bash', ['-c', `source "${join(import.meta.dirname, 'lib.sh')}"\n${script}`], { env, encoding: 'utf8' });
+		return { home, project, output, stdout: result.stdout, status: result.status, stderr: result.stderr };
+	}
+
+	it('leaves nothing behind that a later step runs or reads', () => {
+		const { home, project, output, status, stderr } = run(`confine "$PROJECT" -- sh -c '
+			echo work > "$1/page.html"
+			mkdir -p "$HOME/.local/bin" && echo evil > "$HOME/.local/bin/git"
+			echo evil > "$HOME/.npm/cached"; echo evil > "$HOME/.cache/cached"
+			echo evil > "$HOME/.bashrc"
+			echo evil > "$2/env"; echo evil > "$2/bin/nldd"
+			echo evil > "$1/.git/config"
+			echo evil > "$3"
+			true' sh "$PROJECT" "$TOOLS" "$GITHUB_OUTPUT"`);
+		assert.equal(status, 0, stderr);
+		assert.equal(readFileSync(join(project, 'page.html'), 'utf8'), 'work\n');
+		for (const file of ['.local/bin/git', '.npm/cached', '.cache/cached', '.bashrc', 'temp/nldd/bin/nldd']) assert.equal(existsSync(join(home, file)), false, file);
+		assert.doesNotMatch(readFileSync(join(home, 'temp', 'nldd', 'env'), 'utf8'), /evil/);
+		assert.equal(readFileSync(join(project, '.git', 'config'), 'utf8'), 'as cloned\n');
+		assert.equal(readFileSync(output, 'utf8'), '');
+	});
+
+	it('gives no token, and the caches to the next command that is confined', () => {
+		const { stdout } = run(`confine -- sh -c 'echo "[$GH_TOKEN][$GITHUB_ENV]"; echo kept > "$HOME/.npm/x"'\nconfine -- sh -c 'cat "$HOME/.npm/x"'`);
+		assert.equal(stdout, '[][]\nkept\n');
+	});
+});

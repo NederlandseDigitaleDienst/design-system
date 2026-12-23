@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
-# Reads the project again and writes the report as it stands now, with the choices under it: those
-# of an agent in this run, and those an earlier run of a continued pull request wrote down.
-# In: TOOLS, WORK, PROJECT, ACTION.
-set -euo pipefail
-source "$ACTION/confine.sh"
+# Writes the report as it stands now, with the choices under it: those of an agent in this run, and
+# those an earlier run of a continued pull request wrote down. And brings over what the agent left in
+# WORK. This step has no token, so a link in WORK to something of the runner shows nothing of value.
+source "${BASH_SOURCE[0]%/*}/lib.sh"
 
-[ -f "$WORK/keuzes.md" ] || exit 0
+mkdir -p "$TOOLS/report"
+reports="$WORK"
+if [ -f "$WORK/keuzes.md" ]; then
+	# The linter loads the TypeScript of the project, which the agent could have changed, so it runs
+	# confined, and writes to a directory of its own.
+	reports="$TOOLS/since"
+	mkdir "$reports"
+	cp "$WORK/keuzes.md" "$TOOLS/keuzes.md"
+	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" --report "$reports/upgrade.md")
+fi
+cp "$reports"/upgrade*.md "$TOOLS/report/"
 
-# The linter loads the TypeScript of the project, which the agent could have changed, so it runs
-# confined; the report goes to a directory of its own and is taken from there.
-cd "$PROJECT"
-mkdir -p "$TOOLS/since"
-cp "$WORK/keuzes.md" "$TOOLS/since/keuzes.md"
-CONFINE_RW=("$TOOLS/since")
-confine "$TOOLS/bin/nldd" upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/since/keuzes.md" --report "$TOOLS/since/upgrade.md"
-rm -f "$WORK"/upgrade*.md
-cp "$TOOLS"/since/upgrade*.md "$WORK/"
+reset_git
+git -C "$PROJECT" ls-files > "$TOOLS/tracked"
+"$NODE" "$ACTION/findings.mjs" drafts "$WORK/issues" "$REPOSITORY" "$TOOLS/tracked" > "$TOOLS/drafts.json"
+# How the site builds. The agent wrote it, so a file that is no JSON is left out.
+jq '{build, site}' "$WORK/site.json" > "$TOOLS/site.json" 2> /dev/null || echo null > "$TOOLS/site.json"

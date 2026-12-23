@@ -24,9 +24,7 @@ name: Upgrade the fleet
 #
 # The secrets are in the environment `fleet`, which only main may use. With
 # the key of the app a run can push to every repository the app is installed
-# on, so a workflow on another branch must not reach it. That is also why this
-# job runs the action itself and does not call upgrade.yml: a job that calls a
-# workflow cannot have an environment.
+# on, so a workflow on another branch must not reach it.
 #
 # The app is installed once per organization, by an owner who picks the
 # repositories. A repository on the list where it is not installed fails on its

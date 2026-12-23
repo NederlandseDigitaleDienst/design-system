@@ -1,7 +1,7 @@
 /**
- * What an agent found the design system cannot do: its drafts, and what became of them.
+ * What the agents found the design system cannot do: their drafts, and what became of them.
  *
- * The agent writes a draft per finding in $WORK/issues/: a first line `# title`, a line
+ * An agent writes a draft per finding in $WORK/issues/: a first line `# title`, a line
  * `blocking: true` or `false`, then the text of the issue. Blocking means the upgrade cannot be
  * done right within what the design system offers: something looks or works worse after it, and
  * the app cannot mend that without a workaround.
@@ -11,13 +11,20 @@
  * later run of any repository finds the issue by searching for the fingerprint, without the run
  * that filed it telling anyone.
  *
- *   node findings.mjs read <issues dir> <repository> <tracked files>
+ * A finding stays with its pull request, text and all, until an issue stands for it, and one that
+ * blocks until that issue is solved. So none is lost where the job of the fleet did not get to it.
+ *
+ *   node findings.mjs drafts <issues dir> <repository> <tracked files>
  *       the drafts as JSON: title, text, blocking, fingerprint, and whether they name the app
+ *   node findings.mjs weigh <tools dir> <fleet|link> <when the version was released>
+ *       reads drafts.json and state.json there; writes findings.json, and in the fleet findings/,
+ *       a file for each finding the job of the fleet files
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DESIGN, graphql } from './github.mjs';
 
 /** The same finding in two apps has the same title, written the same way give or take case and spaces. */
 export const fingerprintOf = (title) => createHash('sha256').update(title.toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 12);
@@ -55,8 +62,108 @@ export function readDrafts(dir, repository, tracked) {
 		.map((draft) => ({ ...draft, namesApp: namesApp(`${draft.title}\n${draft.body}`, repository, tracked) }));
 }
 
-const [command, ...rest] = process.argv.slice(2);
-if (command === 'read') {
-	const [dir, repository, trackedFile] = rest;
-	console.log(JSON.stringify(readDrafts(dir, repository, readFileSync(trackedFile, 'utf8').split('\n').filter(Boolean))));
+/** The issue that carries a fingerprint, the oldest where more do: nothing without one, `undefined` where GitHub does not answer. */
+function issueFor(fingerprint) {
+	try {
+		const { data } = graphql(
+			`query($q: String!) { search(type: ISSUE, first: 20, query: $q) { nodes { ... on Issue {
+				number state closedAt stateReason(enableDuplicate: true) duplicateOf { number state closedAt stateReason }
+			} } } }`,
+			{ q: `repo:${DESIGN} is:issue ${fingerprint}` },
+		);
+		return data.search.nodes.sort((a, b) => a.number - b.number)[0] ?? null;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Where a finding stands: `unfiled`, `open`, `solved` in the release the project goes to,
+ * `not-planned`, or `unknown`. A duplicate says nothing itself: the issue it repeats does.
+ * @param {object | null | undefined} found - from issueFor()
+ * @param {string} [released] - when the version was published
+ * @returns {{ status: string, issue?: number }}
+ */
+export function standingOf(found, released) {
+	if (found === undefined) return { status: 'unknown' };
+	if (found === null) return { status: 'unfiled' };
+	const issue = found.stateReason === 'DUPLICATE' ? (found.duplicateOf ?? { ...found, state: 'OPEN' }) : found;
+	const { number, state, stateReason, closedAt } = issue;
+	if (state === 'CLOSED' && stateReason === 'NOT_PLANNED') return { status: 'not-planned', issue: number };
+	return { status: state === 'CLOSED' && stateReason !== 'DUPLICATE' && (!released || closedAt <= released) ? 'solved' : 'open', issue: number };
+}
+
+/**
+ * The drafts of this run and what earlier runs left open, each with where it stands.
+ * @param {(fingerprint: string) => object | null | undefined} lookUp - issueFor, or a stand-in
+ * @returns {{ judged: object[], pending: object[], toFile: object[] }} `pending` is what the pull
+ *   request remembers, `toFile` what the job of the fleet files or adds to an issue
+ */
+export function weigh(drafts, pending, lookUp, released) {
+	const known = new Map(pending.map((finding) => [finding.fingerprint, finding]));
+	for (const draft of drafts) known.set(draft.fingerprint, { ...draft, blocking: draft.blocking || Boolean(known.get(draft.fingerprint)?.blocking), isNew: true });
+	const judged = [...known.values()].map((finding) => ({ ...finding, ...standingOf(lookUp(finding.fingerprint), released) }));
+	return {
+		judged,
+		pending: judged
+			.filter(({ status, blocking }) => ['unfiled', 'unknown'].includes(status) || (status === 'open' && blocking))
+			.map(({ fingerprint, title, body, blocking, namesApp: names }) => ({ fingerprint, title, body, blocking, namesApp: names })),
+		toFile: judged.filter(({ status, isNew, namesApp: names }) => !names && (status === 'unfiled' || (isNew && status !== 'unknown'))).map(({ fingerprint, title, body, blocking }) => ({ fingerprint, title, body, blocking })),
+	};
+}
+
+/** An address longer than this is refused, so a longer text stops short in the form of the issue. */
+const MAX_BODY_IN_LINK = 6000;
+
+/** A link that opens the issue filled in, marker and all. Without the text where there is no room for it. */
+function issueLink({ title, body = '', fingerprint, blocking }, short) {
+	let text = short ? '' : body;
+	// Half of a character in two parts does not encode, so the cut takes the other half too.
+	while (encodeURIComponent(text).length > MAX_BODY_IN_LINK) text = text.slice(0, Math.floor(text.length * 0.9)).replace(/[\uD800-\uDBFF]$/, '');
+	return `https://github.com/${DESIGN}/issues/new?labels=${blocking ? 'uit-upgrade,blocking' : 'uit-upgrade'}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\n${marker(fingerprint)}\n`)}`;
+}
+
+/**
+ * The section of the pull request about the design system.
+ * @param {object[]} judged - from weigh()
+ * @param {{ inFleet: boolean, short?: boolean }} options - whether the job of the fleet files the issues
+ */
+export function findingsSection(judged, { inFleet, short = false }) {
+	if (judged.length === 0) return '';
+	const waits = judged.some(({ status, blocking }) => blocking && ['open', 'unfiled', 'unknown'].includes(status));
+	const line = (finding) => {
+		const { title, status, blocking } = finding;
+		const issue = `${DESIGN}#${finding.issue}`;
+		const file = inFleet && !finding.namesApp ? 'Het issue wordt na deze ronde aangemaakt' : `[Open het issue](${issueLink(finding, short)}); kijk eerst na dat er niets van de app in staat`;
+		if (!blocking) return finding.issue ? `- **Gemeld:** ${title}, in ${issue}. Blokkeert deze pull request niet.` : `- **Te melden:** ${title}. ${file}. Blokkeert deze pull request niet.`;
+		return {
+			solved: `- **Opgelost:** ${title}, in ${issue}.`,
+			'not-planned': `- **Niet gepland:** ${title}, in ${issue}. Het blokkeert niet meer; kies zelf hoe je het oplost.`,
+			open: `- **Blokkeert:** ${title}, in ${issue}.`,
+			unknown: `- **Blokkeert:** ${title}. GitHub gaf geen antwoord op de vraag of er een issue voor is.`,
+			unfiled: `- **Blokkeert:** ${title}. ${file}.`,
+		}[status];
+	};
+	return [
+		'## Voor het designsysteem',
+		'',
+		...(waits ? ['**Deze pull request wacht op het designsysteem.** De upgrade kan hier niet goed binnen wat het designsysteem biedt. Hij staat daarom op concept, tot een release het issue oplost; de eerste run daarna zet hem terug. Merge hem niet eerder.', ''] : []),
+		...[...judged].sort((a, b) => Number(b.blocking) - Number(a.blocking)).map(line),
+		'',
+	].join('\n');
+}
+
+if (import.meta.main) {
+	const [command, ...rest] = process.argv.slice(2);
+	const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
+	if (command === 'drafts') {
+		const [dir, repository, trackedFile] = rest;
+		console.log(JSON.stringify(readDrafts(dir, repository, readFileSync(trackedFile, 'utf8').split('\n').filter(Boolean))));
+	} else if (command === 'weigh') {
+		const [tools, mode, released] = rest;
+		const { judged, pending, toFile } = weigh(json(join(tools, 'drafts.json')), json(join(tools, 'state.json')).pending ?? [], issueFor, released);
+		writeFileSync(join(tools, 'findings.json'), JSON.stringify({ judged, pending }));
+		mkdirSync(join(tools, 'findings'), { recursive: true });
+		if (mode === 'fleet') for (const finding of toFile) writeFileSync(join(tools, 'findings', `${finding.fingerprint}.json`), JSON.stringify(finding));
+	}
 }

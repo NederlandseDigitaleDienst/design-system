@@ -12,19 +12,18 @@
  * fingerprint to issue number); without one only the fingerprint counts.
  *
  * At most MAX new issues a run: a run that goes wrong stays small, and what waits comes back with
- * the next run of its repository, as a finding that still blocks it.
+ * the next run of its repository, whose pull request remembers it until an issue stands for it.
  *
  * Needs GH_TOKEN, a token that may write issues in the design system. With APP_ID and APP_KEY it
  * also writes on the pull requests, with a token of the app per organization.
  */
 
-import { spawnSync } from 'node:child_process';
 import { createSign } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { marker, markersIn } from './findings.mjs';
+import { DESIGN, gh, graphql } from './github.mjs';
 
-export const DESIGN = 'NederlandseDigitaleDienst/design-system';
 export const MAX = 5;
 
 /** The findings of every repository, one entry per fingerprint, with the pull requests it came from. */
@@ -80,19 +79,17 @@ export const pullComment = (finding, number) =>
 		? `Deze pull request wacht op ${DESIGN}#${number}: ${finding.title}. Hij blijft op concept tot een release dat oplost; de eerste run daarna zet hem op klaar.`
 		: `Gemeld bij het designsysteem als ${DESIGN}#${number}: ${finding.title}. Dit blokkeert deze pull request niet.`;
 
-function gh(args, { input, token = process.env.GH_TOKEN } = {}) {
-	const result = spawnSync('gh', args, { input, encoding: 'utf8', env: { ...process.env, GH_TOKEN: token } });
-	if (result.status !== 0) throw new Error(`gh ${args.slice(0, 3).join(' ')}: ${result.stderr.trim()}`);
-	return result.stdout;
-}
-
 /** The issues of the label, open and closed, with the text of their comments: what stands for a finding now. */
 function issuesOfLabel() {
-	const issues = JSON.parse(gh(['api', '--paginate', '--slurp', `repos/${DESIGN}/issues?labels=uit-upgrade&state=all&per_page=100`])).flat();
-	return issues.map((issue) => ({
-		number: issue.number,
-		text: [issue.body ?? '', ...JSON.parse(gh(['api', '--paginate', '--slurp', `repos/${DESIGN}/issues/${issue.number}/comments?per_page=100`])).flat().map(({ body }) => body ?? '')].join('\n'),
-	}));
+	const [owner, name] = DESIGN.split('/');
+	const pages = graphql(
+		`query($owner: String!, $name: String!, $endCursor: String) { repository(owner: $owner, name: $name) { issues(labels: ["uit-upgrade"], first: 50, after: $endCursor) {
+			pageInfo { hasNextPage endCursor } nodes { number body comments(last: 100) { nodes { body } } }
+		} } }`,
+		{ owner, name },
+		['--paginate', '--slurp'],
+	);
+	return pages.flatMap(({ data }) => data.repository.issues.nodes).map(({ number, body, comments }) => ({ number, text: [body, ...comments.nodes.map((comment) => comment.body)].join('\n') }));
 }
 
 /** A token of the app for one organization, made here: the action that makes one takes a fixed owner. */
@@ -111,7 +108,7 @@ function appToken(owner) {
 	}
 }
 
-if (process.argv[1]?.endsWith('file-issues.mjs')) {
+if (import.meta.main) {
 	const [dir, version, decisionsFile] = process.argv.slice(2);
 	const findings = existsSync(dir) ? gather(dir) : [];
 	if (findings.length === 0) {
@@ -135,8 +132,7 @@ if (process.argv[1]?.endsWith('file-issues.mjs')) {
 			summary.push(`- Wacht op een volgende ronde: ${finding.title}`);
 			continue;
 		}
-		// Just before posting, once more: what this job does not know could have come in since it started.
-		let issue = step.issue ?? knownIssues(issuesOfLabel()).get(finding.fingerprint);
+		let { issue } = step;
 		const labels = finding.blocking ? ['uit-upgrade', 'blocking'] : ['uit-upgrade'];
 		if (issue) {
 			gh(['issue', 'comment', String(issue), '--repo', DESIGN, '--body-file', '-'], { input: commentBody(finding, version) });

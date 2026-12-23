@@ -99,7 +99,7 @@ export function leaveToAction(project, YAML) {
 	return done;
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+if (import.meta.main) {
 	const [project, yamlModule] = process.argv.slice(2);
 	const YAML = createRequire(join(yamlModule, 'package.json'))(yamlModule);
 	console.log(JSON.stringify(leaveToAction(project, YAML)));

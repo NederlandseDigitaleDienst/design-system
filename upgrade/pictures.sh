@@ -1,21 +1,16 @@
 #!/usr/bin/env bash
 # Posts what the comparison found under the pull request, with the pictures that show most.
-# In: REPOSITORY, NUMBER, ALL (the artifact), GH_TOKEN, TOOLS, PROJECT.
+# In: ALL (the artifact), GH_TOKEN.
 #
-# A step with the token after a build ran: commands from the system only, and no hook in git.
-set -euo pipefail
-# The system's own commands. A test of the action points this at its stand-ins. Only a step that
-# writes the environment of the next could change it, and no code of the project runs in one.
-export PATH="${NLDD_SYSTEM_PATH:-/usr/bin:/bin}"
-source "$ACTION/confine.sh"
+# This step holds the token, after a build of the project ran: see lib.sh.
+source "${BASH_SOURCE[0]%/*}/lib.sh"
 reset_git
-git() { command git -c core.hooksPath=/dev/null "$@"; }
-{ read -r name; read -r email; } < "$TOOLS/identity"
-export GIT_AUTHOR_NAME="$name" GIT_COMMITTER_NAME="$name" GIT_AUTHOR_EMAIL="$email" GIT_COMMITTER_EMAIL="$email"
+use_identity
 
+mark='<!-- nldd-upgrade-compare -->'
 cd "$TOOLS/compare"
 {
-	echo '<!-- nldd-upgrade-compare -->'
+	echo "$mark"
 	cat compare.md
 	printf '\nAlle beelden: %s\n' "$ALL"
 } > comment.md
@@ -58,4 +53,6 @@ if [ "$attached" != true ]; then
 		sed --regexp-extended 's/^!\[([^]]*)\]\(\.\/([^)]*)\)$/Beeld `\2` in de bijlage van de run./' comment.md > hosted.md
 	fi
 fi
+# In place of the pictures of an earlier run.
+drop_comments "$NUMBER" "$mark"
 gh pr comment "$NUMBER" --repo "$REPOSITORY" --body-file hosted.md

@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# Everything that needs a token or the network before code of the project runs: who commits, which
+# version, the pull request that is open, the tools of the later steps, and a clone.
+# In: REPOSITORY, BASE, WANTED, FROM_SOURCE, APP, AGENT, CLAUDE_CODE_VERSION, BUILD, GH_TOKEN.
+# Out: version, number, go.
+#
+# Without an open pull request of the action, it starts from the default branch. With one, it
+# continues that branch: what the team and an earlier agent did there stays, the default branch
+# is merged in, and the upgrade goes on from there. Nothing is pushed with force.
+rm -rf "${RUNNER_TEMP:?}/nldd" "$RUNNER_TEMP/nldd-work" "$RUNNER_TEMP/nldd-project"
+source "${BASH_SOURCE[0]%/*}/lib.sh"
+
+remember REPOSITORY "$REPOSITORY"
+remember BASE "${BASE:-$(gh api "repos/$REPOSITORY" --jq .default_branch)}"
+
+if [ -n "$APP" ]; then
+	remember NAME "${APP}[bot]"
+	id="$(gh api "users/$NAME" --jq .id)"
+elif name="$(gh api user --jq .login 2> /dev/null)"; then
+	remember NAME "$name"
+	id="$(gh api user --jq .id)"
+else
+	remember NAME 'github-actions[bot]'
+	id=41898282
+fi
+remember EMAIL "$id+$NAME@users.noreply.github.com"
+use_identity
+
+if [ "$FROM_SOURCE" = true ]; then
+	version="$("$NODE" --print "require('$ACTION/../package.json').version")"
+else
+	version="$(npm view "@nldd/design-system@$WANTED" version)"
+fi
+remember VERSION "$version"
+remember RELEASED "$(npm view @nldd/design-system time --json 2> /dev/null | jq --raw-output --arg version "$version" '.[$version] // empty' || true)"
+output version "$version"
+
+# The pull requests of the action itself: a fork can have a branch of the same name.
+pulls() {
+	gh api "repos/$REPOSITORY/pulls?state=$1&head=${REPOSITORY%%/*}:$BRANCH" --jq '[.[] | select(.head.repo.full_name == .base.repo.full_name)][0] // empty'
+}
+pulls open > "$TOOLS/pull.json"
+number="$(jq --raw-output .number "$TOOLS/pull.json")"
+remember NUMBER "$number"
+output number "$number"
+
+# A pull request the team closed without merging is a no for that minor. The patches of it do not
+# ask again; the next minor, which may break something, does. A pull request the action closed
+# itself, because the project got there without it, is no answer of the team.
+if [ -z "$number" ]; then
+	read -r declined was < <(pulls closed | jq --raw-output 'select(.merged_at == null) | "\(.number) \(.title | split(" ") | last)"') || true
+	if [ -n "${declined:-}" ] && [ "${was%.*}" = "${version%.*}" ]; then
+		closer="$(gh api --paginate "repos/$REPOSITORY/issues/$declined/events" --jq '.[] | select(.event == "closed") | .actor.login' | tail -n 1)"
+		if [ "$closer" != "$NAME" ]; then
+			echo "The team closed #$declined for $was. $version is of the same minor, so it waits for the next one."
+			output go false
+			exit 0
+		fi
+	fi
+fi
+output go true
+
+# What an earlier run left in the text of the pull request: where the project came from, the
+# choices made so far, and how the site builds, so the pictures come without the agent too.
+echo '{}' > "$TOOLS/state.json"
+if [ -n "$number" ]; then
+	jq --raw-output '.body // ""' "$TOOLS/pull.json" > "$TOOLS/previous.md"
+	"$NODE" "$ACTION/state.mjs" read "$TOOLS/previous.md" > "$TOOLS/state.json"
+	"$NODE" "$ACTION/state.mjs" choices "$TOOLS/previous.md" > "$WORK/keuzes.md"
+	[ -s "$WORK/keuzes.md" ] || rm "$WORK/keuzes.md"
+	jq --exit-status .site "$TOOLS/state.json" > "$WORK/site.json" || rm "$WORK/site.json"
+fi
+
+# The tools, each in a directory only the action writes. `nldd` is the command of the version the
+# project goes to, in every step from here.
+add_tool() {
+	local prefix="$1"
+	shift
+	env -u GH_TOKEN npm install --prefix "$TOOLS/$prefix" --no-audit --no-fund "$@" > /dev/null
+}
+if [ "$FROM_SOURCE" = true ]; then
+	package="$(cd "$ACTION/.." && pwd)"
+	env -u GH_TOKEN npm ci --prefix "$package" --omit=dev --ignore-scripts --no-audit --no-fund
+	remember SKILLS "$package/skills"
+else
+	add_tool npm --ignore-scripts "@nldd/design-system@$version"
+	package="$TOOLS/npm/node_modules/@nldd/design-system"
+fi
+printf '#!/bin/sh\nexec "%s" "%s" "$@"\n' "$NODE" "$package/lint/cli.js" > "$TOOLS/bin/nldd"
+chmod +x "$TOOLS/bin/nldd"
+add_tool yaml --ignore-scripts yaml@2.9.1
+if [ "$AGENT" = true ]; then
+	# A fixed version: what the sandbox and the settings do depends on it, and the pull request names it.
+	add_tool claude "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+fi
+# For the pictures, where something says or may find how the site builds. They are an extra, so a
+# browser that does not install stops nothing.
+if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -f "$WORK/site.json" ]; then
+	add_tool browser --ignore-scripts playwright &&
+		env -u GH_TOKEN PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" "$TOOLS/browser/node_modules/.bin/playwright" install --with-deps chromium ||
+		echo "::warning::The browser for the pictures did not install, so there are none."
+fi
+# Bubblewrap, and a runner that lets a process without privileges make a namespace.
+if ! command -v bwrap > /dev/null; then
+	sudo apt-get update --quiet --quiet
+	sudo apt-get install --yes --quiet --quiet --no-install-recommends bubblewrap socat
+fi
+sudo sysctl --quiet --write kernel.apparmor_restrict_unprivileged_userns=0
+
+# A plain clone, and not the checkout action. The token is asked for when git needs it and is
+# never written to disk, so a later step without it cannot push. And the action stops on a
+# repository whose tree holds a submodule without an address, which a real app turned out to have.
+# The history comes along without its files, for a merge with the branch of an open pull request.
+gh auth setup-git
+git clone --quiet --filter=blob:none --branch "$BASE" "https://github.com/$REPOSITORY" "$PROJECT"
+cp "$PROJECT/.git/config" "$TOOLS/git-config"
+cd "$PROJECT"
+
+merge=''
+if [ -n "$number" ]; then
+	git fetch --quiet origin "$BRANCH"
+	git switch --quiet --create "$BRANCH" "origin/$BRANCH"
+	if ! git merge --quiet --no-edit "origin/$BASE"; then
+		# A lockfile or the manifest is what changes on both sides; the upgrade writes them again.
+		# Anything else is the team's to settle: the branch goes on without the default branch.
+		conflicted="$(git diff --name-only --diff-filter=U)"
+		if ! grep --quiet --invert-match --extended-regexp '(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$' <<< "$conflicted"; then
+			xargs --delimiter '\n' git checkout --theirs -- <<< "$conflicted"
+			xargs --delimiter '\n' git add -- <<< "$conflicted"
+			git commit --quiet --no-edit
+			merge=resolved
+		else
+			git merge --abort
+			merge="$conflicted"
+		fi
+	fi
+fi
+# Empty, `resolved`, or the files of the conflict that keeps the default branch out.
+remember MERGE "$merge"
+
+# The project as it was before the upgrade: where the pull request leaves the default branch, as
+# GitHub shows its diff. Checked out here, since a clone without files fetches them with the token.
+git worktree add --quiet --detach "$TOOLS/before" "$(git merge-base "origin/$BASE" HEAD)"

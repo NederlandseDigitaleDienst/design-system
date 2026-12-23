@@ -25,7 +25,7 @@ const out = (value) => {
 	const run = spawnSync('jq', ['--raw-output', jq], { input: JSON.stringify(value), encoding: 'utf8' });
 	// gh writes nothing for a null, where jq writes "null": `.[0].number` of no pull requests is empty.
 	process.stdout.write(run.stdout.replace(/^null$/gm, '').replace(/^\n$/, ''));
-	process.exit(run.status);
+	if (run.status) process.exit(run.status);
 };
 const pr = (ref) => state.prs.find(({ number, head }) => String(number) === String(ref) || head === ref);
 const view = (p) => ({ number: p.number, title: p.title, body: p.body, author: { login: p.author ?? 'app/nldd' }, mergedAt: p.merged ? '2026-11-21T00:00:00Z' : null, url: `https://github.com/test/pull/${p.number}` });
@@ -34,19 +34,32 @@ const [group, verb] = args;
 if (group === 'auth') process.exit(0);
 if (group === 'api') {
 	const route = args.find((arg) => arg.startsWith('repos/') || arg.startsWith('users/') || arg === 'user');
-	if (route === undefined && args.includes('search/issues')) {
-		const query = args[args.indexOf('-f') + 1].replace(/^q=/, '');
-		const fingerprint = query.split(' ').pop();
-		out({ items: (state.issues ?? []).filter(({ body }) => body.includes(fingerprint)).map(({ number }) => ({ number })) });
+	if (args.includes('graphql')) {
+		if (state.searchFails) process.exit(1);
+		const fingerprint = args.find((arg) => arg.startsWith('q=')).split(' ').pop();
+		out({ data: { search: { nodes: (state.issues ?? []).filter(({ body }) => body.includes(fingerprint)) } } });
 		process.exit(0);
 	}
 	if (route === 'user') process.exit(1);
 	if (route.startsWith('users/')) out({ id: 1 });
 	else if (/^repos\/[^/]+\/[^/]+$/.test(route)) out({ default_branch: 'main' });
-	else if (/^repos\/NederlandseDigitaleDienst\/design-system\/issues\/\d+$/.test(route)) out((state.issues ?? []).find(({ number }) => String(number) === route.split('/').pop()));
+	else if (/^repos\/[^/]+\/[^/]+\/pulls\?/.test(route)) {
+		const asked = new URLSearchParams(route.split('?')[1]);
+		const [owner, branch] = asked.get('head').split(':');
+		const base = route.split('/').slice(1, 3).join('/').split('?')[0];
+		// GitHub filters on the owner of the branch, and an owner can have a fork next to the repository.
+		out(
+			state.prs
+				.filter((p) => p.state === asked.get('state') && p.head === branch && (p.from ?? base).split('/')[0] === owner)
+				.reverse()
+				.map((p) => ({ number: p.number, title: p.title, body: p.body, merged_at: p.merged ? '2026-11-21T00:00:00Z' : null, head: { repo: { full_name: p.from ?? base } }, base: { repo: { full_name: base } } })),
+		);
+	}
 	else if (/\/issues\/\d+\/events$/.test(route)) {
 		const p = pr(route.split('/')[4]);
-		out(p.closedBy ? [{ event: 'closed', actor: { login: p.closedBy } }] : []);
+		// In pages, and --jq runs on each page, as gh does it.
+		const pages = [[{ event: 'closed', actor: { login: 'eerder' } }], p.closedBy ? [{ event: 'closed', actor: { login: p.closedBy } }] : []];
+		for (const page of args.includes('--paginate') ? pages : pages.slice(0, 1)) out(page);
 	} else if (/\/issues\/\d+\/comments$/.test(route)) out(pr(route.split('/')[4]).comments);
 	else if (/\/issues\/comments\/\d+$/.test(route)) {
 		for (const p of state.prs) p.comments = p.comments.filter(({ id }) => String(id) !== route.split('/').pop());

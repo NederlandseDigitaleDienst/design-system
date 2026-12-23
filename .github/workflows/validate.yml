@@ -47,6 +47,13 @@ jobs:
       - name: Validate host styles against consumer resets
         run: npm run validate:host-styles
 
+      # The tests of the upgrade action run its sandbox for real, and skip where it cannot start.
+      - name: Let bubblewrap make a namespace
+        run: |
+          sudo apt-get update --quiet --quiet
+          sudo apt-get install --yes --quiet --quiet --no-install-recommends bubblewrap
+          sudo sysctl --quiet --write kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Test reference generator
         run: npm run test:scripts
 
