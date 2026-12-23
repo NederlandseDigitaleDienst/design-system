@@ -263,6 +263,72 @@ describe('toMarkdown', () => {
 		}
 	});
 
+	it('writes what shows as an address between angle brackets as the link it is when typed', () => {
+		for (const [html, markdown, shownHtml] of [
+			['<p>Mail &lt;jan_de@x.nl&gt; of &lt;123.456@mail.x.nl&gt;</p>', 'Mail <jan_de@x.nl> of <123.456@mail.x.nl>', 'Mail <a href="mailto:jan_de@x.nl">jan_de@x.nl</a> of <a href="mailto:123.456@mail.x.nl">123.456@mail.x.nl</a>'],
+			['<p>Zie &lt;https://x.nl/a_b*c&gt; nu</p>', 'Zie <https://x.nl/a_b*c> nu', 'Zie <a href="https://x.nl/a_b*c">https://x.nl/a_b*c</a> nu'],
+			// A tag shown as text stays text.
+			['<p>Een &lt;b&gt; tag</p>', 'Een \\<b> tag', 'Een &lt;b&gt; tag'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
+		}
+	});
+
+	it('leaves a closing quote, backtick or bracket after an address out of its link', () => {
+		for (const [html, markdown, shownHtml] of [
+			['<p>Zie ‘https://x.nl/aanvraag’.</p>', 'Zie ‘<https://x.nl/aanvraag>’.', 'Zie ‘<a href="https://x.nl/aanvraag">https://x.nl/aanvraag</a>’.'],
+			['<p>Open `http://localhost:5173/`</p>', 'Open \\`<http://localhost:5173/>\\`', 'Open `<a href="http://localhost:5173/">http://localhost:5173/</a>`'],
+			['<p>Zie [www.x.nl]</p>', 'Zie [<http://www.x.nl>]', 'Zie [<a href="http://www.x.nl/">http://www.x.nl</a>]'],
+			// One that closes is part of it.
+			['<p>Zie https://x.nl/[c]</p>', 'Zie <https://x.nl/[c]>', 'Zie <a href="https://x.nl/%5Bc%5D">https://x.nl/[c]</a>'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
+		}
+	});
+
+	it('writes bold right after italic that ends in a backslash with underscores', () => {
+		const template = document.createElement('template');
+		template.innerHTML = '<p><i>map\\</i><b>bestand</b></p>';
+		const written = toMarkdown(template.content, { escape: true });
+		expect(written).toBe('*map\\\\*__bestand__');
+		expect(fromMarkdown(written).querySelector('p')!.innerHTML).toBe('<em>map\\</em><strong>bestand</strong>');
+	});
+
+	it('writes a summary and a term as bold, with bold in them part of it and italic kept', () => {
+		for (const [html, markdown] of [
+			['<details><summary><b>a</b>b</summary></details>', '**ab**'],
+			['<details><summary>Meer <i>info</i></summary></details>', '**Meer _info_**'],
+			['<details><summary>*</summary></details>', '**\\***'],
+			// A term without text is none.
+			['<dl><dt><b>a</b>b</dt><dd>x</dd><dt></dt><dd>y</dd></dl>', '- **ab**: x\n- y'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			expect(toMarkdown(template.content, { escape: true }), html).toBe(markdown);
+		}
+	});
+
+	it('reads an element of only spaces at the edge of bold or strikethrough as spaces', () => {
+		for (const [html, markdown, shownHtml] of [
+			['<p><s><b> </b>~ 5</s></p>', '~~\\~ 5~~', '<del>~ 5</del>'],
+			['<p><b><i> </i>* a</b></p>', '**\\* a**', '<strong>* a</strong>'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
+		}
+	});
+
 	it('keeps an address with `==` in it whole in a mark', () => {
 		const template = document.createElement('template');
 		template.innerHTML = '<p><mark>zie https://x.nl/?s=ab==&amp;x=1 nu</mark></p>';
@@ -452,7 +518,7 @@ describe('toMarkdown', () => {
 		expect(ranBack).toBe('<p><strong>x</strong> <a href="https://x.nl/a">https://x.nl/a</a><em>b</em> en <a href="http://www.x.nl">http://www.x.nl</a><code>c</code> en <a href="https://x.nl/e">https://x.nl/e</a>&gt;<strong>y</strong></p>');
 		// It ends before a `>`, which angle brackets cannot hold.
 		expect(links('<p><b>x</b> https://x.nl/a&gt;b en https://x.nl/c&gt;&gt; en https://x.nl/d&gt;.</p>')).toEqual([['https://x.nl/a', 'https://x.nl/a'], ['https://x.nl/c', 'https://x.nl/c'], ['https://x.nl/d', 'https://x.nl/d']]);
-		expect(back('<p>&lt;https://x.nl&gt; en &lt;3</p>')).toEqual(['<<https://x.nl>> en <3', '<p>&lt;<a href="https://x.nl">https://x.nl</a>&gt; en &lt;3</p>']);
+		expect(back('<p>&lt;https://x.nl&gt; en &lt;3</p>')).toEqual(['<https://x.nl> en <3', '<p><a href="https://x.nl">https://x.nl</a> en &lt;3</p>']);
 		const [quoted, read] = back('<blockquote><pre><code>a  \nb\n</code></pre></blockquote>');
 		expect([quoted, read]).toEqual(['> ```\n> a  \n> b\n> ```', '<blockquote>\n<pre><code>a  \nb\n</code></pre>\n</blockquote>']);
 	});

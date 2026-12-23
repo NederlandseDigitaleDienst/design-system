@@ -63,6 +63,9 @@ function closes(text: string): boolean {
  *  backslash at its end: one before a sign right after it would go along. */
 const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<>]*[^\s<>\\])?/g;
 
+/** An address between angle brackets, which a renderer makes a link of. */
+const AUTOLINK = /<(?:[a-zA-Z][a-zA-Z0-9+.-]{1,31}:[^\s<>]*|[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/;
+
 /** The addresses in a text. One at its start goes by the Markdown written
  *  before the text: after a sign of markup or a backslash a renderer starts
  *  one in any case, and after a character as it does inside a text. */
@@ -72,8 +75,10 @@ function addressesIn(text: string, touches: Touches): RegExpExecArray[] {
 		|| (address.startsWith('www.') ? /[\s*_~(]/.test(before) : !/[a-zA-Z]/.test(before)));
 }
 
-/** What a renderer keeps of an address, without the signs at its end. */
-const KEPT = /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/;
+/** What a renderer keeps of an address, without the signs at its end. A
+ *  closing quote, backtick or bracket at its end goes too: `‘https://x.nl’`
+ *  links to `https://x.nl`. A bracket only when it does not close. */
+const KEPT = /(?:[^?!.,:;*_'"~()[\]{}&`’”»…]+|\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)\]}`’”»…]+(?!$))+/;
 
 /** The part of an address a renderer makes a link of, as marked does it. */
 function kept(address: string): string {
@@ -105,8 +110,16 @@ const MARK = '\u0001';
  *  and it ends where they do: `<https://x.nl/a_b>`. A `www.` address shows
  *  with `http://` then. */
 function escapeText(text: string, inBrackets = false, touches: Touches = {}): string {
+	// What shows as `<info@x.nl>` or `<https://x.nl>` becomes the link it is
+	// when typed. A renderer reads no signs in it.
+	const typed = inBrackets ? null : AUTOLINK.exec(text);
 	const [first] = inBrackets ? [] : addressesIn(text, touches);
-	const link = first && kept(first[0]);
+	if (typed && (!first || typed.index <= first.index)) {
+		const end = typed.index + typed[0].length;
+		return `${escapeText(text.slice(0, typed.index), false, { ...touches, end: '<' })}${typed[0]}${escapeText(text.slice(end), false, { ...touches, start: SIGN })}`;
+	}
+	// A backslash its end comes to after a bracket goes stays text.
+	const link = first && kept(first[0]).replace(/\\+$/, '');
 	if (first && link) {
 		const href = link.startsWith('www.') ? `http://${link}` : link;
 		const end = first.index + link.length;
@@ -577,6 +590,12 @@ const LINK_END = /\]\((?:<(?:\\.|[^\\>\n])*>|[^\s()<>]*)\)$/;
 
 const CODE = new Set(['code', 'kbd', 'samp']);
 
+/** A line break, or an element that writes no more than spaces. */
+function isBlankElement(element: Element): boolean {
+	const writing = 'a[href], img, input, q, code, kbd, samp';
+	return element.localName === 'br' || (!element.textContent!.trim() && !element.matches(writing) && !element.querySelector(writing));
+}
+
 function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touches: Touches = {}, signs: ReadonlySet<string> = new Set()): string {
 	let out = '';
 	const all = [...nodes];
@@ -594,7 +613,9 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		const after = next(index + 1);
 		// Spaces and line breaks at the edge of bold or a link go outside it, so
 		// with only those after it a text ends against what comes after the bold.
-		const blank = (node: Node) => !writes(node) || (isElement(node) ? node.localName === 'br' : !node.textContent!.trim());
+		// So does an element with only spaces in it, as `<b> </b>` from a word
+		// processor: they go outside it as well.
+		const blank = (node: Node) => !writes(node) || (isElement(node) ? isBlankElement(node) : !node.textContent!.trim());
 		const wrapStart = touches.wrapStart && all.slice(0, index).every(blank);
 		const wrapEnd = touches.wrapEnd && all.slice(index + 1).every(blank);
 		const edges = {
@@ -615,7 +636,7 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 				// italic right after another: `**a***b*` reads as one run.
 				const star = sign[0] === '*';
 				const nested = [...signs].some((other) => other[0] === '*');
-				const underscore = star && (nested ? !signs.has('_') : /(?<!\\)\*$/.test(withoutMarkers(previous?.text ?? '')));
+				const underscore = star && (nested ? !signs.has('_') : /(?:^|[^\\])(?:\\\\)*\*$/.test(withoutMarkers(previous?.text ?? '')));
 				const within = new Set([...signs].filter((other) => !star || other !== '_'));
 				within.add(sign);
 				if (underscore) within.add('_');
@@ -642,6 +663,14 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		if (text) previous = { node: all[index], text };
 	}
 	return out;
+}
+
+/** The text of a heading Markdown does not have, as bold: what is bold in it
+ *  already is part of that, as bold in bold is. */
+function bold(element: Element, escape: boolean): string {
+	const wrapper = element.ownerDocument.createElement('b');
+	wrapper.append(...[...element.childNodes].map((node) => node.cloneNode(true)));
+	return settle(inline([wrapper], escape)).replace(/\n+/g, ' ').trim();
 }
 
 const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`);
@@ -710,13 +739,15 @@ function block(element: Element, escape: boolean): string[] {
 		case 'dl': {
 			const lines: string[] = [];
 			for (const part of element.querySelectorAll('dt, dd')) {
-				const text = blocks(part, escape).join(' ');
-				if (part.localName === 'dt') lines.push(`- ${mark(text, '**')}:`);
-				else lines.push(`${lines.pop() ?? '-'} ${text}`);
+				if (part.localName === 'dt') {
+					// A term without text is no term.
+					const term = bold(part, escape);
+					lines.push(term ? `- ${term}:` : '-');
+				} else lines.push(`${lines.pop() ?? '-'} ${blocks(part, escape).join(' ')}`);
 			}
 			return [lines.join('\n')];
 		}
-		case 'summary': return [mark(settle(inline(element.childNodes, escape)), '**').trim()];
+		case 'summary': return [bold(element, escape)];
 		case 'ul': case 'ol': return [list(element, escape)];
 		default: return blocks(element, escape);
 	}
