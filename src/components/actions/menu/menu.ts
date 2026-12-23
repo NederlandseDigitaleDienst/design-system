@@ -889,6 +889,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 */
 	private _handleSelect = (event: Event): void => {
 		const item = event.target as HTMLElement;
+		// Text selected in a field is no choice, and in content of your own only
+		// an item is.
+		if (!(event instanceof CustomEvent)) return;
+		if (this.variant === 'popover' && item.localName !== 'nldd-menu-item') return;
 		// A select without a press first, from a screen reader or a script, is no tap.
 		const pressedByTouch = this._pressedByTouch;
 		this._pressedByTouch = false;

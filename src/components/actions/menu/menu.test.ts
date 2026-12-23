@@ -8,6 +8,7 @@ import '../button/button.js';
 import '../../layout/sheet/sheet.js';
 import { userEvent } from 'vitest/browser';
 import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import '../../inputs/combo-box/combo-box.js';
 import '../../inputs/token-field/token-field.js';
 import { pointInPolygon, wedge, apexAt, STALL_DISMISS_MS, SafeTriangleController } from './menu.safe-triangle.js';
@@ -2530,6 +2531,8 @@ describe('nldd-menu touch-scroll press suppression', () => {
 	});
 
 	it('keeps the colors of a pressed item while the menu scrolls, a destructive one too', async () => {
+		// A key in an earlier test would light up the first item as the menu opens.
+		_resetInputModalityForTesting();
 		// The colors are tokens.
 		const tokens = new CSSStyleSheet();
 		tokens.replaceSync(variablesCss);
@@ -3621,7 +3624,11 @@ describe('nldd-menu submenu chain, one level back and peers', () => {
 	const ignore = (event: Event) => event.stopImmediatePropagation();
 	const outside = ['resize', 'mouseenter', 'mouseover'];
 
-	beforeEach(() => outside.forEach((type) => window.addEventListener(type, ignore, { capture: true })));
+	beforeEach(() => {
+		outside.forEach((type) => window.addEventListener(type, ignore, { capture: true }));
+		// A tap in an earlier test leaves the page in touch mode, where a pointer opens no submenu.
+		_resetInputModalityForTesting();
+	});
 
 	afterEach(() => {
 		outside.forEach((type) => window.removeEventListener(type, ignore, { capture: true }));
@@ -4550,6 +4557,20 @@ describe('nldd-menu variant="popover"', () => {
 		await waitForUpdate(root);
 		await until(() => submenu.matches(':popover-open'));
 	}
+
+	it('stays open when text is selected in a field in it', async () => {
+		const { root, item, submenu } = await render();
+		const field = document.createElement('input');
+		field.value = 'hallo wereld';
+		submenu.append(field);
+		await openChain(root, item, submenu);
+		field.focus();
+		field.setSelectionRange(0, 5);
+		field.dispatchEvent(new Event('select', { bubbles: true }));
+		await waitForUpdate(submenu);
+		expect(submenu.matches(':popover-open')).toBe(true);
+		expect(root.matches(':popover-open')).toBe(true);
+	});
 
 	it('is a dialog for a screen reader, and its item says so', async () => {
 		const { item, submenu } = await render();
