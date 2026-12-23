@@ -45,6 +45,8 @@ describe('nldd-message-composer', () => {
 	afterEach(() => {
 		if (el) cleanup(el);
 		vi.restoreAllMocks();
+		// A tap in one test leaves the page in touch mode for the next.
+		_resetInputModalityForTesting();
 	});
 
 	it('renders without errors', async () => {
@@ -1863,6 +1865,9 @@ describe('nldd-message-composer', () => {
 			el = await fixture(withFiles('a.pdf', 'b.pdf'));
 			await waitForUpdate(el);
 			const [first, second] = el.querySelectorAll<HTMLElement>('nldd-attachment');
+			// The focus moves on only after the keyboard. A modifier alone does not
+			// count for Chrome, after a click in an earlier test.
+			await userEvent.keyboard('{Tab}');
 			first.focus();
 			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
 			cross(first).click();
@@ -1878,6 +1883,9 @@ describe('nldd-message-composer', () => {
 			el = await fixture(withFiles('a.pdf', 'b.pdf'));
 			await waitForUpdate(el);
 			const [first, second] = el.querySelectorAll<HTMLElement>('nldd-attachment');
+			// The focus moves on only after the keyboard. A modifier alone does not
+			// count for Chrome, after a click in an earlier test.
+			await userEvent.keyboard('{Tab}');
 			first.focus();
 			// As `hx-on:dismiss="this.remove()"` does.
 			first.addEventListener('dismiss', () => first.remove());
@@ -1890,6 +1898,7 @@ describe('nldd-message-composer', () => {
 			el = await fixture('<nldd-message-composer><nldd-attachment slot="attachments" text="a.pdf" dismissible></nldd-attachment><nldd-attachment slot="attachments" text="b.pdf" loading></nldd-attachment></nldd-message-composer>');
 			await waitForUpdate(el);
 			const first = el.querySelector('nldd-attachment')!;
+			await userEvent.keyboard('{Tab}');
 			first.focus();
 			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
 			cross(first).click();

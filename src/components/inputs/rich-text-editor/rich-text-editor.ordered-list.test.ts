@@ -138,7 +138,7 @@ describe('renumberOrderedLists', () => {
 describe('nldd-rich-text-editor ordered-list renumbering (integration)', () => {
 	type El = HTMLElement & { value: string; updateComplete: Promise<boolean>; view: any };
 	let el: El;
-	afterEach(() => cleanup(el));
+	afterEach(() => { if (el) cleanup(el); });
 
 	it('renumbers as an out-of-order item is typed', async () => {
 		el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');

@@ -25,6 +25,8 @@ describe('nldd-message-list', () => {
 
 	afterEach(() => {
 		if (el) cleanup(el);
+		// A test that scrolls the page leaves the next one with it scrolled.
+		window.scrollTo(0, 0);
 	});
 
 	async function make(children: string, style = 'height: 300px'): Promise<NLDDMessageList> {
@@ -2003,10 +2005,16 @@ describe('nldd-message-list', () => {
 			const wrapper = document.createElement('div');
 			wrapper.innerHTML = `<nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px">${[quoted('vraag'), ...others].join('')}</nldd-message-list>`;
 			el = wrapper.firstElementChild as NLDDMessageList;
-			const next = vi.spyOn(window, 'requestAnimationFrame');
+			// Only frames the list asks for: something an earlier test left may ask too.
+			const original = window.requestAnimationFrame;
+			let asked = 0;
+			const next = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+				if (/message-list\.ts\b/.test(new Error().stack ?? '')) asked++;
+				return original.call(window, callback);
+			});
 			el.goToMessage('vraag');
 			await new Promise((resolve) => setTimeout(resolve, 100));
-			expect(next).not.toHaveBeenCalled();
+			expect(asked).toBe(0);
 			next.mockRestore();
 			document.body.append(wrapper);
 			await vi.waitFor(() => expect(pointed(messages()[0])).toBe(true));
