@@ -420,7 +420,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
 
 **Een bericht dat niet aankwam, blijft staan.** Zet het meteen in de lijst als iemand verstuurt, en zet `unsent` erop als het niet aankomt. Opnieuw versturen zet het onderaan, want de ander ziet het pas als het aankomt: zo staan de berichten bij iedereen in dezelfde volgorde. Verwijderen vraagt hier niets, want niemand heeft het gelezen.
 
-**Zeg in het veld wat de app al weet.** Met `maxlength` verstuurt de composer niets voorbij de grens, en met `invalid` houd je zelf een bericht tegen dat hier niet kan. Zo komt een bericht niet eerst in de lijst om daarna als "Niet verstuurd" terug te komen.
+**Zeg in het veld wat de app al weet.** Met `maxlength` verstuurt de composer niets voorbij de grens: zet hem op de grens van je backend. Met `invalid` houd je zelf een bericht tegen dat hier niet kan. Zo komt een bericht niet eerst in de lijst om daarna als "Niet verstuurd" terug te komen.
 
 **Wie typt, staat waar zijn bericht komt.** Zet onderaan de lijst een [`nldd-message`](../../nldd-design/reference.md#nldd-message) met `busy` en de naam van wie typt, zonder tekst. Hoe het daarna het bericht wordt, of weggaat als iemand stopt, staat daar.
 
