@@ -24948,7 +24948,7 @@
               "name": "paste",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
               "parameters": [
@@ -24969,7 +24969,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Put `raw` at the selection. When it is the text of the last cut, its\nannotations come along, once: a second paste would duplicate their ids.\nOtherwise, unless `plain`, the pasted text is then made into the markdown\nit looks like (see planPaste), as a step of its own, so Cmd/Ctrl+Z brings\nback the text as it was pasted."
+              "description": "Pastes `raw`, and says whether it did: a readonly editor takes nothing."
             }
           ]
         }
@@ -67398,7 +67398,7 @@
               }
             },
             {
-              "name": "{ takeImage }",
+              "name": "{ nameImage }",
               "default": "{}",
               "type": {
                 "text": "ClipboardOptions"

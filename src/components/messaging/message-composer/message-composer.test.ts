@@ -2375,6 +2375,40 @@ describe('nldd-message-composer', () => {
 			expect(el.value).toBe('Zie **de grafiek**: afbeelding-2.png en afbeelding.jpg');
 		});
 
+		it('attaches an image that came with text only once the text goes in, and with its name in it', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			const editor = el.querySelector('nldd-rich-text-editor')!;
+			const content = () => editor.shadowRoot!.querySelector('.cm-content')!;
+			const png = 'data:image/png;base64,iVBORw0KGgo=';
+			paste(content(), carrying([], { 'text/plain': 'Zie ', 'text/html': `<p>Zie <img src="${png}" alt="Omzet"></p>` }));
+			await vi.waitFor(() => expect(added).toEqual([['afbeelding.png']]));
+			expect(el.value).toBe('Zie afbeelding.png');
+			editor.readonly = true;
+			await editor.updateComplete; await waitForUpdate(editor);
+			paste(content(), carrying([], { 'text/plain': 'Zie', 'text/html': `<p><b>Zie</b> <img src="${png}" alt="Omzet"></p>` }));
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(added).toHaveLength(1);
+		});
+
+		it('takes no image for an editor that left it', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			const editor = el.querySelector('nldd-rich-text-editor')!;
+			const section = document.createElement('section');
+			document.body.append(section);
+			section.append(editor);
+			await waitForUpdate(el);
+			await editor.updateComplete; await waitForUpdate(editor);
+			paste(editor.shadowRoot!.querySelector('.cm-content')!, carrying([], { 'text/plain': 'Zie', 'text/html': '<p><b>Zie</b> <img src="data:image/png;base64,iVBORw0KGgo=" alt="Omzet"></p>' }));
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(added).toEqual([]);
+			expect(editor.value).toBe('**Zie** Omzet');
+			section.remove();
+		});
+
 		it('gives no alts for files picked, dropped or pasted on their own, but one per file', async () => {
 			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
 			const alts: string[][] = [];

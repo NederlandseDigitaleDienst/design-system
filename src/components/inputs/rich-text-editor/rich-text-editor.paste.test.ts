@@ -330,6 +330,12 @@ describe('nldd-rich-text-editor paste of formatted text', () => {
 		expect(doc()).toBe('Zie **de grafiek**: Omzet per maand en en Klik');
 	});
 
+	it('writes the alt text of an image that is only in the clipboard also without other formatting', async () => {
+		await editor('');
+		paste('<p>Zie <img src="data:image/png;base64,iVBORw0KGgo=" alt="Omzet per maand"></p>', 'Zie ');
+		expect(doc()).toBe('Zie Omzet per maand');
+	});
+
 	it('runs nothing that comes along', async () => {
 		const win = window as unknown as { pastedRan?: boolean };
 		await editor('');

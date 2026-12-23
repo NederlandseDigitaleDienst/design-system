@@ -48,9 +48,10 @@ export class AnnotationClipboard {
 	 *  Otherwise, unless `plain`, the pasted text is then made into the markdown
 	 *  it looks like (see planPaste), as a step of its own, so Cmd/Ctrl+Z brings
 	 *  back the text as it was pasted. */
-	paste(view: EditorView, raw: string, plain = false): void {
+	/** Pastes `raw`, and says whether it did: a readonly editor takes nothing. */
+	paste(view: EditorView, raw: string, plain = false): boolean {
 		const text = stripSentinels(raw).replace(/\r\n?/g, '\n');
-		if (!text || view.state.readOnly) return;
+		if (!text || view.state.readOnly) return false;
 		const cut = this.cut;
 		// A clipboard from another app may hand back CRLF where the cut holds LF.
 		const sameText = (a: string, b: string): boolean => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
@@ -64,7 +65,7 @@ export class AnnotationClipboard {
 		const tr = view.state.update(carry ? { ...spec, effects: pasteAnnotations.of({ at, anns: cut!.anns }) } : spec);
 		view.dispatch(tr);
 		if (carry) this.cut = null;
-		if (!plan) return;
+		if (!plan) return true;
 		// Mapped through the paste, renumbering included.
 		const from = tr.changes.mapPos(plan.from, -1);
 		const to = tr.changes.mapPos(end, 1);
@@ -74,5 +75,6 @@ export class AnnotationClipboard {
 			userEvent: 'input.complete',
 			annotations: isolateHistory.of('before'),
 		});
+		return true;
 	}
 }

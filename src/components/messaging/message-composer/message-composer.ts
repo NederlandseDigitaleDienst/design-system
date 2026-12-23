@@ -182,7 +182,7 @@ import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
 import type { NLDDAttachment } from '../../content/attachment/attachment.js';
-import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
+import type { ImageTaker, NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
 export interface MessageComposerSendDetail {
 	value: string;
@@ -823,12 +823,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (this._editor) {
 			this._editor.removeController(this._editorValue);
 			withdrawInputDescribedBy(this._editor, this);
+			if (this._editor._imageTaker === this._imageTaker) this._editor._imageTaker = null;
 		}
 		this._editor = editor;
 		// Safari fires no focusout for an editor taken out with the focus in it.
 		if (!this._hasFocus()) this._editorTextFocused = false;
 		this._embedded.adopt(editor);
-		if (editor) editor._takeImage = this._takeImage;
+		if (editor) editor._imageTaker = this._imageTaker;
 		if (focused) {
 			void this.updateComplete.then(() => {
 				if (focusIsSomewhere()) return;
@@ -927,35 +928,36 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (!this.disabled) this._fileInput?.click();
 	};
 
-	/** Images that came with pasted text, to attach once the paste is done. */
+	/** Images that came with pasted text, to attach once the paste is in. */
 	private _pastedImages: { file: File; alt: string }[] = [];
 
-	/** An image that is only in the clipboard, which came with pasted text, as a
-	 *  file to attach, named for what it is: `afbeelding.png`, and then
-	 *  `afbeelding-2.png`, with a number no attachment has yet. The text gets
-	 *  its name in its place, and the alt text goes along with `attach`. */
-	private _takeImage = (src: string, alt: string): string | null => {
-		if (!this.attachable || this.disabled) return null;
-		const type = /^data:([^;,]*)/i.exec(src)?.[1].toLowerCase() ?? '';
-		const extension = IMAGE_EXTENSIONS[type] ?? type.split('/')[1]?.replace(/\+.*/, '') ?? 'png';
-		const base = this._t('components.message-composer.image-file-name');
-		const taken = new Set([
-			...this._attachments.map((attachment) => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || ''),
-			...this._pastedImages.map(({ file }) => file.name),
-		]);
-		let name = `${base}.${extension}`;
-		for (let number = 2; taken.has(name); number++) name = `${base}-${number}.${extension}`;
-		const file = fileFromDataUrl(src, name);
-		if (!file) return null;
-		if (!this._pastedImages.length) {
-			queueMicrotask(() => {
-				const images = this._pastedImages;
-				this._pastedImages = [];
-				this._attach(images.map(({ file: image }) => image), images.map(({ alt: text }) => text));
-			});
-		}
-		this._pastedImages.push({ file, alt });
-		return name;
+	/** Takes an image that is only in the clipboard, which came with pasted text,
+	 *  as a file to attach once the paste is in, named for what it is:
+	 *  `afbeelding.png`, and then `afbeelding-2.png`, with a number no attachment
+	 *  has yet. The text gets its name in its place, and the alt text goes along
+	 *  with `attach`. */
+	private _imageTaker: ImageTaker = {
+		name: (src, alt) => {
+			if (!this.attachable || this.disabled) return null;
+			const type = /^data:([^;,]*)/i.exec(src)?.[1].toLowerCase() ?? '';
+			const extension = IMAGE_EXTENSIONS[type] ?? type.split('/')[1]?.replace(/\+.*/, '') ?? 'png';
+			const base = this._t('components.message-composer.image-file-name');
+			const taken = new Set([
+				...this._attachments.map((attachment) => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || ''),
+				...this._pastedImages.map(({ file }) => file.name),
+			]);
+			let name = `${base}.${extension}`;
+			for (let number = 2; taken.has(name); number++) name = `${base}-${number}.${extension}`;
+			const file = fileFromDataUrl(src, name);
+			if (!file) return null;
+			this._pastedImages.push({ file, alt });
+			return name;
+		},
+		done: (pasted) => {
+			const images = this._pastedImages;
+			this._pastedImages = [];
+			if (pasted) this._attach(images.map(({ file }) => file), images.map(({ alt }) => alt));
+		},
 	};
 
 	private _attach(files: File[], alts: string[] = files.map(() => '')): void {

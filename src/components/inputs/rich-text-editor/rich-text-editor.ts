@@ -330,10 +330,11 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  component tidies it once its checks let it go out. */
 	_senderTidies = false;
 
-	/** @internal Takes an image that is only in the clipboard, as a `data:`
-	 *  address, and gives the name of the file it made of it, or null: set by
-	 *  nldd-message-composer with `attachable`, which attaches it. */
-	_takeImage: ((src: string, alt: string) => string | null) | null = null;
+	/** @internal Takes the images that are only in the clipboard: `name` gives
+	 *  the name of the file it would make of one, or null, and `done` says
+	 *  whether the paste went in, so it attaches them or forgets them. Set by
+	 *  nldd-message-composer with `attachable`. */
+	_imageTaker: ImageTaker | null = null;
 
 	/** Turns spellchecking off. On by default, without code, URLs and mentions. */
 	@property({ type: Boolean, reflect: true, attribute: 'no-spellcheck' })
@@ -605,8 +606,10 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 					// Formatted text, from a page, a mail or a document, keeps its
 					// formatting as Markdown. In code it is code.
 					const html = plain || inCode(view.state, view.state.selection.main.from) ? '' : event.clipboardData?.getData('text/html');
-					const markdown = html ? clipboardMarkdown(html, { takeImage: this._takeImage ?? undefined }) : null;
-					this._clipboard.paste(view, markdown ? onLinesOfItsOwn(view.state, markdown) : raw, plain);
+					const taker = this._imageTaker;
+					const markdown = html ? clipboardMarkdown(html, { nameImage: taker?.name }) : null;
+					const pasted = this._clipboard.paste(view, markdown ? onLinesOfItsOwn(view.state, markdown) : raw, plain);
+					taker?.done(pasted && Boolean(markdown));
 					event.preventDefault();
 					return true;
 				},
@@ -1228,6 +1231,12 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	override render() {
 		return richTextEditorTemplate(this);
 	}
+}
+
+/** Takes the images that are only in the clipboard, for a paste. */
+export interface ImageTaker {
+	name: (src: string, alt: string) => string | null;
+	done: (pasted: boolean) => void;
 }
 
 declare global {

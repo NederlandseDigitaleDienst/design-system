@@ -220,25 +220,29 @@ function styledSpans(body: HTMLElement): void {
 }
 
 /** What pasted HTML holds that cannot come along as text: an image that is
- *  only in the clipboard, a link that runs. `takeImage` gets an image of its
- *  own, as a `data:` address, and gives the name of the file it made of it to
- *  write in its place, or null. Else, and for one only on the computer it came
- *  from, its alt text stands there. */
-function unsentParts(body: HTMLElement, takeImage?: (src: string, alt: string) => string | null): void {
+ *  only in the clipboard, a link that runs. `nameImage` gets an image of its
+ *  own, as a `data:` address, and gives the name of the file it would make of
+ *  it, to write in its place, or null. Else, and for one only on the computer
+ *  it came from, its alt text stands there. Says whether an image left text,
+ *  which the plain text of the clipboard does not have. */
+function unsentParts(body: HTMLElement, nameImage?: (src: string, alt: string) => string | null): boolean {
+	let wrote = false;
 	for (const image of body.querySelectorAll('img')) {
 		const src = image.getAttribute('src')?.trim() ?? '';
 		if (!/^(?:data|blob|file):/i.test(src)) continue;
 		const alt = image.getAttribute('alt')?.trim() ?? '';
-		const name = /^data:image\//i.test(src) ? takeImage?.(src, alt) : null;
-		image.replaceWith(name ?? alt);
+		const text = (/^data:image\//i.test(src) ? nameImage?.(src, alt) : null) ?? alt;
+		image.replaceWith(text);
+		wrote ||= text !== '';
 	}
 	for (const link of body.querySelectorAll('a[href]')) if (!sanitizeUrl(link.getAttribute('href'))) link.removeAttribute('href');
+	return wrote;
 }
 
 export interface ClipboardOptions {
-	/** Takes an image that is only in the clipboard, and gives the name of the
-	 *  file it made of it, or null. */
-	takeImage?: (src: string, alt: string) => string | null;
+	/** Gives the name of the file an image that is only in the clipboard would
+	 *  be, or null. */
+	nameImage?: (src: string, alt: string) => string | null;
 }
 
 /**
@@ -253,7 +257,7 @@ export interface ClipboardOptions {
  * The text of a button stays, as the name of who wrote a message in a chat;
  * the box of a task stays too. A table of one cell is its text.
  */
-export function clipboardMarkdown(html: string, { takeImage }: ClipboardOptions = {}): string | null {
+export function clipboardMarkdown(html: string, { nameImage }: ClipboardOptions = {}): string | null {
 	const body = new DOMParser().parseFromString(html, 'text/html').body;
 	for (const element of body.querySelectorAll(`${[...SKIPPED].join(', ')}, [hidden], [aria-hidden="true"]`)) {
 		if (element.matches('input[type="checkbox"]')) continue;
@@ -266,10 +270,10 @@ export function clipboardMarkdown(html: string, { takeImage }: ClipboardOptions 
 	}
 	wordLists(body);
 	styledSpans(body);
-	unsentParts(body, takeImage);
+	const images = unsentParts(body, nameImage);
 	for (const table of body.querySelectorAll('table')) {
 		const cells = [...table.querySelectorAll('th, td')].filter((cell) => cell.closest('table') === table);
 		if (cells.length === 1) table.replaceWith(...cells[0].childNodes);
 	}
-	return hasMarkup(body) ? toMarkdown(body, { escape: true }) : null;
+	return images || hasMarkup(body) ? toMarkdown(body, { escape: true }) : null;
 }
