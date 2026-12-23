@@ -8,6 +8,7 @@ import '../../content/attachment/attachment.js';
 import '../../content/text/text.js';
 import '../../actions/button/button.js';
 import '../../content/rich-text/rich-text.js';
+import '../message-quote/message-quote.js';
 import '../../layout/container/container.js';
 import '../../layout/popover/popover.js';
 import '../../actions/menu/menu.js';
@@ -2543,5 +2544,22 @@ describe('nldd-message – removed', () => {
 		} finally {
 			spies.forEach((spy) => spy.mockRestore());
 		}
+	});
+});
+
+describe('nldd-message – plain with a quote', () => {
+	beforeAll(() => loadTokens());
+
+	it('gives a quote room under the name, and none when the name is hidden', async () => {
+		const wrap = await fixture<HTMLElement>(`<div>
+			<nldd-message variant="plain" author="Bram Jansen"><nldd-message-quote slot="quote" author="Anouk de Vries" text="Is de offerte binnen?"></nldd-message-quote>Ik pak hem op.</nldd-message>
+			<nldd-message variant="plain" author="Bram Jansen" continued><nldd-message-quote slot="quote" author="Anouk de Vries" text="Is de offerte binnen?"></nldd-message-quote>Ik pak hem op.</nldd-message>
+		</div>`);
+		const [first, next] = [...wrap.querySelectorAll<HTMLElement>('nldd-message')];
+		await waitForUpdate(first);
+		await waitForUpdate(next);
+		const content = (el: HTMLElement) => getComputedStyle(el.shadowRoot!.querySelector('.message__content')!).marginBlockStart;
+		expect([content(first), content(next)]).toEqual(['4px', '0px']);
+		cleanup(wrap);
 	});
 });

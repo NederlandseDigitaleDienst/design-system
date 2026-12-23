@@ -16,7 +16,7 @@ export const messageQuoteStyles = css`
 		--_message-quote-base-is-hovered-background-color: var(--semantics-surfaces-base-is-hovered-background-color);
 		--_message-quote-edge-width: var(--primitives-border-width-regular);
 		--_message-quote-edge-color: var(--semantics-blockquotes-border-color);
-		--_message-quote-padding-block: var(--primitives-space-8);
+		--_message-quote-padding-block: var(--primitives-space-6);
 		--_message-quote-padding-inline: var(--primitives-space-12);
 		--_message-quote-author-font: var(--primitives-font-body-sm-semi-bold-tight);
 		--_message-quote-author-color: var(--semantics-content-color);

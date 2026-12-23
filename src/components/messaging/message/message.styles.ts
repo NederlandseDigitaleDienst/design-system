@@ -55,6 +55,7 @@ export const messageStyles = css`
 		--_message-deleted-text-color: var(--semantics-content-secondary-color);
 		--_message-editor-gap: var(--primitives-space-8);
 		--_message-quote-margin-block-end: var(--primitives-space-4);
+		--_message-plain-media-margin-block-start: var(--primitives-space-4);
 		--_message-attachments-gap: var(--primitives-space-8);
 		--_message-typing-indicator-gap: var(--primitives-space-3);
 		--_message-typing-indicator-dot-size: var(--primitives-space-6);
@@ -311,6 +312,10 @@ export const messageStyles = css`
 
 	.message--plain .message__content {
 		flex-grow: 1;
+	}
+
+	.message--plain.has-header:not(.is-continued):is(.has-quote, .has-attachments) .message__content {
+		margin-block-start: var(--_message-plain-media-margin-block-start);
 	}
 
 	.message--bubble .message__content {
