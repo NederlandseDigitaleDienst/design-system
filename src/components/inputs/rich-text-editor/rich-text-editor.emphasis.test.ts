@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './rich-text-editor.js';
+import { putEmptyPair } from './rich-text-editor.emphasis.js';
 
 type Api = HTMLElement & {
 	value: string;
@@ -205,6 +206,22 @@ describe('nldd-rich-text-editor emphasis: holding while typing', () => {
 		await waitForUpdate(el);
 		expect(boldText(el)).toBe('**woord en**');
 		cleanup(el);
+	});
+
+	it('keeps the bold styling through a space in a task, as in a paragraph', async () => {
+		for (const start of ['', '- ', '- [ ] ']) {
+			const el = await withValue(start);
+			select(el, start.length);
+			el.toggleBold();
+			type(el, 'Dak');
+			type(el, ' ');
+			await waitForUpdate(el);
+			expect(el.getState().active.bold, start).toBe(true);
+			type(el, 'isolatie');
+			await waitForUpdate(el);
+			expect(el.value, start).toBe(`${start}**Dak isolatie**`);
+			cleanup(el);
+		}
 	});
 
 	it('moves the space outside the markers when the caret leaves', async () => {
@@ -577,6 +594,37 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		await waitForUpdate(el);
 		expect(el.value).toBe(pressed);
 		expect(el._sendable()).toBe('Zien');
+		cleanup(el);
+	});
+
+	it('follows two pairs that went in one step, each in its own place, after undo', async () => {
+		const el = await withValue('Zie  en ');
+		el.view.contentDOM.focus();
+		// Readonly while they go down, so the caret in one does not take the other.
+		el.readonly = true;
+		await el.updateComplete;
+		const pair = { marker: '**', before: false, after: false };
+		el.view.dispatch({
+			changes: [{ from: 4, insert: '****' }, { from: 8, insert: '****' }],
+			selection: { anchor: 6 },
+			effects: [putEmptyPair.of({ ...pair, from: 4, to: 8 }), putEmptyPair.of({ ...pair, from: 12, to: 16 })],
+		});
+		await Promise.resolve();
+		el.readonly = false;
+		await el.updateComplete;
+		expect(el.value).toBe('Zie **** en ****');
+		// Past the time in which undo takes the pairs along.
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await leave(el);
+		expect(el.value).toBe('Zie  en ');
+		el.undo();
+		await Promise.resolve();
+		await waitForUpdate(el);
+		// Both came back and are followed: the one with the caret stays, the
+		// other goes as any empty pair the caret is not in.
+		expect(el.value).toBe('Zie **** en ');
+		expect(el.view.state.selection.main.head).toBe(6);
+		expect(el._sendable()).toBe('Zie  en ');
 		cleanup(el);
 	});
 

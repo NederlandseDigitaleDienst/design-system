@@ -35,7 +35,7 @@ export const EMPHASIS_MARKERS: ReadonlyMap<string, string> = new Map([
  *  a paragraph break inside it (Enter twice) ends the run for good. */
 const INLINE_BLOCKS = new Set([
 	'Paragraph', 'ATXHeading1', 'ATXHeading2', 'ATXHeading3', 'ATXHeading4', 'ATXHeading5', 'ATXHeading6',
-	'SetextHeading1', 'SetextHeading2', 'TableCell',
+	'SetextHeading1', 'SetextHeading2', 'TableCell', 'Task',
 ]);
 
 /** What may sit between the end of a run's text and its closing marker for the
@@ -281,20 +281,25 @@ export interface EmptyPair {
 
 export const putEmptyPair = StateEffect.define<EmptyPair>();
 
-/** Each stretch of text a drop took away, with the pairs in it from its
- *  start: undo puts the stretch back, and the pairs with it. */
-const restoreEmptyPairs = StateEffect.define<{ text: string; pairs: EmptyPair[] }[]>();
+interface DroppedStretch {
+	from: number;
+	text: string;
+	pairs: EmptyPair[];
+}
 
-/** The pairs undo put back: where it put their stretch back, also as part of
- *  more, when undo takes a Backspace after it along. */
-function restoredPairs(tr: Transaction, stretches: { text: string; pairs: EmptyPair[] }[]): EmptyPair[] {
-	const inserted: { from: number; text: string }[] = [];
-	tr.changes.iterChangedRanges((_fromA, _toA, from, to) => inserted.push({ from, text: tr.state.sliceDoc(from, to) }));
-	return stretches.flatMap((stretch) => {
-		const range = inserted.find((one) => one.text.includes(stretch.text));
-		const start = range ? range.from + range.text.indexOf(stretch.text) : -1;
-		return range ? stretch.pairs.map((pair) => ({ ...pair, from: start + pair.from, to: start + pair.to })) : [];
-	});
+/** Each stretch of text a drop took away, where it stood and with the pairs in
+ *  it from its start: undo puts the stretch back, and the pairs with it. The
+ *  history maps the place through what happened since. */
+const restoreEmptyPairs = StateEffect.define<DroppedStretch[]>({
+	map: (stretches, mapping) => stretches.map((stretch) => ({ ...stretch, from: mapping.mapPos(stretch.from, -1) })),
+});
+
+/** The pairs undo put back, where it put their stretch back. The text there
+ *  confirms it: a stretch the undo did not bring back brings no pairs. */
+function restoredPairs(tr: Transaction, stretches: DroppedStretch[]): EmptyPair[] {
+	return stretches.flatMap((stretch) => tr.state.sliceDoc(stretch.from, stretch.from + stretch.text.length) === stretch.text
+		? stretch.pairs.map((pair) => ({ ...pair, from: stretch.from + pair.from, to: stretch.from + pair.to }))
+		: []);
 }
 
 /** Whether the markers of `pair` are still at its edges. */
@@ -383,10 +388,10 @@ export function dropEmptyPairs(view: EditorView): void {
 const restoreOnUndo = invertedEffects.of((tr) => {
 	if (!tr.docChanged) return [];
 	const pairs = tr.startState.field(emptyPairsField, false) ?? [];
-	const stretches: { text: string; pairs: EmptyPair[] }[] = [];
+	const stretches: DroppedStretch[] = [];
 	tr.changes.iterChangedRanges((from, to) => {
 		const gone = pairs.filter((pair) => pair.from >= from && pair.to <= to);
-		if (gone.length) stretches.push({ text: tr.startState.sliceDoc(from, to), pairs: gone.map((pair) => ({ ...pair, from: pair.from - from, to: pair.to - from })) });
+		if (gone.length) stretches.push({ from, text: tr.startState.sliceDoc(from, to), pairs: gone.map((pair) => ({ ...pair, from: pair.from - from, to: pair.to - from })) });
 	});
 	return stretches.length ? [restoreEmptyPairs.of(stretches)] : [];
 });
