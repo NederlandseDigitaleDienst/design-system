@@ -29,6 +29,11 @@ describe('toPlainHtml', () => {
 			.toBe('<p>Een <strong>twee</strong></p>');
 	});
 
+	it('leaves out bold that is no heavier than the text around it, as Google Docs puts around what it copies', async () => {
+		expect(await convert('<p>Een <b style="font-weight: normal">twee</b> <strong>drie</strong></p>')).toBe('<p>Een twee <strong>drie</strong></p>');
+		expect(await convert('<b id="docs-internal-guid-1"><p>Een</p></b>')).toBe('<p>Een</p>');
+	});
+
 	it('leaves out what a style hides', async () => {
 		expect(await convert('<p>Een</p><p style="display: none">Weg</p><p>Twee <span style="display: none">weg</span></p>')).toBe('<p>Een</p><p>Twee</p>');
 	});

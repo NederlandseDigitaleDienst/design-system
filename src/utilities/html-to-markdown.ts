@@ -64,7 +64,7 @@ function closes(text: string): boolean {
 const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<>]*[^\s<>\\])?/g;
 
 /** An address between angle brackets, which a renderer makes a link of. */
-const AUTOLINK = /<(?:(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]|[mM][aA][iI][lL][tT][oO]):[^\s<>]*|[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/;
+const AUTOLINK = /<(?:(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/[^\s<>]+|[mM][aA][iI][lL][tT][oO]:[^\s<>]+|[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/;
 
 /** The addresses in a text. One at its start goes by the Markdown written
  *  before the text: after a sign of markup or a backslash a renderer starts
@@ -78,7 +78,7 @@ function addressesIn(text: string, touches: Touches): RegExpExecArray[] {
 /** What a renderer keeps of an address, without the signs at its end. A
  *  closing quote, backtick or bracket at its end goes too: `‘https://x.nl’`
  *  links to `https://x.nl`. A bracket only when it does not close. */
-const KEPT = /(?:[^?!.,:;*_'"~()[\]{}&`’”»…]+|\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)\]}`’”»…[{]+(?!$))+/;
+const KEPT = /(?:[^?!.,:;*_'"~()[\]{}&`’”»…]+|\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)\]}`’”»…]+(?!$)|[[{](?!$))+/;
 
 /** The part of an address a renderer makes a link of, as marked does it. */
 function kept(address: string): string {
@@ -164,17 +164,12 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 	});
 }
 
-/** The same for what only means something at the start of a line. A line of
- *  only `-` or `=` would underline the line above it as a heading, or draw a
- *  rule, as `_ _ _` would, and `[1]: https://…` would be a link reference
- *  definition, which a renderer takes out of the text. */
+/** A line that would be a link reference definition, `[1]: https://…`,
+ *  which a renderer takes out of the text. What else Markdown does with the
+ *  start of a line, a list, a heading, a quote or a rule, it does: the text
+ *  stays readable. */
 function escapeLine(line: string): string {
-	if (/^(?:-[-\s]*-|_[_\s]*_|=+)$/.test(line)) return `\\${line}`;
-	// The row under the head of a table.
-	if (/^(?=.*[|:])(?=.*-)[\s|:-]+$/.test(line)) return `\\${line}`;
-	if (line.startsWith('>www.')) return `&gt;${line.slice(1)}`;
-	if (/^\[(?:\\.|[^\\\]])+\]:(?:[ \t]*\S+(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?)?[ \t]*$/.test(line)) return `\\${line}`;
-	return line.replace(/^(?:#{1,6}|[-+*])(?=\s|$)|^\d+(?=[.)](?:\s|$))|^>/, (match) => (/^\d/.test(match) ? `${match}\\` : `\\${match}`));
+	return /^\[(?:\\.|[^\\\]])+\]:(?:[ \t]*\S+(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?)?[ \t]*$/.test(line) ? `\\${line}` : line;
 }
 
 /** `start` and `end` go against the words: `** tekst**` is not bold. */
@@ -783,25 +778,71 @@ function blocksOf(nodes: Iterable<Node>, escape: boolean): string[] {
 const KEPT_ELEMENTS = new Set([...Object.keys(SIGNS), ...CODE, 'br', 'q', 'img', 'input', 'li', 'dt', 'dd', 'summary', 'details',
 	'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'colgroup', 'col']);
 
+const BLOCKS = [...BLOCK].join(', ');
+
+/** Bold that draws nothing: the `<b>` Google Docs puts around all it copies,
+ *  with a normal weight. */
+function isLight(element: Element): boolean {
+	if (element.localName !== 'b' && element.localName !== 'strong') return false;
+	const weight = (element as HTMLElement).style?.fontWeight;
+	return element.id.startsWith('docs-internal-guid') || weight === 'normal' || (Boolean(weight) && Number(weight) <= 400);
+}
+
+/** Bold, italic or the like around blocks, which Markdown has no way to write,
+ *  goes into them: around the text of each. */
+function pushDown(element: Element): void {
+	const same = Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
+	const wrapRuns = (parent: Element) => {
+		let run: ChildNode[] = [];
+		const flush = () => {
+			if (run.some((node) => node.textContent!.trim())) {
+				const wrapper = element.cloneNode(false) as Element;
+				run[0].before(wrapper);
+				wrapper.append(...run);
+				for (const inner of wrapper.querySelectorAll(same)) inner.replaceWith(...inner.childNodes);
+			}
+			run = [];
+		};
+		for (const child of [...parent.childNodes]) {
+			if (isElement(child) && (BLOCK.has(child.localName) || child.querySelector(BLOCKS))) {
+				flush();
+				if (child.localName !== 'pre') wrapRuns(child);
+			} else run.push(child);
+		}
+		flush();
+	};
+	wrapRuns(element);
+	element.replaceWith(...element.childNodes);
+}
+
 /** A copy without the elements around text that write nothing, as a `<span>`,
- *  a link without an address or bold in bold, and without bold, italic or the
- *  like around blocks, which Markdown has no way to write: Google Docs puts a
- *  `<b>` around all it copies. With the text on either side
- *  of them as one: what is next to each other in the HTML is next to each other
- *  here. */
-function unwrapped(root: ParentNode & Node): Node {
+ *  a link without an address, bold in bold or bold without weight, and with
+ *  bold or the like around blocks pushed into them. Blocks in a link or a
+ *  quote are words in one line. With the text on either side of them as one:
+ *  what is next to each other in the HTML is next to each other here. */
+function unwrapped(root: ParentNode & Node): ParentNode & Node {
 	const copy = root.cloneNode(true) as ParentNode & Node;
 	const comments = document.createTreeWalker(copy, NodeFilter.SHOW_COMMENT);
 	const gone: ChildNode[] = [];
 	while (comments.nextNode()) gone.push(comments.currentNode as ChildNode);
 	for (const comment of gone) comment.remove();
-	const aroundBlocks = (element: Element) => SIGNS[element.localName] !== undefined && [...element.querySelectorAll('*')].some((child) => BLOCK.has(child.localName));
+	for (const light of [...copy.querySelectorAll('b, strong')].filter(isLight)) light.replaceWith(...light.childNodes);
+	for (const part of copy.querySelectorAll(`:is(a[href], q) :is(${BLOCKS})`)) {
+		part.before(' ');
+		part.after(' ');
+	}
+	const aroundBlocks = (element: Element) => SIGNS[element.localName] !== undefined && element.querySelector(BLOCKS) !== null;
 	const same = (element: Element) => Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
 	for (const element of [...copy.querySelectorAll('*')].reverse()) {
+		if (!copy.contains(element)) continue;
 		const name = element.localName;
+		if (aroundBlocks(element)) {
+			pushDown(element);
+			continue;
+		}
 		const outer = SIGNS[name] !== undefined ? element.parentElement?.closest(same(element)) : null;
 		const inSame = Boolean(outer && copy.contains(outer) && !aroundBlocks(outer));
-		if (!inSame && !aroundBlocks(element) && (BLOCK.has(name) || KEPT_ELEMENTS.has(name) || (name === 'a' && element.hasAttribute('href')))) continue;
+		if (!inSame && (BLOCK.has(name) || KEPT_ELEMENTS.has(name) || (name === 'a' && element.hasAttribute('href')))) continue;
 		element.replaceWith(...element.childNodes);
 	}
 	copy.normalize();
@@ -837,9 +878,10 @@ export interface ToMarkdownOptions {
  * HTML without any markup, only paragraphs and line breaks, comes out as the
  * plain text it is, so nothing in it gets a backslash: for the clipboard or a
  * plain field. Where the text is read as Markdown again, as in an
- * nldd-rich-text-editor, pass `escape`, so `1. Ja` does not become a list.
+ * nldd-rich-text-editor, pass `escape`, so `2 * 3 * 4` keeps its stars.
  * A line break is a plain one, as the editor writes it and chats read it.
  */
 export function toMarkdown(root: ParentNode & Node, { escape = false }: ToMarkdownOptions = {}): string {
-	return blocks(unwrapped(root), escape || hasMarkup(root)).join('\n\n');
+	const copy = unwrapped(root);
+	return blocks(copy, escape || hasMarkup(copy)).join('\n\n');
 }

@@ -83,6 +83,15 @@ function setAddress(element: Element, name: string, value: string): void {
 	if (safe) element.setAttribute(name, safe);
 }
 
+/** Bold that draws nothing, as the `<b>` Google Docs puts around all it
+ *  copies: no heavier than what is around it. */
+function isLight(element: Element): boolean {
+	if (element.id.startsWith('docs-internal-guid')) return true;
+	const weight = Number(getComputedStyle(element).fontWeight);
+	const around = element.parentElement && Number(getComputedStyle(element.parentElement).fontWeight);
+	return Boolean(weight && around) && weight <= around!;
+}
+
 function convert(node: Node): Node | null {
 	if (node.nodeType === Node.TEXT_NODE) return node.cloneNode();
 	if (!(node instanceof Element)) return null;
@@ -102,6 +111,7 @@ function convert(node: Node): Node | null {
 	const content = convertAll(contentOf(node));
 	// The rich text draws the @ in front of a mention.
 	if (node.hasAttribute('data-mention')) content.prepend('@');
+	if ((name === 'b' || name === 'strong') && isLight(node)) return content;
 	const attributes = KEPT[name];
 	if (!attributes) {
 		const inline = node instanceof HTMLSlotElement || /^(inline|contents)/.test(getComputedStyle(node).display);

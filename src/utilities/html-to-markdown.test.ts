@@ -28,13 +28,13 @@ describe('toMarkdown', () => {
 		['a block of code', '<pre><code class="language-js">const a = 1;\n  // twee  spaties\n</code></pre>', '```js\nconst a = 1;\n  // twee  spaties\n```'],
 		['code with a fence in it', '<pre><code>```\na\n```</code></pre>', '````\n```\na\n```\n````'],
 		['a table', '<table><thead><tr><th>Stuk</th><th>Stand</th></tr></thead><tbody><tr><td>A|B</td><td><strong>Mist</strong></td></tr><tr><td>C</td></tr></tbody></table>', '| Stuk | Stand |\n| --- | --- |\n| A\\|B | **Mist** |\n| C |  |'],
-		['a line of spaced underscores, which would be a rule', '<p>_ _ _</p><p><strong>a</strong></p>', '\\_ _ _\n\n**a**'],
+		['a line of spaced underscores, which is a rule then', '<p>_ _ _</p><p><strong>a</strong></p>', '_ _ _\n\n**a**'],
 		['a heading that ends in a hash', '<h2>Issue #</h2>', '## Issue \\#'],
 		['a tilde at the edge of a strikethrough', '<p><s>~5 km</s> verder</p><p>Tweede</p>', '~~\\~5 km~~ verder\n\nTweede'],
 		['a tilde inside text, which marks nothing', '<p><b>Op</b> 5 ~ 10 km</p>', '**Op** 5 ~ 10 km'],
 		['an asterisk at the edge of italic', '<p>Zie <i>* x</i> hier</p>', 'Zie *\\* x* hier'],
 		['an underscore against bold', '<p>zie _<b>belangrijk</b>_ nu</p>', 'zie \\_**belangrijk**\\_ nu'],
-		['a typed table, whose second row would make it one', '<p><b>Stand</b><br>Stuk | Stand<br>--- | ---<br>Offerte | Mist</p>', '**Stand**\nStuk | Stand\n\\--- | ---\nOfferte | Mist'],
+		['a typed table, which is a table then', '<p><b>Stand</b><br>Stuk | Stand<br>--- | ---<br>Offerte | Mist</p>', '**Stand**\nStuk | Stand\n--- | ---\nOfferte | Mist'],
 		['a break in inline code', '<p><b>Doe</b> <code>npm ci<br>npm test</code></p>', '**Doe** `npm ci npm test`'],
 		['spaces at the edges of inline code', '<p><b>Zie</b> <code> a </code></p>', '**Zie** `  a  `'],
 		['an underscore against a link', '<p>zie _<a href="https://x.nl/a">hier</a>_ nu</p>', 'zie \\_[hier](https://x.nl/a)\\_ nu'],
@@ -51,7 +51,7 @@ describe('toMarkdown', () => {
 		['a bracket before bold that no link closes', '<p>[<b>concept</b>] Aanvraag</p>', '[**concept**] Aanvraag'],
 		['two tildes between spaces', '<p><b>a</b> ~~ b</p>', '**a** ~~ b'],
 		['a highlight with two equals signs in it', '<p><mark>a == b</mark> c</p>', '==a == b== c'],
-		['a typed table of one column', '<p><b>x</b><br>a<br>:-</p>', '**x**\na\n\\:-'],
+		['a typed table of one column', '<p><b>x</b><br>a<br>:-</p>', '**x**\na\n:-'],
 		['a definition list', '<dl><dt>Status</dt><dd>Open</dd><dt>Team</dt><dd>Beleid</dd><dd>Uitvoering</dd></dl>', '- **Status**: Open\n- **Team**: Beleid Uitvoering'],
 		['a list straight in a list', '<ul><li>Stukken</li><ul><li>Offerte</li></ul><li>Foto</li></ul>', '- Stukken\n  - Offerte\n- Foto'],
 		['a list that starts with a list', '<ul><ul><li>Offerte</li></ul></ul>', '- - Offerte'],
@@ -60,7 +60,7 @@ describe('toMarkdown', () => {
 		['a line break in code', '<pre><code>npm ci<br>npm test</code></pre>', '```\nnpm ci\nnpm test\n```'],
 		['a line break at the end of a link', '<p>Zie <a href="https://voorbeeld.nl/a">het dossier<br></a></p>', 'Zie [het dossier](https://voorbeeld.nl/a)'],
 		['bold twice in a row', '<p><b>Een</b><b>Twee</b></p>', '**EenTwee**'],
-		['a line of only dashes before a line break', '<p><b>Kop</b><br>---<br></p>', '**Kop**\n\\---'],
+		['a line of only dashes before a line break', '<p><b>Kop</b><br>---<br></p>', '**Kop**\n---'],
 		['details', '<details><summary>Meer</summary><p>Uitleg</p></details>', '**Meer**\n\nUitleg'],
 		['a line break', '<p><b>Een</b><br>Twee</p>', '**Een**\nTwee'],
 		['an image and a line', '<p><img src="a.png" alt="Dak"></p><hr>', '![Dak](a.png)\n\n---'],
@@ -89,12 +89,16 @@ describe('toMarkdown', () => {
 		expect(escaped('2 * 3, aantal_dagen, 1.5, - en C#, 5 ~ 10')).toBe('2 * 3, aantal_dagen, 1.5, - en C#, 5 ~ 10');
 		expect(escaped('*ster* _streep_ `code` ~~weg~~')).toBe('\\*ster\\* \\_streep\\_ \\`code\\` \\~\\~weg\\~\\~');
 		expect(escaped('[a](b) [los] &lt;b&gt; a &lt; b')).toBe('\\[a](b) [los] \\<b> a < b');
-		expect(escaped('# Kop')).toBe('\\# Kop');
-		expect(escaped('- Punt')).toBe('\\- Punt');
-		expect(escaped('3. Punt')).toBe('3\\. Punt');
-		expect(escaped('&gt; Citaat')).toBe('\\> Citaat');
+		// What Markdown does with the start of a line, a renderer may do.
+		expect(escaped('# Kop')).toBe('# Kop');
+		expect(escaped('- Punt')).toBe('- Punt');
+		expect(escaped('3. Punt')).toBe('3. Punt');
+		expect(escaped('&gt; Citaat')).toBe('> Citaat');
 		expect(escaped('==licht== a == b, a==b en ===')).toBe('\\==licht\\== a == b, a==b en ===');
 		expect(escaped('[los] en ]')).toBe('[los] en ]');
+		// Angle brackets make a link only of a whole address.
+		expect(escaped('&lt;http:&gt; &lt;https:/x&gt; &lt;mailto:&gt;')).toBe('\\<http:> \\<https:/x> \\<mailto:>');
+		expect(escaped('&lt;https://x.nl&gt; &lt;mailto:a@x.nl&gt;')).toBe('<https://x.nl> <mailto:a@x.nl>');
 	});
 
 	it('keeps an entity someone typed as text, and leaves any other ampersand', () => {
@@ -325,10 +329,26 @@ describe('toMarkdown', () => {
 		}
 	});
 
-	it('leaves out bold or italic around blocks, as Google Docs puts around what it copies', () => {
+	it('leaves out bold without weight, as Google Docs puts around what it copies', () => {
 		const template = document.createElement('template');
 		template.innerHTML = '<b style="font-weight: normal" id="docs-internal-guid-1"><p>Hier</p><ul><li>Een</li><li><b>Twee</b></li></ul></b>';
 		expect(toMarkdown(template.content, { escape: true })).toBe('Hier\n\n- Een\n- **Twee**');
+		// Then it is no markup, and the text stays as it is.
+		expect(convert('<b style="font-weight: normal" id="docs-internal-guid-1"><span>Een *ster*</span></b>')).toBe('Een *ster*');
+		expect(convert('<b id="docs-internal-guid-1">Een *ster*</b>')).toBe('Een *ster*');
+		expect(convert('<strong style="font-weight: 400">Een *ster*</strong>')).toBe('Een *ster*');
+	});
+
+	it('puts bold, italic or the like around blocks into each of them', () => {
+		expect(convert('<b><p>Belangrijk</p></b>')).toBe('**Belangrijk**');
+		expect(convert('<b><p>Een</p><ul><li>Twee</li><li><b>Drie</b></li></ul></b>')).toBe('**Een**\n\n- **Twee**\n- **Drie**');
+		expect(convert('<em><p>Een <em>twee</em></p><p>drie</p></em>')).toBe('*Een twee*\n\n*drie*');
+		expect(convert('<b><pre><code>a</code></pre></b>')).toBe('```\na\n```');
+	});
+
+	it('keeps the words of blocks in a link or a quote apart', () => {
+		expect(convert('<a href="https://x.nl/"><p>Titel</p><p>Omschrijving</p></a>')).toBe('[Titel Omschrijving](https://x.nl/)');
+		expect(convert('<p><b>Zie</b></p><q><div>Een</div><div>Twee</div></q>')).toMatch(/Een Twee/);
 	});
 
 	it('writes a summary and a term as bold, with bold in them part of it and italic kept', () => {
@@ -376,12 +396,12 @@ describe('toMarkdown', () => {
 		expect(toMarkdown(template.content, { escape: true })).toBe('Zie <https://x.nlwww.y.nl/a_b>\\_ nu en **Let** op');
 	});
 
-	it('keeps a line of only dashes or equals signs from becoming a heading or a rule', () => {
-		expect(convert('<p><strong>Kop</strong><br>---</p>')).toBe('**Kop**\n\\---');
-		expect(convert('<p><em>Kop</em><br>===</p>')).toBe('*Kop*\n\\===');
-		expect(convert('<p><em>Kop</em><br>=</p>')).toBe('*Kop*\n\\=');
-		expect(convert('<p><em>Kop</em><br>--</p>')).toBe('*Kop*\n\\--');
-		expect(convert('<p>-----</p><hr>')).toBe('\\-----\n\n---');
+	it('gives a line of only dashes or equals signs as it is, which a renderer makes a heading or a rule', () => {
+		expect(convert('<p><strong>Kop</strong><br>---</p>')).toBe('**Kop**\n---');
+		expect(convert('<p><em>Kop</em><br>===</p>')).toBe('*Kop*\n===');
+		expect(convert('<p><em>Kop</em><br>=</p>')).toBe('*Kop*\n=');
+		expect(convert('<p><em>Kop</em><br>--</p>')).toBe('*Kop*\n--');
+		expect(convert('<p>-----</p><hr>')).toBe('-----\n\n---');
 		expect(convert('<p>Tekst --- meer</p><hr>')).toBe('Tekst --- meer\n\n---');
 	});
 
@@ -407,22 +427,24 @@ describe('toMarkdown', () => {
 			template.innerHTML = marked.parse(markdown, { async: false });
 			return template.content.textContent!.trim();
 		};
-		for (const line of ['1. Ja', '- Ja', '# 3 punten', '**niet vet**', '&gt; geen citaat', '[1]: https://voorbeeld.nl']) {
+		for (const line of ['**niet vet**', '[1]: https://voorbeeld.nl', 'een_twee_ en ~~weg~~']) {
 			const markdown = escaped(`<p>${line}</p>`);
 			expect(marked.parse(markdown, { async: false }), line).toMatch(/^<p>/);
-			expect(text(markdown), line).toBe(line.replace('&gt;', '>'));
+			expect(text(markdown), line).toBe(line);
 		}
+		// A list, a heading or a quote a renderer may make of the start of a line.
+		for (const line of ['1. Ja', '- Ja', '# 3 punten', '> een citaat']) expect(escaped(`<p>${line.replace('>', '&gt;')}</p>`)).toBe(line);
 		expect(escaped('<p>2 * 3 en aantal_dagen</p>')).toBe('2 * 3 en aantal_dagen');
 	});
 
-	it('keeps a line break a plain one with escape, as the editor writes it, and escapes the line after it', () => {
+	it('keeps a line break a plain one with escape, as the editor writes it', () => {
 		const escaped = (html: string) => {
 			const template = document.createElement('template');
 			template.innerHTML = html;
 			return toMarkdown(template.content, { escape: true });
 		};
 		expect(escaped('<p>Een<br>Twee</p>')).toBe('Een\nTwee');
-		expect(escaped('<p><b>Een</b><br>- Twee<br>---</p>')).toBe('**Een**\n\\- Twee\n\\---');
+		expect(escaped('<p><b>Een</b><br>- Twee<br>---</p>')).toBe('**Een**\n- Twee\n---');
 	});
 
 	it('escapes what a renderer would take out of the text or read as a mark', () => {
@@ -516,7 +538,6 @@ describe('toMarkdown', () => {
 			'<p><b>q</b> [<span>www.x.nl/*a*</span> en</p>',
 			'<p>GET https://api.x.nl/&lt;id&gt;/items en https://x.nl/a&lt;b en x https://x.nl/a\\<i>c</i> en</p>',
 			'<p><b>q</b> <span>C:\\</span>www.x.nl/*a* en</p>',
-			'<p><b>q</b><br>&gt;www.x.nl/*a* en</p>',
 			'<p><a href="https://x.nl/">Zie [1](bijlage)</a> en x https://x.nl/a[b](c)<i>c</i> en</p>',
 			// A `[` before an address in the next element, as Word pastes a bookmark.
 			'<p><b>Zie</b> [<span>www.x.nl/~jan</span>] en [<span>www.x.nl/*a*</span> of elders] en [<a name="x"></a>www.x.nl/~jan]</p>',
@@ -591,9 +612,10 @@ describe('toMarkdown', () => {
 		const hrefs = (html: string) => {
 			const template = document.createElement('template');
 			template.innerHTML = marked.parse(convert(html), { async: false });
-			return [...template.content.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+			// A renderer encodes a bracket in it.
+			return [...template.content.querySelectorAll('a')].map((link) => decodeURI(link.getAttribute('href')!));
 		};
-		for (const address of ['https://x.nl/a', 'https://nl.wikipedia.org/wiki/Foo_(bar)', 'https://x.nl/~jan', 'https://x.nl/*a*/b']) {
+		for (const address of ['https://x.nl/a', 'https://nl.wikipedia.org/wiki/Foo_(bar)', 'https://en.wikipedia.org/wiki/Foo_[bar]', 'https://x.nl/a.[b]', 'https://x.nl/~jan', 'https://x.nl/*a*/b']) {
 			expect(hrefs(`<p>Zie ${address}<br>Groet, <b>Anouk</b></p>`), address).toEqual([address]);
 			expect(hrefs(`<p>Zie <a href="${address}">${address}</a><br>Groet</p>`), address).toEqual([address]);
 		}

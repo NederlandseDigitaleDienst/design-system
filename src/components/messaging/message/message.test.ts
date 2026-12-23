@@ -2104,10 +2104,10 @@ describe('nldd-message', () => {
 			});
 
 			it('gives the editor a text without markup with its backslashes, and the plain field without', async () => {
-				const plain = '<nldd-message author="Jij" outgoing actions="copy edit"><nldd-rich-text spacing="tight"><p>1. Ja</p></nldd-rich-text>';
+				const plain = '<nldd-message author="Jij" outgoing actions="copy edit"><nldd-rich-text spacing="tight"><p>1. Ja *ster*</p></nldd-rich-text>';
 				el = await fixture<NLDDMessage>(`${plain}<nldd-rich-text-editor slot="editor"></nldd-rich-text-editor></nldd-message>`);
 				await begin();
-				expect(editor().value).toBe('1\\. Ja');
+				expect(editor().value).toBe('1. Ja \\*ster\\*');
 				// Unchanged, it is no edit.
 				const events: string[] = [];
 				el.addEventListener('edit-save', () => events.push('save'));
@@ -2120,7 +2120,7 @@ describe('nldd-message', () => {
 				await customElements.whenDefined('nldd-multi-line-text-field');
 				await vi.waitFor(() => expect(el.shadowRoot!.activeElement).toBe(field()));
 				await field().updateComplete;
-				expect(field().value).toBe('1. Ja');
+				expect(field().value).toBe('1. Ja *ster*');
 			});
 
 			it('saves on send, which goes no further than the message', async () => {
