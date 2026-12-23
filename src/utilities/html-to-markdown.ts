@@ -670,7 +670,7 @@ function bold(element: Element, escape: boolean): string {
 		part.before(' ');
 		part.after(' ');
 	}
-	return settle(inline([wrapper], escape)).replace(/\n+/g, ' ').trim();
+	return settle(inline([wrapper], escape)).replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim();
 }
 
 const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`);
@@ -711,9 +711,22 @@ function list(element: Element, escape: boolean): string {
 	}).join(loose ? '\n\n' : '\n');
 }
 
+/** A cell as one line. A table in it, which Markdown has no way to write, is
+ *  the text of its cells. */
+function cellText(cell: Element, escape: boolean): string {
+	const copy = cell.cloneNode(true) as Element;
+	for (const inner of [...copy.querySelectorAll('table')].reverse()) {
+		const parts = [...inner.querySelectorAll('th, td')].filter((part) => part.closest('table') === inner);
+		inner.replaceWith(...parts.flatMap((part) => [' ', ...part.childNodes, ' ']));
+	}
+	return blocks(copy, escape).join(' ').replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim().replace(/\|/g, '\\|');
+}
+
 function table(element: Element, escape: boolean): string[] {
-	const caption = element.querySelector('caption');
-	const rows = [...element.querySelectorAll('tr')].map((row) => [...row.children].map((cell) => blocks(cell, escape).join(' ').replace(/\n+/g, ' ').replace(/\|/g, '\\|')));
+	// Its own rows and caption, not those of a table in a cell.
+	const own = (part: Element) => part.closest('table') === element;
+	const caption = [...element.querySelectorAll('caption')].find(own);
+	const rows = [...element.querySelectorAll('tr')].filter(own).map((row) => [...row.children].map((cell) => cellText(cell, escape)));
 	if (!rows.length) return [];
 	const width = Math.max(...rows.map((row) => row.length));
 	const line = (cells: string[]) => `| ${Array.from({ length: width }, (_, index) => cells[index] ?? '').join(' | ')} |`;
@@ -726,7 +739,7 @@ function block(element: Element, escape: boolean): string[] {
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
 			// A `#` at the end would close the heading, and go.
-			return [`${'#'.repeat(Number(name[1]))} ${settle(inline(element.childNodes, escape)).replace(/\n+/g, ' ').trim().replace(/(?<=^|\s)#+$/, '\\$&')}`];
+			return [`${'#'.repeat(Number(name[1]))} ${settle(inline(element.childNodes, escape)).replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim().replace(/(?<=^|\s)#+$/, '\\$&')}`];
 		case 'hr': return ['---'];
 		case 'table': return table(element, escape);
 		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/^> $/gm, '>')];
@@ -738,7 +751,7 @@ function block(element: Element, escape: boolean): string[] {
 		}
 		case 'dl': {
 			const lines: string[] = [];
-			for (const part of element.querySelectorAll('dt, dd')) {
+			for (const part of [...element.querySelectorAll('dt, dd')].filter((term) => term.closest('dl') === element)) {
 				if (part.localName === 'dt') {
 					// A term without text is no term.
 					const term = bold(part, escape);
@@ -827,9 +840,21 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 	while (comments.nextNode()) gone.push(comments.currentNode as ChildNode);
 	for (const comment of gone) comment.remove();
 	for (const light of [...copy.querySelectorAll('b, strong')].filter(isLight)) light.replaceWith(...light.childNodes);
-	for (const part of copy.querySelectorAll(`:is(a[href], q) :is(${BLOCKS})`)) {
+	// What stays one line, with blocks in it: a space between them.
+	for (const part of copy.querySelectorAll(`:is(a[href], q, h1, h2, h3, h4, h5, h6) :is(${BLOCKS})`)) {
 		part.before(' ');
 		part.after(' ');
+	}
+	// Quotes right after each other are one: a page that draws one quote of
+	// paragraphs may write one per paragraph.
+	for (const quote of [...copy.querySelectorAll('blockquote')].reverse()) {
+		let next = quote.nextSibling;
+		while (next && next.nodeType === Node.TEXT_NODE && !next.textContent!.trim()) next = next.nextSibling;
+		if (!next || !isElement(next) || next.localName !== 'blockquote') continue;
+		const part = copy.ownerDocument!.createElement('div');
+		part.append(...next.childNodes);
+		quote.append(part);
+		next.remove();
 	}
 	const aroundBlocks = (element: Element) => SIGNS[element.localName] !== undefined && element.querySelector(BLOCKS) !== null;
 	const same = (element: Element) => Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
