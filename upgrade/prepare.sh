@@ -100,8 +100,9 @@ if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -f "$WORK/site.json" ]; then
 		env -u GH_TOKEN PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" "$TOOLS/browser/node_modules/.bin/playwright" install --with-deps chromium ||
 		echo "::warning::The browser for the pictures did not install, so there are none."
 fi
-# Bubblewrap, and a runner that lets a process without privileges make a namespace.
-if ! command -v bwrap > /dev/null; then
+# Bubblewrap, and a runner that lets a process without privileges make a namespace. Some runners have
+# it and not socat, without which Claude Code turns its sandbox off.
+if ! command -v bwrap > /dev/null || ! command -v socat > /dev/null; then
 	sudo apt-get update --quiet --quiet
 	sudo apt-get install --yes --quiet --quiet --no-install-recommends bubblewrap socat
 fi

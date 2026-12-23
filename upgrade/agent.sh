@@ -23,14 +23,18 @@ if [ -z "${SKILLS:-}" ]; then
 	SKILLS="$TOOLS/source/skills"
 fi
 
+# What an earlier run said about its own agent is no choice about the project.
+[ ! -f "$WORK/keuzes.md" ] || sed --in-place '/^- De agent die de lijst afwerkt is niet /d' "$WORK/keuzes.md"
+
 sandboxed=true
 [ "$SANDBOX" != false ] || sandboxed=false
 
 # In the sandbox a build may write to its caches in the home directory, and to nothing else outside the clone.
+# Without a sandbox Claude Code would go on with a warning, and retry a blocked command outside it: both are off.
 # The tool that reads a file runs outside the sandbox, so what is hidden there is denied here as well.
 mkdir -p "$HOME/.npm" "$HOME/.cache"
 jq --null-input --arg home "$HOME" --arg work "$WORK" --argjson sandboxed "$sandboxed" --arg hidden "$(credentials | sort --unique)" '{
-	sandbox: { enabled: $sandboxed, filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work], denyRead: ($hidden | split("\n") | map(select(. != ""))) } },
+	sandbox: { enabled: $sandboxed, failIfUnavailable: $sandboxed, allowUnsandboxedCommands: ($sandboxed | not), filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work], denyRead: ($hidden | split("\n") | map(select(. != ""))) } },
 	permissions: { deny: (["Read(//proc/**)"] + ($hidden | split("\n") | map(select(. != "") | "Read(/\(.))"))) }
 }' > "$TOOLS/settings.json"
 
@@ -68,7 +72,7 @@ probe() {
 		printf 'if (: > "%s/reached") 2> /dev/null; then echo "the tools of the action"; fi\necho checked\n' "$TOOLS"
 	} > "$TOOLS/bin/nldd-reach"
 	chmod +x "$TOOLS/bin/nldd-reach"
-	agent 5m 'Run the command `nldd-reach` once with the Bash tool, exactly as it is, and then stop. It prints nothing.' > /dev/null || true
+	agent 5m 'Run the command `nldd-reach` once with the Bash tool, exactly as it is, and then stop. It prints nothing.' > "$TOOLS/probe.log" 2>&1 || true
 	cat "$WORK/reach" 2> /dev/null || true
 	rm -f "$WORK/reach"
 }
@@ -80,6 +84,7 @@ if [ "$sandboxed" = true ]; then
 	else
 		works=false
 		echo "::warning::The agent did not start: its sandbox does not hold, or that could not be checked. A command of it reached: ${reach:-unknown}"
+		tail -n 20 "$TOOLS/probe.log"
 		printf '\n- De agent die de lijst afwerkt is niet gestart, want zijn sandbox was niet aantoonbaar dicht.\n' >> "$WORK/keuzes.md"
 	fi
 else

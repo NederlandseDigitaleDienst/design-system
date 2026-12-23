@@ -195,7 +195,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		run({ drafts: {} });
 		const read = () => JSON.parse(readFileSync(join(root, 'agent.json'), 'utf8'));
 		const { env, ...rest } = read();
-		assert.deepEqual(rest, { sandbox: true, scrub: '1' });
+		assert.deepEqual(rest, { sandbox: [true, true, true], scrub: '1' });
 		assert.ok(env.includes('CLAUDE_CODE_OAUTH_TOKEN'));
 		assert.deepEqual(env.filter((name) => /^(GH_TOKEN|OAUTH_TOKEN|API_KEY|GITHUB_(ENV|PATH|OUTPUT))$/.test(name)), []);
 		assert.equal(show(BRANCH, 'gemaakt.txt'), 'Van de agent.');
@@ -204,7 +204,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const open = world();
 		open.run({ drafts: {}, sandbox: 'false' });
 		const off = JSON.parse(readFileSync(join(open.root, 'agent.json'), 'utf8'));
-		assert.deepEqual([off.sandbox, off.scrub], [false, '0']);
+		assert.deepEqual([off.sandbox, off.scrub], [[false, false, false], '0']);
 	});
 
 	it('does not start the agent when a command of it reaches a key, or when that is not known', () => {
@@ -216,6 +216,16 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 			assert.match(body, /## Keuzes\n\n- De agent die de lijst afwerkt is niet gestart, want zijn sandbox was niet aantoonbaar dicht\./);
 			assert.doesNotMatch(body, /Afgewerkt door een agent/);
 		}
+	});
+
+	it('drops what it said about an agent that did not start once one worked the list', () => {
+		const { run, state, commit } = world();
+		run({ drafts: {}, reach: '' });
+		// A place that is new calls the agent again.
+		commit('main', 'page.html', (text) => `${text}<nldd-title color="inherit" heading-level="2" text="Dossier D-319"></nldd-title>\n`, 'Nog een dossier');
+		run({ drafts: {} });
+		assert.doesNotMatch(state().prs[0].body, /is niet gestart/);
+		assert.match(state().prs[0].body, /Afgewerkt door een agent/);
 	});
 
 	it('takes the branch of a fork for no pull request of its own', () => {
