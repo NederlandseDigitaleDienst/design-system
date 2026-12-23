@@ -1061,6 +1061,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	private _observedText: Element | null = null;
 
 	private _watchText(): void {
+		// An update after the removal would hold it in the shared observer.
+		if (!this.isConnected) return;
 		const text = this.renderRoot.querySelector('.message__text-content');
 		if (text === this._observedText) return;
 		if (this._observedText) textObserver.unobserve(this._observedText, this);
@@ -1069,6 +1071,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	private _watchWidth(): void {
+		if (!this.isConnected) return;
 		const probe = this.renderRoot.querySelector('.message__bubble-width');
 		if (probe === this._observedWidth) return;
 		if (this._observedWidth) widthObserver.unobserve(this._observedWidth, this);

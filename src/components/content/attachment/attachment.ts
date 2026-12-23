@@ -293,6 +293,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	/** Follows the start of the name, which gives way first. It is only there for
 	 *  a file. Observing reports once, so a new name is measured by it as well. */
 	private _watchName(again = false): void {
+		// An update after the removal would hold it in the shared observer.
+		if (!this.isConnected) return;
 		const name = this.shadowRoot?.querySelector('.attachment__file-name-start') ?? null;
 		if (name === this._observedName && !again) return;
 		if (this._observedName) nameObserver.unobserve(this._observedName, this);

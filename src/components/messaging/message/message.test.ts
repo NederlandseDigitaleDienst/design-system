@@ -2520,3 +2520,28 @@ describe('nldd-message', () => {
 		});
 	});
 });
+
+describe('nldd-message – removed', () => {
+	it('lets go of what it measures once removed, also after an update then', async () => {
+		const watched = new Set<Element>();
+		const observe = ResizeObserver.prototype.observe;
+		const unobserve = ResizeObserver.prototype.unobserve;
+		const spies = [
+			vi.spyOn(ResizeObserver.prototype, 'observe').mockImplementation(function (this: ResizeObserver, target: Element, options?: ResizeObserverOptions) { watched.add(target); observe.call(this, target, options); }),
+			vi.spyOn(ResizeObserver.prototype, 'unobserve').mockImplementation(function (this: ResizeObserver, target: Element) { watched.delete(target); unobserve.call(this, target); }),
+		];
+		try {
+			const el = await fixture<HTMLElement & { edited: boolean; updateComplete: Promise<unknown> }>('<nldd-message author="Anouk">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+			await el.updateComplete;
+			el.remove();
+			el.edited = true;
+			await el.updateComplete;
+			expect([...watched].filter((target) => el.shadowRoot!.contains(target))).toEqual([]);
+			cleanup(el);
+		} finally {
+			spies.forEach((spy) => spy.mockRestore());
+		}
+	});
+});

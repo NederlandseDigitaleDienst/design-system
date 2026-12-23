@@ -491,3 +491,26 @@ describe('nldd-attachment', () => {
 		});
 	});
 });
+
+describe('nldd-attachment – removed', () => {
+	it('lets go of the name it measures once removed, also after an update then', async () => {
+		const watched = new Set<Element>();
+		const observe = ResizeObserver.prototype.observe;
+		const unobserve = ResizeObserver.prototype.unobserve;
+		const spies = [
+			vi.spyOn(ResizeObserver.prototype, 'observe').mockImplementation(function (this: ResizeObserver, target: Element, options?: ResizeObserverOptions) { watched.add(target); observe.call(this, target, options); }),
+			vi.spyOn(ResizeObserver.prototype, 'unobserve').mockImplementation(function (this: ResizeObserver, target: Element) { watched.delete(target); unobserve.call(this, target); }),
+		];
+		try {
+			const el = await fixture<NLDDAttachment>('<nldd-attachment text="Offerte-dakisolatie-aanvraag-A-1042.pdf" loading progress="10"></nldd-attachment>');
+			await waitForUpdate(el);
+			el.remove();
+			el.progress = 50;
+			await el.updateComplete;
+			expect([...watched].filter((target) => el.shadowRoot!.contains(target))).toEqual([]);
+			cleanup(el);
+		} finally {
+			spies.forEach((spy) => spy.mockRestore());
+		}
+	});
+});
