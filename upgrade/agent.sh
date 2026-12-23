@@ -103,5 +103,9 @@ ls -A | sort | comm -13 "$TOOLS/root.before" - | while read -r entry; do
 done
 if [ -f "$TOOLS/exclude.before" ]; then cp --remove-destination "$TOOLS/exclude.before" .git/info/exclude; fi
 
-# Who worked the list, for whoever reviews it.
-[ "$works" = false ] || printf '\n_Afgewerkt door een agent: %s, met Claude Code %s._\n' "$MODEL" "$(env -u OAUTH_TOKEN -u API_KEY "$claude" --version | cut -d' ' -f1)" >> "$WORK/keuzes.md"
+# Who worked the list, for whoever reviews it. Once, also when an earlier run said it.
+if [ "$works" = true ]; then
+	touch "$WORK/keuzes.md"
+	sed --in-place '/^_Afgewerkt door een agent: /d' "$WORK/keuzes.md"
+	printf '\n_Afgewerkt door een agent: %s, met Claude Code %s._\n' "$MODEL" "$(env -u OAUTH_TOKEN -u API_KEY "$claude" --version | cut -d' ' -f1)" >> "$WORK/keuzes.md"
+fi

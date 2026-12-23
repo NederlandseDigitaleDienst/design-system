@@ -226,6 +226,11 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		run({ drafts: {} });
 		assert.doesNotMatch(state().prs[0].body, /is niet gestart/);
 		assert.match(state().prs[0].body, /Afgewerkt door een agent/);
+		// Who worked the list is said once, however many runs there were.
+		commit('main', 'page.html', (text) => `${text}<nldd-title color="inherit" heading-level="2" text="Dossier D-320"></nldd-title>\n`, 'Derde dossier');
+		run({ drafts: {} });
+		assert.equal(state().prs[0].body.match(/Afgewerkt door een agent/g).length, 1);
+		assert.equal(state().prs[0].body.match(/De kleur volgt het vlak/g).length, 2, 'the agent worked twice');
 	});
 
 	it('takes the branch of a fork for no pull request of its own', () => {
