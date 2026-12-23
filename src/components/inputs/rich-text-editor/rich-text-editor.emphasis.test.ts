@@ -237,7 +237,7 @@ describe('nldd-rich-text-editor emphasis: holding while typing', () => {
 		cleanup(el);
 	});
 
-	it('holds fresh markers too, and puts a leading space out in front', async () => {
+	it('holds fresh markers too, and takes a leading space away where nothing is before it', async () => {
 		const el = await withValue('');
 		select(el, 0);
 		el.toggleBold();
@@ -249,8 +249,9 @@ describe('nldd-rich-text-editor emphasis: holding while typing', () => {
 		expect(boldText(el)).toBe('** woord**');
 		el.toggleBold();
 		await waitForUpdate(el);
-		expect(el.value).toBe(' **woord**');
-		expect(el.view.state.selection.main.head).toBe(10);
+		// At the start of a line the space goes.
+		expect(el.value).toBe('**woord**');
+		expect(el.view.state.selection.main.head).toBe(9);
 		cleanup(el);
 	});
 
@@ -533,7 +534,49 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		await waitForUpdate(el);
 		type(el, ' hoi');
 		el._settle();
-		expect(el.value).toBe('Zie  **hoi**');
+		// A space is before it already, so the typed one goes.
+		expect(el.value).toBe('Zie **hoi**');
+		cleanup(el);
+	});
+
+	it('puts a space typed first before a pair that undo brought back with the caret in it', async () => {
+		for (const start of ['Zie ', 'Zie']) {
+			const el = await withValue(start);
+			el.view.contentDOM.focus();
+			select(el, start.length);
+			el.toggleBold();
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			el.toggleBold();
+			el.undo();
+			await Promise.resolve();
+			await waitForUpdate(el);
+			type(el, ' hoi');
+			el._settle();
+			expect(el.value, start).toBe('Zie **hoi**');
+			cleanup(el);
+		}
+	});
+
+	it('follows a pair through an undo that takes a Backspace after it along', async () => {
+		const el = await withValue('Zien');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		const pressed = el.value;
+		const press = (key: string): void => {
+			el.view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+		};
+		// Past the time in which undo takes the press along, and with the two
+		// Backspaces as one step.
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		press('Backspace');
+		press('Backspace');
+		expect(el.value).toBe('Zie');
+		el.undo();
+		await Promise.resolve();
+		await waitForUpdate(el);
+		expect(el.value).toBe(pressed);
+		expect(el._sendable()).toBe('Zien');
 		cleanup(el);
 	});
 

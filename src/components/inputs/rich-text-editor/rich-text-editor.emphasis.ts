@@ -133,6 +133,9 @@ interface Repair {
 	lead: number;
 	/** What sits between the text and the closing marker. */
 	trail: number;
+	/** A space or the start of a line is before the run already, so the lead
+	 *  goes rather than moves: `Zie **hoi**`, not `Zie  **hoi**`. */
+	dropLead: boolean;
 }
 
 /** The whitespace at the inside edges of `held`, or null when there is nothing
@@ -153,7 +156,8 @@ function repairFor(state: EditorState, held: HeldEmphasis): Repair | null {
 	const trail = held.to - len - contentEnd;
 	if (!lead && !trail) return null;
 	if (!TRAIL_RE.test(state.sliceDoc(contentEnd, held.to - len))) return null;
-	return { from: held.from, to: held.to, len, lead, trail };
+	const dropLead = held.from === state.doc.lineAt(held.from).from || /\s/.test(state.sliceDoc(held.from - 1, held.from));
+	return { from: held.from, to: held.to, len, lead, trail, dropLead };
 }
 
 /** Moves the lead in front of the opening marker and the trail past the closing
@@ -162,10 +166,8 @@ function repairFor(state: EditorState, held: HeldEmphasis): Repair | null {
 function repairChanges(state: EditorState, r: Repair): ChangeSpec[] {
 	const changes: ChangeSpec[] = [];
 	if (r.lead) {
-		changes.push(
-			{ from: r.from, insert: state.sliceDoc(r.from + r.len, r.from + r.len + r.lead) },
-			{ from: r.from + r.len, to: r.from + r.len + r.lead },
-		);
+		if (!r.dropLead) changes.push({ from: r.from, insert: state.sliceDoc(r.from + r.len, r.from + r.len + r.lead) });
+		changes.push({ from: r.from + r.len, to: r.from + r.len + r.lead });
 	}
 	if (r.trail) {
 		changes.push(
@@ -185,15 +187,17 @@ function repairChanges(state: EditorState, r: Repair): ChangeSpec[] {
 function mapRepair(pos: number, r: Repair, stay: boolean): number {
 	const contentStart = r.from + r.len + r.lead;
 	const contentEnd = r.to - r.len - r.trail;
+	// A lead that goes takes its length from what comes after it.
+	const gone = r.dropLead ? r.lead : 0;
 	if (r.lead) {
-		if (pos > r.from && pos < r.from + r.len) return pos + r.lead;
-		if (pos >= r.from + r.len && pos < contentStart) return stay ? contentStart : pos - r.len;
+		if (pos > r.from && pos < r.from + r.len) return r.dropLead ? pos : pos + r.lead;
+		if (pos >= r.from + r.len && pos < contentStart) return stay ? contentStart - gone : r.dropLead ? r.from : pos - r.len;
 	}
 	if (r.trail) {
-		if (pos > contentEnd && pos <= r.to - r.len) return stay ? contentEnd : pos + r.len;
-		if (pos > r.to - r.len && pos < r.to) return pos - r.trail;
+		if (pos > contentEnd && pos <= r.to - r.len) return (stay ? contentEnd : pos + r.len) - gone;
+		if (pos > r.to - r.len && pos < r.to) return pos - r.trail - gone;
 	}
-	return pos;
+	return pos >= contentStart ? pos - gone : pos;
 }
 
 function repairSpec(state: EditorState, held: HeldEmphasis, stay: boolean): TransactionSpec | null {
@@ -277,18 +281,20 @@ export interface EmptyPair {
 
 export const putEmptyPair = StateEffect.define<EmptyPair>();
 
-/** The pairs in each stretch of text a drop took away, from the start of that
- *  stretch: undo puts the stretches back, and the pairs with them. */
-const restoreEmptyPairs = StateEffect.define<{ length: number; pairs: EmptyPair[] }[]>();
+/** Each stretch of text a drop took away, with the pairs in it from its
+ *  start: undo puts the stretch back, and the pairs with it. */
+const restoreEmptyPairs = StateEffect.define<{ text: string; pairs: EmptyPair[] }[]>();
 
-/** The pairs undo put back, where it put their stretches back. */
-function restoredPairs(tr: Transaction, stretches: { length: number; pairs: EmptyPair[] }[]): EmptyPair[] {
-	const changed: { from: number; to: number }[] = [];
-	tr.changes.iterChangedRanges((_fromA, _toA, from, to) => changed.push({ from, to }));
-	if (changed.length !== stretches.length) return [];
-	return stretches.flatMap((stretch, index) => changed[index].to - changed[index].from === stretch.length
-		? stretch.pairs.map((pair) => ({ ...pair, from: changed[index].from + pair.from, to: changed[index].from + pair.to }))
-		: []);
+/** The pairs undo put back: where it put their stretch back, also as part of
+ *  more, when undo takes a Backspace after it along. */
+function restoredPairs(tr: Transaction, stretches: { text: string; pairs: EmptyPair[] }[]): EmptyPair[] {
+	const inserted: { from: number; text: string }[] = [];
+	tr.changes.iterChangedRanges((_fromA, _toA, from, to) => inserted.push({ from, text: tr.state.sliceDoc(from, to) }));
+	return stretches.flatMap((stretch) => {
+		const range = inserted.find((one) => one.text.includes(stretch.text));
+		const start = range ? range.from + range.text.indexOf(stretch.text) : -1;
+		return range ? stretch.pairs.map((pair) => ({ ...pair, from: start + pair.from, to: start + pair.to })) : [];
+	});
 }
 
 /** Whether the markers of `pair` are still at its edges. */
@@ -377,12 +383,12 @@ export function dropEmptyPairs(view: EditorView): void {
 const restoreOnUndo = invertedEffects.of((tr) => {
 	if (!tr.docChanged) return [];
 	const pairs = tr.startState.field(emptyPairsField, false) ?? [];
-	const stretches: { length: number; pairs: EmptyPair[] }[] = [];
-	tr.changes.iterChangedRanges((from, to) => stretches.push({
-		length: to - from,
-		pairs: pairs.filter((pair) => pair.from >= from && pair.to <= to).map((pair) => ({ ...pair, from: pair.from - from, to: pair.to - from })),
-	}));
-	return stretches.some((stretch) => stretch.pairs.length) ? [restoreEmptyPairs.of(stretches)] : [];
+	const stretches: { text: string; pairs: EmptyPair[] }[] = [];
+	tr.changes.iterChangedRanges((from, to) => {
+		const gone = pairs.filter((pair) => pair.from >= from && pair.to <= to);
+		if (gone.length) stretches.push({ text: tr.startState.sliceDoc(from, to), pairs: gone.map((pair) => ({ ...pair, from: pair.from - from, to: pair.to - from })) });
+	});
+	return stretches.length ? [restoreEmptyPairs.of(stretches)] : [];
 });
 
 /** Whether the caret is between the markers of `pair`. */
@@ -408,14 +414,14 @@ const dropOnLeave = ViewPlugin.fromClass(class {
 			if (this.destroyed || this.view.state.readOnly) return;
 			const { state } = this.view;
 			if (restored) {
-				const pairs = state.field(emptyPairsField);
-				if (pairs.some((pair) => inside(state, pair))) return;
-				const innermost = emptyRanges(state)[0]?.pair;
+				// The innermost empty pair the caret is in, or else the innermost.
+				const empty = emptyRanges(state).map((range) => range.pair);
+				const innermost = empty.find((pair) => inside(state, pair)) ?? empty[0];
 				if (!innermost) return;
 				// Held as after a press, so a space typed first goes before it.
 				const name = [...EMPHASIS_MARKERS].find(([, marker]) => marker === innermost.marker.replaceAll('_', '*'))?.[0];
 				this.view.dispatch({
-					selection: { anchor: innermost.from + innermost.marker.length },
+					selection: inside(state, innermost) ? undefined : { anchor: innermost.from + innermost.marker.length },
 					effects: name ? holdEmphasis.of({ from: innermost.from, to: innermost.to, name, marker: innermost.marker }) : [],
 				});
 				return;

@@ -133,7 +133,8 @@ export function toggleInlineWrap(view: EditorView, marker: string, nodeName: str
 				const changes = EMPHASIS_MARKERS.has(nodeName) ? repairChangesFor(state, run) : [];
 				let pos = wrap.to;
 				while (/[ \t]/.test(state.sliceDoc(pos, pos + 1))) pos++;
-				return { changes, range: EditorSelection.cursor(pos) };
+				// A lead with a space before it already goes, and takes its length along.
+				return { changes, range: EditorSelection.cursor(state.changes(changes).mapPos(pos, 1)) };
 			}
 			// An empty pair takes the spaces put down beside it along.
 			const space = content ? { before: 0, after: 0 } : spacesOf(wrap.from, wrap.to);
