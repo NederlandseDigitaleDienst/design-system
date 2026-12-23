@@ -188,6 +188,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								aria-describedby=${described || nothing}
 								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
 								@input=${component._handleInput}
+								@paste=${component._handleTextPaste}
 								@keydown=${component._handleKeydown}
 								@pointerdown=${component._handleTextPress}
 								@pointercancel=${component._handleTextPressCancel}

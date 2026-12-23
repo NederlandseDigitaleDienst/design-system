@@ -12,7 +12,10 @@
  * text stays beside it, with the button at the last line, until it would
  * scroll there: then it gets the full width too, with the button under it, so
  * the scrollbar stands at the edge. It goes back beside the button as soon as
- * it would not scroll there.
+ * it would not scroll there. Formatted text pasted in it, from a page, a mail
+ * or a document, comes in as Markdown, which reads as plain text: a list stays
+ * a list, and a link keeps its address. Text without formatting comes in as it
+ * is.
  *
  * Put an nldd-rich-text-editor in it for formatting and mentions: the composer
  * makes it `embedded`, gives it `enter-sends`, one row to start from and ten at
@@ -154,7 +157,7 @@
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
  * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). With an nldd-rich-text-editor in it, the value is tidied as that editor's `send` says. Cancelable: cancel it to keep the text in the field.
- * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files, alts }, an array of File and what each shows). Show each as an nldd-attachment in `attachments`, with its alt as `alt`. An image that is only in the clipboard, which comes with text pasted in an nldd-rich-text-editor, comes as a file too: `afbeelding.png`, then `afbeelding-2.png`, with that name in its place in the text and its alt text in `alts`.
+ * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files, alts }, an array of File and what each shows). Show each as an nldd-attachment in `attachments`, with its alt as `alt`. An image that is only in the clipboard, which comes with formatted text pasted in the field, comes as a file too: `afbeelding.png`, then `afbeelding-2.png`, with that name in its place in the text and its alt text in `alts`.
  * @fires stop - When the user presses the stop button, while `waiting`
  * @fires input - When the user changes the text (detail: { value })
  */
@@ -178,6 +181,7 @@ import { deferFocus } from '../../../utilities/defer-focus.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
+import { clipboardMarkdown } from '../../../utilities/nodes-to-plain-html.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
 import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
@@ -1297,6 +1301,33 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	};
 
 	/** @internal */
+	/** @internal Formatted text, from a page, a mail or a document, comes in as
+	 *  Markdown, which reads as plain text: a list stays a list, and a link
+	 *  keeps its address. Text without formatting comes in as it is. */
+	_handleTextPaste = (event: ClipboardEvent): void => {
+		const html = event.clipboardData?.getData('text/html');
+		const textarea = event.target as HTMLTextAreaElement;
+		const markdown = html ? clipboardMarkdown(html, { nameImage: this._imageTaker.name }) : null;
+		if (!markdown) {
+			this._imageTaker.done(false);
+			return;
+		}
+		event.preventDefault();
+		const { value, selectionStart: from, selectionEnd: to } = textarea;
+		// A block starts and ends on a line of its own.
+		const block = /^(?:[-*+] |\d{1,9}[.)] |> |#{1,6} |```|~~~|\|)/.test(markdown);
+		const before = block && from > 0 && value[from - 1] !== '\n' ? '\n' : '';
+		const after = block && to < value.length && value[to] !== '\n' ? '\n' : '';
+		const text = `${before}${markdown}${after}`;
+		// Through the browser, so undo takes it back in one step.
+		textarea.focus();
+		if (!document.execCommand('insertText', false, text)) {
+			textarea.setRangeText(text, from, to, 'end');
+			textarea.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: text }));
+		}
+		this._imageTaker.done(true);
+	};
+
 	_handleTextBlur = (event: FocusEvent): void => {
 		const { selectionStart, selectionEnd } = event.target as HTMLTextAreaElement;
 		this._caret = [selectionStart, selectionEnd];

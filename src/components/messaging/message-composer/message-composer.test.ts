@@ -2429,6 +2429,40 @@ describe('nldd-message-composer', () => {
 			await vi.waitFor(() => expect(added).toEqual([['afbeelding.png'], ['afbeelding-2.png'], ['afbeelding.png']]));
 		});
 
+		it('pastes formatted text in the plain field as Markdown, on lines of its own, and undoes it in one step', async () => {
+			el = await fixture('<nldd-message-composer accessible-label="Bericht"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const field = textarea(el);
+			field.focus();
+			field.value = 'Zie:';
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+			field.setSelectionRange(4, 4);
+			const event = paste(field, carrying([], { 'text/plain': 'Offerte\nRegels', 'text/html': '<ul><li>Offerte</li><li><a href="https://x.nl/regels">Regels</a></li></ul>' }));
+			expect(event.defaultPrevented).toBe(true);
+			await el.updateComplete;
+			expect(el.value).toBe('Zie:\n- Offerte\n- [Regels](https://x.nl/regels)');
+			document.execCommand('undo');
+			await el.updateComplete;
+			expect(el.value).toBe('Zie:');
+		});
+
+		it('leaves text without formatting to the browser, in the plain field', async () => {
+			el = await fixture('<nldd-message-composer accessible-label="Bericht"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const event = paste(textarea(el), carrying([], { 'text/plain': 'Hallo daar', 'text/html': '<p>Hallo <span>daar</span></p>' }));
+			expect(event.defaultPrevented).toBe(false);
+		});
+
+		it('attaches an image that comes with formatted text in the plain field, with its name in the text', async () => {
+			el = await fixture('<nldd-message-composer attachable accessible-label="Bericht"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			textarea(el).focus();
+			paste(textarea(el), carrying([], { 'text/plain': 'Een', 'text/html': '<p><b>Een</b> <img src="data:image/png;base64,iVBORw0KGgo=" alt="Omzet"></p>' }));
+			await vi.waitFor(() => expect(added).toEqual([['afbeelding.png']]));
+			expect(el.value).toContain('afbeelding.png');
+		});
+
 		it('forgets the names of pasted images once the draft is empty again', async () => {
 			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
 			await waitForUpdate(el);
