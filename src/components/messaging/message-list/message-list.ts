@@ -195,13 +195,13 @@ interface Going {
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
 /** Whether it is a message there is something to read of: not someone typing. */
 const isReadable = (el: Element): boolean => isMessage(el) && !el.busy && !el.hidden;
-/** Whether it stands for someone who is typing, or an answer of which no text came yet. */
 /** Whether `node` is in `ancestor`, also in the shadow roots on the way. */
 function within(node: Node, ancestor: Element): boolean {
 	for (let at: Node | null = node; at; at = at.parentNode ?? (at instanceof ShadowRoot ? at.host : null)) if (at === ancestor) return true;
 	return false;
 }
 
+/** Whether it stands for someone who is typing, or an answer of which no text came yet. */
 const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (el.hidden || !el._hasText);
 
 @customElement('nldd-message-list')
