@@ -4,6 +4,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { formatGithub, formatJson, formatStatistics, formatText } from './format.js';
+import { INSTALL_MODES } from './lockfiles.js';
 import { BUILT_IN_RULES, createCanonical, loadData, GROUPS, OPT_IN_GROUPS, resolveSeverities } from './rule-data.js';
 import { rulesAboutTag } from './rule-index.js';
 import { WCAG } from './wcag.js';
@@ -56,9 +57,10 @@ const USAGE = `Usage:
                                     pull request that a later release continues, the version of main
     --notes <file>                  with --since: the choices of whoever worked the list, for the
                                     report, under the heading Keuzes
-    --no-install                    leave the lockfile to you
-    --install                       install the dependencies too, without their scripts: with the project's
-                                    TypeScript there, an expression in JSX is read by its type
+    --install <mode>                what the package manager does. lockfile (default) rewrites the lockfile,
+                                    full installs the dependencies too, without their scripts: with the
+                                    project's TypeScript there, an expression in JSX is read by its type.
+                                    none leaves it to you
     --url <url> [--crawl]           also read the running app, as lint --url does, and add what it
                                     shows to the report
   nldd explain <rule>               what a rule checks, and why
@@ -188,6 +190,7 @@ async function runUpgrade(data, paths, options) {
 	if (options.notes && !options.since) throw new Error('--notes goes with --since: it is the text of whoever worked the list.');
 	const since = options.since ? JSON.parse(readFileSync(resolve(root, options.since), 'utf8')) : undefined;
 	if (options.from !== undefined && !/^\d+\.\d+\.\d+$/.test(options.from)) throw new Error('--from takes a version, such as 0.16.0.');
+	if (options.install !== undefined && !INSTALL_MODES.includes(options.install)) throw new Error(`--install takes ${INSTALL_MODES.join(', ')}.`);
 	const config = readConfig(root, knownKeys(data));
 	const severities = resolveSeverities(data, config.rules, {});
 	const upgraded = await upgradeProject(data, {
@@ -197,13 +200,13 @@ async function runUpgrade(data, paths, options) {
 		config,
 		severities,
 		canonical: createCanonical(data),
-		install: options['no-install'] ? false : options.install ? 'full' : true,
+		install: options.install,
 		since,
 		from: options.from,
 	});
 	if (options.notes && existsSync(resolve(root, options.notes))) upgraded.notes = readFileSync(resolve(root, options.notes), 'utf8');
 	// The running app, where the project has one up: the places the source left undecided.
-	const result = options.url ? withRendered(upgraded, await lintPages(data, [], options, { root, config, severities }), root) : upgraded;
+	const result = options.url ? withRendered(data, upgraded, await lintPages(data, [], options, { root, config, severities }), root) : upgraded;
 	if (options.report) {
 		// One file per part. A part of an earlier run that this one does not have would be posted again.
 		const file = resolve(root, options.report);
@@ -341,8 +344,7 @@ async function main() {
 			since: { type: 'string' },
 			from: { type: 'string' },
 			notes: { type: 'string' },
-			'no-install': { type: 'boolean' },
-			install: { type: 'boolean' },
+			install: { type: 'string' },
 			types: { type: 'boolean' },
 			'label-before': { type: 'string' },
 			'label-after': { type: 'string' },

@@ -6,7 +6,7 @@
  * way for each (`markupIn`). A new language is a scanner here, and no reader.
  *
  * Nothing in this file knows about trees: it gives text an HTML parser can read,
- * at the offsets of the file.
+ * of the length the literal has in the file.
  */
 
 /** A private-use character that stands in the text for an expression, one per character it takes. */
@@ -166,8 +166,8 @@ function unescaped(text) {
 }
 
 /**
- * The markup one literal holds, as text an HTML parser reads at the offsets of
- * the file. A hole (`{name}`, `${name}`) becomes a filler that reads as a bound
+ * The markup one literal holds, as text an HTML parser reads, character for
+ * character where the literal has it. A hole (`{name}`, `${name}`) becomes a filler that reads as a bound
  * value, and a start tag the literal does not finish is blanked: nothing about
  * it is certain here.
  *
@@ -177,8 +177,7 @@ function unescaped(text) {
  * @param {string} source
  * @param {{ start: number, end: number, holes: [number, number][], raw?: boolean }} literal
  * @returns {{ text: string, escaped: boolean } | { unread: number } | undefined}
- *   the text, padded up to where the literal starts, and whether it wrote a quote
- *   behind a backslash; or where markup stands that cannot be read, which is a raw
+ *   the text, and whether it wrote a quote behind a backslash; or where markup stands that cannot be read, which is a raw
  *   literal with such a quote; or nothing, for a literal without markup of ours
  */
 export function markupIn(source, { start, end, holes, raw }) {
@@ -197,5 +196,5 @@ export function markupIn(source, { start, end, holes, raw }) {
 	if (isPattern(written, text)) return undefined;
 	// In a raw string the backslash stays in the text, so the quote behind it is not markup's.
 	if (escaped && raw) return { unread: start + text.search(OURS) };
-	return { text: ' '.repeat(start) + text, escaped };
+	return { text, escaped };
 }

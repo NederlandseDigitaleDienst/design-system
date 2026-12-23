@@ -175,6 +175,7 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 	const browser = await launchBrowser({ root, module: playwright });
 	const results = [];
 	const failed = [];
+	let pages = 0;
 	try {
 		const context = await browser.newContext({
 			viewport: { width: 1280, height: 900 },
@@ -186,6 +187,7 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 				const page = await openSettled(context, address);
 				snapshot = await page.evaluate(snapshotInPage, { properties });
 				await page.close();
+				pages++;
 			} catch (error) {
 				failed.push({ url: address, error: String(error).split('\n')[0] });
 				return [];
@@ -211,7 +213,7 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 			}
 			return snapshot.links;
 		});
-		return { results, files: results.length, unread: 0, fixed: 0, fixedFiles: 0, notUtf8: [], symlinks: [], unstable: [], partialExcludes: [], failed, left };
+		return { results, pages, files: pages, unread: 0, fixed: 0, fixedFiles: 0, notUtf8: [], symlinks: [], unstable: [], partialExcludes: [], failed, left };
 	} finally {
 		await browser.close();
 	}

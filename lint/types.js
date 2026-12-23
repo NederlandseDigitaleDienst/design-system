@@ -52,15 +52,20 @@ function configFor(ts, filename) {
 
 /** One language service per config: it keeps the files that did not change between two questions. */
 function createService(ts, config) {
-	const edited = new Map();
+	const sources = new Map();
 	const versions = new Map();
 	const roots = new Set(config.parsed.fileNames.map((name) => resolve(name)));
+	/** What the service has of a file: what stood on disk, until the linter holds something else. */
+	const current = (path) => {
+		if (!sources.has(path)) sources.set(path, existsSync(path) ? readFileSync(path, 'utf8') : undefined);
+		return sources.get(path);
+	};
 	const host = {
 		getCompilationSettings: () => ({ ...config.parsed.options, noEmit: true }),
 		getScriptFileNames: () => [...roots],
 		getScriptVersion: (name) => String(versions.get(resolve(name)) ?? 0),
 		getScriptSnapshot: (name) => {
-			const text = edited.get(resolve(name)) ?? (existsSync(name) ? readFileSync(name, 'utf8') : undefined);
+			const text = current(resolve(name));
 			return text === undefined ? undefined : ts.ScriptSnapshot.fromString(text);
 		},
 		getCurrentDirectory: () => dirname(config.path),
@@ -76,8 +81,9 @@ function createService(ts, config) {
 		/** The file as the linter holds it now: a fix changes it before it is written. */
 		sourceFile(filename, source) {
 			roots.add(filename);
-			if (edited.get(filename) !== source) {
-				edited.set(filename, source);
+			// A new version makes a new program, so only where the text is another one.
+			if (current(filename) !== source) {
+				sources.set(filename, source);
 				versions.set(filename, (versions.get(filename) ?? 0) + 1);
 			}
 			const program = service.getProgram();

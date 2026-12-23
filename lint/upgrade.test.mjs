@@ -91,6 +91,14 @@ describe('the version, wherever a project names it', () => {
 		assert.equal(raised, source.replaceAll('0.13.2', '0.27.1'));
 	});
 
+	it('raises a version in the catalog of a workspace, and takes a package that points there for raised', () => {
+		const workspace = (range) => `packages:\n  - apps/*\ncatalog:\n  '@nldd/design-system': ${range} # the design system\n  lit: ^3.0.0\ncatalogs:\n  next:\n    "@nldd/design-system": "${range}"\n`;
+		const { source, raised } = raisePins('pnpm-workspace.yaml', workspace('^0.13.2'), '0.27.1');
+		assert.equal(source, workspace('^0.27.1'));
+		assert.deepEqual(raised, [{ kind: 'manifest', from: '0.13.2', line: 4 }, { kind: 'manifest', from: '0.13.2', line: 8 }]);
+		assert.deepEqual(raisePins('package.json', JSON.stringify({ dependencies: { '@nldd/design-system': 'catalog:' } }), '0.27.1').left, []);
+	});
+
 	it('raises an override, a resolution or any other key that is the name of the package', () => {
 		const manifest = (range) => JSON.stringify({ dependencies: { '@nldd/design-system': range }, overrides: { '@nldd/design-system': range } }, null, 2);
 		assert.equal(raisePins('package.json', manifest('^0.13.2'), '0.27.1').source, manifest('^0.27.1'));
@@ -316,16 +324,17 @@ describe('nldd upgrade', () => {
 			102: { state: 'open' },
 			103: { state: 'closed', reason: 'not_planned', closedAt: '2026-11-01T00:00:00Z' },
 			104: { state: 'closed', reason: 'completed', closedAt: '2026-12-24T00:00:00Z' },
+			105: { state: 'closed', reason: 'duplicate', closedAt: '2026-11-01T00:00:00Z' },
 		};
 		const page = '<!-- nldd-lint-disable-next-line unknown-attribute -- https://github.com/NederlandseDigitaleDienst/design-system/issues/101, 0.20.0, it cannot yet -->\n<nldd-title heading-level="2" text="Aanvraag A-1042"></nldd-title>\n';
-		const script = '// Remove once NLDD #102 is fixed.\nconst a = 1;\n// Reported as NederlandseDigitaleDienst/design-system#103 and design-system#104.\n';
+		const script = '// Remove once NLDD #102 is fixed.\nconst a = 1;\n// Reported as NederlandseDigitaleDienst/design-system#103 and design-system#104.\n// Until NLDD #105.\n';
 		const run = (command, args) => ({ ok: true, output: args.includes('time') ? JSON.stringify({ '0.27.1': '2026-11-20T00:00:00Z' }) : '' });
 		const result = await upgradeProject(DATA, { root: project({ ...files, 'page.html': page, 'static/side.js': script }), target: '0.27.1', breaking: {}, config: {}, severities, run, askIssue: async (number) => issues[number] });
 		const byIssue = Object.fromEntries(result.workarounds.map(({ issue, status, file, line }) => [issue, [status, `${file}:${line}`]]));
-		assert.deepEqual(byIssue, { 101: ['solved', 'page.html:1'], 102: ['open', 'static/side.js:1'], 103: ['open', 'static/side.js:3'], 104: ['open', 'static/side.js:3'] });
+		assert.deepEqual(byIssue, { 101: ['solved', 'page.html:1'], 102: ['open', 'static/side.js:1'], 103: ['open', 'static/side.js:3'], 104: ['open', 'static/side.js:3'], 105: ['open', 'static/side.js:4'] });
 		const report = formatReport(result);
 		assert.match(report, /- \*\*1 workaround kan weg:\*\*/);
-		assert.match(report, /## Workarounds\n\n4 plekken verwijzen naar een issue van het designsysteem\.\n1 issue is opgelost in 0\.27\.1 of eerder[^\n]*\n\n- \[ \] `page\.html:1`: \[#101\]\(https:\/\/github\.com\/NederlandseDigitaleDienst\/design-system\/issues\/101\) is opgelost/);
+		assert.match(report, /## Workarounds\n\n5 plekken verwijzen naar een issue van het designsysteem\.\n1 issue is opgelost in 0\.27\.1 of eerder[^\n]*\n\n- \[ \] `page\.html:1`: \[#101\]\(https:\/\/github\.com\/NederlandseDigitaleDienst\/design-system\/issues\/101\) is opgelost/);
 	});
 
 	it('installs what the lockfile lists when asked to, so the types of the project can be read', async () => {
@@ -334,9 +343,9 @@ describe('nldd upgrade', () => {
 	});
 
 	it('leaves the lockfile alone when told to, and says it is not rewritten', async () => {
-		const { result, ran } = await upgrade(project(files), { install: false });
+		const { result, ran } = await upgrade(project(files), { install: 'none' });
 		assert.deepEqual(ran, []);
-		assert.equal(result.lockfiles[0].ok, false);
+		assert.deepEqual([result.lockfiles[0].ok, result.lockfiles[0].skipped], [false, true]);
 	});
 
 	it('has nothing left to do when run a second time', async () => {
@@ -362,8 +371,14 @@ describe('nldd upgrade', () => {
 		const root = project(files);
 		const { result } = await upgrade(root);
 		const finding = (renderedBy) => ({ rule: 'text-needs-element', severity: 'error', message: 'Text goes in an element.', line: 4, tag: 'nldd-text', renderedBy });
-		const session = { files: 2, failed: [], results: [{ filename: join(root, 'rendered/index.html'), findings: [finding('Row < Page'), finding('Row < Page'), finding('Card')] }] };
-		const report = formatReport(withRendered(result, session, root));
+		// A warning of a rule the project had already is no work of this upgrade, on a page as in the source.
+		const old = { rule: 'suppression-needs-reason', severity: 'warn', message: 'Say why.', line: 9, tag: '' };
+		const session = { pages: 2, failed: [], results: [{ filename: join(root, 'rendered/index.html'), findings: [finding('Row < Page'), finding('Row < Page'), finding('Card'), old] }] };
+		const read = withRendered(DATA, result, session, root);
+		const report = formatReport(read);
+		assert.match(report, /- \*\*1 plek vraagt om een keuze\.\*\* Ze staan onder "Nog te doen"\.\n- \*\*3 plekken vragen om een keuze in de draaiende app\.\*\* Ze staan onder "Op de draaiende pagina"\./);
+		assert.match(report, /Daarnaast 1 waarschuwing van regels die er al waren\./);
+		assert.match(formatSummary(read), /4 places left to do\.$/);
 		assert.match(report, /## Op de draaiende pagina\n\n2 pagina's gelezen/);
 		assert.match(report, /- \[ \] `Row`: 2\n- \[ \] `Card`: 1/);
 	});
@@ -413,6 +428,8 @@ describe('markup in Python strings', () => {
 	it('gives what stands in a string as a warning at most, since strings were not read before', async () => {
 		const source = "a = '<nldd-text>Dakisolatie</nldd-text>'\n";
 		assert.deepEqual((await lint(source)).map(({ rule, severity }) => [rule, severity]), [['text-needs-element', 'warn']]);
+		const own = createLinter(DATA, { severities: { 'text-needs-element': 'error' } });
+		assert.deepEqual((await own.lintSource(source, 'render.py')).findings.map(({ severity }) => severity), ['error'], 'a level the project set itself stands');
 		const inMarkup = (await createLinter(DATA).lintSource('<nldd-text>Dakisolatie</nldd-text>', 'page.html')).findings;
 		assert.deepEqual(inMarkup.map(({ rule, severity }) => [rule, severity]), [['text-needs-element', 'error']]);
 	});

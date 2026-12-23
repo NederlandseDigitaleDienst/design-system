@@ -176,16 +176,24 @@ export async function compareSites({ root, before, after, paths = [], out, label
 		await composer.addScriptTag({ content: coreForPage() });
 		for (const path of pages) {
 			for (const [viewport, size] of Object.entries(VIEWPORTS)) {
-				const context = await browser.newContext({
-					viewport: size,
-					reducedMotion: 'reduce',
-					colorScheme: 'light',
-					...(storageState ? { storageState: resolve(root, storageState) } : {}),
-				});
+				// A context per side: two servers on one host would share their cookies.
+				const photograph = async (origin) => {
+					const context = await browser.newContext({
+						viewport: size,
+						reducedMotion: 'reduce',
+						colorScheme: 'light',
+						...(storageState ? { storageState: resolve(root, storageState) } : {}),
+					});
+					try {
+						return await capture(context, origin + path);
+					} finally {
+						await context.close();
+					}
+				};
 				let result;
 				try {
-					const shots = { before: await capture(context, origins.before + path), after: await capture(context, origins.after + path) };
-					const drawn = await composer.evaluate(drawInPage, { before: shots.before, after: shots.after, labels: { ...labels, kinds: KINDS } });
+					const [old, current] = await Promise.all([photograph(origins.before), photograph(origins.after)]);
+					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
 					const file = drawn.identical ? null : imageName(path, viewport);
 					if (file) writeFileSync(join(outDir, file), Buffer.from(drawn.png, 'base64'));
 					const counts = {};
@@ -193,14 +201,13 @@ export async function compareSites({ root, before, after, paths = [], out, label
 						const key = kind === 'pixels' ? 'pixels' : `${tag} ${kind}`;
 						counts[key] = (counts[key] ?? 0) + 1;
 					}
-					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: shots.before.messages, consoleAfter: shots.after.messages };
+					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: old.messages, consoleAfter: current.messages };
 					onPage(`${path} ${viewport}: ${drawn.identical ? 'identical' : `${drawn.marks.length} marked`}, height ${drawn.heightBefore} -> ${drawn.heightAfter}${drawn.marks.length > 0 ? ` ${JSON.stringify(counts)}` : ''}`);
 				} catch (error) {
 					result = { path, viewport, error: String(error).split('\n')[0] };
 					onPage(`${path} ${viewport}: could not be compared: ${result.error}`);
 				}
 				results.push(result);
-				await context.close();
 			}
 		}
 	} finally {

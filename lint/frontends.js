@@ -210,8 +210,25 @@ class SpanHandler extends DomHandler {
 	}
 }
 
-/** `original` is the source before quieting a template, of the same length. */
-function parseMarkup(source, { selfClosing, original = source, lowerCase = false }) {
+/** Moves what the parser read of a piece of a file to where that piece stands in it. */
+function moveTo(node, at) {
+	if (node.startIndex !== null) node.startIndex += at;
+	if (node.endIndex !== null) node.endIndex += at;
+	if (node.startTag) {
+		node.startTag.end += at;
+		for (const span of node.startTag.attributes) {
+			for (const key of ['start', 'end', 'nameStart', 'nameEnd']) span[key] += at;
+			if (span.value) Object.assign(span.value, { start: span.value.start + at, end: span.value.end + at });
+		}
+	}
+	for (const child of node.children ?? []) moveTo(child, at);
+}
+
+/**
+ * `original` is the source before quieting a template, of the same length. `at`
+ * is where the source starts in its file, when it is a piece of one.
+ */
+function parseMarkup(source, { selfClosing, original = source, lowerCase = false, at = 0 }) {
 	const options = {
 		lowerCaseTags: false,
 		lowerCaseAttributeNames: false,
@@ -221,6 +238,7 @@ function parseMarkup(source, { selfClosing, original = source, lowerCase = false
 	};
 	const handler = new SpanHandler(source, original, options, lowerCase);
 	new Parser(handler, options).end(source);
+	if (at > 0) moveTo(handler.root, at);
 	return handler.root;
 }
 
@@ -864,11 +882,10 @@ function markMentions(node, source) {
 export function parseMarkdown(source, filename = '', { rendered = false } = {}) {
 	const mdx = filename.endsWith('.mdx');
 	const roots = [];
-	const read = (text, offset, given = {}) => {
+	const read = (text, at, given = {}) => {
 		const root = createRoot();
 		const blanked = new Set();
-		const padded = ' '.repeat(offset) + quietIfTemplated(text, blanked, true);
-		readHtmlChildren(parseMarkup(padded, { selfClosing: true, original: ' '.repeat(offset) + text }).children, root, given);
+		readHtmlChildren(parseMarkup(quietIfTemplated(text, blanked, true), { selfClosing: true, original: text, at }).children, root, given);
 		forgetEnds(root, blanked);
 		roots.push(root);
 	};
@@ -901,8 +918,7 @@ export function parseLit(source) {
 			text = text.slice(0, from - start) + filler + text.slice(to - start);
 		}
 		const root = createRoot();
-		const padded = ' '.repeat(start) + text;
-		readHtmlChildren(parseMarkup(padded, { selfClosing: false }).children, root, { lit: true });
+		readHtmlChildren(parseMarkup(text, { selfClosing: false, at: start }).children, root, { lit: true });
 		return [root];
 	});
 }
@@ -926,14 +942,14 @@ function readLiterals(source, literals) {
 			continue;
 		}
 		const root = createRoot();
-		readHtmlChildren(parseMarkup(markup.text, { selfClosing: false }).children, root, { lit: true });
+		readHtmlChildren(parseMarkup(markup.text, { selfClosing: false, at: literal.start }).children, root, { lit: true });
 		const settle = (node) => {
 			// An edit would have to write the backslashes back.
 			node.readOnly = markup.escaped;
 			for (const [name, value] of node.attrs) {
 				if (typeof value === 'string' && (value.includes(HOLE) || PERCENT_FORMAT.test(value))) node.attrs.set(name, BOUND);
 			}
-			const written = markup.text.slice(node.offset, (node.endOffset ?? 0) + 1);
+			const written = markup.text.slice(node.offset - literal.start, (node.endOffset ?? 0) + 1 - literal.start);
 			if (node.startTag && !new RegExp(`</${escapeRegExp(node.name)}\\s*>$`).test(written)) {
 				// Closed in another literal, or never: what it holds is put together elsewhere.
 				appendUnknown(node, node.offset);

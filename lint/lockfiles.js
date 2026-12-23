@@ -21,6 +21,9 @@ const LOCKFILES = [
 	['bun.lockb', () => ({ lockfile: ['bun', ['install', '--lockfile-only']], full: ['bun', ['install', '--ignore-scripts']] })],
 ];
 
+/** What an upgrade may do with the package manager: nothing, rewrite the lockfile, or install what it lists too. */
+export const INSTALL_MODES = ['none', 'lockfile', 'full'];
+
 /** @param {'lockfile' | 'full'} [mode] */
 export function lockfileCommand(directory, root, mode = 'lockfile') {
 	for (let at = directory; ; at = dirname(at)) {

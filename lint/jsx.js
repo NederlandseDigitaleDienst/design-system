@@ -321,6 +321,12 @@ export async function loadOxc(filename) {
 	});
 }
 
+/** Most files hold no expression the syntax leaves open, and those need no compiler. */
+function whenAsked(open) {
+	let answer;
+	return (start, end) => (answer ??= open() ?? (() => undefined))(start, end);
+}
+
 /**
  * @param {{ types?: (filename: string, source: string) => Function | undefined }} [options]
  *   `types` answers what an expression renders, from the types of the project
@@ -334,7 +340,7 @@ export async function parseJsx(source, filename, { types } = {}) {
 	const found = [];
 	collectJsx(program, found, {}, exportedNamesOf(program));
 	const bindings = bindingCounts(program);
-	const reading = { roots: [], rendersAs: types?.(filename, source) };
+	const reading = { roots: [], rendersAs: types && whenAsked(() => types(filename, source)) };
 	const owners = new Map();
 	for (const { node, detached, owner } of found) {
 		const root = jsxTree(node, reading, detached);

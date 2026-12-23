@@ -21,6 +21,7 @@
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import { countPlaces } from '../lint/places.js';
 import { readConfig } from '../lint/project.js';
 import { loadData, resolveSeverities } from '../lint/rule-data.js';
 import { knownKeys } from '../lint/session.js';
@@ -33,7 +34,7 @@ if (listed.length === 0) {
 }
 
 const args = process.argv.slice(2);
-const install = args.includes('--install') ? 'full' : false;
+const install = args.includes('--install') ? 'full' : 'none';
 const data = loadData();
 const known = knownKeys(data);
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -48,7 +49,6 @@ function projectOf(directory) {
 }
 
 const SKIPPED = new Set(['node_modules', '.git', 'target', 'dist', 'build', '.venv']);
-const count = (list) => list.reduce((sum, { places }) => sum + places.length, 0);
 const projects = [...new Set(listed.map(projectOf))];
 const totals = { pinned: 0, notRaised: 0, fixed: 0, work: 0, undecided: 0, standing: 0, unread: 0 };
 const inStrings = [];
@@ -60,9 +60,9 @@ for (const project of projects) {
 		cpSync(project, copy, { recursive: true, filter: (source) => !SKIPPED.has(basename(source)) });
 		const config = readConfig(copy, known);
 		const result = await upgradeProject(data, { root: copy, target: pkg.version, breaking, config, severities: resolveSeverities(data, config.rules, {}), install });
-		const row = { pinned: result.pinned.length, notRaised: result.notRaised.length, fixed: result.fixed.total, work: count(result.work), undecided: count(result.undecided), standing: count(result.standing), unread: result.unread.length };
+		const row = { pinned: result.pinned.length, notRaised: result.notRaised.length, fixed: result.fixed.total, work: countPlaces(result.work), undecided: countPlaces(result.undecided), standing: countPlaces(result.standing), unread: result.unread.length };
 		for (const key of Object.keys(totals)) totals[key] += row[key];
-		const failed = result.lockfiles.filter(({ ok, error }) => !ok && error !== 'not run').map(({ file, error }) => `${file}: ${error}`);
+		const failed = result.lockfiles.filter(({ ok, skipped }) => !ok && !skipped).map(({ file, error }) => `${file}: ${error}`);
 		console.log(`${basename(project).padEnd(24)} ${(result.from ?? '-').padEnd(8)} ${Object.entries(row).map(([key, value]) => `${key} ${value}`).join('  ')}  ${Math.round((performance.now() - started) / 1000)}s${failed.length ? `  LOCKFILE FAILED ${failed.join('; ')}` : ''}`);
 		for (const list of ['work', 'undecided', 'standing']) {
 			for (const { rule, places } of result[list]) {

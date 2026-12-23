@@ -13,7 +13,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sectionOrderErrors, sortSections } from './lib/changelog-sections.js';
 import { unmentionedRemovals } from './lib/removed-tokens.js';
-import { uncoveredBreaking } from './lib/breaking-coverage.js';
+import { uncoveredBreaking } from './lib/breaking-changes.js';
 import { BUILT_IN_RULES } from '../lint/rule-data.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');

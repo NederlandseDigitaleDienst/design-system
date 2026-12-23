@@ -6,12 +6,12 @@
  * corpus measures the linter consumers run.
  */
 
-import { lstatSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { lstatSync, readFileSync, statSync } from 'node:fs';
 import { extname, relative, resolve } from 'node:path';
 import { applyFixes, linesNaming, renameReferences } from './fix.js';
 import { listenerFunctions } from './listeners.js';
 import { BUILT_IN_RULES, GROUPS, OPT_IN_GROUPS } from './rule-data.js';
-import { DEFAULT_EXTENSIONS, findFiles, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, isBuildOutput, isBuilt, isRelevant, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
+import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, inBuildDirectory, isBuiltScript, isRelevant, openProject, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
 
 /** Every name `--select`, `--ignore` and .nldd-lint.json may use: rule ids, aliases and groups. */
 export function knownKeys(data) {
@@ -60,21 +60,21 @@ const isUnread = (filename) => UNREAD_EXTENSIONS.includes(extname(filename));
 const hasOurMarkup = (source) => /<nldd-[a-z]/.test(source);
 
 /** The tag is gone from the markup; what still names it would break or stop matching. */
-function fixReferences(renamedTags, paths, root, exclude) {
-	const inMarkup = findFiles(paths, root, exclude);
-	const elsewhere = findFiles(paths, root, exclude, REFERENCE_EXTENSIONS).filter((file) => REFERENCE_EXTENSIONS.includes(extname(file)) && !inMarkup.includes(file));
+function fixReferences(renamedTags, paths, root, project) {
+	const inMarkup = project.files(DEFAULT_EXTENSIONS, paths);
+	const elsewhere = project.files(REFERENCE_EXTENSIONS, paths).filter((file) => REFERENCE_EXTENSIONS.includes(extname(file)) && !inMarkup.includes(file));
 	let fixed = 0;
 	let files = 0;
 	const remaining = [];
 	const kindOf = (file) => (/\.(css|scss|less)$/.test(file) ? 'styles' : /\.[cm]?[jt]s$/.test(file) || !inMarkup.includes(file) ? 'script' : 'markup');
 	for (const list of [inMarkup, elsewhere]) {
 		for (const filename of list) {
-			const source = readFileSync(filename, 'utf8');
+			const source = project.read(filename);
 			// The lint pass skips what a build wrote, so a rename leaves it alone too.
-			if (isBuildOutput(filename, source, root)) continue;
-			const change = isBuilt(filename, root) ? { source, fixed: 0 } : renameReferences(source, renamedTags, kindOf(filename));
+			if (isBuiltScript(filename, source, root)) continue;
+			const change = inBuildDirectory(filename, root) ? { source, fixed: 0 } : renameReferences(source, renamedTags, kindOf(filename));
 			if (change.fixed > 0 && !isSymlink(filename) && isUtf8(filename)) {
-				writeFileSync(filename, change.source);
+				project.write(filename, change.source);
 				fixed += change.fixed;
 				files += 1;
 			}
@@ -93,6 +93,7 @@ function fixReferences(renamedTags, paths, root, exclude) {
  * @param {object} options.severities - from resolveSeverities()
  * @param {{ filename: string, source: string }} [options.input] - one snippet instead of files
  * @param {boolean} [options.fix] - write the fixes that are certain
+ * @param {object} [options.project] - from openProject(), when the caller reads the project too
  * @param {(filename: string) => boolean} [options.keep] - read this file even without a component
  * @param {boolean} [options.markdown] - a scan also reads Markdown and MDX, for the markup they render
  * @param {Function} [options.types] - from createTypes(): what the project's types say an expression in JSX renders
@@ -100,7 +101,7 @@ function fixReferences(renamedTags, paths, root, exclude) {
  * @returns {Promise<{ results: object[], files: number, unread: number, fixed: number, fixedFiles: number, fixedByRule: Record<string, number>,
  *   notUtf8: string[], symlinks: string[], unstable: string[], partialExcludes: { entry: string, file: string }[], references?: { fixed: number, files: number, remaining: string[] } }>}
  */
-export async function lintProject(data, { root, paths = [], config = {}, severities, input, fix = false, keep = () => false, markdown = false, undecided, types }) {
+export async function lintProject(data, { root, paths = [], config = {}, severities, input, fix = false, keep = () => false, markdown = false, undecided, types, project = openProject(root, config.exclude) }) {
 	const everything = readsEverything(data, severities);
 	const scanned = [...DEFAULT_EXTENSIONS, ...STYLESHEET_EXTENSIONS, ...UNREAD_EXTENSIONS, ...SCRIPT_EXTENSIONS, ...STRING_EXTENSIONS, ...(markdown ? MARKDOWN_EXTENSIONS : [])];
 	const inStrings = (filename) => STRING_EXTENSIONS.includes(extname(filename));
@@ -110,9 +111,9 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	const named = new Set(paths.map((path) => resolve(root, path)).filter((path) => statSync(path, { throwIfNoEntry: false })?.isFile()));
 	const inputs = input
 		? [{ filename: resolve(root, input.filename), source: input.source }]
-		: findFiles(paths, root, config.exclude, scanned)
-				.map((filename) => ({ filename, source: readFileSync(filename, 'utf8') }))
-				.filter(({ filename, source }) => named.has(resolve(filename)) || !isBuildOutput(filename, source, root))
+		: project.files(scanned, paths)
+				.map((filename) => ({ filename, source: project.read(filename) }))
+				.filter(({ filename, source }) => named.has(resolve(filename)) || !isBuiltScript(filename, source, root))
 				// A template the linter cannot read matters only with our markup; the rest is let go.
 				.filter(({ filename, source }) => !(isUnread(filename) || inStrings(filename)) || hasOurMarkup(source));
 
@@ -157,7 +158,7 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 			const change = await fixUntilStable(linter, source, filename, options);
 			if (change.unstable) unstable.push(filename);
 			if (change.fixed > 0) {
-				writeFileSync(filename, change.source);
+				project.write(filename, change.source);
 				fixed += change.fixed;
 				fixedFiles += 1;
 				for (const [rule, count] of Object.entries(change.byRule)) fixedByRule[rule] = (fixedByRule[rule] ?? 0) + count;
@@ -167,7 +168,7 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 			results.push({ filename, source: change.source, findings: change.findings, undecided: change.undecided });
 		}
 	}
-	const references = renamedTags.size > 0 ? fixReferences(renamedTags, paths, root, config.exclude) : undefined;
+	const references = renamedTags.size > 0 ? fixReferences(renamedTags, paths, root, project) : undefined;
 	// Not in `files`: what has our markup and was not read, so the summary can say so.
 	// Counted on the markup, so a suppressed `file-not-read` does not make it read.
 	const unread = inputs.filter(({ filename, source }) => isUnread(filename) && hasOurMarkup(source)).length;

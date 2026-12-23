@@ -42,7 +42,7 @@ export async function issueOnGitHub(number) {
 
 /**
  * Whether each workaround may go: its issue was closed as done, before the release the project
- * goes to was published. Closed as not planned, or after that release, it stays.
+ * goes to was published. Closed as not planned, as a duplicate of another, or after that release, it stays.
  * @param {{ file: string, line: number, issue: number }[]} places
  * @param {(number: number) => Promise<object | undefined>} ask - issueOnGitHub, or a stand-in
  * @param {string | undefined} released - when the version the project goes to was published
@@ -52,7 +52,7 @@ export async function judgeWorkarounds(places, ask, released) {
 	for (const issue of new Set(places.map((place) => place.issue))) answers.set(issue, await ask(issue));
 	return places.map((place) => {
 		const answer = answers.get(place.issue);
-		const done = answer?.state === 'closed' && answer.reason !== 'not_planned' && (!released || !answer.closedAt || answer.closedAt <= released);
+		const done = answer?.state === 'closed' && !['not_planned', 'duplicate'].includes(answer.reason) && (!released || !answer.closedAt || answer.closedAt <= released);
 		return { ...place, status: !answer ? 'unknown' : done ? 'solved' : 'open' };
 	});
 }

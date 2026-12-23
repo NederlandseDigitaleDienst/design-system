@@ -10,9 +10,9 @@
  * is the name of an event it only listens to.
  *
  * Read from the text, as the rest of the event check: a parameter whose every
- * use is the name in `add`/`removeEventListener`, or a value in an array, an
- * object or a comparison. Any other call that gets it makes the function
- * uncertain, and a name defined more than once counts only where every
+ * use is the name in `add`/`removeEventListener`, a value in a comparison, or
+ * one in an array or an object that no call gets. Any other call that gets it,
+ * also inside an array or an object, makes the function uncertain, and a name defined more than once counts only where every
  * definition agrees.
  */
 
@@ -60,9 +60,20 @@ function splitTop(text) {
 /** The name a parameter binds, without its type or default: `type: string = 'x'` is `type`. */
 const parameterName = (part) => new RegExp(`^(?:\\.\\.\\.)?(${IDENTIFIER})`).exec(part)?.[1];
 
-/** The call this offset is an argument of, if any: the name before the nearest open parenthesis. */
+/** React's hooks with a list of dependencies: a name in that list is compared, and goes nowhere. */
+const TAKES_DEPENDENCIES = new Set(['useEffect', 'useLayoutEffect', 'useInsertionEffect', 'useCallback', 'useMemo', 'useImperativeHandle']);
+
+/** Whether the brace at `at` opens an object, by what stands before it: a block follows a `)`, a `=>` or a statement. */
+const opensObject = (body, at) => /(?:[([,:?=]|&&|\|\||\?\?|\breturn)\s*$/.test(body.slice(Math.max(0, at - 40), at));
+
+/**
+ * The call that gets what stands at this offset, if any: as an argument, or held
+ * by an object or an array that is one. `emit([type, 1])` passes the name on as
+ * `emit(type)` does.
+ */
 function enclosingCall(body, offset) {
 	let depth = 0;
+	let inArray = false;
 	for (let at = offset - 1; at >= 0; at--) {
 		const char = body[at];
 		if (')]}'.includes(char)) depth++;
@@ -71,9 +82,13 @@ function enclosingCall(body, offset) {
 				depth--;
 				continue;
 			}
-			if (char !== '(') return undefined;
+			if (char === '{' && !opensObject(body, at)) return undefined;
+			if (char === '[') inArray = true;
+			if (char !== '(') continue;
 			const name = new RegExp(`(${IDENTIFIER})\\s*$`).exec(body.slice(0, at))?.[1];
-			return name && !NOT_A_CALL.has(name) ? name : undefined;
+			// A pair around an expression calls nothing itself: what gets it stands further out.
+			if (!name) continue;
+			return NOT_A_CALL.has(name) || (inArray && TAKES_DEPENDENCIES.has(name)) ? undefined : name;
 		}
 	}
 	return undefined;

@@ -2,7 +2,7 @@
  * Where a project names the version of the package, and how to raise it there.
  *
  * A pin is known by what it is, not by where it stands: the name of the package
- * as a key in JSON, `@version` behind the name, the address of the tarball, and
+ * as a key in JSON or in the catalog of a workspace, `@version` behind the name, the address of the tarball, and
  * an object that says it is about the package and has a `version`. A new place
  * is a function here.
  *
@@ -40,9 +40,23 @@ function keyedPins(source, isManifest) {
 		const simple = SIMPLE_RANGE.exec(match[2]);
 		if (simple) edits.push({ kind: isManifest ? 'manifest' : 'record', at: match.index + match[1].length, length: match[2].length, from: simple[2], write: (target) => simple[1] + target });
 		// `workspace:*`, a tag, a git address, `>=0.13`: the project chose something else than a version.
-		else if (isManifest) left.push({ line: lineOf(source, match.index), text: match[2], reason: 'range' });
+		// `catalog:` chose the version of the workspace, and that is raised where it stands.
+		else if (isManifest && !match[2].startsWith('catalog:')) left.push({ line: lineOf(source, match.index), text: match[2], reason: 'range' });
 	}
 	return { edits, left };
+}
+
+/** Where a workspace keeps versions for its packages to share: the catalogs and overrides of pnpm, and the catalogs of yarn. */
+const WORKSPACE_FILES = new Set(['pnpm-workspace.yaml', '.yarnrc.yml']);
+
+/** The same key in YAML, where the name needs quotes and the range does not. It is what the packages install, as a manifest. */
+function catalogPins(source) {
+	const edits = [];
+	for (const match of source.matchAll(new RegExp(`^(\\s*(['"])${escapeRegExp(PACKAGE)}\\2\\s*:\\s*['"]?)([\\^~]?)(\\d+\\.\\d+\\.\\d+)(?=['"]?\\s*(?:#|$))`, 'gm'))) {
+		const [, before, , operator, from] = match;
+		edits.push({ kind: 'manifest', at: match.index + before.length, length: operator.length + from.length, from, write: (target) => operator + target });
+	}
+	return { edits, left: [] };
 }
 
 /** A hash as a registry and a lockfile write it: `sha512-…`, or hex digits from a SHA-1 up. Taken wide: one that is missed would stay behind with a version it does not belong to. */
@@ -126,7 +140,7 @@ export function pinsIn(filename, source) {
 	const name = basename(filename);
 	// The manifest of the package itself, a copy committed next to its files: its version is that of those files.
 	if (name === 'package.json' && ownManifest(source)) return { edits: [], left: [] };
-	const sets = extname(name) === '.json' ? [keyedPins(source, name === 'package.json'), recordPins(source)] : [];
+	const sets = extname(name) === '.json' ? [keyedPins(source, name === 'package.json'), recordPins(source)] : WORKSPACE_FILES.has(name) ? [catalogPins(source)] : [];
 	return { edits: [...sets.flatMap(({ edits }) => edits), ...referencePins(source)], left: sets.flatMap(({ left }) => left) };
 }
 

@@ -5,6 +5,8 @@
  * gives it.
  */
 
+import { choicesIn, countPlaces } from './places.js';
+
 const SITE = 'https://design.digitaledienst.overheid.nl';
 
 /** More places than this under one rule and the list is cut: the count says the rest, and `nldd lint` lists them all. */
@@ -27,8 +29,8 @@ function versionSection({ pinned, notRaised, lockfiles, to }) {
 	const lines = ['## De versie', ''];
 	if (pinned.length === 0) lines.push(`Geen plek gevonden die een oudere versie dan ${to} noemt.`);
 	for (const { file, kind, from, line } of pinned) lines.push(`- \`${file}:${line}\`: ${KINDS[kind]}, van ${from} naar ${to}`);
-	for (const { file, command, ok, error } of lockfiles) {
-		lines.push(ok ? `- \`${file}\`: bijgewerkt met \`${command}\`` : `- \`${file}\`: **niet bijgewerkt**. Draai \`${command}\`${error && error !== 'not run' ? ` (${error})` : ''}`);
+	for (const { file, command, ok, error, skipped } of lockfiles) {
+		lines.push(ok ? `- \`${file}\`: bijgewerkt met \`${command}\`` : `- \`${file}\`: **niet bijgewerkt**. Draai \`${command}\`${error && !skipped ? ` (${error})` : ''}`);
 	}
 	if (notRaised.length > 0) {
 		lines.push('', 'Niet aangepast:', '');
@@ -58,8 +60,7 @@ const placeLines = ({ rule, places }, all = false) => [
 
 function workSection({ work, unread }) {
 	if (work.length === 0 && unread.length === 0) return ['## Nog te doen', '', 'Niets. De linter van deze versie vindt geen fouten en niets wat niet meer bestaat.'];
-	const total = work.reduce((sum, { places }) => sum + places.length, 0);
-	const lines = ['## Nog te doen', '', `${plural(total, 'plek', 'plekken')} waar iemand moet kiezen. Ze komen van deze upgrade: iets bestaat niet meer, of een regel is nieuw sinds de versie waar de app vandaan komt.`];
+	const lines = ['## Nog te doen', '', `${plural(countPlaces(work), 'plek', 'plekken')} waar iemand moet kiezen. Ze komen van deze upgrade: iets bestaat niet meer, of een regel is nieuw sinds de versie waar de app vandaan komt.`];
 	for (const entry of work) {
 		lines.push('', `### \`${entry.rule}\` (${entry.places.length}${entry.severity === 'error' ? ', fout' : ''})`, '', ...(entry.message ? [entry.message, ''] : []), ...placeLines(entry));
 	}
@@ -75,8 +76,7 @@ function sinceSection({ earlier, work, unread, undecided }) {
 	if (!earlier) return [];
 	const now = new Map(work.map(({ rule, places }) => [rule, places.length]));
 	const before = earlier.work.reduce((sum, { places }) => sum + places, 0) + earlier.unread;
-	const left = work.reduce((sum, { places }) => sum + places.length, 0) + unread.length;
-	const open = undecided.reduce((sum, { places }) => sum + places.length, 0);
+	const left = choicesIn({ work, unread }).source;
 	const lines = [
 		'## Afgewerkt na de opdracht',
 		'',
@@ -85,7 +85,7 @@ function sinceSection({ earlier, work, unread, undecided }) {
 		...earlier.work.map(({ rule, places }) => `- \`${rule}\`: van ${places} naar ${now.get(rule) ?? 0}`),
 		...work.filter(({ rule }) => !earlier.work.some((entry) => entry.rule === rule)).map(({ rule, places }) => `- \`${rule}\`: nieuw, ${places.length}`),
 	];
-	if (earlier.undecided > 0) lines.push('', `Niet te beslissen in de bron: van ${earlier.undecided} naar ${open}.`);
+	if (earlier.undecided > 0) lines.push('', `Niet te beslissen in de bron: van ${earlier.undecided} naar ${countPlaces(undecided)}.`);
 	return lines;
 }
 
@@ -133,13 +133,12 @@ function breakingSection({ breaking, from, to }) {
 /** Where a binding or another file decides: no finding, and still a place the upgrade can break. */
 function undecidedSection({ undecided, types }) {
 	if (undecided.length === 0) return [];
-	const total = undecided.reduce((sum, { places }) => sum + places.length, 0);
 	// With the project's TypeScript installed, a string in JSX is read as text and most of these are decided.
-	const untyped = types?.without > 0 ? ['', `De typen van het project zijn niet gelezen, want TypeScript staat niet in \`node_modules\`. Met \`nldd upgrade --install\` leest de linter ze wel, en blijft hier minder over.`] : [];
+	const untyped = types?.without > 0 ? ['', `De typen van het project zijn niet gelezen, want TypeScript staat niet in \`node_modules\`. Met \`nldd upgrade --install full\` leest de linter ze wel, en blijft hier minder over.`] : [];
 	return [
 		'## Niet te beslissen in de bron',
 		'',
-		`${plural(total, 'plek', 'plekken')} waar de inhoud van een element uit een variabele of uit een onderdeel van de app komt. Of de regel daar geldt, staat niet in dit bestand, dus de linter meldt het niet als fout. Loop ze na, of lees de draaiende app met \`--url\`.`,
+		`${plural(countPlaces(undecided), 'plek', 'plekken')} waar de inhoud van een element uit een variabele of uit een onderdeel van de app komt. Of de regel daar geldt, staat niet in dit bestand, dus de linter meldt het niet als fout. Loop ze na, of lees de draaiende app met \`--url\`.`,
 		...untyped,
 		...undecided.flatMap((entry) => ['', '<details>', `<summary><code>${entry.rule}</code> (${entry.places.length})</summary>`, '', entry.message, '', ...placeLines(entry, true), '', '</details>']),
 	];
@@ -148,11 +147,10 @@ function undecidedSection({ undecided, types }) {
 /** Findings of rules the project had before this upgrade: named, and not part of the work. */
 function standingSection({ standing, from }) {
 	if (standing.length === 0) return [];
-	const total = standing.reduce((sum, { places }) => sum + places.length, 0);
 	return [
 		'## Stond er al',
 		'',
-		`${plural(total, 'waarschuwing', 'waarschuwingen')} van regels die er in ${from ?? 'deze versie'} ook waren. Ze horen niet bij deze upgrade.`,
+		`${plural(countPlaces(standing), 'waarschuwing', 'waarschuwingen')} van regels die er in ${from ?? 'deze versie'} ook waren. Ze horen niet bij deze upgrade.`,
 		'',
 		...standing.map(({ rule, places }) => `- \`${rule}\`: ${places.length}`),
 	];
@@ -169,13 +167,14 @@ function renderedSection({ rendered }) {
 	if (!rendered) return [];
 	const lines = ['## Op de draaiende pagina', '', `${plural(rendered.pages, 'pagina', "pagina's")} gelezen zoals de browser ze bouwt. Hier staat ook wat een expressie of een variabele invult, en dat laat de bron niet zien.`];
 	for (const { url } of rendered.failed) lines.push('', `Niet geopend: ${url}`);
-	if (rendered.rules.length === 0) lines.push('', 'Geen bevindingen.');
-	for (const { rule, severity, message, places } of rendered.rules) {
-		lines.push('', `### \`${rule}\` (${places.length}${severity === 'error' ? ', fout' : ''})`, '', message, '');
+	if (rendered.work.length === 0) lines.push('', 'Niets wat om een keuze vraagt.');
+	for (const { rule, severity, message, places } of rendered.work) {
+		lines.push('', `### \`${rule}\` (${places.length}${severity === 'error' ? ', fout' : ''})`, '', ...(message ? [message, ''] : []));
 		const components = byComponent(places);
 		for (const [name, count] of components.slice(0, MAX_PLACES)) lines.push(`- [ ] \`${name}\`: ${count}`);
-		if (components.length === 0) for (const { file, line, tag } of places.slice(0, MAX_PLACES)) lines.push(`- [ ] \`${file}:${line}\`${tag ? ` \`<${tag}>\`` : ''}`);
+		if (components.length === 0) lines.push(...places.slice(0, MAX_PLACES).map(placeLine));
 	}
+	if (rendered.standing.length > 0) lines.push('', `Daarnaast ${plural(countPlaces(rendered.standing), 'waarschuwing', 'waarschuwingen')} van regels die er al waren. Die horen niet bij deze upgrade.`);
 	return lines;
 }
 
@@ -183,13 +182,14 @@ function renderedSection({ rendered }) {
  * What the reader has to do, before anything about how the upgrade went: whether this can be
  * merged as it is, and where a choice waits. The sections below say the rest.
  */
-function summaryLines({ work, unread, undecided, breaking, rendered, workarounds = [] }) {
-	const count = (entries) => entries.reduce((sum, { places }) => sum + places.length, 0);
-	const choices = count(work) + unread.length + (rendered ? count(rendered.rules) : 0);
-	const open = count(undecided);
+function summaryLines(result) {
+	const { undecided, breaking, workarounds = [] } = result;
+	const choices = choicesIn(result);
+	const open = countPlaces(undecided);
 	const lines = [];
-	if (choices === 0 && open === 0) lines.push('- **Klaar om te mergen**, als de checks van het project slagen. De linter van deze versie vindt niets meer wat deze upgrade vraagt.');
-	if (choices > 0) lines.push(`- **${plural(choices, 'plek vraagt', 'plekken vragen')} om een keuze.** Ze staan onder "Nog te doen".`);
+	if (choices.source + choices.rendered + open === 0) lines.push('- **Klaar om te mergen**, als de checks van het project slagen. De linter van deze versie vindt niets meer wat deze upgrade vraagt.');
+	if (choices.source > 0) lines.push(`- **${plural(choices.source, 'plek vraagt', 'plekken vragen')} om een keuze.** Ze staan onder "Nog te doen".`);
+	if (choices.rendered > 0) lines.push(`- **${plural(choices.rendered, 'plek vraagt', 'plekken vragen')} om een keuze in de draaiende app.** Ze staan onder "Op de draaiende pagina".`);
 	if (open > 0) lines.push(`- **${plural(open, 'plek', 'plekken')} kan de linter niet beslissen in de bron.** Kijk ze na in de draaiende app.`);
 	const solved = workarounds.filter(({ status }) => status === 'solved').length;
 	if (solved > 0) lines.push(`- **${plural(solved, 'workaround kan', 'workarounds kunnen')} weg:** het issue waar ${solved === 1 ? 'hij' : 'ze'} op wachtte${solved === 1 ? '' : 'n'}, is opgelost.`);
@@ -220,8 +220,11 @@ export function formatReport(result) {
 	return `${[[title], summaryLines(result), ...sections, closing].filter((lines) => lines.length > 0).map((lines) => lines.join('\n')).join('\n\n')}\n`;
 }
 
-/** What GitHub takes as the text of a pull request or of a comment is 65,536 characters. */
-export const PART_LIMIT = 60000;
+/**
+ * GitHub takes 65,536 characters as the text of a pull request or of a comment. The action adds
+ * its own sections and its state to the first part, so a part leaves room for those.
+ */
+export const PART_LIMIT = 45000;
 
 /** The pieces a text falls into at a heading of this depth, each starting with its heading. */
 const piecesAt = (text, depth) => text.split(new RegExp(`\\n(?=${'#'.repeat(depth)} )`));
@@ -261,8 +264,7 @@ export function splitReport(text, limit = PART_LIMIT) {
 
 /** One line for the terminal, when the report goes to a file. */
 export function formatSummary(result) {
-	const rendered = result.rendered?.rules.reduce((sum, { places }) => sum + places.length, 0) ?? 0;
-	const work = result.work.reduce((sum, { places }) => sum + places.length, 0) + result.unread.length + rendered;
+	const { source, rendered } = choicesIn(result);
 	const version = result.pinned.length > 0 ? `${result.from} -> ${result.to} in ${plural(result.pinned.length, 'place', 'places')}` : `already at ${result.to}`;
-	return `${version}; fixed ${result.fixed.total} in ${plural(result.fixed.files, 'file', 'files')}; ${plural(work, 'place', 'places')} left to do.`;
+	return `${version}; fixed ${result.fixed.total} in ${plural(result.fixed.files, 'file', 'files')}; ${plural(source + rendered, 'place', 'places')} left to do.`;
 }

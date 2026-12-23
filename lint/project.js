@@ -35,7 +35,7 @@ function walkDirectory(directory, found, extensions) {
 	for (const entry of readdirSync(directory, { withFileTypes: true })) {
 		if (entry.isDirectory()) {
 			if (!IGNORED_DIRECTORIES.has(entry.name)) walkDirectory(join(directory, entry.name), found, extensions);
-		} else if (extensions.includes(extname(entry.name))) {
+		} else if (!extensions || extensions.includes(extname(entry.name))) {
 			found.push(join(directory, entry.name));
 		}
 	}
@@ -53,7 +53,7 @@ function trackedFiles(root, extensions) {
 		});
 		return output
 			.split('\0')
-			.filter((file) => extensions.includes(extname(file)))
+			.filter((file) => file && (!extensions || extensions.includes(extname(file))))
 			.map((file) => join(root, file));
 	} catch {
 		return undefined;
@@ -73,6 +73,7 @@ function matchesExclude(path, patterns) {
 	return patterns.map(normalizeEntry).some((entry) => entry !== '' && `/${path}/`.includes(`/${entry}/`));
 }
 
+/** Without `extensions`, every file. */
 function listFiles(paths, root, extensions) {
 	const files =
 		paths.length === 0
@@ -90,10 +91,37 @@ export function findFiles(paths, root, exclude = [], extensions = DEFAULT_EXTENS
 }
 
 /**
+ * The files of a project, listed once and read once. An upgrade goes through
+ * them for the pins, the linter and the workarounds. What changes a file writes
+ * through here, so the next one to read it gets what stands on disk.
+ */
+export function openProject(root, exclude = []) {
+	const sources = new Map();
+	let all;
+	return {
+		/** @param {string[]} extensions @param {string[]} [paths] - only these; none is the whole project */
+		files(extensions, paths = []) {
+			if (paths.length > 0) return findFiles(paths, root, exclude, extensions);
+			all ??= findFiles([], root, exclude, null);
+			return all.filter((file) => extensions.includes(extname(file)));
+		},
+		read(filename) {
+			if (!sources.has(filename)) sources.set(filename, readFileSync(filename, 'utf8'));
+			return sources.get(filename);
+		},
+		write(filename, source) {
+			writeFileSync(filename, source);
+			sources.set(filename, source);
+		},
+	};
+}
+
+/**
  * Entries that leave out nothing, while up to 0.27 they matched part of a name in one of
  * these files: `gen` left out `generated/a.html`. Each with the first such file.
  */
 export function partialExcludes(paths, root, exclude = [], extensions = DEFAULT_EXTENSIONS) {
+	if (exclude.length === 0) return [];
 	const files = listFiles(paths, root, extensions).map((file) => relativePath(root, file));
 	return exclude.flatMap((entry) => {
 		if (normalizeEntry(entry) === '' || files.some((file) => matchesExclude(file, [entry]))) return [];
@@ -106,7 +134,7 @@ export function partialExcludes(paths, root, exclude = [], extensions = DEFAULT_
 const MINIFIED_LINE_LENGTH = 500;
 
 /** In a directory a build writes to, such as `dist`: output, not the app's own source. */
-export const isBuilt = (filename, root) => relative(root, filename).split(sep).some((part) => IGNORED_DIRECTORIES.has(part));
+export const inBuildDirectory = (filename, root) => relative(root, filename).split(sep).some((part) => IGNORED_DIRECTORIES.has(part));
 
 /**
  * A script a build wrote: it stands in a directory builds write to, or it is
@@ -116,9 +144,9 @@ export const isBuilt = (filename, root) => relative(root, filename).split(sep).s
  * show. Whether a script is the design system's own code is another question,
  * answered from what it reads: `isComponentCode` in linter.js.
  */
-export function isBuildOutput(filename, source, root) {
+export function isBuiltScript(filename, source, root) {
 	if (!/\.[cm]?js$/.test(filename)) return false;
-	return isBuilt(filename, root) || /\.min\.[cm]?js$/.test(filename) || source.length / source.split('\n').length > MINIFIED_LINE_LENGTH;
+	return inBuildDirectory(filename, root) || /\.min\.[cm]?js$/.test(filename) || source.length / source.split('\n').length > MINIFIED_LINE_LENGTH;
 }
 
 const isStylesheet = (filename) => STYLESHEET_EXTENSIONS.includes(extname(filename));

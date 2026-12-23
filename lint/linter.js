@@ -688,10 +688,9 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 			.filter((finding) => !suppressed.get(finding.line)?.has(finding.rule))
 			.concat(missingReason.map((line) => aboutSuppression('suppression-needs-reason', line)), unneeded)
 			.concat(parsed.syntaxError ? [syntaxError(parsed.syntaxError, position)] : [])
-			.map((finding) => ({ ...finding, severity: severities[finding.rule] ?? finding.severity }))
-			// Strings were not read before, so what stands in them comes as a warning: a release that is no
-			// breaking one may not turn the build of a project red.
-			.map((finding) => (parsed.kind === 'strings' && finding.severity === 'error' ? { ...finding, severity: 'warn' } : finding))
+			// Strings were not read before, so what stands in them comes as a warning, unless the project set a
+			// level itself: a release that is no breaking one may not turn the build of a project red.
+			.map((finding) => ({ ...finding, severity: severities[finding.rule] ?? (parsed.kind === 'strings' && finding.severity === 'error' ? 'warn' : finding.severity) }))
 			.filter((finding) => finding.severity !== 'off');
 		located.sort((a, b) => a.line - b.line || a.column - b.column);
 		const stillOpen = open

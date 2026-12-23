@@ -239,9 +239,11 @@ export function looseBlocks(a, b, explained, cell = 16) {
  */
 export function comparePages(a, before, b, after) {
 	const differing = differingPixels(a, b);
+	// Most pages come out of an upgrade the same, and then there is nothing to line up.
+	if (differing === 0) return { identical: true, marks: [], replaced: 0 };
 	const { marks, replaced, moved } = changedElements(a, before, b, after);
 	// An element that only moved differs from what stood there before, at its old place and at its new one.
 	const explained = [...marks.flatMap((mark) => [mark.before, mark.after]), ...moved];
 	const loose = differing > 0 ? looseBlocks(a, b, explained).map((block) => ({ tag: '', kind: 'pixels', before: block, after: block })) : [];
-	return { identical: differing === 0, marks: [...marks, ...loose], replaced };
+	return { identical: false, marks: [...marks, ...loose], replaced };
 }

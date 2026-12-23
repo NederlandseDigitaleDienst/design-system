@@ -102,6 +102,16 @@ describe('nldd lint --url', () => {
 		assert.equal((await lint({ crawl: true, max: 1 })).left, 1);
 	});
 
+	it('counts pages, and not the shadow roots of the app that it reads as documents', async () => {
+		const own = await serveDirectory(site({ '': '<nldd-text><p>Goed</p></nldd-text><app-card></app-card><script>document.querySelector("app-card").attachShadow({ mode: "open" }).innerHTML = "<nldd-text>Dakisolatie</nldd-text>";</script>' }));
+		try {
+			const session = await lint({ url: own.origin });
+			assert.deepEqual([session.pages, session.results.length], [1, 2]);
+		} finally {
+			own.close();
+		}
+	});
+
 	it('says which page it could not open', async () => {
 		const session = await lintRendered(data, { root, url: 'http://127.0.0.1:9/', config: {}, severities });
 		assert.equal(session.failed.length, 1);
@@ -131,6 +141,11 @@ describe('nldd compare', () => {
 		const after = block('nldd-banner', '#154273', 'width:200px;height:120px') + block('nldd-box', '#39870c');
 		const [desktop] = await compare(site({ '': before }), site({ '': after }), 'moved');
 		assert.deepEqual(desktop.counts, { 'nldd-banner size': 1 });
+	});
+
+	it('keeps the cookies of one version from the other, which runs on the same host', async () => {
+		const page = `<script>document.write(document.cookie.includes('seen') ? '${block('nldd-box', '#154273')}' : ''); document.cookie = 'seen=1; path=/';</script>`;
+		assert.deepEqual((await compare(site({ '': page }), site({ '': page }), 'cookies')).map(({ identical }) => identical), [true, true]);
 	});
 
 	it('compares running sites by their address, as it does directories', async () => {

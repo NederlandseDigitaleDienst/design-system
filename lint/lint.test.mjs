@@ -2291,14 +2291,18 @@ describe('renamed events', () => {
 			'',
 		].join('\n');
 		// A function that listens and also tracks the name: renaming one end could break the other.
-		const bus = 'export function useBusEvent(name: string, payload: unknown) {\n  window.addEventListener(name, log);\n  track(name, payload);\n}\n';
+		const bus = 'export function useBusEvent(name: string, payload: unknown) {\n  window.addEventListener(name, log);\n  track(name, payload);\n}\n'
+			// The same, with the name in an object or an array the call gets.
+			+ 'export function useObjectEvent(name: string) {\n  window.addEventListener(name, log);\n  analytics.track({ name });\n}\n'
+			+ 'export function useArrayEvent(name: string) {\n  window.addEventListener(name, log);\n  bus.emit([name, 1]);\n}\n';
 		writeFileSync(join(root, 'src/events.ts'), hook);
 		writeFileSync(join(root, 'src/bus.ts'), bus);
-		writeFileSync(join(root, 'src/Tabs.tsx'), "export const Tabs = () => {\n  useNlddEvent(ref, 'tabchange', show);\n  useBusEvent('tabchange', 1);\n  return <nldd-tab-bar ref={ref} />;\n};\n");
+		writeFileSync(join(root, 'src/Tabs.tsx'), "export const Tabs = () => {\n  useNlddEvent(ref, 'tabchange', show);\n  useBusEvent('tabchange', 1);\n  useObjectEvent('tabchange');\n  useArrayEvent('tabchange');\n  return <nldd-tab-bar ref={ref} />;\n};\n");
 		spawnSync(process.execPath, [fileURLToPath(new URL('./cli.js', import.meta.url)), 'lint', '--fix', 'src'], { cwd: root, encoding: 'utf8' });
 		const fixed = readFileSync(join(root, 'src/Tabs.tsx'), 'utf8');
 		assert.match(fixed, /useNlddEvent\(ref, 'tab-change', show\)/);
 		assert.match(fixed, /useBusEvent\('tabchange', 1\)/, 'a function that also tracks the name keeps it');
+		assert.match(fixed, /useObjectEvent\('tabchange'\);\n\s*useArrayEvent\('tabchange'\)/, 'also when it passes the name on in an object or an array');
 	});
 
 	it('leaves a function that sends, logs or builds the name, and one that is not about events, alone', async () => {
