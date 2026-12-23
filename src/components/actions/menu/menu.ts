@@ -885,14 +885,14 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * out: the action does not wait for the blink. Every menu in the chain
 	 * hears the event; the first one runs the blink and the rest leave it.
 	 * In a menu that is not open, in a listbox, with `no-blink`, or after a click or key with
-	 * reduced motion, it closes at once; a tap still holds.
+	 * reduced motion, it closes at once; a tap still holds. A `popover` closes
+	 * only with `close()`, and so do the menus it hangs in.
 	 */
 	private _handleSelect = (event: Event): void => {
 		const item = event.target as HTMLElement;
-		// Text selected in a field is no choice, and in content of your own only
-		// an item is.
+		// Text selected in a field is no choice.
 		if (!(event instanceof CustomEvent)) return;
-		if (this.variant === 'popover' && item.localName !== 'nldd-menu-item') return;
+		if (event.composedPath().some((node) => node instanceof NLDDMenu && node.variant === 'popover')) return;
 		// A select without a press first, from a screen reader or a script, is no tap.
 		const pressedByTouch = this._pressedByTouch;
 		this._pressedByTouch = false;

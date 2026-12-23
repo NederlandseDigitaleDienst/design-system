@@ -685,6 +685,9 @@ describe('nldd-menu header / footer slots', () => {
 	});
 
 	describe('hover highlight outside the items', () => {
+		// A touch in an earlier test leaves the page in touch mode, where hover highlights nothing.
+		beforeEach(() => _resetInputModalityForTesting());
+
 		const hover = (target: Element, type: 'mouseenter' | 'mouseover') =>
 			target.dispatchEvent(new MouseEvent(type, { bubbles: type === 'mouseover', composed: true }));
 
@@ -4570,6 +4573,24 @@ describe('nldd-menu variant="popover"', () => {
 		await waitForUpdate(submenu);
 		expect(submenu.matches(':popover-open')).toBe(true);
 		expect(root.matches(':popover-open')).toBe(true);
+	});
+
+	it('stays open, with the menu it hangs in, on a choice in it, until close()', async () => {
+		const { root, item, submenu } = await render();
+		submenu.insertAdjacentHTML('beforeend', '<nldd-menu-item text="Meer emoji"></nldd-menu-item><span id="popover-variant-tabs"></span><button id="popover-variant-inner-anchor">Kies</button><nldd-menu anchor="popover-variant-inner-anchor"><nldd-menu-item text="Duim"></nldd-menu-item></nldd-menu>');
+		await openChain(root, item, submenu);
+		// An item of its own, a component that tells of a choice, and a menu in it.
+		const own = submenu.querySelector<HTMLElement>(':scope > nldd-menu-item')!;
+		own.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
+		submenu.querySelector('#popover-variant-tabs')!.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
+		const inner = submenu.querySelector<HTMLElement>(':scope > nldd-menu')!;
+		inner.querySelector('nldd-menu-item')!.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
+		// Past the blink of a chosen item.
+		await new Promise((resolve) => setTimeout(resolve, 700));
+		expect(submenu.matches(':popover-open')).toBe(true);
+		expect(root.matches(':popover-open')).toBe(true);
+		submenu.close();
+		await until(() => !root.matches(':popover-open'));
 	});
 
 	it('is a dialog for a screen reader, and its item says so', async () => {
