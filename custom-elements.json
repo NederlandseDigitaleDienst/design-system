@@ -686,7 +686,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -1001,7 +1001,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the \"opens in new tab\" announcement); unset keys fall back to Dutch."
             },
@@ -1020,7 +1020,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -1499,7 +1499,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -1799,7 +1799,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the \"opens in new tab\" announcement); unset keys fall back to Dutch."
             }
@@ -1811,7 +1811,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -2254,7 +2254,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -2434,7 +2434,7 @@
               "description": "Override translation keys (the new-tab and other-website announcements); unset keys fall back to Dutch.",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             },
             {
@@ -2457,7 +2457,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -3430,7 +3430,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -3539,14 +3539,14 @@
               "description": "Override one or more translation keys.",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -3808,7 +3808,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -3978,7 +3978,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unset keys fall back to Dutch"
             },
@@ -3993,7 +3993,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -4282,7 +4282,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -4372,14 +4372,14 @@
               "description": "Override translation keys (the new-tab announcement); unset keys fall back to Dutch.",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -4731,7 +4731,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -4766,7 +4766,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the overflow button label); unset keys fall back to Dutch."
             }
@@ -4774,7 +4774,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -5401,7 +5401,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -5564,7 +5564,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override the texts of the buttons, the states and the link hints. Unset keys fall back to Dutch."
             }
@@ -5572,7 +5572,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -5680,7 +5680,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -5721,14 +5721,14 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -5981,7 +5981,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -6160,7 +6160,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -6168,7 +6168,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -6602,7 +6602,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -6682,7 +6682,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the copy button labels and the scroll-region label); unset keys fall back to Dutch."
             }
@@ -6690,7 +6690,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -7264,7 +7264,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -7447,7 +7447,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the message shown when the image fails to load); unset keys fall back to Dutch."
             }
@@ -7455,7 +7455,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -7905,7 +7905,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -7961,7 +7961,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -7969,7 +7969,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -8329,7 +8329,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -8379,7 +8379,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (the label before the source)."
             }
@@ -8387,7 +8387,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -9058,7 +9058,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -9135,7 +9135,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -9143,7 +9143,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -10158,7 +10158,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -10217,14 +10217,14 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -10873,7 +10873,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -10914,7 +10914,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (the line the list shows when the field is invalid and no item fails); unset keys fall back to Dutch."
             }
@@ -10922,7 +10922,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -15445,7 +15445,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -15666,7 +15666,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -15682,7 +15682,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -16665,7 +16665,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -16861,7 +16861,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unspecified keys fall back to Dutch."
             }
@@ -16877,7 +16877,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -17543,7 +17543,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -17701,7 +17701,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unspecified keys fall back to Dutch."
             }
@@ -17717,7 +17717,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -18726,7 +18726,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -18880,7 +18880,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -18896,7 +18896,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -19681,7 +19681,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -19927,7 +19927,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -19942,7 +19942,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -20647,7 +20647,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -20819,7 +20819,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unspecified keys fall back to Dutch"
             }
@@ -20835,7 +20835,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -22502,7 +22502,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -22696,7 +22696,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -22712,7 +22712,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -28060,7 +28060,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A hybrid markdown editor built on CodeMirror 6 (via NLDDCodeMirrorElement): the document stays plain markdown text, but formatting is shown inline (bold is bold, headings are larger, links are colored) while the syntax markers stay visible, only dimmed (the iA Writer / Kirby approach). No WYSIWYG tree, so the data stays portable. Framed like the other input fields by default. `embedded` drops the frame, fill, padding and focus ring, for an editor inside a composition (e.g. a message field) that owns its chrome and focus; the caret is then a prominent accent. A toolbar is markup: put an nldd-toolbar in the `toolbar` slot, or anywhere on the page inside an element with `rich-text-editor-for` set to the editor's id, and give each control a `rich-text-editor-command`. The editor runs the command, gives focus back to the text and keeps the control's state: `selected` on a toggle, a menu item or a segmented-control item, the list type on a segmented control, and `disabled` where the command cannot run. Controls without the attribute, such as a send button, are left alone. There is no built-in toolbar: which controls, in what order, is the app's. A consumer can also drive formatting itself via the command methods (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/ toggleTextHighlight/ toggleHeading/toggleBulletList/toggleTaskList/toggleQuote/toggleLink/runCommand to toggle, and setHeading/setList for picker-style \"set\" semantics), reads the active formats with getState(), listens to the state-change event to render toggle states, forwards padding clicks with focusFromPoint() and puts the caret after the last character with focusAtEnd(). Cmd/Ctrl+B/I/E/K are bound out of the box. Enter in a list or a quote puts the next marker down, and Enter on an empty item ends the list, or steps one level out of a nested one. A marker typed where the editor already put one does not stack: `- ` on a fresh `- `, or right after the bullet of an item with text, stays one bullet, `2. ` on `2. ` stays `2. `, `> ` on `> ` one quote. `1. ` on a later number starts a numbered list under the item above, and a marker of the other kind takes the place of the editor's: `1. ` on `- ` makes a numbered list at that level. Spaces typed before a marker nest it one level under the item above, at the indent markdown needs (2 spaces under `- `, 3 under `1. `); Cmd/Ctrl+] does the same, and so does a space typed before the marker of an item that is there already, the way to nest on a phone: each space one level deeper, next to a nested item above first and then under it. Backspace right after a marker is the way back: a nested item steps one level out, an item on the first level leaves the list. Cmd/Ctrl+Z brings back what was typed. Pasted text and a value the app sets stay as they are. With the marks hidden (the default) a task item (`- [ ]`, `- [x]`) reads as a box in the place of its bullet, and like every other mark shows its markdown on the line the caret is on. A click on the box checks or unchecks it without moving the caret. Cmd/Ctrl+Enter does the same for the tasks on the lines of the selection, in both syntax modes. The box is no tab stop: Tab leaves the editor. A screen reader reads \"Taak, open\" or \"Taak, afgerond\" in its place. A code block that names its language after the backticks is highlighted in it, as in nldd-code-viewer; the grammar loads with the first such block. Its opening line is the head of the block, with a \"Kopieer\" button at the right edge that copies the code without its fences and says \"Gekopieerd\" or \"Kopiëren mislukt\", as the code viewer does: the outcome stays while the pointer or the focus is on the button, and goes when you leave it, press Escape or go on in the editor. In an editable editor the button is no tab stop (select and copy is the keyboard route); read-only or disabled it can be focused. Where the browser does not allow copying (without https, or in an iframe of another site without `allow=\"clipboard-write\"`) there is no button. Commands keep focus on the editor. An inline toggle wraps the selected text (whitespace at its edges stays outside the markers), unwraps a run the caret is in, and with the caret at the very end of a run steps out of it. Bold that a typed space has broken (`**woord **`) keeps its styling while the caret is inside; the space moves outside the markers when the caret leaves. insertAtCursor(text) puts text at the caret and replaceRange(from, to, text) writes at the same clean offsets getSelection() reads. applyChanges(changes) takes text from outside, such as what a collaborator types, without moving the caret or entering the user's undo history. An @-mention typeahead (mentionSource) collapses to an atomic token, further typeahead lists on their own trigger (typeaheads) write what you tell them to, and a W3C-style annotation overlay (annotations) marks ranges with a light tint and a count badge without touching the underlying text. To show the value, render the markdown into nldd-rich-text, which uses the same type, bold and code as the editor. A mention is stored as `[@Name](user:id)`: turn it into `<a href=\"…\" data-mention>Name</a>` (or a `span` when there is no page for the person), without the `@`. A link reads as the same token there; a span keeps the color and the icon without the tint. `==text==` marks text, as a highlighter does: for what someone still has to fill in or look at, not for a remark (that is an annotation). It is no CommonMark or GFM, so the renderer needs it too: markdown-it-mark in markdown-it, the `mark` extension in Python-Markdown's pymdown-extensions. It renders to `<mark>`, which nldd-rich-text shows in the same color. The `==` opens and closes as `_` does, so never inside a word: `a==b` stays text. A field whose renderer does not read it sets `no-text-highlight`. A variable is data the app already has, named in the text as `{{key}}`, as in a mail merge: `Je begint op {{startdatum}}.` The editor shows the value from `variables` in its place, and the stored text keeps the key, so it stays right when the value changes. A variable is one fixed piece, as a mention is: the caret steps over it, the first Backspace or Delete next to it selects it and the second removes it, and to change it you put another in its place. The app fills in the values when it renders the text, with Mustache for example. Not with a template engine that runs code, such as Jinja: the text is the user's. A variable goes in like any other text: from a typeahead whose `insert` writes `{{key}}`, with insertAtCursor(), or typed whole, when its closing braces make it one. A link destination typed without a scheme gets one when the caret leaves it: `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address gets `mailto:`. A link pasted or dropped whole gets it at once. Whatever ends its first part in a dot and letters, as a host does, gets `https://`, also `handleiding.md`, which may be a file or a site (`.md` is a top-level domain): a relative path to a file starts with `/`, `./`, `#` or `?`. Any other path (`contact`, `docs/handleiding`, `v1.2`) stays relative, `http:` or `file:` is written out, and a merge field (`{{url}}`) and a value the app sets stay as they are. The open-link badge reads every destination that way, so a renderer should too: an older value can still hold `google.com`, which a browser reads as a path under the page. A line indented four spaces stays text, unlike CommonMark, where it starts a code block: in a field for prose that is pasted or indented text, and code takes a fence. That holds whatever the line starts with, so ` - punt` is no list and ` # kop` no heading; in a list the four spaces count from the text of the item. Turn indented code off in the renderer too, so the page shows what the editor showed: `md.disable('code')` in markdown-it and markdown-it-py, for example. Text pasted at the start of a line becomes the markdown it looks like: the indent all its lines share goes, a bullet from Word or Outlook (`•` and a tab) becomes `- `, and a pasted list nests the way typing does (with indent of its own one level under the item above, without it at the level of the empty item it lands on). A list of several lines pasted at the end of a line with text starts on the next line. Cmd/Ctrl+Z brings back the text as pasted, and Cmd/Ctrl+Shift+V pastes it as it is. Nothing changes in a code block. Formatted text, from a page, a mail or a document, keeps its formatting: the editor writes it as Markdown, with its code, bold, italic, links, lists, quotes, headings and tables. That includes a list from Word or Outlook, the bold and italic Google Docs writes in its styles, and the boxes of a task list; a heading, quote, table or list pasted among text gets lines of its own, so the text around it stays out of it, and one cell of a spreadsheet comes in as its text. Bold in a heading or a header cell goes. Text whose formatting says nothing more, such as code from a code editor in its colors, comes in as it is. So does all text in code, and with Cmd/Ctrl+Shift+V. Nothing in what is pasted runs or loads: a link that would run comes in as its text. An image that is only in the clipboard comes in as its alt text, or in nldd-message-composer with `attachable` as a file it attaches.",
+          "description": "A hybrid markdown editor built on CodeMirror 6 (via NLDDCodeMirrorElement): the document stays plain markdown text, but formatting is shown inline (bold is bold, headings are larger, links are colored) while the syntax markers stay visible, only dimmed (the iA Writer / Kirby approach). No WYSIWYG tree, so the data stays portable. Framed like the other input fields by default. `embedded` drops the frame, fill, padding and focus ring, for an editor inside a composition (e.g. a message field) that owns its chrome and focus; the caret is then a prominent accent. A toolbar is markup: put an nldd-toolbar in the `toolbar` slot, or anywhere on the page inside an element with `rich-text-editor-for` set to the editor's id, and give each control a `rich-text-editor-command`. The editor runs the command, gives focus back to the text and keeps the control's state: `selected` on a toggle, a menu item or a segmented-control item, the list type on a segmented control, and `disabled` where the command cannot run. Controls without the attribute, such as a send button, are left alone. There is no built-in toolbar: which controls, in what order, is the app's. A consumer can also drive formatting itself via the command methods (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/ toggleTextHighlight/ toggleHeading/toggleBulletList/toggleTaskList/toggleQuote/toggleLink/runCommand to toggle, and setHeading/setList for picker-style \"set\" semantics), reads the active formats with getState(), listens to the state-change event to render toggle states, forwards padding clicks with focusFromPoint() and puts the caret after the last character with focusAtEnd(). Cmd/Ctrl+B/I/E/K are bound out of the box. Enter in a list or a quote puts the next marker down, and Enter on an empty item ends the list, or steps one level out of a nested one. A marker typed where the editor already put one does not stack: `- ` on a fresh `- `, or right after the bullet of an item with text, stays one bullet, `2. ` on `2. ` stays `2. `, `> ` on `> ` one quote. `1. ` on a later number starts a numbered list under the item above, and a marker of the other kind takes the place of the editor's: `1. ` on `- ` makes a numbered list at that level. Spaces typed before a marker nest it one level under the item above, at the indent markdown needs (2 spaces under `- `, 3 under `1. `); Cmd/Ctrl+] does the same, and so does a space typed before the marker of an item that is there already, the way to nest on a phone: each space one level deeper, next to a nested item above first and then under it. Backspace right after a marker is the way back: a nested item steps one level out, an item on the first level leaves the list. Cmd/Ctrl+Z brings back what was typed. Pasted text and a value the app sets stay as they are. With the marks hidden (the default) a task item (`- [ ]`, `- [x]`) reads as a box in the place of its bullet, and like every other mark shows its markdown on the line the caret is on. A click on the box checks or unchecks it without moving the caret. Cmd/Ctrl+Enter does the same for the tasks on the lines of the selection, in both syntax modes. The box is no tab stop: Tab leaves the editor. A screen reader reads \"Taak, open\" or \"Taak, afgerond\" in its place. A code block that names its language after the backticks is highlighted in it, as in nldd-code-viewer; the grammar loads with the first such block. Its opening line is the head of the block, with a \"Kopieer\" button at the right edge that copies the code without its fences and says \"Gekopieerd\" or \"Kopiëren mislukt\", as the code viewer does: the outcome stays while the pointer or the focus is on the button, and goes when you leave it, press Escape or go on in the editor. In an editable editor the button is no tab stop (select and copy is the keyboard route); read-only or disabled it can be focused. Where the browser does not allow copying (without https, or in an iframe of another site without `allow=\"clipboard-write\"`) there is no button. Commands keep focus on the editor. An inline toggle wraps the selected text (whitespace at its edges stays outside the markers), unwraps a run the caret is in, and with the caret at the very end of a run steps out of it. Bold that a typed space has broken (`**woord **`) keeps its styling while the caret is inside; the space moves outside the markers when the caret leaves. insertAtCursor(text) puts text at the caret and replaceRange(from, to, text) writes at the same clean offsets getSelection() reads. applyChanges(changes) takes text from outside, such as what a collaborator types, without moving the caret or entering the user's undo history. An @-mention typeahead (mentionSource) collapses to an atomic token, further typeahead lists on their own trigger (typeaheads) write what you tell them to, and a W3C-style annotation overlay (annotations) marks ranges with a light tint and a count badge without touching the underlying text. To show the value, render the markdown into nldd-rich-text, which uses the same type, bold and code as the editor. A mention is stored as `[@Name](user:id)`: turn it into `<a href=\"…\" data-mention>Name</a>` (or a `span` when there is no page for the person), without the `@`. A link reads as the same token there; a span keeps the color and the icon without the tint. `==text==` marks text, as a highlighter does: for what someone still has to fill in or look at, not for a remark (that is an annotation). It is no CommonMark or GFM, so the renderer needs it too: markdown-it-mark in markdown-it, the `mark` extension in Python-Markdown's pymdown-extensions. It renders to `<mark>`, which nldd-rich-text shows in the same color. The `==` opens and closes as `_` does, so never inside a word: `a==b` stays text. A field whose renderer does not read it sets `no-text-highlight`. A variable is data the app already has, named in the text as `{{key}}`, as in a mail merge: `Je begint op {{startdatum}}.` The editor shows the value from `variables` in its place, and the stored text keeps the key, so it stays right when the value changes. A variable is one fixed piece, as a mention is: the caret steps over it, the first Backspace or Delete next to it selects it and the second removes it, and to change it you put another in its place. The app fills in the values when it renders the text, with Mustache for example. Not with a template engine that runs code, such as Jinja: the text is the user's. A variable goes in like any other text: from a typeahead whose `insert` writes `{{key}}`, with insertAtCursor(), or typed whole, when its closing braces make it one. A link destination typed without a scheme gets one when the caret leaves it: `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address gets `mailto:`. A link pasted or dropped whole gets it at once. Whatever ends its first part in a dot and letters, as a host does, gets `https://`, also `handleiding.md`, which may be a file or a site (`.md` is a top-level domain): a relative path to a file starts with `/`, `./`, `#` or `?`. Any other path (`contact`, `docs/handleiding`, `v1.2`) stays relative, `http:` or `file:` is written out, and a merge field (`{{url}}`) and a value the app sets stay as they are. The open-link badge reads every destination that way, so a renderer should too: an older value can still hold `google.com`, which a browser reads as a path under the page. A line indented four spaces stays text, unlike CommonMark, where it starts a code block: in a field for prose that is pasted or indented text, and code takes a fence. That holds whatever the line starts with, so ` - punt` is no list and ` # kop` no heading; in a list the four spaces count from the text of the item. Turn indented code off in the renderer too, so the page shows what the editor showed: `md.disable('code')` in markdown-it and markdown-it-py, for example. Text pasted at the start of a line becomes the markdown it looks like: the indent all its lines share goes, a bullet from Word or Outlook (`•` and a tab) becomes `- `, and a pasted list nests the way typing does (with indent of its own one level under the item above, without it at the level of the empty item it lands on). A list of several lines pasted at the end of a line with text starts on the next line. Cmd/Ctrl+Z brings back the text as pasted, and Cmd/Ctrl+Shift+V pastes it as it is. Nothing changes in a code block. Formatted text, from a page, a mail or a document, keeps its formatting: the editor writes it as Markdown, with its code, bold, italic, links, lists, quotes, headings and tables. That includes a list from Word or Outlook, the bold and italic Google Docs writes in its styles, and the boxes of a task list; a heading, quote, table or list pasted among text gets lines of its own, so the text around it stays out of it, and one cell of a spreadsheet comes in as its text. Bold in a heading or a header cell goes. Code from a code editor comes in as it is, also with bold or italic in its colors, and so does text whose formatting says nothing more. So does all text in code, and with Cmd/Ctrl+Shift+V. Line breaks in text that keeps them, as a message in a chat, stay lines, and a code block in a pasted list item keeps its indent. Nothing in what is pasted runs or loads: a link that would run comes in as its text. An image that is only in the clipboard comes in as its alt text, or in nldd-message-composer with `attachable` as a file it attaches.",
           "name": "NLDDRichTextEditor",
           "members": [
             {
@@ -28570,7 +28570,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             },
             {
@@ -29332,7 +29332,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override the editor's assistive-tech strings (the open-in-new-tab link badge, the annotation count badge, the label of a task's box, the copy button of a code block and the text of a variable without a value). Unset keys fall back to Dutch."
             },
@@ -29512,7 +29512,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -30432,7 +30432,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -30652,7 +30652,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -30668,7 +30668,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -32302,7 +32302,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -32502,7 +32502,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -32518,7 +32518,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -33118,7 +33118,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -33242,7 +33242,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unspecified keys fall back to Dutch"
             }
@@ -33258,7 +33258,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -33411,7 +33411,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -33508,7 +33508,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (the names of the category colors); unset keys fall back to Dutch."
             }
@@ -33516,7 +33516,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -37621,7 +37621,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -37817,7 +37817,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unspecified keys fall back to Dutch."
             }
@@ -37833,7 +37833,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -38495,7 +38495,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -38626,7 +38626,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unspecified keys fall back to Dutch."
             }
@@ -38642,7 +38642,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -40608,7 +40608,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -40799,7 +40799,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -40815,7 +40815,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -41025,7 +41025,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -41104,7 +41104,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the \"opent in nieuw tabblad\" announcement)"
             }
@@ -41112,7 +41112,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -41277,7 +41277,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -41396,7 +41396,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translation overrides; unset keys fall back to Dutch. Available keys: 'components.collection.previous-action', 'components.collection.next-action', 'components.collection.load-more-action'"
             }
@@ -41404,7 +41404,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -42854,7 +42854,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -42905,7 +42905,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -42913,7 +42913,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -43056,7 +43056,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -43080,14 +43080,14 @@
               "description": "Override translation keys; unset keys fall back to the Dutch default.",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -45913,7 +45913,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -46202,7 +46202,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (sheet title fallback, dismiss label); unset keys fall back to Dutch."
             },
@@ -46222,7 +46222,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -47734,7 +47734,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -47858,7 +47858,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to the Dutch default."
             },
@@ -47873,7 +47873,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -49090,7 +49090,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -49200,7 +49200,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to the Dutch default."
             }
@@ -49208,7 +49208,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -50060,7 +50060,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -50095,7 +50095,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch. Sets the handle's accessible label."
             }
@@ -50107,7 +50107,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -50455,7 +50455,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -50611,7 +50611,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch. Sets the status that assistive tech hears"
             }
@@ -50627,7 +50627,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -51797,7 +51797,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -51973,7 +51973,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             },
             {
@@ -51996,7 +51996,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -52250,7 +52250,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -52410,7 +52410,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             },
             {
@@ -52433,7 +52433,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -52700,7 +52700,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -52788,14 +52788,14 @@
               "description": "Override translation keys; unset keys fall back to Dutch",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -52929,7 +52929,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -53009,7 +53009,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -53017,7 +53017,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -53678,7 +53678,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -53826,7 +53826,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -53838,7 +53838,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -53981,7 +53981,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -54037,7 +54037,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -54045,7 +54045,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -54198,7 +54198,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -54275,7 +54275,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -54283,7 +54283,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -54399,7 +54399,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -54460,7 +54460,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -54468,7 +54468,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -54914,7 +54914,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -55135,7 +55135,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -55143,7 +55143,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -55353,7 +55353,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -55422,7 +55422,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -55430,7 +55430,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -55593,7 +55593,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -55616,7 +55616,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to the Dutch default."
             }
@@ -55624,7 +55624,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -55874,7 +55874,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -55924,7 +55924,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translation overrides; unset keys fall back to Dutch. Available keys: 'components.document-tab-bar.show-more-tabs-action' (default: 'Toon meer tabbladen')"
             }
@@ -55932,7 +55932,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -56329,7 +56329,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -56480,7 +56480,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the \"opent in nieuw tabblad\" announcement); unset keys fall back to Dutch."
             }
@@ -56492,7 +56492,7 @@
             },
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -56929,7 +56929,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -56970,14 +56970,14 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -57089,7 +57089,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -57148,7 +57148,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Translations; unspecified keys fall back to Dutch"
             }
@@ -57156,7 +57156,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -57233,7 +57233,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -57265,14 +57265,14 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -57574,7 +57574,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -57654,7 +57654,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys (e.g. the overflow button label); unset keys fall back to Dutch."
             }
@@ -57662,7 +57662,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -57987,7 +57987,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -58100,14 +58100,14 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -58436,7 +58436,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -58510,7 +58510,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -58518,7 +58518,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -58683,7 +58683,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -58793,14 +58793,14 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -58929,7 +58929,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -59021,7 +59021,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -59029,7 +59029,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -59407,7 +59407,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -59493,14 +59493,14 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -59870,7 +59870,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -59938,7 +59938,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -59946,7 +59946,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -60316,7 +60316,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -60444,7 +60444,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -60452,7 +60452,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -60756,7 +60756,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -60905,7 +60905,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -60913,7 +60913,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -61322,7 +61322,7 @@
               "attribute": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               }
             }
           ],
@@ -61345,7 +61345,7 @@
               "fieldName": "translations",
               "inheritedFrom": {
                 "name": "withTranslations",
-                "module": "src/utilities/with-translations.ts"
+                "module": "src/utilities/translations-mixin.ts"
               },
               "description": "Override translation keys; unset keys fall back to Dutch"
             }
@@ -61353,7 +61353,7 @@
           "mixins": [
             {
               "name": "withTranslations",
-              "module": "/src/utilities/with-translations.js"
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {
@@ -61450,46 +61450,6 @@
           "declaration": {
             "name": "afterParse",
             "module": "src/utilities/after-parse.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/ancestor-scroll.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "onAncestorScroll",
-          "return": {
-            "type": {
-              "text": ""
-            }
-          },
-          "parameters": [
-            {
-              "name": "element",
-              "type": {
-                "text": "Element"
-              }
-            },
-            {
-              "name": "handler",
-              "type": {
-                "text": "() => void"
-              }
-            }
-          ],
-          "description": "Calls `handler` whenever something that scrolls `element` scrolls.\n\nA scroll event does not leave its shadow root, so a capturing listener on\nthe document never hears a scroller inside a component, such as the content\nof `nldd-page`. This listens on each scrolling ancestor of `element`\ninstead, across shadow roots and slots, and on the window.\n\nThe ancestors are the ones at the time of the call: listen while something\nshows and stop when it goes."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "onAncestorScroll",
-          "declaration": {
-            "name": "onAncestorScroll",
-            "module": "src/utilities/ancestor-scroll.ts"
           }
         }
       ]
@@ -61682,102 +61642,6 @@
           "declaration": {
             "name": "stopAutoloader",
             "module": "src/utilities/autoloader.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/carried-context.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "langOf",
-          "return": {
-            "type": {
-              "text": "string | null"
-            }
-          },
-          "parameters": [
-            {
-              "name": "el",
-              "type": {
-                "text": "Element"
-              }
-            }
-          ],
-          "description": "The language of an element, looking past shadow roots to their hosts."
-        },
-        {
-          "kind": "function",
-          "name": "carryContext",
-          "return": {
-            "type": {
-              "text": "void"
-            }
-          },
-          "parameters": [
-            {
-              "name": "element",
-              "type": {
-                "text": "HTMLElement"
-              }
-            },
-            {
-              "name": "origin",
-              "type": {
-                "text": "Element | null"
-              }
-            },
-            {
-              "name": "{ scheme: withScheme = true }",
-              "default": "{}"
-            }
-          ],
-          "description": "Gives `element` the color scheme and language of `origin`. Call it each time\nthe element shows, since the page around the origin may have changed.\n\nReading the color scheme takes `getComputedStyle`, which recalculates the\nstyles of the page when they are dirty. An element nobody sees, such as the\nhidden description of a tooltip, only needs the language: pass\n`{ scheme: false }` and nothing is recalculated."
-        },
-        {
-          "kind": "function",
-          "name": "releaseContext",
-          "return": {
-            "type": {
-              "text": "void"
-            }
-          },
-          "parameters": [
-            {
-              "name": "element",
-              "type": {
-                "text": "HTMLElement"
-              }
-            }
-          ],
-          "description": "Takes back what `carryContext` wrote, for an element returned to its place."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "langOf",
-          "declaration": {
-            "name": "langOf",
-            "module": "src/utilities/carried-context.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "carryContext",
-          "declaration": {
-            "name": "carryContext",
-            "module": "src/utilities/carried-context.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "releaseContext",
-          "declaration": {
-            "name": "releaseContext",
-            "module": "src/utilities/carried-context.ts"
           }
         }
       ]
@@ -63582,6 +63446,102 @@
           "declaration": {
             "name": "forceScrollLayerRepaint",
             "module": "src/utilities/color-scheme-repaint.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/context-carry.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "langOf",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "el",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "The language of an element, looking past shadow roots to their hosts."
+        },
+        {
+          "kind": "function",
+          "name": "carryContext",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "element",
+              "type": {
+                "text": "HTMLElement"
+              }
+            },
+            {
+              "name": "origin",
+              "type": {
+                "text": "Element | null"
+              }
+            },
+            {
+              "name": "{ scheme: withScheme = true }",
+              "default": "{}"
+            }
+          ],
+          "description": "Gives `element` the color scheme and language of `origin`. Call it each time\nthe element shows, since the page around the origin may have changed.\n\nReading the color scheme takes `getComputedStyle`, which recalculates the\nstyles of the page when they are dirty. An element nobody sees, such as the\nhidden description of a tooltip, only needs the language: pass\n`{ scheme: false }` and nothing is recalculated."
+        },
+        {
+          "kind": "function",
+          "name": "releaseContext",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "element",
+              "type": {
+                "text": "HTMLElement"
+              }
+            }
+          ],
+          "description": "Takes back what `carryContext` wrote, for an element returned to its place."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "langOf",
+          "declaration": {
+            "name": "langOf",
+            "module": "src/utilities/context-carry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "carryContext",
+          "declaration": {
+            "name": "carryContext",
+            "module": "src/utilities/context-carry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "releaseContext",
+          "declaration": {
+            "name": "releaseContext",
+            "module": "src/utilities/context-carry.ts"
           }
         }
       ]
@@ -67721,7 +67681,7 @@
               }
             }
           ],
-          "description": "HTML from the clipboard as Markdown, or null when it says nothing plain text\ncannot, so the text is pasted as it is: code from an editor comes as `<div>`\nand `<span>` with colors. It is parsed in a document of its own, where\nnothing runs or loads, and stays there. Nothing in it is drawn, so what\ntoPlainHtml() reads from the page is read from its markup: what is no text,\nwhat is hidden, and bold that draws nothing, as the `<b>` Google Docs puts\naround all it copies. Formatting in the style of a span counts, as Google\nDocs writes it, and so do the paragraphs Word and Outlook write as a list.\nThe text of a button stays, as the name of who wrote a message in a chat;\nthe box of a task stays too. A table of one cell is its text."
+          "description": "HTML from the clipboard as Markdown, or null when it says nothing plain text\ncannot, so the text is pasted as it is: code from an editor comes as `<div>`\nand `<span>` with colors. Text in `white-space: pre` is code from an editor\ntoo, also with bold or italic in it, and is pasted as it is; line breaks in\ntext that keeps them in `pre-wrap` stay lines. It is parsed in a document of its own, where\nnothing runs or loads, and stays there. Nothing in it is drawn, so what\ntoPlainHtml() reads from the page is read from its markup: what is no text,\nwhat is hidden, and bold that draws nothing, as the `<b>` Google Docs puts\naround all it copies. Formatting in the style of a span counts, as Google\nDocs writes it, and so do the paragraphs Word and Outlook write as a list.\nThe text of a button stays, as the name of who wrote a message in a chat;\nthe box of a task stays too. A table of one cell is its text."
         }
       ],
       "exports": [
@@ -67836,84 +67796,6 @@
           "declaration": {
             "name": "textWithBreaks",
             "module": "src/utilities/markdown-from-html.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/nodes-to-plain-html.ts",
-      "declarations": [
-        {
-          "kind": "variable",
-          "name": "SKIPPED",
-          "default": "new Set(['style', 'script', 'template', 'button', 'input', 'select', 'textarea', 'svg', 'video', 'audio', 'iframe', 'object', 'nldd-icon'])",
-          "description": "What is no text: a control, a drawing, a player."
-        },
-        {
-          "kind": "function",
-          "name": "toPlainHtml",
-          "return": {
-            "type": {
-              "text": "DocumentFragment"
-            }
-          },
-          "parameters": [
-            {
-              "name": "nodes",
-              "type": {
-                "text": "Iterable<Node>"
-              }
-            },
-            {
-              "name": "{ tasks = false }",
-              "default": "{}"
-            }
-          ],
-          "description": "What these nodes say, as HTML without anything of the page: no classes,\nstyles, controls or components, for the clipboard or for `toMarkdown()`. Of a\ncomponent it takes what is drawn, through its shadow root. The box of a task is\nthe character for it, or with `tasks` a checkbox, which `toMarkdown()` writes\nas `[x]`."
-        },
-        {
-          "kind": "function",
-          "name": "toPlainText",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "nodes",
-              "type": {
-                "text": "Iterable<Node>"
-              }
-            }
-          ],
-          "description": "What these nodes say as one line of text, for a voice: an image says its\n`alt`."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "SKIPPED",
-          "declaration": {
-            "name": "SKIPPED",
-            "module": "src/utilities/nodes-to-plain-html.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "toPlainHtml",
-          "declaration": {
-            "name": "toPlainHtml",
-            "module": "src/utilities/nodes-to-plain-html.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "toPlainText",
-          "declaration": {
-            "name": "toPlainText",
-            "module": "src/utilities/nodes-to-plain-html.ts"
           }
         }
       ]
@@ -69370,6 +69252,84 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/plain-html-from-nodes.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "SKIPPED",
+          "default": "new Set(['style', 'script', 'template', 'button', 'input', 'select', 'textarea', 'svg', 'video', 'audio', 'iframe', 'object', 'nldd-icon'])",
+          "description": "What is no text: a control, a drawing, a player."
+        },
+        {
+          "kind": "function",
+          "name": "toPlainHtml",
+          "return": {
+            "type": {
+              "text": "DocumentFragment"
+            }
+          },
+          "parameters": [
+            {
+              "name": "nodes",
+              "type": {
+                "text": "Iterable<Node>"
+              }
+            },
+            {
+              "name": "{ tasks = false }",
+              "default": "{}"
+            }
+          ],
+          "description": "What these nodes say, as HTML without anything of the page: no classes,\nstyles, controls or components, for the clipboard or for `toMarkdown()`. Of a\ncomponent it takes what is drawn, through its shadow root. The box of a task is\nthe character for it, or with `tasks` a checkbox, which `toMarkdown()` writes\nas `[x]`."
+        },
+        {
+          "kind": "function",
+          "name": "toPlainText",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "nodes",
+              "type": {
+                "text": "Iterable<Node>"
+              }
+            }
+          ],
+          "description": "What these nodes say as one line of text, for a voice: an image says its\n`alt`."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SKIPPED",
+          "declaration": {
+            "name": "SKIPPED",
+            "module": "src/utilities/plain-html-from-nodes.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "toPlainHtml",
+          "declaration": {
+            "name": "toPlainHtml",
+            "module": "src/utilities/plain-html-from-nodes.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "toPlainText",
+          "declaration": {
+            "name": "toPlainText",
+            "module": "src/utilities/plain-html-from-nodes.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/press-feedback.ts",
       "declarations": [
         {
@@ -70000,6 +69960,46 @@
           "declaration": {
             "name": "sameItems",
             "module": "src/utilities/same-items.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/scroll-ancestor.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "onAncestorScroll",
+          "return": {
+            "type": {
+              "text": ""
+            }
+          },
+          "parameters": [
+            {
+              "name": "element",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "handler",
+              "type": {
+                "text": "() => void"
+              }
+            }
+          ],
+          "description": "Calls `handler` whenever something that scrolls `element` scrolls.\n\nA scroll event does not leave its shadow root, so a capturing listener on\nthe document never hears a scroller inside a component, such as the content\nof `nldd-page`. This listens on each scrolling ancestor of `element`\ninstead, across shadow roots and slots, and on the window.\n\nThe ancestors are the ones at the time of the call: listen while something\nshows and stop when it goes."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "onAncestorScroll",
+          "declaration": {
+            "name": "onAncestorScroll",
+            "module": "src/utilities/scroll-ancestor.ts"
           }
         }
       ]
@@ -70961,6 +70961,62 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/translations-mixin.ts",
+      "declarations": [
+        {
+          "kind": "mixin",
+          "description": "Mixin that adds i18n to a LitElement component: a `translations` property for\noverriding defaults, and a `_t()` method for lookups.\n\nGeneric over its base, so it keeps that base's type. It composes on a plain\nLitElement, or on a richer base such as a form-associated one, and in either\nposition in a mixin chain: the base's own members stay visible on the result.",
+          "name": "withTranslations",
+          "members": [
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "Base",
+              "type": {
+                "text": "TBase"
+              }
+            },
+            {
+              "name": "defaults",
+              "type": {
+                "text": "T"
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "withTranslations",
+          "declaration": {
+            "name": "withTranslations",
+            "module": "src/utilities/translations-mixin.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/translations.ts",
       "declarations": [
         {
@@ -71260,62 +71316,6 @@
           "declaration": {
             "name": "VisibilityMixin",
             "module": "src/utilities/visibility-mixin.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/with-translations.ts",
-      "declarations": [
-        {
-          "kind": "mixin",
-          "description": "Mixin that adds i18n to a LitElement component: a `translations` property for\noverriding defaults, and a `_t()` method for lookups.\n\nGeneric over its base, so it keeps that base's type. It composes on a plain\nLitElement, or on a richer base such as a form-associated one, and in either\nposition in a mixin chain: the base's own members stay visible on the result.",
-          "name": "withTranslations",
-          "members": [
-            {
-              "kind": "field",
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "attribute": "translations"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "translations",
-              "type": {
-                "text": "Partial<T>"
-              },
-              "default": "{}",
-              "fieldName": "translations"
-            }
-          ],
-          "parameters": [
-            {
-              "name": "Base",
-              "type": {
-                "text": "TBase"
-              }
-            },
-            {
-              "name": "defaults",
-              "type": {
-                "text": "T"
-              }
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "withTranslations",
-          "declaration": {
-            "name": "withTranslations",
-            "module": "src/utilities/with-translations.ts"
           }
         }
       ]
