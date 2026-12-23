@@ -892,7 +892,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const item = event.target as HTMLElement;
 		// Text selected in a field is no choice.
 		if (!(event instanceof CustomEvent)) return;
-		if (event.composedPath().some((node) => node instanceof NLDDMenu && node.variant === 'popover')) return;
+		// A popover menu, this one or one it hangs in, closes only through close().
+		// A plain menu inside it still closes on its own items.
+		const path = event.composedPath();
+		if (path.slice(0, path.indexOf(this) + 1).some((node) => node instanceof NLDDMenu && node.variant === 'popover')) return;
 		// A select without a press first, from a screen reader or a script, is no tap.
 		const pressedByTouch = this._pressedByTouch;
 		this._pressedByTouch = false;

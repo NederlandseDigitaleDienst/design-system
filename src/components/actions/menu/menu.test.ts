@@ -4584,9 +4584,15 @@ describe('nldd-menu variant="popover"', () => {
 		own.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
 		submenu.querySelector('#popover-variant-tabs')!.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
 		const inner = submenu.querySelector<HTMLElement>(':scope > nldd-menu')!;
+		submenu.querySelector<HTMLElement>('#popover-variant-inner-anchor')!.click();
+		await until(() => inner.matches(':popover-open'));
+		// The menu takes its opening from the toggle event, a task later.
+		await new Promise((resolve) => setTimeout(resolve, 50));
 		inner.querySelector('nldd-menu-item')!.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
 		// Past the blink of a chosen item.
 		await new Promise((resolve) => setTimeout(resolve, 700));
+		// A plain menu in it closes on its own item, as anywhere else.
+		expect(inner.matches(':popover-open')).toBe(false);
 		expect(submenu.matches(':popover-open')).toBe(true);
 		expect(root.matches(':popover-open')).toBe(true);
 		submenu.close();
