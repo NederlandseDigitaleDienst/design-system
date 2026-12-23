@@ -6695,7 +6695,7 @@
           ],
           "superclass": {
             "name": "NLDDCodeMirrorElement",
-            "module": "/src/utilities/codemirror/codemirror-element.js"
+            "module": "/src/utilities/codemirror-element.js"
           },
           "tagName": "nldd-code-viewer",
           "customElement": true,
@@ -13918,7 +13918,7 @@
               "description": "The element the description belongs to. Override where it differs.\n\nPublic rather than protected because TypeScript refuses to emit a\ndeclaration for an anonymous class with protected members, and a mixin\nreturns exactly that. Same reason `formValue()` is public in\nFormAssociated.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14003,7 +14003,7 @@
               },
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14031,7 +14031,7 @@
               ],
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14080,7 +14080,7 @@
               "description": "The value submitted under `name`; `null` submits nothing. Override.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14313,7 +14313,7 @@
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14327,7 +14327,7 @@
               "description": "Says this is the control an nldd-form-field is about, so the field can\nfind it, name it and move focus into it. See nldd-form-field.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14341,7 +14341,7 @@
               "description": "Says you type in this control, so focus moved into it by script keeps\nits ring after a click too, as a text field does. See focusAsLastInput.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14354,7 +14354,7 @@
               "attribute": "value",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14367,7 +14367,7 @@
               "attribute": "input-id",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14381,7 +14381,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14395,7 +14395,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14409,7 +14409,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14423,7 +14423,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14437,7 +14437,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14450,7 +14450,7 @@
               "attribute": "rows",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14463,7 +14463,7 @@
               "attribute": "accessible-label",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14478,7 +14478,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -14492,7 +14492,7 @@
               "description": "Focus the editor with the caret after the last character, as it is after\ntyping the text. For a field that opens with text to change in it, such as\na message in nldd-message that is being edited.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             }
           ],
@@ -14580,7 +14580,7 @@
               "fieldName": "value",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Editor content"
             },
@@ -14593,7 +14593,7 @@
               "fieldName": "inputId",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Sets the id on the editable element. Set automatically by nldd-form-field."
             },
@@ -14606,7 +14606,7 @@
               "fieldName": "placeholder",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Placeholder text shown while empty"
             },
@@ -14619,7 +14619,7 @@
               "fieldName": "disabled",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Disabled state"
             },
@@ -14632,7 +14632,7 @@
               "fieldName": "name",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Field name for form submission"
             },
@@ -14645,7 +14645,7 @@
               "fieldName": "readonly",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Readonly state (focusable and selectable, not editable)"
             },
@@ -14658,7 +14658,7 @@
               "fieldName": "required",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Required state"
             },
@@ -14671,7 +14671,7 @@
               "fieldName": "rows",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Minimum visible rows (the floor in every resize mode). Default: 6."
             },
@@ -14684,7 +14684,7 @@
               "fieldName": "accessibleLabel",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Accessible label forwarded to the editor. Set automatically by nldd-form-field."
             },
@@ -14698,13 +14698,13 @@
               "fieldName": "invalid",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             }
           ],
           "superclass": {
             "name": "NLDDCodeMirrorInput",
-            "module": "/src/utilities/codemirror/codemirror-input.js"
+            "module": "/src/utilities/codemirror-input.js"
           },
           "tagName": "nldd-code-editor",
           "customElement": true,
@@ -14794,7 +14794,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -16062,7 +16062,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -20063,7 +20063,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -20937,7 +20937,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -21876,7 +21876,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -28627,7 +28627,7 @@
               "description": "The element the description belongs to. Override where it differs.\n\nPublic rather than protected because TypeScript refuses to emit a\ndeclaration for an anonymous class with protected members, and a mixin\nreturns exactly that. Same reason `formValue()` is public in\nFormAssociated.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -28712,7 +28712,7 @@
               },
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -28740,7 +28740,7 @@
               ],
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -28789,7 +28789,7 @@
               "description": "The value submitted under `name`; `null` submits nothing. Override.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29022,7 +29022,7 @@
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29036,7 +29036,7 @@
               "description": "Says this is the control an nldd-form-field is about, so the field can\nfind it, name it and move focus into it. See nldd-form-field.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29050,7 +29050,7 @@
               "description": "Says you type in this control, so focus moved into it by script keeps\nits ring after a click too, as a text field does. See focusAsLastInput.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29063,7 +29063,7 @@
               "attribute": "value",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29076,7 +29076,7 @@
               "attribute": "input-id",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29090,7 +29090,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29104,7 +29104,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29118,7 +29118,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29132,7 +29132,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29146,7 +29146,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29159,7 +29159,7 @@
               "attribute": "rows",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29172,7 +29172,7 @@
               "attribute": "accessible-label",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29187,7 +29187,7 @@
               "reflects": true,
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29201,7 +29201,7 @@
               "description": "Focus the editor with the caret after the last character, as it is after\ntyping the text. For a field that opens with text to change in it, such as\na message in nldd-message that is being edited.",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             }
           ],
@@ -29371,7 +29371,7 @@
               "fieldName": "value",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Editor content (markdown). A value the app sets is kept as it is: the editor keeps the numbers of a numbered list in sequence while the user edits that list, not when the value is set. Only the part that differs changes, so the caret and the selection stay with their text, and the change stays out of the undo history."
             },
@@ -29384,7 +29384,7 @@
               "fieldName": "inputId",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Sets the id on the editable element. Set automatically by nldd-form-field."
             },
@@ -29397,7 +29397,7 @@
               "fieldName": "placeholder",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Placeholder text shown while empty"
             },
@@ -29410,7 +29410,7 @@
               "fieldName": "disabled",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Disabled state"
             },
@@ -29423,7 +29423,7 @@
               "fieldName": "name",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Field name for form submission"
             },
@@ -29436,7 +29436,7 @@
               "fieldName": "readonly",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Readonly state (focusable and selectable, not editable)"
             },
@@ -29449,7 +29449,7 @@
               "fieldName": "required",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Required state"
             },
@@ -29462,7 +29462,7 @@
               "fieldName": "rows",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Minimum visible rows (the floor in every resize mode). Default: 6."
             },
@@ -29475,7 +29475,7 @@
               "fieldName": "accessibleLabel",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               },
               "description": "Accessible label forwarded to the editor. Set automatically by nldd-form-field."
             },
@@ -29489,7 +29489,7 @@
               "fieldName": "invalid",
               "inheritedFrom": {
                 "name": "NLDDCodeMirrorInput",
-                "module": "src/utilities/codemirror/codemirror-input.ts"
+                "module": "src/utilities/codemirror-input.ts"
               }
             },
             {
@@ -29517,7 +29517,7 @@
           ],
           "superclass": {
             "name": "NLDDCodeMirrorInput",
-            "module": "/src/utilities/codemirror/codemirror-input.js"
+            "module": "/src/utilities/codemirror-input.js"
           },
           "tagName": "nldd-rich-text-editor",
           "customElement": true,
@@ -29794,7 +29794,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -35711,7 +35711,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -37019,7 +37019,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -40004,7 +40004,7 @@
               },
               "static": true,
               "default": "true",
-              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/implicit-submission.ts."
+              "description": "Counts for the implicit-submission rule: a single-line field where Enter\nwould submit the form. See utilities/form-implicit-submission.ts."
             },
             {
               "kind": "field",
@@ -61496,11 +61496,11 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/autofocus.ts",
+      "path": "src/utilities/attribute-owned.ts",
       "declarations": [
         {
           "kind": "function",
-          "name": "focusAutofocusTarget",
+          "name": "setOwnedAttribute",
           "return": {
             "type": {
               "text": ""
@@ -61508,22 +61508,75 @@
           },
           "parameters": [
             {
-              "name": "host",
+              "name": "el",
               "type": {
                 "text": "Element"
               }
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "applied",
+              "type": {
+                "text": "string | null"
+              },
+              "description": "what this component wrote here last time, or null"
             }
           ],
-          "description": "Focus the `[autofocus]` element inside an overlay, if there is one.\n\nThe browser's own autofocus only reaches natively focusable elements. A\ndesign-system field is a custom element whose input sits in its shadow root,\nso `<nldd-text-field autofocus>` would be skipped entirely and the overlay\nwould open with focus on the dialog. Calling `focus()` on the host covers\nboth: our components forward it inward, and for a native element the browser\nhas already done it, which makes the second call a no-op.\n\nCustom elements may not have rendered yet when an overlay opens right after\nan htmx swap, so a component that exposes `updateComplete` gets a second\nattempt once it has."
+          "description": "An attribute one component hands to another without overruling what is\nalready there.\n\nThe closer to the control, the more specific, so the heavier it weighs. An\n`aria-label` on a slotted `<select>` beats the `accessible-label` on the\nwrapper around it, which beats the caption of the `nldd-form-field` above\nthat. Every layer does two things and no more: it fills a gap, and it takes\nback only what it wrote itself.\n\nWithout that second half a component reads \"I have no name to give\" as\n\"remove the name that is there\", which is how a documented way of naming a\ncontrol quietly stopped working."
         }
       ],
       "exports": [
         {
           "kind": "js",
-          "name": "focusAutofocusTarget",
+          "name": "setOwnedAttribute",
           "declaration": {
-            "name": "focusAutofocusTarget",
-            "module": "src/utilities/autofocus.ts"
+            "name": "setOwnedAttribute",
+            "module": "src/utilities/attribute-owned.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/attribute-reflect.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "reflectNonDefault",
+          "return": {
+            "type": {
+              "text": "ComplexAttributeConverter<T>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "defaultValue",
+              "type": {
+                "text": "T"
+              }
+            }
+          ],
+          "description": "A Lit attribute converter for a reflected property whose DEFAULT value should\nnot appear in the DOM. Works for an enum (a string union) and for a number.\n\nIt reflects any non-default value to the attribute (so `:host([prop=\"x\"])`\nstyling and framework property binding keep working), but maps the default to\n*no* attribute (`toAttribute` returns null), so the DOM isn't polluted with a\nredundant `prop=\"<default>\"` on every instance. `undefined` and `null`, which\na framework passes for a prop that is left out, get no attribute either.\n\nPair it with `reflect: true`. The component's default styling must then live\non the bare `:host` (not `:host([prop=\"<default>\"])`), since a default-valued\nelement carries no attribute to select on.\n\nKnown edge: if markup writes the default *explicitly* (e.g. `<nldd-button\nsize=\"md\">`), `fromAttribute` resolves the property to the value it already\nholds, so Lit's default `hasChanged` sees no change, schedules no update, and\n`toAttribute` never runs to strip the attribute — so that one authored default\nattribute stays in the DOM. Visual behavior is unaffected (styling keys off the\nbare `:host`); it only matters to code matching `[prop=\"<default>\"]`, which\nshould read the property instead. Not worth a fragile `hasChanged` workaround."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "reflectNonDefault",
+          "declaration": {
+            "name": "reflectNonDefault",
+            "module": "src/utilities/attribute-reflect.ts"
           }
         }
       ]
@@ -62312,7 +62365,7 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/codemirror/codemirror-input.ts",
+      "path": "src/utilities/codemirror-input.ts",
       "declarations": [
         {
           "kind": "class",
@@ -63458,7 +63511,7 @@
           ],
           "superclass": {
             "name": "NLDDCodeMirrorElement",
-            "module": "/src/utilities/codemirror/codemirror-element.js"
+            "module": "/src/utilities/codemirror-element.js"
           }
         }
       ],
@@ -63468,7 +63521,7 @@
           "name": "NLDDCodeMirrorInput",
           "declaration": {
             "name": "NLDDCodeMirrorInput",
-            "module": "src/utilities/codemirror/codemirror-input.ts"
+            "module": "src/utilities/codemirror-input.ts"
           }
         }
       ]
@@ -63712,74 +63765,115 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/deep-active-element.ts",
+      "path": "src/utilities/date-bound.ts",
       "declarations": [
         {
           "kind": "function",
-          "name": "deepActiveElement",
+          "name": "isRealDate",
           "return": {
             "type": {
-              "text": "HTMLElement | null"
-            }
-          },
-          "description": "The element that really holds focus, inside any shadow roots.\n`document.activeElement` only names the outermost shadow host."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "deepActiveElement",
-          "declaration": {
-            "name": "deepActiveElement",
-            "module": "src/utilities/deep-active-element.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/defer-focus.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "deferFocus",
-          "return": {
-            "type": {
-              "text": ""
+              "text": "boolean"
             }
           },
           "parameters": [
             {
-              "name": "host",
+              "name": "year",
               "type": {
-                "text": "LitElement"
+                "text": "number"
               }
             },
             {
-              "name": "options",
-              "optional": true,
+              "name": "month",
               "type": {
-                "text": "FocusOptions"
+                "text": "number"
               }
             },
             {
-              "name": "again",
-              "default": "() => host.focus(options)",
+              "name": "day",
               "type": {
-                "text": "() => void"
+                "text": "number"
               }
             }
           ],
-          "description": "Holds on to a `focus()` that comes before the first render.\n\nA component that hands focus to an element in its shadow root has nothing to\nhand it to until it has rendered, so `focus()` right after the element is put\nin the page did nothing. A site that copies a field and focuses the copy then\nleaves focus where it was. This runs the call again once the component has\nrendered, unless focus has moved on in the meantime: a later `focus()` on\nsomething else wins, as it would have without the wait.\n\nCall it first in an overridden `focus()`, and return when it says it waits:\n\n```ts\noverride focus(options?: FocusOptions): void {\n  if (deferFocus(this, options)) return;\n  this._input?.focus(options);\n}\n```\n\nAnother method that focuses, such as `focusAtEnd()`, gives itself as `again`."
+          "description": "Guards against month/day overflow: new Date(2026, 1, 31) silently becomes March 3."
+        },
+        {
+          "kind": "function",
+          "name": "toIso",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "year",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "month",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "day",
+              "type": {
+                "text": "number"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "resolveDateBound",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "raw",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "today",
+              "default": "new Date()",
+              "type": {
+                "text": "Date"
+              }
+            }
+          ]
         }
       ],
       "exports": [
         {
           "kind": "js",
-          "name": "deferFocus",
+          "name": "isRealDate",
           "declaration": {
-            "name": "deferFocus",
-            "module": "src/utilities/defer-focus.ts"
+            "name": "isRealDate",
+            "module": "src/utilities/date-bound.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "toIso",
+          "declaration": {
+            "name": "toIso",
+            "module": "src/utilities/date-bound.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveDateBound",
+          "declaration": {
+            "name": "resolveDateBound",
+            "module": "src/utilities/date-bound.ts"
           }
         }
       ]
@@ -64093,40 +64187,6 @@
           "declaration": {
             "name": "DescribedBy",
             "module": "src/utilities/described-by-mixin.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/dismiss-from-top-title-bar.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "isDismissFromTopTitleBar",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "parameters": [
-            {
-              "name": "e",
-              "type": {
-                "text": "Event"
-              }
-            }
-          ],
-          "description": "True when a bubbling `dismiss` event originates from an `nldd-top-title-bar`'s\nclose button.\n\nOverlay containers (`nldd-sheet`, `nldd-window`, `nldd-popover`, and the sheets\nof `nldd-navigation-split-view`) listen for bubbling `dismiss` events to close\nthemselves. But nested components fire their own `dismiss` for their own\nelement — an `nldd-token`'s remove button, an `nldd-banner`, an\n`nldd-document-tab-bar` — and those must NOT close the container. Only the\ncontainer's own top-title-bar dismiss should. This shared check keeps that rule\nidentical across every overlay container.\n\nLimitation: it matches ANY nldd-top-title-bar in the composed path, not\nspecifically the container's own. That is correct for today's one-title-bar-per\n-container usage; a nested composition with more than one title bar (a sheet\ninside a sheet, each with its own) would need the inner container to\nstopPropagation on its own dismiss so it doesn't also reach the outer one."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "isDismissFromTopTitleBar",
-          "declaration": {
-            "name": "isDismissFromTopTitleBar",
-            "module": "src/utilities/dismiss-from-top-title-bar.ts"
           }
         }
       ]
@@ -64503,94 +64563,6 @@
           "declaration": {
             "name": "emojiText",
             "module": "src/utilities/emoji-text.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/field-button-controller.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "The `button` slot of a text field: gives the button a size one step below\nthe field, so it sits inside the border, and disables it with the field.\nUsed by nldd-text-field and nldd-multi-line-text-field, and for its\n`attachment-action`, `start` and `end` slots by nldd-message-composer.",
-          "name": "FieldButtonController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "hasButton",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the slot holds anything, so an empty one reserves no space."
-            },
-            {
-              "kind": "field",
-              "name": "_sized",
-              "privacy": "private",
-              "default": "new WeakSet<Element>()",
-              "description": "Buttons whose size the field has set, so a size of their own can be told apart."
-            },
-            {
-              "kind": "field",
-              "name": "_disabled",
-              "privacy": "private",
-              "default": "new WeakSet<Element>()",
-              "description": "Buttons the field disabled, so it only enables what it disabled itself."
-            },
-            {
-              "kind": "field",
-              "name": "size",
-              "type": {
-                "text": "'sm' | 'xs'"
-              },
-              "description": "The size a slotted button gets: `sm` in a field of `md`, `xs` in one of `sm`.",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "_buttons",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "Element[]"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "hostUpdated",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleSlotChange"
-            },
-            {
-              "kind": "method",
-              "name": "_sync",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "FieldButtonController",
-          "declaration": {
-            "name": "FieldButtonController",
-            "module": "src/utilities/field-button-controller.ts"
           }
         }
       ]
@@ -65095,6 +65067,327 @@
           "declaration": {
             "name": "lineFitter",
             "module": "src/utilities/file-name.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/focus-autofocus.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "focusAutofocusTarget",
+          "return": {
+            "type": {
+              "text": ""
+            }
+          },
+          "parameters": [
+            {
+              "name": "host",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "Focus the `[autofocus]` element inside an overlay, if there is one.\n\nThe browser's own autofocus only reaches natively focusable elements. A\ndesign-system field is a custom element whose input sits in its shadow root,\nso `<nldd-text-field autofocus>` would be skipped entirely and the overlay\nwould open with focus on the dialog. Calling `focus()` on the host covers\nboth: our components forward it inward, and for a native element the browser\nhas already done it, which makes the second call a no-op.\n\nCustom elements may not have rendered yet when an overlay opens right after\nan htmx swap, so a component that exposes `updateComplete` gets a second\nattempt once it has."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "focusAutofocusTarget",
+          "declaration": {
+            "name": "focusAutofocusTarget",
+            "module": "src/utilities/focus-autofocus.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/focus-deep-active-element.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "deepActiveElement",
+          "return": {
+            "type": {
+              "text": "HTMLElement | null"
+            }
+          },
+          "description": "The element that really holds focus, inside any shadow roots.\n`document.activeElement` only names the outermost shadow host."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "deepActiveElement",
+          "declaration": {
+            "name": "deepActiveElement",
+            "module": "src/utilities/focus-deep-active-element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/focus-defer.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "deferFocus",
+          "return": {
+            "type": {
+              "text": ""
+            }
+          },
+          "parameters": [
+            {
+              "name": "host",
+              "type": {
+                "text": "LitElement"
+              }
+            },
+            {
+              "name": "options",
+              "optional": true,
+              "type": {
+                "text": "FocusOptions"
+              }
+            },
+            {
+              "name": "again",
+              "default": "() => host.focus(options)",
+              "type": {
+                "text": "() => void"
+              }
+            }
+          ],
+          "description": "Holds on to a `focus()` that comes before the first render.\n\nA component that hands focus to an element in its shadow root has nothing to\nhand it to until it has rendered, so `focus()` right after the element is put\nin the page did nothing. A site that copies a field and focuses the copy then\nleaves focus where it was. This runs the call again once the component has\nrendered, unless focus has moved on in the meantime: a later `focus()` on\nsomething else wins, as it would have without the wait.\n\nCall it first in an overridden `focus()`, and return when it says it waits:\n\n```ts\noverride focus(options?: FocusOptions): void {\n  if (deferFocus(this, options)) return;\n  this._input?.focus(options);\n}\n```\n\nAnother method that focuses, such as `focusAtEnd()`, gives itself as `again`."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "deferFocus",
+          "declaration": {
+            "name": "deferFocus",
+            "module": "src/utilities/focus-defer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/focus-return.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "returnFocus",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "target",
+              "type": {
+                "text": "HTMLElement | null | undefined"
+              }
+            },
+            {
+              "name": "overlay",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "Hands focus back to `target` once `overlay` (a popover, menu, sheet or window)\nhas closed. Call it after the close, with the element that had focus when the\noverlay opened.\n\n- Focus the user moved elsewhere, by a click into a field or Tab out of the\n  overlay, stays there. Only focus still in the overlay, on nothing, or on\n  `target` itself is handed back.\n- After the keyboard, `target` gets a plain `focus()` and its ring.\n- After a mouse or a finger, it gets no ring. The browser's own close step\n  has often moved focus back already, and WebKit draws a ring for that\n  script focus. A second `focus()` would be a no-op, so it blurs first and\n  focuses with `focusVisible: false`. Chromium leaves the ring off itself.\n  A text field keeps its ring, as it does on any click."
+        },
+        {
+          "kind": "function",
+          "name": "focusAsLastInput",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "target",
+              "type": {
+                "text": "HTMLElement"
+              }
+            },
+            {
+              "name": "options",
+              "optional": true,
+              "type": {
+                "text": "FocusOptions"
+              }
+            }
+          ],
+          "description": "Focuses `target` the way the last input asks for: with its ring after the\nkeyboard, without one after a mouse or a finger. For a component that moves\nfocus itself once its own overlay has closed, where `returnFocus` would leave\nit where the browser put it. `options` go to `focus()`, such as\n`preventScroll` for a target that is scrolled to smoothly."
+        },
+        {
+          "kind": "function",
+          "name": "focusFirstWithin",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "container",
+              "type": {
+                "text": "HTMLElement"
+              }
+            }
+          ],
+          "description": "Focuses `container`, or else the first element in it that takes the focus: a\ncomponent of the app can stand in an element around it. Returns whether\nsomething did. `focusAsLastInput` decides on the ring."
+        },
+        {
+          "kind": "function",
+          "name": "focusIsFree",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "container",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "Whether focus is on nothing or still inside `container`, so moving it does\nnot take it from something the user chose. After a click beside an overlay,\nthe browser has put it back where the overlay found it, and in Safari, where\na click does not focus a button, that can be a text field next to it."
+        },
+        {
+          "kind": "class",
+          "description": "Remembers where focus was when an overlay opened, and hands it back when it\ncloses, through `returnFocus`. One per overlay:\n\n```ts\nprivate _focusReturn = new FocusReturn();\n// on open, before the overlay takes focus\nthis._focusReturn.remember(anchor);\n// once it has closed\nthis._focusReturn.restore(this);\n```",
+          "name": "FocusReturn",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_target",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_fallback",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "remember",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "fallback",
+                  "optional": true,
+                  "type": {
+                    "text": "Element | null"
+                  }
+                }
+              ],
+              "description": "Remembers what has focus now, inside any shadow roots, so focus goes\nback to that element and not to the host it sits in. With nothing\nfocused, as after a click on a button in Safari, it remembers\n`fallback`: an overlay's anchor, so Tab goes on from there. The\nfallback also stands in for a remembered element that has left the page\nby the time the overlay closes, as when a framework renders it anew."
+            },
+            {
+              "kind": "method",
+              "name": "restore",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "overlay",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ],
+              "description": "Hands focus back once `overlay` has closed."
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "ignoreHeldKey",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "description": "Drops the repeats of a key that is still held down. For a component that\nmoves focus on the press of a key: held a moment longer, Enter would press\nthe control the focus went to as well, or send the text of a field."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "returnFocus",
+          "declaration": {
+            "name": "returnFocus",
+            "module": "src/utilities/focus-return.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusAsLastInput",
+          "declaration": {
+            "name": "focusAsLastInput",
+            "module": "src/utilities/focus-return.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusFirstWithin",
+          "declaration": {
+            "name": "focusFirstWithin",
+            "module": "src/utilities/focus-return.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusIsFree",
+          "declaration": {
+            "name": "focusIsFree",
+            "module": "src/utilities/focus-return.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "FocusReturn",
+          "declaration": {
+            "name": "FocusReturn",
+            "module": "src/utilities/focus-return.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ignoreHeldKey",
+          "declaration": {
+            "name": "ignoreHeldKey",
+            "module": "src/utilities/focus-return.ts"
           }
         }
       ]
@@ -65646,112 +65939,7 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/html-to-markdown.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "textWithBreaks",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "element",
-              "type": {
-                "text": "Element"
-              }
-            }
-          ],
-          "description": "The text of code, where a `<br>` is a new line like any other."
-        },
-        {
-          "kind": "function",
-          "name": "hasMarkup",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "parameters": [
-            {
-              "name": "root",
-              "type": {
-                "text": "ParentNode"
-              }
-            }
-          ],
-          "description": "Whether there is anything in it that plain text cannot say. An address\nthat is its own link says nothing more: a renderer makes that link again."
-        },
-        {
-          "kind": "variable",
-          "name": "following"
-        },
-        {
-          "kind": "variable",
-          "name": "wrapStart"
-        },
-        {
-          "kind": "variable",
-          "name": "wrapEnd"
-        },
-        {
-          "kind": "function",
-          "name": "toMarkdown",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "root",
-              "type": {
-                "text": "ParentNode & Node"
-              }
-            },
-            {
-              "name": "{ escape = false }",
-              "default": "{}",
-              "type": {
-                "text": "ToMarkdownOptions"
-              }
-            }
-          ],
-          "description": "The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.\nHTML without any markup, only paragraphs and line breaks, comes out as the\nplain text it is, so nothing in it gets a backslash: for the clipboard or a\nplain field. Where the text is read as Markdown again, as in an\nnldd-rich-text-editor, pass `escape`, so `2 * 3 * 4` keeps its stars.\nA line break is a plain one, as the editor writes it and chats read it."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "textWithBreaks",
-          "declaration": {
-            "name": "textWithBreaks",
-            "module": "src/utilities/html-to-markdown.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "hasMarkup",
-          "declaration": {
-            "name": "hasMarkup",
-            "module": "src/utilities/html-to-markdown.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "toMarkdown",
-          "declaration": {
-            "name": "toMarkdown",
-            "module": "src/utilities/html-to-markdown.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/implicit-submission.ts",
+      "path": "src/utilities/form-implicit-submission.ts",
       "declarations": [
         {
           "kind": "function",
@@ -65784,7 +65972,136 @@
           "name": "submitOnEnter",
           "declaration": {
             "name": "submitOnEnter",
-            "module": "src/utilities/implicit-submission.ts"
+            "module": "src/utilities/form-implicit-submission.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/form-owner.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "ownerForm",
+          "return": {
+            "type": {
+              "text": "HTMLFormElement | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "host",
+              "type": {
+                "text": "HTMLElement"
+              }
+            },
+            {
+              "name": "internals",
+              "optional": true,
+              "type": {
+                "text": "ElementInternals"
+              }
+            }
+          ],
+          "description": "The form a form-associated button acts on: the one it sits in, or the one\nits `form` attribute names.\n\nThe platform resolves that attribute itself, but only to a real `<form>`.\nAn `nldd-form` renders its form in the light DOM without handing it the id\nthe consumer wrote, so an id pointing at the component finds an element\nthat is not a form, and the button ends up with no form owner at all. That\nis the whole reason a save button in a page footer, outside the form it\nbelongs to, used to do nothing.\n\nThe id is looked up in the host's own root, the same scope the platform\nsearches: a button inside a shadow tree reaches the forms in that tree, not\none in the document around it. Put the two in the same tree, or hand the\nbutton its form another way.\n\nShared by nldd-button, nldd-split-button and a `submit` nldd-menu-item,\nwhose button sits in a shadow root and so has no form owner of its own."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ownerForm",
+          "declaration": {
+            "name": "ownerForm",
+            "module": "src/utilities/form-owner.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/input-field-button-controller.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The `button` slot of a text field: gives the button a size one step below\nthe field, so it sits inside the border, and disables it with the field.\nUsed by nldd-text-field and nldd-multi-line-text-field, and for its\n`attachment-action`, `start` and `end` slots by nldd-message-composer.",
+          "name": "FieldButtonController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "hasButton",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the slot holds anything, so an empty one reserves no space."
+            },
+            {
+              "kind": "field",
+              "name": "_sized",
+              "privacy": "private",
+              "default": "new WeakSet<Element>()",
+              "description": "Buttons whose size the field has set, so a size of their own can be told apart."
+            },
+            {
+              "kind": "field",
+              "name": "_disabled",
+              "privacy": "private",
+              "default": "new WeakSet<Element>()",
+              "description": "Buttons the field disabled, so it only enables what it disabled itself."
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'xs'"
+              },
+              "description": "The size a slotted button gets: `sm` in a field of `md`, `xs` in one of `sm`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "_buttons",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange"
+            },
+            {
+              "kind": "method",
+              "name": "_sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FieldButtonController",
+          "declaration": {
+            "name": "FieldButtonController",
+            "module": "src/utilities/input-field-button-controller.ts"
           }
         }
       ]
@@ -67099,252 +67416,426 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/modal-overlay.ts",
+      "path": "src/utilities/markdown-escape.ts",
       "declarations": [
         {
-          "kind": "class",
-          "description": "The life of a modal overlay (nldd-sheet, nldd-window, nldd-modal-dialog):\nopening once rendered, the first focus, closing with or without an\nanimation, one `close` per open cycle, focus back to where it came from,\nand the dismiss routes (Escape, the backdrop, a title bar).\n\nThe host keeps `open`, show() and hide() as its API and calls show() and\nhide() here. The template binds the dialog's `pointerdown`, `pointerup`,\n`click`, `cancel` and `close` to the handlers of the same name.",
-          "name": "ModalOverlay",
-          "members": [
+          "kind": "variable",
+          "name": "SIGN",
+          "type": {
+            "text": "string"
+          },
+          "default": "'\\0'",
+          "description": "Stands for a sign of markup, or an element whose text is not known there."
+        },
+        {
+          "kind": "variable",
+          "name": "MARK",
+          "type": {
+            "text": "string"
+          },
+          "default": "'\\u0001'",
+          "description": "Stands for the `==` of a mark."
+        },
+        {
+          "kind": "function",
+          "name": "escapeMarkdown",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
             {
-              "kind": "field",
-              "name": "_closing",
+              "name": "text",
               "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "_closeFallback",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "_closeEmitted",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "_cancelPendingOpen",
-              "type": {
-                "text": "(() => void) | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_focusReturn",
-              "privacy": "private",
-              "default": "new FocusReturn()"
-            },
-            {
-              "kind": "field",
-              "name": "_downOnBackdrop",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "_upOnBackdrop",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "_known",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false",
-              "description": "The open state this controller last acted on. A dialog that closed by\nitself is still open here until its close event: a render in between\nmust not read that as a request to open it again."
-            },
-            {
-              "kind": "field",
-              "name": "_finishClose",
-              "type": {
-                "text": "(() => void) | null"
-              },
-              "privacy": "private",
-              "default": "null",
-              "description": "The close in progress, for whichever of its three routes ends it first."
-            },
-            {
-              "kind": "field",
-              "name": "dialog",
-              "type": {
-                "text": "HTMLDialogElement | null"
-              },
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
+                "text": "string"
               }
             },
             {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
+              "name": "inBrackets",
+              "default": "false"
+            },
+            {
+              "name": "touches",
+              "default": "{}",
+              "type": {
+                "text": "Touches"
+              }
+            }
+          ],
+          "description": "A backslash before what would read as markup, and before nothing else: a\nname like `aantal_dagen` or a sum like `2 * 3` stays as it is, and so does\nan ampersand that starts no entity (`&nbsp;`). A backslash at the end gets\none too, as what comes after it is not known here: a mark, or a line break\nthat it would take away. In the text of a link or an image a bracket of\neither kind would end or start it, so there every bracket gets one. A web\naddress goes between angle brackets, where a renderer reads no signs in it\nand it ends where they do: `<https://x.nl/a_b>`. A `www.` address shows\nwith `http://` then."
+        },
+        {
+          "kind": "function",
+          "name": "escapeLine",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "line",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "A line that would be a link reference definition, `[1]: https://…`,\nwhich a renderer takes out of the text. What else Markdown does with the\nstart of a line, a list, a heading, a quote or a rule, it does: the text\nstays readable."
+        },
+        {
+          "kind": "function",
+          "name": "around",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
               }
             },
             {
-              "kind": "method",
-              "name": "hostUpdated",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Follows `open` set from outside, as a binding does: only a change."
-            },
-            {
-              "kind": "method",
-              "name": "show",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
+              "name": "start",
+              "type": {
+                "text": "string"
               }
             },
             {
-              "kind": "method",
-              "name": "hide",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
+              "name": "end",
+              "default": "start"
+            }
+          ],
+          "description": "`start` and `end` go against the words: `** tekst**` is not bold."
+        },
+        {
+          "kind": "function",
+          "name": "mark",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
               }
             },
             {
-              "kind": "method",
-              "name": "_focusFirst",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "dialog",
-                  "type": {
-                    "text": "HTMLDialogElement"
-                  }
-                }
-              ],
-              "description": "An `[autofocus]` inside, else the dialog itself, with a ring only for the keyboard."
-            },
+              "name": "sign",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "A mark ends with its paragraph, so with an empty line in it there are two."
+        },
+        {
+          "kind": "function",
+          "name": "isMarker",
+          "parameters": [
             {
-              "kind": "method",
-              "name": "_settle",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "dialog",
-                  "type": {
-                    "text": "HTMLDialogElement"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "_emitClose",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Once per open cycle, from whichever route closed the dialog."
-            },
-            {
-              "kind": "method",
-              "name": "_onBackdrop",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "boolean"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "MouseEvent"
-                  }
-                }
-              ],
-              "description": "On the backdrop: the event targets the dialog itself, outside its box. The\ntarget comes first, because a click from code carries 0,0 as coordinates."
-            },
-            {
-              "kind": "field",
-              "name": "handlePointerDown"
-            },
-            {
-              "kind": "field",
-              "name": "handlePointerUp"
-            },
-            {
-              "kind": "field",
-              "name": "handleClick",
-              "description": "Closes only when the press and the release both land on the backdrop: a\ndrag between the content and the backdrop is no dismissal (WCAG 2.5.2)."
-            },
-            {
-              "kind": "field",
-              "name": "handleCancel",
-              "description": "Escape: close through hide(), with its animation, not the browser's close."
-            },
-            {
-              "kind": "field",
-              "name": "handleClose",
-              "description": "A close that skips hide(), such as a `<form method=\"dialog\">`."
-            },
-            {
-              "kind": "field",
-              "name": "_handleDismiss",
-              "privacy": "private"
+              "name": "part",
+              "optional": true,
+              "type": {
+                "text": "string"
+              }
             }
           ]
+        },
+        {
+          "kind": "function",
+          "name": "withoutMarkers",
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "signed",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "sign",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "underscore",
+              "default": "false"
+            },
+            {
+              "name": "inBrackets",
+              "default": "false"
+            }
+          ],
+          "description": "Bold, italic, struck or marked text, with its signs marked for `settle()`.\nWith `underscore`, bold or italic is written with `_`. A mark ends with its\nparagraph, so with an empty line in it there are two."
+        },
+        {
+          "kind": "function",
+          "name": "settle",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "A sign against a letter or a digit outside it, with punctuation inside it,\ndoes not open or close: `Bijlage**(1)**` stays as it is. There it gets a\nspace outside it: `Bijlage **(1)**`. A mark and a sign of `_` do not open or\nclose against a letter or a digit at all. With one inside too, a mark goes\non to the end of the word, `<mark>Aan</mark>vraag` as `==Aanvraag==`, and\nother signs go, the text staying. So does a mark in a script without spaces,\nwhere a word has no end to find, or against a sign it would run into. A character\noutside the first plane counts as a letter before a sign, as a renderer reads\nhalf of it there.\n\nOuter signs go first, as without them an inner sign is against what was\noutside them."
         }
       ],
       "exports": [
         {
           "kind": "js",
-          "name": "ModalOverlay",
+          "name": "SIGN",
           "declaration": {
-            "name": "ModalOverlay",
-            "module": "src/utilities/modal-overlay.ts"
+            "name": "SIGN",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MARK",
+          "declaration": {
+            "name": "MARK",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "escapeMarkdown",
+          "declaration": {
+            "name": "escapeMarkdown",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "escapeLine",
+          "declaration": {
+            "name": "escapeLine",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "around",
+          "declaration": {
+            "name": "around",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "mark",
+          "declaration": {
+            "name": "mark",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isMarker",
+          "declaration": {
+            "name": "isMarker",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "withoutMarkers",
+          "declaration": {
+            "name": "withoutMarkers",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "signed",
+          "declaration": {
+            "name": "signed",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "settle",
+          "declaration": {
+            "name": "settle",
+            "module": "src/utilities/markdown-escape.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/markdown-from-clipboard.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "clipboardMarkdown",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "html",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "{ nameImage }",
+              "default": "{}",
+              "type": {
+                "text": "ClipboardOptions"
+              }
+            }
+          ],
+          "description": "HTML from the clipboard as Markdown, or null when it says nothing plain text\ncannot, so the text is pasted as it is: code from an editor comes as `<div>`\nand `<span>` with colors. It is parsed in a document of its own, where\nnothing runs or loads, and stays there. Nothing in it is drawn, so what\ntoPlainHtml() reads from the page is read from its markup: what is no text,\nwhat is hidden, and bold that draws nothing, as the `<b>` Google Docs puts\naround all it copies. Formatting in the style of a span counts, as Google\nDocs writes it, and so do the paragraphs Word and Outlook write as a list.\nThe text of a button stays, as the name of who wrote a message in a chat;\nthe box of a task stays too. A table of one cell is its text."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "clipboardMarkdown",
+          "declaration": {
+            "name": "clipboardMarkdown",
+            "module": "src/utilities/markdown-from-clipboard.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/markdown-from-html.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "toMarkdown",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "root",
+              "type": {
+                "text": "ParentNode & Node"
+              }
+            },
+            {
+              "name": "{ escape = false }",
+              "default": "{}",
+              "type": {
+                "text": "ToMarkdownOptions"
+              }
+            }
+          ],
+          "description": "The HTML in `root` as Markdown: GitHub flavored, with `==` for a highlight.\nHTML without any markup, only paragraphs and line breaks, comes out as the\nplain text it is, so nothing in it gets a backslash: for the clipboard or a\nplain field. Where the text is read as Markdown again, as in an\nnldd-rich-text-editor, pass `escape`, so `2 * 3 * 4` keeps its stars.\nA line break is a plain one, as the editor writes it and chats read it."
+        },
+        {
+          "kind": "function",
+          "name": "hasMarkup",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "root",
+              "type": {
+                "text": "ParentNode"
+              }
+            }
+          ],
+          "description": "Whether there is anything in it that plain text cannot say. An address\nthat is its own link says nothing more: a renderer makes that link again."
+        },
+        {
+          "kind": "function",
+          "name": "textWithBreaks",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "element",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "The text of code, where a `<br>` is a new line like any other."
+        },
+        {
+          "kind": "variable",
+          "name": "following"
+        },
+        {
+          "kind": "variable",
+          "name": "wrapStart"
+        },
+        {
+          "kind": "variable",
+          "name": "wrapEnd"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "toMarkdown",
+          "declaration": {
+            "name": "toMarkdown",
+            "module": "src/utilities/markdown-from-html.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "hasMarkup",
+          "declaration": {
+            "name": "hasMarkup",
+            "module": "src/utilities/markdown-from-html.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "textWithBreaks",
+          "declaration": {
+            "name": "textWithBreaks",
+            "module": "src/utilities/markdown-from-html.ts"
           }
         }
       ]
@@ -67353,6 +67844,12 @@
       "kind": "javascript-module",
       "path": "src/utilities/nodes-to-plain-html.ts",
       "declarations": [
+        {
+          "kind": "variable",
+          "name": "SKIPPED",
+          "default": "new Set(['style', 'script', 'template', 'button', 'input', 'select', 'textarea', 'svg', 'video', 'audio', 'iframe', 'object', 'nldd-icon'])",
+          "description": "What is no text: a control, a drawing, a player."
+        },
         {
           "kind": "function",
           "name": "toPlainHtml",
@@ -67392,34 +67889,17 @@
             }
           ],
           "description": "What these nodes say as one line of text, for a voice: an image says its\n`alt`."
-        },
-        {
-          "kind": "function",
-          "name": "clipboardMarkdown",
-          "return": {
-            "type": {
-              "text": "string | null"
-            }
-          },
-          "parameters": [
-            {
-              "name": "html",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "{ nameImage }",
-              "default": "{}",
-              "type": {
-                "text": "ClipboardOptions"
-              }
-            }
-          ],
-          "description": "HTML from the clipboard as Markdown, or null when it says nothing plain text\ncannot, so the text is pasted as it is: code from an editor comes as `<div>`\nand `<span>` with colors. It is parsed in a document of its own, where\nnothing runs or loads, and stays there. Nothing in it is drawn, so what\ntoPlainHtml() reads from the page is read from its markup: what is no text,\nwhat is hidden, and bold that draws nothing, as the `<b>` Google Docs puts\naround all it copies. Formatting in the style of a span counts, as Google\nDocs writes it, and so do the paragraphs Word and Outlook write as a list.\nThe text of a button stays, as the name of who wrote a message in a chat;\nthe box of a task stays too. A table of one cell is its text."
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "SKIPPED",
+          "declaration": {
+            "name": "SKIPPED",
+            "module": "src/utilities/nodes-to-plain-html.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "toPlainHtml",
@@ -67433,14 +67913,6 @@
           "name": "toPlainText",
           "declaration": {
             "name": "toPlainText",
-            "module": "src/utilities/nodes-to-plain-html.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "clipboardMarkdown",
-          "declaration": {
-            "name": "clipboardMarkdown",
             "module": "src/utilities/nodes-to-plain-html.ts"
           }
         }
@@ -68235,94 +68707,252 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/owned-attribute.ts",
+      "path": "src/utilities/overlay-modal.ts",
       "declarations": [
         {
-          "kind": "function",
-          "name": "setOwnedAttribute",
-          "return": {
-            "type": {
-              "text": ""
-            }
-          },
-          "parameters": [
+          "kind": "class",
+          "description": "The life of a modal overlay (nldd-sheet, nldd-window, nldd-modal-dialog):\nopening once rendered, the first focus, closing with or without an\nanimation, one `close` per open cycle, focus back to where it came from,\nand the dismiss routes (Escape, the backdrop, a title bar).\n\nThe host keeps `open`, show() and hide() as its API and calls show() and\nhide() here. The template binds the dialog's `pointerdown`, `pointerup`,\n`click`, `cancel` and `close` to the handlers of the same name.",
+          "name": "ModalOverlay",
+          "members": [
             {
-              "name": "el",
+              "kind": "field",
+              "name": "_closing",
               "type": {
-                "text": "Element"
-              }
-            },
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "value",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "applied",
-              "type": {
-                "text": "string | null"
+                "text": "boolean"
               },
-              "description": "what this component wrote here last time, or null"
-            }
-          ],
-          "description": "An attribute one component hands to another without overruling what is\nalready there.\n\nThe closer to the control, the more specific, so the heavier it weighs. An\n`aria-label` on a slotted `<select>` beats the `accessible-label` on the\nwrapper around it, which beats the caption of the `nldd-form-field` above\nthat. Every layer does two things and no more: it fills a gap, and it takes\nback only what it wrote itself.\n\nWithout that second half a component reads \"I have no name to give\" as\n\"remove the name that is there\", which is how a documented way of naming a\ncontrol quietly stopped working."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "setOwnedAttribute",
-          "declaration": {
-            "name": "setOwnedAttribute",
-            "module": "src/utilities/owned-attribute.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/owner-form.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "ownerForm",
-          "return": {
-            "type": {
-              "text": "HTMLFormElement | null"
-            }
-          },
-          "parameters": [
+              "privacy": "private",
+              "default": "false"
+            },
             {
-              "name": "host",
+              "kind": "field",
+              "name": "_closeFallback",
               "type": {
-                "text": "HTMLElement"
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "_closeEmitted",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_cancelPendingOpen",
+              "type": {
+                "text": "(() => void) | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_focusReturn",
+              "privacy": "private",
+              "default": "new FocusReturn()"
+            },
+            {
+              "kind": "field",
+              "name": "_downOnBackdrop",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_upOnBackdrop",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_known",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "The open state this controller last acted on. A dialog that closed by\nitself is still open here until its close event: a render in between\nmust not read that as a request to open it again."
+            },
+            {
+              "kind": "field",
+              "name": "_finishClose",
+              "type": {
+                "text": "(() => void) | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The close in progress, for whichever of its three routes ends it first."
+            },
+            {
+              "kind": "field",
+              "name": "dialog",
+              "type": {
+                "text": "HTMLDialogElement | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
               }
             },
             {
-              "name": "internals",
-              "optional": true,
-              "type": {
-                "text": "ElementInternals"
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
               }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Follows `open` set from outside, as a binding does: only a change."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_focusFirst",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "dialog",
+                  "type": {
+                    "text": "HTMLDialogElement"
+                  }
+                }
+              ],
+              "description": "An `[autofocus]` inside, else the dialog itself, with a ring only for the keyboard."
+            },
+            {
+              "kind": "method",
+              "name": "_settle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "dialog",
+                  "type": {
+                    "text": "HTMLDialogElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_emitClose",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Once per open cycle, from whichever route closed the dialog."
+            },
+            {
+              "kind": "method",
+              "name": "_onBackdrop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ],
+              "description": "On the backdrop: the event targets the dialog itself, outside its box. The\ntarget comes first, because a click from code carries 0,0 as coordinates."
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerDown"
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerUp"
+            },
+            {
+              "kind": "field",
+              "name": "handleClick",
+              "description": "Closes only when the press and the release both land on the backdrop: a\ndrag between the content and the backdrop is no dismissal (WCAG 2.5.2)."
+            },
+            {
+              "kind": "field",
+              "name": "handleCancel",
+              "description": "Escape: close through hide(), with its animation, not the browser's close."
+            },
+            {
+              "kind": "field",
+              "name": "handleClose",
+              "description": "A close that skips hide(), such as a `<form method=\"dialog\">`."
+            },
+            {
+              "kind": "field",
+              "name": "_handleDismiss",
+              "privacy": "private"
             }
-          ],
-          "description": "The form a form-associated button acts on: the one it sits in, or the one\nits `form` attribute names.\n\nThe platform resolves that attribute itself, but only to a real `<form>`.\nAn `nldd-form` renders its form in the light DOM without handing it the id\nthe consumer wrote, so an id pointing at the component finds an element\nthat is not a form, and the button ends up with no form owner at all. That\nis the whole reason a save button in a page footer, outside the form it\nbelongs to, used to do nothing.\n\nThe id is looked up in the host's own root, the same scope the platform\nsearches: a button inside a shadow tree reaches the forms in that tree, not\none in the document around it. Put the two in the same tree, or hand the\nbutton its form another way.\n\nShared by nldd-button, nldd-split-button and a `submit` nldd-menu-item,\nwhose button sits in a shadow root and so has no form owner of its own."
+          ]
         }
       ],
       "exports": [
         {
           "kind": "js",
-          "name": "ownerForm",
+          "name": "ModalOverlay",
           "declaration": {
-            "name": "ownerForm",
-            "module": "src/utilities/owner-form.ts"
+            "name": "ModalOverlay",
+            "module": "src/utilities/overlay-modal.ts"
           }
         }
       ]
@@ -68804,6 +69434,105 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/query-mark.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "renderBold",
+          "return": {
+            "type": {
+              "text": "TemplateResult | string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Renders text with `**bold**` markdown segments as `<b>` elements.\nReturns the original string when no markers are present (cheap path)."
+        },
+        {
+          "kind": "function",
+          "name": "stripBold",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The text of `**bold**` markdown without its markers, for an accessible name."
+        },
+        {
+          "kind": "function",
+          "name": "renderQueryMark",
+          "return": {
+            "type": {
+              "text": "TemplateResult | string | typeof nothing"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "mode",
+              "default": "'predictive'",
+              "type": {
+                "text": "QueryMarkMode"
+              }
+            }
+          ],
+          "description": "Renders text with the query (or its complement) wrapped in `<b>`, based on `mode`.\n\n- `mode: 'match'` bolds the typed query — useful in long texts where the user\n  wants to spot the search term quickly (search-result highlighting).\n- `mode: 'predictive'` bolds all non-matched segments. Named for the ARIA APG\n  combobox pattern where the query is a prefix, so the non-matched tail\n  reads as a predictive completion.\n\nUses `<b>` (not `<mark>`) deliberately: `<mark>` triggers a screen-reader\n\"highlight start/end\" announcement AND a yellow background by default. We\nwant neither the yellow background (visually disruptive in cell contexts)\nnor the cherry-picked SR-only semantics without the matching visual. `<b>`\ngives consistent presentation for sighted and AT users.\n\nThe match is case-insensitive substring. If the query is empty or does not\nappear in the text, the text is returned as-is (falls back to `renderBold`\nso existing `**bold**` syntax still renders)."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "renderBold",
+          "declaration": {
+            "name": "renderBold",
+            "module": "src/utilities/query-mark.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "stripBold",
+          "declaration": {
+            "name": "stripBold",
+            "module": "src/utilities/query-mark.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "renderQueryMark",
+          "declaration": {
+            "name": "renderQueryMark",
+            "module": "src/utilities/query-mark.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/radio-grouping.ts",
       "declarations": [
         {
@@ -69137,139 +69866,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/reflect-non-default.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "reflectNonDefault",
-          "return": {
-            "type": {
-              "text": "ComplexAttributeConverter<T>"
-            }
-          },
-          "parameters": [
-            {
-              "name": "defaultValue",
-              "type": {
-                "text": "T"
-              }
-            }
-          ],
-          "description": "A Lit attribute converter for a reflected property whose DEFAULT value should\nnot appear in the DOM. Works for an enum (a string union) and for a number.\n\nIt reflects any non-default value to the attribute (so `:host([prop=\"x\"])`\nstyling and framework property binding keep working), but maps the default to\n*no* attribute (`toAttribute` returns null), so the DOM isn't polluted with a\nredundant `prop=\"<default>\"` on every instance. `undefined` and `null`, which\na framework passes for a prop that is left out, get no attribute either.\n\nPair it with `reflect: true`. The component's default styling must then live\non the bare `:host` (not `:host([prop=\"<default>\"])`), since a default-valued\nelement carries no attribute to select on.\n\nKnown edge: if markup writes the default *explicitly* (e.g. `<nldd-button\nsize=\"md\">`), `fromAttribute` resolves the property to the value it already\nholds, so Lit's default `hasChanged` sees no change, schedules no update, and\n`toAttribute` never runs to strip the attribute — so that one authored default\nattribute stays in the DOM. Visual behavior is unaffected (styling keys off the\nbare `:host`); it only matters to code matching `[prop=\"<default>\"]`, which\nshould read the property instead. Not worth a fragile `hasChanged` workaround."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "reflectNonDefault",
-          "declaration": {
-            "name": "reflectNonDefault",
-            "module": "src/utilities/reflect-non-default.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/render-marked.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "renderBold",
-          "return": {
-            "type": {
-              "text": "TemplateResult | string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "text",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "description": "Renders text with `**bold**` markdown segments as `<b>` elements.\nReturns the original string when no markers are present (cheap path)."
-        },
-        {
-          "kind": "function",
-          "name": "stripBold",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "text",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "description": "The text of `**bold**` markdown without its markers, for an accessible name."
-        },
-        {
-          "kind": "function",
-          "name": "renderQueryMark",
-          "return": {
-            "type": {
-              "text": "TemplateResult | string | typeof nothing"
-            }
-          },
-          "parameters": [
-            {
-              "name": "text",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "query",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "mode",
-              "default": "'predictive'",
-              "type": {
-                "text": "QueryMarkMode"
-              }
-            }
-          ],
-          "description": "Renders text with the query (or its complement) wrapped in `<b>`, based on `mode`.\n\n- `mode: 'match'` bolds the typed query — useful in long texts where the user\n  wants to spot the search term quickly (search-result highlighting).\n- `mode: 'predictive'` bolds all non-matched segments. Named for the ARIA APG\n  combobox pattern where the query is a prefix, so the non-matched tail\n  reads as a predictive completion.\n\nUses `<b>` (not `<mark>`) deliberately: `<mark>` triggers a screen-reader\n\"highlight start/end\" announcement AND a yellow background by default. We\nwant neither the yellow background (visually disruptive in cell contexts)\nnor the cherry-picked SR-only semantics without the matching visual. `<b>`\ngives consistent presentation for sighted and AT users.\n\nThe match is case-insensitive substring. If the query is empty or does not\nappear in the text, the text is returned as-is (falls back to `renderBold`\nso existing `**bold**` syntax still renders)."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "renderBold",
-          "declaration": {
-            "name": "renderBold",
-            "module": "src/utilities/render-marked.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "stripBold",
-          "declaration": {
-            "name": "stripBold",
-            "module": "src/utilities/render-marked.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "renderQueryMark",
-          "declaration": {
-            "name": "renderQueryMark",
-            "module": "src/utilities/render-marked.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/utilities/reorder-handle-mixin.ts",
       "declarations": [
         {
@@ -69313,334 +69909,6 @@
           "declaration": {
             "name": "ReorderHandleMixin",
             "module": "src/utilities/reorder-handle-mixin.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/resolve-date-bound.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "isRealDate",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "parameters": [
-            {
-              "name": "year",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "month",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "day",
-              "type": {
-                "text": "number"
-              }
-            }
-          ],
-          "description": "Guards against month/day overflow: new Date(2026, 1, 31) silently becomes March 3."
-        },
-        {
-          "kind": "function",
-          "name": "toIso",
-          "return": {
-            "type": {
-              "text": "string | null"
-            }
-          },
-          "parameters": [
-            {
-              "name": "year",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "month",
-              "type": {
-                "text": "number"
-              }
-            },
-            {
-              "name": "day",
-              "type": {
-                "text": "number"
-              }
-            }
-          ]
-        },
-        {
-          "kind": "function",
-          "name": "resolveDateBound",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "raw",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "name": "today",
-              "default": "new Date()",
-              "type": {
-                "text": "Date"
-              }
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "isRealDate",
-          "declaration": {
-            "name": "isRealDate",
-            "module": "src/utilities/resolve-date-bound.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "toIso",
-          "declaration": {
-            "name": "toIso",
-            "module": "src/utilities/resolve-date-bound.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "resolveDateBound",
-          "declaration": {
-            "name": "resolveDateBound",
-            "module": "src/utilities/resolve-date-bound.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/return-focus.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "returnFocus",
-          "return": {
-            "type": {
-              "text": "void"
-            }
-          },
-          "parameters": [
-            {
-              "name": "target",
-              "type": {
-                "text": "HTMLElement | null | undefined"
-              }
-            },
-            {
-              "name": "overlay",
-              "type": {
-                "text": "Element"
-              }
-            }
-          ],
-          "description": "Hands focus back to `target` once `overlay` (a popover, menu, sheet or window)\nhas closed. Call it after the close, with the element that had focus when the\noverlay opened.\n\n- Focus the user moved elsewhere, by a click into a field or Tab out of the\n  overlay, stays there. Only focus still in the overlay, on nothing, or on\n  `target` itself is handed back.\n- After the keyboard, `target` gets a plain `focus()` and its ring.\n- After a mouse or a finger, it gets no ring. The browser's own close step\n  has often moved focus back already, and WebKit draws a ring for that\n  script focus. A second `focus()` would be a no-op, so it blurs first and\n  focuses with `focusVisible: false`. Chromium leaves the ring off itself.\n  A text field keeps its ring, as it does on any click."
-        },
-        {
-          "kind": "function",
-          "name": "focusAsLastInput",
-          "return": {
-            "type": {
-              "text": "void"
-            }
-          },
-          "parameters": [
-            {
-              "name": "target",
-              "type": {
-                "text": "HTMLElement"
-              }
-            },
-            {
-              "name": "options",
-              "optional": true,
-              "type": {
-                "text": "FocusOptions"
-              }
-            }
-          ],
-          "description": "Focuses `target` the way the last input asks for: with its ring after the\nkeyboard, without one after a mouse or a finger. For a component that moves\nfocus itself once its own overlay has closed, where `returnFocus` would leave\nit where the browser put it. `options` go to `focus()`, such as\n`preventScroll` for a target that is scrolled to smoothly."
-        },
-        {
-          "kind": "function",
-          "name": "focusFirstWithin",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "parameters": [
-            {
-              "name": "container",
-              "type": {
-                "text": "HTMLElement"
-              }
-            }
-          ],
-          "description": "Focuses `container`, or else the first element in it that takes the focus: a\ncomponent of the app can stand in an element around it. Returns whether\nsomething did. `focusAsLastInput` decides on the ring."
-        },
-        {
-          "kind": "function",
-          "name": "focusIsFree",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "parameters": [
-            {
-              "name": "container",
-              "type": {
-                "text": "Element"
-              }
-            }
-          ],
-          "description": "Whether focus is on nothing or still inside `container`, so moving it does\nnot take it from something the user chose. After a click beside an overlay,\nthe browser has put it back where the overlay found it, and in Safari, where\na click does not focus a button, that can be a text field next to it."
-        },
-        {
-          "kind": "class",
-          "description": "Remembers where focus was when an overlay opened, and hands it back when it\ncloses, through `returnFocus`. One per overlay:\n\n```ts\nprivate _focusReturn = new FocusReturn();\n// on open, before the overlay takes focus\nthis._focusReturn.remember(anchor);\n// once it has closed\nthis._focusReturn.restore(this);\n```",
-          "name": "FocusReturn",
-          "members": [
-            {
-              "kind": "field",
-              "name": "_target",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_fallback",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "method",
-              "name": "remember",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "fallback",
-                  "optional": true,
-                  "type": {
-                    "text": "Element | null"
-                  }
-                }
-              ],
-              "description": "Remembers what has focus now, inside any shadow roots, so focus goes\nback to that element and not to the host it sits in. With nothing\nfocused, as after a click on a button in Safari, it remembers\n`fallback`: an overlay's anchor, so Tab goes on from there. The\nfallback also stands in for a remembered element that has left the page\nby the time the overlay closes, as when a framework renders it anew."
-            },
-            {
-              "kind": "method",
-              "name": "restore",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "overlay",
-                  "type": {
-                    "text": "Element"
-                  }
-                }
-              ],
-              "description": "Hands focus back once `overlay` has closed."
-            }
-          ]
-        },
-        {
-          "kind": "function",
-          "name": "ignoreHeldKey",
-          "return": {
-            "type": {
-              "text": "void"
-            }
-          },
-          "description": "Drops the repeats of a key that is still held down. For a component that\nmoves focus on the press of a key: held a moment longer, Enter would press\nthe control the focus went to as well, or send the text of a field."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "returnFocus",
-          "declaration": {
-            "name": "returnFocus",
-            "module": "src/utilities/return-focus.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "focusAsLastInput",
-          "declaration": {
-            "name": "focusAsLastInput",
-            "module": "src/utilities/return-focus.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "focusFirstWithin",
-          "declaration": {
-            "name": "focusFirstWithin",
-            "module": "src/utilities/return-focus.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "focusIsFree",
-          "declaration": {
-            "name": "focusIsFree",
-            "module": "src/utilities/return-focus.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "FocusReturn",
-          "declaration": {
-            "name": "FocusReturn",
-            "module": "src/utilities/return-focus.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "ignoreHeldKey",
-          "declaration": {
-            "name": "ignoreHeldKey",
-            "module": "src/utilities/return-focus.ts"
           }
         }
       ]
@@ -69732,47 +70000,6 @@
           "declaration": {
             "name": "sameItems",
             "module": "src/utilities/same-items.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/utilities/sanitize-url.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "sanitizeUrl",
-          "return": {
-            "type": {
-              "text": "string | null"
-            }
-          },
-          "parameters": [
-            {
-              "name": "url",
-              "type": {
-                "text": "string | null | undefined"
-              }
-            },
-            {
-              "name": "options",
-              "optional": true,
-              "type": {
-                "text": "{ allowData?: boolean }"
-              }
-            }
-          ],
-          "description": "Sanitizes a URL for use in href attributes by stripping leading/trailing\nwhitespace (including unicode), removing embedded control characters that\nbrowsers strip during URL parsing (tab, newline, carriage return), and\nblocking dangerous protocols.\n\nBlocked protocols: javascript:, data:, vbscript:, blob:. With\n`{ allowData: true }` the data: and blob: URLs are permitted while\njavascript: and vbscript: stay blocked: a download link legitimately points\nat a data: or blob: URL, so a component passes this when its `download`\nattribute is set. The browser saves such a URL as a file and never runs\nit, so a `data:text/html` URL is harmless there.\n\nNote: tuned for href contexts (<a>, navigation). Do not reuse for <img src>\nor other contexts without reviewing which protocols are safe there.\n\nReturns null for empty or dangerous URLs, the trimmed URL otherwise."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "sanitizeUrl",
-          "declaration": {
-            "name": "sanitizeUrl",
-            "module": "src/utilities/sanitize-url.ts"
           }
         }
       ]
@@ -70700,6 +70927,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/top-title-bar-dismiss.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "isDismissFromTopTitleBar",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "e",
+              "type": {
+                "text": "Event"
+              }
+            }
+          ],
+          "description": "True when a bubbling `dismiss` event originates from an `nldd-top-title-bar`'s\nclose button.\n\nOverlay containers (`nldd-sheet`, `nldd-window`, `nldd-popover`, and the sheets\nof `nldd-navigation-split-view`) listen for bubbling `dismiss` events to close\nthemselves. But nested components fire their own `dismiss` for their own\nelement — an `nldd-token`'s remove button, an `nldd-banner`, an\n`nldd-document-tab-bar` — and those must NOT close the container. Only the\ncontainer's own top-title-bar dismiss should. This shared check keeps that rule\nidentical across every overlay container.\n\nLimitation: it matches ANY nldd-top-title-bar in the composed path, not\nspecifically the container's own. That is correct for today's one-title-bar-per\n-container usage; a nested composition with more than one title bar (a sheet\ninside a sheet, each with its own) would need the inner container to\nstopPropagation on its own dismiss so it doesn't also reach the outer one."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "isDismissFromTopTitleBar",
+          "declaration": {
+            "name": "isDismissFromTopTitleBar",
+            "module": "src/utilities/top-title-bar-dismiss.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/translations.ts",
       "declarations": [
         {
@@ -70797,7 +71058,7 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/truncate-middle.ts",
+      "path": "src/utilities/truncation.ts",
       "declarations": [
         {
           "kind": "function",
@@ -70859,7 +71120,7 @@
           "name": "splitForTruncation",
           "declaration": {
             "name": "splitForTruncation",
-            "module": "src/utilities/truncate-middle.ts"
+            "module": "src/utilities/truncation.ts"
           }
         },
         {
@@ -70867,7 +71128,48 @@
           "name": "truncateMiddleToFit",
           "declaration": {
             "name": "truncateMiddleToFit",
-            "module": "src/utilities/truncate-middle.ts"
+            "module": "src/utilities/truncation.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/url-sanitizer.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "sanitizeUrl",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "url",
+              "type": {
+                "text": "string | null | undefined"
+              }
+            },
+            {
+              "name": "options",
+              "optional": true,
+              "type": {
+                "text": "{ allowData?: boolean }"
+              }
+            }
+          ],
+          "description": "Sanitizes a URL for use in href attributes by stripping leading/trailing\nwhitespace (including unicode), removing embedded control characters that\nbrowsers strip during URL parsing (tab, newline, carriage return), and\nblocking dangerous protocols.\n\nBlocked protocols: javascript:, data:, vbscript:, blob:. With\n`{ allowData: true }` the data: and blob: URLs are permitted while\njavascript: and vbscript: stay blocked: a download link legitimately points\nat a data: or blob: URL, so a component passes this when its `download`\nattribute is set. The browser saves such a URL as a file and never runs\nit, so a `data:text/html` URL is harmless there.\n\nNote: tuned for href contexts (<a>, navigation). Do not reuse for <img src>\nor other contexts without reviewing which protocols are safe there.\n\nReturns null for empty or dangerous URLs, the trimmed URL otherwise."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "sanitizeUrl",
+          "declaration": {
+            "name": "sanitizeUrl",
+            "module": "src/utilities/url-sanitizer.ts"
           }
         }
       ]
