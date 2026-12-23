@@ -249,23 +249,16 @@ export class NLDDTooltip extends LitElement {
 			 * Re-position so the popover snaps to the new content's box. */
 			this._updatePosition();
 		}
+		// Off forgets everything, an Escape too. A pending show would otherwise
+		// open it after all.
 		if (changed.has('timing') && this.timing === 'never') {
-			// Shown for the keyboard, it comes back when it turns on again. Back
-			// to never in the same update, nothing showed in between.
-			if (changed.get('timing') !== 'never') this._missedFocus = this._interest.focused && this._visible;
-			// A pending show would otherwise open it after all. One the user
-			// dismissed stays away while focus moves inside the trigger.
-			this._interest.reset({ keepDismissed: true });
+			this._interest.reset();
 			if (this._visible) this._visible = false;
 		}
-		// Turned on while the keyboard is still on the trigger it came to while
-		// off: it shows as it would have then. One the user dismissed or used
-		// stays away.
-		else if (changed.get('timing') === 'never' && this._missedFocus) {
-			this._missedFocus = false;
-			if (!this._getTriggerElement()?.matches(':focus-within')) return;
-			if (this._interest.focused) this._interest.update();
-			else this._handleFocusIn();
+		// On again while the keyboard is on the trigger: it shows, as focus
+		// coming there now would show it.
+		else if (changed.get('timing') === 'never' && this._getTriggerElement()?.matches(':focus-within')) {
+			this._handleFocusIn();
 		}
 	}
 
@@ -352,10 +345,7 @@ export class NLDDTooltip extends LitElement {
 	}
 
 	_handleFocusIn(): void {
-		if (this.timing === 'never') {
-			this._missedFocus = !isPointerMode();
-			return;
-		}
+		if (this.timing === 'never') return;
 		this._syncAriaDescribedBy();
 		// After a mouse or a finger, hovering is what shows it: a press focuses a
 		// button before its click, and an overlay hands focus back as it closes.
@@ -364,8 +354,6 @@ export class NLDDTooltip extends LitElement {
 	}
 
 	_handleTriggerLeave(): void {
-		// Also while off: the pointer leaving ends an Escape unless keyboard
-		// focus still holds it.
 		this._interest.leave();
 	}
 
@@ -378,12 +366,8 @@ export class NLDDTooltip extends LitElement {
 			el.contains(related) || (el as HTMLElement).shadowRoot?.contains(related)
 		);
 		if (stillInside) return;
-		this._missedFocus = false;
 		this._interest.blur();
 	}
-
-	/** Keyboard focus that came to the trigger while `timing` was `never`. */
-	private _missedFocus = false;
 
 	/* A tooltip is transient help for a control; once you activate that control
 	 * it has done its job. Without this it lingers on top of whatever the click
@@ -393,7 +377,6 @@ export class NLDDTooltip extends LitElement {
 	 * `open` is the consumer's programmatic feedback state (e.g. "Gekopieerd"),
 	 * which activation must not cancel. */
 	_handleTriggerActivate(): void {
-		this._missedFocus = false;
 		if (this.open) return;
 		this._interest.close();
 	}

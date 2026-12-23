@@ -1,4 +1,4 @@
-import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
+import { html, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
 import { onAncestorScroll } from './ancestor-scroll.js';
 
 /** Not in the DOM types: only Chromium has it. */
@@ -148,12 +148,9 @@ export class CopyButtonController implements ReactiveController {
 		this._clearAfter(COPY_LEAVE_DELAY_MS);
 	};
 
-	/**
-	 * `timing` goes to the tooltip: `never` closes it, for a button that left
-	 * view. `appearance` overrides the one of the options, for a host that
-	 * shows the button in more than one place.
-	 */
-	renderButton(timing?: 'delay' | 'never', appearance?: CopyButtonAppearance): TemplateResult {
+	/** `appearance` overrides the one of the options, for a host that shows the
+	 *  button in more than one place. */
+	renderButton(appearance?: CopyButtonAppearance): TemplateResult {
 		const { action, label = action } = this.options.texts();
 		// The outcome is the name of the button too, for who comes back to it.
 		const outcome = this.announcement;
@@ -161,7 +158,6 @@ export class CopyButtonController implements ReactiveController {
 			<nldd-tooltip
 				text=${outcome || action}
 				placement=${this.options.placement ?? 'bottom'}
-				timing=${timing ?? nothing}
 				?open=${this._state !== 'idle'}
 				@dismiss=${this.clear}
 				@pointerenter=${() => clearTimeout(this._timer)}
