@@ -126,12 +126,15 @@ describe('nldd-rich-text-editor: the text to send', () => {
 		['empty lines at the end go, with the empty bullet before them', 'Zie [de notitie]() en\n\n- ', 'Zie de notitie en'],
 		['white space at the end goes', 'Dakisolatie  \n\n', 'Dakisolatie'],
 		['a bullet whose text is on the indented line under it gets that text', '- \n  vervolg', '- vervolg'],
+		['a task whose text is on the indented line under it keeps its box', '- [ ] \n  vervolg', '- [ ] vervolg'],
+		['a ticked one too', '- [x] \n  vervolg', '- [x] vervolg'],
 		['an empty bullet under text with its text under it gets that text, and makes no heading', 'Dakisolatie\n- \n  vervolg', 'Dakisolatie\n- vervolg'],
 		['an empty bullet under text with an item under it goes, and makes no heading', 'Dakisolatie\n- \n  - vervolg', 'Dakisolatie\n  - vervolg'],
 		['an empty bullet with only an empty bullet under it goes, with that one', '- \n  - ', ''],
 		['a quote with only an empty bullet in it goes, with that bullet', '> \n> - ', ''],
 		['a link without text is its address', 'Zie [](https://voorbeeld.nl)', 'Zie <https://voorbeeld.nl>'],
-		['a link without text and without a scheme is its address as text', 'Zie [](/pad)', 'Zie /pad'],
+		['a link without text and without a scheme gets its address as text', 'Zie [](/pad)', 'Zie [/pad](/pad)'],
+		['with a backslash before what would format it', 'Zie [](foo*bar*_x)', 'Zie [foo\\*bar\\*\\_x](foo*bar*_x)'],
 	])('%s', async (_name, value, sent) => {
 		el = await withValue(value);
 		expect(el._sendable()).toBe(sent);

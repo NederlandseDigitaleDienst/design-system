@@ -50,7 +50,11 @@ function linkWithoutText(state: EditorState, node: SyntaxNode): { from: number; 
 	const url = node.getChild('URL');
 	if (!url || marks.length < 2 || state.sliceDoc(marks[0].to, marks[1].from).trim()) return null;
 	const address = state.sliceDoc(url.from, url.to).replace(/^<|>$/g, '');
-	return { from: node.from, to: node.to, insert: /^[a-z][a-z\d+.-]*:\S+$/i.test(address) ? `<${address}>` : address };
+	// With a scheme it can be an autolink. Without, `<…>` would read as HTML, so
+	// the address is the text of the link, with a backslash before what would
+	// format it.
+	const text = address.replace(/[\\`*_[\]<>~|!]/g, '\\$&');
+	return { from: node.from, to: node.to, insert: /^[a-z][a-z\d+.-]*:\S+$/i.test(address) ? `<${address}>` : `[${text}](${address})` };
 }
 
 /** The marker of a list item that holds nothing at all, not even the space
@@ -111,7 +115,8 @@ function blockChanges(state: EditorState): { from: number; to: number; insert?: 
 		const below = number < state.doc.lines ? state.doc.line(number + 1) : null;
 		const indent = below ? /^[ \t]+(?=\S)/.exec(below.text) : null;
 		if (below && indent && !ITEM_RE.test(below.text)) {
-			const mark = /^[ \t]*(?:[-*+]|\d{1,9}[.)])/.exec(line.text)![0];
+			// A task keeps its box, ticked or not.
+			const mark = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+\[[ xX]\])?/.exec(line.text)![0];
 			joins.push({ from: line.from + mark.length, to: below.from + indent[0].length, insert: ' ' });
 		} else take(line.from, line.to);
 	}
