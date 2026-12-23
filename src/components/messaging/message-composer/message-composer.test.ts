@@ -1067,6 +1067,23 @@ describe('nldd-message-composer', () => {
 			expect(editor.invalid).toBe(false);
 		});
 
+		it('leaves the text as it is on a press that sends nothing, and tidies it on one that does', async () => {
+			el = await fixture('<nldd-message-composer maxlength="12"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView };
+			const sent: string[] = [];
+			el.addEventListener('send', (event) => sent.push((event as CustomEvent<{ value: string }>).detail.value));
+			editor.focus();
+			editor.view.dispatch({ changes: { from: 0, insert: 'Te lange tekst\n- ' }, selection: { anchor: 17 }, userEvent: 'input.type' });
+			await waitForUpdate(el);
+			primaryButton(el).click();
+			expect([sent, editor.value]).toEqual([[], 'Te lange tekst\n- ']);
+			editor.view.dispatch({ changes: { from: 0, to: 9 }, userEvent: 'delete' });
+			await waitForUpdate(el);
+			primaryButton(el).click();
+			expect(sent).toEqual(['tekst']);
+		});
+
 		it('sends no pairs pressed on and left empty, nested or code', async () => {
 			el = await fixture('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
 			await waitForUpdate(el);

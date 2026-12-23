@@ -39,7 +39,8 @@
  * touch screen Enter starts a new line and the button sends, as in the
  * messaging apps there: the keyboard has no Shift. In the editor Enter stays a
  * new line in a code block, and chooses in an open typeahead list;
- * Cmd/Ctrl+Enter sends from a code block too, and checks a task on a task line.
+ * Cmd/Ctrl+Enter sends from a code block and an open typeahead list too, and
+ * checks a task on a task line.
  *
  * Sending fires `send` with the text. The composer then empties the field and
  * puts focus in it, so the next message can follow; on a touch screen only
@@ -1312,11 +1313,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _send(): void {
 		this._cancelledSend = null;
-		this._editor?._settle(true);
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
-		// Only spaces next to a file is no text.
-		const value = this.value.trim() ? this.value : '';
 		if (!this._canSend) {
 			this.focus();
 			return;
@@ -1339,6 +1337,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// now, also one set just before.
 		this.commitFormValue();
 		if (this.form && !this.form.noValidate && !this.form.reportValidity()) return;
+		// Tidied only now, on its way out: a press that sends nothing leaves the
+		// text as it is.
+		this._editor?._settle(true);
+		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
+		// Only spaces next to a file is no text.
+		const value = this.value.trim() ? this.value : '';
 		const send = new CustomEvent<MessageComposerSendDetail>('send', {
 			detail: { value },
 			bubbles: true,
