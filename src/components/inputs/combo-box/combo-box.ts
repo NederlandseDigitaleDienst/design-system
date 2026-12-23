@@ -85,7 +85,7 @@ import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
 import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 

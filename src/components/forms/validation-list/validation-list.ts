@@ -83,7 +83,7 @@ import { validationListStyles, validationItemStyles } from './validation-list.st
 import { validationListTemplate, validationItemTemplate } from './validation-list.template.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
 import { nlddValidationListTranslations } from './validation-list.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 
 /** A control that can report its own validity to the form. */

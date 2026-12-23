@@ -68,7 +68,7 @@ import { timeFieldTemplate } from './time-field.template.js';
 import { nlddTimeFieldTranslations } from './time-field.i18n.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { PickerPopoverController } from '../../../utilities/picker-popover-controller.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import {
 	checkText,
 	commitText,

@@ -80,7 +80,7 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 	const gone: ChildNode[] = [];
 	while (comments.nextNode()) gone.push(comments.currentNode as ChildNode);
 	for (const comment of gone) comment.remove();
-	for (const light of [...copy.querySelectorAll('b, strong')].filter(isBoldWithoutWeight)) light.replaceWith(...light.childNodes);
+	for (const light of [...copy.querySelectorAll('b, strong')].filter(addsNoWeight)) light.replaceWith(...light.childNodes);
 	// What stays one line, with blocks in it: a space between them.
 	for (const part of copy.querySelectorAll(`:is(a[href], q, h1, h2, h3, h4, h5, h6) :is(${BLOCKS})`)) {
 		part.before(' ');
@@ -118,7 +118,7 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 
 /** Bold that draws nothing: the `<b>` Google Docs puts around all it copies,
  *  with a normal weight. */
-function isBoldWithoutWeight(element: Element): boolean {
+function addsNoWeight(element: Element): boolean {
 	if (element.localName !== 'b' && element.localName !== 'strong') return false;
 	const weight = (element as HTMLElement).style?.fontWeight;
 	return element.id.startsWith('docs-internal-guid') || weight === 'normal' || (Boolean(weight) && Number(weight) <= 400);

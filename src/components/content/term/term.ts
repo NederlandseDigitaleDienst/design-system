@@ -61,7 +61,7 @@ import { setState } from '../../../utilities/element-state.js';
 import { termStyles } from './term.styles.js';
 import { termTemplate } from './term.template.js';
 import { nlddTermTranslations } from './term.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import '../../layout/popover/popover.js';
 import '../../layout/container/container.js';

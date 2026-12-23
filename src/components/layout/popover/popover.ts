@@ -103,7 +103,7 @@ import { nlddPopoverTranslations } from './popover.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { isDismissFromTopTitleBar } from '../../../utilities/top-title-bar-dismiss.js';
 import { setState } from '../../../utilities/element-state.js';
 import { FocusReturn, focusAsLastInput } from '../../../utilities/focus-return.js';

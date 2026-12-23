@@ -46,7 +46,7 @@ import { STATUS_BAR_CHANGE } from '../../../utilities/status-bar-change.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { topNavigationBarStyles } from './top-navigation-bar.styles.js';
 import { template } from './top-navigation-bar.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddTopNavigationBarTranslations, type NLDDTopNavigationBarTranslations } from './top-navigation-bar.i18n.js';
 import '../menu-bar-item/menu-bar-item.js';
 import { NLDDMenuBarItem } from '../menu-bar-item/menu-bar-item.js';

@@ -41,7 +41,7 @@ import { nlddTimePickerTranslations } from './time-picker.i18n.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { fromMinutes, resolveRules, toMinutes, type TimeRules } from '../time-field/time-field.times.js';
 import { LayoutPass } from '../../../utilities/layout-pass.js';

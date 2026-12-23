@@ -79,7 +79,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { nlddAvatarTranslations } from './avatar.i18n.js';
 import { avatarStyles } from './avatar.styles.js';

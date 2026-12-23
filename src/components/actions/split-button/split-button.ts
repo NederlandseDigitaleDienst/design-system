@@ -63,7 +63,7 @@ import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { internalsOf } from '../../../utilities/element-state.js';
 import { ownerForm } from '../../../utilities/form-owner.js';
 import { popoverTargetOf } from '../../../utilities/overlay-invoker.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { splitButtonStyles } from './split-button.styles.js';
 import { splitButtonTemplate } from './split-button.template.js';
 import { nlddSplitButtonTranslations } from './split-button.i18n.js';

@@ -39,7 +39,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { nlddMultiLineTextFieldTranslations } from './multi-line-text-field.i18n.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';

@@ -6,7 +6,7 @@ import { isPointerMode } from '../../../utilities/input-modality.js';
 import { listItemSegmentStyles } from './list-item-segment.styles.js';
 import { template, type ListItemSegmentControl } from './list-item-segment.template.js';
 import type { ListContext, NLDDList } from '../list/list.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 import { nlddListItemSegmentTranslations } from './list-item-segment.i18n.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';

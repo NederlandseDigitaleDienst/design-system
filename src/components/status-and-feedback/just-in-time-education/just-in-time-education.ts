@@ -54,7 +54,7 @@ import type { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { computePosition, autoUpdate, offset, shift } from '@floating-ui/dom';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { justInTimeEducationStyles } from './just-in-time-education.styles.js';

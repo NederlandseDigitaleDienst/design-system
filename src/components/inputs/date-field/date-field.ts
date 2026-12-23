@@ -68,7 +68,7 @@ import type { NLDDPopover } from './../../layout/popover/popover.js';
 import './../../actions/icon-button/icon-button.js';
 import './../../content/icon/icon.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { PickerPopoverController } from '../../../utilities/picker-popover-controller.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import {

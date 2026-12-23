@@ -80,7 +80,7 @@ import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddMessengerTranslations } from './messenger.i18n.js';
 import { messengerStyles } from './messenger.styles.js';
 import { messengerTemplate } from './messenger.template.js';

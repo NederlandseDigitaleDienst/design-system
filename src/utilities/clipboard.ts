@@ -1,5 +1,5 @@
 import { html, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
-import { onAncestorScroll } from './ancestor-scroll.js';
+import { onAncestorScroll } from './scroll-ancestor.js';
 
 /** Not in the DOM types: only Chromium has it. */
 type PolicyDocument = Document & { featurePolicy?: { allowsFeature: (feature: string) => boolean } };

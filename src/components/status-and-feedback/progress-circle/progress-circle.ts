@@ -51,7 +51,7 @@ import { progressCircleStyles, progressCircleSegmentIndicatorStyles } from './pr
 import { progressCircleTemplate, getCircumference, getDrawnSize, getStrokeWidthPx } from './progress-circle.template.js';
 import { nlddProgressCircleTranslations } from './progress-circle.i18n.js';
 import '../../content/tooltip/tooltip.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 
 /** Indeterminate ↔ determinate crossfade duration. Must stay in sync with
  *  --primitives-transition-duration-slow used by the matching CSS animations

@@ -137,7 +137,7 @@ import {
 import { truncateMiddleToFit } from '../../../utilities/truncation.js';
 import { lineFitter, splitName } from '../../../utilities/file-name.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { fileDragAndDropAvailable, FileDragAndDropAvailabilityController } from '../../../utilities/file-drop.js';
 

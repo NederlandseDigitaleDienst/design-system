@@ -256,7 +256,7 @@ import { richTextEditorStyles } from './rich-text-editor.styles.js';
 import { richTextEditorTemplate } from './rich-text-editor.template.js';
 import { ANNOTATION_SENTINEL, stripSentinels, docToClean, cleanToDoc, sentinelPositions } from './rich-text-editor.annotation-sentinels.js';
 import { nlddRichTextEditorTranslations, type NLDDRichTextEditorTranslations } from './rich-text-editor.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { tasks } from './rich-text-editor.tasks.js';
 import { codeCopy } from './rich-text-editor.code-copy.js';
 import { setState, styleState } from '../../../utilities/element-state.js';

@@ -22,7 +22,7 @@ export interface WithTranslations<T extends Record<string, string>> {
  *
  * @example
  * ```ts
- * import { withTranslations } from '../../../utilities/with-translations.js';
+ * import { withTranslations } from '../../../utilities/translations-mixin.js';
  * import { myDefaults } from './my-component.i18n.js';
  *
  * class MyComponent extends withTranslations(LitElement, myDefaults) {

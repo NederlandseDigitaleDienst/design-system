@@ -84,7 +84,7 @@ import { tableTemplate, tableRowTemplate } from './table.template.js';
 import { nlddTableTranslations } from './table.i18n.js';
 import { breakpointPx, rootFontSize } from '../../../assets/styles/breakpoints.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 import { LayoutPass, sharedResizeObserver, type SharedResizeObserver } from '../../../utilities/layout-pass.js';

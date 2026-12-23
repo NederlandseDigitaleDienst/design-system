@@ -97,7 +97,7 @@ import '../../sheet/sheet.js';
 import '../../page/page.js';
 import '../../../navigation/top-title-bar/top-title-bar.js';
 import type { NLDDSheet } from '../../sheet/sheet.js';
-import { withTranslations } from '../../../../utilities/with-translations.js';
+import { withTranslations } from '../../../../utilities/translations-mixin.js';
 import { focusTemporarily, hashTarget, samePageHash } from '../../../../utilities/focus-target.js';
 import { LayoutPass, sharedResizeObserver, FramePass } from '../../../../utilities/layout-pass.js';
 

@@ -29,7 +29,7 @@ import { nlddStepperTranslations } from './stepper.i18n.js';
 import './../../actions/icon-button/icon-button.js';
 import './../../content/icon/icon.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 export type StepperSize = 'xs' | 'sm' | 'md';

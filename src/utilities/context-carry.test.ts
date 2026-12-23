@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { carryContext, releaseContext } from './carried-context.js';
+import { carryContext, releaseContext } from './context-carry.js';
 
 describe('carryContext', () => {
 	const made: Element[] = [];

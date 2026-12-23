@@ -62,8 +62,8 @@ import { tooltipTemplate } from './tooltip.template.js';
 import { InterestIntent } from '../../../utilities/interest-intent.js';
 import { ShortcutAvailabilityController, shortcutLabel } from '../../../utilities/shortcut.js';
 import '../keyboard-shortcut/keyboard-shortcut.js';
-import { carryContext } from '../../../utilities/carried-context.js';
-import { onAncestorScroll } from '../../../utilities/ancestor-scroll.js';
+import { carryContext } from '../../../utilities/context-carry.js';
+import { onAncestorScroll } from '../../../utilities/scroll-ancestor.js';
 import { cssTimeToMs } from '../../../utilities/css-time.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 

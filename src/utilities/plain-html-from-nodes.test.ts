@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, fixture, waitForUpdate } from '../test-utils.js';
-import { toPlainHtml } from './nodes-to-plain-html.js';
+import { toPlainHtml } from './plain-html-from-nodes.js';
 import '../components/content/code-viewer/code-viewer.js';
 import '../components/content/rich-text/rich-text.js';
 import '../components/content/tag/tag.js';

@@ -48,7 +48,7 @@ import { windowTemplate } from './window.template.js';
 import { nlddWindowTranslations } from './window.i18n.js';
 import { TitleBarLabelController } from '../../../utilities/title-bar-label-controller.js';
 import { ModalOverlay } from '../../../utilities/overlay-modal.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 

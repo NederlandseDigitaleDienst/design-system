@@ -55,7 +55,7 @@ import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
 import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { styleValueState } from '../../../utilities/element-state.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import type { NLDDTooltip } from '../../content/tooltip/tooltip.js';
 import { swatchPickerStyles, swatchPickerItemStyles } from './swatch-picker.styles.js';
 import { swatchPickerTemplate, swatchPickerItemTemplate } from './swatch-picker.template.js';

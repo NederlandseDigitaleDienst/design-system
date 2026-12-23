@@ -51,7 +51,7 @@ import '../../lists-and-tables/list-item/list-item.js';
 import '../../lists-and-tables/cells/cell/cell.js';
 import '../../lists-and-tables/cells/text-cell/text-cell.js';
 import '../../lists-and-tables/cells/spacer-cell/spacer-cell.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddAvatarGroupTranslations } from './avatar-group.i18n.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { afterParse } from '../../../utilities/after-parse.js';

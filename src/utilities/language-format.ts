@@ -1,4 +1,4 @@
-import { langOf } from './carried-context.js';
+import { langOf } from './context-carry.js';
 
 /** The language when the page names none, one that is no language tag, or one
  *  the browser cannot format, such as `fy` or `pap-AW`. */

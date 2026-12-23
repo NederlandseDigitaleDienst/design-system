@@ -57,7 +57,7 @@ import { cssTimeToMs } from '../../../utilities/css-time.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { documentTabBarStyles, documentTabBarItemStyles } from './document-tab-bar.styles.js';
 import { documentTabBarTemplate, documentTabBarItemTemplate } from './document-tab-bar.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 import { LayoutPass, sharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
 import { nlddDocumentTabBarTranslations } from './document-tab-bar.i18n.js';

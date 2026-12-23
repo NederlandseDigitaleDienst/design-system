@@ -81,7 +81,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddSliderTranslations } from './slider.i18n.js';
 import { sliderStyles } from './slider.styles.js';
 import { sliderTemplate } from './slider.template.js';

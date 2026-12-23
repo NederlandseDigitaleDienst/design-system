@@ -164,12 +164,12 @@ export type NLDD{PascalName}Translations = typeof nldd{PascalName}Translations;
 
 ## Implementatie in component
 
-Gebruik de `withTranslations` mixin uit `src/utilities/with-translations.ts`. De mixin levert de `translations` property, de gemergede defaults en de `_t()` helper.
+Gebruik de `withTranslations` mixin uit `src/utilities/translations-mixin.ts`. De mixin levert de `translations` property, de gemergede defaults en de `_t()` helper.
 
 ```typescript
 import { LitElement } from 'lit';
 import { customElement } from '../../../utilities/custom-element.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nldd{PascalName}Translations } from './{naam}.i18n.js';
 
 @customElement('nldd-{naam}')

@@ -43,7 +43,7 @@ import {
 	pageFooterLegalBarItemTemplate,
 } from './page-footer.template.js';
 import { nlddPageFooterTranslations } from './page-footer.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { markListItems } from '../../../utilities/list-items.js';
 

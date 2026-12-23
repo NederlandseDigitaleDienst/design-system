@@ -38,7 +38,7 @@ import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { passwordFieldStyles } from './password-field.styles.js';
 import { passwordFieldTemplate } from './password-field.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddPasswordFieldTranslations } from './password-field.i18n.js';
 
 @customElement('nldd-password-field')

@@ -76,7 +76,7 @@ import { imageStyles } from './image.styles.js';
 import { imageTemplate } from './image.template.js';
 import { nlddImageTranslations } from './image.i18n.js';
 import '../icon/icon.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 
 export type ImageShape = 'rectangle' | 'circle';

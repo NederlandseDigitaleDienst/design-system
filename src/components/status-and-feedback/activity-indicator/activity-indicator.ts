@@ -77,7 +77,7 @@ import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { activityIndicatorStyles } from './activity-indicator.styles.js';
 import { activityIndicatorTemplate } from './activity-indicator.template.js';
 import { nlddActivityIndicatorTranslations } from './activity-indicator.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 
 /** Delay before the indicator fades in. Brief loading states finish within
  *  this window and the indicator is never shown, which avoids a jarring flash. */

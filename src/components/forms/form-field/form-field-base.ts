@@ -11,7 +11,7 @@ import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
 import { stripBold } from '../../../utilities/query-mark.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { internalsOf, setState, styleValueState } from '../../../utilities/element-state.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddFormFieldTranslations } from './form-field.i18n.js';
 
 export type LabelAlignment = 'top' | 'left' | 'right';

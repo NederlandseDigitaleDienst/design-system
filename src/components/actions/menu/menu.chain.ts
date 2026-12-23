@@ -1,4 +1,4 @@
-import { carryContext, releaseContext } from '../../../utilities/carried-context.js';
+import { carryContext, releaseContext } from '../../../utilities/context-carry.js';
 import type { NLDDMenu } from './menu.js';
 import type { NLDDMenuItem } from './menu-item.js';
 

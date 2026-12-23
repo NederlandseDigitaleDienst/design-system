@@ -36,7 +36,7 @@ import { nlddTokenTranslations } from './token.i18n.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import './../../actions/icon-button/icon-button.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { OverlayInvoker } from '../../../utilities/overlay-invoker.js';
 
 export type TokenControl = 'none' | 'dismiss' | 'menu';

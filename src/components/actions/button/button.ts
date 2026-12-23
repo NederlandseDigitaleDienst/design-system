@@ -51,7 +51,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { buttonStyles } from './button.styles.js';
 import { emojiText } from '../../../utilities/emoji-text.js';
 import { template } from './button.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { nlddButtonTranslations } from './button.i18n.js';
 import { anchorPopoverTarget, OverlayInvoker, popoverTargetOf } from '../../../utilities/overlay-invoker.js';

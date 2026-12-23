@@ -73,7 +73,7 @@ import { diffExtensions, parseUnifiedDiff, wordExtensions, type ParsedDiff } fro
 import { onColorSchemeChange, forceScrollLayerRepaint } from '../../../utilities/color-scheme-repaint.js';
 import '../../actions/icon-button/icon-button.js';
 import '../tooltip/tooltip.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { copyToClipboard, isClipboardAvailable, CopyButtonController } from '../../../utilities/clipboard.js';

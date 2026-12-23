@@ -35,7 +35,7 @@ import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { toolbarStyles } from './toolbar.styles.js';
 import { template, type ToolbarChild } from './toolbar.template.js';
 import { nlddToolbarTranslations } from './toolbar.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { NLDDToolbarItem, type Size, type SizingElement } from './toolbar-item.js';
 import { NLDDToolbarTitle } from './toolbar-title.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';

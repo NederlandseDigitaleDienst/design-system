@@ -79,7 +79,7 @@ import { SlotContent } from '../../../utilities/slot-content.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { linkStyles } from './link.styles.js';
 import { template } from './link.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddLinkTranslations } from './link.i18n.js';
 import { InterestInvoker } from '../../../utilities/interest-invoker.js';
 import { applyDescribedBy, DescribedBy } from '../../../utilities/described-by-mixin.js';

@@ -1,5 +1,5 @@
 import { hasMarkup, toMarkdown } from './markdown-from-html.js';
-import { SKIPPED } from './nodes-to-plain-html.js';
+import { SKIPPED } from './plain-html-from-nodes.js';
 import { sanitizeUrl } from './url-sanitizer.js';
 
 /** The paragraphs Word and Outlook write for a list, as the list they are: a

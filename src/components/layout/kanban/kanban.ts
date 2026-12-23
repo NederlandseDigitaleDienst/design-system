@@ -57,7 +57,7 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddKanbanTranslations } from './kanban.i18n.js';
 import { kanbanStyles } from './kanban.styles.js';
 import { kanbanTemplate } from './kanban.template.js';

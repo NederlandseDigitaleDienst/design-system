@@ -9,7 +9,7 @@ import { ownerForm } from '../../../utilities/form-owner.js';
 import { setState } from '../../../utilities/element-state.js';
 import '../../../utilities/custom-element.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddMenuItemTranslations } from './menu-item.i18n.js';
 
 export type MenuItemType = 'button' | 'submit' | 'checkbox' | 'radio';

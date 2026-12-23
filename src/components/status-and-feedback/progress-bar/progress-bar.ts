@@ -50,7 +50,7 @@ import { progressBarStyles, progressBarSegmentIndicatorStyles } from './progress
 import { progressBarTemplate, segmentIndicatorTemplate } from './progress-bar.template.js';
 import { nlddProgressBarTranslations } from './progress-bar.i18n.js';
 import '../../content/tooltip/tooltip.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 
 /** Indeterminate ↔ determinate crossfade duration. Must stay in sync with

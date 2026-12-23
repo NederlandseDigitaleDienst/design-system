@@ -130,7 +130,7 @@ import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { nlddMessageListTranslations } from './message-list.i18n.js';
 import { messageListStyles } from './message-list.styles.js';

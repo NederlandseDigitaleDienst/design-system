@@ -44,7 +44,7 @@ import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddMessageQuoteTranslations } from './message-quote.i18n.js';
 import { messageQuoteStyles } from './message-quote.styles.js';
 import { messageQuoteTemplate } from './message-quote.template.js';

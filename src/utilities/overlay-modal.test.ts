@@ -6,7 +6,7 @@ import '../components/navigation/top-title-bar/top-title-bar.js';
 
 let options: ModalOverlayOptions = {};
 
-class TestModalOverlay extends LitElement {
+class TestOverlayModal extends LitElement {
 	static override properties = { open: { type: Boolean, reflect: true } };
 	open = false;
 	_modalOverlay = new ModalOverlay(this, options);
@@ -27,18 +27,18 @@ class TestModalOverlay extends LitElement {
 		><slot></slot></dialog>`;
 	}
 }
-customElements.define('test-modal-overlay', TestModalOverlay);
+customElements.define('test-overlay-modal', TestOverlayModal);
 
-async function mount(opts: ModalOverlayOptions = {}, inner = ''): Promise<TestModalOverlay> {
+async function mount(opts: ModalOverlayOptions = {}, inner = ''): Promise<TestOverlayModal> {
 	options = opts;
-	const el = document.createElement('test-modal-overlay') as TestModalOverlay;
+	const el = document.createElement('test-overlay-modal') as TestOverlayModal;
 	el.innerHTML = inner;
 	document.body.append(el);
 	await el.updateComplete;
 	return el;
 }
 
-const dialogOf = (el: TestModalOverlay) => el.shadowRoot!.querySelector('dialog')!;
+const dialogOf = (el: TestOverlayModal) => el.shadowRoot!.querySelector('dialog')!;
 
 /** A press, a release and the click they make, all at one point. */
 function gesture(target: Element, down: [number, number], up = down): void {
@@ -48,8 +48,8 @@ function gesture(target: Element, down: [number, number], up = down): void {
 }
 
 afterEach(() => {
-	for (const el of document.querySelectorAll('test-modal-overlay')) {
-		const dialog = (el as TestModalOverlay).shadowRoot?.querySelector('dialog');
+	for (const el of document.querySelectorAll('test-overlay-modal')) {
+		const dialog = (el as TestOverlayModal).shadowRoot?.querySelector('dialog');
 		if (dialog?.open) dialog.close();
 	}
 	document.body.replaceChildren();
@@ -130,7 +130,7 @@ describe('ModalOverlay', () => {
 
 	it('stays closed when hidden before its first render, after open was set', async () => {
 		options = {};
-		const el = document.createElement('test-modal-overlay') as TestModalOverlay;
+		const el = document.createElement('test-overlay-modal') as TestOverlayModal;
 		el.open = true;
 		document.body.append(el);
 		el.hide();
@@ -309,21 +309,21 @@ describe('ModalOverlay', () => {
 
 	it('runs beforeOpen on every open, before the dialog opens', async () => {
 		let wasOpen: boolean | null = null;
-		const el: TestModalOverlay = await mount({ beforeOpen: () => { wasOpen = dialogOf(el).open; } });
+		const el: TestOverlayModal = await mount({ beforeOpen: () => { wasOpen = dialogOf(el).open; } });
 		el.show();
 		expect(wasOpen).toBe(false);
 	});
 
 	it('waits for the first render to open, and a hide() before it cancels that', async () => {
 		options = {};
-		const early = document.createElement('test-modal-overlay') as TestModalOverlay;
+		const early = document.createElement('test-overlay-modal') as TestOverlayModal;
 		document.body.append(early);
 		early.show();
 		await early.updateComplete;
 		await Promise.resolve();
 		expect(dialogOf(early).open).toBe(true);
 
-		const cancelled = document.createElement('test-modal-overlay') as TestModalOverlay;
+		const cancelled = document.createElement('test-overlay-modal') as TestOverlayModal;
 		document.body.append(cancelled);
 		cancelled.show();
 		cancelled.hide();
