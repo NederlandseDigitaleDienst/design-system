@@ -28,6 +28,7 @@ if [ -f "$TOOLS/env" ]; then
 	source "$TOOLS/env"
 else
 	mkdir -p "$TOOLS/bin" "$WORK"
+	: > "$TOOLS/empty"
 	remember NODE "$(command -v node)"
 	remember RUNNER_PATH "$PATH"
 fi
@@ -56,7 +57,7 @@ confine() {
 		mkdir -p "$HOME/$dir" "$TOOLS/home/$dir"
 		binds+=(--bind "$TOOLS/home/$dir" "$HOME/$dir")
 	done
-	while read -r file; do binds+=(--ro-bind /dev/null "$file"); done < <(credentials | sort --unique)
+	while read -r file; do binds+=(--ro-bind "$TOOLS/empty" "$file"); done < <(credentials | sort --unique)
 	while [ "$1" != -- ]; do
 		mkdir -p "$1"
 		binds+=(--bind "$1" "$1")

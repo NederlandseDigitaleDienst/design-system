@@ -48,7 +48,7 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	it('shows the credentials of the runner as empty', () => {
 		const files = ['.docker/config.json', '.ssh/id_ed25519', 'actions-runner/extracted/.credentials', 'actions-runner/extracted/.runner'];
 		const { stdout, status, stderr } = run(`for file in ${files.join(' ')}; do mkdir -p "$HOME/\${file%/*}"; echo secret > "$HOME/$file"; done
-			confine -- sh -c 'cd "$HOME"; cat "$@"; echo "read $#"' sh ${files.join(' ')}`);
+			confine -- sh -ec 'cd "$HOME"; cat "$@"; echo "read $#"' sh ${files.join(' ')}`);
 		assert.equal(status, 0, stderr);
 		assert.equal(stdout, `read ${files.length}\n`);
 	});
