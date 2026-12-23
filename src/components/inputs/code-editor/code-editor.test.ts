@@ -22,6 +22,24 @@ describe('nldd-code-editor', () => {
 		expect(el.shadowRoot!.querySelector('.cm-content')).not.toBeNull();
 	});
 
+	it('houdt de caret na verplaatsen, en neemt een value over die de app zette terwijl hij los was', async () => {
+		el = await fixture('<nldd-code-editor accessible-label="Code" value="eerste tekst"></nldd-code-editor>');
+		await waitForUpdate(el);
+		type View = { state: { selection: { main: { head: number } }; doc: { toString(): string } }; dispatch(spec: object): void };
+		const view = () => (el as unknown as { view: View }).view;
+		view().dispatch({ selection: { anchor: 3 } });
+		const parent = el.parentElement!;
+		el.remove();
+		parent.append(el);
+		expect(view().state.selection.main.head).toBe(3);
+		el.remove();
+		(el as HTMLElement & { value: string }).value = 'tweede tekst';
+		await (el as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+		parent.append(el);
+		expect(view().state.doc.toString()).toBe('tweede tekst');
+		expect(view().state.selection.main.head).toBe(0);
+	});
+
 	it('toont de initiële waarde in de editor', async () => {
 		el = await fixture('<nldd-code-editor accessible-label="Code" value="foo: bar"></nldd-code-editor>');
 		await waitForUpdate(el);

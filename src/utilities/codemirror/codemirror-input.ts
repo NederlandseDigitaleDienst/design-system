@@ -163,6 +163,13 @@ export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLD
 		this.onEditorMounted();
 	}
 
+	/** A `value` the app set while the editor was out of the page wins: the
+	 *  view was not there to take it. */
+	protected override getRemountDoc(): string {
+		const preserved = super.getRemountDoc();
+		return this.docToValue(preserved) === this.value ? preserved : this.docToValue(this.value);
+	}
+
 	/* Runs on the initial mount and on every re-mount after a detach/reattach
 	 * (e.g. Vue <KeepAlive>): the view and its scroller are rebuilt, so the
 	 * padding forwarder goes on again. A subclass calls super first. */
