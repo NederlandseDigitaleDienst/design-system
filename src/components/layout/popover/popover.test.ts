@@ -1344,8 +1344,9 @@ describe('nldd-popover vervaagt waar hij scrollt', () => {
 	});
 
 	describe('title bar per breakpoint', () => {
+		// Back to the size of Vitest, which the tests after these count on.
 		afterEach(async () => {
-			await page.viewport(1280, 800);
+			await page.viewport(414, 896);
 		});
 
 		async function bars(attributes = '') {

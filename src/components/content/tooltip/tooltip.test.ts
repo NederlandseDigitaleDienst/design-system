@@ -569,6 +569,8 @@ describe('nldd-tooltip – description in the light DOM', () => {
 			corner.remove();
 		});
 		await userEvent.click(tooltip.querySelector('button')!);
+		// Off the trigger, so a slow run cannot show it for the hover.
+		await userEvent.hover(corner);
 		await waitForUpdate(tooltip);
 		expect(opened).toBe(false);
 	});
