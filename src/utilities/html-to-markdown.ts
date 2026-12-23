@@ -794,7 +794,7 @@ function block(element: Element, escape: boolean): string[] {
 			return [`${ticks}${language}\n${text}\n${ticks}`];
 		}
 		case 'dl': {
-			const terms: { term: string; descriptions: string[] }[] = [];
+			const terms: { term: string; descriptions: { text: string; list: boolean }[] }[] = [];
 			for (const part of [...element.querySelectorAll('dt, dd')].filter((term) => term.closest('dl') === element)) {
 				if (part.localName === 'dt') {
 					// A term without text is no term.
@@ -802,19 +802,25 @@ function block(element: Element, escape: boolean): string[] {
 					terms.push({ term: term ? `- ${term}:` : '-', descriptions: [] });
 				} else {
 					if (!terms.length) terms.push({ term: '-', descriptions: [] });
-					terms.at(-1)!.descriptions.push(blocks(part, escape).join('\n'));
+					// A list is what the HTML says, not text that starts with a number.
+					const first = [...part.childNodes].find((node) => isElement(node) || node.textContent?.trim());
+					const list = first !== undefined && isElement(first) && (first.localName === 'ul' || first.localName === 'ol');
+					// Blocks in it stay apart: text after a list is not its last item. Right
+					// under text only a list is a block of its own, as in an item.
+					const text = blocks(part, escape).reduce((all, block) => `${all}${/^(?:-|1\.) /.test(block) ? '\n' : '\n\n'}${block}`);
+					terms.at(-1)!.descriptions.push({ text, list });
 				}
 			}
-			const isList = (text: string) => /^(?:[-*+]|\d{1,9}[.)]) /.test(text);
 			return [terms.map(({ term, descriptions }) => {
 				if (descriptions.length === 1) {
 					// One goes on the line of the term when it starts with text, and
 					// what goes on in it is indented under it, as in a list item.
-					const content = indent(descriptions[0], '  ');
-					return /^(?:[-*+]|\d{1,9}[.)]) |^>|^\||^#{1,6} |^```|^~~~/.test(content) ? `${term}\n  ${content}` : `${term} ${content}`;
+					const [{ text, list }] = descriptions;
+					const content = indent(text, '  ');
+					return list || /^>|^\||^#{1,6} |^```|^~~~/.test(content) ? `${term}\n  ${content}` : `${term} ${content}`;
 				}
 				// More are items under the term: a list gives its own items.
-				return [term, ...descriptions.map((content) => (isList(content) ? `  ${indent(content, '  ')}` : `  - ${indent(content, '    ')}`))].join('\n');
+				return [term, ...descriptions.map(({ text, list }) => (list ? `  ${indent(text, '  ')}` : `  - ${indent(text, '    ')}`))].join('\n');
 			}).join('\n')];
 		}
 		case 'summary': return [bold(element, escape)];
