@@ -542,14 +542,26 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	private _focusSelf(options?: FocusOptions): void {
 		const article = this.renderRoot.querySelector<HTMLElement>('.message');
-		if (!article) return;
+		if (!article) {
+			// Not rendered yet, as one just put in: once it is, unless the focus
+			// went somewhere meanwhile.
+			void this.updateComplete.then(() => {
+				const active = deepActiveElement();
+				if (this.isConnected && (!active || active === document.body) && this.renderRoot.querySelector('.message')) this._focusSelf(options);
+			});
+			return;
+		}
 		// Only while it has the focus: a tap on the message would focus it too.
 		// The stop of a list keeps its own.
 		if (!article.hasAttribute('tabindex')) {
 			article.tabIndex = -1;
-			article.addEventListener('blur', () => {
+			const release = (): void => {
+				// The window lost the focus, not the message.
+				if (this.shadowRoot?.activeElement === article) return;
+				article.removeEventListener('blur', release);
 				if (!this._tabStop) article.removeAttribute('tabindex');
-			}, { once: true });
+			};
+			article.addEventListener('blur', release);
 		}
 		focusAsLastInput(article, options);
 	}

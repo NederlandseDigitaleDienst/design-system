@@ -51,8 +51,8 @@
  * `goToMessage()` does the same from your own code, such as for a
  * search result.
  *
- * The list is one stop for Tab: the newest message, or the one the user was
- * at last. Tab goes on through what is in that message, such as its links, its
+ * The list is one stop for Tab: the newest message, also someone who is
+ * typing, or the one the user was at last. Tab goes on through what is in that message, such as its links, its
  * files and its actions, and then out of the list; what is in the other
  * messages is left out of the Tab order, and a screen reader still reads it.
  * On a message, the arrows up and down go to the one before or after it, Home
@@ -389,7 +389,19 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	};
 
 	private _handleFocusOut = (event: FocusEvent): void => {
-		if (event.relatedTarget instanceof Node && !within(event.relatedTarget, this)) this._focused = null;
+		if (event.relatedTarget instanceof Node) {
+			if (!within(event.relatedTarget, this)) this._focused = null;
+			return;
+		}
+		// To nothing, such as a click on text beside the list: let go once it is
+		// clear the focus left. A message taken out keeps it, for the focus to go
+		// on; a window left behind keeps the focus where it was.
+		queueMicrotask(() => {
+			const focused = this._focused;
+			if (!focused || focused.parentNode !== this) return;
+			const active = deepActiveElement();
+			if (!active || !within(active, this)) this._focused = null;
+		});
 	};
 
 	/** The arrows, Home and End on a message go to another one. At the first or
@@ -463,8 +475,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _focusAfterGone(previous: Node | null, next: Node | null): void {
 		const stops = this._stops();
 		let to: NLDDMessage | undefined;
-		for (let node = previous; node && !to; node = node.previousSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
-		for (let node = next; node && !to; node = node.nextSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
+		// What was beside it may have gone in the same go: what is left says where it was.
+		const here = (node: Node | null): node is Node => node?.parentNode === this;
+		const before = here(previous) ? previous : here(next) ? next.previousSibling : null;
+		for (let node = before; node && !to; node = node.previousSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
+		for (let node = here(next) ? next : null; node && !to; node = node.nextSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
 		if (to) {
 			this._current = to;
 			this._rove();
@@ -473,7 +488,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		} else if (!this._focusStop()) {
 			// Nothing in it takes the focus: the list itself does, until it leaves.
 			this.tabIndex = -1;
-			this.addEventListener('blur', () => this.removeAttribute('tabindex'), { once: true });
+			const release = (): void => {
+				// The window lost the focus, not the list.
+				if (document.activeElement === this) return;
+				this.removeEventListener('blur', release);
+				this.removeAttribute('tabindex');
+			};
+			this.addEventListener('blur', release);
 			focusAsLastInput(this, { preventScroll: true });
 		}
 	}
@@ -485,6 +506,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** @internal */
 	_handleScrollerBlur = (): void => {
+		// The window lost the focus, not the scroller: it keeps its tabindex.
+		if (this.shadowRoot?.activeElement === this._scroller) return;
 		this._scrollerFocused = false;
 	};
 

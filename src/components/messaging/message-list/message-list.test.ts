@@ -169,6 +169,57 @@ describe('nldd-message-list', () => {
 			await vi.waitFor(() => expect(deepActive()).toBe(scroller()));
 		});
 
+		it('puts the focus on the message before two that go in one go', async () => {
+			await conversation();
+			const [first, , , last] = messages();
+			messages()[2].focus();
+			messages()[2].remove();
+			messages()[1].remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(first)));
+			expect(messages()).toEqual([first, last]);
+		});
+
+		it('puts the focus on a message that replaces all, once it is rendered', async () => {
+			await conversation(2);
+			messages()[1].focus();
+			const answer = document.createElement('nldd-message');
+			answer.setAttribute('author', 'Assistent');
+			answer.textContent = 'Het antwoord';
+			el.replaceChildren(answer);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(answer)));
+		});
+
+		it('leaves the focus where the user put it outside the list when their message goes', async () => {
+			await conversation();
+			messages()[2].focus();
+			const outside = document.createElement('p');
+			outside.textContent = 'Naast het gesprek';
+			el.parentElement!.append(outside);
+			await userEvent.click(outside);
+			expect(document.activeElement).toBe(document.body);
+			messages()[2].remove();
+			await el.updateComplete;
+			await frame();
+			expect(document.activeElement).toBe(document.body);
+			messages()[1].hidden = true;
+			await el.updateComplete;
+			await frame();
+			expect(document.activeElement).toBe(document.body);
+		});
+
+		it('keeps the focus on the scroller when the window lets go of it and a message comes in', async () => {
+			await conversation(0);
+			scroller().focus();
+			// What the browser sends to it as the window loses the focus.
+			scroller().dispatchEvent(new FocusEvent('blur'));
+			el.insertAdjacentHTML('beforeend', text(0));
+			await messages()[0].updateComplete;
+			await el.updateComplete;
+			await frame();
+			expect(deepActive()).toBe(scroller());
+			expect(scroller().getAttribute('tabindex')).toBe('0');
+		});
+
 		it('keeps the focus on the scroller of an empty list when a message comes in', async () => {
 			await conversation(0);
 			scroller().focus();
