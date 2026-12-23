@@ -2146,6 +2146,30 @@ describe('nldd-message', () => {
 				expect(events).toEqual(['cancel', 'save Ja. Zie de notitie en']);
 			});
 
+			it('cancels an Enter on the markdown of the app unchanged, with what a send would tidy in it', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				el.markdown = 'Zie [de notitie]() en\n\n- ';
+				await begin();
+				const events: string[] = [];
+				el.addEventListener('edit-save', (event) => events.push(`save ${(event as CustomEvent<{ value: string }>).detail.value}`));
+				el.addEventListener('edit-cancel', () => events.push('cancel'));
+				await userEvent.keyboard('{Enter}');
+				expect(events).toEqual(['cancel']);
+			});
+
+			it('cancels a save of a change that tidying takes away, as a space at the end', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				el.markdown = 'Hallo';
+				await begin();
+				const events: string[] = [];
+				el.addEventListener('edit-save', () => events.push('save'));
+				el.addEventListener('edit-cancel', () => events.push('cancel'));
+				editor().value = 'Hallo ';
+				await editor().updateComplete;
+				el._saveEdit();
+				expect(events).toEqual(['cancel']);
+			});
+
 			it('saves on send, which goes no further than the message', async () => {
 				el = await fixture<NLDDMessage>(withEditor);
 				await begin();

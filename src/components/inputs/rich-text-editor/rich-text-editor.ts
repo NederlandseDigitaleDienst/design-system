@@ -178,7 +178,7 @@
  * @fires state-change - When the selection or content changes (detail: RichTextEditorState), for toolbar toggle state
  * @fires mention - When an @-mention is inserted (detail: MentionInsertedDetail with id, text, from, to; clean offsets, like getSelection())
  * @fires typeahead - When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)
- * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a pair pressed on and left empty goes, a link without an address keeps its text, a bullet, numbered item, task, heading or quote without text goes, line and all, and so do empty lines at the end. A `-` or `1.` typed on its own, without a space, goes as text. A readonly editor tidies nothing. Clearing it is up to whoever sends.
+ * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a pair pressed on and left empty goes, a link without an address keeps its text, a link without text becomes its address, a bullet, numbered item, task, heading or quote without text goes, line and all (with its text on the indented line under it, that text joins it), and so do empty lines at the end. A `-` or `1.` typed on its own, without a space, goes as text. A readonly editor tidies nothing. In nldd-message-composer and nldd-message it leaves the text as it is, and they tidy it once their checks let it go out. Clearing it is up to whoever sends.
  * @fires annotation-click - When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it
  *
  * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
@@ -317,6 +317,11 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	/** Enter sends the text, Shift+Enter starts a new line. */
 	@property({ type: Boolean, reflect: true, attribute: 'enter-sends' })
 	enterSends = false;
+
+	/** @internal Set by a component that takes this editor in and sends for it,
+	 *  as nldd-message-composer: Enter then leaves the text as it is, and that
+	 *  component tidies it once its checks let it go out. */
+	_senderTidies = false;
 
 	/** Turns spellchecking off. On by default, without code, URLs and mentions. */
 	@property({ type: Boolean, reflect: true, attribute: 'no-spellcheck' })
@@ -1129,7 +1134,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	/** Enter asked to send, with `enter-sends`. The text stays: whoever sends clears it. */
 	private _emitSend(): void {
-		this._settle(true);
+		if (!this._senderTidies) this._settle(true);
 		this.dispatchEvent(new CustomEvent('send', {
 			detail: { value: this.value },
 			bubbles: true,

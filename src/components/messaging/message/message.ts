@@ -781,6 +781,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		this._editor?._settle(true);
 		const value = this._editField?.value ?? this._draft;
+		// What was changed can be gone once tidied, as a space at the end.
+		if (value === this._original) {
+			this._cancelEdit();
+			return;
+		}
 		if (!value.trim()) {
 			this._focusField();
 			return;

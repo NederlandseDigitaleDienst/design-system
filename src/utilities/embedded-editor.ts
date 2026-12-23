@@ -59,10 +59,13 @@ export class EmbeddedEditorController implements ReactiveController {
 
 	/** Uses `editor`, or stops using the one there was with null. */
 	adopt(editor: NLDDRichTextEditor | null): void {
+		if (this._editor && this._editor !== editor) this._editor._senderTidies = false;
 		this._editor = editor;
 		this._watch();
 		if (!editor) return;
 		editor.enterSends = true;
+		// The host tidies the text when it sends, after its own checks.
+		editor._senderTidies = true;
 		if (!editor.hasAttribute('rows') && (editor.rows ?? DEFAULT_ROWS) === DEFAULT_ROWS) editor.rows = 1;
 		if (!editor.hasAttribute('max-rows') && (editor.maxRows ?? DEFAULT_MAX_ROWS) === DEFAULT_MAX_ROWS) editor.maxRows = MAX_ROWS;
 	}
