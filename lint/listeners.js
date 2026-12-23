@@ -47,7 +47,8 @@ function splitTop(text) {
 	for (let at = 0; at < text.length; at++) {
 		const char = text[at];
 		if ('([{<'.includes(char)) depth++;
-		else if (')]}>'.includes(char)) depth--;
+		// The arrow of a function closes nothing: `(done = () => {}, type)`.
+		else if (')]}>'.includes(char) && !(char === '>' && text[at - 1] === '=')) depth--;
 		else if (char === ',' && depth === 0) {
 			parts.push(text.slice(start, at));
 			start = at + 1;

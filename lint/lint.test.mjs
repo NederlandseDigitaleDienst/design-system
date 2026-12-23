@@ -10,6 +10,7 @@ import { createEngine } from './engine.js';
 import { parseAstro, parseHtml, parseMarkdown, parseStylesheet, parseVue, readerOf } from './frontends.js';
 import { parseJsx } from './jsx.js';
 import { createCanonical, createLinter, loadData } from './linter.js';
+import { splitTop } from './listeners.js';
 import { resolveSeverities } from './rule-data.js';
 import { readBaseline, UNREAD_EXTENSIONS } from './project.js';
 import { BOUND, walk } from './tree.js';
@@ -2273,6 +2274,10 @@ describe('renamed events', () => {
 			assert.ok(finding, source);
 			assert.equal(finding.fix, undefined, source);
 		}
+	});
+
+	it('splits the parameters of a function at its commas, also after a default that is a function', () => {
+		assert.deepEqual(splitTop('done = () => {}, type: Map<string, number>, [a, b] = []'), ['done = () => {}', 'type: Map<string, number>', '[a, b] = []']);
 	});
 
 	it('renames the name in a hook of the project that only listens with it', () => {
