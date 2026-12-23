@@ -4506,7 +4506,7 @@ A conversation: nldd-message elements from old to new. On its own the list grows
 
 | Event | Description |
 | --- | --- |
-| `load-more` | When the user scrolls near the oldest message, or all messages fit in the list, so there is nothing to scroll: put older ones before the first. While it looks for a message a quote links to, `detail.id` is its id |
+| `load-more` | When the user scrolls near the oldest message, or all messages fit in the list, so there is nothing to scroll: put older ones before the first. `detail.id` is the id of the message a quote links to while it looks for one, and empty otherwise |
 
 ### `<nldd-message-list-marker>`
 
