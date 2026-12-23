@@ -1,4 +1,4 @@
-import { textWithBreaks } from './html-to-markdown.js';
+import { hasMarkup, textWithBreaks, toMarkdown } from './html-to-markdown.js';
 import { sanitizeUrl } from './sanitize-url.js';
 
 /** The elements that mean the same in any app you paste in, with the attributes
@@ -64,7 +64,8 @@ const COMPONENTS: Record<string, (element: Element) => Node> = {
 	},
 	'nldd-code-viewer': (element) => code(element, element.getAttribute('language') ?? ''),
 	'nldd-table': (element) => {
-		const rows = [...element.querySelectorAll('nldd-table-row')];
+		// Its own rows, not those of a table in a cell.
+		const rows = [...element.querySelectorAll('nldd-table-row')].filter((row) => row.closest('nldd-table') === element);
 		return wrap('table', fragmentOf(rows.map((row) => wrap('tr', fragmentOf([...row.children].map((cell) => wrap(row.slot === 'header' ? 'th' : 'td', convertAll([cell]))))))));
 	},
 };
@@ -78,6 +79,8 @@ function fragmentOf(nodes: Node[]): DocumentFragment {
 /** The whole address, since the text is read on another page. A link gets
  *  none that runs or holds a page of its own; an image may show a `data:` one. */
 function setAddress(element: Element, name: string, value: string): void {
+	// No address is none: never the address of the page it is on.
+	if (!value.trim()) return;
 	const { href, protocol } = new URL(value, document.baseURI);
 	const safe = name === 'href' ? sanitizeUrl(href) : protocol === 'javascript:' ? null : href;
 	if (safe) element.setAttribute(name, safe);
@@ -160,4 +163,23 @@ export function toPlainText(nodes: Iterable<Node>): string {
 		return node instanceof Element && node.matches(APART) ? ` ${text} ` : text;
 	};
 	return words(toPlainHtml(nodes)).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * HTML from the clipboard as Markdown, or null when it says nothing plain text
+ * cannot, so the text is pasted as it is: code from an editor comes as `<div>`
+ * and `<span>` with colors. It is parsed in a document of its own, where
+ * nothing runs or loads, and stays there. Nothing in it is drawn, so what
+ * toPlainHtml() reads from the page is read from its markup: what is no text,
+ * what is hidden, and bold that draws nothing, as the `<b>` Google Docs puts
+ * around all it copies.
+ */
+export function clipboardMarkdown(html: string): string | null {
+	const body = new DOMParser().parseFromString(html, 'text/html').body;
+	for (const element of body.querySelectorAll(`${[...SKIPPED].join(', ')}, [hidden], [aria-hidden="true"]`)) element.remove();
+	for (const element of body.querySelectorAll<HTMLElement>('[style]')) if (element.style.display === 'none') element.remove();
+	for (const bold of body.querySelectorAll<HTMLElement>('b, strong')) {
+		if (bold.id.startsWith('docs-internal-guid') || /^(?:normal|lighter|[1-4]00)$/.test(bold.style.fontWeight)) bold.replaceWith(...bold.childNodes);
+	}
+	return hasMarkup(body) ? toMarkdown(body, { escape: true }) : null;
 }

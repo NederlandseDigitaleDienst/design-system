@@ -60,6 +60,10 @@ describe('toPlainHtml', () => {
 		expect(await convert('<p><nldd-link href="http://[" text="kapot"></nldd-link></p><p><a href="http://[">ook</a></p>')).toBe('<p><a>kapot</a></p><p><a>ook</a></p>');
 	});
 
+	it('gives an image or a link without an address none, not the address of the page', async () => {
+		expect(await convert('<p><img src="" alt="Foto"><a href="">tekst</a></p>')).toBe('<p><img alt="Foto"><a>tekst</a></p>');
+	});
+
 	it('gives the code of a code viewer with its language', async () => {
 		expect(await convert('<nldd-code-viewer language="js">const a = 1;</nldd-code-viewer>')).toBe('<pre><code class="language-js">const a = 1;</code></pre>');
 	});
@@ -67,6 +71,12 @@ describe('toPlainHtml', () => {
 	it('writes an nldd-table as a table', async () => {
 		expect(await convert('<nldd-table><nldd-table-row slot="header"><nldd-text-cell text="Stuk"></nldd-text-cell></nldd-table-row><nldd-table-row><nldd-text-cell text="Offerte"></nldd-text-cell></nldd-table-row></nldd-table>'))
 			.toMatch(/^<table><tr><th>.*Stuk.*<\/th><\/tr><tr><td>.*Offerte.*<\/td><\/tr><\/table>$/s);
+	});
+
+	it('writes the rows of an nldd-table in a cell once, as text in that cell', async () => {
+		const html = await convert('<nldd-table><nldd-table-row><nldd-text-cell text="Buiten"></nldd-text-cell><div><nldd-table><nldd-table-row><nldd-text-cell text="Binnen"></nldd-text-cell></nldd-table-row></nldd-table></div></nldd-table-row></nldd-table>');
+		expect(html.match(/Binnen/g)).toHaveLength(1);
+		expect(html.match(/<tr>/g)).toHaveLength(2);
 	});
 
 	it('writes the @ of a mention and the box of a task', async () => {

@@ -226,3 +226,69 @@ describe('nldd-rich-text-editor paste', () => {
 		vi.restoreAllMocks();
 	});
 });
+
+describe('nldd-rich-text-editor paste of formatted text', () => {
+	let el: El;
+	afterEach(() => cleanup(el));
+
+	async function editor(value: string, caret = value.length): Promise<El> {
+		el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');
+		el.value = value;
+		await el.updateComplete; await waitForUpdate(el);
+		el.view.dispatch({ selection: { anchor: caret } });
+		return el;
+	}
+
+	function paste(html: string, text: string, plain = false): void {
+		const content = el.view.contentDOM;
+		if (plain) content.dispatchEvent(new KeyboardEvent('keydown', { key: 'V', code: 'KeyV', metaKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+		else content.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', bubbles: true }));
+		const data = new DataTransfer();
+		data.setData('text/plain', text);
+		data.setData('text/html', html);
+		content.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+	}
+
+	const doc = (): string => el.view.state.doc.toString();
+
+	it('keeps inline code from a page, with the styles a browser copies along', async () => {
+		await editor('');
+		paste('<meta charset="utf-8"><p style="margin: 0px; font-family: RijksSans;">Met een <code style="font-family: monospace;">nldd-rich-text-editor</code><span style="color: rgb(230, 230, 230);"> erin</span></p>', 'Met een nldd-rich-text-editor erin');
+		expect(doc()).toBe('Met een `nldd-rich-text-editor` erin');
+	});
+
+	it('keeps bold, links and lists', async () => {
+		await editor('');
+		paste('<p>Zie <b>dit</b> en <a href="https://voorbeeld.nl/a">de aanvraag</a></p><ul><li>Dakisolatie</li><li>Warmtepomp</li></ul>', 'Zie dit en de aanvraag\nDakisolatie\nWarmtepomp');
+		expect(doc()).toBe('Zie **dit** en [de aanvraag](https://voorbeeld.nl/a)\n\n- Dakisolatie\n- Warmtepomp');
+	});
+
+	it('pastes the text as it is when the formatting says nothing more, as code from an editor or Google Docs', async () => {
+		await editor('');
+		paste('<div style="color: #ccc;"><div><span>let x = a * b * c;</span></div></div>', 'let x = a * b * c;');
+		expect(doc()).toBe('let x = a * b * c;');
+		cleanup(el);
+		await editor('');
+		paste('<b style="font-weight: normal;" id="docs-internal-guid-1"><span>Dakisolatie</span></b>', 'Dakisolatie');
+		expect(doc()).toBe('Dakisolatie');
+	});
+
+	it('pastes the text as it is in code, and with Cmd/Ctrl+Shift+V', async () => {
+		await editor('```\n\n```', 4);
+		paste('<b>Vet</b>', 'Vet');
+		expect(doc()).toBe('```\nVet\n```');
+		cleanup(el);
+		await editor('');
+		paste('<b>Vet</b>', 'Vet', true);
+		expect(doc()).toBe('Vet');
+	});
+
+	it('runs nothing that comes along', async () => {
+		const win = window as unknown as { pastedRan?: boolean };
+		await editor('');
+		paste('<img src="x" onerror="window.pastedRan = true"><b>Vet</b><script>window.pastedRan = true</script>', 'Vet');
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		expect(win.pastedRan).toBeUndefined();
+		expect(doc()).toContain('**Vet**');
+	});
+});

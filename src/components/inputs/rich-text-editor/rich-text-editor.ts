@@ -130,6 +130,12 @@
  * with text starts on the next line. Cmd/Ctrl+Z brings back the text as pasted, and
  * Cmd/Ctrl+Shift+V pastes it as it is. Nothing changes in a code block.
  *
+ * Formatted text, from a page, a mail or a document, keeps its formatting: the
+ * editor writes it as Markdown, with its code, bold, italic, links, lists,
+ * quotes, headings and tables. Text whose formatting says nothing more, such as
+ * code from a code editor in its colors, comes in as it is. So does all text in
+ * code, and with Cmd/Ctrl+Shift+V. Nothing in what is pasted runs or loads.
+ *
  * @element nldd-rich-text-editor
  * @keywords wysiwyg, rich text editor, markdown, teksteditor, message composer, chat, bericht
  * @related nldd-multi-line-text-field, nldd-code-editor, nldd-rich-text, nldd-message-composer
@@ -214,6 +220,8 @@ import { linkBadgeTooltip, linkOpenBadge } from './rich-text-editor.links.js';
 import { stableCursor } from './rich-text-editor.cursor.js';
 import { focusSelectionGuard } from './rich-text-editor.focus-selection.js';
 import { hiddenSyntax } from './rich-text-editor.hidden-syntax.js';
+import { clipboardMarkdown } from '../../../utilities/nodes-to-plain-html.js';
+import { inCode } from './rich-text-editor.syntax.js';
 import { lineHighSelection } from './rich-text-editor.selection.js';
 import {
 	toggleInlineWrap,
@@ -577,7 +585,10 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 					const plain = Boolean(pending);
 					const raw = event.clipboardData?.getData('text/plain');
 					if (raw === undefined) return false; // no clipboard data — let CodeMirror handle it
-					this._clipboard.paste(view, raw, plain);
+					// Formatted text, from a page, a mail or a document, keeps its
+					// formatting as Markdown. In code it is code.
+					const html = plain || inCode(view.state, view.state.selection.main.from) ? '' : event.clipboardData?.getData('text/html');
+					this._clipboard.paste(view, (html && clipboardMarkdown(html)) || raw, plain);
 					event.preventDefault();
 					return true;
 				},
