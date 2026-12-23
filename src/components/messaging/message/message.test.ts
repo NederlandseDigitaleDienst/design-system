@@ -2170,6 +2170,25 @@ describe('nldd-message', () => {
 				expect(events).toEqual(['cancel']);
 			});
 
+			it('asks the app to delete the message on a save without text, with delete in its actions', async () => {
+				el = await fixture<NLDDMessage>(withEditor.replace('actions="copy edit"', 'actions="copy edit delete"'));
+				el.markdown = 'Hallo';
+				await begin();
+				const events: string[] = [];
+				el.addEventListener('edit-save', () => events.push('save'));
+				el.addEventListener('action', (event) => events.push((event as CustomEvent<{ action: string }>).detail.action));
+				editor().value = '- [ ] ';
+				await editor().updateComplete;
+				el._saveEdit();
+				expect(events).toEqual(['delete']);
+				expect(el.editing).toBe(true);
+				el.actions = 'copy edit';
+				await el.updateComplete;
+				editor().value = '';
+				el._saveEdit();
+				expect(events).toEqual(['delete']);
+			});
+
 			it('saves on send, which goes no further than the message', async () => {
 				el = await fixture<NLDDMessage>(withEditor);
 				await begin();

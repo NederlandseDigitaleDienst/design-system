@@ -206,7 +206,7 @@
  * @method focus(options) - Puts the focus on the message itself, so Tab goes on to its actions. For when what had the focus went with an action, such as the button that opened the menu after deleting the message.
  *
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
- * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`.
+ * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`. Saving without text fires no `edit-save` but `action` with `delete` when `actions` has it, so your app asks whether the message goes, as for the menu item; without it, nothing happens.
  * @fires edit-cancel - While `editing`, the user canceled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
  */
 import { LitElement, type PropertyValues } from 'lit';
@@ -786,8 +786,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._cancelEdit();
 			return;
 		}
+		// No text left is no edit: with `delete` the app asks whether the message
+		// goes, as for the menu item.
 		if (!value.trim()) {
-			this._focusField();
+			if (this._actionList.includes('delete')) this._emit({ action: 'delete' });
+			else this._focusField();
 			return;
 		}
 		const focused = this._shownFocus();
