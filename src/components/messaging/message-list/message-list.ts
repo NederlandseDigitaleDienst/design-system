@@ -60,6 +60,12 @@
  * back to the message. The list sets `tabindex="-1"` on the messages that are
  * not the stop.
  *
+ * When the message with the focus goes, the focus goes to the message with the
+ * same `id`, such as when your framework draws the list anew, and else to the
+ * one in its place, or before it at the end; someone who is typing is skipped.
+ * A message that is moved, or taken out and put back in the same task, keeps
+ * it. Give each message an `id` for this.
+ *
  * A message that follows one of the same author, within five minutes when
  * both have a `datetime`, is set `continued`: its avatar and its name step
  * aside, so a run of messages reads as one. One with another `ai` or
@@ -332,6 +338,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** The messages Tab goes to, in order, as they were before a change: where
 	 *  the one with the focus stood, when it goes. */
 	private _order: NLDDMessage[] = [];
+
+	/** The message the focus left to nothing, in this task. */
+	private _leftFrom: NLDDMessage | null = null;
 	/** @internal Whether a message is where Tab comes in, so the scroller needs
 	 *  no stop of its own. */
 	@state()
@@ -363,6 +372,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return [...this.children].filter((child): child is NLDDMessage => isMessage(child) && !child.hidden);
 	}
 
+	/** The stops that are messages to read: not someone who is typing, which
+	 *  goes as soon as the message comes. */
+	private _readable(): NLDDMessage[] {
+		return this._stops().filter((message) => !isTyping(message));
+	}
+
 	/** Makes the list one stop for Tab: the message the user was at last, or
 	 *  else the newest. The others are left out of the Tab order whole, with
 	 *  what is in them; the arrows go there. */
@@ -386,7 +401,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const message = event.composedPath().find((node): node is NLDDMessage => isMessage(node as Element) && (node as Element).parentElement === this);
 		this._focused = message ?? null;
 		// Now, not later: the app may take it out in the same go.
-		if (message) this._order = this._stops();
+		if (message) this._order = this._readable();
 		if (!message || message === this._current) return;
 		this._current = message;
 		// Not in the middle of handing the focus over.
@@ -398,6 +413,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			if (!within(event.relatedTarget, this)) this._focused = null;
 			return;
 		}
+		// A move takes the focus too. Within this task the message that had it is
+		// known, for the mutations to give it back.
+		this._leftFrom = this._focused;
+		setTimeout(() => { this._leftFrom = null; });
 		// To nothing, such as a click on text beside the list: let go once it is
 		// clear the focus left. A message taken out keeps it, for the focus to go
 		// on; a window left behind keeps the focus where it was.
@@ -475,15 +494,17 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return rect.height > 0 && rect.bottom > Math.max(area.top, 0) && rect.top < Math.min(area.bottom, window.innerHeight);
 	}
 
-	/** The focus was on a message that went: it goes to the message that now
+	/** The focus was on a message that went: it goes to a message with its id,
+	 *  as when the app draws them all anew, or else to the message that now
 	 *  stands in its place, or the one before it if it was the last, or else
-	 *  into the list. The place is what holds when the app puts messages in,
-	 *  takes them out or draws them all anew in the same go. A message the app
-	 *  asked the focus for, which waits to render, gets it. */
-	private _focusAfterGone(place: number): void {
+	 *  into the list. Someone who is typing does not count: the focus goes past
+	 *  it to the message before. A message the app asked the focus for, which
+	 *  waits to render, gets it. */
+	private _focusAfterGone(place: number, id: string): void {
 		if (focusWaits()) return;
-		const stops = this._stops();
-		const to: NLDDMessage | undefined = stops[place < 0 ? stops.length - 1 : Math.min(place, stops.length - 1)];
+		const stops = this._readable();
+		const same = id ? stops.find((message) => message.id === id) : undefined;
+		const to: NLDDMessage | undefined = same ?? stops[place < 0 ? stops.length - 1 : Math.min(place, stops.length - 1)];
 		if (to) {
 			this._current = to;
 			this._rove();
@@ -1219,6 +1240,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const active = deepActiveElement();
 		const lost = !active || active === document.body || !active.isConnected;
 		let gone = false;
+		// Whether it was moved, which takes the focus away too.
+		let back = false;
 		for (const { type, target, addedNodes, removedNodes, attributeName, oldValue } of records) {
 			if (type === 'childList') {
 				if (target !== this) continue;
@@ -1226,6 +1249,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 				for (const node of removedNodes) if (!added.has(node)) moved.add(node);
 				for (const node of addedNodes) added.add(node);
 				if (this._focused && [...removedNodes].includes(this._focused) && this._focused.parentNode !== this && lost) gone = true;
+				const left = this._focused ?? this._leftFrom;
+				if (left && [...removedNodes].includes(left) && left.parentNode === this && lost) back = true;
 			} else if (isMessage(target as Element) && target.parentNode === this) {
 				const message = target as NLDDMessage;
 				if (attributeName === 'hidden' && message === this._focused && message.hidden && (lost || within(active!, message))) gone = true;
@@ -1252,8 +1277,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._announce(complete, received);
 		for (const node of arrived) if (isMessage(node as Element)) this._announceStatus(node as NLDDMessage);
 		if (regroup) this._group();
-		if (gone) this._focusAfterGone(this._order.indexOf(this._focused!));
-		this._order = this._stops();
+		if (gone) this._focusAfterGone(this._order.indexOf(this._focused!), this._focused!.id);
+		else if (back) {
+			const message = (this._focused ?? this._leftFrom)!;
+			if (!message.hidden && !focusWaits()) message.focus({ preventScroll: true });
+		}
+		this._order = this._readable();
 		if (arrived.size) this._seek();
 	};
 

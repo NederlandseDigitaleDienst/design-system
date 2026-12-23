@@ -196,6 +196,38 @@ describe('nldd-message-list', () => {
 			await vi.waitFor(() => expect(deepActive()).toBe(article(fourth)));
 		});
 
+		it('puts the focus past someone who is typing, on the message before, when the last one goes', async () => {
+			await conversation(3);
+			el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" busy></nldd-message>');
+			await frame();
+			const [, second, third] = messages();
+			third.focus();
+			third.remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(second)));
+		});
+
+		it('puts the focus on the message with the id of the one that goes, also with older ones put before it', async () => {
+			await conversation();
+			messages().forEach((message, index) => { message.id = `bericht-${index}`; });
+			const focused = messages()[2];
+			focused.focus();
+			const older = [0, 1].map((index) => Object.assign(messages()[0].cloneNode(true) as NLDDMessage, { id: `ouder-${index}` }));
+			const anew = messages().map((message) => message.cloneNode(true) as NLDDMessage);
+			el.replaceChildren(...older, ...anew);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(anew[2])));
+		});
+
+		it('keeps the focus on a message that is moved, or put back in a list drawn anew', async () => {
+			await conversation();
+			const [first, second, third, fourth] = messages();
+			second.focus();
+			el.append(second);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(second)));
+			const added = third.cloneNode(true) as NLDDMessage;
+			el.replaceChildren(first, third, fourth, second, added);
+			await vi.waitFor(() => expect(deepActive()).toBe(article(second)));
+		});
+
 		it('leaves the focus to a message the app puts it on as the one with it goes', async () => {
 			await conversation(3);
 			const focused = messages()[2];
