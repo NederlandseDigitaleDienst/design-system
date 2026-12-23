@@ -1,4 +1,5 @@
-import { EditorSelection, EditorState, Prec, StateEffect, StateField, type ChangeSpec, type Extension, type TransactionSpec } from '@codemirror/state';
+import { EditorSelection, EditorState, Prec, StateEffect, StateField, type ChangeSpec, type Extension, type Transaction, type TransactionSpec } from '@codemirror/state';
+import { invertedEffects } from '@codemirror/commands';
 import { EditorView, ViewPlugin, keymap, type ViewUpdate } from '@codemirror/view';
 import type { SyntaxNode } from '@lezer/common';
 import { enclosingNamed, enclosingNode } from './rich-text-editor.syntax.js';
@@ -276,6 +277,20 @@ export interface EmptyPair {
 
 export const putEmptyPair = StateEffect.define<EmptyPair>();
 
+/** The pairs in each stretch of text a drop took away, from the start of that
+ *  stretch: undo puts the stretches back, and the pairs with them. */
+const restoreEmptyPairs = StateEffect.define<{ length: number; pairs: EmptyPair[] }[]>();
+
+/** The pairs undo put back, where it put their stretches back. */
+function restoredPairs(tr: Transaction, stretches: { length: number; pairs: EmptyPair[] }[]): EmptyPair[] {
+	const changed: { from: number; to: number }[] = [];
+	tr.changes.iterChangedRanges((_fromA, _toA, from, to) => changed.push({ from, to }));
+	if (changed.length !== stretches.length) return [];
+	return stretches.flatMap((stretch, index) => changed[index].to - changed[index].from === stretch.length
+		? stretch.pairs.map((pair) => ({ ...pair, from: changed[index].from + pair.from, to: changed[index].from + pair.to }))
+		: []);
+}
+
 /** Whether the markers of `pair` are still at its edges. */
 function intact(state: EditorState, pair: EmptyPair): boolean {
 	const len = pair.marker.length;
@@ -293,13 +308,16 @@ export const emptyPairsField = StateField.define<readonly EmptyPair[]>({
 		const mapped = tr.docChanged
 			? pairs.map((pair) => ({ ...pair, from: tr.changes.mapPos(pair.from, 1), to: tr.changes.mapPos(pair.to, -1) }))
 			: [...pairs];
-		for (const effect of tr.effects) if (effect.is(putEmptyPair)) mapped.push(effect.value);
+		for (const effect of tr.effects) {
+			if (effect.is(putEmptyPair)) mapped.push(effect.value);
+			if (effect.is(restoreEmptyPairs)) mapped.push(...restoredPairs(tr, effect.value));
+		}
 		return tr.docChanged || mapped.length !== pairs.length ? mapped.filter((pair) => intact(tr.state, pair)) : pairs;
 	},
 });
 
-/** The pairs that hold nothing but other empty pairs, each with the spaces its
- *  press put beside it. */
+/** The pairs that hold nothing but other empty pairs and white space, each
+ *  with the spaces its press put beside it. */
 function emptyRanges(state: EditorState): { pair: EmptyPair; from: number; to: number }[] {
 	const pairs = [...state.field(emptyPairsField, false) ?? []].sort((one, two) => (one.to - one.from) - (two.to - two.from));
 	const empty: { pair: EmptyPair; from: number; to: number }[] = [];
@@ -309,7 +327,7 @@ function emptyRanges(state: EditorState): { pair: EmptyPair; from: number; to: n
 		for (const inner of [...empty].sort((one, two) => one.from - two.from)) {
 			if (inner.from === at && inner.to <= pair.to - len) at = inner.to;
 		}
-		if (at !== pair.to - len) continue;
+		if (state.sliceDoc(at, pair.to - len).trim()) continue;
 		const from = pair.from - (pair.before && state.sliceDoc(pair.from - 1, pair.from) === ' ' ? 1 : 0);
 		const to = pair.to + (pair.after && state.sliceDoc(pair.to, pair.to + 1) === ' ' ? 1 : 0);
 		empty.push({ pair, from, to });
@@ -317,8 +335,9 @@ function emptyRanges(state: EditorState): { pair: EmptyPair; from: number; to: n
 	return empty;
 }
 
-/** The outermost empty pairs, as changes that take them away. */
-function emptyChanges(state: EditorState, keep?: (pair: EmptyPair) => boolean): { from: number; to: number }[] {
+/** The outermost empty pairs, as changes that take them away. A space in one
+ *  goes with it, a line break stays. */
+function emptyChanges(state: EditorState, keep?: (pair: EmptyPair) => boolean): { from: number; to: number; insert: string }[] {
 	const ranges = emptyRanges(state).filter((range) => !keep?.(range.pair)).sort((one, two) => one.from - two.from);
 	const outer: { from: number; to: number }[] = [];
 	for (const range of ranges) {
@@ -326,7 +345,7 @@ function emptyChanges(state: EditorState, keep?: (pair: EmptyPair) => boolean): 
 		if (last && range.from < last.to) last.to = Math.max(last.to, range.to);
 		else outer.push({ from: range.from, to: range.to });
 	}
-	return outer;
+	return outer.map((range) => ({ ...range, insert: state.sliceDoc(range.from, range.to).replace(/[^\n]/g, '') }));
 }
 
 /** The empty pair put down at `from`–`to`, if the editor put it there. */
@@ -346,6 +365,18 @@ export function dropEmptyPairs(view: EditorView): void {
 	if (changes.length) view.dispatch({ changes, userEvent: 'input.emphasis' });
 }
 
+/** A pair taken away comes back with undo, as one the editor follows. */
+const restoreOnUndo = invertedEffects.of((tr) => {
+	if (!tr.isUserEvent('input.emphasis') && !tr.isUserEvent('delete.emphasis')) return [];
+	const pairs = tr.startState.field(emptyPairsField, false) ?? [];
+	const stretches: { length: number; pairs: EmptyPair[] }[] = [];
+	tr.changes.iterChangedRanges((from, to) => stretches.push({
+		length: to - from,
+		pairs: pairs.filter((pair) => pair.from >= from && pair.to <= to).map((pair) => ({ ...pair, from: pair.from - from, to: pair.to - from })),
+	}));
+	return stretches.some((stretch) => stretch.pairs.length) ? [restoreEmptyPairs.of(stretches)] : [];
+});
+
 /** Whether the caret is between the markers of `pair`. */
 function inside(state: EditorState, pair: EmptyPair): boolean {
 	const { empty, head } = state.selection.main;
@@ -354,8 +385,9 @@ function inside(state: EditorState, pair: EmptyPair): boolean {
 
 /** An empty pair goes with its spaces once the caret leaves it: no renderer
  *  makes anything of it. Not on blur, where a toolbar click is about to add a
- *  second format to the first. A dispatch during an update is an error, so it
- *  waits for the update to finish, and a microtask lands before the paint. */
+ *  second format to the first. One that undo brings back gets the caret, so
+ *  it stays. A dispatch during an update is an error, so it waits for the
+ *  update to finish, and a microtask lands before the paint. */
 const dropOnLeave = ViewPlugin.fromClass(class {
 	private destroyed = false;
 
@@ -363,9 +395,17 @@ const dropOnLeave = ViewPlugin.fromClass(class {
 
 	update(update: ViewUpdate): void {
 		if (!update.selectionSet || !update.state.field(emptyPairsField).length) return;
+		const restored = update.transactions.some((tr) => tr.effects.some((effect) => effect.is(restoreEmptyPairs)));
 		queueMicrotask(() => {
 			if (this.destroyed || this.view.state.readOnly) return;
 			const { state } = this.view;
+			if (restored) {
+				const pairs = state.field(emptyPairsField);
+				if (pairs.some((pair) => inside(state, pair))) return;
+				const innermost = emptyRanges(state)[0]?.pair;
+				if (innermost) this.view.dispatch({ selection: { anchor: innermost.from + innermost.marker.length } });
+				return;
+			}
 			const changes = emptyChanges(state, (pair) => inside(state, pair));
 			if (changes.length) this.view.dispatch({ changes, userEvent: 'input.emphasis' });
 		});
@@ -394,6 +434,7 @@ export const heldEmphasis: Extension = [
 	heldEmphasisField,
 	repairOnRelease,
 	emptyPairsField,
+	restoreOnUndo,
 	dropOnLeave,
 	Prec.high(keymap.of([{ key: 'Backspace', run: deleteEmptyPair }, { key: 'Delete', run: deleteEmptyPair }])),
 ];

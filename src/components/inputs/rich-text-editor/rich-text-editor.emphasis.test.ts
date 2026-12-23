@@ -423,6 +423,58 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		}
 	});
 
+	it('takes away a pair with only white space in it once the caret leaves, and keeps a line break', async () => {
+		for (const [typed, left] of [[' ', 'Zie en'], ['  ', 'Zie en'], ['\n', 'Zie \nen']] as const) {
+			const el = await withValue('Zie en');
+			el.view.contentDOM.focus();
+			select(el, 4);
+			el.toggleBold();
+			type(el, typed);
+			expect(el.value, JSON.stringify(typed)).toContain('**');
+			select(el, 0);
+			await Promise.resolve();
+			await waitForUpdate(el);
+			expect(el.value, JSON.stringify(typed)).toBe(left);
+			cleanup(el);
+		}
+	});
+
+	it('brings a pair it took away back with undo, with the caret in it, and still takes it away after', async () => {
+		const el = await withValue('Zie en');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		const pressed = el.value;
+		select(el, 0);
+		await Promise.resolve();
+		await waitForUpdate(el);
+		expect(el.value).toBe('Zie en');
+		el.undo();
+		await Promise.resolve();
+		await waitForUpdate(el);
+		expect(el.value).toBe(pressed);
+		expect(el.view.state.selection.main.head).toBe(pressed.indexOf('****') + 2);
+		select(el, 0);
+		await Promise.resolve();
+		await waitForUpdate(el);
+		expect(el.value).toBe('Zie en');
+		cleanup(el);
+	});
+
+	it('takes an empty pair away when it is moved in the DOM, where it would forget it', async () => {
+		const el = await withValue('Zie en');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		const parent = el.parentElement!;
+		el.remove();
+		parent.append(el);
+		await el.updateComplete;
+		await waitForUpdate(el);
+		expect(el.value).toBe('Zie en');
+		cleanup(el);
+	});
+
 	it('keeps the pair once something is typed in it', async () => {
 		const el = await withValue('Ontwikkeling en onderhoud');
 		el.view.contentDOM.focus();

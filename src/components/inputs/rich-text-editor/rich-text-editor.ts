@@ -411,6 +411,9 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	}
 
 	override disconnectedCallback(): void {
+		// The editor follows its pairs only while it lives: moved in the DOM, it
+		// comes back with the text alone.
+		this._settle();
 		super.disconnectedCallback();
 		this._toolbar.disconnect();
 		this._stuck.stop();
