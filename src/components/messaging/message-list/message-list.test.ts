@@ -179,6 +179,44 @@ describe('nldd-message-list', () => {
 			expect(messages()).toEqual([first, last]);
 		});
 
+		it('puts the focus on the message before the one that had it and both beside it, gone in one go', async () => {
+			await conversation(5);
+			const [first, previous, focused, next, last] = messages();
+			focused.focus();
+			focused.remove();
+			previous.remove();
+			next.remove();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(first)));
+			expect(messages()).toEqual([first, last]);
+		});
+
+		it('keeps the focus on a list in the shadow root of an app when the window lets go of it', async () => {
+			const host = await fixture<HTMLElement>('<div></div>');
+			const root = host.attachShadow({ mode: 'open' });
+			root.innerHTML = `<nldd-message-list accessible-label="Gesprek">${text(0)}</nldd-message-list>`;
+			el = root.querySelector('nldd-message-list')!;
+			await frame();
+			await messages()[0].updateComplete;
+			messages()[0].focus();
+			messages()[0].remove();
+			await vi.waitFor(() => expect(root.activeElement).toBe(el));
+			// What the browser sends to it as the window loses the focus.
+			el.dispatchEvent(new FocusEvent('blur'));
+			expect(el.getAttribute('tabindex')).toBe('-1');
+		});
+
+		it('puts the focus on a message that is not rendered yet, also when the focus was somewhere else', async () => {
+			await conversation(1);
+			const before = el.parentElement!.querySelector('button')!;
+			before.focus();
+			const answer = document.createElement('nldd-message');
+			answer.setAttribute('author', 'Assistent');
+			answer.textContent = 'Het antwoord';
+			el.append(answer);
+			answer.focus();
+			await vi.waitFor(() => expect(deepActive()).toBe(article(answer)));
+		});
+
 		it('puts the focus on a message that replaces all, once it is rendered', async () => {
 			await conversation(2);
 			messages()[1].focus();

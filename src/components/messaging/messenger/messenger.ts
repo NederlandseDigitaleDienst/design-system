@@ -432,9 +432,16 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _focusConversation(): void {
 		if (this._list?._focusStop()) return;
 		// Only while it has the focus: a click in the messenger would focus it too.
-		this._frame.tabIndex = -1;
-		this._frame.addEventListener('blur', () => this._frame.removeAttribute('tabindex'), { once: true });
-		focusAsLastInput(this._frame, { preventScroll: true });
+		const frame = this._frame;
+		frame.tabIndex = -1;
+		const release = (): void => {
+			// The window lost the focus, not the messenger.
+			if (this.shadowRoot?.activeElement === frame) return;
+			frame.removeEventListener('blur', release);
+			frame.removeAttribute('tabindex');
+		};
+		frame.addEventListener('blur', release);
+		focusAsLastInput(frame, { preventScroll: true });
 	}
 
 	/** @internal Whether it takes the room that is left, or is a block. */

@@ -545,9 +545,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!article) {
 			// Not rendered yet, as one just put in: once it is, unless the focus
 			// went somewhere meanwhile.
+			const before = deepActiveElement();
 			void this.updateComplete.then(() => {
 				const active = deepActiveElement();
-				if (this.isConnected && (!active || active === document.body) && this.renderRoot.querySelector('.message')) this._focusSelf(options);
+				if (this.isConnected && (!active || active === document.body || active === before) && this.renderRoot.querySelector('.message')) this._focusSelf(options);
 			});
 			return;
 		}
@@ -672,7 +673,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * Puts the text in the field as Markdown: the `markdown` of the app, or else
 	 * what the message makes of its text. The editor of the app reads it as
 	 * Markdown too, so there a text without markup gets its backslashes, and
-	 * `1. Ja` stays a line of text; the plain field shows it as it is. Lets
+	 * `2 * 3 * 4` keeps its stars; the plain field shows it as it is. Lets
 	 * Enter save in the editor.
 	 */
 	private _startEditor(): void {

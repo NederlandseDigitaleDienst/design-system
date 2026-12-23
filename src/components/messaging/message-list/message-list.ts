@@ -471,15 +471,23 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	/** The focus was on a message that went: it goes to the one before it, or
-	 *  else the one after it, or else into the list. */
-	private _focusAfterGone(previous: Node | null, next: Node | null): void {
+	 *  else the one after it, or else into the list. What was beside it may
+	 *  have gone in the same go: `beside` says what was beside that. */
+	private _focusAfterGone(previous: Node | null, next: Node | null, beside: Map<Node, { previous: Node | null; next: Node | null }>): void {
 		const stops = this._stops();
 		let to: NLDDMessage | undefined;
-		// What was beside it may have gone in the same go: what is left says where it was.
-		const here = (node: Node | null): node is Node => node?.parentNode === this;
-		const before = here(previous) ? previous : here(next) ? next.previousSibling : null;
+		const here = (node: Node | null, side: 'previous' | 'next'): Node | null => {
+			const seen = new Set<Node>();
+			while (node && node.parentNode !== this && beside.has(node) && !seen.has(node)) {
+				seen.add(node);
+				node = beside.get(node)![side];
+			}
+			return node?.parentNode === this ? node : null;
+		};
+		const after = here(next, 'next');
+		const before = here(previous, 'previous') ?? after?.previousSibling ?? null;
 		for (let node = before; node && !to; node = node.previousSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
-		for (let node = here(next) ? next : null; node && !to; node = node.nextSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
+		for (let node = after; node && !to; node = node.nextSibling) if (stops.includes(node as NLDDMessage)) to = node as NLDDMessage;
 		if (to) {
 			this._current = to;
 			this._rove();
@@ -490,7 +498,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this.tabIndex = -1;
 			const release = (): void => {
 				// The window lost the focus, not the list.
-				if (document.activeElement === this) return;
+				if ((this.getRootNode() as Document | ShadowRoot).activeElement === this) return;
 				this.removeEventListener('blur', release);
 				this.removeAttribute('tabindex');
 			};
@@ -1215,10 +1223,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const active = deepActiveElement();
 		const lost = !active || active === document.body || !active.isConnected;
 		let gone: { previous: Node | null; next: Node | null } | null = null;
+		const beside = new Map<Node, { previous: Node | null; next: Node | null }>();
 		for (const { type, target, addedNodes, removedNodes, attributeName, oldValue, previousSibling, nextSibling } of records) {
 			if (type === 'childList') {
 				if (target !== this) continue;
 				regroup = true;
+				removedNodes.forEach((node, index) => beside.set(node, {
+					previous: index ? removedNodes[index - 1] : previousSibling,
+					next: index < removedNodes.length - 1 ? removedNodes[index + 1] : nextSibling,
+				}));
 				for (const node of removedNodes) if (!added.has(node)) moved.add(node);
 				for (const node of addedNodes) added.add(node);
 				if (this._focused && [...removedNodes].includes(this._focused) && this._focused.parentNode !== this && lost) gone ??= { previous: previousSibling, next: nextSibling };
@@ -1248,7 +1261,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._announce(complete, received);
 		for (const node of arrived) if (isMessage(node as Element)) this._announceStatus(node as NLDDMessage);
 		if (regroup) this._group();
-		if (gone) this._focusAfterGone(gone.previous, gone.next);
+		if (gone) this._focusAfterGone(gone.previous, gone.next, beside);
 		if (arrived.size) this._seek();
 	};
 

@@ -732,6 +732,16 @@ describe('nldd-messenger', () => {
 		expect(actions).toEqual(['retry']);
 	});
 
+	it('keeps the focus on itself when the window lets go of it, with no message to take it', async () => {
+		await make('<nldd-messenger height="400px"></nldd-messenger>');
+		(messenger() as unknown as { _focusConversation(): void })._focusConversation();
+		const focused = messenger().shadowRoot!.activeElement as HTMLElement;
+		expect(focused).not.toBeNull();
+		// What the browser sends to it as the window loses the focus.
+		focused.dispatchEvent(new FocusEvent('blur'));
+		expect(focused.getAttribute('tabindex')).toBe('-1');
+	});
+
 	it('has the reason in its live region as it loads closed, without announcing it', async () => {
 		await make(markup(1, 'height="400px" closed closed-text="Dit gesprek is gesloten."'));
 		expect(messenger().shadowRoot!.querySelector('[role="status"]')!.textContent).toBe('Dit gesprek is gesloten.');
