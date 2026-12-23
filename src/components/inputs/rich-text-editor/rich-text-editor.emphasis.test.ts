@@ -16,6 +16,11 @@ type Api = HTMLElement & {
 	toggleStrikethrough(): void;
 	toggleInlineCode(): void;
 	undo(): void;
+	redo(): void;
+	readonly: boolean;
+	annotations: unknown[];
+	_settle(): void;
+	_sendable(): string;
 	getState(): { active: { bold: boolean; italic: boolean } };
 };
 
@@ -458,6 +463,103 @@ describe('nldd-rich-text-editor emphasis: an empty pair', () => {
 		await Promise.resolve();
 		await waitForUpdate(el);
 		expect(el.value).toBe('Zie en');
+		cleanup(el);
+	});
+
+	/** Moves the caret to the start and lets the pairs go. */
+	async function leave(el: Api): Promise<void> {
+		select(el, 0);
+		await Promise.resolve();
+		await waitForUpdate(el);
+	}
+
+	it('still follows a pair after undo, redo and undo again', async () => {
+		const el = await withValue('Zie en');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		await leave(el);
+		el.undo();
+		await Promise.resolve();
+		el.redo();
+		await Promise.resolve();
+		el.undo();
+		await Promise.resolve();
+		await waitForUpdate(el);
+		expect(el.value).toContain('****');
+		expect(el._sendable()).toBe('Zie en');
+		await leave(el);
+		expect(el.value).toBe('Zie en');
+		cleanup(el);
+	});
+
+	it('still follows a pair a second press took away, after undo', async () => {
+		const el = await withValue('Zie ');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		// Past the time in which undo takes the two presses as one.
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		el.toggleBold();
+		expect(el.value).toBe('Zie ');
+		el.undo();
+		await Promise.resolve();
+		await waitForUpdate(el);
+		expect(el.value).toBe('Zie ****');
+		expect(el._sendable()).toBe('Zie ');
+		cleanup(el);
+	});
+
+	it('counts a pair as empty with a space and another empty pair in it', async () => {
+		const el = await withValue('Hoi ');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		type(el, ' ');
+		el.toggleItalic();
+		expect(el.value).toBe('Hoi ** ****');
+		expect(el._sendable()).toBe('Hoi ');
+		cleanup(el);
+	});
+
+	it('puts a space typed first before a pair that undo brought back, as after a press', async () => {
+		const el = await withValue('Zie ');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		await leave(el);
+		el.undo();
+		await Promise.resolve();
+		await waitForUpdate(el);
+		type(el, ' hoi');
+		el._settle();
+		expect(el.value).toBe('Zie  **hoi**');
+		cleanup(el);
+	});
+
+	it('leaves the pairs of a readonly editor alone', async () => {
+		const el = await withValue('Zie ');
+		el.view.contentDOM.focus();
+		select(el, 4);
+		el.toggleBold();
+		el.readonly = true;
+		await el.updateComplete;
+		await waitForUpdate(el);
+		el._settle();
+		expect(el.value).toBe('Zie ****');
+		cleanup(el);
+	});
+
+	it('gives the text to send without the marks of the annotations', async () => {
+		const el = await fixture<Api>('<nldd-rich-text-editor accessible-label="Tekst" annotatable></nldd-rich-text-editor>');
+		el.value = 'abc def ghi';
+		el.annotations = [{ id: 'a1', start: 4, end: 7, quote: 'def' }];
+		await el.updateComplete;
+		await waitForUpdate(el);
+		el.view.contentDOM.focus();
+		select(el, 11);
+		el.toggleBold();
+		expect(el._sendable()).toBe('abc def ghi');
 		cleanup(el);
 	});
 

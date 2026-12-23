@@ -323,11 +323,17 @@ function emptyRanges(state: EditorState): { pair: EmptyPair; from: number; to: n
 	const empty: { pair: EmptyPair; from: number; to: number }[] = [];
 	for (const pair of pairs) {
 		const len = pair.marker.length;
+		const end = pair.to - len;
+		// What is in it once the empty pairs in it are left out, wherever they stand.
+		let rest = '';
 		let at = pair.from + len;
 		for (const inner of [...empty].sort((one, two) => one.from - two.from)) {
-			if (inner.from === at && inner.to <= pair.to - len) at = inner.to;
+			if (inner.pair.from < at || inner.pair.to > end) continue;
+			rest += state.sliceDoc(at, Math.max(at, inner.from));
+			at = Math.min(Math.max(at, inner.to), end);
 		}
-		if (state.sliceDoc(at, pair.to - len).trim()) continue;
+		rest += state.sliceDoc(at, end);
+		if (rest.trim()) continue;
 		const from = pair.from - (pair.before && state.sliceDoc(pair.from - 1, pair.from) === ' ' ? 1 : 0);
 		const to = pair.to + (pair.after && state.sliceDoc(pair.to, pair.to + 1) === ' ' ? 1 : 0);
 		empty.push({ pair, from, to });
@@ -361,13 +367,15 @@ export function withoutEmptyPairs(state: EditorState): string | null {
 
 /** Takes away every empty pair a press put down, as the value goes out. */
 export function dropEmptyPairs(view: EditorView): void {
+	if (view.state.readOnly) return;
 	const changes = emptyChanges(view.state);
 	if (changes.length) view.dispatch({ changes, userEvent: 'input.emphasis' });
 }
 
-/** A pair taken away comes back with undo, as one the editor follows. */
+/** A pair taken away comes back with undo, as one the editor follows: also
+ *  after a redo took it away again, or a second press. */
 const restoreOnUndo = invertedEffects.of((tr) => {
-	if (!tr.isUserEvent('input.emphasis') && !tr.isUserEvent('delete.emphasis')) return [];
+	if (!tr.docChanged) return [];
 	const pairs = tr.startState.field(emptyPairsField, false) ?? [];
 	const stretches: { length: number; pairs: EmptyPair[] }[] = [];
 	tr.changes.iterChangedRanges((from, to) => stretches.push({
@@ -403,7 +411,13 @@ const dropOnLeave = ViewPlugin.fromClass(class {
 				const pairs = state.field(emptyPairsField);
 				if (pairs.some((pair) => inside(state, pair))) return;
 				const innermost = emptyRanges(state)[0]?.pair;
-				if (innermost) this.view.dispatch({ selection: { anchor: innermost.from + innermost.marker.length } });
+				if (!innermost) return;
+				// Held as after a press, so a space typed first goes before it.
+				const name = [...EMPHASIS_MARKERS].find(([, marker]) => marker === innermost.marker.replaceAll('_', '*'))?.[0];
+				this.view.dispatch({
+					selection: { anchor: innermost.from + innermost.marker.length },
+					effects: name ? holdEmphasis.of({ from: innermost.from, to: innermost.to, name, marker: innermost.marker }) : [],
+				});
 				return;
 			}
 			const changes = emptyChanges(state, (pair) => inside(state, pair));

@@ -626,7 +626,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	/** @internal The text there is to send: without the pairs pressed on and
 	 *  left empty, also with the caret still in one. */
 	_sendable(): string {
-		return (this.view && withoutEmptyPairs(this.view.state)) ?? this.value;
+		const text = this.view && withoutEmptyPairs(this.view.state);
+		return typeof text === 'string' ? stripSentinels(text) : this.value;
 	}
 
 	/** @internal Does what a blur does to the text before its value goes out
