@@ -343,6 +343,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  the focus. */
 	private _leftFrom: NLDDMessage | null = null;
 	private _leftFromElement: Element | null = null;
+	private _leftFromChild: Element | null = null;
 	/** @internal Whether a message is where Tab comes in, so the scroller needs
 	 *  no stop of its own. */
 	@state()
@@ -418,10 +419,14 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// A move takes the focus too. Within this task the message that had it is
 		// known, for the mutations to give it back.
 		this._leftFrom = this._focused;
-		this._leftFromElement = event.composedPath()[0] as Element;
+		const path = event.composedPath();
+		this._leftFromElement = path[0] as Element;
+		// The element of the message in its own light DOM it was in.
+		this._leftFromChild = (path.find((node) => node instanceof Element && node.parentElement === this._focused) as Element | undefined) ?? null;
 		setTimeout(() => {
 			this._leftFrom = null;
 			this._leftFromElement = null;
+			this._leftFromChild = null;
 		});
 		// To nothing, such as a click on text beside the list: let go once it is
 		// clear the focus left. A message taken out keeps it, for the focus to go
@@ -1289,9 +1294,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			const message = (this._focused ?? this._leftFrom)!;
 			const element = this._leftFromElement;
 			if (!message.hidden && !focusWaits()) {
-				if (element instanceof HTMLElement && element !== message && element.isConnected && within(element, message)) element.focus({ preventScroll: true });
+				// What drew itself anew, as the text of an editor, gives the focus to
+				// what it is in, as that editor.
+				const to = element && !element.isConnected ? this._leftFromChild : element;
+				if (to instanceof HTMLElement && to !== message && to.isConnected && within(to, message)) to.focus({ preventScroll: true });
 				// The message itself knows where its own focus goes.
-				if (deepActiveElement() !== element) message.focus({ preventScroll: true });
+				const active = deepActiveElement();
+				if (!active || active === message || !within(active, to ?? message)) message.focus({ preventScroll: true });
 			}
 		}
 		this._order = this._readable();

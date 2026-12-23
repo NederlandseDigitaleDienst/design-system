@@ -1,6 +1,6 @@
 import { LitElement } from 'lit';
 import { EditorView } from '@codemirror/view';
-import { EditorState, Transaction, type Compartment, type Extension } from '@codemirror/state';
+import { EditorSelection, EditorState, Transaction, type Compartment, type Extension } from '@codemirror/state';
 import { deferFocus } from '../defer-focus.js';
 
 /**
@@ -33,6 +33,9 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 
 	/** Document captured on disconnect so a re-mount restores the live content. */
 	private _preservedDoc?: string;
+
+	/** The selection with it, so the caret comes back where it was. */
+	private _preservedSelection?: EditorSelection;
 
 	/** The shadow-DOM element the EditorView mounts into. */
 	protected abstract getEditorParent(): HTMLElement | null | undefined;
@@ -155,7 +158,13 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 		// Lit's one-shot firstUpdated. Rebuild the view from the preserved document
 		// so the editor comes back populated instead of blank until a page reload.
 		if (this._hasMounted && !this.view) {
-			this.mountEditor(this.getRemountDoc());
+			const doc = this.getRemountDoc();
+			this.mountEditor(doc);
+			const selection = this._preservedSelection;
+			this._preservedSelection = undefined;
+			// mountEditor() set it, which the narrowing above does not know.
+			const view = this.view as EditorView | undefined;
+			if (view && selection && doc === this._preservedDoc) view.dispatch({ selection });
 			if (this.view) this.onEditorMounted();
 		}
 	}
@@ -164,7 +173,10 @@ export abstract class NLDDCodeMirrorElement extends LitElement {
 		super.disconnectedCallback();
 		// Capture the live document before the view is torn down so a later
 		// re-mount (see connectedCallback) restores exactly what was on screen.
-		if (this.view) this._preservedDoc = this.doc;
+		if (this.view) {
+			this._preservedDoc = this.doc;
+			this._preservedSelection = this.view.state.selection;
+		}
 		this.destroyEditor();
 	}
 }

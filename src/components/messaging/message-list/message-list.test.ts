@@ -4,6 +4,7 @@ import { fixture, cleanup } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './message-list.js';
 import '../message/message.js';
+import '../../inputs/rich-text-editor/rich-text-editor.js';
 import '../message-quote/message-quote.js';
 import '../message-list-marker/message-list-marker.js';
 import type { NLDDMessageList } from './message-list.js';
@@ -240,6 +241,26 @@ describe('nldd-message-list', () => {
 			await vi.waitFor(() => expect(deepActive()).toBe(field));
 			await frame();
 			expect(deepActive()).toBe(field);
+		});
+
+		it('gives the focus back to the editor of an edit in a message that is moved, with the caret where it was', async () => {
+			await conversation();
+			const [, second] = messages();
+			second.setAttribute('actions', 'edit');
+			second.outgoing = true;
+			const editor = document.createElement('nldd-rich-text-editor');
+			editor.setAttribute('slot', 'editor');
+			second.append(editor);
+			const view = () => (editor as unknown as { view: import('@codemirror/view').EditorView }).view;
+			second.markdown = 'Die doe ik morgen.';
+			second.editing = true;
+			await vi.waitFor(() => expect(editor.matches(':focus-within')).toBe(true));
+			view().dispatch({ selection: { anchor: 4 } });
+			el.append(second);
+			await vi.waitFor(() => expect(editor.matches(':focus-within')).toBe(true));
+			await frame();
+			expect(editor.matches(':focus-within')).toBe(true);
+			expect(view().state.selection.main.head).toBe(4);
 		});
 
 		it('leaves the focus to a message the app puts it on as the one with it goes', async () => {
