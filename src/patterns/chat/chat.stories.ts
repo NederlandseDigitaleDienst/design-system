@@ -177,11 +177,16 @@ function wireActions(root: HTMLElement): void {
 		const message = event.target as HTMLElement;
 		const { value } = (event as CustomEvent<{ value: string }>).detail;
 		message.querySelector(':scope > nldd-rich-text')!.replaceWith(fromTyped(value));
-		// One that never arrived is sent now, and was not edited for anyone.
-		const unsent = message.hasAttribute('unsent');
+		// One that never arrived was not edited for anyone. It is sent now, or,
+		// without a connection, keeps its new text for "Probeer opnieuw".
+		if (!message.hasAttribute('unsent')) {
+			message.setAttribute('edited', '');
+			return;
+		}
+		const messenger = list.closest('nldd-messenger');
+		if (messenger?.hasAttribute('reconnecting') || messenger?.hasAttribute('closed')) return;
 		message.removeAttribute('unsent');
-		if (unsent) toLatest(list, message);
-		if (!unsent) message.setAttribute('edited', '');
+		toLatest(list, message);
 	});
 
 	composer.addEventListener('send', (event) => {

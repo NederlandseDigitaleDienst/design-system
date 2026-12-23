@@ -2189,6 +2189,26 @@ describe('nldd-message', () => {
 				expect(events).toEqual(['delete']);
 			});
 
+			it('asks to delete an unsent message saved without text, and saves the empty text of one with attachments', async () => {
+				el = await fixture<NLDDMessage>(withEditor.replace('outgoing', 'outgoing unsent'));
+				el.markdown = 'Hallo';
+				await begin();
+				const events: string[] = [];
+				el.addEventListener('edit-save', (event) => events.push(`save:${(event as CustomEvent<{ value: string }>).detail.value}`));
+				el.addEventListener('action', (event) => events.push((event as CustomEvent<{ action: string }>).detail.action));
+				editor().value = '';
+				el._saveEdit();
+				expect(events).toEqual(['delete']);
+				const file = document.createElement('nldd-attachment');
+				file.setAttribute('slot', 'attachments');
+				file.setAttribute('name', 'offerte.pdf');
+				el.append(file);
+				await vi.waitFor(() => expect(el._hasAttachments).toBe(true));
+				editor().value = '';
+				el._saveEdit();
+				expect(events).toEqual(['delete', 'save:']);
+			});
+
 			it('saves on send, which goes no further than the message', async () => {
 				el = await fixture<NLDDMessage>(withEditor);
 				await begin();

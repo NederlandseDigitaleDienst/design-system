@@ -194,6 +194,17 @@ describe('patroon: chat', () => {
 		expect(own.hasAttribute('edited')).toBe(false);
 		expect(isLatest()).toBe(true);
 
+		// Without a connection the edit keeps its new text, and waits to be sent.
+		list.insertBefore(own, list.firstElementChild);
+		own.setAttribute('unsent', '');
+		list.closest('nldd-messenger')!.setAttribute('reconnecting', '');
+		act('edit');
+		own.dispatchEvent(new CustomEvent('edit-save', { bubbles: true, composed: true, cancelable: true, detail: { value: 'Nog korter' } }));
+		expect(own.hasAttribute('unsent')).toBe(true);
+		expect(own.textContent).toContain('Nog korter');
+		expect(isLatest()).toBe(false);
+		list.closest('nldd-messenger')!.removeAttribute('reconnecting');
+
 		own.setAttribute('unsent', '');
 		act('delete');
 		expect(own.isConnected).toBe(false);

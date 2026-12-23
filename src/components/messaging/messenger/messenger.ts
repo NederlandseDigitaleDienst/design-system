@@ -41,7 +41,9 @@
  * under a message that did not arrive is not there meanwhile, and comes back
  * with the connection; a click right as it goes is held as sending is, and its
  * `action` with `retry` does not reach anything. Editing and deleting it go on,
- * as they need no connection. A `retry` on any other message, such as to
+ * as they need no connection: a saved edit keeps its new text and waits for
+ * "Probeer opnieuw", so send it only while the messenger is not
+ * `reconnecting` or `closed`. A `retry` on any other message, such as to
  * regenerate an answer, reaches the app as it always does.
  *
  * A `closed` conversation goes on elsewhere or has ended, such as in another

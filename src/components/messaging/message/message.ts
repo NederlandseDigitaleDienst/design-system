@@ -60,7 +60,9 @@
  * `action` with `retry` (not while an nldd-messenger around it reconnects or
  * is `closed`), "Bewerken" with `edit` and "Verwijder" with `delete`. Handle
  * all three: send it again and take `unsent` away when it arrives, set
- * `editing` on it, or take the message away. Editing is there whatever its
+ * `editing` on it, or take the message away. A saved edit can be sent at
+ * once; without a connection it keeps its new text and stays `unsent`, for
+ * "Probeer opnieuw" once the connection is back. Editing is there whatever its
  * `actions` say, as nobody read it yet, and deleting and typing it again
  * would come to the same. Its other actions and its reactions are hidden
  * while it is `unsent`, and a screen reader hears the line once. Trying
@@ -206,7 +208,7 @@
  * @method focus(options) - Puts the focus on the message itself, so Tab goes on to its actions. For when what had the focus went with an action, such as the button that opened the menu after deleting the message.
  *
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
- * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`. Saving without text fires no `edit-save` but `action` with `delete` when `actions` has it, so your app asks whether the message goes, as for the menu item; without it, nothing happens.
+ * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`. Saving without text, on a message without attachments, fires no `edit-save` but `action` with `delete` when the message offers it (in `actions`, and always when `unsent`), so your app asks whether the message goes, as for that button; otherwise nothing happens. With attachments it saves the empty text.
  * @fires edit-cancel - While `editing`, the user canceled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
  */
 import { LitElement, type PropertyValues } from 'lit';
@@ -786,10 +788,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._cancelEdit();
 			return;
 		}
-		// No text left is no edit: with `delete` the app asks whether the message
-		// goes, as for the menu item.
-		if (!value.trim()) {
-			if (this._actionList.includes('delete')) this._emit({ action: 'delete' });
+		// No text left, and no files, is no edit: where the message offers to
+		// delete it, the app asks whether it goes, as for that button. An unsent
+		// message always offers it.
+		if (!value.trim() && !this._hasAttachments) {
+			if (this._isUnsent || this._actionList.includes('delete')) this._emit({ action: 'delete' });
 			else this._focusField();
 			return;
 		}
