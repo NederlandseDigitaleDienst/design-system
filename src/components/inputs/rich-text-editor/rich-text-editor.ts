@@ -172,7 +172,7 @@
  * @fires state-change - When the selection or content changes (detail: RichTextEditorState), for toolbar toggle state
  * @fires mention - When an @-mention is inserted (detail: MentionInsertedDetail with id, text, from, to; clean offsets, like getSelection())
  * @fires typeahead - When a candidate from one of the `typeaheads` is chosen (detail: TypeaheadChosenDetail with trigger, candidate, from, to; clean offsets)
- * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. Clearing it is up to whoever sends.
+ * @fires send - With `enter-sends`, when Enter asks to send the text (detail: { value }). The editor first settles the text as a blur does, so it renders the way it looked: a space at the edge of bold goes out of it, and a link address being typed gets its `https://`. It also tidies what nobody means to send: a link without an address keeps its text, and a bullet, task, heading or quote without text goes, line and all. Clearing it is up to whoever sends.
  * @fires annotation-click - When an annotation's count badge is clicked (detail: { ids: string[], rect: DOMRect }); rect is the badge's viewport box so a consumer can anchor its own note UI to it
  *
  * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
@@ -199,7 +199,8 @@ import {
 	type Typeahead,
 	type TypeaheadChoice,
 } from './rich-text-editor.mentions.js';
-import { dropEmptyPairs, repairHeldEmphasis, withoutEmptyPairs } from './rich-text-editor.emphasis.js';
+import { dropEmptyPairs, repairHeldEmphasis } from './rich-text-editor.emphasis.js';
+import { sendChanges } from './rich-text-editor.outgoing.js';
 import { completeLinkDestination } from './rich-text-editor.link-destination.js';
 import { setVariables, variableTokens, type RichTextEditorVariable } from './rich-text-editor.variables.js';
 import { spellcheck } from './rich-text-editor.spellcheck.js';
@@ -507,7 +508,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			focusSelectionGuard(),
 			dropCursor(),
 			dragToMove,
-			// Enter sends in a message field. See rich-text-editor.send.ts.
+			// Enter sends in a message field. See rich-text-editor.outgoing.ts.
 			sendOnEnter(() => this.enterSends && !this.readonly && !this.disabled, () => this._emitSend()),
 			richTextEditorKeymap,
 			...this.inputExtensions(),
@@ -624,19 +625,22 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	}
 
 	/** @internal The text there is to send: without the pairs pressed on and
-	 *  left empty, also with the caret still in one. */
+	 *  left empty, also with the caret still in one, links without an address
+	 *  and blocks without text. See rich-text-editor.outgoing.ts. */
 	_sendable(): string {
-		const text = this.view && withoutEmptyPairs(this.view.state);
-		return typeof text === 'string' ? stripSentinels(text) : this.value;
+		const changes = this.view && sendChanges(this.view.state);
+		return changes ? stripSentinels(changes.apply(this.view!.state.doc).toString()) : this.value;
 	}
 
 	/** @internal Does what a blur does to the text before its value goes out
 	 *  without one, such as with Enter that sends or a press on a button that
-	 *  takes no focus. */
-	_settle(): void {
+	 *  takes no focus. When it is sent, what _sendable() leaves out goes too. */
+	_settle(sending = false): void {
 		if (!this.view) return;
+		const changes = sending && !this.view.state.readOnly ? sendChanges(this.view.state) : null;
+		if (changes) this.view.dispatch({ changes, userEvent: 'input.send' });
 		// Pairs pressed on and left empty are nothing to send.
-		dropEmptyPairs(this.view);
+		else dropEmptyPairs(this.view);
 		// The text can stay, and the next word goes after the space.
 		repairHeldEmphasis(this.view, false);
 		completeLinkDestination(this.view);
@@ -1110,7 +1114,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	/** Enter asked to send, with `enter-sends`. The text stays: whoever sends clears it. */
 	private _emitSend(): void {
-		this._settle();
+		this._settle(true);
 		this.dispatchEvent(new CustomEvent('send', {
 			detail: { value: this.value },
 			bubbles: true,

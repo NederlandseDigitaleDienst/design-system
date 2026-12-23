@@ -152,7 +152,7 @@
  * @slot start - Controls before the text, such as a menu with more options. A control that adds a file goes in `attachment-action`, with `attachable`. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
- * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). Cancelable: cancel it to keep the text in the field.
+ * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). With an nldd-rich-text-editor in it, the value is tidied as that editor's `send` says. Cancelable: cancel it to keep the text in the field.
  * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files }, an array of File). Show each as an nldd-attachment in `attachments`.
  * @fires stop - When the user presses the stop button, while `waiting`
  * @fires input - When the user changes the text (detail: { value })
@@ -1312,7 +1312,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _send(): void {
 		this._cancelledSend = null;
-		this._editor?._settle();
+		this._editor?._settle(true);
 		// The editor may hold text it has not passed on yet, before its next update.
 		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
 		// Only spaces next to a file is no text.

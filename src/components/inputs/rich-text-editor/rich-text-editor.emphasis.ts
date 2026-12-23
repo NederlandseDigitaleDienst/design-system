@@ -275,6 +275,9 @@ export interface EmptyPair {
 	from: number;
 	to: number;
 	marker: string;
+	/** The closing marker when it is not the opening one: `]()` after the `[`
+	 *  of a link with neither text nor address. */
+	close?: string;
 	before: boolean;
 	after: boolean;
 }
@@ -302,12 +305,17 @@ function restoredPairs(tr: Transaction, stretches: DroppedStretch[]): EmptyPair[
 		: []);
 }
 
+function closeOf(pair: EmptyPair): string {
+	return pair.close ?? pair.marker;
+}
+
 /** Whether the markers of `pair` are still at its edges. */
 function intact(state: EditorState, pair: EmptyPair): boolean {
-	const len = pair.marker.length;
-	return pair.to - pair.from >= 2 * len
-		&& state.sliceDoc(pair.from, pair.from + len) === pair.marker
-		&& state.sliceDoc(pair.to - len, pair.to) === pair.marker;
+	const open = pair.marker.length;
+	const close = closeOf(pair).length;
+	return pair.to - pair.from >= open + close
+		&& state.sliceDoc(pair.from, pair.from + open) === pair.marker
+		&& state.sliceDoc(pair.to - close, pair.to) === closeOf(pair);
 }
 
 /** Every pair a press put down, followed through the edits for as long as its
@@ -334,7 +342,7 @@ function emptyRanges(state: EditorState): { pair: EmptyPair; from: number; to: n
 	const empty: { pair: EmptyPair; from: number; to: number }[] = [];
 	for (const pair of pairs) {
 		const len = pair.marker.length;
-		const end = pair.to - len;
+		const end = pair.to - closeOf(pair).length;
 		// What is in it once the empty pairs in it are left out, wherever they stand.
 		let rest = '';
 		let at = pair.from + len;
@@ -370,10 +378,9 @@ export function emptyPairAt(state: EditorState, from: number, to: number): Empty
 	return state.field(emptyPairsField, false)?.find((pair) => pair.from === from && pair.to === to) ?? null;
 }
 
-/** The text without the empty pairs a press put down, or null without them. */
-export function withoutEmptyPairs(state: EditorState): string | null {
-	const changes = emptyChanges(state);
-	return changes.length ? state.changes(changes).apply(state.doc).toString() : null;
+/** The changes that take away the empty pairs a press put down. */
+export function emptyPairChanges(state: EditorState): { from: number; to: number; insert: string }[] {
+	return emptyChanges(state);
 }
 
 /** Takes away every empty pair a press put down, as the value goes out. */
@@ -399,7 +406,7 @@ const restoreOnUndo = invertedEffects.of((tr) => {
 /** Whether the caret is between the markers of `pair`. */
 function inside(state: EditorState, pair: EmptyPair): boolean {
 	const { empty, head } = state.selection.main;
-	return empty && head >= pair.from + pair.marker.length && head <= pair.to - pair.marker.length;
+	return empty && head >= pair.from + pair.marker.length && head <= pair.to - closeOf(pair).length;
 }
 
 /** An empty pair goes with its spaces once the caret leaves it: no renderer
@@ -449,7 +456,7 @@ function deleteEmptyPair(view: EditorView): boolean {
 	if (state.readOnly) return false;
 	const { empty, head } = state.selection.main;
 	if (!empty) return false;
-	const range = emptyRanges(state).find(({ pair }) => head === pair.from + pair.marker.length && head === pair.to - pair.marker.length);
+	const range = emptyRanges(state).find(({ pair }) => head === pair.from + pair.marker.length && head === pair.to - closeOf(pair).length);
 	if (!range) return false;
 	view.dispatch({ changes: { from: range.from, to: range.to }, selection: { anchor: range.from }, userEvent: 'delete.emphasis' });
 	return true;

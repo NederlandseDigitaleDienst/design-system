@@ -503,7 +503,12 @@ export function toggleLink(view: EditorView, href = ''): void {
 		if (!text) caret = range.from + 1;
 		else if (!href) caret = range.from + 1 + text.length + 2;
 		else caret = range.from + insert.length;
-		return { changes: { from: range.from, to: range.to, insert }, range: EditorSelection.cursor(caret) };
+		// A link with neither text nor address is an empty pair: it goes when
+		// the caret leaves it, as bold pressed on and left empty.
+		const effects = !text && !href && range === view.state.selection.main
+			? [putEmptyPair.of({ from: range.from, to: range.from + insert.length, marker: '[', close: ']()', before: false, after: false })]
+			: [];
+		return { changes: { from: range.from, to: range.to, insert }, range: EditorSelection.cursor(caret), effects };
 	}));
 	view.focus();
 }

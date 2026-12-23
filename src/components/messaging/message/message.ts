@@ -751,7 +751,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal */
 	_saveEdit = (): void => {
-		this._editor?._settle();
+		this._editor?._settle(true);
 		const value = this._editField?.value ?? this._draft;
 		if (!value.trim()) {
 			this._focusField();
