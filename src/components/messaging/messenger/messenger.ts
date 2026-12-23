@@ -170,8 +170,16 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.addEventListener('action', this._handleAction, { capture: true });
 		this.addEventListener('focusin', this._handleFocusIn);
 		this.addEventListener('focusout', this._handleFocusOut);
+		this.addEventListener('click', this._handleClick, { capture: true });
 		this.addEventListener('input', this._handleInput);
 	}
+
+	/** Safari gives a button no focus on a click: a click in `closed` counts as
+	 *  focus there, so the field takes it as `closed` goes. */
+	private _handleClick = (event: MouseEvent): void => {
+		const closed = event.target instanceof Element ? event.target.closest('[slot="closed"]') : null;
+		if (closed?.parentElement === this && !closed.matches(':focus-within')) this._focusWasInClosed = true;
+	};
 
 	private _handleFocusIn = (event: FocusEvent): void => {
 		this._focusWasInClosed = event.target instanceof Element && Boolean(event.target.closest('[slot="closed"]'));

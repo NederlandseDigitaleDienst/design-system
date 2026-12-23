@@ -817,6 +817,18 @@ describe('nldd-messenger', () => {
 		expect(document.activeElement).toBe(composer);
 	});
 
+	it('gives the field the focus after a click on the button in closed that took no focus, as in Safari', async () => {
+		await make(markup(1, 'height="400px" closed'));
+		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');
+		const button = messenger().querySelector<HTMLElement>('[slot="closed"]')!;
+		button.addEventListener('click', () => { messenger().closed = false; });
+		await waitForUpdate(messenger());
+		// A click from a script, as Safari's, puts no focus on the button.
+		button.click();
+		await waitForUpdate(messenger());
+		expect(document.activeElement).toBe(messenger().querySelector('nldd-message-composer'));
+	});
+
 	it('leaves the focus where it went when it left the messenger before closed goes', async () => {
 		await make(markup(1, 'height="400px" closed'));
 		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');
