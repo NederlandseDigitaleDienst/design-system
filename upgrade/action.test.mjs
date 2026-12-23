@@ -81,7 +81,7 @@ function world() {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, findings = 'link', sandbox = 'true', site } = {}) {
+	function run({ drafts, reach, findings = 'link', sandbox = 'true', site } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -96,7 +96,7 @@ function world() {
 		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), CLAUDE_CODE_VERSION: '2.1.330', BUILD: site ? 'true' : '' });
 		if (prepare.go !== 'true') return { prepare, upgrade: {}, deliver: {}, tools };
 		const upgrade = step('upgrade.sh');
-		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, AGENT_DRAFTS: JSON.stringify(drafts) });
+		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts) });
 		if (upgrade.changed !== 'true' && !prepare.number) return { prepare, upgrade, deliver: {}, tools };
 		step('report.sh');
 		const { blocked } = step('weigh.sh', { ...token, FINDINGS: findings });
@@ -205,6 +205,17 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		open.run({ drafts: {}, sandbox: 'false' });
 		const off = JSON.parse(readFileSync(join(open.root, 'agent.json'), 'utf8'));
 		assert.deepEqual([off.sandbox, off.scrub], [false, '0']);
+	});
+
+	it('does not start the agent when a command of it reaches a key, or when that is not known', () => {
+		for (const reach of ['the key for the model\nchecked\n', '']) {
+			const { root, run, state } = world();
+			run({ drafts: {}, reach });
+			assert.equal(existsSync(join(root, 'agent.json')), false);
+			const [{ body }] = state().prs;
+			assert.match(body, /## Keuzes\n\n- De agent die de lijst afwerkt is niet gestart, want zijn sandbox was niet aantoonbaar dicht\./);
+			assert.doesNotMatch(body, /Afgewerkt door een agent/);
+		}
 	});
 
 	it('takes the branch of a fork for no pull request of its own', () => {

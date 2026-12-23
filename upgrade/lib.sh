@@ -39,10 +39,11 @@ git() { command git -c core.hooksPath=/dev/null "$@"; }
 output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 
 # The files of the runner that hold a credential, one per line: its own, and those of the tools on it.
-# The network is open to code of the project, so what it can read it can send.
+# The network is open to code of the project, so what it can read it can send. This is a list of known
+# places and no guarantee: a build needs the rest of the home directory, for its compilers and settings.
 credentials() {
 	find "$HOME/actions-runner" "${RUNNER_TEMP%/*/*}" -maxdepth 2 -type f \( -name '.credentials*' -o -name .runner \) 2> /dev/null || true
-	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.git-credentials" -type f 2> /dev/null || true
+	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.git-credentials" -type f 2> /dev/null || true
 }
 
 # confine <directory>... -- <command>
