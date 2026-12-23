@@ -241,6 +241,28 @@ describe('toMarkdown', () => {
 		}
 	});
 
+	it('makes marks that touch or are inside each other one, and keeps italic where its going would join two signs', () => {
+		for (const [html, markdown, shownHtml] of [
+			// A mark over a word takes a mark in that word into it.
+			['<p><mark>Aan</mark>vraag<b>nu<mark>.</mark></b></p>', '==Aanvraag**nu.**==', '<mark>Aanvraag<strong>nu.</strong></mark>'],
+			['<p><mark>a</mark>b<s>c<mark>.</mark></s></p>', '==ab~~c.~~==', '<mark>ab<del>c.</del></mark>'],
+			['<p><mark>Aan</mark><mark>vraag</mark></p>', '==Aanvraag==', '<mark>Aanvraag</mark>'],
+			// Without its `*`, what is on both sides of it would run into one.
+			['<p><i><mark>Aan</mark><b><mark>vraag</mark> nu</b>snel</i></p>', '*==Aan==**==vraag== nu**snel*', '<em><mark>Aan</mark><strong><mark>vraag</mark> nu</strong>snel</em>'],
+			['<p><b>Typ<i>nu <code>git</code></i><code>status</code>.</b></p>', '**Typ*nu `git`*`status`.**', '<strong>Typ<em>nu <code>git</code></em><code>status</code>.</strong>'],
+			['<p><b>a<i>b!</i><a href="https://x.nl/">l</a>c</b></p>', '**a*b!*[l](https://x.nl/)c**', '<strong>a<em>b!</em><a href="https://x.nl/">l</a>c</strong>'],
+			['<p><b><mark>x</mark><i>=<i>bc</i></i>a</b></p>', '**==x==*=bc*a**', '<strong><mark>x</mark><em>=bc</em>a</strong>'],
+			// A bracket before italic that goes gets its backslash, and reads as text.
+			['<p><b>Typ &lt;<i>naam</i>bestand&gt; in</b></p>', '**Typ \\<naambestand> in**', '<strong>Typ &lt;naambestand&gt; in</strong>'],
+		]) {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const written = toMarkdown(template.content, { escape: true });
+			expect(written, html).toBe(markdown);
+			expect(fromMarkdown(written).querySelector('p')!.innerHTML, html).toBe(shownHtml);
+		}
+	});
+
 	it('keeps an address with `==` in it whole in a mark', () => {
 		const template = document.createElement('template');
 		template.innerHTML = '<p><mark>zie https://x.nl/?s=ab==&amp;x=1 nu</mark></p>';

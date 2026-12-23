@@ -145,7 +145,8 @@ function escapeText(text: string, inBrackets = false, touches: Touches = {}): st
 		// One against a mark. Before a `www.` address an entity, as after a
 		// backslash a renderer would start a link there.
 		if (match === '=' && text.startsWith('www.', at + 1)) return '&#61;';
-		if (match === '<' && !/[a-z/!?]/i.test(after ?? '')) return match;
+		// Before a sign too: if that sign goes, a letter comes after it.
+		if (match === '<' && after !== SIGN && after !== MARK && !/[a-z/!?]/i.test(after ?? '')) return match;
 		return `\\${match}`;
 	});
 }
@@ -371,6 +372,13 @@ function settle(text: string): string {
 			parts[end - 1] = parts[end - 2] = '';
 		}
 		extended.set(pair, { opens: opener === stay && seen.opens, closes: closer === stay && seen.closes, after: seen.after });
+		// A mark it now goes over is in it: one mark, from start to end.
+		const from = opener === stay ? start : opener.at;
+		const to = closer === stay ? end : closer.at;
+		for (const inner of pairs) {
+			if (inner === pair || inner[0] <= from || inner[1] >= to || parts[inner[0] + 1] !== '=' || extended.has(inner)) continue;
+			parts[inner[0] + 1] = parts[inner[0] + 2] = parts[inner[1] - 1] = parts[inner[1] - 2] = '';
+		}
 		return true;
 	};
 	// Italic with `_` that is all of bold against a word, or bold that is all
@@ -420,7 +428,12 @@ function settle(text: string): string {
 			const alone = (other: [number, number, Kind]) => pairs.every((inner) => inner === other || inner[0] < other[0] || inner[1] > other[1] || (inner[0] >= start && inner[1] <= end));
 			const around = pairs.filter((other) => other[0] < start && other[1] > end && parts[other[0] + 1] === '*');
 			const touching = around.find((other) => (nextAt(start - 1, -1) === other[0] + look(other).length || nextAt(end + 1, 1) === other[1] - look(other).length) && alone(other));
-			const star = parts[start + 1] === '_' && (touching !== undefined || (next(start - 1, -1) !== '*' && !around.length));
+			// Where its going would run two signs into one, the `*` stays: two marks
+			// or a mark and an `=`, two code spans, an image.
+			const joins = (left?: string, right?: string) => left !== undefined && right !== undefined
+				&& ((left === '=' && right === '=') || (left === '`' && right === '`') || (left === '!' && right === '['));
+			const kept = joins(seenFrom(start - 1, -1), seenFrom(start + 1 + length, 1)) || joins(seenFrom(end - 1 - length, -1), seenFrom(end + 1, 1));
+			const star = parts[start + 1] === '_' && (touching !== undefined || kept || (next(start - 1, -1) !== '*' && !around.length));
 			for (let at = 0; at < length; at += 1) parts[start + 1 + at] = parts[end - 1 - at] = star ? '*' : '';
 			if (star) pair[2] = 'star';
 		}
@@ -429,10 +442,11 @@ function settle(text: string): string {
 	const spaces = new Set<number>();
 	// Two runs of the same sign that end up against each other, as when what
 	// was between them went, read as text: `**a****b**`. Between two letters
-	// they are one, `**ab**`; else a space keeps them apart.
+	// they are one, `**ab**`; else a space keeps them apart. Two marks are
+	// always one.
 	for (const one of [...pairs]) {
 		const sign = parts[one[0] + 1];
-		if (sign === '' || sign === '=' || !pairs.includes(one)) continue;
+		if (sign === '' || !pairs.includes(one)) continue;
 		const { length } = look(one);
 		const opensAt = (at: number) => pairs.find((other) => other[0] === at && parts[other[0] + 1] !== '');
 		let at = one[1] + 1;
@@ -441,7 +455,7 @@ function settle(text: string): string {
 		if (!two || prefix.has(at) || suffix.has(one[1]) || parts[two[0] + 1] !== sign || look(two).length !== length) continue;
 		const last = seenFrom(one[1] - 1 - length, -1);
 		const first = seenFrom(two[0] + 1 + length, 1);
-		if (isWordLike(last) !== isWordLike(first)) {
+		if (sign !== '=' && isWordLike(last) !== isWordLike(first)) {
 			spaces.add(two[0]);
 			continue;
 		}
