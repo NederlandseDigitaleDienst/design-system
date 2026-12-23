@@ -479,6 +479,7 @@ describe('nldd-tooltip – aria-describedby', () => {
 		it('opens with only a shortcut, without text', async () => {
 			el = await fixture<NLDDTooltip>('<nldd-tooltip shortcut="Ctrl+B"><button>Vet</button></nldd-tooltip>');
 			await waitForUpdate(el);
+			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 			el.querySelector('button')!.focus();
 			await waitForUpdate(el);
 			expect((el as NLDDTooltip)._visible).toBe(true);
@@ -615,6 +616,7 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		const tooltip = await fixture<NLDDTooltip>('<nldd-tooltip text="Test"><button>Trigger</button></nldd-tooltip>');
 		el = tooltip;
 		await waitForUpdate(tooltip);
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 		tooltip.querySelector('button')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 		await until(() => isTooltipVisible(tooltip));
 		window.dispatchEvent(new Event('scroll'));
@@ -637,6 +639,7 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		const real = tooltip.querySelector('nldd-tooltip') as NLDDTooltip;
 		el = tooltip;
 		await waitForUpdate(real);
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 		real.querySelector('button')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 		await until(() => isTooltipVisible(real));
 		(tooltip as HTMLElement).style.display = 'none';
@@ -649,6 +652,7 @@ describe('nldd-tooltip – description in the light DOM', () => {
 		const tooltip = await fixture<NLDDTooltip>('<nldd-tooltip text="Test"><span style="display: contents"><button>Trigger</button></span></nldd-tooltip>');
 		el = tooltip;
 		await waitForUpdate(tooltip);
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 		tooltip.querySelector('span')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 		await until(() => isTooltipVisible(tooltip));
 		window.dispatchEvent(new Event('resize'));
