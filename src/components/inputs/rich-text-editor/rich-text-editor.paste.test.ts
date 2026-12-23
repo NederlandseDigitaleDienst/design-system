@@ -291,6 +291,22 @@ describe('nldd-rich-text-editor paste of formatted text', () => {
 		expect(doc()).toBe(code);
 	});
 
+	it('keeps the formatting around text in white-space: pre, as a tab in a mail or a code block in an answer', async () => {
+		await editor('');
+		paste('<p><b>Let op</b>: zie <a href="https://voorbeeld.nl/a">de aanvraag</a></p><p>Aanvraag<span style="white-space:pre">\t</span>A-1042</p>', 'Let op: zie de aanvraag\nAanvraag\tA-1042');
+		expect(doc()).toBe('**Let op**: zie [de aanvraag](https://voorbeeld.nl/a)\n\nAanvraag A-1042');
+		cleanup(el);
+		await editor('');
+		paste('<p>Hier is <b>code</b>:</p><ul><li>een</li></ul><pre><code class="language-python" style="white-space: pre;"><span>def f():</span>\n<span>    return 1</span></code></pre><p>Klaar.</p>', 'Hier is code:\neen\ndef f():\n    return 1\nKlaar.');
+		expect(doc()).toBe('Hier is **code**:\n\n- een\n\n```python\ndef f():\n    return 1\n```\n\nKlaar.');
+	});
+
+	it('makes a code block of lines in white-space: pre among other text, and a line of one', async () => {
+		await editor('');
+		paste('<h2>Wijziging</h2><div style="white-space: pre;"><div><span style="font-weight: bold;">- oud</span></div><div>+   nieuw</div></div><p>Zie <b>dit</b>.</p><div style="white-space: pre;">een regel</div>', 'Wijziging\n- oud\n+   nieuw\nZie dit.\neen regel');
+		expect(doc()).toBe('## Wijziging\n\n```\n- oud\n+   nieuw\n```\n\nZie **dit**.\n\neen regel');
+	});
+
 	it('keeps the lines of text that keeps its line breaks, as a message in a chat', async () => {
 		await editor('');
 		paste('<meta charset="utf-8"><span style="color: rgb(0, 0, 0); white-space: pre-wrap;">Regel een\nRegel twee </span><a href="https://voorbeeld.nl/a" style="white-space: pre-wrap;">de aanvraag</a>', 'Regel een\nRegel twee de aanvraag');

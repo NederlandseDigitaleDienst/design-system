@@ -65,6 +65,48 @@ function styledSpans(body: HTMLElement): void {
 	}
 }
 
+/** The text of an element with each line on one of its own, as an editor
+ *  writes a line as a `<div>`. */
+function lineText(element: Element): string {
+	let text = '';
+	const walk = (node: Node): void => {
+		if (node.nodeType === Node.TEXT_NODE) text += node.nodeValue;
+		else if (node instanceof Element && node.localName === 'br') text += '\n';
+		else if (node instanceof Element) {
+			const line = /^(?:div|p|li|h[1-6])$/.test(node.localName);
+			if (line && text && !text.endsWith('\n')) text += '\n';
+			node.childNodes.forEach(walk);
+			if (line && !text.endsWith('\n')) text += '\n';
+		}
+	};
+	element.childNodes.forEach(walk);
+	return text.replace(/\n+$/, '');
+}
+
+/** Text in `white-space: pre` that is no `<pre>`, as plain text: a block of
+ *  lines among other text as a code block, as it is the only way its lines and
+ *  spaces stay, and a piece of a line, as a tab in a mail, as its text. Says
+ *  whether it is all the text there is, as code from an editor is, which is
+ *  then pasted as it is. */
+function preformatted(body: HTMLElement): boolean {
+	const styled = [...body.querySelectorAll<HTMLElement>('[style*="white-space"]')]
+		.filter((element) => element.style.whiteSpace === 'pre' && !element.closest('pre'));
+	const outer = styled.filter((element) => !styled.some((other) => other !== element && other.contains(element)));
+	if (!outer.length) return false;
+	const letters = (text: string): number => text.replace(/\s+/g, '').length;
+	if (letters(outer.map((element) => element.textContent).join('')) === letters(body.textContent!)) return true;
+	for (const element of outer) {
+		const text = lineText(element);
+		const isBlock = /^(?:div|p|section|article|figure)$/.test(element.localName);
+		if (isBlock && text.includes('\n')) {
+			const pre = body.ownerDocument.createElement('pre');
+			pre.textContent = text;
+			element.replaceWith(pre);
+		} else element.replaceChildren(text);
+	}
+	return false;
+}
+
 /** Line breaks in text whose style keeps them, as a chat writes a message in
  *  `pre-wrap`: as `<br>`, so they stay lines. */
 function keptBreaks(body: HTMLElement): void {
@@ -108,9 +150,11 @@ export interface ClipboardOptions {
 /**
  * HTML from the clipboard as Markdown, or null when it says nothing plain text
  * cannot, so the text is pasted as it is: code from an editor comes as `<div>`
- * and `<span>` with colors. Text in `white-space: pre` is code from an editor
- * too, also with bold or italic in it, and is pasted as it is; line breaks in
- * text that keeps them in `pre-wrap` stay lines. It is parsed in a document of its own, where
+ * and `<span>` with colors. Text in `white-space: pre` is plain text: all of
+ * it, as code from an editor with bold or italic in its colors, is pasted as
+ * it is, a block of lines among other text is a code block, and a piece of a
+ * line, as a tab in a mail, is its text. Line breaks in text that keeps them
+ * in `pre-wrap` stay lines. It is parsed in a document of its own, where
  * nothing runs or loads, and stays there. Nothing in it is drawn, so what
  * toPlainHtml() reads from the page is read from its markup: what is no text,
  * what is hidden, and bold that draws nothing, as the `<b>` Google Docs puts
@@ -121,13 +165,13 @@ export interface ClipboardOptions {
  */
 export function clipboardMarkdown(html: string, { nameImage }: ClipboardOptions = {}): string | null {
 	const body = new DOMParser().parseFromString(html, 'text/html').body;
-	if ([...body.querySelectorAll<HTMLElement>('[style*="white-space"]')].some((element) => element.style.whiteSpace === 'pre')) return null;
 	for (const element of body.querySelectorAll(`${[...SKIPPED].join(', ')}, [hidden], [aria-hidden="true"]`)) {
 		if (element.matches('input[type="checkbox"]')) continue;
 		if (element.localName === 'button' && !element.matches('[hidden], [aria-hidden="true"]')) element.replaceWith(...element.childNodes);
 		else element.remove();
 	}
 	for (const element of body.querySelectorAll<HTMLElement>('[style]')) if (element.style.display === 'none') element.remove();
+	if (preformatted(body)) return null;
 	for (const bold of body.querySelectorAll<HTMLElement>('b, strong')) {
 		if (bold.id.startsWith('docs-internal-guid') || /^(?:normal|lighter|[1-4]00)$/.test(bold.style.fontWeight)) bold.replaceWith(...bold.childNodes);
 	}
