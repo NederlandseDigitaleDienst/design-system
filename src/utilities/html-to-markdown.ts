@@ -506,6 +506,19 @@ function destination(address: string): string {
 
 const SIGNS: Record<string, string> = { strong: '**', b: '**', em: '*', i: '*', s: '~~', del: '~~', mark: '==' };
 
+/** Markdown on one line: a line break or a run of spaces is one space, but
+ *  not in code, where every space counts. */
+function oneLine(markdown: string): string {
+	return markdown.replace(/(`+)(?:[^`]|(?!\1)`+)*?\1(?!`)|\s*\n\s*| {2,}/g, (match, ticks) => (ticks ? match.replace(/\n/g, ' ') : ' ')).trim();
+}
+
+/** Whether an address leads nowhere: none, only white space, or only an empty
+ *  `#`, as a link that a script on its page answers. */
+function noAddress(address: string | null): boolean {
+	const trimmed = address?.trim() ?? '';
+	return !trimmed || /^(?:[a-z][a-z\d+.-]*:\/\/[^#]*)?#$/i.test(trimmed);
+}
+
 function inlineElement(element: Element, escape: boolean, inBrackets: boolean, touches: Touches, signs: ReadonlySet<string>): string {
 	const content = (around = touches) => inline(element.childNodes, escape, inBrackets, around, signs);
 	switch (element.localName) {
@@ -513,11 +526,12 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean, t
 		case 'q': return `“${content({ start: '“', end: '”', following: touches.following })}”`;
 		case 'img': {
 			const alt = (element.getAttribute('alt') ?? '').replace(/[ \t\r\n\f]+/g, ' ');
-			return `![${escape ? escapeText(alt, true) : alt}](${destination(element.getAttribute('src') ?? '')})`;
+			const src = element.getAttribute('src');
+			return `![${escape ? escapeText(alt, true) : alt}](${destination(noAddress(src) ? '' : src!.trim())})`;
 		}
 		case 'a': {
-			const href = element.getAttribute('href');
-			if (!href) return content();
+			if (noAddress(element.getAttribute('href'))) return content();
+			const href = element.getAttribute('href')!.trim();
 			// A web address between angle brackets, as typed text gets it. An e-mail
 			// address only between spaces: against anything else it can take that
 			// along. Plain text has no other links.
@@ -670,7 +684,7 @@ function bold(element: Element, escape: boolean): string {
 		part.before(' ');
 		part.after(' ');
 	}
-	return settle(inline([wrapper], escape)).replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim();
+	return oneLine(settle(inline([wrapper], escape)));
 }
 
 const indent = (text: string, by: string) => text.replace(/\n(?=.)/g, `\n${by}`);
@@ -716,10 +730,11 @@ function list(element: Element, escape: boolean): string {
 function cellText(cell: Element, escape: boolean): string {
 	const copy = cell.cloneNode(true) as Element;
 	for (const inner of [...copy.querySelectorAll('table')].reverse()) {
-		const parts = [...inner.querySelectorAll('th, td')].filter((part) => part.closest('table') === inner);
+		// Its caption is its title, so it goes first.
+		const parts = [...inner.querySelectorAll('caption, th, td')].filter((part) => part.closest('table') === inner);
 		inner.replaceWith(...parts.flatMap((part) => [' ', ...part.childNodes, ' ']));
 	}
-	return blocks(copy, escape).join(' ').replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim().replace(/\|/g, '\\|');
+	return oneLine(blocks(copy, escape).join(' ')).replace(/\|/g, '\\|');
 }
 
 function table(element: Element, escape: boolean): string[] {
@@ -739,7 +754,7 @@ function block(element: Element, escape: boolean): string[] {
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
 			// A `#` at the end would close the heading, and go.
-			return [`${'#'.repeat(Number(name[1]))} ${settle(inline(element.childNodes, escape)).replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim().replace(/(?<=^|\s)#+$/, '\\$&')}`];
+			return [`${'#'.repeat(Number(name[1]))} ${oneLine(settle(inline(element.childNodes, escape))).replace(/(?<=^|\s)#+$/, '\\$&')}`];
 		case 'hr': return ['---'];
 		case 'table': return table(element, escape);
 		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/^> $/gm, '>')];
@@ -756,7 +771,13 @@ function block(element: Element, escape: boolean): string[] {
 					// A term without text is no term.
 					const term = bold(part, escape);
 					lines.push(term ? `- ${term}:` : '-');
-				} else lines.push(`${lines.pop() ?? '-'} ${blocks(part, escape).join(' ')}`);
+				} else {
+					// What goes on in it, as a list of its own, is indented under it, as
+					// in a list item. A list starts on the line after the term.
+					const content = indent(blocks(part, escape).join('\n'), '  ');
+					const term = lines.pop() ?? '-';
+					lines.push(/^(?:[-*+]|\d{1,9}[.)]) /.test(content) ? `${term}\n  ${content}` : `${term} ${content}`);
+				}
 			}
 			return [lines.join('\n')];
 		}
