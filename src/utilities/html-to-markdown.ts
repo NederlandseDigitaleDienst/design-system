@@ -532,11 +532,11 @@ function oneLine(markdown: string): string {
 	return (out + flat(markdown.slice(at))).trim();
 }
 
-/** Whether an address leads nowhere: none, only white space, or only an empty
- *  `#`, as a link that a script on its page answers. */
+/** Whether an address leads nowhere: none, only white space, only an empty
+ *  `#` or a script, as a link that a script on its page answers. */
 function noAddress(address: string | null): boolean {
 	const trimmed = address?.trim() ?? '';
-	return !trimmed || /^(?:[a-z][a-z\d+.-]*:\/\/[^#]*)?#$/i.test(trimmed);
+	return !trimmed || /^(?:[a-z][a-z\d+.-]*:\/\/[^#]*)?#$/i.test(trimmed) || /^(?:java|vb)script:/i.test(trimmed.replace(/\s/g, ''));
 }
 
 function inlineElement(element: Element, escape: boolean, inBrackets: boolean, touches: Touches, signs: ReadonlySet<string>): string {
@@ -747,8 +747,16 @@ function list(element: Element, escape: boolean): string {
 
 /** A cell as one line. A table in it, which Markdown has no way to write, is
  *  the text of its cells. */
+/** A copy without bold, for what shows bold of itself: a heading, a header
+ *  cell. */
+function unbolded(element: Element): Element {
+	const copy = element.cloneNode(true) as Element;
+	for (const bold of copy.querySelectorAll('b, strong')) bold.replaceWith(...bold.childNodes);
+	return copy;
+}
+
 function cellText(cell: Element, escape: boolean): string {
-	const copy = cell.cloneNode(true) as Element;
+	const copy = cell.localName === 'th' ? unbolded(cell) : cell.cloneNode(true) as Element;
 	for (const inner of [...copy.querySelectorAll('table')].reverse()) {
 		// Its caption is its title, so it goes first.
 		const parts = [...inner.querySelectorAll('caption, th, td')].filter((part) => part.closest('table') === inner);
@@ -774,7 +782,8 @@ function block(element: Element, escape: boolean): string[] {
 	switch (name) {
 		case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
 			// A `#` at the end would close the heading, and go.
-			return [`${'#'.repeat(Number(name[1]))} ${oneLine(settle(inline(element.childNodes, escape))).replace(/(?<=^|\s)#+$/, '\\$&')}`];
+			// A heading is bold of itself: bold in it says nothing more.
+			return [`${'#'.repeat(Number(name[1]))} ${oneLine(settle(inline(unbolded(element).childNodes, escape))).replace(/(?<=^|\s)#+$/, '\\$&')}`];
 		case 'hr': return ['---'];
 		case 'table': return table(element, escape);
 		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/^> $/gm, '>')];
@@ -785,21 +794,28 @@ function block(element: Element, escape: boolean): string[] {
 			return [`${ticks}${language}\n${text}\n${ticks}`];
 		}
 		case 'dl': {
-			const lines: string[] = [];
+			const terms: { term: string; descriptions: string[] }[] = [];
 			for (const part of [...element.querySelectorAll('dt, dd')].filter((term) => term.closest('dl') === element)) {
 				if (part.localName === 'dt') {
 					// A term without text is no term.
 					const term = bold(part, escape);
-					lines.push(term ? `- ${term}:` : '-');
+					terms.push({ term: term ? `- ${term}:` : '-', descriptions: [] });
 				} else {
-					// What goes on in it, as a list of its own, is indented under it, as
-					// in a list item. A list starts on the line after the term.
-					const content = indent(blocks(part, escape).join('\n'), '  ');
-					const term = lines.pop() ?? '-';
-					lines.push(/^(?:[-*+]|\d{1,9}[.)]) /.test(content) ? `${term}\n  ${content}` : `${term} ${content}`);
+					if (!terms.length) terms.push({ term: '-', descriptions: [] });
+					terms.at(-1)!.descriptions.push(blocks(part, escape).join('\n'));
 				}
 			}
-			return [lines.join('\n')];
+			const isList = (text: string) => /^(?:[-*+]|\d{1,9}[.)]) /.test(text);
+			return [terms.map(({ term, descriptions }) => {
+				if (descriptions.length === 1) {
+					// One goes on the line of the term when it starts with text, and
+					// what goes on in it is indented under it, as in a list item.
+					const content = indent(descriptions[0], '  ');
+					return /^(?:[-*+]|\d{1,9}[.)]) |^>|^\||^#{1,6} |^```|^~~~/.test(content) ? `${term}\n  ${content}` : `${term} ${content}`;
+				}
+				// More are items under the term: a list gives its own items.
+				return [term, ...descriptions.map((content) => (isList(content) ? `  ${indent(content, '  ')}` : `  - ${indent(content, '    ')}`))].join('\n');
+			}).join('\n')];
 		}
 		case 'summary': return [bold(element, escape)];
 		case 'ul': case 'ol': return [list(element, escape)];
