@@ -1251,7 +1251,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
 			// Not the scrollbar of the attachments.
 			|| (target.matches('.message-composer__attachments') && (event as MouseEvent).offsetY < target.clientHeight)
-			|| target.closest('.message-composer__validation') !== null
+			|| target.closest('.message-composer__error-text, .message-composer__counter') !== null
 			|| this._isBesideToolbarControls(event);
 	}
 

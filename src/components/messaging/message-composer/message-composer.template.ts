@@ -75,24 +75,25 @@ function renderDropArea(component: NLDDMessageComposer): TemplateResult {
 }
 
 /**
- * Under the field: what is wrong with the text, and under that the count near
- * the limit, an error once past it. The count is hidden from a screen reader,
- * which hears the limit with the field and the count when typing pauses near
- * it.
+ * Under the field: what is wrong with the text, under that the count near the
+ * limit, an error once past it, and last the help text. The count is hidden
+ * from a screen reader, which hears the limit with the field and the count
+ * when typing pauses near it. A press on the first two goes to the field, as
+ * they are about its text; the help text can be selected.
  */
-function renderValidation(component: NLDDMessageComposer): TemplateResult {
+function renderFooter(component: NLDDMessageComposer): TemplateResult {
 	const error = component.invalid && component.errorText;
 	const over = component._count.tooLong;
 	const states = { 'is-over': over };
 	return html`
-		<div class="message-composer__validation"
-			?hidden=${!error && !component._count.nearLimit}
-			@pointerdown=${component._handleFramePointerDown}
-			@click=${component._handleFrameClick}
+		<div class="message-composer__footer"
+			?hidden=${!error && !component._count.nearLimit && !component._helpText}
 		>
 			${error ? html`
 				<div class="message-composer__error-text"
 					id="error"
+					@pointerdown=${component._handleFramePointerDown}
+					@click=${component._handleFrameClick}
 				>
 					${component.errorText}
 				</div>
@@ -100,10 +101,20 @@ function renderValidation(component: NLDDMessageComposer): TemplateResult {
 			${component._count.nearLimit ? html`
 				<div class="message-composer__counter ${classMap(states)}"
 					aria-hidden="true"
+					@pointerdown=${component._handleFramePointerDown}
+					@click=${component._handleFrameClick}
 				>
 					${component._count.text}
 				</div>
 			` : nothing}
+			<div class="message-composer__help-text"
+				id="help-text"
+				?hidden=${!component._helpText}
+			>
+				<slot name="help-text" @slotchange=${component._handleHelpTextSlotChange}>
+					${component.helpText}
+				</slot>
+			</div>
 		</div>
 		${component._count.counting ? html`
 			<span class="message-composer__maximum"
@@ -199,15 +210,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			</div>
 			${component._dropZone === component ? dropArea : nothing}
 		</div>
-		${renderValidation(component)}
-		<div class="message-composer__help-text"
-			id="help-text"
-			?hidden=${!component._helpText}
-		>
-			<slot name="help-text" @slotchange=${component._handleHelpTextSlotChange}>
-				${component.helpText}
-			</slot>
-		</div>
+		${renderFooter(component)}
 		${component._dropZone === component ? nothing : dropArea}
 	`;
 }

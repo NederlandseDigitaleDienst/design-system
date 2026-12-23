@@ -1032,6 +1032,28 @@ describe('nldd-message-composer', () => {
 			expect(sent.mock.calls.map(([value]) => value.trim())).toEqual(['Hoi']);
 		});
 
+		it('sends no pairs pressed on and left empty, nested or code', async () => {
+			el = await fixture('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView; toggleBold(): void; toggleItalic(): void; toggleInlineCode(): void };
+			const sent = vi.fn();
+			el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+			editor.focus();
+			editor.view.dispatch({ changes: { from: 0, insert: 'Hoi ' }, selection: { anchor: 4 }, userEvent: 'input.type' });
+			editor.toggleBold();
+			editor.toggleItalic();
+			await waitForUpdate(el);
+			expect(el._canSend).toBe(true);
+			pressEnter(editor.view.contentDOM);
+			await waitForUpdate(el);
+			editor.toggleInlineCode();
+			await waitForUpdate(el);
+			expect(el._canSend).toBe(false);
+			pressEnter(editor.view.contentDOM);
+			await waitForUpdate(el);
+			expect(sent.mock.calls.map(([value]) => value.trim())).toEqual(['Hoi']);
+		});
+
 		it('does not bring a sent text back with undo', async () => {
 			el = await fixture('<nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
 			await waitForUpdate(el);
@@ -2292,7 +2314,7 @@ describe('nldd-message-composer', () => {
 			expect(counter(el)!.textContent!.trim()).toBe('3 tekens te veel');
 			expect(counter(el)!.classList.contains('is-over')).toBe(true);
 			// As under any field: the text says it, without an icon.
-			expect(el.shadowRoot!.querySelector('.message-composer__validation nldd-icon')).toBeNull();
+			expect(el.shadowRoot!.querySelector('.message-composer__footer nldd-icon')).toBeNull();
 			expect(frame(el).classList.contains('is-invalid')).toBe(true);
 			expect(textarea(el).getAttribute('aria-invalid')).toBe('true');
 		});
@@ -2492,9 +2514,18 @@ describe('nldd-message-composer', () => {
 			await vi.waitFor(() => expect(line.hidden).toBe(true));
 		});
 
+		it('puts the error, the count and the help text in one footer, in that order', async () => {
+			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid error-text="Te lang." maxlength="10" help-text="Hulp"></nldd-message-composer>');
+			el.value = 'Een tekst die te lang is';
+			await el.updateComplete;
+			const footer = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__footer')!;
+			expect(footer.hidden).toBe(false);
+			expect([...footer.children].map((line) => line.className.split(' ')[0])).toEqual(['message-composer__error-text', 'message-composer__counter', 'message-composer__help-text']);
+		});
+
 		it('shows no line without error-text', async () => {
 			el = await fixture<NLDDMessageComposer>('<nldd-message-composer invalid></nldd-message-composer>');
-			expect((el.shadowRoot!.querySelector('.message-composer__validation') as HTMLElement).hidden).toBe(true);
+			expect((el.shadowRoot!.querySelector('.message-composer__footer') as HTMLElement).hidden).toBe(true);
 			expect(textarea(el).hasAttribute('aria-describedby')).toBe(false);
 		});
 

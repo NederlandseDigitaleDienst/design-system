@@ -43,14 +43,12 @@ export const messageComposerStyles = css`
 		--_message-composer-drop-area-gap: var(--primitives-space-8);
 		--_message-composer-drop-area-content-color: var(--semantics-content-color);
 		--_message-composer-drop-icon-size: var(--primitives-space-24);
-		--_message-composer-validation-padding-block-start: var(--primitives-space-4);
-		--_message-composer-validation-gap: var(--primitives-space-4);
-		--_message-composer-validation-font: var(--primitives-font-body-sm-regular-tight);
+		--_message-composer-footer-padding-block-start: var(--primitives-space-4);
+		--_message-composer-footer-gap: var(--primitives-space-2);
+		--_message-composer-footer-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-composer-error-text-color: var(--semantics-content-critical-color);
 		--_message-composer-counter-color: var(--semantics-content-secondary-color);
-		--_message-composer-help-text-padding-block-start: var(--primitives-space-4);
 		--_message-composer-help-text-color: var(--semantics-content-secondary-color);
-		--_message-composer-help-text-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-composer-counter-is-over-color: var(--semantics-content-critical-color);
 
 		${inheritedTextReset}
@@ -357,18 +355,18 @@ export const messageComposerStyles = css`
 	}
 
 
-	/* # Validation */
+	/* # Footer */
 
-	.message-composer__validation {
+	.message-composer__footer {
 		display: flex;
-		padding-block-start: var(--_message-composer-validation-padding-block-start);
+		padding-block-start: var(--_message-composer-footer-padding-block-start);
 		flex-direction: column;
-		gap: var(--_message-composer-validation-gap);
+		gap: var(--_message-composer-footer-gap);
 		align-items: flex-start;
-		font: var(--_message-composer-validation-font);
+		font: var(--_message-composer-footer-font);
 	}
 
-	.message-composer__validation[hidden] {
+	.message-composer__footer[hidden] {
 		display: none;
 	}
 
@@ -385,9 +383,7 @@ export const messageComposerStyles = css`
 
 	.message-composer__help-text {
 		--context-content-color: var(--_message-composer-help-text-color);
-		padding-block-start: var(--_message-composer-help-text-padding-block-start);
 		color: var(--_message-composer-help-text-color);
-		font: var(--_message-composer-help-text-font);
 		text-wrap: pretty;
 	}
 
