@@ -119,7 +119,7 @@
  *
  * @slot - nldd-message elements, oldest first, with an nldd-message-list-marker between them for a moment, where the new messages start, or something that happened
  *
- * @fires load-more - When the user scrolls near the oldest message, or all messages fit in the list, so there is nothing to scroll: put older ones before the first. While it looks for a message a quote links to, `detail.id` is its id
+ * @fires load-more - When the user scrolls near the oldest message, or all messages fit in the list, so there is nothing to scroll: put older ones before the first. `detail.id` is the id of the message a quote links to while it looks for one, and empty otherwise
  *
  * @method scrollToLatest - Scrolls to the latest message
  * @method goToMessage - Scrolls to the message with this id, puts the focus on it and rings it for a moment; asks for older messages until it is there
@@ -1158,7 +1158,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// All in view: there is nothing to scroll that could ask for them.
 		const near = scroller.scrollHeight <= scroller.clientHeight + 1
 			|| scroller.getBoundingClientRect().top - start < NEAR_START;
-		if (near && !this._asked) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true }));
+		if (near && !this._asked) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id: '' } }));
 		this._asked = near;
 	}
 

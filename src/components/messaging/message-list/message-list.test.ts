@@ -1444,6 +1444,8 @@ describe('nldd-message-list', () => {
 		el.innerHTML = `<nldd-message author="Noor" busy hidden></nldd-message>${message('Anouk', 'Een')}`;
 		await new Promise((resolve) => setTimeout(resolve, 200));
 		expect(more).toHaveBeenCalledTimes(1);
+		// It looks for no message, and still says so in the same shape.
+		expect((more.mock.calls[0][0] as CustomEvent).detail).toEqual({ id: '' });
 	});
 
 	it('asks for older messages until they fill the list, and opens at the latest', async () => {
