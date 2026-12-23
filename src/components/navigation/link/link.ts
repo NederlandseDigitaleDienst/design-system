@@ -76,7 +76,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { SlotContent } from '../../../utilities/slot-content.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { linkStyles } from './link.styles.js';
 import { template } from './link.template.js';
 import { withTranslations } from '../../../utilities/with-translations.js';

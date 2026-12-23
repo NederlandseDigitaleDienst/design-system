@@ -54,10 +54,10 @@ import { tokenFieldTemplate } from './token-field.template.js';
 import { nlddTokenFieldTranslations } from './token-field.i18n.js';
 import type { NLDDMenu, NLDDMenuItem } from '../../actions/menu/menu.js';
 import '../../actions/menu/menu.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 
 /** Trailing control rendered on each token. */
 export type TokenFieldControl = 'dismiss' | 'menu';
@@ -77,7 +77,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	static isTextEntry = true;
 
 	/** Counts for the implicit-submission rule: a single-line field where Enter
-	 *  would submit the form. See utilities/implicit-submission.ts. */
+	 *  would submit the form. See utilities/form-implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
 	// Property order matches the story controls. No `size` axis yet — the field

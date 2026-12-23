@@ -1,7 +1,7 @@
 /* eslint-disable lit-a11y/click-events-have-key-events -- native dialog handles keyboard via @cancel */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { LitElement, html } from 'lit';
-import { ModalOverlay, type ModalOverlayOptions } from './modal-overlay.js';
+import { ModalOverlay, type ModalOverlayOptions } from './overlay-modal.js';
 import '../components/navigation/top-title-bar/top-title-bar.js';
 
 let options: ModalOverlayOptions = {};

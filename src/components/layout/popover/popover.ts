@@ -96,7 +96,7 @@ import { LitElement, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { computePosition, flip, shift, size, autoUpdate, type Placement } from '@floating-ui/dom';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { popoverStyles } from './popover.styles.js';
 import { popoverTemplate } from './popover.template.js';
 import { nlddPopoverTranslations } from './popover.i18n.js';
@@ -104,9 +104,9 @@ import { isPointerMode } from '../../../utilities/input-modality.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
-import { isDismissFromTopTitleBar } from '../../../utilities/dismiss-from-top-title-bar.js';
+import { isDismissFromTopTitleBar } from '../../../utilities/top-title-bar-dismiss.js';
 import { setState } from '../../../utilities/element-state.js';
-import { FocusReturn, focusAsLastInput } from '../../../utilities/return-focus.js';
+import { FocusReturn, focusAsLastInput } from '../../../utilities/focus-return.js';
 import { invokesNatively, OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 
 @customElement('nldd-popover')

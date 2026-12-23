@@ -2,7 +2,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDTabBar, NLDDTabBarItem } from './tab-bar.js';
 import '../../content/tooltip/tooltip.js';
 import '../../content/icon/icon.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 
 export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 	const label = component.accessibleLabel || 'Tabs';

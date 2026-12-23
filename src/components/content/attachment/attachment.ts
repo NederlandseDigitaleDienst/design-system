@@ -71,14 +71,14 @@ import { LitElement, nothing, render, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { nlddAttachmentTranslations } from './attachment.i18n.js';
 import { attachmentStyles } from './attachment.styles.js';
 import { attachmentTemplate, describeSheetTemplate } from './attachment.template.js';
 import { carryContext } from '../../../utilities/carried-context.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
-import { focusAsLastInput, ignoreHeldKey } from '../../../utilities/return-focus.js';
+import { focusAsLastInput, ignoreHeldKey } from '../../../utilities/focus-return.js';
 import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
 
 export type AttachmentSize = 'md' | 'lg';

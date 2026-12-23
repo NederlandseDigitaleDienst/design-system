@@ -60,12 +60,12 @@
  */
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
-import { NLDDCodeMirrorElement } from '../../../utilities/codemirror/codemirror-element.js';
-import { nlddCodeMirrorTheme } from '../../../utilities/codemirror/theme.js';
-import { loadLanguage } from '../../../utilities/codemirror/languages.js';
+import { NLDDCodeMirrorElement } from '../../../utilities/codemirror-element.js';
+import { nlddCodeMirrorTheme } from '../../../utilities/codemirror-theme.js';
+import { loadLanguage } from '../../../utilities/codemirror-languages.js';
 import { codeViewerStyles } from './code-viewer.styles.js';
 import { codeViewerTemplate } from './code-viewer.template.js';
 import { nlddCodeViewerTranslations } from './code-viewer.i18n.js';
@@ -75,7 +75,7 @@ import '../../actions/icon-button/icon-button.js';
 import '../tooltip/tooltip.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { setState } from '../../../utilities/element-state.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { copyToClipboard, isClipboardAvailable, CopyButtonController } from '../../../utilities/clipboard.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 

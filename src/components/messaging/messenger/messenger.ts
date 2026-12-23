@@ -86,7 +86,7 @@ import { messengerStyles } from './messenger.styles.js';
 import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
-import { focusAsLastInput, focusFirstWithin } from '../../../utilities/return-focus.js';
+import { focusAsLastInput, focusFirstWithin } from '../../../utilities/focus-return.js';
 import { findScrollModeProvider, inOverlay, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
 import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';

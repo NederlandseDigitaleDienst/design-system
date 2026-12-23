@@ -52,7 +52,7 @@ import { buttonStyles } from './button.styles.js';
 import { emojiText } from '../../../utilities/emoji-text.js';
 import { template } from './button.template.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { nlddButtonTranslations } from './button.i18n.js';
 import { anchorPopoverTarget, OverlayInvoker, popoverTargetOf } from '../../../utilities/overlay-invoker.js';
 import { InterestInvoker } from '../../../utilities/interest-invoker.js';
@@ -61,8 +61,8 @@ import './../../status-and-feedback/activity-indicator/activity-indicator.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { ShortcutAvailabilityController } from '../../../utilities/shortcut.js';
 import { internalsOf, styleState } from '../../../utilities/element-state.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
-import { ownerForm } from '../../../utilities/owner-form.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
+import { ownerForm } from '../../../utilities/form-owner.js';
 
 type Appearance =
 	| 'primary'

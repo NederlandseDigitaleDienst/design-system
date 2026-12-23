@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toMarkdown } from './html-to-markdown.js';
+import { toMarkdown } from './markdown-from-html.js';
 import { fromMarkdown } from '../patterns/message-text.js';
 
 // Every piece, in every element around it, between every pair of neighbors:

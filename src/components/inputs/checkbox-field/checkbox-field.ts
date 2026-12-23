@@ -45,8 +45,8 @@ import { checkboxFieldTemplate } from './checkbox-field.template.js';
 import type { NLDDCheckbox } from '../checkbox/checkbox.js';
 import { ChoiceGroup } from '../../../utilities/choice-group.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 
 @customElement('nldd-checkbox-field')
 export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {

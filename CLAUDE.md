@@ -41,6 +41,10 @@ src/components/{categorie}/{naam}/
   {naam}.test.ts      # Unit tests
 ```
 
+## Utilities
+
+Wat meer componenten delen, staat in `src/utilities/`, elk in één bestand en zonder submappen. De naam begint met het onderwerp, zodat bestanden over hetzelfde bij elkaar staan: `focus-defer.ts` en `focus-return.ts`, `form-owner.ts`, `markdown-from-html.ts` en `markdown-escape.ts`, `codemirror-input.ts`. De functie erin houdt de naam die in code het best leest (`deferFocus`, `sanitizeUrl`). De importregel toont ze allebei.
+
 ## CSS Variabelen
 
 ### Structuur

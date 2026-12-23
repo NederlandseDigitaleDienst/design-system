@@ -1,7 +1,7 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { computePosition, flip, shift, offset, size, autoUpdate, type Placement } from '@floating-ui/dom';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { menuStyles } from './menu.styles.js';
 import { menuTemplate, type MenuVariant } from './menu.template.js';
 import { nlddMenuTranslations } from './menu.i18n.js';
@@ -9,7 +9,7 @@ import '../../content/icon/icon.js';
 import '../../content/keyboard-shortcut/keyboard-shortcut.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
 import { isKeyboardMode, isTouchMode } from '../../../utilities/input-modality.js';
-import { FocusReturn } from '../../../utilities/return-focus.js';
+import { FocusReturn } from '../../../utilities/focus-return.js';
 import { OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';

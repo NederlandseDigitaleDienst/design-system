@@ -29,7 +29,7 @@ import { LitElement } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { SlotContent } from '../../../utilities/slot-content.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { tokenStyles } from './token.styles.js';
 import { tokenTemplate } from './token.template.js';
 import { nlddTokenTranslations } from './token.i18n.js';

@@ -71,7 +71,7 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { imageStyles } from './image.styles.js';
 import { imageTemplate } from './image.template.js';
 import { nlddImageTranslations } from './image.i18n.js';

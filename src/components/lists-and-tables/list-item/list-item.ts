@@ -3,7 +3,7 @@ import type { PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { sharedResizeObserver, type SharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { listItemStyles } from './list-item.styles.js';
 import { template } from './list-item.template.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
@@ -13,7 +13,7 @@ import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link
 import type { ListContext, ListType, NLDDList } from '../list/list.js';
 import type { RovingState } from '../list/list.roving.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { PressFeedback } from '../../../utilities/press-feedback.js';
 
 export type ListItemSize = 'sm' | 'md';

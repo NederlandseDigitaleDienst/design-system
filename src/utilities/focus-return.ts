@@ -1,4 +1,4 @@
-import { deepActiveElement } from './deep-active-element.js';
+import { deepActiveElement } from './focus-deep-active-element.js';
 import { isPointerMode } from './input-modality.js';
 
 /**

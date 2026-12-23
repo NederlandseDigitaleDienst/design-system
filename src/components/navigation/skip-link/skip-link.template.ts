@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import type { NLDDSkipLink } from './skip-link.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 
 export function template(component: NLDDSkipLink) {
 	const safeHref = sanitizeUrl(component.href);

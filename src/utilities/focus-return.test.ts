@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { FocusReturn, focusAsLastInput, returnFocus } from './return-focus.js';
+import { FocusReturn, focusAsLastInput, returnFocus } from './focus-return.js';
 import '../components/actions/menu/menu.js';
 import '../components/actions/menu/menu-item.js';
 

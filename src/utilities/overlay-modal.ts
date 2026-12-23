@@ -1,8 +1,8 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
-import { focusAutofocusTarget } from './autofocus.js';
-import { isDismissFromTopTitleBar } from './dismiss-from-top-title-bar.js';
+import { focusAutofocusTarget } from './focus-autofocus.js';
+import { isDismissFromTopTitleBar } from './top-title-bar-dismiss.js';
 import { isPointerMode } from './input-modality.js';
-import { FocusReturn } from './return-focus.js';
+import { FocusReturn } from './focus-return.js';
 
 /** Generous compared to the ~0.2s close animation: long enough that a normal
  *  close always wins on animationend, short enough that a paused or dropped

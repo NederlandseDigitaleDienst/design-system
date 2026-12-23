@@ -58,8 +58,8 @@ import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { cssTimeToMs } from '../../../utilities/css-time.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { dateFieldStyles } from './date-field.styles.js';
 import { dateFieldTemplate, PICKER_POPOVER_WIDTH } from './date-field.template.js';
 import { nlddDateFieldTranslations } from './date-field.i18n.js';
@@ -102,7 +102,7 @@ export class NLDDDateField extends DescribedBy(FormAssociated(withTranslations(L
 	static isTextEntry = true;
 
 	/** Counts for the implicit-submission rule: a single-line field where Enter
-	 *  would submit the form. See utilities/implicit-submission.ts. */
+	 *  would submit the form. See utilities/form-implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
 

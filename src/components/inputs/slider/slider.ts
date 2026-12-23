@@ -80,12 +80,12 @@ import { property, queryAll, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { nlddSliderTranslations } from './slider.i18n.js';
 import { sliderStyles } from './slider.styles.js';
 import { sliderTemplate } from './slider.template.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { numberFormat } from '../../../utilities/language-format.js';
 
 type Size = 'xs' | 'sm' | 'md';

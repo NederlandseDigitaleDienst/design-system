@@ -26,7 +26,7 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { tagStyles } from './tag.styles.js';
 import { emojiText } from '../../../utilities/emoji-text.js';
 import { template } from './tag.template.js';

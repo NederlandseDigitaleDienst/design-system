@@ -48,12 +48,12 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { sheetStyles } from './sheet.styles.js';
 import { sheetTemplate } from './sheet.template.js';
 import { TitleBarLabelController } from '../../../utilities/title-bar-label-controller.js';
 import { setState } from '../../../utilities/element-state.js';
-import { ModalOverlay } from '../../../utilities/modal-overlay.js';
+import { ModalOverlay } from '../../../utilities/overlay-modal.js';
 
 type Placement = 'left' | 'right' | 'bottom';
 

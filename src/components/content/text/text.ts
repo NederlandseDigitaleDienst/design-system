@@ -71,7 +71,7 @@ import { property } from 'lit/decorators.js';
 import { SlotContent } from '../../../utilities/slot-content.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { applyCustomFontSizes, checkCustomFontSizeFloor, DISPLAY_1_FONT_SIZE, type Breakpoint } from '../../../utilities/custom-font-size.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { textStyles } from './text.styles.js';
 import { template } from './text.template.js';
 

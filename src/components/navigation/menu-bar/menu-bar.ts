@@ -20,7 +20,7 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { menuBarStyles } from './menu-bar.styles.js';
 import { template } from './menu-bar.template.js';
 import { withTranslations } from '../../../utilities/with-translations.js';

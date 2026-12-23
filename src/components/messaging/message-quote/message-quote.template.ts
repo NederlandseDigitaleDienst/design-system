@@ -1,6 +1,6 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import type { NLDDMessageQuote } from './message-quote.js';
 import '../../actions/icon-button/icon-button.js';
 

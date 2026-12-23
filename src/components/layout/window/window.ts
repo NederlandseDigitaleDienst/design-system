@@ -47,10 +47,10 @@ import { windowStyles } from './window.styles.js';
 import { windowTemplate } from './window.template.js';
 import { nlddWindowTranslations } from './window.i18n.js';
 import { TitleBarLabelController } from '../../../utilities/title-bar-label-controller.js';
-import { ModalOverlay } from '../../../utilities/modal-overlay.js';
+import { ModalOverlay } from '../../../utilities/overlay-modal.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { setState } from '../../../utilities/element-state.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 
 export type NLDDWindowScheme = 'inherit' | 'light' | 'dark';
 

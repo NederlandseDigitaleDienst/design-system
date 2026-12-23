@@ -55,7 +55,7 @@ import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { computePosition, autoUpdate, offset, shift } from '@floating-ui/dom';
 import { withTranslations } from '../../../utilities/with-translations.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { justInTimeEducationStyles } from './just-in-time-education.styles.js';
 import { justInTimeEducationTemplate } from './just-in-time-education.template.js';

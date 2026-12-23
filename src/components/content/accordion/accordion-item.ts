@@ -21,7 +21,7 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { accordionItemStyles } from './accordion-item.styles.js';
 import { accordionItemTemplate } from './accordion-item.template.js';
 import '../icon/icon.js';

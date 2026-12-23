@@ -63,8 +63,8 @@ import { kanbanStyles } from './kanban.styles.js';
 import { kanbanTemplate } from './kanban.template.js';
 import { NLDDKanbanColumn } from './kanban-column.js';
 import { setState } from '../../../utilities/element-state.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
-import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 
 export { NLDDKanbanColumn };

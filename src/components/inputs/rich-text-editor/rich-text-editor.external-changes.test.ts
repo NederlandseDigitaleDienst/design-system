@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './rich-text-editor.js';
-import { minimalChange } from '../../../utilities/codemirror/codemirror-element.js';
+import { minimalChange } from '../../../utilities/codemirror-element.js';
 import type { NLDDRichTextEditor } from './rich-text-editor.js';
 
 type El = NLDDRichTextEditor & { view: any };

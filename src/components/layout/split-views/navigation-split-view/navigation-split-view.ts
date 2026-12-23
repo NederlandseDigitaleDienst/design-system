@@ -40,7 +40,7 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../../utilities/custom-element.js';
-import { isDismissFromTopTitleBar } from '../../../../utilities/dismiss-from-top-title-bar.js';
+import { isDismissFromTopTitleBar } from '../../../../utilities/top-title-bar-dismiss.js';
 import { isPointerMode } from '../../../../utilities/input-modality.js';
 import { ScrollModeController, SINGLE_COLUMN_CHANGE_EVENT } from '../../../../utilities/scroll-mode-controller.js';
 import { LayoutPass, sharedResizeObserver } from '../../../../utilities/layout-pass.js';

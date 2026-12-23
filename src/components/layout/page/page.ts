@@ -97,7 +97,7 @@ import type { ScrollMode, ScrollModeProvider, StandaloneScrollLayer } from '../.
 import { pageStyles } from './page.styles.js';
 import { pageTemplate } from './page.template.js';
 import { setState } from '../../../utilities/element-state.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import type { CompactingBar, NLDDTopTitleBar } from '../../navigation/top-title-bar/top-title-bar.js';
 

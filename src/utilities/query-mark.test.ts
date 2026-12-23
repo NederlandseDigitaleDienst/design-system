@@ -1,6 +1,6 @@
 import { html, render, nothing } from 'lit';
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
-import { renderBold, renderQueryMark } from './render-marked.js';
+import { renderBold, renderQueryMark } from './query-mark.js';
 
 function segments(host: HTMLElement): Array<{ text: string; bold: boolean }> {
 	return Array.from(host.childNodes)

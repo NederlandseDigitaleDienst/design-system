@@ -1,9 +1,9 @@
 import { html, nothing } from 'lit';
 import type { NLDDMenuItem, NLDDMenu, NLDDMenuGroup } from './menu.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { linkHintKey } from '../../../utilities/link-hint.js';
-import { renderBold, renderQueryMark } from '../../../utilities/render-marked.js';
+import { renderBold, renderQueryMark } from '../../../utilities/query-mark.js';
 
 export type MenuVariant = 'menu' | 'listbox' | 'navigation' | 'popover';
 

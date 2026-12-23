@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveDateBound } from './resolve-date-bound.js';
+import { resolveDateBound } from './date-bound.js';
 
 /** Local-time constructor, matching how resolveDateBound reads "today". */
 function on(year: number, month: number, day: number): Date {

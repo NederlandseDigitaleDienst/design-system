@@ -1,4 +1,4 @@
-import { toIso, resolveDateBound } from '../../../utilities/resolve-date-bound.js';
+import { toIso, resolveDateBound } from '../../../utilities/date-bound.js';
 
 /**
  * The date logic of nldd-date-field, without a DOM: reading what people type,

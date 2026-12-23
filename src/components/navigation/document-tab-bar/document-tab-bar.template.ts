@@ -3,7 +3,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDDocumentTabBar, NLDDDocumentTabBarItem } from './document-tab-bar.js';
 import './../../actions/icon-button/icon-button.js';
 import './../../content/icon/icon.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import './../../content/tooltip/tooltip.js';
 
 export function documentTabBarTemplate(component: NLDDDocumentTabBar): TemplateResult {

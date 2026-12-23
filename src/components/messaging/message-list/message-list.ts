@@ -141,8 +141,8 @@ import type { NLDDMessenger } from '../messenger/messenger.js';
 import '../message/message.js';
 import '../message-list-marker/message-list-marker.js';
 import { parseDateTime } from '../../../utilities/language-format.js';
-import { focusAsLastInput } from '../../../utilities/return-focus.js';
-import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { focusAsLastInput } from '../../../utilities/focus-return.js';
+import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
 const CONTINUE_WITHIN = 5 * 60 * 1000;

@@ -47,7 +47,7 @@ import { property, state } from 'lit/decorators.js';
 import { announceGroupState, setGroupDisabled } from '../../../utilities/choice-group.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { radioPositions, type RadioPosition } from '../../../utilities/radio-position.js';
 import {
 	segmentedControlStyles,
@@ -59,10 +59,10 @@ import {
 } from './segmented-control.template.js';
 import './../../content/icon/icon.js';
 import type { NLDDTooltip } from '../../content/tooltip/tooltip.js';
-import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
+import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
 import { ShortcutAvailabilityController, shortcutLabel } from '../../../utilities/shortcut.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { styleValueState } from '../../../utilities/element-state.js';
 
 export type SegmentedControlAppearance = 'neutral-tinted' | 'neutral-base';

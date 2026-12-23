@@ -1,6 +1,6 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import type { NLDDMenu } from '../components/actions/menu/menu.js';
-import { focusAsLastInput } from './return-focus.js';
+import { focusAsLastInput } from './focus-return.js';
 
 /** What the overflow menu needs from the bar it belongs to. */
 export interface OverflowMenuHost extends ReactiveControllerHost, HTMLElement {

@@ -4,7 +4,7 @@ import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, until } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDTooltip } from './tooltip.js';
-import { focusAsLastInput } from '../../../utilities/return-focus.js';
+import { focusAsLastInput } from '../../../utilities/focus-return.js';
 import './tooltip.js';
 import { wrapUiText } from '../../../assets/styles/text-wrap.js';
 import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';

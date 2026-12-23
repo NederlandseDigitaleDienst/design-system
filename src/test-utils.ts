@@ -1,4 +1,4 @@
-export { deepActiveElement } from './utilities/deep-active-element.js';
+export { deepActiveElement } from './utilities/focus-deep-active-element.js';
 
 /**
  * Creates a DOM fixture by parsing the given HTML string, appending it to the

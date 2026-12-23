@@ -6,10 +6,10 @@ import '../../status-and-feedback/progress-circle/progress-circle.js';
 import '../icon/icon.js';
 import '../tooltip/tooltip.js';
 import { fileFormatIcon, splitName } from '../../../utilities/file-name.js';
-import { splitForTruncation } from '../../../utilities/truncate-middle.js';
+import { splitForTruncation } from '../../../utilities/truncation.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 import { linkRel } from '../../../utilities/link-rel.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 
 /** How far the upload is; turning while that is not known. */
 function renderProgress(component: NLDDAttachment): TemplateResult {

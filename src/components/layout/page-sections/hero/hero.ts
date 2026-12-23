@@ -81,7 +81,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../../utilities/custom-element.js';
 import { PageSectionMixin, pageSectionBackgroundStyles } from '../../../../utilities/page-section-mixin.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 import { heroStyles } from './hero.styles.js';
 import { heroTemplate } from './hero.template.js';
 import { heroCornerStyles } from './hero-corner.styles.js';

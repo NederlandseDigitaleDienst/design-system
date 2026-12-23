@@ -29,12 +29,12 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { toggleButtonGroupStyles } from './toggle-button-group.styles.js';
 import { toggleButtonGroupTemplate } from './toggle-button-group.template.js';
 import type { NLDDToggleButton, ToggleButtonAppearance, ToggleButtonSize } from '../toggle-button/toggle-button.js';
-import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { ChoiceGroup, announceGroupState } from '../../../utilities/choice-group.js';
 
 type GroupType = 'button' | 'checkbox' | 'radio';

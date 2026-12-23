@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { marked } from 'marked';
-import { toMarkdown } from './html-to-markdown.js';
+import { toMarkdown } from './markdown-from-html.js';
 import { fromMarkdown } from '../patterns/message-text.js';
 
 const convert = (html: string): string => {

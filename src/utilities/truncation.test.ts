@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { splitForTruncation, truncateMiddleToFit } from './truncate-middle.js';
+import { splitForTruncation, truncateMiddleToFit } from './truncation.js';
 
 // One unit per character, so a width is a number of characters.
 const within = (width: number) => (text: string) => text.length <= width;

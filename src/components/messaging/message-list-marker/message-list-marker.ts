@@ -39,7 +39,7 @@ import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { dateTimeFormat, dateTimeValue, hasTime, parseDateTime } from '../../../utilities/language-format.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { nlddMessageListMarkerTranslations } from './message-list-marker.i18n.js';
 import { messageListMarkerStyles } from './message-list-marker.styles.js';

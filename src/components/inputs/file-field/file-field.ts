@@ -118,7 +118,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { fileFieldStyles } from './file-field.styles.js';
 import { fileFieldTemplate } from './file-field.template.js';
 import { nlddFileFieldTranslations } from './file-field.i18n.js';
@@ -134,11 +134,11 @@ import {
 	type DragState,
 	type DropRejection,
 } from '../../../utilities/file-drop.js';
-import { truncateMiddleToFit } from '../../../utilities/truncate-middle.js';
+import { truncateMiddleToFit } from '../../../utilities/truncation.js';
 import { lineFitter, splitName } from '../../../utilities/file-name.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { fileDragAndDropAvailable, FileDragAndDropAvailabilityController } from '../../../utilities/file-drop.js';
 
 /** How long the message of a refused drop stays in the field. */

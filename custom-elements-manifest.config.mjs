@@ -27,12 +27,16 @@ function withoutInternalEvents() {
 }
 
 export default {
-	// The editors inherit their form API from the CodeMirror input base, so the
-	// manifest has to read that file to list it on them.
-	globs: ['src/components/**/*.ts', 'src/utilities/*.ts', 'src/utilities/codemirror/codemirror-input.ts'],
+	// The editors inherit their form API from the CodeMirror input base in
+	// src/utilities, so the manifest reads that folder too.
+	globs: ['src/components/**/*.ts', 'src/utilities/*.ts'],
 	// The sibling files hold styles, markup and translations. They declare no
 	// element, so analysing them only pads the manifest.
 	exclude: [
+		// Only the input base of CodeMirror says something about the editors.
+		'src/utilities/codemirror-element.ts',
+		'src/utilities/codemirror-languages.ts',
+		'src/utilities/codemirror-theme.ts',
 		'**/*.styles.ts',
 		'**/*.template.ts',
 		'**/*.i18n.ts',

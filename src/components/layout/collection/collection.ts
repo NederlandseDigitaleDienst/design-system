@@ -54,7 +54,7 @@
 import { LitElement } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { collectionStyles } from './collection.styles.js';
 import { collectionTemplate } from './collection.template.js';
 import { nlddCollectionTranslations } from './collection.i18n.js';

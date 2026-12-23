@@ -1,7 +1,7 @@
 import { nothing } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { NLDDTextCell } from './text-cell.js';
-import { renderQueryMark } from '../../../../utilities/render-marked.js';
+import { renderQueryMark } from '../../../../utilities/query-mark.js';
 
 const DIV = unsafeStatic('div');
 const P = unsafeStatic('p');

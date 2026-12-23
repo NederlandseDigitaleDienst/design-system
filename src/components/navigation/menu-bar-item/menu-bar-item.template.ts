@@ -1,6 +1,6 @@
 import { html, nothing } from 'lit';
 import type { NLDDMenuBarItem } from './menu-bar-item.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import '../../content/tooltip/tooltip.js';
 
 export function template(component: NLDDMenuBarItem) {

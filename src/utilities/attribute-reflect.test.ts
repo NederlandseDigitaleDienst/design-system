@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { reflectNonDefault } from './reflect-non-default.ts';
+import { reflectNonDefault } from './attribute-reflect.ts';
 
 describe('reflectNonDefault', () => {
 	const conv = reflectNonDefault<string>('md');

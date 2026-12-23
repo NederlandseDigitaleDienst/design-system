@@ -1,7 +1,7 @@
 import { LitElement } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { listStyles } from './list.styles.js';
 import { template } from './list.template.js';
 import type { NLDDListItem } from '../list-item/list-item.js';
@@ -13,7 +13,7 @@ import '../../content/icon/icon.js';
 import '../../actions/icon-button/icon-button.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
 import { setState } from '../../../utilities/element-state.js';
-import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { ListRoving } from './list.roving.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 

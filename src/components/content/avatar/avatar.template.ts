@@ -1,7 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDAvatar } from './avatar.js';
 import { linkRel } from '../../../utilities/link-rel.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { linkHintKey } from '../../../utilities/link-hint.js';
 import '../tooltip/tooltip.js';
 

@@ -46,7 +46,7 @@
 import { LitElement, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { progressCircleStyles, progressCircleSegmentIndicatorStyles } from './progress-circle.styles.js';
 import { progressCircleTemplate, getCircumference, getDrawnSize, getStrokeWidthPx } from './progress-circle.template.js';
 import { nlddProgressCircleTranslations } from './progress-circle.i18n.js';

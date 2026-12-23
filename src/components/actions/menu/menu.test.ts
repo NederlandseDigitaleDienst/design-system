@@ -7,7 +7,7 @@ import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js
 import '../button/button.js';
 import '../../layout/sheet/sheet.js';
 import { userEvent } from 'vitest/browser';
-import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import '../../inputs/combo-box/combo-box.js';
 import '../../inputs/token-field/token-field.js';

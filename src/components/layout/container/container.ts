@@ -129,7 +129,7 @@
 import { LitElement, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { containerStyles } from './container.styles.js';
 import { containerTemplate } from './container.template.js';
 import { spacingToValue, type SpacingSize } from '../../../utilities/spacing-scale.js';

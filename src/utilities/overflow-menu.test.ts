@@ -6,7 +6,7 @@ import '../components/navigation/document-tab-bar/document-tab-bar.js';
 import '../components/actions/toolbar/toolbar.js';
 import '../components/actions/button/button.js';
 import '../components/layout/sheet/sheet.js';
-import { deepActiveElement } from './deep-active-element.js';
+import { deepActiveElement } from './focus-deep-active-element.js';
 
 const frames = async (n = 3): Promise<void> => {
 	for (let i = 0; i < n; i++) await new Promise((resolve) => requestAnimationFrame(resolve));

@@ -2,11 +2,11 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { EditorView, placeholder as cmPlaceholder } from '@codemirror/view';
 import { Compartment, EditorState, Transaction, type Extension } from '@codemirror/state';
-import { FormAssociated, type FormValue } from '../form-associated-mixin.js';
-import { reflectNonDefault } from '../reflect-non-default.js';
-import { DescribedBy } from '../described-by-mixin.js';
+import { FormAssociated, type FormValue } from './form-associated-mixin.js';
+import { reflectNonDefault } from './attribute-reflect.js';
+import { DescribedBy } from './described-by-mixin.js';
 import { NLDDCodeMirrorElement } from './codemirror-element.js';
-import { deferFocus } from '../defer-focus.js';
+import { deferFocus } from './focus-defer.js';
 
 /**
  * Shared base for the CodeMirror editors that are form controls

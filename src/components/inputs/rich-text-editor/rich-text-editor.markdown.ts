@@ -11,7 +11,7 @@ import { linkDestination } from './rich-text-editor.link-destination.js';
 import { TextHighlight } from './rich-text-editor.text-highlight.js';
 import { focusTracking } from './rich-text-editor.focus.js';
 import { forEachLineStart, inCodeBlock, isRuleLine, treeAdvanced } from './rich-text-editor.syntax.js';
-import { nestedLanguages } from '../../../utilities/codemirror/languages.js';
+import { nestedLanguages } from '../../../utilities/codemirror-languages.js';
 import { listKeymap, listMarkerInput } from './rich-text-editor.list-input.js';
 
 /* Hybrid markdown rendering: the document stays plain markdown text, but the

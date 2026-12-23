@@ -1,4 +1,4 @@
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { carryContext } from '../../../utilities/carried-context.js';
 import type { NLDDMenuBar } from '../menu-bar/menu-bar.js';
 import type { NLDDMenuBarItem } from '../menu-bar-item/menu-bar-item.js';

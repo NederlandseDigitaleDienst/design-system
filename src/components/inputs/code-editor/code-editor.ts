@@ -45,13 +45,13 @@
 import { type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { EditorView, keymap, drawSelection, lineNumbers as cmLineNumbers } from '@codemirror/view';
 import { Compartment, type Extension } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { NLDDCodeMirrorInput } from '../../../utilities/codemirror/codemirror-input.js';
-import { nlddCodeMirrorTheme } from '../../../utilities/codemirror/theme.js';
-import { loadLanguage } from '../../../utilities/codemirror/languages.js';
+import { NLDDCodeMirrorInput } from '../../../utilities/codemirror-input.js';
+import { nlddCodeMirrorTheme } from '../../../utilities/codemirror-theme.js';
+import { loadLanguage } from '../../../utilities/codemirror-languages.js';
 import { codeEditorStyles } from './code-editor.styles.js';
 import { codeEditorTemplate } from './code-editor.template.js';
 

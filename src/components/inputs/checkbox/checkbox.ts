@@ -29,8 +29,8 @@ import { FormAssociated, type FormValue } from '../../../utilities/form-associat
 import { checkboxStyles } from './checkbox.styles.js';
 import { checkboxTemplate } from './checkbox.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 
 @customElement('nldd-checkbox')
 export class NLDDCheckbox extends DescribedBy(FormAssociated(LitElement)) {

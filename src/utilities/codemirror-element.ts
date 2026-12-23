@@ -1,7 +1,7 @@
 import { LitElement } from 'lit';
 import { EditorView } from '@codemirror/view';
 import { EditorSelection, EditorState, Transaction, type Compartment, type Extension } from '@codemirror/state';
-import { deferFocus } from '../defer-focus.js';
+import { deferFocus } from './focus-defer.js';
 
 /**
  * Shared base for design-system editors built on CodeMirror 6

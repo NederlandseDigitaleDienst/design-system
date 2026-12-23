@@ -84,12 +84,12 @@ import { property, state } from 'lit/decorators.js';
 import { LooseText, holdsContent, slottedNodes } from '../../../../utilities/slot-content.js';
 import { ReorderHandleMixin } from '../../../../utilities/reorder-handle-mixin.js';
 import { customElement } from '../../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 import { titleCellStyles } from './title-cell.styles.js';
 import { template } from './title-cell.template.js';
 import { VisibilityMixin } from '../../../../utilities/visibility-mixin.js';
 import { RowHeaderMixin } from '../../../../utilities/row-header-mixin.js';
-import type { QueryMarkMode } from '../../../../utilities/render-marked.js';
+import type { QueryMarkMode } from '../../../../utilities/query-mark.js';
 
 export type TitleCellSize = 'display-1' | 'display-2' | 'display-3' | 'display-4' | 'display-5' | 'display-6';
 type Color = 'content' | 'secondary' | 'accent' | 'success' | 'warning' | 'critical';

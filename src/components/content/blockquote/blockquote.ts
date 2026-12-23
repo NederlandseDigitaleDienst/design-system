@@ -25,7 +25,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { applyCustomFontSizes, checkCustomFontSizeFloor, type Breakpoint } from '../../../utilities/custom-font-size.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { blockquoteStyles } from './blockquote.styles.js';
 import { template } from './blockquote.template.js';
 

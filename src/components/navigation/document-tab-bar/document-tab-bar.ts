@@ -54,7 +54,7 @@ import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { cssTimeToMs } from '../../../utilities/css-time.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { documentTabBarStyles, documentTabBarItemStyles } from './document-tab-bar.styles.js';
 import { documentTabBarTemplate, documentTabBarItemTemplate } from './document-tab-bar.template.js';
 import { withTranslations } from '../../../utilities/with-translations.js';
@@ -64,7 +64,7 @@ import { nlddDocumentTabBarTranslations } from './document-tab-bar.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import '../../actions/menu/menu.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 
 // Pointer movement threshold in px before drag mode activates.
 // Distinguishes a click (select) from a drag (reorder).
