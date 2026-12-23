@@ -931,10 +931,14 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Images that came with pasted text, to attach once the paste is in. */
 	private _pastedImages: { file: File; alt: string }[] = [];
 
+	/** The names given to pasted images until the message goes: the app can
+	 *  show an attachment only after an upload, and the text names them. */
+	private _imageNames = new Set<string>();
+
 	/** Takes an image that is only in the clipboard, which came with pasted text,
 	 *  as a file to attach once the paste is in, named for what it is:
 	 *  `afbeelding.png`, and then `afbeelding-2.png`, with a number no attachment
-	 *  has yet. The text gets its name in its place, and the alt text goes along
+	 *  has yet, nor an image pasted before for this message. The text gets its name in its place, and the alt text goes along
 	 *  with `attach`. */
 	private _imageTaker: ImageTaker = {
 		name: (src, alt) => {
@@ -945,6 +949,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			const taken = new Set([
 				...this._attachments.map((attachment) => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || ''),
 				...this._pastedImages.map(({ file }) => file.name),
+				...this._imageNames,
 			]);
 			let name = `${base}.${extension}`;
 			for (let number = 2; taken.has(name); number++) name = `${base}-${number}.${extension}`;
@@ -956,7 +961,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		done: (pasted) => {
 			const images = this._pastedImages;
 			this._pastedImages = [];
-			if (pasted) this._attach(images.map(({ file }) => file), images.map(({ alt }) => alt));
+			if (!pasted) return;
+			for (const { file } of images) this._imageNames.add(file.name);
+			this._attach(images.map(({ file }) => file), images.map(({ alt }) => alt));
 		},
 	};
 
@@ -1418,6 +1425,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._filesToCome = 0;
 		this._dismissedAttachments = new WeakSet();
 		this._dismissed = null;
+		this._imageNames.clear();
 		// A listener can have changed the text that the form submits.
 		this.commitFormValue();
 		this.form?.requestSubmit();

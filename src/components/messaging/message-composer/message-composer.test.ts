@@ -2392,6 +2392,24 @@ describe('nldd-message-composer', () => {
 			expect(added).toHaveLength(1);
 		});
 
+		it('gives a second pasted image another name before the first shows as an attachment, until the message goes', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const added = listen();
+			const content = () => el.querySelector('nldd-rich-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
+			const image = '<img src="data:image/png;base64,iVBORw0KGgo=" alt="Omzet">';
+			paste(content(), carrying([], { 'text/plain': 'Een', 'text/html': `<p><b>Een</b> ${image}</p>` }));
+			await vi.waitFor(() => expect(added).toHaveLength(1));
+			paste(content(), carrying([], { 'text/plain': 'Twee', 'text/html': `<p><b>Twee</b> ${image}</p>` }));
+			await vi.waitFor(() => expect(added).toEqual([['afbeelding.png'], ['afbeelding-2.png']]));
+			const sent = vi.fn();
+			el.addEventListener('send', sent);
+			pressEnter(content());
+			await vi.waitFor(() => expect(sent).toHaveBeenCalled());
+			paste(content(), carrying([], { 'text/plain': 'Drie', 'text/html': `<p><b>Drie</b> ${image}</p>` }));
+			await vi.waitFor(() => expect(added).toEqual([['afbeelding.png'], ['afbeelding-2.png'], ['afbeelding.png']]));
+		});
+
 		it('takes no image for an editor that left it', async () => {
 			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
 			await waitForUpdate(el);
