@@ -30,11 +30,12 @@ sandboxed=true
 [ "$SANDBOX" != false ] || sandboxed=false
 
 # In the sandbox a build may write to its caches in the home directory, and to nothing else outside the clone.
+# Of the network it gets the registries of npm and PyPI, to install what the CI of the project needs.
 # Without a sandbox Claude Code would go on with a warning, and retry a blocked command outside it: both are off.
 # The tool that reads a file runs outside the sandbox, so what is hidden there is denied here as well.
 mkdir -p "$HOME/.npm" "$HOME/.cache"
 jq --null-input --arg home "$HOME" --arg work "$WORK" --argjson sandboxed "$sandboxed" --arg hidden "$(credentials | sort --unique)" '{
-	sandbox: { enabled: $sandboxed, failIfUnavailable: $sandboxed, allowUnsandboxedCommands: ($sandboxed | not), filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work], denyRead: ($hidden | split("\n") | map(select(. != ""))) } },
+	sandbox: { enabled: $sandboxed, failIfUnavailable: $sandboxed, allowUnsandboxedCommands: ($sandboxed | not), filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work], denyRead: ($hidden | split("\n") | map(select(. != ""))) }, network: { allowedDomains: ["registry.npmjs.org", "pypi.org", "files.pythonhosted.org"] } },
 	permissions: { deny: (["Read(//proc/**)"] + ($hidden | split("\n") | map(select(. != "") | "Read(/\(.))"))) }
 }' > "$TOOLS/settings.json"
 

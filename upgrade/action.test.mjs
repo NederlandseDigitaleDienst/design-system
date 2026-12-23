@@ -195,7 +195,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		run({ drafts: {} });
 		const read = () => JSON.parse(readFileSync(join(root, 'agent.json'), 'utf8'));
 		const { env, ...rest } = read();
-		assert.deepEqual(rest, { sandbox: [true, true, true], scrub: '1' });
+		assert.deepEqual(rest, { sandbox: [true, true, true], domains: ['registry.npmjs.org', 'pypi.org', 'files.pythonhosted.org'], scrub: '1' });
 		assert.ok(env.includes('CLAUDE_CODE_OAUTH_TOKEN'));
 		assert.deepEqual(env.filter((name) => /^(GH_TOKEN|OAUTH_TOKEN|API_KEY|GITHUB_(ENV|PATH|OUTPUT))$/.test(name)), []);
 		assert.equal(show(BRANCH, 'gemaakt.txt'), 'Van de agent.');

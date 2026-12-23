@@ -22,4 +22,4 @@ mkdirSync(join(work, 'issues'), { recursive: true });
 for (const [name, text] of Object.entries(JSON.parse(process.env.AGENT_DRAFTS || '{}'))) writeFileSync(join(work, 'issues', name), text);
 appendFileSync(join(work, 'keuzes.md'), '- De kleur volgt het vlak.\n');
 writeFileSync('gemaakt.txt', 'Van de agent.\n');
-writeFileSync(process.env.AGENT_LOG, JSON.stringify({ sandbox: [settings.sandbox.enabled, settings.sandbox.failIfUnavailable, !settings.sandbox.allowUnsandboxedCommands], scrub: process.env.CLAUDE_CODE_SUBPROCESS_ENV_SCRUB, env: Object.keys(process.env) }));
+writeFileSync(process.env.AGENT_LOG, JSON.stringify({ sandbox: [settings.sandbox.enabled, settings.sandbox.failIfUnavailable, !settings.sandbox.allowUnsandboxedCommands], domains: settings.sandbox.network.allowedDomains, scrub: process.env.CLAUDE_CODE_SUBPROCESS_ENV_SCRUB, env: Object.keys(process.env) }));

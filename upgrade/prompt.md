@@ -11,7 +11,8 @@ the project's own scripts or configuration, with the smallest change that makes 
 Leave the report as it is: the command writes it again after you. Write {WORK}/keuzes.md instead, a short list
 in Dutch, plain, without a title, for the people who review the pull request: every choice that does not follow from
 the changelog, what you left and why, and what of the project's CI still fails. If the file is there already, it holds
-the choices of an earlier run on this pull request: keep them, and add yours under them.
+the choices of an earlier run on this pull request: keep them, and add yours under them. Take out only what is no
+longer so, such as a check that could not run then and runs now.
 This may be a pull request that was open: then the team and an earlier agent worked here before you. Keep what they did.
 
 Where the design system itself stands in the way, write a finding in {WORK}/issues/, one file per finding, for an
@@ -28,7 +29,8 @@ If the project builds to a static site, write {WORK}/site.json as well:
 {"build": "<one shell command that builds the site from a clean checkout on this runner, installing what it needs>", "site": "<the directory it writes to>"}.
 Run that command once to see that it works. Leave the file out for an app that needs a server or a backend.
 
-Your commands run in a sandbox. It puts empty, locked files in the project for protected paths that are not there,
+Your commands run in a sandbox. Of the network they reach the registries of npm and PyPI and nothing else.
+The sandbox puts empty, locked files in the project for protected paths that are not there,
 such as package.json or a lockfile in the root; a tool that reads them may fail. Then run that check in a clean clone
 outside the project. The files go away after you.
 Leave no file behind that does not belong in the pull request. Do not commit and do not push.
