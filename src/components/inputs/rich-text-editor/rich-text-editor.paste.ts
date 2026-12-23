@@ -134,9 +134,10 @@ export function planPaste(state: EditorState, text: string): PastePlan | null {
 
 /** Every item at the indent markdown needs under its parent, the whole list
  *  shifted to `base`. A marker gets one space after it. A line of text under
- *  an item, indented, continues that item at the column of its text. */
+ *  an item, indented, continues that item at the column of its text, and keeps
+ *  what it has more, as the lines of code in a block in the item. */
 function reindentList(lines: string[], base: number): string[] {
-	const stack: { orig: number; content: number }[] = [];
+	const stack: { orig: number; origContent: number; content: number }[] = [];
 	return lines.map((l) => {
 		if (l.trim() === '') return '';
 		const orig = leading(l);
@@ -144,12 +145,12 @@ function reindentList(lines: string[], base: number): string[] {
 		if (item) {
 			while (stack.length && stack[stack.length - 1].orig >= orig) stack.pop();
 			const col = stack.length ? stack[stack.length - 1].content : base;
-			stack.push({ orig, content: col + item[2].length + 1 });
+			stack.push({ orig, origContent: item[0].length, content: col + item[2].length + 1 });
 			return `${' '.repeat(col)}${item[2]} ${l.slice(item[0].length)}`;
 		}
 		const top = stack[stack.length - 1];
-		if (top && orig > top.orig) return ' '.repeat(top.content) + l.trimStart();
+		if (top && orig > top.orig) return ' '.repeat(top.content + Math.max(0, orig - top.origContent)) + l.trimStart();
 		stack.length = 0;
-		return ' '.repeat(base) + l.trimStart();
+		return ' '.repeat(base + orig) + l.trimStart();
 	});
 }

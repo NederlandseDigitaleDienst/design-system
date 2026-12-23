@@ -116,6 +116,17 @@ describe('nldd-rich-text-editor paste', () => {
 		expect(doc()).toBe('Tekst\n\n- a\n- b');
 	});
 
+	it('keeps the indent of code in a block in a list item, and after the list', async () => {
+		await editor('');
+		const steps = '- Zet dit in config.json:\n\n  ```\n  {\n    "naam": "x"\n  }\n  ```\n- Start de app.\n\n```\ndef f():\n    return 1\n```';
+		paste(steps);
+		expect(doc()).toBe(steps);
+		cleanup(el);
+		await editor('- a\n- ');
+		paste('    - b\n\n      ```\n      x\n        y\n      ```');
+		expect(doc()).toBe('- a\n  - b\n\n    ```\n    x\n      y\n    ```');
+	});
+
 	it('takes the shared indent off text that is no list', async () => {
 		await editor('');
 		paste('    tekst\n      meer');
@@ -271,6 +282,23 @@ describe('nldd-rich-text-editor paste of formatted text', () => {
 		await editor('');
 		paste('<b style="font-weight: normal;" id="docs-internal-guid-1"><span>Dakisolatie</span></b>', 'Dakisolatie');
 		expect(doc()).toBe('Dakisolatie');
+	});
+
+	it('pastes code from an editor as it is, also with bold or italic in its colors', async () => {
+		await editor('');
+		const code = 'def tel_op(a, b):\n    # som van *alles*\n    return a * b';
+		paste('<meta charset="utf-8"><div style="color: #d4d4d4;background-color: #1e1e1e;font-family: Menlo;white-space: pre;"><div><span style="color: #569cd6;">def</span><span> tel_op(a, b):</span></div><div><span>    </span><span style="color: #6a9955;font-style: italic;"># som van *alles*</span></div><div><span>    </span><span style="color: #c586c0;font-weight: bold;">return</span><span> a * b</span></div></div>', code);
+		expect(doc()).toBe(code);
+	});
+
+	it('keeps the lines of text that keeps its line breaks, as a message in a chat', async () => {
+		await editor('');
+		paste('<meta charset="utf-8"><span style="color: rgb(0, 0, 0); white-space: pre-wrap;">Regel een\nRegel twee </span><a href="https://voorbeeld.nl/a" style="white-space: pre-wrap;">de aanvraag</a>', 'Regel een\nRegel twee de aanvraag');
+		expect(doc()).toBe('Regel een\nRegel twee [de aanvraag](https://voorbeeld.nl/a)');
+		cleanup(el);
+		await editor('');
+		paste('<meta charset="utf-8"><span style="font-size: 11pt; white-space: pre; white-space: pre-wrap;"><b>Dakisolatie</b></span>', 'Dakisolatie');
+		expect(doc()).toBe('**Dakisolatie**');
 	});
 
 	it('pastes the text as it is in code, and with Cmd/Ctrl+Shift+V', async () => {

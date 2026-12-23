@@ -2464,6 +2464,13 @@ describe('nldd-message-composer', () => {
 			expect(event.defaultPrevented).toBe(false);
 		});
 
+		it('leaves code from an editor to the browser, in the plain field, also with italic in its colors', async () => {
+			el = await fixture('<nldd-message-composer accessible-label="Bericht"></nldd-message-composer>');
+			await waitForUpdate(el);
+			const event = paste(textarea(el), carrying([], { 'text/plain': 'if (a) {\n  // let op\n}', 'text/html': '<div style="color: #d4d4d4; white-space: pre;"><div><span>if (a) {</span></div><div><span>  </span><span style="font-style: italic;">// let op</span></div><div><span>}</span></div></div>' }));
+			expect(event.defaultPrevented).toBe(false);
+		});
+
 		it('attaches an image that comes with formatted text in the plain field, with its name in the text', async () => {
 			el = await fixture('<nldd-message-composer attachable accessible-label="Bericht"></nldd-message-composer>');
 			await waitForUpdate(el);

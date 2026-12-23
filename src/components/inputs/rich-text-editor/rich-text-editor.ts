@@ -136,9 +136,12 @@
  * bold and italic Google Docs writes in its styles, and the boxes of a task
  * list; a heading, quote, table or list pasted among text gets lines of its
  * own, so the text around it stays out of it, and one cell of a spreadsheet
- * comes in as its text. Bold in a heading or a header cell goes. Text whose
- * formatting says nothing more, such as code from a code editor in its colors,
- * comes in as it is. So does all text in code, and with Cmd/Ctrl+Shift+V.
+ * comes in as its text. Bold in a heading or a header cell goes. Code from a
+ * code editor comes in as it is, also with bold or italic in its colors, and
+ * so does text whose formatting says nothing more. So does all text in code,
+ * and with Cmd/Ctrl+Shift+V. Line breaks in text that keeps them, as a
+ * message in a chat, stay lines, and a code block in a pasted list item keeps
+ * its indent.
  * Nothing in what is pasted runs or loads: a link that would run comes in as
  * its text. An image that is only in the clipboard comes in as its alt text,
  * or in nldd-message-composer with `attachable` as a file it attaches.

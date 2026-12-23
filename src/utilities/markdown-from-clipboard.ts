@@ -65,6 +65,20 @@ function styledSpans(body: HTMLElement): void {
 	}
 }
 
+/** Line breaks in text whose style keeps them, as a chat writes a message in
+ *  `pre-wrap`: as `<br>`, so they stay lines. */
+function keptBreaks(body: HTMLElement): void {
+	const walker = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+	const texts: Text[] = [];
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.nodeValue!.includes('\n')) texts.push(node as Text);
+	for (const text of texts) {
+		const styled = text.parentElement?.closest<HTMLElement>('[style*="white-space"]');
+		if (!styled || !/^pre-(?:wrap|line)$/.test(styled.style.whiteSpace)) continue;
+		const parts = text.nodeValue!.split('\n');
+		text.replaceWith(...parts.flatMap((part, i) => (i ? [body.ownerDocument.createElement('br'), part] : [part])));
+	}
+}
+
 /** What pasted HTML holds that cannot come along as text: an image that is
  *  only in the clipboard, a link that runs. `nameImage` gets an image of its
  *  own, as a `data:` address, and gives the name of the file it would make of
@@ -94,7 +108,9 @@ export interface ClipboardOptions {
 /**
  * HTML from the clipboard as Markdown, or null when it says nothing plain text
  * cannot, so the text is pasted as it is: code from an editor comes as `<div>`
- * and `<span>` with colors. It is parsed in a document of its own, where
+ * and `<span>` with colors. Text in `white-space: pre` is code from an editor
+ * too, also with bold or italic in it, and is pasted as it is; line breaks in
+ * text that keeps them in `pre-wrap` stay lines. It is parsed in a document of its own, where
  * nothing runs or loads, and stays there. Nothing in it is drawn, so what
  * toPlainHtml() reads from the page is read from its markup: what is no text,
  * what is hidden, and bold that draws nothing, as the `<b>` Google Docs puts
@@ -105,6 +121,7 @@ export interface ClipboardOptions {
  */
 export function clipboardMarkdown(html: string, { nameImage }: ClipboardOptions = {}): string | null {
 	const body = new DOMParser().parseFromString(html, 'text/html').body;
+	if ([...body.querySelectorAll<HTMLElement>('[style*="white-space"]')].some((element) => element.style.whiteSpace === 'pre')) return null;
 	for (const element of body.querySelectorAll(`${[...SKIPPED].join(', ')}, [hidden], [aria-hidden="true"]`)) {
 		if (element.matches('input[type="checkbox"]')) continue;
 		if (element.localName === 'button' && !element.matches('[hidden], [aria-hidden="true"]')) element.replaceWith(...element.childNodes);
@@ -116,6 +133,7 @@ export function clipboardMarkdown(html: string, { nameImage }: ClipboardOptions 
 	}
 	wordLists(body);
 	styledSpans(body);
+	keptBreaks(body);
 	const images = unsentParts(body, nameImage);
 	for (const table of body.querySelectorAll('table')) {
 		const cells = [...table.querySelectorAll('th, td')].filter((cell) => cell.closest('table') === table);
