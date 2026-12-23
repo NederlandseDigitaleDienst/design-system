@@ -1757,6 +1757,12 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
 	}
 
+	/** @internal Who wrote it, as the header says it: the name, that an AI made
+	 *  it, and the role. */
+	get _spokenAuthor(): string {
+		return [this.author, this.ai ? this._t('components.message.ai-accessible-label') : '', this.authorRole].filter(Boolean).join(', ');
+	}
+
 	/**
 	 * @internal The text of the message as it reads, through the shadow roots
 	 * of the elements in it: an nldd-text with `text` keeps its words there.

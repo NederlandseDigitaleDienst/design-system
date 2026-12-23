@@ -1580,6 +1580,16 @@ describe('nldd-message-list', () => {
 		expect(announcer()).toBe('Bram: Hoi daar');
 	});
 
+	it('says of a new message that an AI made it, and the role of its author, as its header does', async () => {
+		await make(message('Anouk', 'Een'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" ai><nldd-text>Antwoord</nldd-text></nldd-message>');
+		await frame();
+		expect(announcer()).toBe('Assistent, Gemaakt met AI: Antwoord');
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" author-role="Beheerder" busy busy-text="Zoekt de regels op"></nldd-message>');
+		await frame();
+		await vi.waitFor(() => expect(announcer()).toBe('Bram, Beheerder: Zoekt de regels op'));
+	});
+
 	// A move is a removal and an add in the same batch: the message was there.
 	it('announces no hidden message, and says of a deleted one that it is', async () => {
 		await make(message('Anouk', 'Een'));

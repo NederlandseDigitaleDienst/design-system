@@ -90,6 +90,8 @@
  *
  * A screen reader hears a new message of someone else once, when it is
  * complete: when it comes in, or when an answer that came in `busy` is done.
+ * It hears who wrote it as the header says it: with `ai` that an AI made it,
+ * and the `author-role`.
  * Not the messages you send yourself (`outgoing`), not the older messages
  * that load, and not every word of an answer while it grows. Nor what comes
  * into a list with nothing to read yet, empty or with only someone who is
@@ -1367,7 +1369,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (this._toAnnounce.length > others.length) return;
 		requestAnimationFrame(() => {
 			this._announcements = this._toAnnounce
-				.map((message) => [message.author, message._spokenText].filter(Boolean).join(': '))
+				.map((message) => [message._spokenAuthor, message._spokenText].filter(Boolean).join(': '))
 				.filter(Boolean);
 			this._toAnnounce = [];
 		});
@@ -1387,7 +1389,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._statusOf = null;
 		this._statusTimer = 0;
 		if (!message?.isConnected || message.hidden || !message.busy || !message.busyText) return;
-		const said = [message.author, message.busyText].filter(Boolean).join(': ');
+		const said = [message._spokenAuthor, message.busyText].filter(Boolean).join(': ');
 		// Cleared first, so the same words said twice are heard twice.
 		this._announcements = [];
 		requestAnimationFrame(() => {
