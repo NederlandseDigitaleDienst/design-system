@@ -89,6 +89,17 @@ describe('toMarkdown', () => {
 		expect(convert(html)).toBe(markdown);
 	});
 
+	it('puts a heading on one line at once, also with many runs of backticks in a link address', () => {
+		const address = `https://x.nl/\`\`\`${'a``'.repeat(26)}`;
+		const start = performance.now();
+		expect(convert(`<h2><a href="${address}">t</a><br>b</h2>`)).toBe(`## [t](${address}) b`);
+		expect(performance.now() - start).toBeLessThan(200);
+	});
+
+	it('keeps the spaces of code in a heading after a backtick in its text', () => {
+		expect(convert('<h2>tick ` dan <code>x  y</code><br>en ``` los</h2>')).toBe('## tick \\` dan `x  y` en \\`\\`\\` los');
+	});
+
 	it('gives text without markup as it is', () => {
 		expect(convert('<p>2 * 3 * 4, aantal_dagen en *sterren*</p><p>1. Eerst<br>- Dan</p>')).toBe('2 * 3 * 4, aantal_dagen en *sterren*\n\n1. Eerst\n- Dan');
 		expect(convert('')).toBe('');

@@ -509,7 +509,27 @@ const SIGNS: Record<string, string> = { strong: '**', b: '**', em: '*', i: '*', 
 /** Markdown on one line: a line break or a run of spaces is one space, but
  *  not in code, where every space counts. */
 function oneLine(markdown: string): string {
-	return markdown.replace(/(`+)(?:[^`]|(?!\1)`+)*?\1(?!`)|\s*\n\s*| {2,}/g, (match, ticks) => (ticks ? match.replace(/\n/g, ' ') : ' ')).trim();
+	const flat = (text: string): string => text.replace(/\s*\n\s*| {2,}/g, ' ');
+	// The runs of backticks, each whole: a span is closed by the next run of the
+	// same length, and a run without one is text. A backslash before a run
+	// makes its first backtick text, outside code.
+	const runs = [...markdown.matchAll(/`+/g)];
+	let out = '';
+	let at = 0;
+	for (let open = 0; open < runs.length; open++) {
+		const escaped = (/\\*$/.exec(markdown.slice(at, runs[open].index))![0].length % 2) === 1;
+		const start = runs[open].index + (escaped ? 1 : 0);
+		const length = runs[open][0].length - (escaped ? 1 : 0);
+		if (!length) continue;
+		let close = open + 1;
+		while (close < runs.length && runs[close][0].length !== length) close++;
+		if (close === runs.length) continue;
+		const end = runs[close].index + length;
+		out += flat(markdown.slice(at, start)) + markdown.slice(start, end).replace(/\n/g, ' ');
+		at = end;
+		open = close;
+	}
+	return (out + flat(markdown.slice(at))).trim();
 }
 
 /** Whether an address leads nowhere: none, only white space, or only an empty
