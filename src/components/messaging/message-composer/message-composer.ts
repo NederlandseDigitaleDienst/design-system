@@ -154,7 +154,7 @@
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
  * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). With an nldd-rich-text-editor in it, the value is tidied as that editor's `send` says. Cancelable: cancel it to keep the text in the field.
- * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files }, an array of File). Show each as an nldd-attachment in `attachments`.
+ * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files, alts }, an array of File and what each shows). Show each as an nldd-attachment in `attachments`, with its alt as `alt`. An image that is only in the clipboard, which comes with text pasted in an nldd-rich-text-editor, comes as a file too: `afbeelding.png`, then `afbeelding-2.png`, with that name in its place in the text and its alt text in `alts`.
  * @fires stop - When the user presses the stop button, while `waiting`
  * @fires input - When the user changes the text (detail: { value })
  */
@@ -190,6 +190,27 @@ export interface MessageComposerSendDetail {
 
 export interface MessageComposerAttachDetail {
 	files: File[];
+	/** What each file shows, in the same order: the alt text of an image that
+	 *  came with pasted text, or '' when there is none. */
+	alts: string[];
+}
+
+/** Extensions of image types that are not the name of their type. */
+const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/svg+xml': 'svg', 'image/x-icon': 'ico' };
+
+/** A `data:` address as a file, or null when it is none. */
+function fileFromDataUrl(src: string, name: string): File | null {
+	const found = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/is.exec(src);
+	if (!found) return null;
+	const [, type, parameters, data] = found;
+	try {
+		const bytes = /;base64/i.test(parameters)
+			? Uint8Array.from(atob(data.replace(/\s+/g, '')), (character) => character.charCodeAt(0))
+			: new TextEncoder().encode(decodeURIComponent(data));
+		return new File([bytes], name, { type });
+	} catch {
+		return null;
+	}
 }
 
 /** `node` and everything it is drawn in, up to the page: out of a slot into the
@@ -807,6 +828,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// Safari fires no focusout for an editor taken out with the focus in it.
 		if (!this._hasFocus()) this._editorTextFocused = false;
 		this._embedded.adopt(editor);
+		if (editor) editor._takeImage = this._takeImage;
 		if (focused) {
 			void this.updateComplete.then(() => {
 				if (focusIsSomewhere()) return;
@@ -905,12 +927,43 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (!this.disabled) this._fileInput?.click();
 	};
 
-	private _attach(files: File[]): void {
+	/** Images that came with pasted text, to attach once the paste is done. */
+	private _pastedImages: { file: File; alt: string }[] = [];
+
+	/** An image that is only in the clipboard, which came with pasted text, as a
+	 *  file to attach, named for what it is: `afbeelding.png`, and then
+	 *  `afbeelding-2.png`, with a number no attachment has yet. The text gets
+	 *  its name in its place, and the alt text goes along with `attach`. */
+	private _takeImage = (src: string, alt: string): string | null => {
+		if (!this.attachable || this.disabled) return null;
+		const type = /^data:([^;,]*)/i.exec(src)?.[1].toLowerCase() ?? '';
+		const extension = IMAGE_EXTENSIONS[type] ?? type.split('/')[1]?.replace(/\+.*/, '') ?? 'png';
+		const base = this._t('components.message-composer.image-file-name');
+		const taken = new Set([
+			...this._attachments.map((attachment) => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || ''),
+			...this._pastedImages.map(({ file }) => file.name),
+		]);
+		let name = `${base}.${extension}`;
+		for (let number = 2; taken.has(name); number++) name = `${base}-${number}.${extension}`;
+		const file = fileFromDataUrl(src, name);
+		if (!file) return null;
+		if (!this._pastedImages.length) {
+			queueMicrotask(() => {
+				const images = this._pastedImages;
+				this._pastedImages = [];
+				this._attach(images.map(({ file: image }) => image), images.map(({ alt: text }) => text));
+			});
+		}
+		this._pastedImages.push({ file, alt });
+		return name;
+	};
+
+	private _attach(files: File[], alts: string[] = files.map(() => '')): void {
 		if (!files.length) return;
 		this._filesToCome += files.length;
 		clearTimeout(this._filesWait);
 		this._filesWait = setTimeout(() => { this._filesToCome = 0; }, FILES_WAIT_MS);
-		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files }, bubbles: true, composed: true }));
+		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files, alts }, bubbles: true, composed: true }));
 		// What goes with the files can be typed at once. On a touch screen that
 		// would open the keyboard over them. A field elsewhere keeps the focus.
 		if (shortcutsAvailable() && !isTouchMode() && (!focusIsSomewhere() || this._hasFocus())) this.focus();

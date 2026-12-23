@@ -101,11 +101,13 @@ const dismiss = (event: Event) => {
 const attach = (event: Event) => {
 	log(event);
 	const composer = event.currentTarget as HTMLElement;
-	for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+	const { files, alts } = (event as CustomEvent<{ files: File[]; alts: string[] }>).detail;
+	files.forEach((file, index) => {
 		const attachment = fromFile(file);
+		if (alts[index]) attachment.setAttribute('alt', alts[index]);
 		attachment.slot = 'attachments';
 		composer.append(attachment);
-	}
+	});
 };
 
 const openPicker = (event: Event) => {

@@ -25,6 +25,26 @@ const GLYPH_RE = /^([ \t]*)(?:[•◦▪‣·]|o(?=\t))[ \t]+/;
 const TABBED_MARKER_RE = /^([ \t]*)([-*+]|\d{1,9}[.)])\t+/;
 const EMPTY_ITEM_RE = /^( *)([-*+]|\d{1,9}[.)]) $/;
 
+/** The start of a block: a heading, quote, table, code block or list. */
+const BLOCK_START_RE = /^(?:#{1,6}[ \t]|>|\||```|~~~|[-*+][ \t]|\d{1,9}[.)][ \t])/;
+
+/** Formatted text that starts with a block, on lines of its own when it lands
+ *  in a line with text: `## Kop` after `Zie ` would be no heading. A list
+ *  pasted at the end of a line is left to planPaste(), which starts it on the
+ *  next line, and so is one on an empty item. */
+export function onLinesOfItsOwn(state: EditorState, markdown: string): string {
+	if (!BLOCK_START_RE.test(markdown)) return markdown;
+	const { from, to } = state.selection.main;
+	const line = state.doc.lineAt(from);
+	const end = state.doc.lineAt(to);
+	const before = line.text.slice(0, from - line.from);
+	const after = end.text.slice(to - end.from);
+	if (EMPTY_ITEM_RE.test(before)) return markdown;
+	const list = /^(?:[-*+]|\d{1,9}[.)])[ \t]/.test(markdown);
+	if (list && before.trim() && !after.trim() && markdown.includes('\n')) return markdown;
+	return `${before.trim() ? '\n' : ''}${markdown}${after.trim() ? '\n' : ''}`;
+}
+
 /** Leading tabs as four columns each. */
 function expandIndent(line: string): string {
 	const indent = /^[ \t]*/.exec(line)![0];

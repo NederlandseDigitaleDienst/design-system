@@ -132,9 +132,15 @@
  *
  * Formatted text, from a page, a mail or a document, keeps its formatting: the
  * editor writes it as Markdown, with its code, bold, italic, links, lists,
- * quotes, headings and tables. Text whose formatting says nothing more, such as
- * code from a code editor in its colors, comes in as it is. So does all text in
- * code, and with Cmd/Ctrl+Shift+V. Nothing in what is pasted runs or loads.
+ * quotes, headings and tables. That includes a list from Word or Outlook, the
+ * bold and italic Google Docs writes in its styles, and the boxes of a task
+ * list; a heading, quote or table pasted in a line with text gets lines of its
+ * own, and one cell of a spreadsheet comes in as its text. Text whose
+ * formatting says nothing more, such as code from a code editor in its colors,
+ * comes in as it is. So does all text in code, and with Cmd/Ctrl+Shift+V.
+ * Nothing in what is pasted runs or loads: a link that would run comes in as
+ * its text. An image that is only in the clipboard comes in as its alt text,
+ * or in nldd-message-composer with `attachable` as a file it attaches.
  *
  * @element nldd-rich-text-editor
  * @keywords wysiwyg, rich text editor, markdown, teksteditor, message composer, chat, bericht
@@ -222,6 +228,7 @@ import { focusSelectionGuard } from './rich-text-editor.focus-selection.js';
 import { hiddenSyntax } from './rich-text-editor.hidden-syntax.js';
 import { clipboardMarkdown } from '../../../utilities/nodes-to-plain-html.js';
 import { inCode } from './rich-text-editor.syntax.js';
+import { onLinesOfItsOwn } from './rich-text-editor.paste.js';
 import { lineHighSelection } from './rich-text-editor.selection.js';
 import {
 	toggleInlineWrap,
@@ -322,6 +329,11 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  as nldd-message-composer: Enter then leaves the text as it is, and that
 	 *  component tidies it once its checks let it go out. */
 	_senderTidies = false;
+
+	/** @internal Takes an image that is only in the clipboard, as a `data:`
+	 *  address, and gives the name of the file it made of it, or null: set by
+	 *  nldd-message-composer with `attachable`, which attaches it. */
+	_takeImage: ((src: string, alt: string) => string | null) | null = null;
 
 	/** Turns spellchecking off. On by default, without code, URLs and mentions. */
 	@property({ type: Boolean, reflect: true, attribute: 'no-spellcheck' })
@@ -593,7 +605,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 					// Formatted text, from a page, a mail or a document, keeps its
 					// formatting as Markdown. In code it is code.
 					const html = plain || inCode(view.state, view.state.selection.main.from) ? '' : event.clipboardData?.getData('text/html');
-					this._clipboard.paste(view, (html && clipboardMarkdown(html)) || raw, plain);
+					const markdown = html ? clipboardMarkdown(html, { takeImage: this._takeImage ?? undefined }) : null;
+					this._clipboard.paste(view, markdown ? onLinesOfItsOwn(view.state, markdown) : raw, plain);
 					event.preventDefault();
 					return true;
 				},

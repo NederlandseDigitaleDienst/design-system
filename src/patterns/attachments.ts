@@ -35,11 +35,13 @@ export function wireAttachments(composer: HTMLElement): (message: Element) => vo
 	const added = (): HTMLElement[] => [...composer.querySelectorAll<HTMLElement>(':scope > nldd-attachment')];
 
 	composer.addEventListener('attach', (event) => {
-		for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+		const { files, alts } = (event as CustomEvent<{ files: File[]; alts: string[] }>).detail;
+		files.forEach((file, index) => {
 			const attachment = fromFile(file);
+			if (alts[index]) attachment.setAttribute('alt', alts[index]);
 			attachment.setAttribute('slot', 'attachments');
 			composer.append(attachment);
-		}
+		});
 	});
 	composer.addEventListener('dismiss', (event) => {
 		const attachment = event.target as HTMLElement;

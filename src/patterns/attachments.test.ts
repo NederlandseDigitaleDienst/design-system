@@ -15,7 +15,7 @@ describe('bijlagen bij een bericht', () => {
 		document.body.append(composer);
 		const attachTo = wireAttachments(composer);
 		const pick = async (...files: File[]) => {
-			composer.dispatchEvent(new CustomEvent('attach', { detail: { files } }));
+			composer.dispatchEvent(new CustomEvent('attach', { detail: { files, alts: files.map(() => '') } }));
 			await new Promise((resolve) => setTimeout(resolve));
 		};
 		return { attachTo, pick };

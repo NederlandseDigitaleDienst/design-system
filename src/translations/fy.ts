@@ -217,6 +217,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.message-composer.over-text': '{count} tekens te folle',
 	'components.message-composer.maximum-text': 'Maksimaal {max} tekens',
 	'components.message-composer.too-long-error-text': 'Brûk maksimaal {max} tekens',
+	'components.message-composer.image-file-name': 'ôfbylding',
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Makke mei AI',
 	'components.message.busy-label': 'Dwaande mei skriuwen',

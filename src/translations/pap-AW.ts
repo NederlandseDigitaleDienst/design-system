@@ -219,6 +219,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.message-composer.over-text': '{count} karakter di mas',
 	'components.message-composer.maximum-text': 'Maximo {max} karakter',
 	'components.message-composer.too-long-error-text': 'Usa maximo {max} karakter',
+	'components.message-composer.image-file-name': 'imagen',
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Haci cu AI',
 	'components.message.busy-label': 'Ta skirbiendo',

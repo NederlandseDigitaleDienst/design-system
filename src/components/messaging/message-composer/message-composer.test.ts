@@ -2360,6 +2360,28 @@ describe('nldd-message-composer', () => {
 			expect(el.value).toBe('');
 		});
 
+		it('attaches an image that is only in the clipboard, which comes with text, by a name no attachment has, with its alt', async () => {
+			el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor><nldd-attachment slot="attachments" text="afbeelding.png"></nldd-attachment></nldd-message-composer>');
+			await waitForUpdate(el);
+			const attached: { files: File[]; alts: string[] }[] = [];
+			el.addEventListener('attach', (event) => attached.push((event as CustomEvent<{ files: File[]; alts: string[] }>).detail));
+			const content = el.querySelector('nldd-rich-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
+			const png = 'data:image/png;base64,iVBORw0KGgo=';
+			paste(content, carrying([], { 'text/plain': 'Zie de grafiek', 'text/html': `<p>Zie <b>de grafiek</b>: <img src="${png}" alt="Omzet per maand"> en <img src="data:image/jpeg;base64,/9j/4AA="></p>` }));
+			await vi.waitFor(() => expect(attached).toHaveLength(1));
+			const [{ files, alts }] = attached;
+			expect(files.map((file) => [file.name, file.type, file.size])).toEqual([['afbeelding-2.png', 'image/png', 8], ['afbeelding.jpg', 'image/jpeg', 5]]);
+			expect(alts).toEqual(['Omzet per maand', '']);
+			expect(el.value).toBe('Zie **de grafiek**: afbeelding-2.png en afbeelding.jpg');
+		});
+
+		it('gives no alts for files picked, dropped or pasted on their own, but one per file', async () => {
+			el = await fixture('<nldd-message-composer attachable></nldd-message-composer>');
+			const alts: string[][] = [];
+			el.addEventListener('attach', (event) => alts.push((event as CustomEvent<{ alts: string[] }>).detail.alts));
+			paste(textarea(el), carrying([pdf(), pdf()]));
+			expect(alts).toEqual([['', '']]);
+		});
 	});
 
 	describe('maxlength', () => {

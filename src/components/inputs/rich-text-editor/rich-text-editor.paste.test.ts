@@ -283,6 +283,53 @@ describe('nldd-rich-text-editor paste of formatted text', () => {
 		expect(doc()).toBe('Vet');
 	});
 
+	it('puts a heading, quote or table on lines of its own when it lands in a line with text', async () => {
+		await editor('Zie ');
+		paste('<h2>Kop</h2>', 'Kop');
+		expect(doc()).toBe('Zie \n## Kop');
+		cleanup(el);
+		await editor('tekst', 0);
+		paste('<blockquote><p><b>Citaat</b></p></blockquote>', 'Citaat');
+		expect(doc()).toBe('> **Citaat**\ntekst');
+		cleanup(el);
+		await editor('Zie  hier', 4);
+		paste('<table><tr><th>A</th></tr><tr><td>1</td></tr></table>', 'A\n1');
+		expect(doc()).toBe('Zie \n| A |\n| --- |\n| 1 |\n hier');
+	});
+
+	it('pastes one cell of a spreadsheet as its text', async () => {
+		await editor('Bedrag: ');
+		paste('<google-sheets-html-origin><table><tbody><tr><td><b>42</b></td></tr></tbody></table></google-sheets-html-origin>', '42');
+		expect(doc()).toBe('Bedrag: **42**');
+	});
+
+	it('makes a list of the paragraphs Word and Outlook write for one, nested and numbered', async () => {
+		await editor('');
+		paste(`<p class=MsoListParagraphCxSpFirst style='margin-left:.5in;mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>·<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp; </span></span><![endif]><b>Dakisolatie</b></p>
+<p class=MsoListParagraphCxSpMiddle style='margin-left:1.0in;mso-list:l0 level2 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>o<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp; </span></span><![endif]>Offerte</p>
+<p class=MsoListParagraphCxSpLast style='margin-left:.5in;mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>·<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp; </span></span><![endif]>Warmtepomp</p>
+<p class=MsoListParagraph style='mso-list:l1 level1 lfo2'><![if !supportLists]><span style='mso-list:Ignore'>1.<span>&nbsp;&nbsp; </span></span><![endif]><i>Eerst</i></p>`, 'Dakisolatie\nOfferte\nWarmtepomp\nEerst');
+		expect(doc()).toBe('- **Dakisolatie**\n  - Offerte\n- Warmtepomp\n\n1. *Eerst*');
+	});
+
+	it('keeps bold, italic and struck text that Google Docs writes in the style of a span', async () => {
+		await editor('');
+		paste('<b style="font-weight:normal;" id="docs-internal-guid-1"><p><span style="font-weight:700">Vet</span> en <span style="font-style:italic">schuin</span> en <span style="text-decoration:line-through">weg</span></p></b>', 'Vet en schuin en weg');
+		expect(doc()).toBe('**Vet** en *schuin* en ~~weg~~');
+	});
+
+	it('keeps the boxes of a task list and the text of a button, as the name in a chat', async () => {
+		await editor('');
+		paste('<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked> Klaar</li><li class="task-list-item"><input type="checkbox" disabled> Open</li></ul><p><button class="user-popover">anna</button></p><p>Hoi <b>allemaal</b></p>', 'Klaar\nOpen\nanna\nHoi allemaal');
+		expect(doc()).toBe('- [x] Klaar\n- [ ] Open\n\nanna\n\nHoi **allemaal**');
+	});
+
+	it('writes the alt text of an image that is only in the clipboard, and no link that runs', async () => {
+		await editor('');
+		paste('<p>Zie <b>de grafiek</b>: <img src="data:image/png;base64,iVBORw0KGgo=" alt="Omzet per maand"> en <img src="file:///C:/Users/jan/AppData/Local/Temp/msohtmlclip1/clip_image001.png"> en <a href="javascript:alert(1)">Klik</a></p>', 'Zie de grafiek:');
+		expect(doc()).toBe('Zie **de grafiek**: Omzet per maand en en Klik');
+	});
+
 	it('runs nothing that comes along', async () => {
 		const win = window as unknown as { pastedRan?: boolean };
 		await editor('');

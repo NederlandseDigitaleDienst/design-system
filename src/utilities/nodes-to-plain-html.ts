@@ -165,6 +165,82 @@ export function toPlainText(nodes: Iterable<Node>): string {
 	return words(toPlainHtml(nodes)).replace(/\s+/g, ' ').trim();
 }
 
+/** The paragraphs Word and Outlook write for a list, as the list they are: a
+ *  `<p>` with `mso-list:l0 level1` in its style and the bullet or number in a
+ *  span of its own. Paragraphs of the same list right after each other are one
+ *  list, nested by their level; a number or letter makes it a numbered one. */
+function wordLists(body: HTMLElement): void {
+	const document = body.ownerDocument;
+	let current: { id: string; root: Element; lists: Element[] } | null = null;
+	for (const paragraph of body.querySelectorAll<HTMLElement>('[style*="mso-list"]')) {
+		const found = /mso-list:\s*(l\d+)\s+level(\d+)/i.exec(paragraph.getAttribute('style')!);
+		if (!found) continue;
+		const [, id, level] = found;
+		const mark = [...paragraph.querySelectorAll('[style]')].find((span) => /mso-list:\s*ignore/i.test(span.getAttribute('style')!));
+		const marker = mark?.textContent!.replace(/[\s\u00a0]/g, '') ?? '';
+		mark?.remove();
+		const kind = /^\w{1,4}[.)]$/.test(marker) ? 'ol' : 'ul';
+		let previous = paragraph.previousElementSibling;
+		if (current && previous !== current.root) previous = null;
+		if (!current || current.id !== id || !previous) {
+			const root = document.createElement(kind);
+			paragraph.before(root);
+			current = { id, root, lists: [root] };
+		}
+		const depth = Math.max(1, Number(level));
+		current.lists.length = Math.min(current.lists.length, depth);
+		while (current.lists.length < depth) {
+			const parent = current.lists.at(-1)!;
+			const item = parent.lastElementChild ?? parent.appendChild(document.createElement('li'));
+			current.lists.push(item.appendChild(document.createElement(kind)));
+		}
+		const item = document.createElement('li');
+		item.append(...paragraph.childNodes);
+		current.lists.at(-1)!.append(item);
+		paragraph.remove();
+	}
+}
+
+/** Formatting a document writes in the style of a span, as Google Docs does:
+ *  as the elements it would be. */
+function styledSpans(body: HTMLElement): void {
+	for (const span of body.querySelectorAll<HTMLElement>('span[style]')) {
+		const { fontWeight, fontStyle, textDecorationLine, textDecoration } = span.style;
+		const tags = [
+			(fontWeight === 'bold' || fontWeight === 'bolder' || Number(fontWeight) >= 600) && 'b',
+			/italic|oblique/.test(fontStyle) && 'i',
+			/line-through/.test(textDecorationLine || textDecoration) && 's',
+		].filter((tag): tag is string => Boolean(tag));
+		for (const tag of tags) {
+			const element = body.ownerDocument.createElement(tag);
+			element.append(...span.childNodes);
+			span.append(element);
+		}
+	}
+}
+
+/** What pasted HTML holds that cannot come along as text: an image that is
+ *  only in the clipboard, a link that runs. `takeImage` gets an image of its
+ *  own, as a `data:` address, and gives the name of the file it made of it to
+ *  write in its place, or null. Else, and for one only on the computer it came
+ *  from, its alt text stands there. */
+function unsentParts(body: HTMLElement, takeImage?: (src: string, alt: string) => string | null): void {
+	for (const image of body.querySelectorAll('img')) {
+		const src = image.getAttribute('src')?.trim() ?? '';
+		if (!/^(?:data|blob|file):/i.test(src)) continue;
+		const alt = image.getAttribute('alt')?.trim() ?? '';
+		const name = /^data:image\//i.test(src) ? takeImage?.(src, alt) : null;
+		image.replaceWith(name ?? alt);
+	}
+	for (const link of body.querySelectorAll('a[href]')) if (!sanitizeUrl(link.getAttribute('href'))) link.removeAttribute('href');
+}
+
+export interface ClipboardOptions {
+	/** Takes an image that is only in the clipboard, and gives the name of the
+	 *  file it made of it, or null. */
+	takeImage?: (src: string, alt: string) => string | null;
+}
+
 /**
  * HTML from the clipboard as Markdown, or null when it says nothing plain text
  * cannot, so the text is pasted as it is: code from an editor comes as `<div>`
@@ -172,14 +248,28 @@ export function toPlainText(nodes: Iterable<Node>): string {
  * nothing runs or loads, and stays there. Nothing in it is drawn, so what
  * toPlainHtml() reads from the page is read from its markup: what is no text,
  * what is hidden, and bold that draws nothing, as the `<b>` Google Docs puts
- * around all it copies.
+ * around all it copies. Formatting in the style of a span counts, as Google
+ * Docs writes it, and so do the paragraphs Word and Outlook write as a list.
+ * The text of a button stays, as the name of who wrote a message in a chat;
+ * the box of a task stays too. A table of one cell is its text.
  */
-export function clipboardMarkdown(html: string): string | null {
+export function clipboardMarkdown(html: string, { takeImage }: ClipboardOptions = {}): string | null {
 	const body = new DOMParser().parseFromString(html, 'text/html').body;
-	for (const element of body.querySelectorAll(`${[...SKIPPED].join(', ')}, [hidden], [aria-hidden="true"]`)) element.remove();
+	for (const element of body.querySelectorAll(`${[...SKIPPED].join(', ')}, [hidden], [aria-hidden="true"]`)) {
+		if (element.matches('input[type="checkbox"]')) continue;
+		if (element.localName === 'button' && !element.matches('[hidden], [aria-hidden="true"]')) element.replaceWith(...element.childNodes);
+		else element.remove();
+	}
 	for (const element of body.querySelectorAll<HTMLElement>('[style]')) if (element.style.display === 'none') element.remove();
 	for (const bold of body.querySelectorAll<HTMLElement>('b, strong')) {
 		if (bold.id.startsWith('docs-internal-guid') || /^(?:normal|lighter|[1-4]00)$/.test(bold.style.fontWeight)) bold.replaceWith(...bold.childNodes);
+	}
+	wordLists(body);
+	styledSpans(body);
+	unsentParts(body, takeImage);
+	for (const table of body.querySelectorAll('table')) {
+		const cells = [...table.querySelectorAll('th, td')].filter((cell) => cell.closest('table') === table);
+		if (cells.length === 1) table.replaceWith(...cells[0].childNodes);
 	}
 	return hasMarkup(body) ? toMarkdown(body, { escape: true }) : null;
 }
