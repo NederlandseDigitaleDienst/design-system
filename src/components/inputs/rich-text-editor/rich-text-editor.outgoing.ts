@@ -27,7 +27,7 @@ const HEADINGS = /^ATXHeading[1-6]$/;
 /** A list or task marker with nothing after it. Right under a line of text
  *  Markdown reads it as more of that text, or `- ` as a line that makes it a
  *  heading, but the editor shows a bullet, and that is what was meant. */
-const EMPTY_ITEM_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]*)?$/;
+const EMPTY_ITEM_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?$/;
 /** A line that starts a list item of its own. */
 const ITEM_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
 
@@ -74,7 +74,7 @@ function emptyBlock(state: EditorState, node: SyntaxNode): boolean {
 	const text = state.sliceDoc(node.from, node.to);
 	if (node.name === 'ListItem') {
 		const mark = node.getChild('ListMark');
-		return !!mark && !bareMark(state, node) && !state.sliceDoc(mark.to, node.to).replace(/^\s*\[[ xX]\]/, '').trim();
+		return !!mark && !bareMark(state, node) && !state.sliceDoc(mark.to, node.to).replace(/^\s*\[[ xX]\](?=[ \t])/, '').trim();
 	}
 	if (HEADINGS.test(node.name)) return !text.replace(/^#{1,6}/, '').replace(/(?:^|\s)#+\s*$/, '').trim();
 	if (node.name === 'Blockquote') return !text.replace(/^[ \t]*>/gm, '').trim();

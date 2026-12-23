@@ -130,6 +130,7 @@ describe('nldd-rich-text-editor: the text to send', () => {
 		['a task or bullet whose text comes after an empty line, as the editor shows it', '- [ ] \n\n  vervolg\n- \n\n  ook', '- [ ] vervolg\n- ook'],
 		['a numbered item whose text comes after an empty line', '1. \n\n   vervolg', '1. vervolg'],
 		['empty lines at the start go', '\n  \nHallo', 'Hallo'],
+		['a box without a space after it as the text it is, as the editor shows it', '- [ ]\n  vervolg\n- [x]', '- [ ]\n  vervolg\n- [x]'],
 		['an empty item before the next item goes', '- \n\n- b', '- b'],
 		['a ticked one too', '- [x] \n  vervolg', '- [x] vervolg'],
 		['an empty bullet under text with its text under it gets that text, and makes no heading', 'Dakisolatie\n- \n  vervolg', 'Dakisolatie\n- vervolg'],
