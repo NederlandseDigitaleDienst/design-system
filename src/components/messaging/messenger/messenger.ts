@@ -183,11 +183,19 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.addEventListener('input', this._handleInput);
 	}
 
-	/** Safari gives a button no focus on a click: a click in `closed` counts as
-	 *  focus there, so the field takes it as `closed` goes. */
+	/** Safari gives a button no focus on a click: a click on a control in
+	 *  `closed` counts as focus there, so the field takes it as `closed` goes.
+	 *  A click on its text does not. */
 	private _handleClick = (event: MouseEvent): void => {
-		const closed = event.target instanceof Element ? event.target.closest('[slot="closed"]') : null;
-		if (closed?.parentElement === this && !closed.matches(':focus-within')) this._focusWasInClosed = true;
+		const path = event.composedPath();
+		const at = path.findIndex((node) => node instanceof Element && node.slot === 'closed' && node.parentElement === this);
+		if (at < 0 || (path[at] as Element).matches(':focus-within')) return;
+		if (path.slice(0, at + 1).some((node) => node instanceof HTMLElement && node.tabIndex >= 0)) this._focusWasInClosed = true;
+	};
+
+	/** A press anywhere else, which may move no focus, ends that. */
+	private _handlePointerDownAnywhere = (event: PointerEvent): void => {
+		if (!event.composedPath().some((node) => node instanceof Element && node.slot === 'closed' && node.parentElement === this)) this._focusWasInClosed = false;
 	};
 
 	private _handleFocusIn = (event: FocusEvent): void => {
@@ -297,6 +305,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		super.connectedCallback();
 		this._inPage = this.parentElement?.localName === 'nldd-page';
 		this._lowScreen.addEventListener('change', this._handleResize);
+		document.addEventListener('pointerdown', this._handlePointerDownAnywhere, true);
 		// Moved in the DOM: `firstUpdated` does not come again, and the pane it
 		// lends starts at the top again.
 		if (this.hasUpdated) {
@@ -317,6 +326,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		this._lowScreen.removeEventListener('change', this._handleResize);
+		document.removeEventListener('pointerdown', this._handlePointerDownAnywhere, true);
 		this._resize?.disconnect();
 		this._resize = null;
 		this._holding?.holdOverscroll(this, false);

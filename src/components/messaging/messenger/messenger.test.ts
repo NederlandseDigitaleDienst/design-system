@@ -868,6 +868,27 @@ describe('nldd-messenger', () => {
 		expect(document.activeElement).toBe(messenger().querySelector('nldd-message-composer'));
 	});
 
+	it('gives the field no focus as closed goes later, after a click on the text in closed or a press elsewhere', async () => {
+		await make(markup(1, 'height="400px" closed'));
+		messenger().insertAdjacentHTML('beforeend', '<div slot="closed"><p>Dit gesprek is gesloten.</p><button>Bekijk</button></div>');
+		const closed = messenger().querySelector<HTMLElement>('[slot="closed"]')!;
+		await waitForUpdate(messenger());
+		const reopen = async () => {
+			messenger().closed = false;
+			await waitForUpdate(messenger());
+			expect(document.activeElement).not.toBe(messenger().querySelector('nldd-message-composer'));
+			messenger().closed = true;
+			await waitForUpdate(messenger());
+		};
+		// A click on the text moves no focus, and is no press on a control.
+		closed.querySelector('p')!.click();
+		await reopen();
+		// A button that opens something else, as in Safari, and then a press elsewhere.
+		closed.querySelector('button')!.click();
+		document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+		await reopen();
+	});
+
 	it('leaves the focus where it went when it left the messenger before closed goes', async () => {
 		await make(markup(1, 'height="400px" closed'));
 		messenger().insertAdjacentHTML('beforeend', '<button slot="closed">Hier verdergaan</button>');
