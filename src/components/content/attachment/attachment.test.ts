@@ -17,10 +17,13 @@ describe('nldd-attachment', () => {
 	});
 
 	it('hands the focus on when the button to try again goes', async () => {
-		for (const dismissible of [true, false]) {
-			const composer = await fixture<HTMLElement>(`<nldd-message-composer><nldd-attachment slot="attachments" text="Offerte.pdf" invalid retryable ${dismissible ? 'dismissible' : ''}></nldd-attachment></nldd-message-composer>`);
+		await loadTokens();
+		for (const [dismissible, text] of [[true, 'Offerte.pdf'], [false, 'Offerte.pdf'], [true, 'Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf']] as const) {
+			const composer = await fixture<HTMLElement>(`<nldd-message-composer><nldd-attachment slot="attachments" text="${text}" invalid retryable ${dismissible ? 'dismissible' : ''}></nldd-attachment></nldd-message-composer>`);
 			el = composer.querySelector('nldd-attachment')!;
+			composer.style.width = '320px';
 			await waitForUpdate(el);
+			if (text.length > 20) await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.tabIndex).toBe(0));
 			$('.attachment__retry-button')!.focus();
 			el.invalid = false;
 			await waitForUpdate(el);
@@ -289,12 +292,27 @@ describe('nldd-attachment', () => {
 		expect(main().hasAttribute('tabindex')).toBe(false);
 	});
 
-	it('focuses a cut name without a link, as the first it can', async () => {
+	it('focuses a cut name without a link only when it has nothing else to focus', async () => {
 		await loadTokens();
 		el = await fixture('<nldd-attachment text="Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf"></nldd-attachment>');
 		await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.tabIndex).toBe(0));
 		el.focus();
 		expect(el.shadowRoot!.activeElement?.classList.contains('attachment__main')).toBe(true);
+		el.dismissible = true;
+		await el.updateComplete;
+		el.focus();
+		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
+	});
+
+	it('hands the focus on when a cut name it had fits again', async () => {
+		await loadTokens();
+		el = await fixture('<nldd-attachment text="Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf" dismissible></nldd-attachment>');
+		await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.tabIndex).toBe(0));
+		$<HTMLElement>('.attachment__main')!.focus();
+		el.text = 'Offerte.pdf';
+		await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.hasAttribute('tabindex')).toBe(false));
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
 	});
 
 	it('focuses the link, or else the cross', async () => {

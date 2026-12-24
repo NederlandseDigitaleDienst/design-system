@@ -1470,7 +1470,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		});
 	}
 
-	/** Empties the live region once its text was said. */
+	/** The timer of `_emptyLater`. */
 	private _emptyTimer = 0;
 
 	/** What the live region said last, and whether it went with a no-break space. */

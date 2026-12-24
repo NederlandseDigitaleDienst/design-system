@@ -61,7 +61,7 @@
  * @attr {string} download - Saves the file instead of opening it; only with `href`. The value is the file name it gets, and without one the browser takes it from the URL. Needed for a `blob:` URL, which is not opened.
  * @attr {object} translations - Override the texts of the buttons, the states and the link hints. Unset keys fall back to Dutch.
  *
- * @method focus() - Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again
+ * @method focus() - Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again, or else a name that is cut short
  *
  * @fires dismiss - When the user presses the cross. It bubbles, so the composer around it can keep focus near. Remove the attachment yourself.
  * @fires retry - When the user presses the button to try again. It bubbles.
@@ -258,7 +258,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		super.updated(changed);
 		this._watchName(changed.has('text'));
 		this._renderSheet();
-		if (this._focused && this.isConnected && !this._focused.isConnected) this._handOnFocus();
+		if (this._focused && this.isConnected && (!this._focused.isConnected || this._lostTabStop(this._focused))) this._handOnFocus();
 	}
 
 	/** Renders the sheet in `<body>` once it is made, while the attachment is
@@ -279,6 +279,11 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		render(describeSheetTemplate(this), this._describeSheetRoot);
 	}
 
+	/** A cut name that had the focus and fits again: it takes no focus now. */
+	private _lostTabStop(element: Element): boolean {
+		return element.localName === 'div' && element.classList.contains('attachment__main') && !element.hasAttribute('tabindex');
+	}
+
 	override focus(options?: FocusOptions): void {
 		this._focusTarget()?.focus(options);
 	}
@@ -294,7 +299,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	}
 
 	private _focusTarget(): HTMLElement | undefined {
-		return ['a.attachment__main', '.attachment__main[tabindex]', '.attachment__dismiss-button nldd-icon-button', '.attachment__alt-button nldd-button', '.attachment__retry-button']
+		// The cut name last: it shows the name whole, and does nothing.
+		return ['a.attachment__main', '.attachment__dismiss-button nldd-icon-button', '.attachment__alt-button nldd-button', '.attachment__retry-button', '.attachment__main[tabindex]']
 			.map((selector) => this.shadowRoot?.querySelector<HTMLElement>(selector))
 			.find((target): target is HTMLElement => Boolean(target));
 	}

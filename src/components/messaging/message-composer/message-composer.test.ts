@@ -2006,6 +2006,20 @@ describe('nldd-message-composer', () => {
 			expect(document.activeElement).toBe(second);
 		});
 
+		it('moves focus to the cross of the next attachment, also when its name is cut', async () => {
+			await loadTokens();
+			el = await fixture(withFiles('Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf', 'Besluit warmtepomp met bijlagen en tekeningen, versie 2.pdf'));
+			el.style.width = '320px';
+			await waitForUpdate(el);
+			const [first, second] = el.querySelectorAll('nldd-attachment');
+			await vi.waitFor(() => expect(second.shadowRoot!.querySelector<HTMLElement>('.attachment__main')!.tabIndex).toBe(0));
+			el.addEventListener('dismiss', (event) => (event.target as HTMLElement).remove());
+			cross(first).focus();
+			cross(first).click();
+			await waitForUpdate(el);
+			expect(second.shadowRoot!.activeElement).toBe(cross(second));
+		});
+
 		it('moves focus past an attachment that has nothing to focus', async () => {
 			el = await fixture('<nldd-message-composer><nldd-attachment slot="attachments" text="a.pdf" dismissible></nldd-attachment><nldd-attachment slot="attachments" text="b.pdf" loading></nldd-attachment></nldd-message-composer>');
 			await waitForUpdate(el);

@@ -1216,7 +1216,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._dismissed = null;
 		// Focus that the app or the user put somewhere else in the meantime stays there.
 		if (!focusIsNowhere()) return;
-		// One without a button or a link, such as while it uploads, takes no focus.
+		// One without a button or a link, such as while it uploads, takes no focus,
+		// unless its name is cut short.
 		if (!neighbors.some((neighbor) => neighbor.isConnected && focusFirstWithin(neighbor))) this.focus();
 		ignoreHeldKey();
 	}
