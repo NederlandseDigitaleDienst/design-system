@@ -391,7 +391,8 @@ const removeEditor = (event: Event) => {
 };
 const saveMarkdownAndRemoveEditor = (event: Event) => {
 	saveMarkdown(event);
-	removeEditor(event);
+	// An app that cancels to stay editing, as the save failed, keeps the editor.
+	if (!event.defaultPrevented) removeEditor(event);
 };
 
 export const MetEenEditor = {
@@ -406,7 +407,7 @@ export const MetEenEditor = {
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet er dan een in `editor` zodra het bericht `editing` wordt, en haal hem weg bij `edit-save` en `edit-cancel`: een editor in elk bericht maakt een lang gesprek traag. Geef hem dezelfde werkbalk als de composer, in zijn eigen slot `toolbar`. Het bericht geeft die werkbalk de maat `sm`, zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Bewaar of annuleer, en bewerk het bericht opnieuw via zijn menu.' } },
+		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet er dan een in `editor` zodra het bericht `editing` wordt, en haal hem weg bij een `edit-save` die je niet annuleert en bij `edit-cancel`: een editor in elk bericht maakt een lang gesprek traag. Geef hem dezelfde werkbalk als de composer, in zijn eigen slot `toolbar`. Het bericht geeft die werkbalk de maat `sm`, zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Bewaar of annuleer, en bewerk het bericht opnieuw via zijn menu.' } },
 	},
 };
 
