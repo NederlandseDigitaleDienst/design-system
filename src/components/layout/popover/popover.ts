@@ -216,10 +216,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this.addEventListener('toggle', this._handleToggle);
 		this.addEventListener('keydown', this._handleKeydown);
 		this.addEventListener('dismiss', this._handleDismiss);
-		document.addEventListener('pointerdown', this._handleDocumentPointerdown, true);
-		document.addEventListener('pointercancel', this._handlePointerCancel, true);
-		document.addEventListener('click', this._handleDocumentClickCapture, true);
-		document.addEventListener('click', this._handleDocumentClick);
+		this._syncDocumentListeners();
 		this._anchorInvoker.setOverlay(this as unknown as InvokableOverlay);
 		this._stopWatchingAnchor = watchTrigger(this._anchorInvoker, () =>
 			this.anchorElement || !this.anchor ? null : document.getElementById(this.anchor));
@@ -242,10 +239,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this.removeEventListener('toggle', this._handleToggle);
 		this.removeEventListener('keydown', this._handleKeydown);
 		this.removeEventListener('dismiss', this._handleDismiss);
-		document.removeEventListener('pointerdown', this._handleDocumentPointerdown, true);
-		document.removeEventListener('pointercancel', this._handlePointerCancel, true);
-		document.removeEventListener('click', this._handleDocumentClickCapture, true);
-		document.removeEventListener('click', this._handleDocumentClick);
+		this._syncDocumentListeners();
 		this._stopWatchingAnchor?.();
 		this._stopWatchingAnchor = null;
 		this._smQuery?.removeEventListener('change', this._handleViewportChange);
@@ -605,25 +599,48 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		return true;
 	}
 
+	/** Whether the listeners on the document are there. */
+	private _listening = false;
+
+	/** Listens on the document while open, and after closing until the click
+	 *  of the tap that closed it is swallowed. A closed popover has nothing to
+	 *  do there, and a page can have many, as one per reaction of a message. */
+	private _syncDocumentListeners(): void {
+		const listen = this.isConnected && (this._isOpen || this._swallowNextClick);
+		if (listen === this._listening) return;
+		this._listening = listen;
+		if (listen) {
+			document.addEventListener('pointerdown', this._handleDocumentPointerdown, true);
+			document.addEventListener('pointercancel', this._handlePointerCancel, true);
+			document.addEventListener('click', this._handleDocumentClickCapture, true);
+			document.addEventListener('click', this._handleDocumentClick);
+		} else {
+			document.removeEventListener('pointerdown', this._handleDocumentPointerdown, true);
+			document.removeEventListener('pointercancel', this._handlePointerCancel, true);
+			document.removeEventListener('click', this._handleDocumentClickCapture, true);
+			document.removeEventListener('click', this._handleDocumentClick);
+		}
+	}
+
 	private _handleDocumentPointerdown = (event: PointerEvent): void => {
 		// A fresh gesture: clear a flag a previous tap set but never spent. A tap
 		// that turns into a scroll or drag ends without a click, so the flag would
 		// otherwise linger and swallow the next unrelated click anywhere on the page.
 		this._swallowNextClick = false;
-		if (!this._isOpen) return;
-		const anchorEl = this._getAnchorEl();
-		if (this._shouldAbsorbTap(event, anchorEl)) {
+		if (this._isOpen && this._shouldAbsorbTap(event, this._getAnchorEl())) {
 			event.preventDefault();
 			event.stopPropagation();
 			this._swallowNextClick = true;
 			this.hide();
 		}
+		this._syncDocumentListeners();
 	};
 
 	/** A gesture the browser canceled (a tap that became a scroll or drag) never
 	 *  produces the click that would spend the flag, so clear it here too. */
 	private _handlePointerCancel = (): void => {
 		this._swallowNextClick = false;
+		this._syncDocumentListeners();
 	};
 
 	/** Swallows the click that follows an absorbed tap, so it cannot activate
@@ -631,6 +648,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	private _handleDocumentClickCapture = (event: MouseEvent): void => {
 		if (!this._swallowNextClick) return;
 		this._swallowNextClick = false;
+		this._syncDocumentListeners();
 		event.preventDefault();
 		event.stopPropagation();
 	};
@@ -676,6 +694,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		const toggleEvent = event as ToggleEvent;
 		this._isOpen = toggleEvent.newState === 'open';
 		this.open = this._isOpen;
+		this._syncDocumentListeners();
 
 		this._updateAnchorAria(this._isOpen);
 

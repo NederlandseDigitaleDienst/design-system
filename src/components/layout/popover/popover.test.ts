@@ -1039,6 +1039,26 @@ describe('nldd-popover slikt de eerste tik op klein scherm', () => {
 		expect(click.defaultPrevented).toBe(false);
 	});
 
+	it('luistert alleen op het document zolang hij open is, want een pagina kan er veel hebben', async () => {
+		const added = vi.spyOn(document, 'addEventListener');
+		const removed = vi.spyOn(document, 'removeEventListener');
+		const { wrapper, popover } = await openOnSm();
+		el = wrapper;
+		const count = (spy: typeof added) => spy.mock.calls.filter(([type, handler]) =>
+			['pointerdown', 'pointercancel', 'click'].includes(type) && Object.values(popover).includes(handler)).length;
+		expect(count(added)).toBe(4);
+		popover.hide();
+		await waitForUpdate(popover);
+		expect(count(removed)).toBe(4);
+		added.mockClear();
+		const closed = await fixture<NLDDPopover>('<nldd-popover accessible-label="t"></nldd-popover>');
+		await waitForUpdate(closed);
+		expect(added.mock.calls.filter(([type, handler]) => ['pointerdown', 'click'].includes(type) && Object.values(closed).includes(handler))).toEqual([]);
+		cleanup(closed);
+		added.mockRestore();
+		removed.mockRestore();
+	});
+
 	it('negeert een inhoudsmaat als breedte en houdt de standaardbreedte', async () => {
 		el = await fixture('<nldd-popover width="fit-content" accessible-label="t"></nldd-popover>');
 		await waitForUpdate(el);
