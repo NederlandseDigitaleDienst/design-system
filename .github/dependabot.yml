@@ -91,6 +91,17 @@ updates:
       prefix: build
       include: scope
 
+  # The actions inside the upgrade action, which the entry below does not read. A team gets them too.
+  - package-ecosystem: github-actions
+    directory: /upgrade
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: build
+      include: scope
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

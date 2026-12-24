@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Laat eerst een eigenaar van je organisatie de app [NLDD Designsysteem](https://github.com/apps/nldd-designsysteem) op je repository installeren. Zonder de app kan het designsysteem geen pull request openen, en dan wordt dit verzoek geweigerd.
+        Laat eerst een eigenaar van je organisatie de app [NLDD Designsysteem](https://github.com/apps/nldd-designsysteem) op je repository installeren. Zonder de app kan het designsysteem geen pull request openen, en dan wordt dit verzoek geweigerd. Je hebt zelf schrijfrechten op de repository nodig, en die moet openbaar zijn.
 
         Na het insturen maakt een workflow er een pull request van op `fleet.json`. De beheerders van het designsysteem kijken die na.
   - type: input

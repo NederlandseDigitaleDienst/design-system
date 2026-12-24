@@ -17,6 +17,9 @@ describe('fleet.json', () => {
 		]);
 		assert.deepEqual(fleetErrors(fleet({ repository: 'o/a', build: 'make' })), ['repositories[0] needs both "build" and "site", or neither.']);
 		assert.deepEqual(fleetErrors(fleet({ repository: 'o/a' }, { repository: 'O/A' })), ['O/A is on the list twice.']);
+		for (const site of ['../andere', '/etc', 'dist/../..', '~/x']) assert.deepEqual(fleetErrors(fleet({ repository: 'o/a', build: 'make', site })), ['repositories[0].site is a directory in the repository.']);
+		assert.deepEqual(fleetErrors(fleet({ repository: 'o/a', build: 'make\nrm x', site: 'dist' })), ['repositories[0].build is one line.']);
+		assert.equal(fleetErrors(fleet({ repository: 'o/..' })).length, 1);
 		assert.match(fleetErrors(fleet({ repository: 'o/b' }, { repository: 'o/a' })).join(), /alphabetical/);
 		assert.deepEqual(fleetErrors({ list: [] }), ['fleet.json holds an object with a list "repositories".']);
 	});

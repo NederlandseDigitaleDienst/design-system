@@ -14,6 +14,8 @@ name: Upgrade the fleet
 # may say, and the README shows the list. The rest is a variable of this
 # repository or a secret of its environment `fleet`:
 #
+#   NLDD_FLEET_AUTOMATIC        variable   `true` lets a release and the Monday run start the fleet by
+#                                          themselves. Without it only a person starts it, by hand
 #   NLDD_FLEET_APP_CLIENT_ID    variable   the GitHub App that opens the pull requests,
 #   NLDD_FLEET_APP_ID           variable   its numeric id, for the job that links issues back,
 #   NLDD_FLEET_APP_KEY          secret     and its private key
@@ -28,7 +30,8 @@ name: Upgrade the fleet
 #
 # The app is installed once per organization, by an owner who picks the
 # repositories. A repository on the list where it is not installed fails on its
-# own and holds up no other.
+# own and holds up no other. A private repository is refused: the log and the
+# artifacts of a run here are public. Such a team runs the action itself.
 #
 # Run by hand, it takes one repository that need not be on the list, and with
 # from_source the command of main before its release. A change on a branch is
@@ -67,7 +70,10 @@ permissions:
 jobs:
   # The list to run, from fleet.json: every entry, or the one repository asked for by hand.
   list:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.NLDD_FLEET_AUTOMATIC == 'true' &&
+       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     outputs:
       targets: ${{ steps.list.outputs.targets }}
@@ -78,15 +84,23 @@ jobs:
           sparse-checkout: |
             fleet.json
             scripts/lib/fleet.js
+            scripts/lib/previous-release.js
           sparse-checkout-cone-mode: false
 
       # After a release only a minor or a major goes out at once: under 1.0 a minor is what may break.
+      # Held against the release that started this run, and not against the latest on npm: a patch can
+      # follow a minor before this runs, and then both runs would see a patch.
       - id: release
         if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
         run: |
-          read -r previous latest < <(npm view @nldd/design-system versions --json | jq --raw-output '[.[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))] | .[-2:] | join(" ")')
-          if [ "${previous%.*}" = "${latest%.*}" ]; then
-            echo "$latest is a patch of $previous: it goes out on Monday."
+          set -o pipefail
+          released="$(gh api --header 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$COMMIT" | jq --raw-output .version)"
+          previous="$(npm view @nldd/design-system versions --json | node scripts/lib/previous-release.js "$released")"
+          if [ "${previous%.*}" = "${released%.*}" ]; then
+            echo "$released is a patch of $previous: it goes out on Monday."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -102,6 +116,8 @@ jobs:
             const errors = fleetErrors(fleet);
             if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
             const only = process.env.ONLY;
+            const wrong = only ? fleetErrors({ repositories: [{ repository: only }] }) : [];
+            if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }
             const all = fleetMatrix(fleet);
             const named = all.find(({ repository }) => repository.toLowerCase() === only?.toLowerCase());
             const targets = process.env.SKIP ? [] : only ? [named ?? fleetMatrix({ repositories: [{ repository: only }] })[0]] : all;
@@ -179,6 +195,7 @@ jobs:
           private-key: ${{ secrets.NLDD_FLEET_APP_KEY }}
           owner: NederlandseDigitaleDienst
           repositories: design-system
+          permission-issues: write
 
       # What a model reads is put on disk here, by the step that holds a token. The model itself
       # gets none: a run that can post issues needs no one else to hold that key.
@@ -186,18 +203,18 @@ jobs:
         id: gather
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN || secrets.ANTHROPIC_API_KEY }}
+          HAS_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
           FINDINGS: ${{ runner.temp }}/findings
           WORK: ${{ runner.temp }}/dedupe
         run: |
           mkdir -p "$WORK"
           echo '{}' > "$WORK/decisions.json"
-          if [ -z "$KEY" ] || ! find "$FINDINGS" -name '*.json' ! -name source.json | grep -q .; then
+          if [ "$HAS_KEY" != true ] || ! find "$FINDINGS" -name '*.json' ! -name source.json | grep -q .; then
             exit 0
           fi
           since="$(date --utc --date '90 days ago' +%Y-%m-%dT%H:%M:%SZ)"
           gh api --paginate --slurp "repos/NederlandseDigitaleDienst/design-system/issues?state=all&since=$since&per_page=100" |
-            jq '[.[][] | select(.pull_request | not) | {number, title, state, body: ((.body // "") | .[0:1500])}]' > "$WORK/issues.json"
+            jq '[.[][] | select(.pull_request | not) | {number, title, state, body: ((.body // "") | .[0:1500]), author: .user.login, association: .author_association}]' > "$WORK/issues.json"
           find "$FINDINGS" -name '*.json' ! -name source.json -exec cat {} + | jq --slurp 'unique_by(.fingerprint) | map({fingerprint, title, body})' > "$WORK/findings.json"
           echo 'decide=true' >> "$GITHUB_OUTPUT"
 
@@ -209,7 +226,7 @@ jobs:
           node upgrade/tools/node_modules/@anthropic-ai/claude-code/install.cjs
 
       # A model reads the findings next to the issues and says which say the same in other words.
-      # It only reads, and writes one file; the script after it does the posting.
+      # It has no tools: duplicates.mjs says why, and checks the answer. The script after it does the posting.
       - name: Which findings an issue says already
         if: steps.gather.outputs.decide == 'true'
         env:
@@ -219,10 +236,9 @@ jobs:
           MODEL: ${{ vars.NLDD_FLEET_MODEL || 'claude-opus-5-6' }}
         run: |
           cd "$WORK"
-          "$GITHUB_WORKSPACE/upgrade/tools/node_modules/.bin/claude" --print --model "$MODEL" --restricted --strict-mcp-config --tools Read Write --allowedTools Read Write \
-            "findings.json holds problems found in the design system, issues.json the issues of its repository of the last ninety days. For each finding, decide whether an issue says the same problem, in other words too: the same component doing the same wrong thing. Write decisions.json: an object from the fingerprint of a finding to the number of that issue, for those findings only. Leave out a finding no issue covers. When in doubt, leave it out: a new issue is better than one that mixes two problems." ||
-            echo '{}' > decisions.json
-          jq --exit-status 'type == "object"' decisions.json > /dev/null || echo '{}' > decisions.json
+          node "$GITHUB_WORKSPACE/upgrade/duplicates.mjs" question issues.json findings.json > question.txt
+          "$GITHUB_WORKSPACE/upgrade/tools/node_modules/.bin/claude" --print --model "$MODEL" --restricted --strict-mcp-config --tools "" < question.txt > answer.txt || : > answer.txt
+          node "$GITHUB_WORKSPACE/upgrade/duplicates.mjs" answer issues.json findings.json answer.txt > decisions.json
 
       - name: File the findings and tell the pull requests
         env:
@@ -231,5 +247,6 @@ jobs:
           APP_KEY: ${{ secrets.NLDD_FLEET_APP_KEY }}
           VERSION: ${{ inputs.version || 'latest' }}
         run: |
+          set -o pipefail
           version="$(npm view "@nldd/design-system@$VERSION" version)"
           node upgrade/file-issues.mjs "$RUNNER_TEMP/findings" "$version" "$RUNNER_TEMP/dedupe/decisions.json" | tee -a "$GITHUB_STEP_SUMMARY"

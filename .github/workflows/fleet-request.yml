@@ -4,7 +4,9 @@ name: Fleet request
 #
 # The app on the repository is the consent: only an owner of its organization
 # can install it. So the request is checked by making a token of the app for
-# that repository, which fails where the app is not. That needs the key of the
+# that repository, which fails where the app is not, and by asking whether who
+# opened the issue may write there: anyone can open one here, and the command in
+# it runs for that repository. That token can only read. This needs the key of the
 # app, so this runs in the environment `fleet`, as the fleet does; an issue
 # event runs on main, which is what the environment allows.
 #
@@ -66,13 +68,34 @@ jobs:
           private-key: ${{ secrets.NLDD_FLEET_APP_KEY }}
           owner: ${{ steps.entry.outputs.owner }}
           repositories: ${{ steps.entry.outputs.name }}
+          permission-metadata: read
 
-      - name: Say that the app is missing
-        if: steps.app.outcome != 'success'
+      # Without access the answer is the same as without the app: what is installed where, and what a
+      # private repository is called, is not for everyone.
+      - name: May the one who asks write there
+        id: access
+        if: steps.app.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPOSITORY: ${{ steps.entry.outputs.repository }}
+          ASKED_BY: ${{ github.event.issue.user.login }}
+        run: |
+          permission="$(gh api "repos/$REPOSITORY/collaborators/$ASKED_BY/permission" --jq .permission || true)"
+          private="$(gh api "repos/$REPOSITORY" --jq .private || true)"
+          case "$permission" in admin | write) echo 'ok=true' >> "$GITHUB_OUTPUT" ;; esac
+          echo "private=$private" >> "$GITHUB_OUTPUT"
+
+      - name: Say what is missing
+        if: steps.access.outputs.ok != 'true' || steps.access.outputs.private != 'false'
         env:
           REPOSITORY: ${{ steps.entry.outputs.repository }}
+          MAY_WRITE: ${{ steps.access.outputs.ok }}
         run: |
-          printf 'De app [NLDD Designsysteem](https://github.com/apps/nldd-designsysteem) staat niet op `%s`. Laat een eigenaar van de organisatie hem installeren, en pas daarna dit issue aan: dan probeer ik het opnieuw.\n' "$REPOSITORY" > comment.md
+          if [ "$MAY_WRITE" = true ]; then
+            printf '`%s` is besloten, en de runs van de vloot zijn openbaar. Gebruik de action in een eigen workflow: https://design.digitaledienst.overheid.nl/handleidingen/upgraden/\n' "$REPOSITORY" > comment.md
+          else
+            printf 'De app [NLDD Designsysteem](https://github.com/apps/nldd-designsysteem) staat niet op `%s`, of je hebt daar geen schrijfrechten. Laat een eigenaar van de organisatie de app installeren, of iemand van het team het verzoek doen, en pas daarna dit issue aan: dan probeer ik het opnieuw.\n' "$REPOSITORY" > comment.md
+          fi
           gh issue comment "$NUMBER" --body-file comment.md
           exit 1
 

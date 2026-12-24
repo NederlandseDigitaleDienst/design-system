@@ -16,7 +16,10 @@ export const FIELDS = {
 	site: { type: 'string', text: 'the directory `build` writes to' },
 };
 
-const REPOSITORY = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+const REPOSITORY = /^[A-Za-z0-9-]+\/(?!\.{1,2}$)[A-Za-z0-9._-]+$/;
+
+/** A directory in the project: not from the root of the disk, and not above the project. */
+const isInside = (path) => !/^[/~]|\\/.test(path) && !path.split('/').includes('..');
 
 /** The order of the list: by name, without regard to case. One comparison, so the check and the form agree. */
 export const byRepository = (a, b) => {
@@ -42,6 +45,8 @@ export function fleetErrors(fleet) {
 		if (typeof entry.repository !== 'string' || !REPOSITORY.test(entry.repository)) errors.push(`${at}.repository is owner/name, such as NederlandseDigitaleDienst/design-system.`);
 		else if (seen.has(entry.repository.toLowerCase())) errors.push(`${entry.repository} is on the list twice.`);
 		else seen.add(entry.repository.toLowerCase());
+		if (typeof entry.site === 'string' && !isInside(entry.site)) errors.push(`${at}.site is a directory in the repository.`);
+		if (typeof entry.build === 'string' && /[\r\n]/.test(entry.build)) errors.push(`${at}.build is one line.`);
 		if (Boolean(entry.build) !== Boolean(entry.site)) errors.push(`${at} needs both "build" and "site", or neither.`);
 	});
 	const named = fleet.repositories.map((entry) => ({ repository: String(entry?.repository ?? '') }));
