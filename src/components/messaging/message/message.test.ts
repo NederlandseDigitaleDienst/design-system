@@ -502,6 +502,28 @@ describe('nldd-message', () => {
 			await vi.waitFor(() => expect(button()).not.toBeNull());
 		});
 
+		it('folds a text that streams in, line by line, once it is longer than twenty lines', async () => {
+			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Assistent">${lines(1)}</nldd-message>`);
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			for (let i = 1; i < 30; i++) {
+				el.insertAdjacentHTML('beforeend', `<p style="margin: 0">Regel ${i}</p>`);
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+			}
+			await vi.waitFor(() => expect(button()).not.toBeNull());
+		});
+
+		it('lays out a plain message for a streamed piece only when its height changes', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message variant="plain" author="Assistent"><p style="margin: 0">Hallo</p></nldd-message>');
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			const measure = vi.spyOn(el, '_measureMetadata');
+			const text = el.querySelector('p')!.firstChild as Text;
+			for (const piece of [' en', ' welkom', ' terug']) {
+				text.appendData(piece);
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			}
+			expect(measure).not.toHaveBeenCalled();
+		});
+
 		it('does not open for the focus in a source or a quote, which are not cut off', async () => {
 			el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk">${lines(40)}<a slot="footer" href="#bron">Bron</a></nldd-message>`);
 			await vi.waitFor(() => expect(button()).not.toBeNull());

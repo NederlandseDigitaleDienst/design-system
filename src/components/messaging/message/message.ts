@@ -854,7 +854,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	private _readText = (): void => {
 		this._hasText = holdsText(slottedNodes(this));
-		if (this.hasUpdated) this._scheduleMeasure();
+		// Only a bubble has its time beside the last line, which a change can
+		// widen at the same height. What else is measured follows the height,
+		// and the text observer sees that after the layout: streamed text would
+		// otherwise lay out the page for every piece.
+		if (this.hasUpdated && this._shownVariant === 'bubble') this._scheduleMeasure();
 	};
 
 	private get _content(): Node[] {
