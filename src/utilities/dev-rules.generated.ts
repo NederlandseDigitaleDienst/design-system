@@ -666,6 +666,12 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message-composer:state(own-button-size-overwritten)"
 	},
 	{
+		"id": "message-list-no-other-children",
+		"message": "nldd-message-list reads its messages and markers as its own children: one inside another element is not grouped, announced or reached with the arrow keys.",
+		"context": "nldd-message-list",
+		"report": ":has(> :not(nldd-message, nldd-message-list-marker))"
+	},
+	{
 		"id": "modal-dialog-destructive-goes-last",
 		"message": "Put the way out above the destructive action: reaching it should not mean passing the button to avoid.",
 		"context": "nldd-modal-dialog > [slot=\"actions\"][appearance=\"destructive\"] + [slot=\"actions\"]"

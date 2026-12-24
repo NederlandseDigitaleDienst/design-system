@@ -523,6 +523,10 @@ Wat jij nog moet doen: een `accessible-label` op de lijst en op de composer die 
 
 ## Regels
 
+`nldd lint` controleert dit:
+
+- `message-list-no-other-children`: nldd-message-list reads its messages and markers as its own children: one inside another element is not grouped, announced or reached with the arrow keys.
+
 Hints: zo is het bedoeld. Die laten niets falen.
 
 - `attachment-needs-alt`: Give an image in a message the `alt` its sender wrote: without it a screen reader hears only the file name. Let them write it with `describable` on the attachment in the composer, and send it along.
