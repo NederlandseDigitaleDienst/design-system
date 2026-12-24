@@ -8,13 +8,17 @@ Before you stop, run what the project's own CI runs on a pull request, where tha
 read .github/workflows for it. A check that fails now is broken by the upgrade: fix it, also where the fix is in
 the project's own scripts or configuration, with the smallest change that makes it pass, and name it in the choices.
 
-Leave the report as it is: the command writes it again after you. Write {WORK}/keuzes.md instead: a list
-in Dutch, without a title, for the people who review the pull request. They compare it with their default branch, which is
-on {FROM}, so say what differs from that and not from an earlier state of this branch. One item per choice, of one
-or two short sentences: what you chose and why, and where to look. First what someone sees on the page. Then what you left,
-and what of the project's CI still fails or could not run. Leave out what follows from the changelog, what changes
-nothing, what passed, and how you worked. If the file is there already, it holds the choices of an earlier run: make
-it one list of how the pull request stands now, with what still holds in it and what no longer does out of it.
+Leave the report as it is: the command writes it again after you. Write {WORK}/keuzes.md instead: a list in Dutch,
+without a title, for the people who review the pull request. They compare it with their default branch, which is on
+{FROM}, so say what differs from that and not from an earlier state of this branch. A choice is in it for one of three
+reasons: the page looks or works differently, they could well want it otherwise, or a check of their CI still fails.
+An upgrade has a few of those, often none, and seldom more than four. One item per choice, of one or two short
+sentences: what you chose and why, and the file. What someone sees on the page comes first. Leave out an edit nobody
+sees, such as an element around a text, what follows from the changelog, what passed, how you worked, and what your
+sandbox could not run or show: after you, their CI runs on the pull request, and pictures of before and after come
+under it. What you wrote as a finding needs no item, unless you worked around it. If the file is there already, it
+holds the choices of an earlier run: make it one list of how the pull request stands now, with what still holds in it
+and what no longer does out of it.
 This may be a pull request that was open: then the team and an earlier agent worked here before you. Keep what they did.
 
 Where the design system itself stands in the way, write a finding in {WORK}/issues/, one file per finding, for an

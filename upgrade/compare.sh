@@ -17,7 +17,10 @@ fi
 
 git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
 for version in before after; do
-	(cd "$TOOLS/$version" && confine "$TOOLS/$version" -- sh -c "$BUILD")
+	if ! (cd "$TOOLS/$version" && confine "$TOOLS/$version" -- sh -c "$BUILD"); then
+		echo "::warning::The site did not build ($version the upgrade), so the pull request has no pictures. The command: ${BUILD//$'\n'/ }"
+		exit 0
+	fi
 done
 PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/compare" -- \
 	nldd compare "$TOOLS/before/$SITE" "$TOOLS/after/$SITE" --out "$TOOLS/compare" --report "$TOOLS/compare/compare.md" --playwright "$TOOLS/browser/node_modules/playwright"

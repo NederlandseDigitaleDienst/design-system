@@ -57,4 +57,10 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		const { stdout } = run(`confine -- sh -c 'echo "[$GH_TOKEN][$GITHUB_ENV]"; echo kept > "$HOME/.npm/x"'\nconfine -- sh -c 'cat "$HOME/.npm/x"'`);
 		assert.equal(stdout, '[][]\nkept\n');
 	});
+
+	it('has a temporary directory a build may write to, under the name the runner gives it', () => {
+		const { home, status, stderr } = run(`confine -- sh -ec 'mkdir "$RUNNER_TEMP/tool" && echo made > "$RUNNER_TEMP/tool/x"'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(existsSync(join(home, 'temp', 'tool')), false);
+	});
 });

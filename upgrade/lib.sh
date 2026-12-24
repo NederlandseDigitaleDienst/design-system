@@ -52,7 +52,8 @@ credentials() {
 # than those of the runner, so nothing left there reaches a later step. The history of the project
 # stays as it is, the files through which a step reaches the next are out of reach, and no token of
 # GitHub is in the environment. The credentials of the runner read as empty. The network stays,
-# because a build installs what it needs.
+# because a build installs what it needs. RUNNER_TEMP is /tmp there, empty and gone afterwards: the
+# one of the job is read-only, and a build that uses it as the CI of the project does would fail.
 seal() {
 	local binds=() dir file
 	for dir in .cache .npm .local; do
@@ -69,7 +70,7 @@ seal() {
 	shift
 	env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
 		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
-		PATH="$TOOLS/bin:$RUNNER_PATH" \
+		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp \
 		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp "${binds[@]}" --unshare-pid --die-with-parent -- "$@"
 }
 

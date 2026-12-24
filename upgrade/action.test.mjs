@@ -202,7 +202,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(state().prs[0].body, /## Keuzes\n\n- De kleur volgt het vlak\.[^]*_Afgewerkt door een agent: een-model, met Claude Code 2\.1\.330\._/);
 
 		assert.match(prompt, new RegExp(`upgraded to @nldd/design-system ${version.replaceAll('.', '\\.')} by`));
-		assert.match(prompt, /on 0\.20\.0, so say what differs/);
+		assert.match(prompt, /on\s+0\.20\.0, so/);
 		assert.doesNotMatch(prompt, /\{[A-Z]+\}/, 'every name is filled in');
 
 		const open = world();
@@ -256,6 +256,17 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.deepEqual(comments.map(({ id }) => id === 99), [true, false]);
 		assert.match(comments[1].body, /size="2"\nsize="display-2"/, 'the default branch on one side, the upgrade on the other');
 		assert.match(comments[1].body, new RegExp(`!\\[Start\\]\\(https://github\\.com/team/app/raw/${git('rev-parse', 'refs/nldd/pictures')}/start\\.png\\)`));
+	});
+
+	it('says it in the run when the site does not build, and goes on without pictures', () => {
+		const { root, run } = world();
+		const { tools } = run();
+		const output = join(root, 'compare-output');
+		writeFileSync(output, '');
+		const { status, stdout } = spawnSync('bash', [join(action, 'compare.sh')], { env: { ...process.env, HOME: root, RUNNER_TEMP: dirname(tools), NLDD_SYSTEM_PATH: `${join(root, 'stubs')}:${process.env.PATH}`, GITHUB_OUTPUT: output, BUILD: 'exit 3', SITE: 'site' }, encoding: 'utf8' });
+		assert.equal(status, 0);
+		assert.match(stdout, /::warning::The site did not build \(before the upgrade\)[^\n]*exit 3/);
+		assert.equal(readFileSync(output, 'utf8'), '');
 	});
 
 	it('continues an open pull request: the team\'s commit stays, the default branch comes in, nothing is forced', () => {
