@@ -53173,6 +53173,15 @@
             },
             {
               "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
               "name": "helpText",
               "type": {
                 "text": "string"
@@ -53188,15 +53197,6 @@
               },
               "default": "''",
               "attribute": "error-text"
-            },
-            {
-              "kind": "field",
-              "name": "placeholder",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "placeholder"
             },
             {
               "kind": "field",
@@ -53703,6 +53703,15 @@
           ],
           "attributes": [
             {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "placeholder",
+              "description": "Placeholder text, also passed to an nldd-rich-text-editor in it"
+            },
+            {
               "name": "help-text",
               "type": {
                 "text": "string"
@@ -53719,15 +53728,6 @@
               "default": "''",
               "fieldName": "errorText",
               "description": "What is wrong with the text, under the field while `invalid`, and its description"
-            },
-            {
-              "name": "placeholder",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "placeholder",
-              "description": "Placeholder text, also passed to an nldd-rich-text-editor in it"
             },
             {
               "name": "attachable",
@@ -53955,6 +53955,15 @@
             },
             {
               "kind": "field",
+              "name": "datetime",
+              "type": {
+                "text": "string | Date"
+              },
+              "default": "''",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
               "name": "headingLevel",
               "type": {
                 "text": "HeadingLevel | null"
@@ -53962,15 +53971,6 @@
               "default": "null",
               "attribute": "heading-level",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "datetime",
-              "type": {
-                "text": "string | Date"
-              },
-              "default": "''",
-              "attribute": "datetime"
             },
             {
               "kind": "field",
@@ -54009,6 +54009,15 @@
               "description": "What it says. Replaces the moment that `moment` writes from `datetime`, and \"Nieuw\". Needed for `system`."
             },
             {
+              "name": "datetime",
+              "type": {
+                "text": "string | Date"
+              },
+              "default": "''",
+              "fieldName": "datetime",
+              "description": "For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day for `moment`: it writes \"Vandaag\", \"Gisteren\" or the date. For `system`, when it happened: its time follows the text."
+            },
+            {
               "name": "heading-level",
               "type": {
                 "text": "HeadingLevel | null"
@@ -54019,15 +54028,6 @@
                 "text": "1 | 2 | 3 | 4 | 5 | 6"
               },
               "description": "Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. A `system` marker is no heading."
-            },
-            {
-              "name": "datetime",
-              "type": {
-                "text": "string | Date"
-              },
-              "default": "''",
-              "fieldName": "datetime",
-              "description": "For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day for `moment`: it writes \"Vandaag\", \"Gisteren\" or the date. For `system`, when it happened: its time follows the text."
             },
             {
               "name": "translations",
@@ -54732,15 +54732,6 @@
             },
             {
               "kind": "field",
-              "name": "errorText",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "error-text"
-            },
-            {
-              "kind": "field",
               "name": "author",
               "type": {
                 "text": "string"
@@ -54799,13 +54790,12 @@
             },
             {
               "kind": "field",
-              "name": "reactionPopover",
+              "name": "errorText",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "attribute": "reaction-popover",
-              "reflects": true
+              "attribute": "error-text"
             },
             {
               "kind": "field",
@@ -54815,6 +54805,16 @@
               },
               "default": "'copy'",
               "attribute": "actions",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reactionPopover",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "reaction-popover",
               "reflects": true
             },
             {
@@ -55002,15 +55002,6 @@
               "description": "Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and \"Bewerkt\" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none."
             },
             {
-              "name": "error-text",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "errorText",
-              "description": "What the line under an `unsent` message says, such as why it did not arrive (default: \"Niet verstuurd\")"
-            },
-            {
               "name": "author",
               "type": {
                 "text": "string"
@@ -55065,13 +55056,13 @@
               "description": "The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts."
             },
             {
-              "name": "reaction-popover",
+              "name": "error-text",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "fieldName": "reactionPopover",
-              "description": "Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed."
+              "fieldName": "errorText",
+              "description": "What the line under an `unsent` message says, such as why it did not arrive (default: \"Niet verstuurd\")"
             },
             {
               "name": "actions",
@@ -55081,6 +55072,15 @@
               "default": "'copy'",
               "fieldName": "actions",
               "description": "What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`."
+            },
+            {
+              "name": "reaction-popover",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "reactionPopover",
+              "description": "Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed."
             },
             {
               "name": "show-actions",
@@ -55346,21 +55346,21 @@
             },
             {
               "kind": "field",
-              "name": "closedText",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "closed-text"
-            },
-            {
-              "kind": "field",
               "name": "reconnectingFailedText",
               "type": {
                 "text": "string"
               },
               "default": "''",
               "attribute": "reconnecting-failed-text"
+            },
+            {
+              "kind": "field",
+              "name": "closedText",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "closed-text"
             },
             {
               "kind": "field",
@@ -55417,15 +55417,6 @@
               "description": "'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else."
             },
             {
-              "name": "closed-text",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "closedText",
-              "description": "Why the conversation is `closed`, such as \"Je bent in een ander tabblad verdergegaan.\" (default: \"Je kunt niet meer reageren.\")"
-            },
-            {
               "name": "reconnecting-failed-text",
               "type": {
                 "text": "string"
@@ -55433,6 +55424,15 @@
               "default": "''",
               "fieldName": "reconnectingFailedText",
               "description": "What the line says once it has reconnected for 10 seconds, such as \"Verbinden lukt niet. Bel 088 123 4567.\" (default: \"Verbinden lukt niet. Probeer het later opnieuw.\")"
+            },
+            {
+              "name": "closed-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "closedText",
+              "description": "Why the conversation is `closed`, such as \"Je bent in een ander tabblad verdergegaan.\" (default: \"Je kunt niet meer reageren.\")"
             },
             {
               "name": "reconnecting",

@@ -4380,15 +4380,15 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 | `variant` | `'bubble'\|'plain'` | `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one. |
 | `outgoing` | `boolean` | A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar. |
 | `continued` | `boolean` | Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and "Bewerkt" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none. |
-| `error-text` | `string` | What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd") |
 | `author` | `string` | Who wrote the message. Shown above it, and the start of what a screen reader hears for it. |
 | `author-role` | `string` | The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it. |
 | `datetime` | `string` | When the message was sent, as an ISO date and time (`2026-12-10T14:32`), or as a `Date` in the property. Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author. |
 | `ai` | `boolean` | The message was written by an AI. Shows a label beside the author. |
 | `markdown` | `string` | The text of the message as the app keeps it, in Markdown. Editing starts from it, and copying writes it. Without it the message makes Markdown of the text in its slot, which can lose what Markdown cannot say, such as italic that starts inside a word. |
 | `reactions` | `object` | The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts. |
-| `reaction-popover` | `string` | Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed. |
+| `error-text` | `string` | What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd") |
 | `actions` | `string` | What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`. |
+| `reaction-popover` | `string` | Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed. |
 | `show-actions` | `boolean` | Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more. |
 | `busy-text` | `string` | While `busy`, what the answer is doing, beside the three dots, such as "Leest je vraag…" or the source it consults. In an nldd-message-list a screen reader hears it, at most once every few seconds. Reflected, so the list sees it also when the property is set |
 | `no-collapse` | `boolean` | Shows a long text whole, without "Toon meer": for a message that should be read in full, such as an answer to a question the user just asked |
@@ -4439,9 +4439,9 @@ The field you write a message in, as in a chat: text, a send button, and room fo
 
 | Attribute | Type | Description |
 | --- | --- | --- |
+| `placeholder` | `string` | Placeholder text, also passed to an nldd-rich-text-editor in it |
 | `help-text` | `string` | A line under the field that stays, such as that the answers of an assistant can be wrong, with the field as its description, so a screen reader hears it once |
 | `error-text` | `string` | What is wrong with the text, under the field while `invalid`, and its description |
-| `placeholder` | `string` | Placeholder text, also passed to an nldd-rich-text-editor in it |
 | `attachable` | `boolean` | Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`. |
 | `accessible-label` | `string` | The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label. |
 | `no-collapse` | `boolean` | With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom of an nldd-messenger, such as on its own under the messages of a page: collapsed, it grows downward on focus and moves what stands under it. |
@@ -4522,8 +4522,8 @@ A point in the timeline of an nldd-message-list, between its messages: a moment,
 | --- | --- | --- |
 | `variant` | `'moment'\|'new'\|'system'` | What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with "Nieuw" above the first unread message; `system`, centered text without a line for what happened, such as someone who was added |
 | `text` | `string` | What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `system`. |
-| `heading-level` | `1\|2\|3\|4\|5\|6` | Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. A `system` marker is no heading. |
 | `datetime` | `string` | For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day for `moment`: it writes "Vandaag", "Gisteren" or the date. For `system`, when it happened: its time follows the text. |
+| `heading-level` | `1\|2\|3\|4\|5\|6` | Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. A `system` marker is no heading. |
 | `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
 
 ### `<nldd-message-quote>`
@@ -4565,8 +4565,8 @@ A conversation and the field under it, in one frame: an nldd-message-list that s
 | --- | --- | --- |
 | `appearance` | `'simple'\|'box-base'\|'box-tinted'` | Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block. |
 | `height` | `string` | 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else. |
-| `closed-text` | `string` | Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.") |
 | `reconnecting-failed-text` | `string` | What the line says once it has reconnected for 10 seconds, such as "Verbinden lukt niet. Bel 088 123 4567." (default: "Verbinden lukt niet. Probeer het later opnieuw.") |
+| `closed-text` | `string` | Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.") |
 | `reconnecting` | `boolean` | The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field, with "Niet verstuurd" in red on the line |
 | `closed` | `boolean` | The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text. Also without a field, to say you can no longer reply |
 | `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
