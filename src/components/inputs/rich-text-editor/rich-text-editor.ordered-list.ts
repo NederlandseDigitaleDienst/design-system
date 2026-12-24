@@ -159,12 +159,6 @@ export function renumberOrderedLists(doc: string): RenumberChange[] {
 	return changes;
 }
 
-/** Renumbers ordered lists in the same transaction as the edit that disturbed them,
- *  so it's one atomic (single-undo) step and the caret/selection maps through it. */
-/** Whether this change can have disturbed any numbering. It can when it adds or
- *  removes a line break, or when a line it touches is (or was) an ordered item.
- *  Typing inside a paragraph cannot, and that is the common case: without this
- *  test every keystroke read the whole document out and walked every line. */
 /** What a line is to the numbering, so a change that turns one kind into another
  *  is seen. Plain text carries its quote depth: that decides what it continues. */
 function lineKind(text: string): string {
@@ -176,6 +170,10 @@ function lineKind(text: string): string {
 	return `plain${(bqPrefix.match(/>/g) ?? []).length}`;
 }
 
+/** Whether this change can have disturbed any numbering. It can when it adds or
+ *  removes a line break, or when a line it touches is (or was) an ordered item.
+ *  Typing inside a paragraph cannot, and that is the common case: without this
+ *  test every keystroke read the whole document out and walked every line. */
 function mayRenumber(tr: Transaction): boolean {
 	let may = false;
 	tr.changes.iterChanges((fromA, toA, fromB, toB, inserted) => {
@@ -195,6 +193,8 @@ function mayRenumber(tr: Transaction): boolean {
 	return may;
 }
 
+/** Renumbers ordered lists in the same transaction as the edit that disturbed them,
+ *  so it's one atomic (single-undo) step and the caret/selection maps through it. */
 export const orderedListRenumber = EditorState.transactionFilter.of((tr) => {
 	// A change from outside (a `value` the app sets, a collaborator's edit) is content
 	// as it stands: renumbering it would hand back an edit nobody made.

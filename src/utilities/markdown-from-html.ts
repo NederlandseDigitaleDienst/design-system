@@ -382,7 +382,7 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 	let last = '';
 	const all = [...nodes];
 	let previous: { node: Node; text: string } | undefined;
-	const around = surroundings(all, touches);
+	const neighbors = surroundings(all, touches);
 	for (let index = 0; index < all.length; index += 1) {
 		const node = all[index];
 		let text = '';
@@ -391,10 +391,10 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		// not bold twice.
 		const same = [node];
 		while (sign && all[index + 1] && isElement(all[index + 1]) && SIGNS[(all[index + 1] as Element).localName] === sign) same.push(all[index += 1]);
-		const following = around.following(index + 1);
-		const after = around.writer(index + 1);
-		const wrapStart = touches.wrapStart && around.blankBefore(index);
-		const wrapEnd = touches.wrapEnd && around.blankFrom(index + 1);
+		const following = neighbors.following(index + 1);
+		const after = neighbors.writer(index + 1);
+		const wrapStart = touches.wrapStart && neighbors.blankBefore(index);
+		const wrapEnd = touches.wrapEnd && neighbors.blankFrom(index + 1);
 		const edges = {
 			start: previous && !wrapStart ? writtenEdge(previous.node, previous.text) : touches.start,
 			end: after && !wrapEnd ? edge(after, false) : touches.end,
@@ -440,8 +440,8 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		if (text) {
 			out += last;
 			last = text;
+			previous = { node: all[index], text };
 		}
-		if (text) previous = { node: all[index], text };
 	}
 	return out + last;
 }

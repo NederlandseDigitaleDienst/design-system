@@ -265,6 +265,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { tasks } from './rich-text-editor.tasks.js';
 import { codeCopy } from './rich-text-editor.code-copy.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
+import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
 import { ScrollFadeController, scrollFadeSize } from '../../../assets/styles/scroll-fade.js';
 import { ToolbarBinding, StuckToolbar } from './rich-text-editor.toolbar.js';
 
@@ -1190,8 +1191,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	/** @internal Whether the text is more than the editor shows. */
 	_textScrolls(): boolean {
-		const scroller = this.view?.scrollDOM;
-		return Boolean(scroller) && scroller!.scrollHeight > scroller!.clientHeight + 1;
+		return overflowsBlock(this.view?.scrollDOM);
 	}
 
 	/** @internal Whether the text takes more than one line at the width it has

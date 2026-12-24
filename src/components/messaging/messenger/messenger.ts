@@ -86,13 +86,16 @@ import { messengerStyles } from './messenger.styles.js';
 import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
-import { focusAsLastInput, focusFirstWithin } from '../../../utilities/focus-return.js';
+import { focusAsLastInput, focusFirstWithin, focusIsNowhere } from '../../../utilities/focus-return.js';
 import { findScrollModeProvider, inOverlay, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
 import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
 import '../message-list/message-list.js';
 
 export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
+
+
+// # Constants
 
 /** A screen this low has no room for the messages and the field apart: every phone
  *  in landscape. In rem, as the breakpoints are. */
@@ -104,6 +107,9 @@ const LOW_HEIGHT_PX = 240;
 const RECONNECTING_FAILS_AFTER_MS = 10_000;
 /** How long the line says the connection is back. */
 const RECONNECTED_SHOWS_FOR_MS = 3_000;
+
+
+// # nldd-messenger
 
 @customElement('nldd-messenger')
 export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTranslations) {
@@ -196,7 +202,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		// Focus in what goes out of view goes to what takes its place: the button
 		// that takes the conversation up again, and back to the field.
 		const leaving = this.closed ? 'footer' : 'closed';
-		const lost = !this.closed && this._focusWasInClosed && (!document.activeElement || document.activeElement === document.body);
+		const lost = !this.closed && this._focusWasInClosed && focusIsNowhere();
 		if (lost || this.querySelector(`:scope > [slot="${leaving}"]`)?.matches(':focus-within')) {
 			this._focusTo = this.closed ? 'closed' : 'footer';
 		}
@@ -464,7 +470,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	private _lowScreen = matchMedia(LOW_SCREEN);
 
-	// The shell it keeps from bouncing the document while it fills the screen.
+	/** The shell it keeps from bouncing the document while it fills the screen. */
 	private _overscrollHolder: ScrollModeProvider | null = null;
 
 	/** @internal Whether it takes the room that is left, or is a block. */

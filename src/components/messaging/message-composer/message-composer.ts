@@ -179,6 +179,7 @@ import { focusFirstWithin, focusIsNowhere, ignoreHeldKey } from '../../../utilit
 import { closestAcross, closestDrawnIn, isDrawnIn } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
+import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
@@ -538,10 +539,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// at once. Without the focus here, the field says it when it gets it.
 		const answered = changed.has('invalid') && this._answerCancelledSend(true);
 		if (!answered && (changed.has('invalid') || changed.has('errorText')) && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText'))) {
-			const active = deepActiveElement();
-			if (active && isDrawnIn(active, this)) {
-				this._sayNow(this.errorText);
-			}
+			if (this._hasFocus()) this._sayNow(this.errorText);
 		}
 		if (changed.has('attachable')) this._watchDrops();
 		if (changed.has('_editor')) {
@@ -607,14 +605,14 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 
-	// # Help text
+	// # Descriptions
 
 	/** @internal The text of what `help-text` holds, which describes the
 	 *  field; empty when nothing is in it. */
 	@state()
 	_helpSlotText = '';
 
-	/** @internal What describes the field: the limit, and what is wrong with the text. */
+	/** @internal What describes the field: the limit, what is wrong with the text, and the help text. */
 	get _descriptions(): string[] {
 		const limit = this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : '';
 		const error = this.invalid ? this.errorText : '';
@@ -624,12 +622,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal The ids of the parts of the template that describe the text field. */
 	get _describedBy(): string {
 		return [this._count.counting ? 'maximum' : '', this.invalid && this.errorText ? 'error' : '', this._helpText ? 'help-text' : ''].filter(Boolean).join(' ');
-	}
-
-	/** Says `text` at once: the count waiting to be read gives way to it. */
-	private _sayNow(text: string): void {
-		this._count.cancel();
-		this._live.say(text);
 	}
 
 	/** @internal The line under the field: what its slot holds, or the attribute. */
@@ -1384,8 +1376,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal Whether the textarea has more text than it shows. */
 	_textScrolls(): boolean {
-		const textarea = this._textarea;
-		return Boolean(textarea) && textarea!.scrollHeight > textarea!.clientHeight + 1;
+		return overflowsBlock(this._textarea);
 	}
 
 	private get _besideProbe(): HTMLElement {
@@ -1461,6 +1452,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** A send the app cancelled, and where the focus was as it went. */
 	private _cancelledSend: { active: Element | null; at: number } | null = null;
+
+	/** Says `text` at once: the count waiting to be read gives way to it. */
+	private _sayNow(text: string): void {
+		this._count.cancel();
+		this._live.say(text);
+	}
 
 	/** As when it was before the press, the focus goes to the text and a screen
 	 *  reader hears why. Focus the app moved elsewhere, also onto something in
