@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 if (args[0] === '--version') {
-	console.log('2.1.330 (Claude Code)');
+	console.log('2.1.352 (Claude Code)');
 	process.exit(0);
 }
 const settings = JSON.parse(readFileSync(args[args.indexOf('--settings') + 1], 'utf8'));

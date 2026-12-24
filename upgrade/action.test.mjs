@@ -93,7 +93,7 @@ function world() {
 			return readOutputs(files.GITHUB_OUTPUT);
 		};
 		const token = { GH_TOKEN: 'token' };
-		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), CLAUDE_CODE_VERSION: '2.1.330', BUILD: site ? 'true' : '' });
+		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), CLAUDE_CODE_VERSION: '2.1.352', BUILD: site ? 'true' : '' });
 		if (prepare.go !== 'true') return { prepare, upgrade: {}, deliver: {}, tools };
 		const upgrade = step('upgrade.sh');
 		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts) });
@@ -199,7 +199,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.ok(env.includes('CLAUDE_CODE_OAUTH_TOKEN'));
 		assert.deepEqual(env.filter((name) => /^(GH_TOKEN|OAUTH_TOKEN|API_KEY|GITHUB_(ENV|PATH|OUTPUT))$/.test(name)), []);
 		assert.equal(show(BRANCH, 'gemaakt.txt'), 'Van de agent.');
-		assert.match(state().prs[0].body, /## Keuzes\n\n- De kleur volgt het vlak\.[^]*_Afgewerkt door een agent: een-model, met Claude Code 2\.1\.330\._/);
+		assert.match(state().prs[0].body, /## Keuzes\n\n- De kleur volgt het vlak\.[^]*_Afgewerkt door een agent: een-model, met Claude Code 2\.1\.352\._/);
 
 		assert.match(prompt, new RegExp(`upgraded to @nldd/design-system ${version.replaceAll('.', '\\.')} by`));
 		assert.match(prompt, /on\s+0\.20\.0, so/);

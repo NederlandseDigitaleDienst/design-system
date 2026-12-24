@@ -58,10 +58,10 @@ inputs:
     default: ''
   claude-code-version:
     description: 'The version of Claude Code the agent runs on. Fixed, as the model is: what its sandbox does depends on it.'
-    default: '2.1.330'
+    default: '2.1.352'
   model:
     description: 'The model the agent works with. Fixed, so the same run does the same work, and named in the pull request.'
-    default: claude-opus-5-5
+    default: claude-opus-5-6
   sandbox:
     description: 'Keep the key for the model out of the commands the agent runs, by running them in a sandbox. Some builds do not run in it. Without it the agent still writes only in the clone and its own directory. Turn it off only for a repository whose content you trust as your own.'
     default: 'true'

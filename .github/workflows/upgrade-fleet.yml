@@ -18,7 +18,7 @@ name: Upgrade the fleet
 #   NLDD_FLEET_APP_ID           variable   its numeric id, for the job that links issues back,
 #   NLDD_FLEET_APP_KEY          secret     and its private key
 #   NLDD_FLEET_TOKEN            secret     or, without an app, a token of a bot account
-#   NLDD_FLEET_MODEL            variable   the model of the agent. Default: claude-opus-5-5
+#   NLDD_FLEET_MODEL            variable   the model of the agent. Default: claude-opus-5-6
 #   CLAUDE_CODE_OAUTH_TOKEN     secret     for the agent, or
 #   ANTHROPIC_API_KEY           secret     an API key
 #
@@ -67,7 +67,7 @@ permissions:
 # One place for the version of the command both the action and the job that files the findings
 # install, so they cannot drift apart.
 env:
-  NLDD_CLAUDE_CODE_VERSION: 2.1.330
+  NLDD_CLAUDE_CODE_VERSION: 2.1.352
 
 jobs:
   # The list to run, from fleet.json: every entry, or the one repository asked for by hand.
@@ -144,7 +144,7 @@ jobs:
           agent: ${{ inputs.agent == 'yes' || (inputs.agent != 'no' && matrix.target.agent) }}
           claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
-          model: ${{ vars.NLDD_FLEET_MODEL || 'claude-opus-5-5' }}
+          model: ${{ vars.NLDD_FLEET_MODEL || 'claude-opus-5-6' }}
           claude-code-version: ${{ env.NLDD_CLAUDE_CODE_VERSION }}
           sandbox: ${{ matrix.target.sandbox }}
           build: ${{ matrix.target.build }}
@@ -215,7 +215,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           WORK: ${{ runner.temp }}/dedupe
-          MODEL: ${{ vars.NLDD_FLEET_MODEL || 'claude-opus-5-5' }}
+          MODEL: ${{ vars.NLDD_FLEET_MODEL || 'claude-opus-5-6' }}
           CLAUDE_CODE_VERSION: ${{ env.NLDD_CLAUDE_CODE_VERSION }}
         run: |
           npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
