@@ -47,12 +47,12 @@
  * @attr {'md'|'lg'} size - Size of an image: 'md' is a square tile (default), 'lg' shows the whole image, up to 320 by 240 pixels. No effect on a file.
  * @attr {string} text - The file name, with its extension: the icon of the format follows from it
  * @attr {string} supporting-text - A second line under the name of a file, such as its size; for an image it follows the name in the tooltip, and for a screen reader
+ * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: "Uploaden mislukt", and "Mislukt" with that button)
  * @attr {string} src - The image to preview. Leave it out for a file that is no image.
  * @attr {string} alt - What the preview shows, for a screen reader, which hears it after the file name and `supporting-text`. Without it, it hears only those. On an image that is not `describable` it also adds an ALT button, which shows it in a popover.
  * @attr {boolean} dismissible - Adds a cross that fires `dismiss`. It stays in view, also without hover.
  * @attr {boolean} describable - Adds an ALT button to an image, which opens a sheet to write its `alt` in. It shows once the image has uploaded, not with `loading`. No effect on a file.
  * @attr {boolean} retryable - Adds "Probeer opnieuw" after the reason, a button that fires `retry`, with `invalid` only
- * @attr {string} error-text - Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: "Uploaden mislukt", and "Mislukt" with that button)
  * @attr {boolean} loading - The file is uploading
  * @attr {number} progress - How far the upload is, from 0 to 100, with `loading`. Without it the circle turns.
  * @attr {boolean} invalid - The upload failed, or the file is not accepted
@@ -124,6 +124,9 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	@property({ type: String, attribute: 'supporting-text' })
 	supportingText = '';
 
+	@property({ type: String, attribute: 'error-text' })
+	errorText = '';
+
 	@property({ type: String })
 	src = '';
 
@@ -138,9 +141,6 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	@property({ type: Boolean, reflect: true })
 	retryable = false;
-
-	@property({ type: String, attribute: 'error-text' })
-	errorText = '';
 
 	@property({ type: Boolean, reflect: true })
 	loading = false;

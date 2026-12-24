@@ -36,6 +36,8 @@ export default {
 	args: {
 		variant: undefined,
 		outgoing: false,
+		continued: false,
+		errorText: '',
 		author: 'Anouk de Vries',
 		authorRole: '',
 		datetime: '2026-12-10T14:32',
@@ -44,7 +46,6 @@ export default {
 		actions: 'copy',
 		showActions: false,
 		busyText: '',
-		errorText: '',
 		noCollapse: false,
 		rating: undefined,
 		busy: false,
@@ -52,7 +53,6 @@ export default {
 		editing: false,
 		edited: false,
 		deleted: false,
-		continued: false,
 	},
 	argTypes: {
 		variant: {
@@ -97,6 +97,8 @@ export default {
 const Template = ({
 	variant,
 	outgoing,
+	continued,
+	errorText,
 	author,
 	authorRole,
 	datetime,
@@ -105,7 +107,6 @@ const Template = ({
 	actions,
 	showActions,
 	busyText,
-	errorText,
 	noCollapse,
 	rating,
 	busy,
@@ -113,11 +114,12 @@ const Template = ({
 	editing,
 	edited,
 	deleted,
-	continued,
 }: Record<string, unknown>) => html`
 	<nldd-message
 		variant=${variant || nothing}
 		?outgoing=${outgoing}
+		?continued=${continued}
+		error-text=${errorText || nothing}
 		author=${author || nothing}
 		author-role=${authorRole || nothing}
 		datetime=${datetime || nothing}
@@ -126,7 +128,6 @@ const Template = ({
 		actions=${actions ?? nothing}
 		?show-actions=${showActions}
 		busy-text=${busyText || nothing}
-		error-text=${errorText || nothing}
 		?no-collapse=${noCollapse}
 		rating=${rating || nothing}
 		?busy=${busy}
@@ -134,7 +135,6 @@ const Template = ({
 		?editing=${editing}
 		?edited=${edited}
 		?deleted=${deleted}
-		?continued=${continued}
 	>
 		<nldd-avatar
 			slot="avatar"

@@ -33,10 +33,10 @@ export default {
 	},
 	args: {
 		helpText: '',
+		errorText: '',
 		placeholder: 'Schrijf een bericht',
 		attachable: false,
 		accessibleLabel: 'Bericht',
-		errorText: '',
 		waiting: false,
 		invalid: false,
 		name: '',
@@ -50,6 +50,10 @@ export default {
 			name: 'help-text',
 			description: 'Een regel onder het veld die blijft staan, zoals dat antwoorden fouten kunnen bevatten. Een schermlezer hoort hem één keer, bij het veld',
 		},
+		errorText: {
+			name: 'error-text',
+			description: 'Wat er mis is met de tekst, onder het veld zolang het `invalid` is',
+		},
 		placeholder: {
 			description: 'Tekst in het lege veld, ook voor een `nldd-rich-text-editor` erin',
 		},
@@ -59,10 +63,6 @@ export default {
 		accessibleLabel: {
 			name: 'accessible-label',
 			description: 'Naam van het veld, ook voor een `nldd-rich-text-editor` erin. Nodig: een berichtveld heeft zelden een zichtbaar label',
-		},
-		errorText: {
-			name: 'error-text',
-			description: 'Wat er mis is met de tekst, onder het veld zolang het `invalid` is',
 		},
 		waiting: {
 			description: 'Er komt een antwoord binnen: met een leeg veld wordt de verstuurknop een stopknop die `stop` vuurt. Wat je intussen schrijft, kun je versturen',
@@ -116,10 +116,10 @@ const openPicker = (event: Event) => {
 
 const Template = ({
 	helpText,
+	errorText,
 	placeholder,
 	attachable,
 	accessibleLabel,
-	errorText,
 	waiting,
 	invalid,
 	name,
@@ -130,10 +130,10 @@ const Template = ({
 }: Record<string, unknown>) => html`
 	<nldd-message-composer
 		help-text=${helpText || nothing}
+		error-text=${errorText || nothing}
 		placeholder=${placeholder || nothing}
 		?attachable=${attachable}
 		accessible-label=${accessibleLabel || nothing}
-		error-text=${errorText || nothing}
 		?waiting=${waiting}
 		?invalid=${invalid}
 		name=${name || nothing}

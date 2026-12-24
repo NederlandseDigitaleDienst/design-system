@@ -28,12 +28,12 @@ export default {
 		size: 'md',
 		text: 'Offerte dakisolatie.pdf',
 		supportingText: '240 kB',
+		errorText: '',
 		src: '',
 		alt: '',
 		dismissible: false,
 		describable: false,
 		retryable: false,
-		errorText: '',
 		loading: false,
 		progress: undefined,
 		invalid: false,
@@ -55,6 +55,10 @@ export default {
 			name: 'supporting-text',
 			description: 'Tweede regel onder de naam van een bestand, zoals de grootte. Bij een afbeelding volgt hij de naam in de tooltip',
 		},
+		errorText: {
+			name: 'error-text',
+			description: 'Waarom het niet lukte, met `invalid`',
+		},
 		src: {
 			description: 'Afbeelding voor de preview. Kan de browser hem niet tonen, dan krijgt hij het vlak van een bestand.',
 		},
@@ -69,10 +73,6 @@ export default {
 		},
 		retryable: {
 			description: '"Probeer opnieuw" achter de reden, een knop die `retry` afvuurt, alleen met `invalid`',
-		},
-		errorText: {
-			name: 'error-text',
-			description: 'Waarom het niet lukte, met `invalid`',
 		},
 		loading: {
 			description: 'Het bestand wordt geüpload',
@@ -101,12 +101,12 @@ const Template = ({
 	size,
 	text,
 	supportingText,
+	errorText,
 	src,
 	alt,
 	dismissible,
 	describable,
 	retryable,
-	errorText,
 	loading,
 	progress,
 	invalid,
@@ -119,12 +119,12 @@ const Template = ({
 		size=${size || nothing}
 		text=${text}
 		supporting-text=${supportingText || nothing}
+		error-text=${errorText || nothing}
 		src=${src || nothing}
 		alt=${alt || nothing}
 		?dismissible=${dismissible}
 		?describable=${describable}
 		?retryable=${retryable}
-		error-text=${errorText || nothing}
 		?loading=${loading}
 		progress=${progress ?? nothing}
 		?invalid=${invalid}
