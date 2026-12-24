@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.ts';
 import { loadTokens } from '../../../test-tokens.ts';
@@ -382,13 +382,15 @@ describe('nldd-message-composer', () => {
 		el.addEventListener('stop', stopped);
 		type(el, 'Nog een vraag');
 		await el.updateComplete;
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+		onTestFinished(() => { vi.useRealTimers(); });
 		await userEvent.dblClick(primaryButton(el));
 		await el.updateComplete;
 		expect([sent.mock.calls.length, stopped.mock.calls.length, primaryButton(el).text]).toEqual([1, 0, 'Stop']);
 		// A key stops it at once; a click once the half second is over.
 		primaryButton(el).dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 0 }));
 		expect(stopped).toHaveBeenCalledOnce();
-		await new Promise((resolve) => setTimeout(resolve, 500));
+		vi.advanceTimersByTime(500);
 		await userEvent.click(primaryButton(el));
 		expect(stopped).toHaveBeenCalledTimes(2);
 	});
