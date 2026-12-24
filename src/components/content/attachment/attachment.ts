@@ -251,7 +251,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		this.alt ??= '';
 		super.willUpdate(changed);
 		// A name that lost the focus without a blur, as WebKit removes it, is no tab stop.
-		if (this._nameFocused && !this.shadowRoot?.activeElement?.classList.contains('attachment__main')) this._nameFocused = false;
+		if (this._nameFocused && !this.shadowRoot?.activeElement?.matches('div.attachment__main')) this._nameFocused = false;
 		// Its sheet goes with it, and would open again by itself when it comes back.
 		if (changed.has('describable') && !this.describable) {
 			this._describeSheetOpen = false;

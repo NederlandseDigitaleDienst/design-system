@@ -339,6 +339,24 @@ describe('nldd-attachment', () => {
 		}
 	});
 
+	it('forgets a name had the focus once the link that took it over has it, as in WebKit', async () => {
+		await loadTokens();
+		el = await fixture('<nldd-attachment text="Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf" dismissible></nldd-attachment>');
+		await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.tabIndex).toBe(0));
+		$<HTMLElement>('.attachment__main')!.focus();
+		// WebKit sends no blur to an element that leaves the page.
+		el.shadowRoot!.addEventListener('blur', (event) => event.stopPropagation(), { capture: true });
+		el.href = '/offerte.pdf';
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.activeElement?.localName).toBe('a');
+		el.text = 'Offerte.pdf';
+		await vi.waitFor(() => expect(el._nameCut).toBe(false));
+		await waitForUpdate(el);
+		el.href = '';
+		await waitForUpdate(el);
+		expect($<HTMLElement>('.attachment__main')!.hasAttribute('tabindex')).toBe(false);
+	});
+
 	it('focuses the link, or else the cross', async () => {
 		el = await fixture('<nldd-attachment text="Offerte.pdf" dismissible></nldd-attachment>');
 		await waitForUpdate(el);
