@@ -28528,7 +28528,7 @@
                   }
                 }
               ],
-              "description": "Escape hatch: run a command by name, so a toolbar can carry the name in its\nmarkup instead of a method reference. Every method above is reachable.\n\nToggles (no payload): `bold`, `italic`, `inlineCode`, `strikethrough`,\n`textHighlight`, `bulletList`, `taskList`, `quote`, `codeBlock`, `heading` (payload: the\nlevel, default 1), `link` (payload: the href).\nSetters: `setHeading` (payload: the level, 0 for a paragraph), `setList`\n(payload: 'none' | 'bullet' | 'ordered' | 'task').\nThe rest: `indent`, `outdent`, `undo`, `redo`, `copy`, `cut`, `paste`.\n\nAn unknown name warns rather than doing nothing quietly: a typo in a\ntoolbar is otherwise invisible."
+              "description": "Escape hatch: run a command by name, so a toolbar can carry the name in its\nmarkup instead of a method reference. Every toggle and setter above is reachable.\n\nToggles (no payload): `bold`, `italic`, `inlineCode`, `strikethrough`,\n`textHighlight`, `bulletList`, `taskList`, `quote`, `codeBlock`, `heading` (payload: the\nlevel, default 1), `link` (payload: the href).\nSetters: `setHeading` (payload: the level, 0 for a paragraph), `setList`\n(payload: 'none' | 'bullet' | 'ordered' | 'task').\nThe rest: `indent`, `outdent`, `undo`, `redo`, `copy`, `cut`, `paste`.\n\nAn unknown name warns rather than doing nothing quietly: a typo in a\ntoolbar is otherwise invisible."
             },
             {
               "kind": "method",
@@ -55246,7 +55246,7 @@
         },
         {
           "kind": "variable",
-          "name": "text"
+          "name": "textHeight"
         }
       ],
       "exports": [
@@ -61494,6 +61494,194 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/ancestor-walk.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "ancestorsAcross",
+          "return": {
+            "type": {
+              "text": "Generator<Node>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "node",
+              "type": {
+                "text": "Node"
+              }
+            }
+          ],
+          "description": "`node` and its ancestors up to the document, out of each shadow root to its host."
+        },
+        {
+          "kind": "function",
+          "name": "isWithin",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "node",
+              "type": {
+                "text": "Node"
+              }
+            },
+            {
+              "name": "container",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "Whether `node` is `container` or inside it, across shadow roots."
+        },
+        {
+          "kind": "function",
+          "name": "closestAcross",
+          "return": {
+            "type": {
+              "text": "Element | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "node",
+              "type": {
+                "text": "Node"
+              }
+            },
+            {
+              "name": "selector",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "`closest()` across shadow roots, from `node` itself up."
+        },
+        {
+          "kind": "function",
+          "name": "drawnIn",
+          "return": {
+            "type": {
+              "text": "Generator<Node>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "node",
+              "type": {
+                "text": "Node"
+              }
+            }
+          ],
+          "description": "`node` and everything it is drawn in, up to the page: out of a slot into the\nshadow root that has it, and out of a shadow root to its host."
+        },
+        {
+          "kind": "function",
+          "name": "isDrawnIn",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "node",
+              "type": {
+                "text": "Node"
+              }
+            },
+            {
+              "name": "ancestor",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "Whether `node` is `ancestor` or drawn in it, through the shadow roots and the slots."
+        },
+        {
+          "kind": "function",
+          "name": "closestDrawnIn",
+          "return": {
+            "type": {
+              "text": "Element | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "node",
+              "type": {
+                "text": "Node"
+              }
+            },
+            {
+              "name": "selector",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "`closest()` through the shadow roots and the slots on the way up."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ancestorsAcross",
+          "declaration": {
+            "name": "ancestorsAcross",
+            "module": "src/utilities/ancestor-walk.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isWithin",
+          "declaration": {
+            "name": "isWithin",
+            "module": "src/utilities/ancestor-walk.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "closestAcross",
+          "declaration": {
+            "name": "closestAcross",
+            "module": "src/utilities/ancestor-walk.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "drawnIn",
+          "declaration": {
+            "name": "drawnIn",
+            "module": "src/utilities/ancestor-walk.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isDrawnIn",
+          "declaration": {
+            "name": "isDrawnIn",
+            "module": "src/utilities/ancestor-walk.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "closestDrawnIn",
+          "declaration": {
+            "name": "closestDrawnIn",
+            "module": "src/utilities/ancestor-walk.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/attribute-owned.ts",
       "declarations": [
         {
@@ -62153,6 +62341,16 @@
               "description": "Whether the outcome is said again, as the same text."
             },
             {
+              "kind": "field",
+              "name": "_said",
+              "type": {
+                "text": "CopyState"
+              },
+              "privacy": "private",
+              "default": "'idle'",
+              "description": "The outcome said last, also after the button went back to rest: VoiceOver\ncompares with what it said, not with the empty text between."
+            },
+            {
               "kind": "method",
               "name": "hostDisconnected",
               "return": {
@@ -62204,6 +62402,12 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "_handleScroll",
+              "privacy": "private",
+              "description": "A scroll clears the outcome once the button is out of what scrolls, not\nbefore: a list that follows its newest message scrolls by itself."
             },
             {
               "kind": "field",
@@ -65287,6 +65491,16 @@
           "description": "Whether focus is on nothing or still inside `container`, so moving it does\nnot take it from something the user chose. After a click beside an overlay,\nthe browser has put it back where the overlay found it, and in Safari, where\na click does not focus a button, that can be a text field next to it."
         },
         {
+          "kind": "function",
+          "name": "focusIsNowhere",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "description": "Whether focus is on nothing: no element, or the body."
+        },
+        {
           "kind": "class",
           "description": "Remembers where focus was when an overlay opened, and hands it back when it\ncloses, through `returnFocus`. One per overlay:\n\n```ts\nprivate _focusReturn = new FocusReturn();\n// on open, before the overlay takes focus\nthis._focusReturn.remember(anchor);\n// once it has closed\nthis._focusReturn.restore(this);\n```",
           "name": "FocusReturn",
@@ -65389,6 +65603,14 @@
           "name": "focusIsFree",
           "declaration": {
             "name": "focusIsFree",
+            "module": "src/utilities/focus-return.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusIsNowhere",
+          "declaration": {
+            "name": "focusIsNowhere",
             "module": "src/utilities/focus-return.ts"
           }
         },
@@ -67550,7 +67772,7 @@
         },
         {
           "kind": "function",
-          "name": "mark",
+          "name": "aroundEachParagraph",
           "return": {
             "type": {
               "text": "string"
@@ -67570,7 +67792,7 @@
               }
             }
           ],
-          "description": "A mark ends with its paragraph, so with an empty line in it there are two."
+          "description": "Inline markup ends with its paragraph, so with an empty line in the text\n`sign` goes around each paragraph."
         },
         {
           "kind": "function",
@@ -67691,9 +67913,9 @@
         },
         {
           "kind": "js",
-          "name": "mark",
+          "name": "aroundEachParagraph",
           "declaration": {
-            "name": "mark",
+            "name": "aroundEachParagraph",
             "module": "src/utilities/markdown-escape.ts"
           }
         },
@@ -70063,7 +70285,7 @@
             {
               "name": "handler",
               "type": {
-                "text": "() => void"
+                "text": "(event: Event) => void"
               }
             }
           ],
