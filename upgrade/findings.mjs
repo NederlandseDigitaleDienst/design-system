@@ -2,9 +2,9 @@
  * What the agents found the design system cannot do: their drafts, and what became of them.
  *
  * An agent writes a draft per finding in $WORK/issues/: a first line `# title`, a line
- * `blocking: true` or `false`, then the text of the issue. Blocking means the upgrade cannot be
- * done right within what the design system offers: something looks or works worse after it, and
- * the app cannot mend that without a workaround.
+ * `blocking: true` or `false`, then the text of the issue. Blocking means that after the upgrade
+ * people can no longer do, find or read something, or a page looks broken, and the app cannot mend
+ * that without a workaround. What is a bit worse and still works does not hold an upgrade back.
  *
  * A finding is known by a fingerprint of its title. The issue that is filed for it, or the
  * comment on an issue that already said it, carries that fingerprint in a hidden marker. So a

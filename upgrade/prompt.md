@@ -63,8 +63,10 @@ state of this branch. If the file is there already, it holds the choices of an e
 
     What happens, what you expected, which version, and a few lines of nldd-* markup that show it. In Dutch.
 
-`blocking: true` means that something looks or works worse after this upgrade, and the app cannot mend that without a
-workaround. The title says which component does what wrong, in words another app would find too. The issue is public: name no
+`blocking: true` keeps the team from merging until a release solves it, so it is for this only: after the upgrade people can
+no longer do, find or read something, or a page looks broken, and the app cannot mend that without a workaround. What is a
+bit worse and still works, such as a menu item that moved one click away, is `false`; name it in keuzes.md.
+The title says which component does what wrong, in words another app would find too. The issue is public: name no
 app, repository, organization, or file or path of this project. What the app does wrong is no finding; mend it.
 
 **{WORK}/site.json**, if the project builds to a static site:
