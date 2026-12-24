@@ -25820,6 +25820,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/inputs/rich-text-editor/rich-text-editor.enter-sends.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "sendOnEnter",
+          "return": {
+            "type": {
+              "text": "Extension"
+            }
+          },
+          "parameters": [
+            {
+              "name": "enabled",
+              "type": {
+                "text": "() => boolean"
+              }
+            },
+            {
+              "name": "send",
+              "type": {
+                "text": "() => void"
+              }
+            }
+          ],
+          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new line that continues a list or\na quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from\na code block or a typeahead, except on a task line, where it checks the task.\nHeld down it sends no more than once: the repeats do nothing."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "sendOnEnter",
+          "declaration": {
+            "name": "sendOnEnter",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.enter-sends.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/inputs/rich-text-editor/rich-text-editor.focus-selection.ts",
       "declarations": [
         {
@@ -27182,46 +27222,6 @@
           "declaration": {
             "name": "lineHighSelection",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.selection.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/inputs/rich-text-editor/rich-text-editor.send.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "sendOnEnter",
-          "return": {
-            "type": {
-              "text": "Extension"
-            }
-          },
-          "parameters": [
-            {
-              "name": "enabled",
-              "type": {
-                "text": "() => boolean"
-              }
-            },
-            {
-              "name": "send",
-              "type": {
-                "text": "() => void"
-              }
-            }
-          ],
-          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new line that continues a list or\na quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from\na code block or a typeahead, except on a task line, where it checks the task.\nHeld down it sends no more than once: the repeats do nothing."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "sendOnEnter",
-          "declaration": {
-            "name": "sendOnEnter",
-            "module": "src/components/inputs/rich-text-editor/rich-text-editor.send.ts"
           }
         }
       ]
@@ -67521,6 +67521,30 @@
       "path": "src/utilities/live-region.ts",
       "declarations": [
         {
+          "kind": "function",
+          "name": "sayAgain",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "last",
+              "type": {
+                "text": "{ said: string; again: boolean }"
+              }
+            }
+          ],
+          "description": "`text` as a live region says it after `last`, which it updates. The same\ntext as the last adds or drops a no-break space, which is not spoken:\nVoiceOver skips a text that is the same as the one it said last, also after\nthe region was empty. Another text goes as it is."
+        },
+        {
           "kind": "class",
           "description": "Says a text in a live region of a component, also the same text again: the\nregion is emptied first and filled two frames later, which a screen reader\ntakes as a new announcement. A text said meanwhile takes its place. The\ncomponent keeps the region in its template, without content of its own:\nthis writes it.\n\nThe region lives in the host's own shadow root, so it moves along with the\nhost: a text that waits is still said when the host moves within those two\nframes, such as a messenger that goes into a sheet. A host that goes for\ngood gets the text in its detached region, which no one hears, and holds\nnothing after those frames.",
           "name": "LiveRegionController",
@@ -67546,22 +67570,13 @@
             },
             {
               "kind": "field",
-              "name": "_said",
+              "name": "_last",
               "type": {
-                "text": "string"
+                "text": "object"
               },
               "privacy": "private",
-              "default": "''",
+              "default": "{ said: '', again: false }",
               "description": "The text said last, and whether it went with a no-break space."
-            },
-            {
-              "kind": "field",
-              "name": "_again",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
             },
             {
               "kind": "method",
@@ -67641,6 +67656,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "sayAgain",
+          "declaration": {
+            "name": "sayAgain",
+            "module": "src/utilities/live-region.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "LiveRegionController",
@@ -67723,6 +67746,11 @@
             }
           ],
           "description": "A backslash before what would read as markup, and before nothing else: a\nname like `aantal_dagen` or a sum like `2 * 3` stays as it is, and so does\nan ampersand that starts no entity (`&nbsp;`). A backslash at the end gets\none too, as what comes after it is not known here: a mark, or a line break\nthat it would take away. In the text of a link or an image a bracket of\neither kind would end or start it, so there every bracket gets one. A web\naddress goes between angle brackets, where a renderer reads no signs in it\nand it ends where they do: `<https://x.nl/a_b>`. A `www.` address shows\nwith `http://` then."
+        },
+        {
+          "kind": "variable",
+          "name": "around",
+          "default": "touches"
         },
         {
           "kind": "function",
@@ -67849,7 +67877,7 @@
               "default": "false"
             }
           ],
-          "description": "Bold, italic, struck or marked text, with its signs marked for `settle()`.\nWith `underscore`, bold or italic is written with `_`. A mark ends with its\nparagraph, so with an empty line in it there are two."
+          "description": "Bold, italic, struck or marked text, with its signs marked for `settle()`.\nWith `underscore`, bold or italic is written with `_`. Inline markup ends\nwith its paragraph, so with an empty line in the text the signs go around\neach paragraph."
         },
         {
           "kind": "function",
