@@ -2,7 +2,7 @@
  * Generates skills/nldd-design/reference.md from component JSDoc.
  *
  * Walks src/components, parses the leading JSDoc block of each component
- * entry file for @element, @attr, @slot and @fires tags, and emits one
+ * entry file for @element, @attr, @slot, @fires and @method tags, and emits one
  * markdown section per component, grouped by category. This keeps the
  * consumer-facing reference in sync with the source: the JSDoc is the
  * single source of truth. What a mixin or base class brings in comes from
@@ -10,7 +10,7 @@
  * manifest: run `npm run generate:cem` first after a change to a mixin.
  *
  * WARNING: this script overwrites skills/nldd-design/reference.md in-place.
- * After changing a component's public API (attributes, slots, events),
+ * After changing a component's public API (attributes, slots, events, methods),
  * run `npm run generate:component-reference` and commit the result.
  *
  * Usage: node scripts/generate-component-reference.js
@@ -141,6 +141,13 @@ function renderComponent(c) {
 		}
 		out.push('');
 	}
+	if (c.methods.length) {
+		out.push('**Methods**', '');
+		out.push('| Method | Description |');
+		out.push('| --- | --- |');
+		for (const m of c.methods) out.push(`| \`${escapeCell(m.name)}\` | ${escapeCell(m.description) || '—'} |`);
+		out.push('');
+	}
 	return out.join('\n');
 }
 
@@ -210,7 +217,7 @@ function main() {
 
 	const header = generatedHeader(
 		[
-			'Bron: de JSDoc (@element / @attr / @slot / @fires) van elk component in',
+			'Bron: de JSDoc (@element / @attr / @slot / @fires / @method) van elk component in',
 			'src/components, de geërfde attributen uit custom-elements.json, en de',
 			'iconnamen uit content/icon/icons en icon-aliases.',
 		],
@@ -219,7 +226,7 @@ function main() {
 
 	const intro = `# Componentreferentie — @nldd/design-system
 
-Elk custom element met zijn attributen, slots en events. Dit is een offline snelreferentie; de levende documentatie met voorbeelden staat op [de website](https://design.digitaledienst.overheid.nl/componenten/), en de exacte types staan in de \`.d.ts\` bestanden van het pakket.
+Elk custom element met zijn attributen, slots, events en methoden. Dit is een offline snelreferentie; de levende documentatie met voorbeelden staat op [de website](https://design.digitaledienst.overheid.nl/componenten/), en de exacte types staan in de \`.d.ts\` bestanden van het pakket.
 
 > Deze referentie komt uit de JSDoc van de componenten. Dat elk attribuut er in staat, wordt in CI afgedwongen: \`npm run validate:component-api\` vergelijkt de \`@property\`-decorators met de \`@attr\`-regels.
 

@@ -123,8 +123,8 @@
  *
  * @fires load-more - When the user scrolls near the oldest message, or all messages fit in the list, so there is nothing to scroll: put older ones before the first. `detail.id` is the id of the message a quote links to while it looks for one, and empty otherwise
  *
- * @method scrollToLatest - Scrolls to the latest message
- * @method goToMessage - Scrolls to the message with this id, puts the focus on it and rings it for a moment; asks for older messages until it is there
+ * @method scrollToLatest() - Scrolls to the latest message
+ * @method goToMessage(id) - Scrolls to the message with this id, puts the focus on it and rings it for a moment; asks for older messages until it is there
  */
 import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';

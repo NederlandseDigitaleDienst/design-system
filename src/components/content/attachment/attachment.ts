@@ -61,7 +61,7 @@
  * @attr {string} download - Saves the file instead of opening it; only with `href`. The value is the file name it gets, and without one the browser takes it from the URL. Needed for a `blob:` URL, which is not opened.
  * @attr {object} translations - Override the texts of the buttons, the states and the link hints. Unset keys fall back to Dutch.
  *
- * @method focus - Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again
+ * @method focus() - Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again
  *
  * @fires dismiss - When the user presses the cross. It bubbles, so the composer around it can keep focus near. Remove the attachment yourself.
  * @fires retry - When the user presses the button to try again. It bubbles.
