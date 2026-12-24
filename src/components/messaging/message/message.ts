@@ -82,18 +82,18 @@
  * saving failed. Canceling fires `edit-cancel`, as does saving the same text.
  * Empty text is not saved: delete the message instead. If your composer writes
  * with an nldd-rich-text-editor, put one in `editor` as the message turns
- * `editing`, and take it away on `edit-save` and `edit-cancel`: an editor in
- * every message makes a long conversation slow to draw. Give it the toolbar of
- * the composer, in its own `toolbar` slot: the message fills it with the text,
- * as markdown, sets its toolbar to `sm` as the composer does, and uses it in
- * place of its plain field, so a message is edited as it was written. A web
- * address comes back between angle brackets, `<https://…>`, with `http://`
- * before one that starts with `www.`. The text comes from what the message
- * shows: a mention you render as a link or as text comes back as that, not as a
- * mention. While it is `editing`, its actions, its reactions, its footer and
- * the line of `unsent` step aside, and a bubble gives up its surface, so the
- * field has the width it can get. Focus goes back to the message afterwards, so
- * Tab goes on from there.
+ * `editing`, and take it away on an `edit-save` you do not cancel and on
+ * `edit-cancel`: an editor in every message makes a long conversation slow to
+ * draw. Give it the toolbar of the composer, in its own `toolbar` slot: the
+ * message fills it with the text, as markdown, sets its toolbar to `sm` as the
+ * composer does, and uses it in place of its plain field, so a message is
+ * edited as it was written. A web address comes back between angle brackets,
+ * `<https://…>`, with `http://` before one that starts with `www.`. The text
+ * comes from what the message shows: a mention you render as a link or as text
+ * comes back as that, not as a mention. While it is `editing`, its actions, its
+ * reactions, its footer and the line of `unsent` step aside, and a bubble gives
+ * up its surface, so the field has the width it can get. Focus goes back to the
+ * message afterwards, so Tab goes on from there.
  *
  * What you can do with a message is a fixed set, so it looks and reads the
  * same in every app. List the ones that apply in `actions`, in any order: the
@@ -565,10 +565,22 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super.connectedCallback();
 		// Out of a list, it is in the Tab order as anywhere: a list leaves out
 		// all but one of its messages.
-		if (this.parentElement?.localName !== 'nldd-message-list') {
+		const listed = this.parentElement?.localName === 'nldd-message-list';
+		if (!listed) {
 			this._tabStop = false;
 			if (this.getAttribute('tabindex') === '-1') this.removeAttribute('tabindex');
+			// Out of the list that set them, its grouping and its choices say
+			// nothing. A message that was never in a list keeps a `continued` of
+			// the app.
+			if (this._listed) {
+				this.continued = false;
+				this._listVariant = undefined;
+				this._hidesAuthor = false;
+				this._hidesAvatar = false;
+				this._listOnTinted = false;
+			}
 		}
+		this._listed = listed;
 		// Only as it comes in: a move does not grow it from nothing again.
 		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
 		this._held = Boolean((this.closest<NLDDMessenger>('nldd-messenger') ?? this._list?._messenger)?._holds);
@@ -707,6 +719,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Set by an nldd-message-list that stands on the tinted surface. */
 	@state()
 	_listOnTinted = false;
+
+	/** Whether it was in a list when it was last put in the page. */
+	private _listed = false;
 
 	/** @internal Set by an nldd-message-list: Tab comes into the list at this
 	 *  message. The list leaves its other messages out of the Tab order whole. */

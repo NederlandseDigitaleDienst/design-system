@@ -653,6 +653,24 @@ describe('nldd-message-list', () => {
 		expect(looks()).toEqual([['plain', true, true], ['plain', true, true]]);
 	});
 
+	it('lets a message it groups go with nothing of the list, such as into a sheet', async () => {
+		await make([message('Anouk', 'Een'), message('Anouk', 'Twee')].join(''));
+		el.hideAuthors = true;
+		el.noAvatars = true;
+		el.variant = 'plain';
+		await vi.waitFor(() => expect(messages()[1].continued).toBe(true));
+		const second = messages()[1];
+		const sheet = document.createElement('div');
+		document.body.append(sheet);
+		try {
+			sheet.append(second);
+			await second.updateComplete;
+			expect([second.continued, second._listVariant, second._hidesAuthor, second._hidesAvatar]).toEqual([false, undefined, false, false]);
+		} finally {
+			sheet.remove();
+		}
+	});
+
 	it('shows no author beside the bubbles with hide-authors, though it still names them', async () => {
 		const avatar = '<span slot="avatar">AV</span>';
 		await make([
