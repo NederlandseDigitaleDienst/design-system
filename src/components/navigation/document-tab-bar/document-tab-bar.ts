@@ -68,7 +68,7 @@ import { deferFocus } from '../../../utilities/focus-defer.js';
 
 // Pointer movement threshold in px before drag mode activates.
 // Distinguishes a click (select) from a drag (reorder).
-const DRAG_THRESHOLD = 5;
+const DRAG_THRESHOLD_PX = 5;
 
 export interface NLDDReorderEventDetail {
 	fromIndex: number;
@@ -272,7 +272,7 @@ export class NLDDDocumentTabBar extends withTranslations(LitElement, nlddDocumen
 	private _cloneOffsetX = 0;
 	private _tabBarRect: DOMRect | null = null;
 
-	// Pending drag: set on pointerdown, committed once DRAG_THRESHOLD is exceeded
+	// Pending drag: set on pointerdown, committed once DRAG_THRESHOLD_PX is exceeded
 	private _pendingDragItem: NLDDDocumentTabBarItem | null = null;
 	private _pendingDragStartX = 0;
 	private _pendingPointerId: number | null = null;
@@ -460,7 +460,7 @@ export class NLDDDocumentTabBar extends withTranslations(LitElement, nlddDocumen
 		if (!this._pendingDragItem) return;
 		// Prevent text selection during potential drag
 		event.preventDefault();
-		if (Math.abs(event.clientX - this._pendingDragStartX) < DRAG_THRESHOLD) return;
+		if (Math.abs(event.clientX - this._pendingDragStartX) < DRAG_THRESHOLD_PX) return;
 
 		// Threshold exceeded — commit to drag
 		const item = this._pendingDragItem;

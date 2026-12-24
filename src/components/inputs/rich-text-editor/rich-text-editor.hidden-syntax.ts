@@ -38,7 +38,7 @@ const bullet = Decoration.mark({ class: 'cm-md-bullet' });
 // space after it are taken out, and the line's hanging indent shrinks with them.
 const TASK_PREFIX_RE = /^(\s*)[-*+]\s+\[[ xX]\](\s+)/;
 /** The width of the box in mono advances; matches .cm-md-task-box. */
-const TASK_BOX_WIDTH = 2.5;
+const TASK_BOX_WIDTH_ADVANCES = 2.5;
 // A hanging indent for a prefix that hides part of itself, a task's bullet or
 // the spare spaces of a quote. !important: CodeMirror joins this style with the
 // full-prefix indent of the line into one style attribute, where that one comes
@@ -105,7 +105,7 @@ function outermostQuote(node: SyntaxNode): SyntaxNode {
 }
 
 /** The width of one quote level in mono advances, of "> ". */
-const QUOTE_STEP = 2;
+const QUOTE_STEP_ADVANCES = 2;
 
 // A lazy line has fewer `>` than its level, so its text is pushed in by the
 // levels it misses, as if their `> ` were there. !important for the same
@@ -296,8 +296,8 @@ function buildHidden(view: EditorView): DecorationSet {
 						const prefix = prefixLength(line.text) - hidden + tight.length;
 						// A line without `>` lines up under the levels of the line above it.
 						const rules = (own.length ? own : last).slice(0, depth);
-						while (rules.length < depth) rules.push(rules.length ? rules[rules.length - 1] + QUOTE_STEP : 0);
-						const missing = own.length ? (depth - own.length) * QUOTE_STEP : rules[rules.length - 1] + QUOTE_STEP;
+						while (rules.length < depth) rules.push(rules.length ? rules[rules.length - 1] + QUOTE_STEP_ADVANCES : 0);
+						const missing = own.length ? (depth - own.length) * QUOTE_STEP_ADVANCES : rules[rules.length - 1] + QUOTE_STEP_ADVANCES;
 						if (missing > 0) ranges.push(lazyIndent(prefix, missing).range(lineFrom));
 						else if (hidden || tight.length) ranges.push(prefixIndent(prefix).range(lineFrom));
 						ranges.push(quoteLine(rules).range(lineFrom));
@@ -322,7 +322,7 @@ function buildHidden(view: EditorView): DecorationSet {
 					const marker = task && node.node.parent?.getChild('Task')?.getChild('TaskMarker');
 					if (task && marker) {
 						ranges.push(
-							prefixIndent(task[1].length + TASK_BOX_WIDTH + task[2].length).range(line.from),
+							prefixIndent(task[1].length + TASK_BOX_WIDTH_ADVANCES + task[2].length).range(line.from),
 							hideMark.range(node.from, marker.from),
 							taskBox(state, /x/i.test(state.sliceDoc(marker.from, marker.to))).range(marker.from, marker.to),
 						);

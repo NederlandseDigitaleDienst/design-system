@@ -152,7 +152,7 @@ function holdsFocusable(page: NLDDPage): boolean {
 }
 
 /** How far one line of a wheel that counts lines goes, about as browsers do it. */
-const WHEEL_LINE = 16;
+const WHEEL_LINE_PX = 16;
 
 /** Whether `element` scrolls and has room left in the direction of `delta`. */
 function canScroll(element: Element, delta: number): boolean {
@@ -663,7 +663,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 			if (node instanceof Element && (node.matches('dialog, [popover]') || canScroll(node, event.deltaY))) return;
 		}
 		const scroller = this.scrollTarget;
-		const unit = [1, WHEEL_LINE, scroller.clientHeight][event.deltaMode];
+		const unit = [1, WHEEL_LINE_PX, scroller.clientHeight][event.deltaMode];
 		const before = scroller.scrollTop;
 		scroller.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
 		if (scroller.scrollTop !== before) event.preventDefault();

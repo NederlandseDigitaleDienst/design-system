@@ -479,7 +479,7 @@ function typeaheadAnnouncer(countText: (count: number) => string): Extension {
  * tooltip right after it puts it there, and a closed popover has no size.
  */
 /** What an nldd-menu keeps free of the window's edge (--_menu-viewport-margin). */
-const VIEWPORT_MARGIN = 16;
+const VIEWPORT_MARGIN_PX = 16;
 
 function topLayerPopups(): Extension {
 	const frame = document.createElement('div');
@@ -513,10 +513,10 @@ function topLayerPopups(): Extension {
 	});
 
 	const space = () => ({
-		left: VIEWPORT_MARGIN,
-		top: VIEWPORT_MARGIN,
-		right: window.innerWidth - VIEWPORT_MARGIN,
-		bottom: window.innerHeight - VIEWPORT_MARGIN,
+		left: VIEWPORT_MARGIN_PX,
+		top: VIEWPORT_MARGIN_PX,
+		right: window.innerWidth - VIEWPORT_MARGIN_PX,
+		bottom: window.innerHeight - VIEWPORT_MARGIN_PX,
 	});
 
 	return [tooltips({ parent: frame, tooltipSpace: space }), keeper];

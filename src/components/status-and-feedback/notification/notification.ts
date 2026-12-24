@@ -111,7 +111,7 @@ const DEFAULT_ICONS: Record<NotificationVariant, string> = {
 	critical: 'exclamation-circle-filled',
 };
 
-const DEFAULT_DURATION = 10000;
+const DEFAULT_DURATION_MS = 10000;
 
 /** A button under the message of a notification raised with `show()`. */
 export interface NotificationAction {
@@ -159,8 +159,8 @@ export class NLDDNotification extends withTranslations(LitElement, nlddNotificat
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	icon = '';
 
-	@property({ reflect: true, converter: reflectNonDefault<number>(DEFAULT_DURATION) })
-	duration = DEFAULT_DURATION;
+	@property({ reflect: true, converter: reflectNonDefault<number>(DEFAULT_DURATION_MS) })
+	duration = DEFAULT_DURATION_MS;
 
 	@state()
 	_hasActions = false;
@@ -188,7 +188,7 @@ export class NLDDNotification extends withTranslations(LitElement, nlddNotificat
 	private _moving = false;
 
 	/** What is left of `duration`, so a pause resumes rather than restarts. */
-	private _remainingDuration = DEFAULT_DURATION;
+	private _remainingDuration = DEFAULT_DURATION_MS;
 
 	get _resolvedIcon(): string {
 		return this.icon || DEFAULT_ICONS[this.variant];

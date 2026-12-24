@@ -108,7 +108,7 @@ const COUNTERS = new Set([
 	'nldd-one-time-code-field length',
 	'nldd-avatar-group max',
 ]);
-const NARROW_CONTROLS = 560;
+const NARROW_CONTROLS_PX = 560;
 
 /** Puts a value chosen elsewhere into a control of the list. */
 function syncInput(input: HTMLElement, value: string | boolean): void {
@@ -155,7 +155,7 @@ function element<K extends keyof HTMLElementTagNameMap>(
 }
 
 /** Lines from which the code of an example is folded away. */
-const LONG_CODE = 12;
+const LONG_CODE_LINES = 12;
 
 /** An element of the design system, with its attributes. */
 function nldd(tag: string, attributes: Record<string, string | boolean> = {}, children: Node[] = []): HTMLElement {
@@ -582,7 +582,7 @@ export class SiteStage extends HTMLElement {
 			// The code comes right after the example, before the controls,
 			// whichever of the two arrives first: a framed example reports its
 			// markup later. Long code of an example folds away under it.
-			if (!changes && text.split('\n').length > LONG_CODE) {
+			if (!changes && text.split('\n').length > LONG_CODE_LINES) {
 				await import('../../src/components/content/accordion/accordion.js');
 				await import('../../src/components/content/accordion/accordion-item.js');
 				this.code.setAttribute('appearance', 'simple');
@@ -808,7 +808,7 @@ export class SiteStage extends HTMLElement {
 		// attribute changes. The usage tab has no other examples to keep in reach.
 		this.append(nldd('spacer', { size: '12' }), list, ...popovers);
 		this.observe(new ResizeObserver(() => {
-			const narrow = list.offsetWidth < NARROW_CONTROLS;
+			const narrow = list.offsetWidth < NARROW_CONTROLS_PX;
 			list.toggleAttribute('data-narrow', narrow);
 			// Out of the cell rather than hidden: the cell's own style on a slotted
 			// paragraph outranks the hidden attribute.

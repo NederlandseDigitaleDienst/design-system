@@ -16,7 +16,8 @@ import { withScheme } from './rich-text-editor.links.js';
  * pasted whole is left at once, so it gets its scheme right away. */
 
 const DESTINATION_PARENTS = new Set(['Link', 'LinkReference']);
-const PARSE_BUDGET = 1000;
+/** How long the parser may take at most, before the tree it has so far is used. */
+const PARSE_BUDGET_MS = 1000;
 
 interface Range {
 	from: number;
@@ -69,7 +70,7 @@ function touchedDestinations(update: ViewUpdate): Range[] {
  *  far as the viewport and a bit beyond: a long paste needs the rest parsed
  *  first, or its later links are not found. */
 function parsedTo(state: EditorState, pos: number) {
-	return ensureSyntaxTree(state, pos, PARSE_BUDGET) ?? syntaxTree(state);
+	return ensureSyntaxTree(state, pos, PARSE_BUDGET_MS) ?? syntaxTree(state);
 }
 
 /** The scheme in front of each destination that starts at one of `starts`

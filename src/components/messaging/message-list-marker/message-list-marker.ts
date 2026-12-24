@@ -48,12 +48,12 @@ import { messageListMarkerTemplate } from './message-list-marker.template.js';
 export type MessageListMarkerVariant = 'moment' | 'new' | 'system';
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-const DAY = 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const startOfDay = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
 /** How many days `date` lies before today, where you are. */
-const daysAgo = (date: Date): number => Math.round((startOfDay(new Date()) - startOfDay(date)) / DAY);
+const daysAgo = (date: Date): number => Math.round((startOfDay(new Date()) - startOfDay(date)) / DAY_MS);
 
 @customElement('nldd-message-list-marker')
 export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMessageListMarkerTranslations) {

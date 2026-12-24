@@ -25,7 +25,8 @@ import { inCodeBlock } from './rich-text-editor.syntax.js';
 /** A change to the text that replaces a range. */
 type Change = { from: number; to: number; insert: string };
 
-const PARSE_BUDGET = 1000;
+/** How long the parser may take at most, before the tree it has so far is used. */
+const PARSE_BUDGET_MS = 1000;
 const HEADINGS = /^ATXHeading[1-6]$/;
 /** A list or task marker with nothing after it. Right under a line of text
  *  Markdown reads it as more of that text, or `- ` as a line that makes it a
@@ -54,7 +55,7 @@ export function sendChanges(state: EditorState): ChangeSet | null {
 }
 
 function parsed(state: EditorState) {
-	return ensureSyntaxTree(state, state.doc.length, PARSE_BUDGET) ?? syntaxTree(state);
+	return ensureSyntaxTree(state, state.doc.length, PARSE_BUDGET_MS) ?? syntaxTree(state);
 }
 
 function linkChanges(state: EditorState): Change[] {

@@ -764,7 +764,7 @@ export const richTextEditorStyles = css`
 		color: transparent;
 	}
 
-	/* A task's box, in a width the hanging indent counts on (TASK_BOX_WIDTH in
+	/* A task's box, in a width the hanging indent counts on (TASK_BOX_WIDTH_ADVANCES in
 	   rich-text-editor.hidden-syntax.ts), so wrapped lines line up under the text. */
 	/* No height of its own, so a box a little taller than the text does not
 	   make its line taller than the others; the icon is centered on it. */

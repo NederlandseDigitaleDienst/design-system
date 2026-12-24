@@ -119,10 +119,10 @@ function groupOverlapping(anns: CleanAnn[]): Group[] {
 
 // The badge's accessible label quotes the annotated text, truncated so a long range
 // can't produce a huge label. Screen-reader-only; the visible badge shows the count.
-const ANNOTATION_LABEL_MAX = 40;
+const ANNOTATION_LABEL_MAX_LENGTH = 40;
 
 function truncateQuote(text: string): string {
-	return text.length > ANNOTATION_LABEL_MAX ? `${text.slice(0, ANNOTATION_LABEL_MAX)}…` : text;
+	return text.length > ANNOTATION_LABEL_MAX_LENGTH ? `${text.slice(0, ANNOTATION_LABEL_MAX_LENGTH)}…` : text;
 }
 
 /** Builds an annotation badge's accessible label from the count and the (already

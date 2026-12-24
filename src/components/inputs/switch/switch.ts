@@ -97,7 +97,7 @@ export class NLDDSwitch extends DescribedBy(FormAssociated(LitElement)) {
 
 	private _pointerStartX: number | null = null;
 	private _swiped = false;
-	private static readonly SWIPE_THRESHOLD = 10;
+	private static readonly SWIPE_THRESHOLD_PX = 10;
 
 	_handlePointerDown(e: PointerEvent): void {
 		this._pointerStartX = e.clientX;
@@ -111,7 +111,7 @@ export class NLDDSwitch extends DescribedBy(FormAssociated(LitElement)) {
 		// Once the threshold is crossed, _swiped locks in — matching iOS switch
 		// behavior where intent is set by crossing the threshold, and the final
 		// toggle direction is determined by the terminal dx in _handlePointerUp.
-		if (Math.abs(dx) >= NLDDSwitch.SWIPE_THRESHOLD) {
+		if (Math.abs(dx) >= NLDDSwitch.SWIPE_THRESHOLD_PX) {
 			this._swiped = true;
 		}
 	}
