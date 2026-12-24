@@ -144,7 +144,7 @@ import { parseDateTime } from '../../../utilities/language-format.js';
 import { focusAsLastInput, focusIsNowhere } from '../../../utilities/focus-return.js';
 import { isWithin } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
-import { sayAgain } from '../../../utilities/live-region.js';
+import { SAID_FOR_MS, sayAgain } from '../../../utilities/live-region.js';
 import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
 
 
@@ -322,6 +322,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		clearTimeout(this._upTimer);
 		clearTimeout(this._statusTimer);
 		this._statusTimer = 0;
+		clearTimeout(this._emptyTimer);
 		this._statusOf = null;
 		this._stopGoing();
 	}
@@ -376,7 +377,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (changed.get('loadingOlder') !== undefined) requestAnimationFrame(this._handleResize);
 		if (changed.get('loadingOlder') && !this.loadingOlder) {
 			// The batch it asked for brought nothing older: the message is not there.
-			if (this._seeking && this.firstElementChild === this._seekFrom && !this._messageById(this._seeking)) this._stopSeeking();
+			if (this._seeking && this._firstItem === this._seekFrom && !this._messageById(this._seeking)) this._stopSeeking();
 			this._askForOlder();
 		}
 		if (changed.has('scrollable') || changed.has('_messenger')) this._handleResize();
@@ -771,7 +772,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  once the list or the message can be scrolled to. */
 	private _seekLater(id: string): void {
 		this._seeking = id;
-		this._seekFrom = this.firstElementChild;
+		this._seekFrom = this._firstItem;
+	}
+
+	/** The first message or marker: older ones come before it. Not the first
+	 *  child, as a framework such as Alpine keeps a `<template>` in front. */
+	private get _firstItem(): Element | null {
+		return [...this.children].find((child) => isMessage(child) || child.localName === 'nldd-message-list-marker') ?? null;
 	}
 
 	private _stopSeeking(): void {
@@ -790,7 +797,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** Older messages came while it looks for one: there now, or ask again. */
 	private _seek(): void {
 		const id = this._seeking;
-		if (!id || this.firstElementChild === this._seekFrom) return;
+		if (!id || this._firstItem === this._seekFrom) return;
 		// Once the place of the reader is kept, so the scroll starts from there.
 		this._goNextFrame(id);
 	}
@@ -1443,6 +1450,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		});
 	}
 
+	/** Empties the live region once its text was said. */
+	private _emptyTimer = 0;
+
 	/** What the live region said last, and whether it went with a no-break space. */
 	private _last = { said: '', again: false };
 
@@ -1454,6 +1464,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const said = texts.join('\n');
 		const space = sayAgain(said, this._last).slice(said.length);
 		this._announcements = [...texts.slice(0, -1), `${texts.at(-1)}${space}`];
+		// Said once: the message itself stands above it, and stays news no longer.
+		clearTimeout(this._emptyTimer);
+		this._emptyTimer = window.setTimeout(() => (this._announcements = []), SAID_FOR_MS);
 	}
 
 	/** Says what an answer of someone else does while it comes in, its

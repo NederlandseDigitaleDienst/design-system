@@ -7,6 +7,7 @@ import '../message/message.js';
 import '../../inputs/rich-text-editor/rich-text-editor.js';
 import '../message-quote/message-quote.js';
 import '../message-list-marker/message-list-marker.js';
+import { SAID_FOR_MS } from '../../../utilities/live-region.js';
 import type { NLDDMessageList } from './message-list.js';
 import type { NLDDMessage } from '../message/message.js';
 
@@ -1630,6 +1631,20 @@ describe('nldd-message-list', () => {
 		expect(announcer()).not.toContain('Klaar');
 	});
 
+	it('empties the region once a message was said, so the virtual cursor does not hear it again', async () => {
+		await make(message('Anouk', 'Een'));
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));
+			await vi.waitFor(() => expect(announcer()).toBe('Bram: Hoi daar'));
+			vi.advanceTimersByTime(SAID_FOR_MS);
+			await el.updateComplete;
+			expect(announcer()).toBe('');
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('announces a new message of someone else, not your own or older ones', async () => {
 		await make(message('Anouk', 'Een'));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));
@@ -2031,6 +2046,17 @@ describe('nldd-message-list', () => {
 				expect(atEnd()).toBe(true);
 				cleanup(el);
 			}
+		});
+
+		it('asks again for older messages that come after a template, as Alpine renders them', async () => {
+			await make(`<template></template>${reply('vraag')}`);
+			const asked: unknown[] = [];
+			el.addEventListener('load-more', (event) => asked.push((event as CustomEvent).detail));
+			await messages()[0].querySelector('nldd-message-quote')!.updateComplete;
+			link().click();
+			expect(asked).toEqual([{ id: 'vraag' }]);
+			el.querySelector('template')!.insertAdjacentHTML('afterend', message('Anouk', 'Ouder'));
+			await vi.waitFor(() => expect(asked).toEqual([{ id: 'vraag' }, { id: 'vraag' }]));
 		});
 
 		it('stops looking after a key that scrolls', async () => {
