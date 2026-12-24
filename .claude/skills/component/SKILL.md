@@ -631,6 +631,16 @@ Een listener die alleen tijdens een gebaar bestaat (een `pointerup` na een `poin
 
 ---
 
+## MELDVLAK (LIVE REGION)
+
+Een component dat iets zegt zonder het te tonen (een bestand is toegevoegd, de limiet is bereikt), doet dat met een meldvlak: een leeg element met `role="status"`, of `aria-live` met `aria-atomic`, dat `LiveRegionController` uit `src/utilities/live-region.ts` vult.
+
+- **Zet het als laatste in de template.** Een schermlezer meldt een wijziging waar het vlak ook staat, maar wie met de virtuele cursor door de pagina loopt, leest de tekst die erin staat op die plek. Achteraan breekt die niets op.
+- **Niet in iets dat `hidden` of `inert` kan worden.** Daar zegt het niets. Een overlay is de uitzondering: in een modale dialog is alles erbuiten inert, dus daar staat het vlak in de overlay.
+- **Zeg je wat er gebeurde, geef de controller dan `{ transient: true }`.** Hij maakt het vlak dan weer leeg nadat de tekst gezegd is. Een toestand die blijft (de verbinding is weg) laat je staan, want die moet je later nog kunnen lezen.
+
+---
+
 ## i18n
 
 Zie `/translation-keys` skill voor alle conventies rond translation keys, types en implementatie.
@@ -943,6 +953,7 @@ Andere regels die hetzelfde slotted element raken (`:hover`, `@media`, een speci
 **Accessibility:**
 - [ ] ARIA attributes
 - [ ] Keyboard navigation
+- [ ] Meldvlak als laatste in de template, `transient` voor wat er gebeurde (zie MELDVLAK)
 - [ ] `@media (prefers-reduced-motion)`
 - [ ] `@media (forced-colors: active)`
 
