@@ -30,8 +30,8 @@
  *
  * @attr {'moment'|'new'|'system'} variant - What it marks: `moment` (the default), the day of `datetime` on a line, or its day and time without one; `new`, a line in the accent color with "Nieuw" above the first unread message; `system`, centered text without a line for what happened, such as someone who was added
  * @attr {string} text - What it says. Replaces the moment that `moment` writes from `datetime`, and "Nieuw". Needed for `system`.
- * @attr {1|2|3|4|5|6} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. A `system` marker is no heading.
  * @attr {string} datetime - For `moment`, an ISO date (`2026-12-10`) for the day, or a date and time (`2026-12-10T14:32`) for the day and the time, or a `Date` in the property, which at midnight is the day for `moment`: it writes "Vandaag", "Gisteren" or the date. For `system`, when it happened: its time follows the text.
+ * @attr {1|2|3|4|5|6} heading-level - Makes a `moment` or `new` marker a heading of this level (1 to 6), one below the title of the conversation. A `system` marker is no heading.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  */
 
@@ -65,11 +65,11 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	@property({ type: String })
 	text = '';
 
-	@property({ type: Number, reflect: true, attribute: 'heading-level' })
-	headingLevel: HeadingLevel | null = null;
-
 	@property({ type: String })
 	datetime: string | Date = '';
+
+	@property({ type: Number, reflect: true, attribute: 'heading-level' })
+	headingLevel: HeadingLevel | null = null;
 
 	private _midnightTimer = 0;
 

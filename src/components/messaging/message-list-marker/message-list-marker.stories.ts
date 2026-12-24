@@ -27,8 +27,8 @@ export default {
 	args: {
 		variant: 'moment',
 		text: '',
-		headingLevel: 2,
 		datetime: daysAgo(0),
+		headingLevel: 2,
 	},
 	argTypes: {
 		text: {
@@ -51,12 +51,12 @@ function daysAgo(days: number): string {
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-const Template = ({ variant, text, headingLevel, datetime }: Record<string, unknown>) => html`
+const Template = ({ variant, text, datetime, headingLevel }: Record<string, unknown>) => html`
 	<nldd-message-list-marker
 		variant=${variant || nothing}
 		text=${text || nothing}
-		heading-level=${headingLevel ?? nothing}
 		datetime=${datetime || nothing}
+		heading-level=${headingLevel ?? nothing}
 	></nldd-message-list-marker>
 `;
 

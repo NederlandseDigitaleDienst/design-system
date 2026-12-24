@@ -66,8 +66,8 @@
  *
  * @attr {'simple'|'box-base'|'box-tinted'} appearance - Visual style. `simple` has no frame and stands on the surface it is on. The two `box` values have a border, rounded corners and a fill, and differ in which surface they fill with. Unset it is `simple` where it fills the page, and `box-base` as a block.
  * @attr {string} height - 'full' takes the room that is left around it, and any CSS length (e.g. '480px') is the height of a block, up to 80% of the screen. Unset it is 'full' straight in an nldd-page, and a block of 640px anywhere else.
- * @attr {string} closed-text - Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.")
  * @attr {string} reconnecting-failed-text - What the line says once it has reconnected for 10 seconds, such as "Verbinden lukt niet. Bel 088 123 4567." (default: "Verbinden lukt niet. Probeer het later opnieuw.")
+ * @attr {string} closed-text - Why the conversation is `closed`, such as "Je bent in een ander tabblad verdergegaan." (default: "Je kunt niet meer reageren.")
  * @attr {boolean} reconnecting - The connection is lost and the app is restoring it: a line above the field says so, and sending keeps the text in the field, with "Niet verstuurd" in red on the line
  * @attr {boolean} closed - The conversation goes on elsewhere or has ended: the field makes way for `closed-text`, and keeps its text. Also without a field, to say you can no longer reply
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
@@ -121,11 +121,11 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	@property({ type: String, reflect: true })
 	height?: string;
 
-	@property({ type: String, attribute: 'closed-text' })
-	closedText = '';
-
 	@property({ type: String, attribute: 'reconnecting-failed-text' })
 	reconnectingFailedText = '';
+
+	@property({ type: String, attribute: 'closed-text' })
+	closedText = '';
 
 	@property({ type: Boolean, reflect: true })
 	reconnecting = false;

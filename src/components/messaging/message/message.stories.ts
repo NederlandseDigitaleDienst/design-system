@@ -37,13 +37,13 @@ export default {
 		variant: undefined,
 		outgoing: false,
 		continued: false,
-		errorText: '',
 		author: 'Anouk de Vries',
 		authorRole: '',
 		datetime: '2026-12-10T14:32',
 		ai: false,
-		reactionPopover: '',
+		errorText: '',
 		actions: 'copy',
+		reactionPopover: '',
 		showActions: false,
 		busyText: '',
 		noCollapse: false,
@@ -98,13 +98,13 @@ const Template = ({
 	variant,
 	outgoing,
 	continued,
-	errorText,
 	author,
 	authorRole,
 	datetime,
 	ai,
-	reactionPopover,
+	errorText,
 	actions,
+	reactionPopover,
 	showActions,
 	busyText,
 	noCollapse,
@@ -119,13 +119,13 @@ const Template = ({
 		variant=${variant || nothing}
 		?outgoing=${outgoing}
 		?continued=${continued}
-		error-text=${errorText || nothing}
 		author=${author || nothing}
 		author-role=${authorRole || nothing}
 		datetime=${datetime || nothing}
 		?ai=${ai}
-		reaction-popover=${reactionPopover || nothing}
+		error-text=${errorText || nothing}
 		actions=${actions ?? nothing}
+		reaction-popover=${reactionPopover || nothing}
 		?show-actions=${showActions}
 		busy-text=${busyText || nothing}
 		?no-collapse=${noCollapse}

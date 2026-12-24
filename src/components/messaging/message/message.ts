@@ -176,15 +176,15 @@
  * @attr {'bubble'|'plain'} variant - `bubble`: the text on a surface of its own, on the end side when `outgoing`. `plain`: on the start side without a surface, under the name and the time. Unset it follows the `variant` of the nldd-message-list around it, and is a bubble outside one.
  * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and "Bewerkt" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none.
- * @attr {string} error-text - What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd")
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`), or as a `Date` in the property. Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
  * @attr {string} markdown - The text of the message as the app keeps it, in Markdown. Editing starts from it, and copying writes it. Without it the message makes Markdown of the text in its slot, which can lose what Markdown cannot say, such as italic that starts inside a word.
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts.
- * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
+ * @attr {string} error-text - What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd")
  * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
+ * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
  * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
  * @attr {string} busy-text - While `busy`, what the answer is doing, beside the three dots, such as "Leest je vraag…" or the source it consults. In an nldd-message-list a screen reader hears it, at most once every few seconds. Reflected, so the list sees it also when the property is set
  * @attr {boolean} no-collapse - Shows a long text whole, without "Toon meer": for a message that should be read in full, such as an answer to a question the user just asked
@@ -477,9 +477,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ type: Boolean, reflect: true })
 	continued = false;
 
-	@property({ type: String, attribute: 'error-text' })
-	errorText = '';
-
 	@property({ type: String, reflect: true })
 	author = '';
 
@@ -499,11 +496,14 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ attribute: 'reactions', converter: reactionsConverter })
 	reactions: MessageReaction[] = [];
 
-	@property({ type: String, reflect: true, attribute: 'reaction-popover' })
-	reactionPopover = '';
+	@property({ type: String, attribute: 'error-text' })
+	errorText = '';
 
 	@property({ type: String, reflect: true })
 	actions = 'copy';
+
+	@property({ type: String, reflect: true, attribute: 'reaction-popover' })
+	reactionPopover = '';
 
 	@property({ type: Boolean, reflect: true, attribute: 'show-actions' })
 	showActions = false;
