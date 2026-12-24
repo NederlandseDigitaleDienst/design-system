@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes the report as it stands now, with the choices under it: those of an agent in this run, and
 # those an earlier run of a continued pull request wrote down. And brings over what the agent left in
-# WORK. This step has no token, so a link in WORK to something of the runner shows nothing of value.
+# WORK, where `seal` left no links.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 mkdir -p "$TOOLS/report"

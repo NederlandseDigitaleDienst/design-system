@@ -53,6 +53,22 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(stdout, `read ${files.length}\n`);
 	});
 
+	it('leaves no link behind for a step outside it to follow, also when the command fails', () => {
+		const { home, stdout, status, stderr } = run(`mkdir "$HOME/.docker"; echo secret > "$HOME/.docker/config.json"
+			leave() { confine "$PROJECT" "$WORK" -- sh -c '
+				mkdir -p "$1/issues"; echo kept > "$1/upgrade.md"
+				for name in keuzes.md upgrade.2.md issues/a.md site.json; do ln -s "$HOME/.docker/config.json" "$1/$name"; done
+				ln -s "$HOME/.docker" "$1/map"; mkfifo "$1/pipe"
+				ln -sf page.html "$2/link.html"
+				exit 3' sh "$WORK" "$PROJECT"; }
+			leave || echo "status $?"
+			(cd "$WORK" && find . -mindepth 1 | sort)
+			touch "$WORK/keuzes.md"; sed --in-place '/^x/d' "$WORK/keuzes.md"; cat "$WORK/keuzes.md"
+			readlink "$PROJECT/link.html"; cat "$HOME/.docker/config.json"`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'status 3\n./issues\n./upgrade.md\npage.html\nsecret\n', home);
+	});
+
 	it('gives no token, and the caches to the next command that is confined', () => {
 		const { stdout } = run(`confine -- sh -c 'echo "[$GH_TOKEN][$GITHUB_ENV]"; echo kept > "$HOME/.npm/x"'\nconfine -- sh -c 'cat "$HOME/.npm/x"'`);
 		assert.equal(stdout, '[][]\nkept\n');

@@ -6,7 +6,9 @@
 #   - A step with a token runs no code of the project. prepare.sh installs every tool before any does.
 #   - What runs code of the project, or code the agent could have changed, goes through `confine`.
 #   - A step with a token reads only from TOOLS, which neither of them can write. report.sh, which has
-#     no token, brings over what the agent left in WORK: a link there could point at anything.
+#     no token, brings over what the agent left in WORK.
+#   - What they leave for a later step holds no links: outside `confine` a link shows what it points at,
+#     such as a credential of the runner, which would end up in the text of the pull request.
 #   - Every step takes its commands from the system and from the node of this job, not from a PATH with
 #     directories in the home directory on it.
 set -euo pipefail
@@ -54,8 +56,12 @@ credentials() {
 # GitHub is in the environment. The credentials of the runner read as empty. The network stays,
 # because a build installs what it needs. RUNNER_TEMP is /tmp there, empty and gone afterwards: the
 # one of the job is read-only, and a build that uses it as the CI of the project does would fail.
+#
+# In a directory that is no checkout, only plain files and directories stay behind. This happens here
+# and not where a step reads them, because writing follows a link too: `sed --in-place` puts what a link
+# points at in a plain file. In a checkout a link can be the project's own, and git keeps it as a link.
 seal() {
-	local binds=() dir file
+	local binds=() left=() dir file status=0
 	for dir in .cache .npm .local; do
 		mkdir -p "$HOME/$dir" "$TOOLS/home/$dir"
 		binds+=(--bind "$TOOLS/home/$dir" "$HOME/$dir")
@@ -65,13 +71,16 @@ seal() {
 		mkdir -p "$1"
 		binds+=(--bind "$1" "$1")
 		[ ! -d "$1/.git" ] || binds+=(--ro-bind "$1/.git" "$1/.git")
+		[ -e "$1/.git" ] || left+=("$1")
 		shift
 	done
 	shift
 	env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
 		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
 		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp \
-		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp "${binds[@]}" --unshare-pid --die-with-parent -- "$@"
+		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp "${binds[@]}" --unshare-pid --die-with-parent -- "$@" || status=$?
+	[ "${#left[@]}" = 0 ] || find "${left[@]}" ! -type f ! -type d -delete
+	return "$status"
 }
 
 # The same for code of the project, which gets no key for the model either.
