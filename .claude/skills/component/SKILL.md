@@ -962,6 +962,7 @@ Andere regels die hetzelfde slotted element raken (`:hover`, `@media`, een speci
 - [ ] `declare global` block
 - [ ] Private methods met underscore
 - [ ] Een constante met een maat heeft de eenheid achteraan in zijn naam: `CONTINUE_WITHIN_MS`, `SCROLL_EDGE_PX`, `PARSE_BUDGET_MS`. Een aantal of verhouding heeft geen eenheid, daar zegt de naam wat er geteld wordt (`MAX_LINES`, `LONG_CODE_LINES`, `INITIALS_FIT_RATIO`)
+- [ ] Een constante met een CSS-selector eindigt op `_SELECTOR`, een met een media query op `_QUERY`. Het begin zegt wat hij aanwijst: `OPEN_OVERLAY_SELECTOR`, `CONTROL_SELECTOR`, `LOW_SCREEN_QUERY`
 - [ ] Geen inline styles of templates in de component class
 - [ ] Wat `disconnectedCallback` afbreekt, komt terug vanuit `connectedCallback`, en het component staat in `src/reconnect.test.ts` (zie VERPLAATSEN IN DE DOM)
 
