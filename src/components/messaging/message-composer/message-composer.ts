@@ -14,8 +14,8 @@
  * the scrollbar stands at the edge. It goes back beside the button as soon as
  * it would not scroll there. Formatted text pasted in it, from a page, a mail
  * or a document, comes in as Markdown, which reads as plain text: a list stays
- * a list, and a link keeps its address. Text without formatting comes in as it
- * is.
+ * a list, and a link keeps its address. Nothing gets a backslash, as the field
+ * shows its text as it is. Text without formatting comes in as it is.
  *
  * Put an nldd-rich-text-editor in it for formatting and mentions: the composer
  * makes it `embedded`, gives it `enter-sends`, one row to start from and ten at
@@ -1300,7 +1300,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		});
 	};
 
-	/** @internal */
 	/** @internal Formatted text, from a page, a mail or a document, comes in as
 	 *  Markdown, which reads as plain text: a list stays a list, and a link
 	 *  keeps its address. Text without formatting comes in as it is. */
@@ -1309,7 +1308,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (event.defaultPrevented) return;
 		const html = event.clipboardData?.getData('text/html');
 		const textarea = event.target as HTMLTextAreaElement;
-		const markdown = html ? clipboardMarkdown(html, { nameImage: this._imageTaker.name }) : null;
+		// The field shows its text as it is: a backslash would stay in sight.
+		const markdown = html ? clipboardMarkdown(html, { nameImage: this._imageTaker.name, plain: true }) : null;
 		if (!markdown) {
 			this._imageTaker.done(false);
 			return;
@@ -1443,8 +1443,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (this.form && !this.form.noValidate && !this.form.reportValidity()) return;
 		// Tidied only now, on its way out: a press that sends nothing leaves the
 		// text as it is.
-		this._editor?._settle(true);
-		if (this._editor && this._editor.value !== this.value) this.value = this._editor.value;
+		const tidied = this._embedded.settle();
+		if (tidied !== null && tidied !== this.value) this.value = tidied;
 		// Only spaces next to a file is no text.
 		const value = this.value.trim() ? this.value : '';
 		const send = new CustomEvent<MessageComposerSendDetail>('send', {

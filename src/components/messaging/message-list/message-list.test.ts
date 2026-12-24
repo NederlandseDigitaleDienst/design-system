@@ -39,6 +39,8 @@ describe('nldd-message-list', () => {
 	const scroller = (): HTMLElement => el.shadowRoot!.querySelector('.message-list__scroller')!;
 	const messages = (): NLDDMessage[] => [...el.querySelectorAll('nldd-message')];
 	const announcer = (): string => el.shadowRoot!.querySelector('.message-list__announcer')!.textContent!.trim();
+	/** The number on the button to the new messages, 0 when it shows none. */
+	const newCount = (): number => Number.parseInt(el.shadowRoot!.querySelector('.message-list__go-to-latest-button nldd-button')?.getAttribute('text') ?? '0', 10);
 	const atEnd = (): boolean => scroller().scrollHeight - scroller().scrollTop - scroller().clientHeight < 4;
 	/** The room above each element that shows, the first from the top of what scrolls. */
 	const gaps = (): number[] => {
@@ -1333,7 +1335,7 @@ describe('nldd-message-list', () => {
 			answer.busy = false;
 			await frame();
 			await frame();
-			expect(el._newCount).toBe(0);
+			expect(newCount()).toBe(0);
 		});
 
 		it('counts no answer as new that is done as a key scrolls up while the reader reads it', async () => {
@@ -1350,7 +1352,7 @@ describe('nldd-message-list', () => {
 			scroller().scrollTop -= 40;
 			answer.busy = false;
 			await new Promise((resolve) => setTimeout(resolve, 150));
-			expect(el._newCount).toBe(0);
+			expect(newCount()).toBe(0);
 		});
 
 		it('counts a message as new that comes as a key scrolls up, which takes it out of view', async () => {
@@ -1362,7 +1364,7 @@ describe('nldd-message-list', () => {
 			await Promise.resolve();
 			scroller().scrollTop -= 300;
 			await new Promise((resolve) => setTimeout(resolve, 150));
-			expect(el._newCount).toBe(1);
+			expect(newCount()).toBe(1);
 		});
 	});
 
@@ -1615,7 +1617,7 @@ describe('nldd-message-list', () => {
 		expect(next.continued).toBe(false);
 		el.append(bram);
 		await frame();
-		expect([announcer(), el._newCount, next.continued, top(), atEnd()]).toEqual(['', 0, true, before, false]);
+		expect([announcer(), newCount(), next.continued, top(), atEnd()]).toEqual(['', 0, true, before, false]);
 		// Your own message pulls the view to the end only as it comes in.
 		el.append(own);
 		await frame();
@@ -1684,12 +1686,12 @@ describe('nldd-message-list', () => {
 		await make('');
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Eerste'));
 		await frame();
-		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		expect([announcer(), newCount()]).toEqual(['', 0]);
 		cleanup(el);
 		await make('');
 		el.insertAdjacentHTML('beforeend', `<nldd-message-list-marker text="Vandaag"></nldd-message-list-marker>${message('Bram', 'Eerste')}`);
 		await frame();
-		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		expect([announcer(), newCount()]).toEqual(['', 0]);
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Tweede'));
 		await frame();
 		expect(announcer()).toBe('Bram: Tweede');
@@ -1700,10 +1702,10 @@ describe('nldd-message-list', () => {
 		const typing = messages()[0];
 		el.insertAdjacentHTML('afterbegin', message('Bram', 'Ouder'));
 		await frame();
-		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		expect([announcer(), newCount()]).toEqual(['', 0]);
 		el.insertAdjacentHTML('afterbegin', message('Anouk', 'Nog ouder') + message('Jij', 'Ook ouder', 'outgoing'));
 		await frame();
-		expect([announcer(), el._newCount]).toEqual(['', 0]);
+		expect([announcer(), newCount()]).toEqual(['', 0]);
 		typing.textContent = 'Hallo';
 		typing.busy = false;
 		await frame();

@@ -781,8 +781,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._cancelEdit();
 			return;
 		}
-		this._editor?._settle(true);
-		const value = this._editField?.value ?? this._draft;
+		const value = this._embedded.settle() ?? this._editField?.value ?? this._draft;
 		// What was changed can be gone once tidied, as a space at the end.
 		if (value === this._original) {
 			this._cancelEdit();
@@ -1228,12 +1227,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		if (!partsLoaded && this._needsParts) void loadParts().then(() => this.requestUpdate());
 		if (this._shownVariant === 'plain' && !this._hidesAvatar && !customElements.get('nldd-avatar')) void loadAvatar();
-		if (this._actionLayout.more && !this._overflow) {
-			this._overflow = new OverflowMenu(this, {
-				id: 'nldd-message-menu',
-				onToggle: (open) => { this._menuOpen = open; },
-			});
-		}
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -1625,10 +1618,17 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 	}
 
-	/** @internal Fills the menu just before the click opens it. */
+	/** @internal Fills the menu just before the click opens it. The menu is made
+	 *  on the first press, which opens it then: of a long conversation few
+	 *  messages ever open theirs, and each would build one. */
 	_fillMenu = (): void => {
 		const { menu } = this._actionLayout;
-		this._overflow?.replace((copy) => {
+		const made = !this._overflow;
+		this._overflow ??= new OverflowMenu(this, {
+			id: 'nldd-message-menu',
+			onToggle: (open) => { this._menuOpen = open; },
+		});
+		this._overflow.replace((copy) => {
 			const entries: Element[] = [];
 			for (const action of menu) {
 				if (action === 'delete') continue;
@@ -1649,6 +1649,11 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			}
 			return entries;
 		});
+		// The button had no menu to open yet; from now on it opens it itself.
+		if (made) {
+			this._overflow.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
+			this._overflow.menu?.showPopover();
+		}
 	};
 
 	/** An entry of the menu for `action`, which does nothing once the message no

@@ -24,6 +24,18 @@ describe('LiveRegionController', () => {
 		expect(region.textContent).toBe('Nog 1 teken');
 	});
 
+	it('makes the same text new each time it is said again, for VoiceOver', async () => {
+		const live = new LiveRegionController(host, () => region);
+		const said: string[] = [];
+		for (const text of ['Opnieuw', 'Opnieuw', 'Opnieuw', 'Anders']) {
+			live.say(text);
+			await frame();
+			await frame();
+			said.push(region.textContent!);
+		}
+		expect(said).toEqual(['Opnieuw', 'Opnieuw\u00a0', 'Opnieuw', 'Anders']);
+	});
+
 	it('says only the last of two texts said right after another', async () => {
 		const live = new LiveRegionController(host, () => region);
 		live.say('Nog 2 tekens');

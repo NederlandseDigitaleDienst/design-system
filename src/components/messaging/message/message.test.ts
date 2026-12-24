@@ -16,6 +16,12 @@ import '../../inputs/rich-text-editor/rich-text-editor.js';
 import type { NLDDMessage } from './message.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
+/** Whether the time stands in the last line of the text, beside it. */
+const metadataInline = (message: Element) => message.shadowRoot!.querySelector('.message')!.classList.contains('has-inline-metadata');
+
+/** The menu of "Meer" in a message, there once its button was pressed. */
+const overflowMenu = (message: Element) => message.shadowRoot!.querySelector<HTMLElement>('nldd-menu[id^="nldd-message-menu"]')!;
+
 describe('nldd-message', () => {
 	let el: NLDDMessage;
 	let unload: () => void;
@@ -144,7 +150,7 @@ describe('nldd-message', () => {
 			await waitForUpdate(el);
 			const line = lastLine();
 			const own = time().getBoundingClientRect();
-			expect(el._metadataFits).toBe(true);
+			expect(metadataInline(el)).toBe(true);
 			expect(own.left).toBeGreaterThanOrEqual(line.right);
 			expect(own.top).toBeLessThan(line.bottom);
 			expect(own.bottom).toBeLessThanOrEqual(content().getBoundingClientRect().bottom);
@@ -160,14 +166,14 @@ describe('nldd-message', () => {
 			el = await fixture<NLDDMessage>(`<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 300px"><p style="margin: 0; text-align-last: justify">${'Een lange regel tekst die de bubbel vult. '.repeat(4)}</p></nldd-message>`);
 			await waitForUpdate(el);
 			const own = time().getBoundingClientRect();
-			expect(el._metadataFits).toBe(false);
+			expect(metadataInline(el)).toBe(false);
 			expect(own.top).toBeGreaterThanOrEqual(lastLine().bottom - 1);
 		});
 
 		it('measures again when the conversation gets narrower', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 800px"><p style="margin: 0">Ja, graag. Dan kan team Uitvoering verder.</p></nldd-message>');
 			await waitForUpdate(el);
-			expect(el._metadataFits).toBe(true);
+			expect(metadataInline(el)).toBe(true);
 			el.style.width = '200px';
 			await new Promise((resolve) => setTimeout(resolve, 100));
 			await waitForUpdate(el);
@@ -179,7 +185,7 @@ describe('nldd-message', () => {
 		it('measures again when the app changes the style of the text', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" style="display: block; width: 260px"><p style="margin: 0">Hallo daar</p></nldd-message>');
 			await waitForUpdate(el);
-			expect(el._metadataFits).toBe(true);
+			expect(metadataInline(el)).toBe(true);
 			el.querySelector('p')!.style.fontSize = '40px';
 			await new Promise((resolve) => setTimeout(resolve, 100));
 			await waitForUpdate(el);
@@ -220,7 +226,7 @@ describe('nldd-message', () => {
 			el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32" edited><p style="margin: 0">Hallo</p></nldd-message>');
 			await waitForUpdate(el);
 			expect(time().textContent!.replace(/\s+/g, ' ').trim()).toBe('Bewerkt 14:32');
-			expect(el._metadataFits).toBe(true);
+			expect(metadataInline(el)).toBe(true);
 			const header = el.shadowRoot!.getElementById(el.shadowRoot!.querySelector('article')!.getAttribute('aria-labelledby')!)!;
 			expect(header.textContent!.replace(/\s+/g, ' ').trim()).toBe('Anouk Bewerkt 14:32');
 			// Without a time, it still says so.
@@ -268,7 +274,7 @@ describe('nldd-message', () => {
 				expect(reads[0].rendered).toBe(100);
 				expect(reads).toHaveLength(100);
 				expect(new Set(reads.map((read) => read.message)).size).toBe(100);
-				expect(messages.every((message) => message._metadataFits)).toBe(true);
+				expect(messages.every(metadataInline)).toBe(true);
 			});
 
 			it('does not measure again for an update that moves nothing, such as the pointer over it', async () => {
@@ -329,7 +335,7 @@ describe('nldd-message', () => {
 			el.toggleAttribute('deleted', true);
 			await waitForUpdate(el);
 			expect(el.editing).toBe(false);
-			expect(el._metadataFits).toBe(true);
+			expect(metadataInline(el)).toBe(true);
 		});
 
 		it('puts the focus on itself when the button of its menu goes with deleted', async () => {
@@ -919,7 +925,7 @@ describe('nldd-message', () => {
 		await userEvent.hover(corner);
 		corner.remove();
 		expect(open()).toBe(true);
-		el._overflow!.hide();
+		overflowMenu(el).hidePopover();
 		(document.activeElement as HTMLElement | null)?.blur();
 		await vi.waitFor(() => expect(open()).toBe(false));
 	});
@@ -1064,6 +1070,18 @@ describe('nldd-message', () => {
 			expect(copied['text/html']).toBe('<p>Er <strong>mist</strong>:</p><ul><li>een foto</li></ul>');
 		});
 
+		it('says it again on a second press, with a no-break space that makes it new', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const status = () => el.shadowRoot!.querySelector('[role="status"]')!.textContent!.replace(/^\s+|[ \n\t]+$/g, '');
+			await copy();
+			const first = status();
+			await copy();
+			const second = status();
+			await copy();
+			expect([first, second, status()]).toEqual(['Gekopieerd', 'Gekopieerd\u00a0', 'Gekopieerd']);
+		});
+
 		it('says that it worked, or not, and whose message it is', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
 			await waitForUpdate(el);
@@ -1113,11 +1131,24 @@ describe('nldd-message', () => {
 	describe('the actions', () => {
 		const icons = () => buttons().map((button) => button.getAttribute('icon'));
 		const press = (button: Element) => (button.shadowRoot!.querySelector('button') as HTMLElement).click();
-		/** What the menu holds once its button is pressed. */
+		/** Presses "Meer", and gives the menu it opens. */
+		const openMenu = (message: Element = el) => {
+			press(message.shadowRoot!.querySelector('.message__more-button nldd-icon-button')!);
+			return overflowMenu(message);
+		};
+		/** What the menu holds once its button is pressed; closed again after. */
 		function menu(): string[] {
-			el._fillMenu();
-			return [...el._overflow!.menu!.children].map((entry) => entry.localName === 'nldd-menu-divider' ? '—' : `${entry.getAttribute('text')}${entry.hasAttribute('destructive') ? ' (destructive)' : ''}`);
+			const opened = openMenu();
+			const entries = [...opened.children].map((entry) => entry.localName === 'nldd-menu-divider' ? '—' : `${entry.getAttribute('text')}${entry.hasAttribute('destructive') ? ' (destructive)' : ''}`);
+			opened.hidePopover();
+			return entries;
 		}
+		/** Chooses `text` in the menu, as a press on "Meer" and then on the item. */
+		const choose = (message: Element, text: string) => {
+			const opened = openMenu(message);
+			[...opened.children].find((entry) => entry.getAttribute('text') === text)!.dispatchEvent(new CustomEvent('select'));
+			opened.hidePopover();
+		};
 		function actions(): CustomEvent<Record<string, unknown>>[] {
 			const fired: CustomEvent<Record<string, unknown>>[] = [];
 			el.addEventListener('action', (event) => fired.push(event as CustomEvent<Record<string, unknown>>));
@@ -1157,6 +1188,20 @@ describe('nldd-message', () => {
 			expect(row.top).toBeGreaterThanOrEqual(el.shadowRoot!.querySelector('.message__content')!.getBoundingClientRect().bottom - 1);
 		});
 
+		it('makes its menu on the first press of "Meer", and opens it then', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="react reply copy edit delete">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('nldd-menu[id^="nldd-message-menu"]')).toBeNull();
+			const opened = openMenu();
+			expect(opened.matches(':popover-open')).toBe(true);
+			opened.hidePopover();
+			await waitForUpdate(el);
+			// From then on the button opens it itself.
+			openMenu();
+			expect(opened.matches(':popover-open')).toBe(true);
+			opened.hidePopover();
+		});
+
 		it('ends the menu with the items of the app, and delete below everything', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="delete edit copy reply react"><nldd-menu-item slot="menu" text="Markeer voor later"></nldd-menu-item>Hallo</nldd-message>');
 			await waitForUpdate(el);
@@ -1165,8 +1210,9 @@ describe('nldd-message', () => {
 			el.actions = 'rate';
 			el.rating = 'bad';
 			await waitForUpdate(el);
-			el._fillMenu();
-			expect([...el._overflow!.menu!.querySelectorAll('nldd-menu-item[type="checkbox"]')].map((item) => item.hasAttribute('selected'))).toEqual([false, true]);
+			const opened = openMenu();
+			expect([...opened.querySelectorAll('nldd-menu-item[type="checkbox"]')].map((item) => item.hasAttribute('selected'))).toEqual([false, true]);
+			opened.hidePopover();
 		});
 
 		it('says on the button of the menu that copying from it worked, until the focus leaves or the tooltip goes', async () => {
@@ -1175,8 +1221,7 @@ describe('nldd-message', () => {
 			const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
 			const more = () => el.shadowRoot!.querySelector('.message__more-button nldd-icon-button')!;
 			const copyFromMenu = async () => {
-				el._fillMenu();
-				[...el._overflow!.menu!.children].find((entry) => entry.getAttribute('text') === 'Kopieer')!.dispatchEvent(new CustomEvent('select'));
+				choose(el, 'Kopieer');
 				await vi.waitFor(() => expect(el._copiedFromMenu).toBe(true));
 				await waitForUpdate(el);
 			};
@@ -1231,12 +1276,6 @@ describe('nldd-message', () => {
 			});
 			afterEach(() => vi.restoreAllMocks());
 
-			const choose = (message: NLDDMessage, text: string) => {
-				message._fillMenu();
-				const item = [...message._overflow!.menu!.children].find((entry) => entry.getAttribute('text') === text)!;
-				item.dispatchEvent(new CustomEvent('select'));
-			};
-
 			it('reads the text in the language of the message, and stops when chosen again', async () => {
 				el = await fixture<NLDDMessage>('<div lang="en"><nldd-message author="Assistant" actions="read-aloud">An <strong>answer</strong>\n  in two parts.</nldd-message></div>');
 				const message = el.querySelector('nldd-message') as NLDDMessage;
@@ -1249,8 +1288,9 @@ describe('nldd-message', () => {
 				await waitForUpdate(message);
 				expect(spoken).toEqual([]);
 				expect(message._speaking).toBe(false);
-				message._fillMenu();
-				expect(message._overflow!.menu!.querySelector('nldd-menu-item')!.getAttribute('text')).toBe('Lees voor');
+				const opened = openMenu(message);
+				expect(opened.querySelector('nldd-menu-item')!.getAttribute('text')).toBe('Lees voor');
+				opened.hidePopover();
 			});
 
 			it('stops when there is nothing left to read or no button to stop it', async () => {
@@ -1543,7 +1583,7 @@ describe('nldd-message', () => {
 				const fired = actions();
 				more().focus();
 				await userEvent.keyboard('{Enter}');
-				const menu = el._overflow!.menu!;
+				const menu = overflowMenu(el);
 				await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(true));
 				await vi.waitFor(() => expect(menu.contains(el.shadowRoot!.activeElement)).toBe(true));
 				const entries = [...menu.querySelectorAll<HTMLElement>('nldd-menu-item')];
@@ -1561,7 +1601,7 @@ describe('nldd-message', () => {
 				await waitForUpdate(el);
 				more().focus();
 				await userEvent.keyboard('{Enter}');
-				await vi.waitFor(() => expect(el._overflow!.menu!.matches(':popover-open')).toBe(true));
+				await vi.waitFor(() => expect(overflowMenu(el).matches(':popover-open')).toBe(true));
 				const parent = el.parentElement!;
 				el.remove();
 				parent.append(el);
@@ -1613,7 +1653,7 @@ describe('nldd-message', () => {
 				await waitForUpdate(el);
 				more().focus();
 				await userEvent.keyboard('{Enter}');
-				const menu = el._overflow!.menu!;
+				const menu = overflowMenu(el);
 				await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(true));
 				el.deleted = true;
 				await waitForUpdate(el);
@@ -1645,7 +1685,7 @@ describe('nldd-message', () => {
 				await waitForUpdate(el);
 				more().focus();
 				await userEvent.keyboard('{Enter}');
-				const menu = el._overflow!.menu!;
+				const menu = overflowMenu(el);
 				await vi.waitFor(() => expect(menu.matches(':popover-open')).toBe(true));
 				el.busy = true;
 				await waitForUpdate(el);

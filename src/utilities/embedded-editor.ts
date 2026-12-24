@@ -57,6 +57,16 @@ export class EmbeddedEditorController implements ReactiveController {
 		return (slot.assignedElements().find((element) => element.localName === 'nldd-rich-text-editor') ?? null) as NLDDRichTextEditor | null;
 	}
 
+	/** The text of the editor, tidied as a send leaves it: a pair without text
+	 *  and a link without an address go. The host calls this once its own checks
+	 *  let the text go out, as the editor leaves that to it. Null without an
+	 *  editor. */
+	settle(): string | null {
+		if (!this._editor) return null;
+		this._editor._settle(true);
+		return this._editor.value;
+	}
+
 	/** Uses `editor`, or stops using the one there was with null. */
 	adopt(editor: NLDDRichTextEditor | null): void {
 		if (this._editor && this._editor !== editor) this._editor._senderTidies = false;
@@ -64,7 +74,7 @@ export class EmbeddedEditorController implements ReactiveController {
 		this._watch();
 		if (!editor) return;
 		editor.enterSends = true;
-		// The host tidies the text when it sends, after its own checks.
+		// The host tidies the text when it sends, after its own checks: settle().
 		editor._senderTidies = true;
 		if (!editor.hasAttribute('rows') && (editor.rows ?? DEFAULT_ROWS) === DEFAULT_ROWS) editor.rows = 1;
 		if (!editor.hasAttribute('max-rows') && (editor.maxRows ?? DEFAULT_MAX_ROWS) === DEFAULT_MAX_ROWS) editor.maxRows = MAX_ROWS;

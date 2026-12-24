@@ -2285,7 +2285,8 @@ describe('nldd-message-composer', () => {
 				await vi.waitFor(() => expect(announced()).toBe('image.png toegevoegd'));
 				el.shadowRoot!.querySelector('.message-composer__announcer')!.textContent = '';
 				paste(textarea(el), carrying([screenshot()]));
-				await vi.waitFor(() => expect(announced()).toBe('image.png toegevoegd'));
+				// The same text again, with a no-break space VoiceOver takes as new.
+				await vi.waitFor(() => expect(announced()).toBe('image.png toegevoegd\u00a0'));
 				expect(el.querySelectorAll('nldd-attachment')).toHaveLength(2);
 			});
 
@@ -2444,6 +2445,21 @@ describe('nldd-message-composer', () => {
 			document.execCommand('undo');
 			await el.updateComplete;
 			expect(el.value).toBe('Zie:');
+		});
+
+		it('puts no backslash in the plain field, and keeps the number a list from Word starts at', async () => {
+			el = await fixture('<nldd-message-composer accessible-label="Bericht"></nldd-message-composer>');
+			await waitForUpdate(el);
+			textarea(el).focus();
+			paste(textarea(el), carrying([], { 'text/plain': 'Kosten ~100 tot ~200 euro, <tag>', 'text/html': '<p><i>Kosten</i> ~100 tot ~200 euro, &lt;tag&gt; *ster*</p>' }));
+			await el.updateComplete;
+			expect(el.value).toBe('*Kosten* ~100 tot ~200 euro, <tag> *ster*');
+			el.value = '';
+			await el.updateComplete;
+			const item = (number: string, text: string) => `<p style='mso-list:l0 level1 lfo1'><span style='mso-list:Ignore'>${number}<span>&nbsp; </span></span>${text}</p>`;
+			paste(textarea(el), carrying([], { 'text/plain': 'Drie\nVier\nUitleg\nVijf', 'text/html': `${item('3.', 'Drie')}${item('4.', 'Vier')}<p>Uitleg</p>${item('5.', 'Vijf')}` }));
+			await el.updateComplete;
+			expect(el.value).toBe('3. Drie\n4. Vier\n\nUitleg\n\n5. Vijf');
 		});
 
 		it('takes an image copied from a page once, as a file, and not as text in the plain field too', async () => {

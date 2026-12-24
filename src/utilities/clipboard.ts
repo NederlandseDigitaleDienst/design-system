@@ -88,11 +88,18 @@ export class CopyButtonController implements ReactiveController {
 		return this._state;
 	}
 
-	/** What a screen reader hears. Empty when idle, so the next one is heard too. */
+	/** What a screen reader hears. Empty when idle, so the next one is heard too.
+	 *  A press with the same outcome as the last adds or drops a no-break space,
+	 *  which is not spoken: a text that does not change is not said again, and
+	 *  VoiceOver skips one that is the same as the last. */
 	get announcement(): string {
 		const { success, failure } = this.options.texts();
-		return { idle: '', success, failure }[this._state];
+		const text = { idle: '', success, failure }[this._state];
+		return text && this._again ? `${text}\u00a0` : text;
 	}
+
+	/** Whether the outcome is said again, as the same text. */
+	private _again = false;
 
 	hostDisconnected(): void {
 		this.clear();
@@ -117,6 +124,10 @@ export class CopyButtonController implements ReactiveController {
 		}
 		clearTimeout(this._timer);
 		if (!this.host.isConnected) return;
+		if (outcome === this._state) {
+			this._again = !this._again;
+			this.host.requestUpdate();
+		}
 		this._setState(outcome);
 		if (this._pointerType && this._pointerType !== 'mouse') this._clearAfter(COPY_TOUCH_DURATION_MS);
 	};
@@ -129,6 +140,7 @@ export class CopyButtonController implements ReactiveController {
 	private _setState(state: CopyState): void {
 		if (state === this._state) return;
 		this._state = state;
+		this._again = false;
 		this._stopScroll?.();
 		this._stopScroll = undefined;
 		if (state === 'idle') return this.host.requestUpdate();
