@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.34.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.33.0...v0.34.0) (2026-12-24)
+
 ### Highlights
 
 - **Components for a conversation, and two patterns that put them together.** `nldd-messenger` is a conversation with the field under it: an `nldd-message-list` that scrolls and an `nldd-message-composer` that stays in view. `nldd-message` is one message, as a bubble or plain, with a fixed set of actions and reactions, `nldd-message-quote` the message it replies to, `nldd-message-list-marker` a moment, "Nieuw" or something that happened between the messages, and `nldd-attachment` a file or an image that goes with it. *Chat* is a conversation that fills the page, with versions for a team and an assistant. *Bericht sturen* puts a field under the messages on a page about something else.
