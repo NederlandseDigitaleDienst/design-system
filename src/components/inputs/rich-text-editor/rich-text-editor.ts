@@ -202,7 +202,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { closeCompletion } from '@codemirror/autocomplete';
 import { EditorView, drawSelection, dropCursor } from '@codemirror/view';
-import { Compartment, Prec, Transaction, type Extension } from '@codemirror/state';
+import { Compartment, Prec, Transaction, type EditorState, type Extension } from '@codemirror/state';
 import { history, undo as cmUndo, redo as cmRedo, undoDepth, redoDepth } from '@codemirror/commands';
 import { NLDDCodeMirrorInput } from '../../../utilities/codemirror-input.js';
 import { minimalChange } from '../../../utilities/codemirror-element.js';
@@ -219,7 +219,7 @@ import {
 } from './rich-text-editor.mentions.js';
 import { dropEmptyPairs, repairHeldEmphasis } from './rich-text-editor.emphasis.js';
 import { sendChanges } from './rich-text-editor.outgoing.js';
-import { completeLinkDestination, pendingDestinationChanges } from './rich-text-editor.link-destination.js';
+import { completeLinkDestination, linkDestination, pendingDestinationChanges } from './rich-text-editor.link-destination.js';
 import { setVariables, variableTokens, type RichTextEditorVariable } from './rich-text-editor.variables.js';
 import { spellcheck } from './rich-text-editor.spellcheck.js';
 import { annotations as annotationExtension, setAnnotations, currentAnnotations, type Annotation } from './rich-text-editor.annotations.js';
@@ -1226,12 +1226,21 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  and blocks without text. See rich-text-editor.outgoing.ts. */
 	_sendable(): string {
 		if (!this.view || this.view.state.readOnly) return this.value;
+		// A composer asks it several times for each key: it walks the whole text.
+		const editing = this.view.plugin(linkDestination)?.editing ?? null;
+		const last = this._lastSendable;
+		if (last && last.state === this.view.state && last.editing === editing && last.value === this.value) return last.text;
 		// The address being typed counts with the scheme it gets on the send.
 		const scheme = pendingDestinationChanges(this.view);
 		const state = scheme.length ? this.view.state.update({ changes: scheme }).state : this.view.state;
 		const changes = sendChanges(state);
-		return scheme.length || changes ? stripSentinels((changes ? changes.apply(state.doc) : state.doc).toString()) : this.value;
+		const text = scheme.length || changes ? stripSentinels((changes ? changes.apply(state.doc) : state.doc).toString()) : this.value;
+		this._lastSendable = { state: this.view.state, editing, value: this.value, text };
+		return text;
 	}
+
+	/** What _sendable() gave last, and what it gave it for. */
+	private _lastSendable: { state: EditorState; editing: unknown; value: string; text: string } | null = null;
 
 	/** @internal Does what a blur does to the text before its value goes out
 	 *  without one, such as with Enter that sends or a press on a button that
