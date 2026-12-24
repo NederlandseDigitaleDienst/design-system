@@ -13,7 +13,10 @@ if [ -n "$NUMBER" ] && [ -z "$from" ]; then
 fi
 
 cd "$PROJECT"
-confine "$PROJECT" "$WORK" -- nldd upgrade --install full ${from:+--from "$from"} --report "$WORK/upgrade.md" --format json > "$TOOLS/upgrade.json"
+# In a directory of its own: WORK is where the agent leaves its choices and findings, and code of the
+# project, which runs here, has none. Only the parts of the report go there.
+confine "$PROJECT" "$TOOLS/made" -- nldd upgrade --install full ${from:+--from "$from"} --report "$TOOLS/made/upgrade.md" --format json > "$TOOLS/upgrade.json"
+take_report "$TOOLS/made" "$WORK"
 # Dependabot and Renovate leave this package to the action: an exception in the configuration the
 # project has, in this pull request, for the team to see. The yaml library keeps the comments.
 confine "$PROJECT" -- "$NODE" "$ACTION/bots.mjs" "$PROJECT" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.json"

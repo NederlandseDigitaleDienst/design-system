@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Everything that needs a token or the network before code of the project runs: who commits, which
 # version, the pull request that is open, the tools of the later steps, and a clone.
-# In: REPOSITORY, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, FINDINGS, GH_TOKEN.
+# In: REPOSITORY, RUN_IS_PRIVATE, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, FINDINGS, GH_TOKEN.
 # Out: version, number, carried, go.
 #
 # Without an open pull request of the action, it starts from the default branch. With one, it
@@ -10,6 +10,9 @@
 rm -rf "${RUNNER_TEMP:?}/nldd" "$RUNNER_TEMP/nldd-work" "$RUNNER_TEMP/nldd-project" "$RUNNER_TEMP/nldd-claude"
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
+# npm and the others read a configuration from the directory they run in, which can be a checkout of the job.
+cd "$TOOLS"
+
 remember REPOSITORY "$REPOSITORY"
 gh api "repos/$REPOSITORY" > "$TOOLS/repository.json"
 remember BASE "${BASE:-$(jq --raw-output .default_branch "$TOOLS/repository.json")}"
@@ -17,8 +20,8 @@ remember BASE "${BASE:-$(jq --raw-output .default_branch "$TOOLS/repository.json
 # The log and the artifacts of a run are as public as the repository it runs in. So the content of a
 # private repository stays out of the run of a public one.
 if [ "$(jq .private "$TOOLS/repository.json")" = true ] && [ "$REPOSITORY" != "${GITHUB_REPOSITORY:-$REPOSITORY}" ] &&
-	[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2> /dev/null || true)" = false ]; then
-	echo "::error::$REPOSITORY is private, and this run is public. Use the action in a workflow of $REPOSITORY itself."
+	[ "${RUN_IS_PRIVATE:-$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2> /dev/null || true)}" != true ]; then
+	echo "::error::$REPOSITORY is private, and this run is public, or GitHub did not say. Use the action in a workflow of $REPOSITORY itself."
 	exit 1
 fi
 
@@ -38,14 +41,14 @@ use_identity
 if [ "$FROM_SOURCE" = true ]; then
 	version="$("$NODE" --print "require('$ACTION/../package.json').version")"
 else
-	version="$(npm view "@nldd/design-system@$WANTED" version)"
+	version="$(env -u GH_TOKEN npm view "@nldd/design-system@$WANTED" version)"
 fi
 if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
 	echo "::error::$WANTED is not one version of @nldd/design-system."
 	exit 1
 fi
 remember VERSION "$version"
-remember RELEASED "$(npm view @nldd/design-system time --json 2> /dev/null | jq --raw-output --arg version "$version" '.[$version] // empty' || true)"
+remember RELEASED "$(env -u GH_TOKEN npm view @nldd/design-system time --json 2> /dev/null | jq --raw-output --arg version "$version" '.[$version] // empty' || true)"
 output version "$version"
 
 # The pull requests of the action itself: a fork can have a branch of the same name.

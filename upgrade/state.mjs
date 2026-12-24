@@ -16,7 +16,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { asFinding } from './findings.mjs';
 
 const MARK = 'nldd-upgrade-state';
-const BLOCK = new RegExp(`<!-- ${MARK} ([A-Za-z0-9+/=]+) -->`);
+const BLOCK = new RegExp(`<!-- ${MARK} ([A-Za-z0-9+/=]+) -->`, 'g');
 
 export const stateBlock = (state) => `<!-- ${MARK} ${gzipSync(JSON.stringify(state)).toString('base64')} -->`;
 
@@ -31,7 +31,8 @@ const MAX_STATE = 4 * 1024 * 1024;
  * title, which becomes the name of a file.
  */
 export function readState(body) {
-	const block = BLOCK.exec(body)?.[1];
+	// The last one is the action's: the text before it is of others.
+	const block = [...body.matchAll(BLOCK)].at(-1)?.[1];
 	if (!block) return {};
 	try {
 		const { from, places, site, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));

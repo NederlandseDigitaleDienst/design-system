@@ -7,7 +7,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const args = process.argv.slice(2);
 if (args[0] === '--version') {
@@ -17,7 +17,8 @@ if (args[0] === '--version') {
 const settings = JSON.parse(readFileSync(args[args.indexOf('--settings') + 1], 'utf8'));
 const work = args[args.indexOf('--add-dir') + 1];
 if (args[args.indexOf('--print') + 1].includes('nldd-reach')) {
-	writeFileSync(join(work, 'reach'), process.env.AGENT_REACH ?? 'checked\n');
+	const word = /'(checked \S+)'/.exec(readFileSync(join(dirname(args[args.indexOf('--settings') + 1]), 'bin', 'nldd-reach'), 'utf8'))[1];
+	writeFileSync(join(work, 'reach'), process.env.AGENT_REACH ?? `${word}\n`);
 	process.exit(0);
 }
 mkdirSync(join(work, 'issues'), { recursive: true });

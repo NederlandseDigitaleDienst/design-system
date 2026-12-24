@@ -127,6 +127,7 @@ runs:
         BASE: ${{ inputs.base }}
         WANTED: ${{ inputs.version }}
         FROM_SOURCE: ${{ inputs.from-source }}
+        RUN_IS_PRIVATE: ${{ github.event.repository.private }}
         AGENT: ${{ inputs.agent }}
         BUILD: ${{ inputs.build }}
         FINDINGS: ${{ inputs.findings }}

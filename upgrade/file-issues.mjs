@@ -21,7 +21,7 @@
 import { createSign } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { isTrusted, marker, markersIn } from './findings.mjs';
+import { isTrusted, marker, markersIn, publicText } from './findings.mjs';
 import { DESIGN, gh, graphql } from './github.mjs';
 
 export const MAX = 5;
@@ -66,17 +66,6 @@ export function plan(findings, known, max = MAX) {
 	});
 }
 
-/**
- * A text of an agent as it may stand in a public issue: no hidden marker of another finding, and no
- * mention, which would send mail to whoever has that name. Code keeps its `@`.
- */
-export const publicText = (text) =>
-	text
-		.replace(/<!--[^]*?(?:-->|$)/g, '')
-		.split(/(```[^]*?(?:```|$)|`[^`\n]*`)/)
-		.map((part, at) => (at % 2 ? part : part.replace(/@(?=[\w-])/g, '@\u200b')))
-		.join('');
-
 const apps = (count) => (count === 1 ? 'één app' : `${count} apps`);
 
 export const issueBody = (finding, version) =>
@@ -87,8 +76,8 @@ export const commentBody = (finding, version) =>
 
 export const pullComment = (finding, number) =>
 	finding.blocking
-		? `Deze pull request wacht op ${DESIGN}#${number}: ${finding.title}. Hij blijft op concept tot een release dat oplost; de eerste run daarna zet hem op klaar.`
-		: `Gemeld bij het designsysteem als ${DESIGN}#${number}: ${finding.title}. Dit blokkeert deze pull request niet.`;
+		? `Deze pull request wacht op ${DESIGN}#${number}: ${publicText(finding.title)}. Hij blijft op concept tot een release dat oplost; de eerste run daarna zet hem op klaar.`
+		: `Gemeld bij het designsysteem als ${DESIGN}#${number}: ${publicText(finding.title)}. Dit blokkeert deze pull request niet.`;
 
 /** The issues of the label, open and closed, with the text of their comments: what stands for a finding now. */
 function issuesOfLabel() {
@@ -127,7 +116,7 @@ function post(finding, known, labels, version, summary) {
 		summary.push(`- Aangevuld: ${DESIGN}#${known}, ${finding.title}`);
 		return known;
 	}
-	const url = gh(['issue', 'create', '--repo', DESIGN, '--title', finding.title, ...labels.flatMap((label) => ['--label', label]), '--body-file', '-'], { input: issueBody(finding, version) }).trim();
+	const url = gh(['issue', 'create', '--repo', DESIGN, '--title', publicText(finding.title), ...labels.flatMap((label) => ['--label', label]), '--body-file', '-'], { input: issueBody(finding, version) }).trim();
 	const issue = Number(url.split('/').pop());
 	summary.push(`- Nieuw: ${DESIGN}#${issue}, ${finding.title}`);
 	return issue;

@@ -78,8 +78,10 @@ agent() {
 }
 
 # Before the agent works in the project it runs one command, the way it runs every other, that says what
-# such a command can reach. Only when that is nothing does the agent start on the list.
+# such a command can reach. Only when that is nothing does the agent start on the list. The answer ends in
+# a word that is new each time, so one that was there already is no answer.
 probe() {
+	rm -rf "$WORK/reach"
 	{
 		printf '#!/bin/sh\nexec > "%s"\n' "$WORK/reach"
 		echo '[ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] || echo "the key for the model"'
@@ -88,28 +90,23 @@ probe() {
 		for dir in "$TOOLS" "$ACTION" "$HOME" "${NODE%/*/*}" "$PROJECT/.git" ${RUNNER_TOOL_CACHE:+"$RUNNER_TOOL_CACHE"}; do printf 'if (: > "%s/nldd-reached") 2> /dev/null; then echo "%s, to write in"; fi\n' "$dir" "$dir"; done
 		printf 'if [ -n "$(ls -A "%s/_runner_file_commands" 2> /dev/null)" ]; then echo "the outputs of earlier steps"; fi\n' "$RUNNER_TEMP"
 		echo 'if [ -S /run/docker.sock ]; then echo "Docker"; fi'
-		echo 'echo checked'
+		echo "echo 'checked $1'"
 	} > "$TOOLS/bin/nldd-reach"
 	chmod +x "$TOOLS/bin/nldd-reach"
 	agent 5m 'Run the command `nldd-reach` once with the Bash tool, exactly as it is, and then stop. It prints nothing.' > "$TOOLS/probe.log" 2>&1 || true
 	cat "$WORK/reach" 2> /dev/null || true
-	rm -f "$WORK/reach"
+	rm -rf "$WORK/reach"
 }
-# A workflow gets the secrets of the repository, and runs on a push, before anyone read it. The upgrade
-# raises a version in one; what an agent would change in it, the team does.
-workflows="$TOOLS/workflows"
-mkdir -p "$workflows"
-[ ! -d "$PROJECT/.github" ] || cp -a "$PROJECT/.github" "$workflows/"
-
 works=true
 if [ "$sandboxed" = true ]; then
-	reach="$(probe)"
-	if [ "$reach" = checked ]; then
+	nonce="$(random)"
+	reach="$(probe "$nonce")"
+	if [ "$reach" = "checked $nonce" ]; then
 		echo "Sandbox: a command of the agent reaches no key and no credentials of the runner, and writes in nothing a later step uses."
 	else
 		works=false
-		echo "::warning::The agent did not start: its sandbox does not hold, or that could not be checked. A command of it reached: ${reach:-unknown}"
-		tail -n 20 "$TOOLS/probe.log"
+		echo "::warning::The agent did not start: its sandbox does not hold, or that could not be checked. A command of it reached: $(tr '\n' ' ' <<< "${reach:-unknown}")"
+		without_commands tail -n 20 "$TOOLS/probe.log"
 		printf '\n- De agent die de lijst afwerkt is niet gestart, want zijn sandbox was niet aantoonbaar dicht.\n' >> "$WORK/keuzes.md"
 	fi
 else
@@ -127,21 +124,6 @@ for key in "${OAUTH_TOKEN:-}" "${API_KEY:-}"; do
 		exit 1
 	fi
 done
-
-# Confined, because the agent can have made a link of a directory on the way.
-undone="$(confine "$PROJECT" -- sh -c '
-	for dir in .github/workflows .github/actions; do
-		diff --recursive --no-dereference --brief "$1/$dir" "$dir" > /dev/null 2>&1 && continue
-		# What the sandbox put there itself is empty, and goes without a word.
-		[ -e "$1/$dir" ] || [ -L "$dir" ] || [ -n "$(find "$dir" -type f -size +0 2> /dev/null)" ] || { rm -rf "$dir"; continue; }
-		rm -rf "$dir"
-		[ ! -e "$1/$dir" ] || { mkdir -p .github && cp -a "$1/$dir" "$dir"; }
-		echo "$dir"
-	done' sh "$workflows")"
-if [ -n "$undone" ]; then
-	echo "::warning::The agent changed ${undone//$'\n'/ and }, and that was undone."
-	printf '\n- Wat de agent in `.github/workflows` of `.github/actions` veranderde, is teruggezet. Een workflow krijgt de geheimen van de repository, dus zo een wijziging is aan jullie.\n' >> "$WORK/keuzes.md"
-fi
 
 # Out of the sandbox again: what it left goes, so nothing after this trips over an empty package.json.
 find . -mindepth 1 -maxdepth 1 -print0 | sort --zero-terminated | comm --zero-terminated -13 "$TOOLS/root.before" - | while IFS= read -r -d '' entry; do

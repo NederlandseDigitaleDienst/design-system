@@ -41,6 +41,17 @@ fi
 export PATH="${NLDD_SYSTEM_PATH:-${NODE%/*}:/usr/bin:/bin}"
 
 git() { command git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c diff.ignoreSubmodules=all "$@"; }
+random() { tr --delete - < /proc/sys/kernel/random/uuid; }
+# Runs a command whose output goes to the log, and holds what others wrote. The runner takes a line there
+# that starts with `::` for a command, up to the word this ends with. On stderr, as stdout can be caught.
+without_commands() {
+	local word status=0
+	word="$(random)"
+	echo "::stop-commands::$word" >&2
+	"$@" || status=$?
+	printf '\n::%s::\n' "$word" >&2
+	return "$status"
+}
 output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 
 # The files of the runner that hold a credential, one per line: its own, and those of the tools on it.
@@ -49,14 +60,18 @@ output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 credentials() {
 	[ ! -f "${GITHUB_WORKSPACE:-}/.git/config" ] || echo "$GITHUB_WORKSPACE/.git/config"
 	find "$HOME/actions-runner" "${RUNNER_TEMP%/*/*}" -maxdepth 2 -type f \( -name '.credentials*' -o -name .runner \) 2> /dev/null || true
-	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.git-credentials" "$HOME/.config/git/credentials" "$HOME/.pypirc" "$HOME/.cargo/credentials.toml" -type f 2> /dev/null || true
+	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.npmrc" "$HOME/.gitconfig" "$HOME/.git-credentials" "$HOME/.config/git/credentials" "$HOME/.pypirc" "$HOME/.cargo/credentials.toml" -type f 2> /dev/null || true
 }
 
-# Takes every variable whose name says it holds a secret out of the environment: the job of a team can
+# Takes every variable whose name or value says it holds a secret out of the environment: the job of a team can
 # hold others than those of the action. Git takes configuration from it as well, such as a header with a token.
 forget_secrets() {
 	local name
-	for name in $(compgen -e | grep --ignore-case --extended-regexp '(^|_)(auth|key|pat)($|_)|token|secret|passw|credential|^GIT_CONFIG_(COUNT|KEY|VALUE|PARAMETERS)' || true); do unset "$name"; done
+	for name in $(compgen -e | grep --ignore-case --extended-regexp '(^|_)(auth|key|pat)($|_)|api_?key|private|webhook|(^|_)dsn($|_)|token|secret|passw|credential|^GIT_CONFIG_(COUNT|KEY|VALUE|PARAMETERS)' || true); do unset "$name"; done
+	# An address with a password in it, a key in a file, and the beginning that the tokens of GitHub, GitLab, npm, Slack, AWS and the models have.
+	for name in $(compgen -e); do
+		if [[ "${!name}" =~ ://[^/@[:space:]]*:[^/@[:space:]]+@|-----BEGIN|(^|[^A-Za-z0-9])(gh[pousr]_|github_pat_|glpat-|npm_[A-Za-z0-9]{20}|xox[a-z]-|AKIA[A-Z0-9]{12}|sk-[A-Za-z0-9]|eyJ[A-Za-z0-9_-]+\.eyJ) ]]; then unset "$name"; fi
+	done
 }
 
 # What code of the project may not leave behind, in the directories it could write in. Outside `seal`:
@@ -107,7 +122,7 @@ seal() {
 		shift
 	done
 	shift
-	env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
+	without_commands env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
 		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
 		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp \
 		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp --tmpfs /run --ro-bind-try "$resolv" "$resolv" \
@@ -130,6 +145,17 @@ reset_git() {
 	fi
 	rm -rf "$PROJECT/.git/config" "$PROJECT/.git/hooks" "$PROJECT/.git/commondir"
 	cp "$TOOLS/git-config" "$PROJECT/.git/config"
+}
+
+# take_report <from> <to>: the report of `nldd upgrade`. The parts by their number, and never by the names
+# that are there: code of the project can write next to them, and a name can hold a line break.
+take_report() {
+	local part
+	cp "$1/upgrade.md" "$2/upgrade.md"
+	for part in {2..20}; do
+		[ -f "$1/upgrade.$part.md" ] || break
+		cp "$1/upgrade.$part.md" "$2/upgrade.$part.md"
+	done
 }
 
 # The name and address a commit of the action carries: those of whoever opens the pull request.

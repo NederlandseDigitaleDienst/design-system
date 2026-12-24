@@ -43,6 +43,17 @@ export function namesApp(text, repository, tracked) {
 	return plain.includes(name) || plain.includes(owner) || tracked.some((file) => file.includes('/') && plain.includes(file.toLowerCase()));
 }
 
+/**
+ * A text of an agent as it may stand in public: no hidden comment, which could be the marker of another
+ * finding, and no mention, which sends mail to whoever has that name. A character without a width
+ * breaks both, in code as well: what counts as code is GitHub's to say. Only the name of the package stays whole.
+ */
+export const publicText = (text) =>
+	text
+		.replace(/<!--[^]*?(?:-->|$)/g, '')
+		.replaceAll('<!--', '<\u200b!--')
+		.replace(/@(?=[\w-])(?!nldd\/design-system\b)/g, '@\u200b');
+
 /** What a title and a text may take: GitHub refuses a longer title, and all of them go in the text of one pull request. */
 const MAX_TITLE = 200;
 const MAX_BODY = 8000;
@@ -51,7 +62,7 @@ const MAX_DRAFTS = 20;
 /** A finding from a place others can write in, or nothing. The fingerprint is made here, never taken over. */
 export function asFinding(value) {
 	if (typeof value?.title !== 'string' || !value.title.trim()) return undefined;
-	const title = value.title.trim().slice(0, MAX_TITLE);
+	const title = value.title.trim().replace(/\s+/g, ' ').slice(0, MAX_TITLE);
 	return { fingerprint: fingerprintOf(title), title, body: String(value.body ?? '').slice(0, MAX_BODY), blocking: value.blocking === true, namesApp: value.namesApp !== false, ...(value.carried === true && { carried: true }) };
 }
 
@@ -81,12 +92,23 @@ export const APP_LOGIN = 'nldd-designsysteem';
 /** Whether a comment on an issue may say what the issue stands for. Anyone can comment on a public repository, and a marker is public. */
 export const isTrusted = ({ author, authorAssociation }) => author?.login === APP_LOGIN || ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(authorAssociation);
 
+const hasLabel = ({ labels }) => Boolean(labels?.nodes.some(({ name }) => name === 'uit-upgrade'));
+
+/**
+ * Whether how an issue was closed says something about the finding. Anyone can open an issue with a
+ * marker and close it again, so without the label it counts only when someone else closed it, or
+ * when who opened it works on the design system.
+ */
+function isSettled(issue) {
+	const closer = issue.timelineItems?.nodes[0]?.actor?.login;
+	return hasLabel(issue) || isTrusted(issue) || Boolean(closer && closer !== issue.author?.login);
+}
+
 /**
  * Which of the issues that were found carries the marker: in its own text, or in a comment of someone
  * who may say so. One with the label goes first, which only a maintainer or the app can give; then the oldest.
  */
 export function carrierOf(nodes, fingerprint) {
-	const hasLabel = ({ labels }) => Boolean(labels?.nodes.some(({ name }) => name === 'uit-upgrade'));
 	const carries = ({ body, comments }) => [body ?? '', ...(comments?.nodes ?? []).filter(isTrusted).map((comment) => comment.body)].some((text) => markersIn(text).includes(fingerprint));
 	return nodes.filter(carries).sort((a, b) => Number(hasLabel(b)) - Number(hasLabel(a)) || a.number - b.number)[0] ?? null;
 }
@@ -96,7 +118,7 @@ function issueFor(fingerprint) {
 	try {
 		const { data } = graphql(
 			`query($q: String!) { search(type: ISSUE, first: 20, query: $q) { nodes { ... on Issue {
-				number body state closedAt stateReason(enableDuplicate: true) duplicateOf { number state closedAt stateReason }
+				number body state closedAt authorAssociation author { login } timelineItems(last: 1, itemTypes: CLOSED_EVENT) { nodes { ... on ClosedEvent { actor { login } } } } stateReason(enableDuplicate: true) duplicateOf { number state closedAt stateReason }
 				labels(first: 20) { nodes { name } } comments(last: 100) { nodes { body authorAssociation author { login } } }
 			} } } }`,
 			{ q: `repo:${DESIGN} is:issue ${fingerprint}` },
@@ -117,6 +139,7 @@ function issueFor(fingerprint) {
 export function standingOf(found, released) {
 	if (found === undefined) return { status: 'unknown' };
 	if (found === null) return { status: 'unfiled' };
+	if (found.state === 'CLOSED' && !isSettled(found)) return { status: 'open', issue: found.number };
 	const issue = found.stateReason === 'DUPLICATE' ? (found.duplicateOf ?? { ...found, state: 'OPEN' }) : found;
 	const { number, state, stateReason, closedAt } = issue;
 	if (state === 'CLOSED' && stateReason === 'NOT_PLANNED') return { status: 'not-planned', issue: number };
@@ -166,7 +189,8 @@ export function findingsSection(judged, { inFleet, short = false }) {
 	if (judged.length === 0) return '';
 	const waits = isWaiting(judged);
 	const line = (finding) => {
-		const { title, status, blocking } = finding;
+		const { status, blocking } = finding;
+		const title = publicText(finding.title);
 		const issue = `${DESIGN}#${finding.issue}`;
 		const file = inFleet && !finding.namesApp ? 'Het issue wordt na deze ronde aangemaakt' : `[Open het issue](${issueLink(finding, short)}) als het er nog niet is, en kijk na dat er niets van de app in staat`;
 		if (!blocking) return finding.issue ? `- **Gemeld:** ${title}, in ${issue}. Blokkeert deze pull request niet.` : `- **Te melden:** ${title}. ${file}. Blokkeert deze pull request niet.`;

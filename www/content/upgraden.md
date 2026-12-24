@@ -15,6 +15,8 @@ De opdracht upgradet naar zijn eigen versie. Wil je naar een bepaalde versie, no
 - Hij past elke fix toe die zeker is, zoals een hernoemd attribuut, een hernoemde tag of een hernoemd event.
 - Wat overblijft, schrijft hij op als werklijst. Bij elke plek staat het bestand en de regel.
 
+De opdracht draait de installatie van je package manager en laadt de TypeScript van je project, dus ook een `.pnpmfile.cjs`. Draai hem alleen in een project waarvan je de code vertrouwt.
+
 Een keuze maakt hij nooit. Waar de bron niet zegt wat er komt te staan, staat de plek op de lijst.
 
 ## Het verslag
@@ -104,7 +106,9 @@ Met `agent: true` werkt een agent de lijst af voordat de pull request opengaat. 
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-De agent krijgt geen token van je repository. Hij schrijft alleen in de kloon en in een eigen werkmap. Zijn opdrachten draaien daarbinnen in een sandbox, zodat ze de sleutel van het model niet kunnen lezen. Van het netwerk bereiken ze alleen de registers van npm en PyPI. Docker is er voor zijn opdrachten niet. Verandert hij iets in `.github/workflows` of `.github/actions`, dan zet de action dat terug: een workflow krijgt de geheimen van je repository, dus zo'n wijziging is aan jullie. Lukt de sandbox op je runner niet, dan start de agent niet en staat dat in de pull request. Sommige builds draaien niet in de sandbox. Zet dan `sandbox: false`, maar alleen voor een repository waarvan je de inhoud vertrouwt als je eigen, want dan kunnen zijn opdrachten bij de sleutel. Het model staat vast, standaard `claude-opus-5-6`, en de pull request noemt het. Bestanden die de agent toevoegt, staan in de pull request onder `Nieuwe bestanden`.
+De agent krijgt geen token van je repository. Hij schrijft alleen in de kloon en in een eigen werkmap. Zijn opdrachten draaien daarbinnen in een sandbox, zodat ze de sleutel van het model niet kunnen lezen. Van het netwerk bereiken ze alleen de registers van npm en PyPI. Docker is er voor zijn opdrachten niet. Verandert hij of een afhankelijkheid iets in `.github/workflows` of `.github/actions`, dan zet de action dat terug en houdt alleen de nieuwe versie: een workflow krijgt de geheimen van je repository, dus zo'n wijziging is aan jullie. Lukt de sandbox op je runner niet, dan start de agent niet en staat dat in de pull request. Sommige builds draaien niet in de sandbox. Zet dan `sandbox: false`, maar alleen voor een repository waarvan je de inhoud vertrouwt als je eigen, want dan kunnen zijn opdrachten bij de sleutel. Het model staat vast, standaard `claude-opus-5-6`, en de pull request noemt het. Bestanden die de agent toevoegt, staan in de pull request onder `Nieuwe bestanden`.
+
+Code van je project draait zonder token en ziet geen variabelen die op een geheim lijken. Dat herkennen gaat op naam en op vorm, dus zet in de job van deze action geen geheimen die de action niet nodig heeft. Ook je `~/.npmrc` en `~/.gitconfig` zijn daar leeg.
 
 Wat de agent in je code verandert, draait daarna in je eigen CI, nog voordat iemand het las. Geef een workflow die op een pull request draait dus geen geheimen die hij niet nodig heeft.
 

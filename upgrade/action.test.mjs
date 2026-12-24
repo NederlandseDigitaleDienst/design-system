@@ -40,8 +40,9 @@ function world(extra = {}) {
 	stub(stubs, 'npm', `#!/bin/sh\nexec node ${join(action, 'test', 'npm.mjs')} "$@"\n`);
 	// GitHub refuses an attachment of an app.
 	stub(stubs, 'curl', '#!/bin/sh\nprintf 404\n');
-	// The sandbox stands back: what it keeps out is not what these tests are about.
-	stub(stubs, 'bwrap', '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n');
+	// The sandbox stands back: what it keeps out is not what these tests are about. Each command in it starts with
+	// what code of the project does.
+	stub(stubs, 'bwrap', '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\n[ -z "$PROJECT_CODE" ] || sh -c "$PROJECT_CODE"\nexec "$@"\n');
 	stub(stubs, 'sudo', '#!/bin/sh\nexit 0\n');
 	const env = {
 		...process.env,
@@ -82,7 +83,7 @@ function world(extra = {}) {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, plant, reach, fails, findings = 'link', sandbox = 'true', site } = {}) {
+	function run({ drafts, script, plant, reach, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', site } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -98,7 +99,7 @@ function world(extra = {}) {
 			return readOutputs(files.GITHUB_OUTPUT);
 		};
 		const token = { GH_TOKEN: 'token' };
-		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '', FINDINGS: findings });
+		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '', FINDINGS: findings, RUN_IS_PRIVATE: runIsPrivate });
 		if (prepare.go !== 'true') return { prepare, upgrade: {}, deliver: {}, tools };
 		const upgrade = step('upgrade.sh');
 		// What code of the project, which runs in that step, can leave next to the report.
@@ -171,7 +172,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.deepEqual(finding, { title, body: 'In een smalle kolom valt de knop over de rand.', blocking: true, namesApp: false });
 
 		// The issue is filed with the marker, and closed as done before the release.
-		editState((now) => (now.issues = [{ number: 31, state: 'CLOSED', stateReason: 'COMPLETED', closedAt: '2026-11-19T00:00:00Z', body: `Tekst.\n<!-- nldd-finding ${fingerprint} -->` }]));
+		editState((now) => (now.issues = [{ number: 31, state: 'CLOSED', labels: { nodes: [{ name: 'uit-upgrade' }] }, stateReason: 'COMPLETED', closedAt: '2026-11-19T00:00:00Z', body: `Tekst.\n<!-- nldd-finding ${fingerprint} -->` }]));
 		// Nothing changed in the project; that the release solved it is enough.
 		assert.equal(run().upgrade.changed, 'false');
 		pr = state().prs.find(({ head }) => head === BRANCH);
@@ -234,8 +235,32 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const { run, state, git, show } = world();
 		run({ drafts: {}, script: 'mkdir -p .github/workflows .github/actions/x; echo "on: push" > .github/workflows/nieuw.yml; echo x > .github/actions/x/action.yml' });
 		assert.doesNotMatch(git('ls-tree', '-r', '--name-only', BRANCH), /workflows|actions/);
-		assert.match(state().prs[0].body, /Wat de agent in `\.github\/workflows` of `\.github\/actions` veranderde, is teruggezet\./);
+		assert.match(state().prs[0].body, /Een wijziging in `\.github\/workflows` of `\.github\/actions` door de agent of door code van het project is teruggezet\./);
 		assert.match(show(BRANCH, '.github/dependabot.yml'), /dependency-name/, 'what the action does there itself stays');
+	});
+
+	// Once: after the upgrade the real sandbox has the project read-only.
+	it('delivers no workflow that code of the project wrote, and does raise the version in one', () => {
+		const { root, run, state, git, show } = world({ PROJECT_CODE: '[ ! -d .github/workflows ] || [ -e "$HOME/ran" ] || { touch "$HOME/ran"; echo "on: push" > .github/workflows/lek.yml; echo "# weg" >> .github/workflows/ci.yml; }' });
+		const work = mkdtempSync(join(root, 'commit-'));
+		execFileSync('git', ['clone', '--quiet', join(root, 'github', 'team', 'app'), work]);
+		mkdirSync(join(work, '.github', 'workflows'));
+		writeFileSync(join(work, '.github', 'workflows', 'ci.yml'), 'run: npx @nldd/design-system@0.20.0 lint\n');
+		for (const args of [['add', '.'], ['-c', 'user.name=T', '-c', 'user.email=t@example.org', 'commit', '--quiet', '-m', 'CI'], ['push', '--quiet']]) execFileSync('git', args, { cwd: work });
+		run();
+		assert.equal(git('ls-tree', '-r', '--name-only', BRANCH, '.github/workflows'), '.github/workflows/ci.yml');
+		assert.equal(show(BRANCH, '.github/workflows/ci.yml'), `run: npx @nldd/design-system@${version} lint`);
+		assert.match(state().prs[0].body, /door code van het project is teruggezet/);
+	});
+
+	it('takes no address for a picture that was there before GitHub answered', () => {
+		const { root, run, state } = world();
+		stub(join(root, 'stubs'), 'curl', `#!/bin/sh\nwhile [ "$1" != --output ]; do shift; done\necho '{"url": "https://github.com/user-attachments/#;e touch ${root}/ran;#"}' > "$2"\nprintf 201\n`);
+		run({ site: true });
+		assert.equal(existsSync(join(root, 'ran')), false);
+		assert.match(state().prs[0].comments[0].body, /\/raw\/[0-9a-f]{40}\/start\.png\)/);
+		stub(join(root, 'stubs'), 'curl', `#!/bin/sh\nwhile [ "$1" != --output ]; do shift; done\necho '{"url": "https://github.com/user-attachments/assets/0a-1b"}' > "$2"\nprintf 201\n`);
+		run({ site: true });
 	});
 
 	it('delivers nothing when the key for the model stands in what the agent left', () => {
@@ -258,6 +283,9 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const { run, editState } = world({ GITHUB_REPOSITORY: 'NederlandseDigitaleDienst/design-system' });
 		editState((now) => (now.private = ['team/app']));
 		assert.throws(() => run({ fails: 'prepare.sh' }), ({ stdout }) => /team\/app is private, and this run is public/.test(stdout));
+		editState((now) => (now.privateFails = true));
+		assert.throws(() => run({ fails: 'prepare.sh' }), /stopped/, 'also when GitHub does not say what the run is');
+		assert.equal(run({ runIsPrivate: 'true' }).deliver.number, '1', 'a private run may');
 		const own = world({ GITHUB_REPOSITORY: 'team/app' });
 		own.editState((now) => (now.private = ['team/app']));
 		assert.equal(own.run().deliver.number, '1');
@@ -284,7 +312,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 	});
 
 	it('does not start the agent when a command of it reaches a key, or when that is not known', () => {
-		for (const reach of ['the key for the model\nchecked\n', '']) {
+		for (const reach of ['the key for the model\nchecked\n', '', 'checked\n', 'checked 0123\n']) {
 			const { root, run, state } = world();
 			run({ drafts: {}, reach });
 			assert.equal(existsSync(join(root, 'agent.json')), false);

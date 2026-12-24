@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { commentBody, gather, issueBody, knownIssues, plan, publicText, pullComment } from './file-issues.mjs';
-import { fingerprintOf, marker, namesApp, readDraft } from './findings.mjs';
+import { commentBody, gather, issueBody, knownIssues, plan, pullComment } from './file-issues.mjs';
+import { fingerprintOf, marker, markersIn, namesApp, publicText, readDraft } from './findings.mjs';
 
 const finding = (title, blocking = false, sources = []) => ({ fingerprint: fingerprintOf(title), title, body: `Wat ${title} doet.`, blocking, sources });
 
@@ -59,7 +59,10 @@ describe('the job that files the findings of the fleet', () => {
 
 	it('leaves no hidden marker and calls no one by name in the text of an agent', () => {
 		assert.equal(publicText(`Tekst <!-- nldd-finding 0123456789ab --> voor @iemand.<!-- open`), 'Tekst  voor @\u200biemand.');
-		assert.equal(publicText('`@click` en\n```vue\n<a @click>\n```'), '`@click` en\n```vue\n<a @click>\n```', 'code stays as it is');
+		assert.deepEqual(markersIn(publicText('<!-<!-- -->- nldd-finding 0123456789ab -->')), [], 'nor one that comes about by taking out another');
+		assert.doesNotMatch(publicText('Zie \\`@iemand\\` en `@iemand`.'), /@iemand/, 'what looks like code need not be it');
+		assert.equal(publicText('`npx @nldd/design-system@0.34.0 lint`'), '`npx @nldd/design-system@0.34.0 lint`'.replace('@0', '@\u200b0'));
+		assert.doesNotMatch(pullComment(finding('nldd-table voor @iemand <!-- x -->'), 3), /@iemand|<!--/);
 	});
 
 	it('writes the issue, the comment and the note on a pull request, with the marker and no app', () => {

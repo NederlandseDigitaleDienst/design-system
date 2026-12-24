@@ -50,8 +50,8 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	});
 
 	it('shows the credentials of the runner as empty', () => {
-		const files = ['.docker/config.json', '.ssh/id_ed25519', 'actions-runner/extracted/.credentials', 'actions-runner/extracted/.runner'];
-		const { stdout, status, stderr } = run(`for file in ${files.join(' ')}; do mkdir -p "$HOME/\${file%/*}"; echo secret > "$HOME/$file"; done
+		const files = ['.npmrc', '.gitconfig', '.docker/config.json', '.ssh/id_ed25519', 'actions-runner/extracted/.credentials', 'actions-runner/extracted/.runner'];
+		const { stdout, status, stderr } = run(`for file in ${files.join(' ')}; do mkdir -p "$(dirname "$HOME/$file")"; echo secret > "$HOME/$file"; done
 			confine -- sh -ec 'cd "$HOME"; cat "$@"; echo "read $#"' sh ${files.join(' ')}`);
 		assert.equal(status, 0, stderr);
 		assert.equal(stdout, `read ${files.length}\n`);
@@ -94,6 +94,14 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	it('takes out every variable that is named for a secret, and keeps the others', () => {
 		const { stdout } = run(`confine -- sh -c 'echo "[$DEPLOY_KEY][$NPM_AUTH][$MY_PASSWORD][$NODE_AUTH_TOKEN][$AUTHOR][$KEYBOARD]"'`, { DEPLOY_KEY: 'a', NPM_AUTH: 'b', MY_PASSWORD: 'c', NODE_AUTH_TOKEN: 'd', AUTHOR: 'e', KEYBOARD: 'f' });
 		assert.equal(stdout, '[][][][][e][f]\n');
+		const values = { DATABASE_URL: 'postgres://app:geheim@db/app', HOOK: 'x', APIKEY: 'x', SLACK_WEBHOOK_URL: 'x', PUSHER: `ghp_${'a'.repeat(36)}`, PEM: '-----BEGIN KEY-----', PAGE: 'https://example.org:8080/a@b', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'a.b', GIT_CONFIG_VALUE_0: 'c' };
+		assert.equal(run(`confine -- sh -c 'echo "[$DATABASE_URL][$APIKEY][$SLACK_WEBHOOK_URL][$PUSHER][$PEM][$GIT_CONFIG_COUNT][$HOOK][$PAGE]"'`, values).stdout, '[][][][][][][x][https://example.org:8080/a@b]\n');
+	});
+
+	it('lets nothing that code of the project prints be a command for the runner', () => {
+		const { stderr } = run(`confine -- sh -c 'echo "::error::x" >&2; printf zonder-einde >&2'`);
+		const [, word] = /^::stop-commands::([0-9a-f]{32})\n/.exec(stderr);
+		assert.ok(stderr.endsWith(`::error::x\nzonder-einde\n::${word}::\n`), stderr);
 	});
 
 	it('takes away a repository inside the project, whose configuration can name a command git runs', () => {

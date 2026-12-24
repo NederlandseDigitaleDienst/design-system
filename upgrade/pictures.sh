@@ -8,33 +8,37 @@ reset_git
 use_identity
 
 mark='<!-- nldd-upgrade-compare -->'
-cd "$TOOLS/compare"
+# In a directory of its own: a browser that ran the site wrote the other, so what is written there can be taken already.
+pictures="$TOOLS/compare"
+mkdir "$TOOLS/comment"
+cd "$TOOLS/comment"
 {
 	echo "$mark"
-	cat compare.md
+	cat "$pictures/compare.md"
 	printf '\nAlle beelden: %s\n' "$ALL"
 } > comment.md
-# Only a name as `nldd compare` writes it: it goes into a sed script and a path below, and the text holds words of the site.
+# Only a name as `nldd compare` writes it: it goes into a path below, and the text holds words of the site.
 images="$(grep --only-matching '(\./[A-Za-z0-9_.-]*\.png)' comment.md | tr -d '()' | sed 's#^\./##')"
 id="$(gh api "repos/$REPOSITORY" --jq .id)"
 
 # Each picture goes where GitHub keeps what is attached to a comment, the address `gh --attach`
 # uses. It takes the token of a person, and answers the token of an app with a 404.
-cp comment.md hosted.md
+hosted="$(< comment.md)"
 attached=true
 for image in $images; do
 	status="$(curl --silent --output answer.json --write-out '%{http_code}' --request POST \
 		"https://uploads.github.com/user-attachments/assets?name=$image&content_type=image/png&repository_id=$id" \
 		--header "Authorization: Bearer $GH_TOKEN" --header 'Content-Type: application/octet-stream' \
-		--header 'Accept: application/vnd.github+json' --data-binary "@$image")" || status=000
+		--header 'Accept: application/vnd.github+json' --data-binary "@$pictures/$image")" || status=000
 	url="$(jq --raw-output '.url // empty' answer.json 2>/dev/null || true)"
-	if [ -z "$url" ]; then
+	if ! [[ "$status" = 2?? && "$url" =~ ^https://github\.com/user-attachments/[A-Za-z0-9/_.-]+$ ]]; then
 		echo "Attaching was refused (HTTP $status), so the pictures go to refs/nldd/pictures."
 		attached=false
 		break
 	fi
-	sed --in-place "s#(\./$image)#($url)#" hosted.md
+	hosted="${hosted//"(./$image)"/"($url)"}"
 done
+printf '%s\n' "$hosted" > hosted.md
 
 # Where that is refused, the pictures go in a commit of their own, on a ref that is no
 # branch, and the comment points at them by that commit. A next run replaces the ref.
@@ -42,7 +46,7 @@ if [ "$attached" != true ]; then
 	export GIT_INDEX_FILE="$TOOLS/pictures.index"
 	git -C "$PROJECT" read-tree --empty
 	for image in $images; do
-		blob="$(git -C "$PROJECT" hash-object -w "$PWD/$image")"
+		blob="$(git -C "$PROJECT" hash-object -w "$pictures/$image")"
 		git -C "$PROJECT" update-index --add --cacheinfo "100644,$blob,$image"
 	done
 	tree="$(git -C "$PROJECT" write-tree)"

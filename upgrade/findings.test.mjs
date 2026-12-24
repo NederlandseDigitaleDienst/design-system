@@ -5,7 +5,7 @@ import { carrierOf, findingsSection, fingerprintOf, marker, standingOf, weigh } 
 import { readState } from './state.mjs';
 
 const finding = (title, rest = {}) => ({ fingerprint: fingerprintOf(title), title, body: `Over ${title}.`, blocking: true, namesApp: false, ...rest });
-const issue = (rest) => ({ number: 31, state: 'OPEN', stateReason: null, closedAt: null, duplicateOf: null, ...rest });
+const issue = (rest) => ({ number: 31, labels: { nodes: [{ name: 'uit-upgrade' }] }, state: 'OPEN', stateReason: null, closedAt: null, duplicateOf: null, ...rest });
 const released = '2026-11-20T00:00:00Z';
 
 describe('where a finding stands', () => {
@@ -16,6 +16,16 @@ describe('where a finding stands', () => {
 		assert.equal(standingOf(issue({ state: 'CLOSED', stateReason: 'COMPLETED', closedAt: '2026-11-19T00:00:00Z' }), released).status, 'solved');
 		assert.equal(standingOf(issue({ state: 'CLOSED', stateReason: 'COMPLETED', closedAt: '2026-11-21T00:00:00Z' }), released).status, 'open');
 		assert.equal(standingOf(issue({ state: 'CLOSED', stateReason: 'NOT_PLANNED', closedAt: '2026-11-19T00:00:00Z' }), released).status, 'not-planned');
+	});
+
+	it('is not settled by whoever opened an issue without the label and closed it again', () => {
+		const closed = (rest) => standingOf(issue({ labels: { nodes: [] }, author: { login: 'iemand' }, authorAssociation: 'NONE', state: 'CLOSED', stateReason: 'NOT_PLANNED', closedAt: '2026-11-19T00:00:00Z', ...rest }), released).status;
+		const by = (login) => ({ timelineItems: { nodes: [{ actor: { login } }] } });
+		assert.equal(closed(), 'open');
+		assert.equal(closed(by('iemand')), 'open');
+		assert.equal(closed({ ...by('iemand'), stateReason: 'DUPLICATE', duplicateOf: { number: 1, state: 'CLOSED', stateReason: 'COMPLETED', closedAt: '2026-11-01T00:00:00Z' } }), 'open');
+		assert.equal(closed(by('beheerder')), 'not-planned');
+		assert.equal(closed({ authorAssociation: 'MEMBER' }), 'not-planned');
 	});
 
 	it('follows a duplicate to the issue it repeats', () => {

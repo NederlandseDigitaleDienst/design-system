@@ -5,6 +5,14 @@
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 mkdir -p "$TOOLS/report"
+# Nothing writes in the project after this but git.
+reset_git
+undone="$("$NODE" "$ACTION/workflows.mjs" "$PROJECT" "$VERSION")"
+[ ! -f "$WORK/keuzes.md" ] || sed --in-place '/^- Een wijziging in `\.github\/workflows` of/d' "$WORK/keuzes.md"
+if [ -n "$undone" ]; then
+	echo "::warning::A change in a workflow or an action was undone: ${undone//$'\n'/, }"
+	printf '\n- Een wijziging in `.github/workflows` of `.github/actions` door de agent of door code van het project is teruggezet. Een workflow krijgt de geheimen van de repository, dus zo een wijziging is aan jullie.\n' >> "$WORK/keuzes.md"
+fi
 reports="$WORK"
 if [ -f "$WORK/keuzes.md" ]; then
 	# The linter loads the TypeScript of the project, which the agent could have changed, so it runs
@@ -14,15 +22,8 @@ if [ -f "$WORK/keuzes.md" ]; then
 	cp "$WORK/keuzes.md" "$TOOLS/keuzes.md"
 	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" --report "$reports/upgrade.md")
 fi
-# The parts by their number, and never by the names that are there: code of the project can write next to
-# them, and a name can hold a line break or anything else.
-cp "$reports/upgrade.md" "$TOOLS/report/"
-for part in {2..20}; do
-	[ -f "$reports/upgrade.$part.md" ] || break
-	cp "$reports/upgrade.$part.md" "$TOOLS/report/"
-done
+take_report "$reports" "$TOOLS/report"
 
-reset_git
 git -C "$PROJECT" ls-files > "$TOOLS/tracked"
 "$NODE" "$ACTION/findings.mjs" drafts "$WORK/issues" "$REPOSITORY" "$TOOLS/tracked" > "$TOOLS/drafts.json"
 # How the site builds. The agent wrote it, so a file that is no JSON is left out.

@@ -41,6 +41,8 @@ if (group === 'api') {
 		process.exit(0);
 	}
 	if (route === 'user') process.exit(1);
+	// The repository of the run, which the token of the app may not see.
+	if (state.privateFails && route === `repos/${process.env.GITHUB_REPOSITORY}`) process.exit(1);
 	if (route.startsWith('users/')) out({ id: 1 });
 	else if (/^repos\/[^/]+\/[^/]+$/.test(route)) out({ default_branch: 'main', private: Boolean(state.private?.includes(route.slice('repos/'.length))) });
 	else if (/^repos\/[^/]+\/[^/]+\/pulls\?/.test(route)) {
