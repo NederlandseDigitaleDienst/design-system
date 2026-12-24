@@ -100,9 +100,12 @@ function renderMain(component: NLDDAttachment): TemplateResult {
 	const href = component.invalid ? null : sanitizeUrl(component.href, { allowData: typeof component.download === 'string' });
 	if (!href) {
 		// A cut name is whole only in the tooltip, which a keyboard opens on focus.
+		// It stays a tab stop while it has the focus, also once it fits again.
 		return html`
 			<div class="attachment__main"
-				tabindex=${component._nameCut && !component._showsImage ? '0' : nothing}
+				tabindex=${(component._nameCut || component._nameFocused) && !component._showsImage ? '0' : nothing}
+				@focus=${component._handleNameFocus}
+				@blur=${component._handleNameBlur}
 			>
 				${content}
 			</div>

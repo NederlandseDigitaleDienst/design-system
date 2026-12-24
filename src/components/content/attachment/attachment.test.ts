@@ -304,15 +304,20 @@ describe('nldd-attachment', () => {
 		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
 	});
 
-	it('hands the focus on when a cut name it had fits again', async () => {
+	it('keeps the focus on a cut name that fits again, as the user did nothing, and its tab stop until it leaves', async () => {
 		await loadTokens();
 		el = await fixture('<nldd-attachment text="Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf" dismissible></nldd-attachment>');
-		await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.tabIndex).toBe(0));
-		$<HTMLElement>('.attachment__main')!.focus();
+		const main = () => $<HTMLElement>('.attachment__main')!;
+		await vi.waitFor(() => expect(main().tabIndex).toBe(0));
+		main().focus();
 		el.text = 'Offerte.pdf';
-		await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.hasAttribute('tabindex')).toBe(false));
+		await vi.waitFor(() => expect(el._nameCut).toBe(false));
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-icon-button');
+		expect(el.shadowRoot!.activeElement).toBe(main());
+		expect(main().tabIndex).toBe(0);
+		$<HTMLElement>('.attachment__dismiss-button nldd-icon-button')!.focus();
+		await waitForUpdate(el);
+		expect(main().hasAttribute('tabindex')).toBe(false);
 	});
 
 	it('focuses the link, or else the cross', async () => {

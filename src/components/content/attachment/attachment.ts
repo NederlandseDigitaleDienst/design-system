@@ -166,6 +166,10 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	@state()
 	_nameCut = false;
 
+	/** @internal Whether the cut name has the focus, which keeps it a tab stop. */
+	@state()
+	_nameFocused = false;
+
 	/** The `src` the browser could not show. */
 	@state()
 	private _failedSrc = '';
@@ -279,7 +283,18 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		render(describeSheetTemplate(this), this._describeSheetRoot);
 	}
 
-	/** A cut name that had the focus and fits again: it takes no focus now. */
+	/** @internal Keeps the name a tab stop while it has the focus. */
+	_handleNameFocus = (): void => {
+		this._nameFocused = true;
+	};
+
+	/** @internal Not when the window lost the focus: the name still has it. */
+	_handleNameBlur = (event: FocusEvent): void => {
+		if (this.shadowRoot?.activeElement === event.target) return;
+		this._nameFocused = false;
+	};
+
+	/** A name that had the focus and takes none now, as the tile became an image. */
 	private _lostTabStop(element: Element): boolean {
 		return element.localName === 'div' && element.classList.contains('attachment__main') && !element.hasAttribute('tabindex');
 	}
