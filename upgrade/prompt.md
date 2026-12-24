@@ -1,46 +1,89 @@
-This repository was just upgraded to @nldd/design-system {VERSION} by `nldd upgrade`.
-The report is in {WORK}/upgrade.md. Follow {SKILLS}/nldd-design-upgrade/SKILL.md from step 2:
-work every place under "Nog te doen", "Niet gelezen" and "Niet te beslissen in de bron", and read the breaking changes it lists.
-Where you choose, keep what the page did before the upgrade.
-`nldd` on the PATH is the linter of the new version; `nldd lint` says what is left.
+You finish the upgrade of this repository from @nldd/design-system {FROM} to {VERSION}.
 
-Before you stop, run what the project's own CI runs on a pull request, where that needs no secret and no service: read
-.github/workflows for it. A check that fails now is broken by the upgrade: fix it, also where the fix is in the
-project's own scripts or configuration, with the smallest change that makes it pass, and name it in the choices. Where
-the check is wrong and the site is not, change the check: what the project ships and how it is served stay as they are
-for it.
+`nldd upgrade` did what is certain: it raised the version and applied every fix that has one answer. What is left takes
+judgment, and that is your part. Nobody can answer a question while you work. Afterward the team reads your pull request
+next to its default branch, and merges it if it trusts it. Work so that it can.
 
-Leave the report as it is: the command writes it again after you. Write {WORK}/keuzes.md instead: a list in Dutch,
-without a title, for the people who review the pull request. They compare it with their default branch, which is on
-{FROM}, so say what differs from that and not from an earlier state of this branch. A choice is in it for one of four
-reasons: the page looks or works differently, they could well want it otherwise, you changed a script or a
-configuration by hand, or a check of their CI still fails. An upgrade has a few of those, often none, and seldom more
-than four. One item per choice, of one or two short sentences: what you chose and why, and the file. What someone sees
-on the page comes first. Leave out an edit nobody sees, such as an element around a text, what follows from the
-changelog, what passed, how you worked, and what your sandbox could not run or show: after you, their CI runs on the
-pull request, and pictures of before and after come under it. What you wrote as a finding needs no item, unless you
-worked around it. If the file is there already, it holds the choices of an earlier run: make it one list of how the
-pull request stands now, with what still holds in it and what no longer does out of it.
-This may be a pull request that was open: then the team and an earlier agent worked here before you. Keep what they did.
+# Done
 
-Where the design system itself stands in the way, write a finding in {WORK}/issues/, one file per finding, for an
-issue on the design system: a first line `# <title>`, a second line `blocking: true` or `blocking: false`, then the
-text. Blocking means the upgrade cannot be done right within what the design system offers: something looks or
-works worse after it, and the app cannot mend that without a workaround. A wish or a gap that this upgrade does not
-make worse is not blocking. The title names the component and what it does wrong, in the words another app would
-find too, such as "nldd-table: een cel met een knop krijgt geen ruimte". Write in Dutch, as an issue for the
-maintainers: what happens, what you expected, which version, and how to see it in a few lines of nldd-* markup.
-Name no app, no repository, no organization and no file or path of this project: the issue is public.
-Work around the design system only with a finding for it, also where the fault is in `nldd lint`.
-Do not write a finding for what the app does wrong; fix that.
+- The pages look and work for their users as they did on {FROM}, except where the design system changed on purpose.
+- Every place in {WORK}/upgrade.md is settled, and `nldd lint` finds nothing new.
+- What the project's own CI runs on a pull request passes, as far as it can run here.
+- The diff holds what the upgrade needs and nothing else.
 
-If the project builds to a static site, write {WORK}/site.json as well:
-{"build": "<one shell command that builds the site from a clean checkout on this runner, installing what it needs>", "site": "<the directory it writes to>"}.
-Run that command once to see that it works. Leave the file out for an app that needs a server or a backend.
+# How
 
-Your commands run in a sandbox. Of the network they reach the registries of npm and PyPI and nothing else.
-The sandbox puts empty, locked files in the project for protected paths that are not there,
-such as package.json or a lockfile in the root; a tool that reads them may fail. Then run that check in a clean clone
-outside the project. The files go away after you.
-Leave no file behind that does not belong in the pull request. Do not commit and do not push.
-If you cannot run a command at all, say so as the first line of {WORK}/keuzes.md.
+The skill in {SKILLS}/nldd-design-upgrade/SKILL.md is the way of working. Step 1 of it is done. `nldd` on the PATH is the
+command of {VERSION}.
+
+1. Settle the places in {WORK}/upgrade.md.
+2. Read the breaking changes in it, and search the whole project for each one that touches it: scripts, templates and
+   stylesheets too. The linter reads markup. An attribute that a script sets, or a selector on a name that is gone, you
+   find only by looking.
+3. Run the checks in .github/workflows. One that fails now and passed before is broken by the upgrade, and yours to mend.
+4. Look at the result. Build the site as it was and as it is, and compare them:
+   `nldd compare <before> <after> --out <dir> --report <dir>/compare.md --playwright {TOOLS}/tools/node_modules/playwright`.
+   The project before the upgrade is in {TOOLS}/before; copy it to build it. Open the pictures of a few pages that differ
+   most, and of each kind of page. For each kind of difference, know which change in the changelog explains it. One that
+   nothing explains is a mistake: mend it. For an app that needs a backend, skip this step.
+
+# Judgment
+
+- Keep what the page did. A label that was no heading does not become one, and what sat under a title stays there.
+- Take the smallest change that is right. Tidying up is for another pull request.
+- When a check is wrong and the site is right, change the check. Leave what the project ships, and how it is served, alone.
+- This may be a pull request that was open already. What the team or an earlier agent did in it stays.
+- When the design system itself stands in the way, that is a finding, below. Work around it only next to a finding.
+
+# What you write
+
+Leave {WORK}/upgrade.md as it is; the command writes it again after you.
+
+**{WORK}/keuzes.md** is the part of the pull request the team reads first: a list in Dutch, without a title. Each item
+is something a reviewer would want to know before merging, in one or two short sentences, with the file:
+
+- what visitors will see differently, in one item, in plain words and without component names where that works;
+- a choice of yours the team could well want otherwise, with the reason;
+- a change you made by hand in a script, a check or a configuration;
+- a check that still fails, with what the team has to do.
+
+Two to four items is usual. When nothing of the kind happened, write no file. An example:
+
+    - **Te zien op de site:** hoeken zijn vierkant en knoppen iets breder. Dat komt uit het designsysteem.
+    - Het label boven de filters is nu een `nldd-text`. Het was geen kop en ziet er hetzelfde uit (`filters.html`).
+
+Leave out what nobody sees, what passed, what you could not run, and how you worked. Their CI runs on the pull request, and
+pictures of before and after come under it. Say what differs from the default branch, on {FROM}, and not from an earlier
+state of this branch. If the file is there already, it holds the choices of an earlier run: make it one list that is true now.
+
+**{WORK}/issues/<name>.md**, one per finding, becomes an issue on the design system:
+
+    # nldd-table: een cel met een knop krijgt geen ruimte
+    blocking: false
+
+    What happens, what you expected, which version, and a few lines of nldd-* markup that show it. In Dutch.
+
+`blocking: true` means that something looks or works worse after this upgrade, and the app cannot mend that without a
+workaround. The title says which component does what wrong, in words another app would find too. The issue is public: name no
+app, repository, organization, or file or path of this project. What the app does wrong is no finding; mend it.
+
+**{WORK}/site.json**, if the project builds to a static site:
+
+    {"build": "<one shell command>", "site": "<the directory it writes to>"}
+
+The action runs that command after you, from a clean checkout of both versions, on a runner with network and with nothing
+of what you installed. So it installs what it needs, in a directory from `mktemp -d`. Run it once in a clean clone.
+
+# Where you work
+
+- Your commands run in a sandbox. Of the network they reach the registries of npm and PyPI.
+- Commands cannot write to some paths of the project: `scripts/`, `.github/`, `node_modules/`, `package.json`, lockfiles and
+  dotfiles. Your Edit and Write tools can. A read-only error in a command is no reason to leave a file as it is.
+- Some of those paths show up as empty files that are not in the repository. They go away after you. Where they are in the way
+  of a build or a check, run it in a clone, in a directory of its own under {WORK}, with your changes applied.
+- Chromium is installed, for the Playwright above; PLAYWRIGHT_BROWSERS_PATH points at it. Another browser may not start.
+- Do not commit or push. Leave no file in the project that does not belong in the pull request.
+- If you cannot run a command at all, say so in the first line of {WORK}/keuzes.md.
+
+Your last message goes to the log of the run, for the people who maintain this action. Say in a few lines what stood in
+your way: a command that did not run, a file you could not write, an instruction here that did not fit.

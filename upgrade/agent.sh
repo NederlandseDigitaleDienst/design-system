@@ -56,6 +56,7 @@ prompt="${prompt//"{FROM}"/"$from"}"
 prompt="${prompt//"{VERSION}"/"$VERSION"}"
 prompt="${prompt//"{WORK}"/"$WORK"}"
 prompt="${prompt//"{SKILLS}"/"$SKILLS"}"
+prompt="${prompt//"{TOOLS}"/"$TOOLS"}"
 # --restricted reads no settings of the user, the project or `local`: a repository could otherwise
 # bring a hook of its own in .claude/, which runs as Claude Code itself, outside the sandbox and with
 # the key in its environment. Only the settings of the action apply, and no MCP server of the project.
@@ -64,9 +65,9 @@ agent() {
 	(
 		if [ -n "${OAUTH_TOKEN:-}" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH_TOKEN"; else export ANTHROPIC_API_KEY="$API_KEY"; fi
 		unset OAUTH_TOKEN API_KEY
-		export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 CLAUDE_CONFIG_DIR="$RUNNER_TEMP/nldd-claude"
+		export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 CLAUDE_CONFIG_DIR="$RUNNER_TEMP/nldd-claude" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers"
 		[ "$sandboxed" = true ] || CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=0
-		seal "$PROJECT" "$WORK" "$CLAUDE_CONFIG_DIR" -- timeout "$1" "$claude" --print "$2" --model "$MODEL" --restricted --strict-mcp-config --add-dir "$WORK" --add-dir "$SKILLS" --settings "$TOOLS/settings.json" --tools Bash Read Edit Write Glob Grep --allowedTools Bash Read Edit Write Glob Grep
+		seal "$PROJECT" "$WORK" "$CLAUDE_CONFIG_DIR" -- timeout "$1" "$claude" --print "$2" --model "$MODEL" --effort high --restricted --strict-mcp-config --add-dir "$WORK" --add-dir "$SKILLS" --settings "$TOOLS/settings.json" --tools Bash Read Edit Write Glob Grep --allowedTools Bash Read Edit Write Glob Grep
 	)
 }
 

@@ -199,10 +199,9 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.ok(env.includes('CLAUDE_CODE_OAUTH_TOKEN'));
 		assert.deepEqual(env.filter((name) => /^(GH_TOKEN|OAUTH_TOKEN|API_KEY|GITHUB_(ENV|PATH|OUTPUT))$/.test(name)), []);
 		assert.equal(show(BRANCH, 'gemaakt.txt'), 'Van de agent.');
-		assert.match(state().prs[0].body, /## Keuzes\n\n- De kleur volgt het vlak\.[^]*_Afgewerkt door een agent: een-model, met Claude Code 2\.1\.352\._/);
+		assert.match(state().prs[0].body, /## Keuzes\n\n- De kleur volgt het vlak\.[^]*_Afgewerkt door een agent: een-model, met Claude Code 2\.1\.354\._/);
 
-		assert.match(prompt, new RegExp(`upgraded to @nldd/design-system ${version.replaceAll('.', '\\.')} by`));
-		assert.match(prompt, /on\s+0\.20\.0, so/);
+		assert.match(prompt, new RegExp(`from @nldd/design-system 0\\.20\\.0 to ${version.replaceAll('.', '\\.')}\\.\\n`));
 		assert.doesNotMatch(prompt, /\{[A-Z]+\}/, 'every name is filled in');
 
 		const open = world();
