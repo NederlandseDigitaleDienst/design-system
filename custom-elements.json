@@ -5263,6 +5263,15 @@
             },
             {
               "kind": "field",
+              "name": "errorText",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "error-text"
+            },
+            {
+              "kind": "field",
               "name": "src",
               "type": {
                 "text": "string"
@@ -5308,15 +5317,6 @@
               "default": "false",
               "attribute": "retryable",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "errorText",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "error-text"
             },
             {
               "kind": "field",
@@ -5449,6 +5449,15 @@
               "description": "A second line under the name of a file, such as its size; for an image it follows the name in the tooltip, and for a screen reader"
             },
             {
+              "name": "error-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "errorText",
+              "description": "Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: \"Uploaden mislukt\", and \"Mislukt\" with that button)"
+            },
+            {
               "name": "src",
               "type": {
                 "text": "string"
@@ -5492,15 +5501,6 @@
               "default": "false",
               "fieldName": "retryable",
               "description": "Adds \"Probeer opnieuw\" after the reason, a button that fires `retry`, with `invalid` only"
-            },
-            {
-              "name": "error-text",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "errorText",
-              "description": "Why it failed, with `invalid`: a few words, since it stands on one line, also with the button of `retryable` after it, which gets a full stop before it when the text has none (default: \"Uploaden mislukt\", and \"Mislukt\" with that button)"
             },
             {
               "name": "loading",
@@ -53182,6 +53182,15 @@
             },
             {
               "kind": "field",
+              "name": "errorText",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "error-text"
+            },
+            {
+              "kind": "field",
               "name": "placeholder",
               "type": {
                 "text": "string"
@@ -53207,15 +53216,6 @@
               },
               "default": "''",
               "attribute": "accessible-label"
-            },
-            {
-              "kind": "field",
-              "name": "errorText",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "error-text"
             },
             {
               "kind": "field",
@@ -53712,6 +53712,15 @@
               "description": "A line under the field that stays, such as that the answers of an assistant can be wrong, with the field as its description, so a screen reader hears it once"
             },
             {
+              "name": "error-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "errorText",
+              "description": "What is wrong with the text, under the field while `invalid`, and its description"
+            },
+            {
               "name": "placeholder",
               "type": {
                 "text": "string"
@@ -53737,15 +53746,6 @@
               "default": "''",
               "fieldName": "accessibleLabel",
               "description": "The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label."
-            },
-            {
-              "name": "error-text",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "errorText",
-              "description": "What is wrong with the text, under the field while `invalid`, and its description"
             },
             {
               "name": "no-collapse",
@@ -54722,6 +54722,25 @@
             },
             {
               "kind": "field",
+              "name": "continued",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "continued",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "errorText",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "error-text"
+            },
+            {
+              "kind": "field",
               "name": "author",
               "type": {
                 "text": "string"
@@ -54771,6 +54790,15 @@
             },
             {
               "kind": "field",
+              "name": "reactions",
+              "type": {
+                "text": "MessageReaction[]"
+              },
+              "default": "[]",
+              "attribute": "reactions"
+            },
+            {
+              "kind": "field",
               "name": "reactionPopover",
               "type": {
                 "text": "string"
@@ -54811,15 +54839,6 @@
             },
             {
               "kind": "field",
-              "name": "errorText",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "error-text"
-            },
-            {
-              "kind": "field",
               "name": "noCollapse",
               "type": {
                 "text": "boolean"
@@ -54836,15 +54855,6 @@
               },
               "attribute": "rating",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "reactions",
-              "type": {
-                "text": "MessageReaction[]"
-              },
-              "default": "[]",
-              "attribute": "reactions"
             },
             {
               "kind": "field",
@@ -54894,16 +54904,6 @@
               },
               "default": "false",
               "attribute": "deleted",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "continued",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "continued",
               "reflects": true
             },
             {
@@ -54993,6 +54993,24 @@
               "description": "A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar."
             },
             {
+              "name": "continued",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "continued",
+              "description": "Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and \"Bewerkt\" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none."
+            },
+            {
+              "name": "error-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "errorText",
+              "description": "What the line under an `unsent` message says, such as why it did not arrive (default: \"Niet verstuurd\")"
+            },
+            {
               "name": "author",
               "type": {
                 "text": "string"
@@ -55038,6 +55056,15 @@
               "description": "The text of the message as the app keeps it, in Markdown. Editing starts from it, and copying writes it. Without it the message makes Markdown of the text in its slot, which can lose what Markdown cannot say, such as italic that starts inside a word."
             },
             {
+              "name": "reactions",
+              "type": {
+                "text": "MessageReaction[]"
+              },
+              "default": "[]",
+              "fieldName": "reactions",
+              "description": "The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts."
+            },
+            {
               "name": "reaction-popover",
               "type": {
                 "text": "string"
@@ -55074,15 +55101,6 @@
               "description": "While `busy`, what the answer is doing, beside the three dots, such as \"Leest je vraag…\" or the source it consults. In an nldd-message-list a screen reader hears it, at most once every few seconds. Reflected, so the list sees it also when the property is set"
             },
             {
-              "name": "error-text",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "errorText",
-              "description": "What the line under an `unsent` message says, such as why it did not arrive (default: \"Niet verstuurd\")"
-            },
-            {
               "name": "no-collapse",
               "type": {
                 "text": "boolean"
@@ -55101,15 +55119,6 @@
                 "text": "'' | 'bad' | 'good'"
               },
               "description": "How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it."
-            },
-            {
-              "name": "reactions",
-              "type": {
-                "text": "MessageReaction[]"
-              },
-              "default": "[]",
-              "fieldName": "reactions",
-              "description": "The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts."
             },
             {
               "name": "busy",
@@ -55155,15 +55164,6 @@
               "default": "false",
               "fieldName": "deleted",
               "description": "The message was deleted. It says \"Dit bericht is verwijderd\" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or \"Bewerkt\", and it is not `unsent` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it."
-            },
-            {
-              "name": "continued",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "continued",
-              "description": "Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and \"Bewerkt\" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none."
             },
             {
               "name": "translations",
