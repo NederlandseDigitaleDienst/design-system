@@ -129,6 +129,12 @@ describe('nldd-title – text and heading-level', () => {
 		expect(text()?.textContent?.trim()).toBe('Een grote ondertitel');
 	});
 
+	it('renders text beside a template, as Alpine leaves one in the page', async () => {
+		el = await fixture('<nldd-title text="Aanvraag A-1042"><template><p slot="supporting-text">Dakisolatie</p></template></nldd-title>');
+		await waitForUpdate(el);
+		expect(text()?.textContent?.trim()).toBe('Aanvraag A-1042');
+	});
+
 	it('renders text as the heading heading-level names', async () => {
 		el = await fixture('<nldd-title text="Paginatitel" heading-level="2"></nldd-title>');
 		await waitForUpdate(el);

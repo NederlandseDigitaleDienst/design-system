@@ -228,7 +228,8 @@ export class NLDDAvatarGroup extends withTranslations(LitElement, nlddAvatarGrou
 		if (this._slotPending) return;
 		const run = () => {
 			this._slotPending = false;
-			this._assigned = slot.assignedElements();
+			// Only its avatars: a framework can leave a `<template>` among them.
+			this._assigned = slot.assignedElements().filter((element) => element.localName === 'nldd-avatar');
 			this._recompute();
 			// The copies in the list are checked against their originals again.
 			if (this._overflowOpened) this.requestUpdate();
@@ -282,7 +283,7 @@ export class NLDDAvatarGroup extends withTranslations(LitElement, nlddAvatarGrou
 		const total = this._total;
 		const max = this._effectiveMax;
 		const hide = this._overflow.length > 0 && max !== undefined
-			? `.avatar-group ::slotted(:nth-child(n + ${max + 1})) { display: none; }`
+			? `.avatar-group ::slotted(:nth-child(n + ${max + 1} of nldd-avatar)) { display: none; }`
 			: '';
 		// The width the row asks for is what `max` alone would show. Taken from
 		// what fits instead, the group could only ever shrink.
@@ -297,7 +298,7 @@ export class NLDDAvatarGroup extends withTranslations(LitElement, nlddAvatarGrou
 		// avatar, and a hidden avatar has nothing to stack.
 		const shown = hide ? Math.min(total, max!) : total;
 		const stack = Array.from({ length: shown }, (_, i) =>
-			`.avatar-group ::slotted(:nth-child(${i + 1})) { z-index: ${total - i}; }`).join('\n');
+			`.avatar-group ::slotted(:nth-child(${i + 1} of nldd-avatar)) { z-index: ${total - i}; }`).join('\n');
 		return `${width}\n${hide}\n${stack}`;
 	}
 

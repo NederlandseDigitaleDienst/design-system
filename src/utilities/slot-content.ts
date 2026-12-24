@@ -14,9 +14,15 @@ export function hasSlotContent(slot: HTMLSlotElement): boolean {
 	return holdsContent(slot.assignedNodes());
 }
 
+/** A `<template>` shows nothing, and a framework such as Alpine leaves one in
+ *  the page beside what it renders. */
+function isTemplate(node: Node): boolean {
+	return (node as Element).localName === 'template';
+}
+
 /** Whether these nodes hold something to show, by the rule of {@link hasSlotContent}. */
 export function holdsContent(nodes: readonly Node[]): boolean {
-	return nodes.some((node) => node.nodeType === Node.ELEMENT_NODE
+	return nodes.some((node) => (node.nodeType === Node.ELEMENT_NODE && !isTemplate(node))
 		|| (node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length > 0));
 }
 
@@ -27,7 +33,7 @@ export function holdsContent(nodes: readonly Node[]): boolean {
  */
 export function slottedNodes(host: Element, name = ''): Node[] {
 	return [...host.childNodes].filter((node) => node.nodeType === Node.ELEMENT_NODE
-		? ((node as Element).getAttribute('slot') ?? '') === name
+		? !isTemplate(node) && ((node as Element).getAttribute('slot') ?? '') === name
 		: node.nodeType === Node.TEXT_NODE && name === '');
 }
 
