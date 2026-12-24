@@ -15,13 +15,13 @@
  * the next run of its repository, whose pull request remembers it until an issue stands for it.
  *
  * Needs GH_TOKEN, a token that may write issues in the design system. With APP_ID and APP_KEY it
- * also writes on the pull requests, with a token of the app per organization.
+ * also writes on the pull requests, with a token of the app per repository.
  */
 
 import { createSign } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { marker, markersIn } from './findings.mjs';
+import { isTrusted, marker, markersIn } from './findings.mjs';
 import { DESIGN, gh, graphql } from './github.mjs';
 
 export const MAX = 5;
@@ -43,7 +43,7 @@ export function gather(dir) {
 	return [...byFingerprint.values()];
 }
 
-/** Which issue already stands for each fingerprint: by its marker, or as a model decided. */
+/** Which issue already stands for each fingerprint: by its marker, or as a model decided (duplicates.mjs). */
 export function knownIssues(issues, decisions = {}) {
 	const known = new Map();
 	for (const issue of issues) for (const fingerprint of markersIn(issue.text)) if (!known.has(fingerprint)) known.set(fingerprint, issue.number);
@@ -66,10 +66,21 @@ export function plan(findings, known, max = MAX) {
 	});
 }
 
+/**
+ * A text of an agent as it may stand in a public issue: no hidden marker of another finding, and no
+ * mention, which would send mail to whoever has that name. Code keeps its `@`.
+ */
+export const publicText = (text) =>
+	text
+		.replace(/<!--[^]*?(?:-->|$)/g, '')
+		.split(/(```[^]*?(?:```|$)|`[^`\n]*`)/)
+		.map((part, at) => (at % 2 ? part : part.replace(/@(?=[\w-])/g, '@\u200b')))
+		.join('');
+
 const apps = (count) => (count === 1 ? 'één app' : `${count} apps`);
 
 export const issueBody = (finding, version) =>
-	`${finding.body}\n\n---\n\nGevonden door de agent die apps naar ${version} brengt, bij ${apps(finding.sources.length || 1)}.${finding.blocking ? ' Het blokkeert die upgrade: de pull request wacht tot een release dit oplost.' : ''}\n\n${marker(finding.fingerprint)}\n`;
+	`${publicText(finding.body)}\n\n---\n\nGevonden door de agent die apps naar ${version} brengt, bij ${apps(finding.sources.length || 1)}.${finding.blocking ? ' Het blokkeert die upgrade: de pull request wacht tot een release dit oplost.' : ''}\n\n${marker(finding.fingerprint)}\n`;
 
 export const commentBody = (finding, version) =>
 	`Ook gevonden bij de upgrade naar ${version}, bij ${apps(finding.sources.length || 1)}.${finding.blocking ? ' Het blokkeert die upgrade.' : ''}\n\n${marker(finding.fingerprint)}\n`;
@@ -84,16 +95,16 @@ function issuesOfLabel() {
 	const [owner, name] = DESIGN.split('/');
 	const pages = graphql(
 		`query($owner: String!, $name: String!, $endCursor: String) { repository(owner: $owner, name: $name) { issues(labels: ["uit-upgrade"], first: 50, after: $endCursor) {
-			pageInfo { hasNextPage endCursor } nodes { number body comments(last: 100) { nodes { body } } }
+			pageInfo { hasNextPage endCursor } nodes { number body comments(last: 100) { nodes { body authorAssociation author { login } } } }
 		} } }`,
 		{ owner, name },
 		['--paginate', '--slurp'],
 	);
-	return pages.flatMap(({ data }) => data.repository.issues.nodes).map(({ number, body, comments }) => ({ number, text: [body, ...comments.nodes.map((comment) => comment.body)].join('\n') }));
+	return pages.flatMap(({ data }) => data.repository.issues.nodes).map(({ number, body, comments }) => ({ number, text: [body, ...comments.nodes.filter(isTrusted).map((comment) => comment.body)].join('\n') }));
 }
 
-/** A token of the app for one organization, made here: the action that makes one takes a fixed owner. */
-function appToken(owner) {
+/** A token of the app that can comment on the pull requests of one repository, and nothing else. Made here: the action that makes one takes a fixed owner. */
+function appToken(repository) {
 	const { APP_ID: id, APP_KEY: key } = process.env;
 	if (!id || !key) return undefined;
 	const now = Math.floor(Date.now() / 1000);
@@ -101,11 +112,25 @@ function appToken(owner) {
 	const unsigned = `${encode({ alg: 'RS256', typ: 'JWT' })}.${encode({ iat: now - 60, exp: now + 540, iss: id })}`;
 	const jwt = `${unsigned}.${createSign('RSA-SHA256').update(unsigned).sign(key, 'base64url')}`;
 	try {
-		const installation = JSON.parse(gh(['api', `orgs/${owner}/installation`], { token: jwt }));
-		return JSON.parse(gh(['api', '--method', 'POST', `app/installations/${installation.id}/access_tokens`], { token: jwt })).token;
+		const installation = JSON.parse(gh(['api', `repos/${repository}/installation`], { token: jwt }));
+		return JSON.parse(gh(['api', '--method', 'POST', `app/installations/${installation.id}/access_tokens`, '-f', `repositories[]=${repository.split('/')[1]}`, '-f', 'permissions[pull_requests]=write'], { token: jwt })).token;
 	} catch {
 		return undefined;
 	}
+}
+
+/** Adds a finding to the issue that stands for it, or files one. @returns {number} the issue */
+function post(finding, known, labels, version, summary) {
+	if (known) {
+		gh(['issue', 'comment', String(known), '--repo', DESIGN, '--body-file', '-'], { input: commentBody(finding, version) });
+		gh(['issue', 'edit', String(known), '--repo', DESIGN, ...labels.flatMap((label) => ['--add-label', label])]);
+		summary.push(`- Aangevuld: ${DESIGN}#${known}, ${finding.title}`);
+		return known;
+	}
+	const url = gh(['issue', 'create', '--repo', DESIGN, '--title', finding.title, ...labels.flatMap((label) => ['--label', label]), '--body-file', '-'], { input: issueBody(finding, version) }).trim();
+	const issue = Number(url.split('/').pop());
+	summary.push(`- Nieuw: ${DESIGN}#${issue}, ${finding.title}`);
+	return issue;
 }
 
 if (import.meta.main) {
@@ -134,22 +159,21 @@ if (import.meta.main) {
 		}
 		let { issue } = step;
 		const labels = finding.blocking ? ['uit-upgrade', 'blocking'] : ['uit-upgrade'];
-		if (issue) {
-			gh(['issue', 'comment', String(issue), '--repo', DESIGN, '--body-file', '-'], { input: commentBody(finding, version) });
-			gh(['issue', 'edit', String(issue), '--repo', DESIGN, ...labels.flatMap((label) => ['--add-label', label])]);
-			summary.push(`- Aangevuld: ${DESIGN}#${issue}, ${finding.title}`);
-		} else {
-			const url = gh(['issue', 'create', '--repo', DESIGN, '--title', finding.title, ...labels.flatMap((label) => ['--label', label]), '--body-file', '-'], { input: issueBody(finding, version) }).trim();
-			issue = Number(url.split('/').pop());
-			summary.push(`- Nieuw: ${DESIGN}#${issue}, ${finding.title}`);
+		try {
+			issue = post(finding, issue, labels, version, summary);
+		} catch (error) {
+			// One that GitHub refuses holds up no other; the pull request it came from still has it.
+			summary.push(`- Niet gemeld: ${finding.title} (${error.message})`);
+			process.exitCode = 1;
+			continue;
 		}
 		// Every pull request that waits for it says so, and GitHub links the issue back to it.
 		for (const { repository, number } of finding.sources) {
-			const owner = repository.split('/')[0];
-			if (!tokens.has(owner)) tokens.set(owner, appToken(owner));
-			if (!tokens.get(owner) || !number) continue;
+			if (!number) continue;
+			if (!tokens.has(repository)) tokens.set(repository, appToken(repository));
+			if (!tokens.get(repository)) continue;
 			try {
-				gh(['pr', 'comment', String(number), '--repo', repository, '--body-file', '-'], { input: pullComment(finding, issue), token: tokens.get(owner) });
+				gh(['pr', 'comment', String(number), '--repo', repository, '--body-file', '-'], { input: pullComment(finding, issue), token: tokens.get(repository) });
 			} catch (error) {
 				summary.push(`  - Niet op ${repository}#${number} gezet: ${error.message}`);
 			}

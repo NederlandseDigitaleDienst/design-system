@@ -6,4 +6,4 @@
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 "$NODE" "$ACTION/findings.mjs" weigh "$TOOLS" "$FINDINGS" "$RELEASED"
-output blocked "$(jq 'any(.pending[]; .blocking)' "$TOOLS/findings.json")"
+output blocked "$(jq 'any(.pending[]; .blocking and (.carried | not))' "$TOOLS/findings.json")"

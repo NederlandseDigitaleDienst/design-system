@@ -8,6 +8,9 @@
 # Claude Code runs sealed, as code of the project does. Its own sandbox, inside that, keeps the key
 # for the model from its commands. That one alone is not enough: on a runner it left /home writable.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
+# Caches of its own. Code of the project ran before this and could write in the others, and ~/.local/bin
+# is on the PATH: a command it left there would run next to the key.
+CACHES="$TOOLS/agent-home"
 
 if [ -z "${OAUTH_TOKEN:-}${API_KEY:-}" ]; then
 	echo "::warning::The agent was asked for, and there is no claude-code-oauth-token or anthropic-api-key. The pull request holds what the command did."
@@ -63,11 +66,14 @@ prompt="${prompt//"{TOOLS}"/"$TOOLS"}"
 # Only this one process gets the key, and the PATH of the runner, for what the project's CI needs.
 agent() {
 	(
-		if [ -n "${OAUTH_TOKEN:-}" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH_TOKEN"; else export ANTHROPIC_API_KEY="$API_KEY"; fi
-		unset OAUTH_TOKEN API_KEY
+		oauth="${OAUTH_TOKEN:-}" key="${API_KEY:-}"
+		forget_secrets
+		if [ -n "$oauth" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$oauth"; else export ANTHROPIC_API_KEY="$key"; fi
+		# Claude Code asks git about the project itself, outside its sandbox.
+		export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=diff.ignoreSubmodules GIT_CONFIG_VALUE_1=all
 		export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 CLAUDE_CONFIG_DIR="$RUNNER_TEMP/nldd-claude" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers"
 		[ "$sandboxed" = true ] || CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=0
-		seal "$PROJECT" "$WORK" "$CLAUDE_CONFIG_DIR" -- timeout "$1" "$claude" --print "$2" --model "$MODEL" --effort high --restricted --strict-mcp-config --add-dir "$WORK" --add-dir "$SKILLS" --settings "$TOOLS/settings.json" --tools Bash Read Edit Write Glob Grep --allowedTools Bash Read Edit Write Glob Grep
+		seal "$PROJECT" "$WORK" "$CLAUDE_CONFIG_DIR" -- "$(command -v timeout)" "$1" "$claude" --print "$2" --model "$MODEL" --effort high --restricted --strict-mcp-config --add-dir "$WORK" --add-dir "$SKILLS" --settings "$TOOLS/settings.json" --tools Bash Read Edit Write Glob Grep --allowedTools Bash Read Edit Write Glob Grep
 	)
 }
 
@@ -79,7 +85,9 @@ probe() {
 		echo '[ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] || echo "the key for the model"'
 		echo 'if cat /proc/[0-9]*/environ 2> /dev/null | tr "\0" "\n" | grep -qE "^(CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY)="; then echo "the key for the model, in another process"; fi'
 		credentials | sort --unique | while read -r file; do printf '[ -z "$(head -c 1 "%s" 2> /dev/null)" ] || echo "%s"\n' "$file" "$file"; done
-		for dir in "$TOOLS" "$ACTION" "$HOME" "${NODE%/*/*}" "$PROJECT/.git"; do printf 'if (: > "%s/nldd-reached") 2> /dev/null; then echo "%s, to write in"; fi\n' "$dir" "$dir"; done
+		for dir in "$TOOLS" "$ACTION" "$HOME" "${NODE%/*/*}" "$PROJECT/.git" ${RUNNER_TOOL_CACHE:+"$RUNNER_TOOL_CACHE"}; do printf 'if (: > "%s/nldd-reached") 2> /dev/null; then echo "%s, to write in"; fi\n' "$dir" "$dir"; done
+		printf 'if [ -n "$(ls -A "%s/_runner_file_commands" 2> /dev/null)" ]; then echo "the outputs of earlier steps"; fi\n' "$RUNNER_TEMP"
+		echo 'if [ -S /run/docker.sock ]; then echo "Docker"; fi'
 		echo 'echo checked'
 	} > "$TOOLS/bin/nldd-reach"
 	chmod +x "$TOOLS/bin/nldd-reach"
@@ -87,6 +95,12 @@ probe() {
 	cat "$WORK/reach" 2> /dev/null || true
 	rm -f "$WORK/reach"
 }
+# A workflow gets the secrets of the repository, and runs on a push, before anyone read it. The upgrade
+# raises a version in one; what an agent would change in it, the team does.
+workflows="$TOOLS/workflows"
+mkdir -p "$workflows"
+[ ! -d "$PROJECT/.github" ] || cp -a "$PROJECT/.github" "$workflows/"
+
 works=true
 if [ "$sandboxed" = true ]; then
 	reach="$(probe)"
@@ -104,6 +118,29 @@ fi
 if [ "$works" = true ] && ! agent 60m "$prompt"; then
 	echo "::warning::The agent stopped before it was done. The pull request holds what it did until then."
 	printf '\n- De agent die de lijst afwerkt is niet klaar gekomen. Wat hij tot dan deed, staat in deze pull request.\n' >> "$WORK/keuzes.md"
+fi
+
+# The key in what it left would be in the pull request. This finds it as it is, not written in another way.
+for key in "${OAUTH_TOKEN:-}" "${API_KEY:-}"; do
+	if [ -n "$key" ] && grep --recursive --quiet --fixed-strings --file <(printf '%s\n' "$key") "$PROJECT" "$WORK"; then
+		echo "::error::The agent left the key for the model in its work. Nothing is delivered; replace the key."
+		exit 1
+	fi
+done
+
+# Confined, because the agent can have made a link of a directory on the way.
+undone="$(confine "$PROJECT" -- sh -c '
+	for dir in .github/workflows .github/actions; do
+		diff --recursive --no-dereference --brief "$1/$dir" "$dir" > /dev/null 2>&1 && continue
+		# What the sandbox put there itself is empty, and goes without a word.
+		[ -e "$1/$dir" ] || [ -L "$dir" ] || [ -n "$(find "$dir" -type f -size +0 2> /dev/null)" ] || { rm -rf "$dir"; continue; }
+		rm -rf "$dir"
+		[ ! -e "$1/$dir" ] || { mkdir -p .github && cp -a "$1/$dir" "$dir"; }
+		echo "$dir"
+	done' sh "$workflows")"
+if [ -n "$undone" ]; then
+	echo "::warning::The agent changed ${undone//$'\n'/ and }, and that was undone."
+	printf '\n- Wat de agent in `.github/workflows` of `.github/actions` veranderde, is teruggezet. Een workflow krijgt de geheimen van de repository, dus zo een wijziging is aan jullie.\n' >> "$WORK/keuzes.md"
 fi
 
 # Out of the sandbox again: what it left goes, so nothing after this trips over an empty package.json.

@@ -43,12 +43,24 @@ export function namesApp(text, repository, tracked) {
 	return plain.includes(name) || plain.includes(owner) || tracked.some((file) => file.includes('/') && plain.includes(file.toLowerCase()));
 }
 
+/** What a title and a text may take: GitHub refuses a longer title, and all of them go in the text of one pull request. */
+const MAX_TITLE = 200;
+const MAX_BODY = 8000;
+const MAX_DRAFTS = 20;
+
+/** A finding from a place others can write in, or nothing. The fingerprint is made here, never taken over. */
+export function asFinding(value) {
+	if (typeof value?.title !== 'string' || !value.title.trim()) return undefined;
+	const title = value.title.trim().slice(0, MAX_TITLE);
+	return { fingerprint: fingerprintOf(title), title, body: String(value.body ?? '').slice(0, MAX_BODY), blocking: value.blocking === true, namesApp: value.namesApp !== false, ...(value.carried === true && { carried: true }) };
+}
+
 /** A draft as the agent wrote it. A draft without a title is no finding. */
 export function readDraft(text) {
 	const [first = '', second = '', ...rest] = text.split('\n');
-	const title = first.replace(/^#\s*/, '').trim();
+	const title = first.replace(/^#\s*/, '').trim().slice(0, MAX_TITLE);
 	const flag = /^blocking:\s*(true|false)\s*$/i.exec(second.trim());
-	const body = (flag ? rest : [second, ...rest]).join('\n').trim();
+	const body = (flag ? rest : [second, ...rest]).join('\n').trim().slice(0, MAX_BODY);
 	return title ? { title, body, blocking: flag?.[1].toLowerCase() === 'true', fingerprint: fingerprintOf(title) } : undefined;
 }
 
@@ -57,21 +69,39 @@ export function readDrafts(dir, repository, tracked) {
 	return readdirSync(dir)
 		.filter((file) => file.endsWith('.md'))
 		.sort()
+		.slice(0, MAX_DRAFTS)
 		.map((file) => readDraft(readFileSync(join(dir, file), 'utf8')))
 		.filter(Boolean)
 		.map((draft) => ({ ...draft, namesApp: namesApp(`${draft.title}\n${draft.body}`, repository, tracked) }));
 }
 
-/** The issue that carries a fingerprint, the oldest where more do: nothing without one, `undefined` where GitHub does not answer. */
+/** The app of the fleet, as GitHub names the author of what it posts. */
+export const APP_LOGIN = 'nldd-designsysteem';
+
+/** Whether a comment on an issue may say what the issue stands for. Anyone can comment on a public repository, and a marker is public. */
+export const isTrusted = ({ author, authorAssociation }) => author?.login === APP_LOGIN || ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(authorAssociation);
+
+/**
+ * Which of the issues that were found carries the marker: in its own text, or in a comment of someone
+ * who may say so. One with the label goes first, which only a maintainer or the app can give; then the oldest.
+ */
+export function carrierOf(nodes, fingerprint) {
+	const hasLabel = ({ labels }) => Boolean(labels?.nodes.some(({ name }) => name === 'uit-upgrade'));
+	const carries = ({ body, comments }) => [body ?? '', ...(comments?.nodes ?? []).filter(isTrusted).map((comment) => comment.body)].some((text) => markersIn(text).includes(fingerprint));
+	return nodes.filter(carries).sort((a, b) => Number(hasLabel(b)) - Number(hasLabel(a)) || a.number - b.number)[0] ?? null;
+}
+
+/** The issue that carries a fingerprint: nothing without one, `undefined` where GitHub does not answer. */
 function issueFor(fingerprint) {
 	try {
 		const { data } = graphql(
 			`query($q: String!) { search(type: ISSUE, first: 20, query: $q) { nodes { ... on Issue {
-				number state closedAt stateReason(enableDuplicate: true) duplicateOf { number state closedAt stateReason }
+				number body state closedAt stateReason(enableDuplicate: true) duplicateOf { number state closedAt stateReason }
+				labels(first: 20) { nodes { name } } comments(last: 100) { nodes { body authorAssociation author { login } } }
 			} } } }`,
 			{ q: `repo:${DESIGN} is:issue ${fingerprint}` },
 		);
-		return data.search.nodes.sort((a, b) => a.number - b.number)[0] ?? null;
+		return carrierOf(data.search.nodes, fingerprint);
 	} catch {
 		return undefined;
 	}
@@ -97,17 +127,18 @@ export function standingOf(found, released) {
  * The drafts of this run and what earlier runs left open, each with where it stands.
  * @param {(fingerprint: string) => object | null | undefined} lookUp - issueFor, or a stand-in
  * @returns {{ judged: object[], pending: object[], toFile: object[] }} `pending` is what the pull
- *   request remembers, `toFile` what the job of the fleet files or adds to an issue
+ *   request remembers, `toFile` what the job of the fleet files or adds to an issue. One that is
+ *   carried over from an earlier pull request is filed, and says nothing in this one
  */
 export function weigh(drafts, pending, lookUp, released) {
 	const known = new Map(pending.map((finding) => [finding.fingerprint, finding]));
 	for (const draft of drafts) known.set(draft.fingerprint, { ...draft, blocking: draft.blocking || Boolean(known.get(draft.fingerprint)?.blocking), isNew: true });
 	const judged = [...known.values()].map((finding) => ({ ...finding, ...standingOf(lookUp(finding.fingerprint), released) }));
 	return {
-		judged,
+		judged: judged.filter(({ carried }) => !carried),
 		pending: judged
-			.filter(({ status, blocking }) => ['unfiled', 'unknown'].includes(status) || (status === 'open' && blocking))
-			.map(({ fingerprint, title, body, blocking, namesApp: names }) => ({ fingerprint, title, body, blocking, namesApp: names })),
+			.filter(({ status, blocking, carried }) => ['unfiled', 'unknown'].includes(status) || (status === 'open' && blocking && !carried))
+			.map(({ fingerprint, title, body, blocking, namesApp: names, carried }) => ({ fingerprint, title, body, blocking, namesApp: names, ...(carried && { carried }) })),
 		toFile: judged.filter(({ status, isNew, namesApp: names }) => !names && (status === 'unfiled' || (isNew && status !== 'unknown'))).map(({ fingerprint, title, body, blocking }) => ({ fingerprint, title, body, blocking })),
 	};
 }

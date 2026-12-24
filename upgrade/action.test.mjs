@@ -29,7 +29,7 @@ function stub(dir, name, script) {
 const readOutputs = (file) => Object.fromEntries(readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
 
 /** A GitHub on disk with one repository, and the runner around the steps. */
-function world() {
+function world(extra = {}) {
 	const root = mkdtempSync(join(tmpdir(), 'nldd-action-'));
 	const github = join(root, 'github');
 	const origin = join(github, 'team', 'app');
@@ -52,6 +52,7 @@ function world() {
 		GH_STATE: join(root, 'gh.json'),
 		TEST_VERSION: version,
 		AGENT_LOG: join(root, 'agent.json'),
+		...extra,
 	};
 	const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
 
@@ -81,26 +82,30 @@ function world() {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, reach, findings = 'link', sandbox = 'true', site } = {}) {
+	function run({ drafts, script, reach, fails, findings = 'link', sandbox = 'true', site } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
 			const files = { GITHUB_OUTPUT: join(temp, 'output'), GITHUB_STEP_SUMMARY: join(temp, 'summary'), GITHUB_ENV: join(temp, 'env'), GITHUB_PATH: join(temp, 'path') };
 			for (const file of Object.values(files)) writeFileSync(file, '');
 			const result = spawnSync('bash', [join(action, name)], { env: { ...env, ...files, RUNNER_TEMP: temp, ...extra }, encoding: 'utf8' });
+			if (name === fails) {
+				assert.equal(result.status, 1, `${name} goes on:\n${result.stdout}`);
+				throw Object.assign(new Error('stopped'), { stdout: result.stdout });
+			}
 			assert.equal(result.status, 0, `${name}:\n${result.stdout}\n${result.stderr}`);
 			assert.equal(readFileSync(files.GITHUB_ENV, 'utf8') + readFileSync(files.GITHUB_PATH, 'utf8'), '', 'nothing goes to the environment of the job');
 			return readOutputs(files.GITHUB_OUTPUT);
 		};
 		const token = { GH_TOKEN: 'token' };
-		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '' });
+		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '', FINDINGS: findings });
 		if (prepare.go !== 'true') return { prepare, upgrade: {}, deliver: {}, tools };
 		const upgrade = step('upgrade.sh');
-		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts) });
-		if (upgrade.changed !== 'true' && !prepare.number) return { prepare, upgrade, deliver: {}, tools };
+		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts), ...(script && { AGENT_SCRIPT: script }) });
+		if (upgrade.changed !== 'true' && !prepare.number && prepare.carried !== 'true') return { prepare, upgrade, deliver: {}, tools };
 		step('report.sh');
 		const { blocked } = step('weigh.sh', { ...token, FINDINGS: findings });
-		const deliver = step('deliver.sh', { ...token, CHANGED: upgrade.changed, BLOCKED: blocked, FINDINGS: findings });
+		const deliver = step('deliver.sh', { ...token, CHANGED: upgrade.changed, BLOCKED: blocked, FINDINGS: findings, SITE: '' });
 		if (site) {
 			// In place of the browser: what stands on each side, and one picture.
 			stub(join(tools, 'bin'), 'nldd', '#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "![Start](./start.png)"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n');
@@ -190,6 +195,62 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.equal(state().prs[0].draft, true);
 	});
 
+	it('hands on what a pull request still had to report after it was merged, and when it is closed as no longer needed', () => {
+		const { run, state, editState, commit, show } = world();
+		const drafts = { 'a.md': '# nldd-table: geen ruimte\nblocking: true\n\nTekst.\n' };
+		const first = run({ drafts, findings: 'fleet' });
+		for (const file of ['package.json', 'page.html', '.github/dependabot.yml']) commit('main', file, () => `${show(BRANCH, file)}\n`, 'Gemerged');
+		editState((now) => Object.assign(now.prs[0], { state: 'closed', merged: true }));
+		// The project needs nothing more and no pull request is open; the finding is still not filed.
+		const after = run({ findings: 'fleet' });
+		assert.deepEqual([after.prepare.number, after.upgrade.changed, after.prepare.carried], ['', 'false', 'true']);
+		assert.equal(state().prs.length, 1);
+		assert.deepEqual(after.exported, first.exported);
+		// The team that runs the action itself had the links to file it.
+		assert.equal(run().prepare.carried, 'false');
+	});
+
+	it('hands on the findings of a pull request it closes', () => {
+		const { run, state, commit, show, git } = world();
+		run({ drafts: { 'a.md': '# nldd-table: geen ruimte\nblocking: false\n\nTekst.\n' }, script: 'rm gemaakt.txt', findings: 'fleet' });
+		for (const file of git('diff', '--name-only', 'main', BRANCH).split('\n')) commit('main', file, () => `${show(BRANCH, file)}\n`, 'Zelf gedaan');
+		const { deliver, exported, tools } = run({ findings: 'fleet' });
+		assert.equal(state().prs[0].state, 'closed');
+		assert.equal(deliver.findings, 'true');
+		assert.equal(exported.length, 2);
+		assert.deepEqual(JSON.parse(readFileSync(join(tools, 'findings', 'source.json'), 'utf8')), { repository: 'team/app', number: null });
+	});
+
+	it('names the files the agent added, and leaves out what its build of the site wrote', () => {
+		const { run, state, git } = world();
+		run({ drafts: {}, script: `printf '{"build": "make", "site": "dist"}' > "$WORK/site.json"; mkdir dist; echo x > dist/index.html; echo x > ':(top)raar.txt'` });
+		assert.deepEqual(git('ls-tree', '--name-only', BRANCH).split('\n').filter((name) => /dist|raar|gemaakt/.test(name)), [':(top)raar.txt', 'gemaakt.txt']);
+		assert.match(state().prs[0].body, /## Nieuwe bestanden\n\n[^\n]*\n\n- `:\(top\)raar\.txt`\n- `gemaakt\.txt`\n/);
+	});
+
+	it('undoes what the agent changes in a workflow, which gets the secrets of the repository, and says so', () => {
+		const { run, state, git, show } = world();
+		run({ drafts: {}, script: 'mkdir -p .github/workflows .github/actions/x; echo "on: push" > .github/workflows/nieuw.yml; echo x > .github/actions/x/action.yml' });
+		assert.doesNotMatch(git('ls-tree', '-r', '--name-only', BRANCH), /workflows|actions/);
+		assert.match(state().prs[0].body, /Wat de agent in `\.github\/workflows` of `\.github\/actions` veranderde, is teruggezet\./);
+		assert.match(show(BRANCH, '.github/dependabot.yml'), /dependency-name/, 'what the action does there itself stays');
+	});
+
+	it('delivers nothing when the key for the model stands in what the agent left', () => {
+		const { run, state } = world();
+		assert.throws(() => run({ drafts: {}, script: 'echo "const x = \'sleutel\'" > lek.js', fails: 'agent.sh' }), ({ stdout }) => /The agent left the key for the model in its work/.test(stdout) && !stdout.includes('sleutel'));
+		assert.equal(state().prs.length, 0);
+	});
+
+	it('refuses a private repository in a run anyone can read', () => {
+		const { run, editState } = world({ GITHUB_REPOSITORY: 'NederlandseDigitaleDienst/design-system' });
+		editState((now) => (now.private = ['team/app']));
+		assert.throws(() => run({ fails: 'prepare.sh' }), ({ stdout }) => /team\/app is private, and this run is public/.test(stdout));
+		const own = world({ GITHUB_REPOSITORY: 'team/app' });
+		own.editState((now) => (now.private = ['team/app']));
+		assert.equal(own.run().deliver.number, '1');
+	});
+
 	it('gives the agent the key for the model and no token, in a sandbox unless it is turned off', () => {
 		const { root, run, state, show } = world();
 		run({ drafts: {} });
@@ -248,7 +309,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 	it('shows the site before and after, in place of the pictures of the run before, and leaves other comments', () => {
 		const { run, state, editState, commit, git } = world();
 		run({ site: true });
-		editState((now) => now.prs[0].comments.push({ id: 99, body: 'Ik zie `<!-- nldd-upgrade-compare -->` in de tekst staan.' }));
+		editState((now) => now.prs[0].comments.push({ id: 99, user: { login: 'teamlid' }, body: '<!-- nldd-upgrade-compare --> staat er bij mij ook.' }));
 		commit('main', 'notes.md', (text) => `${text}Een regel van main.\n`, 'Iets op main');
 		run({ site: true });
 		const comments = state().prs[0].comments;

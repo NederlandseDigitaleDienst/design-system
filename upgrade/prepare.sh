@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Everything that needs a token or the network before code of the project runs: who commits, which
 # version, the pull request that is open, the tools of the later steps, and a clone.
-# In: REPOSITORY, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, GH_TOKEN.
-# Out: version, number, go.
+# In: REPOSITORY, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, FINDINGS, GH_TOKEN.
+# Out: version, number, carried, go.
 #
 # Without an open pull request of the action, it starts from the default branch. With one, it
 # continues that branch: what the team and an earlier agent did there stays, the default branch
@@ -11,7 +11,16 @@ rm -rf "${RUNNER_TEMP:?}/nldd" "$RUNNER_TEMP/nldd-work" "$RUNNER_TEMP/nldd-proje
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 remember REPOSITORY "$REPOSITORY"
-remember BASE "${BASE:-$(gh api "repos/$REPOSITORY" --jq .default_branch)}"
+gh api "repos/$REPOSITORY" > "$TOOLS/repository.json"
+remember BASE "${BASE:-$(jq --raw-output .default_branch "$TOOLS/repository.json")}"
+
+# The log and the artifacts of a run are as public as the repository it runs in. So the content of a
+# private repository stays out of the run of a public one.
+if [ "$(jq .private "$TOOLS/repository.json")" = true ] && [ "$REPOSITORY" != "${GITHUB_REPOSITORY:-$REPOSITORY}" ] &&
+	[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2> /dev/null || true)" = false ]; then
+	echo "::error::$REPOSITORY is private, and this run is public. Use the action in a workflow of $REPOSITORY itself."
+	exit 1
+fi
 
 if [ -n "$APP" ]; then
 	remember NAME "${APP}[bot]"
@@ -31,6 +40,10 @@ if [ "$FROM_SOURCE" = true ]; then
 else
 	version="$(npm view "@nldd/design-system@$WANTED" version)"
 fi
+if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+	echo "::error::$WANTED is not one version of @nldd/design-system."
+	exit 1
+fi
 remember VERSION "$version"
 remember RELEASED "$(npm view @nldd/design-system time --json 2> /dev/null | jq --raw-output --arg version "$version" '.[$version] // empty' || true)"
 output version "$version"
@@ -40,6 +53,7 @@ pulls() {
 	gh api "repos/$REPOSITORY/pulls?state=$1&head=${REPOSITORY%%/*}:$BRANCH" --jq '[.[] | select(.head.repo.full_name == .base.repo.full_name)][0] // empty'
 }
 pulls open > "$TOOLS/pull.json"
+pulls closed > "$TOOLS/closed.json"
 number="$(jq --raw-output .number "$TOOLS/pull.json")"
 remember NUMBER "$number"
 output number "$number"
@@ -48,7 +62,7 @@ output number "$number"
 # ask again; the next minor, which may break something, does. A pull request the action closed
 # itself, because the project got there without it, is no answer of the team.
 if [ -z "$number" ]; then
-	read -r declined was < <(pulls closed | jq --raw-output 'select(.merged_at == null) | "\(.number) \(.title | split(" ") | last)"') || true
+	read -r declined was < <(jq --raw-output 'select(.merged_at == null) | "\(.number) \(.title | split(" ") | last)"' "$TOOLS/closed.json") || true
 	if [ -n "${declined:-}" ] && [ "${was%.*}" = "${version%.*}" ]; then
 		closer="$(gh api --paginate "repos/$REPOSITORY/issues/$declined/events" --jq '.[] | select(.event == "closed") | .actor.login' | tail -n 1)"
 		if [ "$closer" != "$NAME" ]; then
@@ -70,6 +84,15 @@ if [ -n "$number" ]; then
 	[ -s "$WORK/keuzes.md" ] || rm "$WORK/keuzes.md"
 	jq --exit-status .site "$TOOLS/state.json" > "$WORK/site.json" || rm "$WORK/site.json"
 fi
+
+# What the pull request before this one still had to report, merged or closed as it is by now. It says
+# nothing about this upgrade; the fleet files it. A team that runs the action itself had the links.
+if [ "${FINDINGS:-}" = fleet ] && [ -s "$TOOLS/closed.json" ]; then
+	jq --raw-output '.body // ""' "$TOOLS/closed.json" > "$TOOLS/closed.md"
+	"$NODE" "$ACTION/state.mjs" carry "$TOOLS/state.json" "$TOOLS/closed.md" > "$TOOLS/carried.json"
+	mv "$TOOLS/carried.json" "$TOOLS/state.json"
+fi
+output carried "$(jq 'any(.pending[]?; .carried)' "$TOOLS/state.json")"
 
 # The tools, each in a directory only the action writes. `nldd` is the command of the version the
 # project goes to, in every step from here.

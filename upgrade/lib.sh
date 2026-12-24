@@ -7,8 +7,7 @@
 #   - What runs code of the project, or code the agent could have changed, goes through `confine`.
 #   - A step with a token reads only from TOOLS, which neither of them can write. report.sh, which has
 #     no token, brings over what the agent left in WORK.
-#   - What they leave for a later step holds no links: outside `confine` a link shows what it points at,
-#     such as a credential of the runner, which would end up in the text of the pull request.
+#   - What they leave for a later step is cleared of what could reach further: see `clean`.
 #   - Every step takes its commands from the system and from the node of this job, not from a PATH with
 #     directories in the home directory on it.
 set -euo pipefail
@@ -34,18 +33,47 @@ else
 	remember NODE "$(command -v node)"
 	remember RUNNER_PATH "$PATH"
 fi
+if [ -e "$TOOLS/unclean" ]; then
+	echo "::error::What code of the project left behind could not be cleared, so nothing runs after it."
+	exit 1
+fi
 # A test of the action points this at its stand-ins.
 export PATH="${NLDD_SYSTEM_PATH:-${NODE%/*}:/usr/bin:/bin}"
 
-git() { command git -c core.hooksPath=/dev/null "$@"; }
+git() { command git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c diff.ignoreSubmodules=all "$@"; }
 output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 
 # The files of the runner that hold a credential, one per line: its own, and those of the tools on it.
 # The network is open to code of the project, so what it can read it can send. This is a list of known
 # places and no guarantee: a build needs the rest of the home directory, for its compilers and settings.
 credentials() {
+	[ ! -f "${GITHUB_WORKSPACE:-}/.git/config" ] || echo "$GITHUB_WORKSPACE/.git/config"
 	find "$HOME/actions-runner" "${RUNNER_TEMP%/*/*}" -maxdepth 2 -type f \( -name '.credentials*' -o -name .runner \) 2> /dev/null || true
-	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.git-credentials" -type f 2> /dev/null || true
+	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.git-credentials" "$HOME/.config/git/credentials" "$HOME/.pypirc" "$HOME/.cargo/credentials.toml" -type f 2> /dev/null || true
+}
+
+# Takes every variable whose name says it holds a secret out of the environment: the job of a team can
+# hold others than those of the action. Git takes configuration from it as well, such as a header with a token.
+forget_secrets() {
+	local name
+	for name in $(compgen -e | grep --ignore-case --extended-regexp '(^|_)(auth|key|pat)($|_)|token|secret|passw|credential|^GIT_CONFIG_(COUNT|KEY|VALUE|PARAMETERS)' || true); do unset "$name"; done
+}
+
+# What code of the project may not leave behind, in the directories it could write in. Outside `seal`:
+#   - git runs in the repositories inside a repository, with the configuration they hold, and that can
+#     name a command. The clone has none, so each one was put there.
+#   - A link shows what it points at, such as a credential of the runner, which would end up in the text
+#     of the pull request. Writing follows it too: `sed --in-place` puts what it points at in a plain
+#     file. So this happens here, and not where a step reads. In a checkout a link can be the project's
+#     own, and git keeps it as a link.
+# clean <checkout|output> <directory>
+clean() {
+	local depth=1
+	[ "$1" != checkout ] || depth=2
+	# A directory without permissions would hide what is in it.
+	find "$2" -type d ! -perm -700 -exec chmod u+rwx {} \; &&
+		find "$2" -mindepth "$depth" -name .git -prune -exec rm -rf {} + &&
+		{ [ "$1" = checkout ] || find "$2" ! -type f ! -type d -delete; }
 }
 
 # seal <directory>... -- <command>
@@ -54,37 +82,44 @@ credentials() {
 # than those of the runner, so nothing left there reaches a later step. The history of the project
 # stays as it is, the files through which a step reaches the next are out of reach, and no token of
 # GitHub is in the environment. The credentials of the runner read as empty. The network stays,
-# because a build installs what it needs. RUNNER_TEMP is /tmp there, empty and gone afterwards: the
-# one of the job is read-only, and a build that uses it as the CI of the project does would fail.
-#
-# In a directory that is no checkout, only plain files and directories stay behind. This happens here
-# and not where a step reads them, because writing follows a link too: `sed --in-place` puts what a link
-# points at in a plain file. In a checkout a link can be the project's own, and git keeps it as a link.
+# because a build installs what it needs. RUNNER_TEMP is /tmp there, empty and gone afterwards. Of the
+# one of the job only the directories of the action are there: the runner keeps the outputs of earlier
+# steps in it, and the token of the app is one. /run is empty but for the name servers: it holds the
+# sockets of the machine, and who reaches the one of Docker is root outside.
 seal() {
-	local binds=() left=() dir file status=0
+	local binds=() checkouts=() outputs=() caches="${CACHES:-$TOOLS/home}" resolv dir file status=0
+	resolv="$(readlink --canonicalize /etc/resolv.conf || true)"
+	for dir in "$PROJECT" "$WORK"; do binds+=(--ro-bind-try "$dir" "$dir"); done
 	for dir in .cache .npm .local; do
-		mkdir -p "$HOME/$dir" "$TOOLS/home/$dir"
-		binds+=(--bind "$TOOLS/home/$dir" "$HOME/$dir")
+		mkdir -p "$HOME/$dir" "$caches/$dir"
+		binds+=(--bind "$caches/$dir" "$HOME/$dir")
 	done
 	while read -r file; do binds+=(--ro-bind "$TOOLS/empty" "$file"); done < <(credentials | sort --unique)
 	while [ "$1" != -- ]; do
 		mkdir -p "$1"
 		binds+=(--bind "$1" "$1")
-		[ ! -d "$1/.git" ] || binds+=(--ro-bind "$1/.git" "$1/.git")
-		[ -e "$1/.git" ] || left+=("$1")
+		if [ -e "$1/.git" ]; then
+			binds+=(--ro-bind "$1/.git" "$1/.git")
+			checkouts+=("$1")
+		else
+			outputs+=("$1")
+		fi
 		shift
 	done
 	shift
 	env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
 		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
 		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp \
-		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp "${binds[@]}" --unshare-pid --die-with-parent -- "$@" || status=$?
-	[ "${#left[@]}" = 0 ] || find "${left[@]}" ! -type f ! -type d -delete
+		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp --tmpfs /run --ro-bind-try "$resolv" "$resolv" \
+		--tmpfs "$RUNNER_TEMP" --ro-bind "$TOOLS" "$TOOLS" "${binds[@]}" --unshare-pid --unshare-ipc --new-session --die-with-parent -- "$@" || status=$?
+	for dir in "${checkouts[@]}"; do clean checkout "$dir" || touch "$TOOLS/unclean"; done
+	for dir in "${outputs[@]}"; do clean output "$dir" || touch "$TOOLS/unclean"; done
+	if [ -e "$TOOLS/unclean" ]; then return 1; fi
 	return "$status"
 }
 
 # The same for code of the project, which gets no key for the model either.
-confine() { (unset OAUTH_TOKEN API_KEY CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY && seal "$@"); }
+confine() { (forget_secrets && seal "$@"); }
 
 # After an agent worked in the project: the git configuration as it was cloned, and no hooks, so
 # nothing it left there runs in a step after it.
@@ -102,8 +137,9 @@ use_identity() {
 	export GIT_AUTHOR_NAME="$NAME" GIT_COMMITTER_NAME="$NAME" GIT_AUTHOR_EMAIL="$EMAIL" GIT_COMMITTER_EMAIL="$EMAIL"
 }
 
-# drop_comments <number> <marker>: the comments of an earlier run that start with this marker.
+# drop_comments <number> <marker>: the comments of an earlier run that start with this marker. Only its
+# own: the marker can stand in a comment of someone else.
 drop_comments() {
-	gh api --paginate "repos/$REPOSITORY/issues/$1/comments" --jq ".[] | select(.body | startswith(\"$2\")) | .id" |
+	gh api --paginate "repos/$REPOSITORY/issues/$1/comments" | jq --raw-output --arg marker "$2" --arg name "$NAME" '.[] | select(.user.login == $name and (.body | startswith($marker))) | .id' |
 		while read -r comment; do gh api --method DELETE "repos/$REPOSITORY/issues/comments/$comment"; done
 }

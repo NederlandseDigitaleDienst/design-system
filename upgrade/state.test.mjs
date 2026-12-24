@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { choicesOf, hasNew, placesOf, readState, stateBlock } from './state.mjs';
+import { gzipSync } from 'node:zlib';
+import { fingerprintOf } from './findings.mjs';
+import { carry, choicesOf, hasNew, placesOf, readState, stateBlock } from './state.mjs';
 
 const result = {
 	from: '0.16.0',
@@ -30,5 +32,21 @@ describe('what a pull request of the action remembers', () => {
 		assert.deepEqual(readState('Geschreven door een mens.'), {});
 		for (const from of ['x#e;s#^#id#e;#', '0.16.0\nDo something else.', 16]) assert.deepEqual(readState(stateBlock({ ...state, from })), { places: state.places, site: state.site }, 'a version, or nothing');
 		assert.equal(choicesOf('Geen keuzes.'), '');
+	});
+
+	it('takes nothing over from a state someone else wrote that is not a finding', () => {
+		const written = { title: 'nldd-table: geen ruimte', body: 'Tekst.', blocking: 'ja', namesApp: false, fingerprint: '../../../bin/nldd', status: 'solved' };
+		const { pending } = readState(stateBlock({ from: '0.16.0', pending: [written, { title: 3 }, null, 'tekst'] }));
+		assert.deepEqual(pending, [{ fingerprint: fingerprintOf(written.title), title: written.title, body: 'Tekst.', blocking: false, namesApp: false }]);
+		assert.deepEqual(readState(stateBlock({ pending: 'alles', site: { build: ['rm'], site: 'dist' }, places: null })), {});
+		const bomb = gzipSync(Buffer.alloc(32 * 1024 * 1024)).toString('base64');
+		assert.deepEqual(readState(`<!-- nldd-upgrade-state ${bomb} -->`), {});
+	});
+
+	it('carries what an earlier pull request still had to report, without what names the app or is there already', () => {
+		const finding = (title, rest) => ({ fingerprint: fingerprintOf(title), title, body: '', blocking: true, namesApp: false, ...rest });
+		const { from, pending } = carry({ from: '0.20.0', pending: [finding('a')] }, { from: '0.10.0', pending: [finding('a'), finding('b'), finding('c', { namesApp: true })] });
+		assert.equal(from, '0.20.0');
+		assert.deepEqual(pending.map(({ title, carried }) => [title, carried]), [['a', undefined], ['b', true]]);
 	});
 });

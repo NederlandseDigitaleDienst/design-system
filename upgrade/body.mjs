@@ -38,6 +38,13 @@ function partsOf(report, isReady) {
 	return { title, attention: isReady ? attention : attention.replace(/^- \*\*Klaar om te mergen\*\*.*\n?/m, '').trimStart(), background: background.join('\n') };
 }
 
+/** The files the agent added: easy to miss in a long diff, so they are named. */
+function addedNote({ added = [] }) {
+	if (added.length === 0) return '';
+	const shown = added.slice(0, 20).map((file) => `- \`${file.replace(/[`\p{Cc}]/gu, '')}\``);
+	return ['## Nieuwe bestanden', '', 'Deze bestanden stonden niet in het project. Kijk na of ze erin horen.', '', ...shown, ...(added.length > shown.length ? [`- en nog ${added.length - shown.length}`] : [])].join('\n');
+}
+
 function botsSection(bots, duplicates) {
 	if (bots.length === 0 && duplicates.length === 0) return '';
 	return [
@@ -59,7 +66,7 @@ function botsSection(bots, duplicates) {
  * @param {object} given
  * @param {string} given.report - the first part of the report
  * @param {object} given.upgrade - what `nldd upgrade --format json` gave
- * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[] }} given.run
+ * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
@@ -68,7 +75,7 @@ export function bodyOf({ report, upgrade, run, findings, bots, site }) {
 	const { title, attention, background } = partsOf(report, !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge));
 	const state = stateBlock({ from: upgrade.from, places: placesOf(upgrade), ...(site && { site }), pending: findings.pending });
 	const compose = (short) =>
-		[title, mergeNote(run), attention, findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background, state]
+		[title, mergeNote(run), attention, addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background, state]
 			.map((part) => part.trimEnd())
 			.filter(Boolean)
 			.join('\n\n');

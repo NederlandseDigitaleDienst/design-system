@@ -42,7 +42,7 @@ if (group === 'api') {
 	}
 	if (route === 'user') process.exit(1);
 	if (route.startsWith('users/')) out({ id: 1 });
-	else if (/^repos\/[^/]+\/[^/]+$/.test(route)) out({ default_branch: 'main' });
+	else if (/^repos\/[^/]+\/[^/]+$/.test(route)) out({ default_branch: 'main', private: Boolean(state.private?.includes(route.slice('repos/'.length))) });
 	else if (/^repos\/[^/]+\/[^/]+\/pulls\?/.test(route)) {
 		const asked = new URLSearchParams(route.split('?')[1]);
 		const [owner, branch] = asked.get('head').split(':');
@@ -60,7 +60,7 @@ if (group === 'api') {
 		// In pages, and --jq runs on each page, as gh does it.
 		const pages = [[{ event: 'closed', actor: { login: 'eerder' } }], p.closedBy ? [{ event: 'closed', actor: { login: p.closedBy } }] : []];
 		for (const page of args.includes('--paginate') ? pages : pages.slice(0, 1)) out(page);
-	} else if (/\/issues\/\d+\/comments$/.test(route)) out(pr(route.split('/')[4]).comments);
+	} else if (/\/issues\/\d+\/comments$/.test(route)) out(pr(route.split('/')[4]).comments.map((comment) => ({ user: { login: 'github-actions[bot]' }, ...comment })));
 	else if (/\/issues\/comments\/\d+$/.test(route)) {
 		for (const p of state.prs) p.comments = p.comments.filter(({ id }) => String(id) !== route.split('/').pop());
 		save();

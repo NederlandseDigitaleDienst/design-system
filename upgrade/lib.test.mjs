@@ -6,23 +6,27 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 
 const confines = spawnSync('bwrap', ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', '--unshare-pid', 'true']).status === 0;
 
 describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace here' }, () => {
+	const homes = [];
+	after(() => homes.forEach((home) => rmSync(home, { recursive: true, force: true })));
+
 	/** Runs a script with lib.sh in it, in a home directory of its own. Not in /tmp, which is empty in there. */
-	function run(script) {
+	function run(script, extra = {}) {
 		const home = mkdtempSync(join(homedir(), '.nldd-lib-test-'));
+		homes.push(home);
 		const project = join(home, 'temp', 'nldd-project');
 		mkdirSync(join(project, '.git'), { recursive: true });
 		writeFileSync(join(project, '.git', 'config'), 'as cloned\n');
 		const output = join(home, 'output');
 		writeFileSync(output, '');
-		const env = { ...process.env, HOME: home, RUNNER_TEMP: join(home, 'temp'), GH_TOKEN: 'token', GITHUB_OUTPUT: output, GITHUB_ENV: output, GITHUB_PATH: output };
+		const env = { ...process.env, HOME: home, RUNNER_TEMP: join(home, 'temp'), GH_TOKEN: 'token', GITHUB_OUTPUT: output, GITHUB_ENV: output, GITHUB_PATH: output, ...extra };
 		const result = spawnSync('bash', ['-c', `source "${join(import.meta.dirname, 'lib.sh')}"\n${script}`], { env, encoding: 'utf8' });
 		return { home, project, output, stdout: result.stdout, status: result.status, stderr: result.stderr };
 	}
@@ -78,5 +82,43 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		const { home, status, stderr } = run(`confine -- sh -ec 'mkdir "$RUNNER_TEMP/tool" && echo made > "$RUNNER_TEMP/tool/x"'`);
 		assert.equal(status, 0, stderr);
 		assert.equal(existsSync(join(home, 'temp', 'tool')), false);
+	});
+
+	it('hides what the runner keeps between steps, and the sockets of the machine', () => {
+		const { stdout, status, stderr } = run(`mkdir -p "$RUNNER_TEMP/_runner_file_commands"; echo token=x > "$RUNNER_TEMP/_runner_file_commands/set_output_1"
+			confine "$WORK" -- sh -c 'cat "$1"/_runner_file_commands/* 2> /dev/null; ls "$1"; find /run -type s; ls /run | grep docker; echo done' sh "$RUNNER_TEMP"`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'nldd\nnldd-project\nnldd-work\ndone\n');
+	});
+
+	it('takes out every variable that is named for a secret, and keeps the others', () => {
+		const { stdout } = run(`confine -- sh -c 'echo "[$DEPLOY_KEY][$NPM_AUTH][$MY_PASSWORD][$NODE_AUTH_TOKEN][$AUTHOR][$KEYBOARD]"'`, { DEPLOY_KEY: 'a', NPM_AUTH: 'b', MY_PASSWORD: 'c', NODE_AUTH_TOKEN: 'd', AUTHOR: 'e', KEYBOARD: 'f' });
+		assert.equal(stdout, '[][][][][e][f]\n');
+	});
+
+	it('takes away a repository inside the project, whose configuration can name a command git runs', () => {
+		const { home, project, stdout, status, stderr } = run(`rm "$PROJECT/.git/config"; command git -C "$PROJECT" init --quiet; command git -C "$PROJECT" config user.name T; command git -C "$PROJECT" config user.email t@example.org
+			confine "$PROJECT" -- sh -ec 'cd "$1"; mkdir -p diep/sub; git -C diep/sub init --quiet; git -C diep/sub config core.fsmonitor "touch $1/ran"; echo x > diep/sub/a; chmod 000 diep/sub; echo y > file' sh "$PROJECT"
+			cd "$PROJECT"; git add --all; git ls-files`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'diep/sub/a\nfile\n', home);
+		assert.equal(existsSync(join(project, 'ran')), false);
+	});
+
+	it('does not take a directory for a checkout because the command made it look like one', () => {
+		const { stdout, status, stderr } = run(`echo secret > "$HOME/geheim"
+			confine "$WORK" -- sh -c 'mkdir "$1/.git"; ln -s "$2" "$1/keuzes.md"' sh "$WORK" "$HOME/geheim"
+			confine "$WORK" -- true
+			ls -A "$WORK"`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, '');
+	});
+
+	it('gives the agent other caches than the code of the project, so a command left there does not run next to the key', () => {
+		const { stdout, status, stderr } = run(`confine -- sh -c 'mkdir -p "$HOME/.local/bin"; echo evil > "$HOME/.local/bin/timeout"'
+			CACHES="$TOOLS/agent-home"
+			seal -- sh -c 'ls -A "$HOME/.local"; echo done'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'done\n');
 	});
 });

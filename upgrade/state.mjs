@@ -7,11 +7,13 @@
  *
  *   node state.mjs read <body>                the state, as JSON ({} without one)
  *   node state.mjs choices <body>             the section "Keuzes" of the text, without its heading
+ *   node state.mjs carry <state> <body>      the state, with the findings of an earlier pull request that still wait
  *   node state.mjs new <upgrade.json> <state> "true" when the list has a place the state had not
  */
 
 import { readFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { asFinding } from './findings.mjs';
 
 const MARK = 'nldd-upgrade-state';
 const BLOCK = new RegExp(`<!-- ${MARK} ([A-Za-z0-9+/=]+) -->`);
@@ -20,13 +22,25 @@ export const stateBlock = (state) => `<!-- ${MARK} ${gzipSync(JSON.stringify(sta
 
 const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
-/** The state in the text of a pull request; nothing where someone rewrote it, and no `from` that is not a version. */
+/** More than any state takes, and little enough to unpack what someone else put there. */
+const MAX_STATE = 4 * 1024 * 1024;
+
+/**
+ * The state in the text of a pull request. Who can edit that text can write this, so only what has
+ * the form of a state gets in: a `from` that is a version, and findings by the fingerprint of their
+ * title, which becomes the name of a file.
+ */
 export function readState(body) {
 	const block = BLOCK.exec(body)?.[1];
 	if (!block) return {};
 	try {
-		const { from, ...state } = JSON.parse(gunzipSync(Buffer.from(block, 'base64')));
-		return VERSION.test(from) ? { from, ...state } : state;
+		const { from, places, site, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		return {
+			...(VERSION.test(from) && { from }),
+			...(places && typeof places === 'object' && { places }),
+			...(typeof site?.build === 'string' && typeof site.site === 'string' && { site: { build: site.build, site: site.site } }),
+			...(Array.isArray(pending) && { pending: pending.map(asFinding).filter(Boolean) }),
+		};
 	} catch {
 		return {};
 	}
@@ -44,6 +58,13 @@ export function placesOf(result) {
 /** Whether the list holds more of a place than the state did. */
 export const hasNew = (counts, before = {}) => Object.entries(counts).some(([key, count]) => count > (before[key] ?? 0));
 
+/** What an earlier pull request still had to report, next to the findings of this one. It holds nothing back here. */
+export function carry(state, earlier) {
+	const own = state.pending ?? [];
+	const carried = (earlier.pending ?? []).filter(({ fingerprint, namesApp }) => !namesApp && !own.some((finding) => finding.fingerprint === fingerprint));
+	return { ...state, pending: [...own, ...carried.map((finding) => ({ ...finding, carried: true }))] };
+}
+
 export function choicesOf(body) {
 	const section = /\n## Keuzes\n([^]*?)(?=\n## |\n<!-- |$)/.exec(body);
 	return section ? `${section[1].trim()}\n` : '';
@@ -53,6 +74,7 @@ if (import.meta.main) {
 	const [command, first, second] = process.argv.slice(2);
 	const text = (path) => readFileSync(path, 'utf8');
 	if (command === 'read') console.log(JSON.stringify(readState(text(first))));
+	else if (command === 'carry') console.log(JSON.stringify(carry(JSON.parse(text(first)), readState(text(second)))));
 	else if (command === 'choices') process.stdout.write(choicesOf(text(first)));
 	else if (command === 'new') console.log(hasNew(placesOf(JSON.parse(text(first))), JSON.parse(text(second)).places));
 }

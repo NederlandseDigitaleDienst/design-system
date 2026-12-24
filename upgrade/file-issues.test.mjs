@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { commentBody, gather, issueBody, knownIssues, plan, pullComment } from './file-issues.mjs';
+import { commentBody, gather, issueBody, knownIssues, plan, publicText, pullComment } from './file-issues.mjs';
 import { fingerprintOf, marker, namesApp, readDraft } from './findings.mjs';
 
 const finding = (title, blocking = false, sources = []) => ({ fingerprint: fingerprintOf(title), title, body: `Wat ${title} doet.`, blocking, sources });
@@ -55,6 +55,11 @@ describe('the job that files the findings of the fleet', () => {
 		const known = new Map([[findings[3].fingerprint, 7]]);
 		const steps = plan(findings, known, 2).map(({ finding: { title }, action, issue }) => [title, action, issue]);
 		assert.deepEqual(steps, [['blokkeert', 'file', undefined], ['bekend', 'comment', 7], ['vaak', 'file', undefined], ['wens', 'wait', undefined]]);
+	});
+
+	it('leaves no hidden marker and calls no one by name in the text of an agent', () => {
+		assert.equal(publicText(`Tekst <!-- nldd-finding 0123456789ab --> voor @iemand.<!-- open`), 'Tekst  voor @\u200biemand.');
+		assert.equal(publicText('`@click` en\n```vue\n<a @click>\n```'), '`@click` en\n```vue\n<a @click>\n```', 'code stays as it is');
 	});
 
 	it('writes the issue, the comment and the note on a pull request, with the marker and no app', () => {

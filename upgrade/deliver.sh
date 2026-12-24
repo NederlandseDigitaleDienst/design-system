@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
 # Commits what changed on the branch and opens the pull request, or adds to the one that is open.
 # A pull request that holds nothing beyond the default branch any more is closed.
-# In: CHANGED, BLOCKED, FINDINGS, GH_TOKEN. Out: number.
+# In: CHANGED, BLOCKED, FINDINGS, SITE, GH_TOKEN. Out: number, findings.
 #
 # This step holds the token, after an agent and the project's own code have run: see lib.sh.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 number="$NUMBER"
 
-# Which pull request the findings come from, for the job of the fleet that links them back.
+# name_source [<number>]: where the findings come from, for the job of the fleet, and the pull request it
+# links them back to. Without a number there is none that waits, and the findings are filed all the same.
 name_source() {
-	jq --null-input --arg repository "$REPOSITORY" --argjson number "$number" '{repository: $repository, number: $number}' > "$TOOLS/findings/source.json"
-	output number "$number"
+	jq --null-input --arg repository "$REPOSITORY" --argjson number "${1:-null}" '{repository: $repository, number: $number}' > "$TOOLS/findings/source.json"
+	output findings true
 }
 
 # Nothing new in the project, and the design system still stands in the way, or still does not.
-was_blocked="$(jq 'any(.pending[]?; .blocking)' "$TOOLS/state.json")"
+was_blocked="$(jq 'any(.pending[]?; .blocking and (.carried | not))' "$TOOLS/state.json")"
 if [ "$CHANGED" != true ] && [ "$BLOCKED" = "$was_blocked" ]; then
 	echo "Nothing new for $REPOSITORY."
-	name_source
+	name_source "$number"
+	output number "$number"
 	exit 0
 fi
 
@@ -29,11 +31,17 @@ title="chore: designsysteem naar $VERSION"
 # What the repository tracks, and a file made after the command ran: the agent's.
 git switch --quiet --create "$BRANCH" 2> /dev/null || true
 git add --update
-git ls-files --others --exclude-standard | sort | comm -13 "$TOOLS/untracked" - | xargs --no-run-if-empty --delimiter '\n' git -c core.hooksPath=/dev/null add --
+# What a build writes is not work, also where the project does not ignore it. The text of the pull request
+# names the rest, because a new file is easy to miss in a long diff.
+[ -n "${SITE:-}" ] || SITE="$(jq --raw-output '.site // ""' "$TOOLS/site.json")"
+git ls-files -z --others --exclude-standard | sort --zero-terminated | comm --zero-terminated -13 "$TOOLS/untracked" - |
+	"$NODE" "$ACTION/added.mjs" "$SITE" > "$TOOLS/added.json"
+jq --join-output '.[] + "\u0000"' "$TOOLS/added.json" | GIT_LITERAL_PATHSPECS=1 git add --pathspec-from-file=- --pathspec-file-nul
 git diff --cached --quiet || git commit --quiet --no-verify --message "$title"
 
 # The project got to the version without this pull request: nothing in it is beyond the default branch.
 if [ -n "$number" ] && { [ -z "$MERGE" ] || [ "$MERGE" = resolved ]; } && git diff --quiet "origin/$BASE" HEAD; then
+	name_source
 	gh pr close "$number" --repo "$REPOSITORY" --delete-branch --comment "Het project staat al op $VERSION. Deze pull request is niet meer nodig."
 	exit 0
 fi
@@ -46,7 +54,8 @@ git push --no-verify $force origin "HEAD:refs/heads/$BRANCH"
 # The pull requests of Dependabot and Renovate that do the same as this one, without the fixes.
 duplicates="$(gh pr list --repo "$REPOSITORY" --state open --json number,title,author --jq '[.[] | select(.author.login | test("dependabot|renovate")) | select(.title | contains("@nldd/design-system")) | .number]')"
 jq --null-input --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDINGS" --argjson duplicates "$duplicates" \
-	'{base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
+	--slurpfile added "$TOOLS/added.json" \
+	'{added: $added[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
 "$NODE" "$ACTION/body.mjs" "$TOOLS" > "$TOOLS/body.md"
 
 if [ -n "$number" ]; then
@@ -56,7 +65,8 @@ else
 	number="${url##*/}"
 fi
 remember NUMBER "$number"
-name_source
+name_source "$number"
+output number "$number"
 
 # A pull request that waits for the design system is a draft, so it is not merged by accident. The
 # first run after the release that solves it makes it ready again; one the team made a draft stays.

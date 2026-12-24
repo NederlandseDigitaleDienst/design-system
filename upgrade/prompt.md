@@ -45,7 +45,8 @@ is something a reviewer would want to know before merging, in one or two short s
 - what visitors will see differently, in one item, in plain words and without component names where that works;
 - a choice of yours the team could well want otherwise, with the reason;
 - a change you made by hand in a script, a check or a configuration;
-- a check that still fails, with what the team has to do.
+- a check that still fails, with what the team has to do;
+- a change a workflow needs, as the lines to change: you do not edit those yourself.
 
 Two to four items is usual. When nothing of the kind happened, write no file. An example:
 
@@ -79,11 +80,13 @@ of what you installed. So it installs what it needs, in a directory from `mktemp
 # Where you work
 
 - Your commands run in a sandbox. Of the network they reach the registries of npm and PyPI.
-- Commands cannot write to some paths of the project: `scripts/`, `.github/`, `node_modules/`, `package.json`, lockfiles and
+- Commands cannot write to some paths of the project: `scripts/`, `node_modules/`, `package.json`, lockfiles and
   dotfiles. Your Edit and Write tools can. A read-only error in a command is no reason to leave a file as it is.
 - Some of those paths show up as empty files that are not in the repository. They go away after you. Where they are in the way
   of a build or a check, run it in a clone, in a directory of its own under {WORK}, with your changes applied.
 - Chromium is installed, for the Playwright above; PLAYWRIGHT_BROWSERS_PATH points at it. Another browser may not start.
+- Leave `.github/workflows/` and `.github/actions/` as they are. A workflow gets the secrets of the repository, so the team
+  changes it; the action puts back what you change there.
 - Do not commit or push. Leave no file in the project that does not belong in the pull request.
 - If you cannot run a command at all, say so in the first line of {WORK}/keuzes.md.
 

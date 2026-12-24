@@ -32,4 +32,4 @@ else
 	output new-places true
 fi
 # What the install left behind, so that only a file made after this is taken for work.
-git ls-files --others --exclude-standard | sort > "$TOOLS/untracked"
+git ls-files -z --others --exclude-standard | sort --zero-terminated > "$TOOLS/untracked"

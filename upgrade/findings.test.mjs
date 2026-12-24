@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { bodyOf, MAX_LENGTH } from './body.mjs';
-import { findingsSection, fingerprintOf, marker, standingOf, weigh } from './findings.mjs';
+import { carrierOf, findingsSection, fingerprintOf, marker, standingOf, weigh } from './findings.mjs';
 import { readState } from './state.mjs';
 
 const finding = (title, rest = {}) => ({ fingerprint: fingerprintOf(title), title, body: `Over ${title}.`, blocking: true, namesApp: false, ...rest });
@@ -26,6 +26,25 @@ describe('where a finding stands', () => {
 	});
 });
 
+describe('which issue stands for a finding', () => {
+	const mark = marker(fingerprintOf('a'));
+	const comment = (authorAssociation, login = 'iemand') => ({ comments: { nodes: [{ body: mark, authorAssociation, author: { login } }] } });
+	const carrier = (...nodes) => carrierOf(nodes, fingerprintOf('a'))?.number;
+
+	it('is the one of the label before one someone else opened, and then the oldest', () => {
+		const labelled = { labels: { nodes: [{ name: 'uit-upgrade' }] } };
+		assert.equal(carrier({ number: 3, body: mark }, { number: 9, body: mark, ...labelled }, { number: 12, body: mark, ...labelled }), 9);
+		assert.equal(carrier({ number: 3, body: fingerprintOf('a') }), undefined, 'the fingerprint alone is no marker');
+	});
+
+	it('counts a comment of someone who works on the design system or of the app, and of no one else', () => {
+		assert.equal(carrier({ number: 3, body: '', ...comment('NONE') }), undefined);
+		assert.equal(carrier({ number: 3, body: '', ...comment('CONTRIBUTOR') }), undefined);
+		assert.equal(carrier({ number: 3, body: '', ...comment('MEMBER') }), 3);
+		assert.equal(carrier({ number: 3, body: '', ...comment('NONE', 'nldd-designsysteem') }), 3);
+	});
+});
+
 describe('what a pull request remembers of its findings', () => {
 	it('keeps each one with its text until an issue stands for it, and a blocking one until that is solved', () => {
 		const known = { [fingerprintOf('open')]: issue(), [fingerprintOf('wens')]: issue({ number: 32 }) };
@@ -44,6 +63,11 @@ describe('what a pull request remembers of its findings', () => {
 	it('keeps blocking where GitHub gives no answer, and files nothing then', () => {
 		const { pending, toFile } = weigh([finding('a')], [], () => undefined, released);
 		assert.deepEqual([pending.length, toFile.length], [1, 0]);
+	});
+
+	it('files what an earlier pull request left, and says nothing about it in this one', () => {
+		const { judged, toFile } = weigh([], [finding('eerder', { carried: true })], () => null, released);
+		assert.deepEqual([judged.length, toFile.length], [0, 1]);
 	});
 });
 
