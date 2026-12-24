@@ -147,6 +147,7 @@ import { deepActiveElement } from '../../../utilities/focus-deep-active-element.
 import { sayAgain } from '../../../utilities/live-region.js';
 import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
 
+
 // # Constants
 
 /** A message within this time of the one before, by the same author, continues it. */
@@ -385,6 +386,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return messageListTemplate(this);
 	}
 
+
 	// # Public methods
 
 	/** Scrolls to the message with this id, puts the focus on it and rings it
@@ -466,6 +468,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._toLatest = scroller.scrollTop < scroller.scrollHeight - scroller.clientHeight - 1;
 		scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
 	}
+
 
 	// # Tab order and focus
 
@@ -645,6 +648,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._scrollerFocused = false;
 	};
 
+
 	// # Keys and clicks
 
 	/** When the reader pressed a key to go up. */
@@ -743,6 +747,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		event.preventDefault();
 		this.goToMessage(href.slice(1));
 	};
+
 
 	// # Going to a message
 
@@ -850,6 +855,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _behavior(): ScrollBehavior {
 		return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 	}
+
 
 	// # The pane
 
@@ -960,6 +966,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		clearTimeout(this._askTimer);
 		this._askTimer = window.setTimeout(() => this._askForOlder(), AT_REST_MS);
 	};
+
 
 	// # Following the reader
 
@@ -1287,11 +1294,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (!this._scrolls || this.loadingOlder || !shown || !scroller.clientHeight) return;
 		const start = this._items.getBoundingClientRect().top;
 		// All in view: there is nothing to scroll that could ask for them.
-		const near = scroller.scrollHeight <= scroller.clientHeight + 1
-			|| scroller.getBoundingClientRect().top - start < NEAR_START_PX;
+		const near = !overflowsBlock(scroller) || scroller.getBoundingClientRect().top - start < NEAR_START_PX;
 		if (near && !this._asked) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id: '' } }));
 		this._asked = near;
 	}
+
 
 	// # Incoming messages
 
@@ -1423,11 +1430,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			if (unseen.length && !this._newCount) this._firstNew = unseen[0];
 			this._newCount += unseen.length;
 		}
-		// Read a frame later, once the elements in the message have drawn their text.
 		// Emptied first, so what comes is new to the region even with a text it had.
 		this._announcements = [];
 		this._toAnnounce.push(...others);
 		if (this._toAnnounce.length > others.length) return;
+		// Read a frame later, once the elements in the message have drawn their text.
 		requestAnimationFrame(() => {
 			this._say(this._toAnnounce
 				.map((message) => [message._spokenAuthor, message._spokenText].filter(Boolean).join(': '))
@@ -1469,6 +1476,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._statusTimer = window.setTimeout(this._sayStatus, STATUS_EVERY_MS);
 	};
 
+
 	// # Grouping
 
 	/** Sets `continued` on a message that follows one of the same author, and
@@ -1504,6 +1512,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (Number.isNaN(before) || Number.isNaN(now)) return true;
 		return now - before >= 0 && now - before <= CONTINUE_WITHIN_MS;
 	}
+
 
 	// # Typing
 

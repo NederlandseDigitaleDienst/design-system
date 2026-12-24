@@ -538,9 +538,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// What the app finds wrong as the user sends or types, a screen reader hears
 		// at once. Without the focus here, the field says it when it gets it.
 		const answered = changed.has('invalid') && this._answerCancelledSend(true);
-		if (!answered && (changed.has('invalid') || changed.has('errorText')) && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText'))) {
-			if (this._hasFocus()) this._sayNow(this.errorText);
-		}
+		if (!answered && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText')) && this._hasFocus()) this._sayNow(this.errorText);
 		if (changed.has('attachable')) this._watchDrops();
 		if (changed.has('_editor')) {
 			// An editor taken out lets go of the toolbar.
@@ -612,16 +610,25 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_helpSlotText = '';
 
-	/** @internal What describes the field: the limit, what is wrong with the text, and the help text. */
+	/** What describes the field, each with the id of its part in the template:
+	 *  the limit, what is wrong with the text, and the help text. */
+	private get _describing(): [id: string, text: string][] {
+		const parts: [string, string][] = [
+			['maximum', this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : ''],
+			['error', this.invalid ? this.errorText : ''],
+			['help-text', this._helpText],
+		];
+		return parts.filter(([, text]) => text);
+	}
+
+	/** @internal What describes the field. */
 	get _descriptions(): string[] {
-		const limit = this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : '';
-		const error = this.invalid ? this.errorText : '';
-		return [limit, error, this._helpText].filter(Boolean);
+		return this._describing.map(([, text]) => text);
 	}
 
 	/** @internal The ids of the parts of the template that describe the text field. */
 	get _describedBy(): string {
-		return [this._count.counting ? 'maximum' : '', this.invalid && this.errorText ? 'error' : '', this._helpText ? 'help-text' : ''].filter(Boolean).join(' ');
+		return this._describing.map(([id]) => id).join(' ');
 	}
 
 	/** @internal The line under the field: what its slot holds, or the attribute. */

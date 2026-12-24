@@ -203,7 +203,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		// that takes the conversation up again, and back to the field.
 		const leaving = this.closed ? 'footer' : 'closed';
 		const lost = !this.closed && this._focusWasInClosed && focusIsNowhere();
-		if (lost || this.querySelector(`:scope > [slot="${leaving}"]`)?.matches(':focus-within')) {
+		if (lost || this._slotted(leaving)?.matches(':focus-within')) {
 			this._focusTo = this.closed ? 'closed' : 'footer';
 		}
 	}
@@ -217,7 +217,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	override updated(changed: PropertyValues): void {
 		if (this._focusTo) {
-			void this._moveFocus(this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`));
+			void this._moveFocus(this._slotted<HTMLElement>(this._focusTo));
 			this._focusTo = null;
 		}
 		// Derived, and never written back into `height`.
@@ -244,19 +244,27 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** Where the focus goes after an update that took its element out of view. */
 	private _focusTo: 'closed' | 'footer' | null = null;
 
+	/** What the app put in the slot `name`. */
+	private _slotted<T extends Element = Element>(name: 'closed' | 'footer'): T | null {
+		return this.querySelector<T>(`:scope > [slot="${name}"]`);
+	}
+
+	/** Whether `node` is what the app put in `closed`. */
+	private _isClosed = (node: EventTarget): boolean => node instanceof Element && node.slot === 'closed' && node.parentElement === this;
+
 	/** Safari gives a button no focus on a click: a click on a control in
 	 *  `closed` counts as focus there, so the field takes it as `closed` goes.
 	 *  A click on its text does not. */
 	private _handleClick = (event: MouseEvent): void => {
 		const path = event.composedPath();
-		const at = path.findIndex((node) => node instanceof Element && node.slot === 'closed' && node.parentElement === this);
+		const at = path.findIndex(this._isClosed);
 		if (at < 0 || (path[at] as Element).matches(':focus-within')) return;
 		if (path.slice(0, at + 1).some((node) => node instanceof HTMLElement && node.tabIndex >= 0)) this._focusWasInClosed = true;
 	};
 
 	/** A press anywhere else, which may move no focus, ends that. */
 	private _handlePointerDownAnywhere = (event: PointerEvent): void => {
-		if (!event.composedPath().some((node) => node instanceof Element && node.slot === 'closed' && node.parentElement === this)) this._focusWasInClosed = false;
+		if (!event.composedPath().some(this._isClosed)) this._focusWasInClosed = false;
 	};
 
 	private _handleFocusIn = (event: FocusEvent): void => {
@@ -378,7 +386,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	/** Changed text is a message the user has not tried to send yet. */
 	private _handleInput = (event: Event): void => {
-		const footer = this.querySelector(':scope > [slot="footer"]');
+		const footer = this._slotted('footer');
 		if (footer && event.target instanceof Node && footer.contains(event.target)) this._unsent = false;
 	};
 
@@ -398,7 +406,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		// It can stand in the shadow root of an element of the app.
 		const path = event.composedPath();
 		if ((path[0] as Element).localName !== 'nldd-message-composer') return;
-		const footer = this.querySelector(':scope > [slot="footer"]');
+		const footer = this._slotted('footer');
 		if (!footer || !path.includes(footer)) return;
 		event.preventDefault();
 		event.stopPropagation();

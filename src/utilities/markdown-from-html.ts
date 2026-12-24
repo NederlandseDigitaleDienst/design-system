@@ -25,6 +25,8 @@ const CODE = new Set(['code', 'kbd', 'samp']);
 
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
 const isBlock = (node: Node): node is Element => isElement(node) && BLOCK.has(node.localName);
+/** Runs of white space as HTML collapses them, to one space. */
+const collapseSpaces = (text: string): string => text.replace(/[ \t\r\n\f]+/g, ' ');
 
 
 // # Markdown from HTML
@@ -335,7 +337,7 @@ function bold(element: Element, escape: boolean): string {
 	const wrapper = element.ownerDocument.createElement('b');
 	wrapper.append(...[...element.childNodes].map((node) => node.cloneNode(true)));
 	// Blocks in it are lines of one line: a space between them.
-	for (const part of wrapper.querySelectorAll([...BLOCK].join(', '))) {
+	for (const part of wrapper.querySelectorAll(BLOCKS)) {
 		part.before(' ');
 		part.after(' ');
 	}
@@ -428,7 +430,7 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 			text = codeSpan(code.replace(/\n/g, ' '));
 		} else {
 			if (node.nodeType === Node.TEXT_NODE) {
-				const collapsed = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
+				const collapsed = collapseSpaces(node.textContent!);
 				text = escape ? escapeMarkdown(collapsed, inBrackets, edges) : collapsed;
 			} else if (isElement(node)) text = inlineElement(node, escape, inBrackets, edges, signs);
 		}
@@ -504,7 +506,7 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean, t
 		case 'br': return '\n';
 		case 'q': return `“${content({ start: '“', end: '”', following: touches.following })}”`;
 		case 'img': {
-			const alt = (element.getAttribute('alt') ?? '').replace(/[ \t\r\n\f]+/g, ' ');
+			const alt = collapseSpaces(element.getAttribute('alt') ?? '');
 			const src = element.getAttribute('src');
 			return `![${escape ? escapeMarkdown(alt, true) : alt}](${destination(noAddress(src) ? '' : src!.trim())})`;
 		}
@@ -534,7 +536,7 @@ function inlineElement(element: Element, escape: boolean, inBrackets: boolean, t
  *  element that writes no sign of its own has that of its text. */
 function edge(node: Node, end: boolean): string {
 	if (node.nodeType === Node.TEXT_NODE) {
-		const text = node.textContent!.replace(/[ \t\r\n\f]+/g, ' ');
+		const text = collapseSpaces(node.textContent!);
 		return (end ? text.at(-1) : text[0]) ?? SIGN;
 	}
 	if (!isElement(node)) return SIGN;
@@ -565,7 +567,7 @@ function writtenEdge(node: Node, written: string): string {
 	if (/(?:^|[^\\])(?:\\\\)*\\[!-/:-@[-`{-~]$/.test(written)) return SIGN;
 	const link = LINK_END.exec(written);
 	const unescaped = link?.[0].replace(/\\([!-/:-@[-`{-~])/g, '$1');
-	if (unescaped && !node.textContent!.replace(/[ \t\r\n\f]+/g, ' ').trimEnd().endsWith(unescaped)) return SIGN;
+	if (unescaped && !collapseSpaces(node.textContent!).trimEnd().endsWith(unescaped)) return SIGN;
 	if (node.nodeType === Node.TEXT_NODE) return written.at(-1)!;
 	// A mark or a sign written as text is that text.
 	const sign = edge(node, true);

@@ -1341,16 +1341,16 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  shows it, so only that one draws again: a messenger sets it on each
 	 *  of its messages, and a long conversation has many. */
 	get _held(): boolean {
-		return this._heldBy;
+		return this._isHeld;
 	}
 
 	set _held(held: boolean) {
-		if (held === this._heldBy) return;
-		this._heldBy = held;
+		if (held === this._isHeld) return;
+		this._isHeld = held;
 		if (this._isUnsent) this.requestUpdate();
 	}
 
-	private _heldBy = false;
+	private _isHeld = false;
 
 	/** @internal Whether it shows that it did not arrive: a deleted message does not. */
 	get _isUnsent(): boolean {

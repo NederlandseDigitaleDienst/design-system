@@ -417,6 +417,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	@state()
 	_hasSlottedToolbar = false;
 
+
 	/* # Lifecycle */
 
 	override connectedCallback(): void {
@@ -489,6 +490,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	override render() {
 		return richTextEditorTemplate(this);
 	}
+
 
 	/* # The CodeMirror view */
 
@@ -751,6 +753,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			composed: true,
 		}));
 	};
+
 
 	/* # Headless command API */
 
@@ -1087,6 +1090,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		}));
 	}
 
+
 	/* # Typeaheads */
 
 	/** The built-in mention as a typeahead: the `@` list fed by `mentionSource`,
@@ -1154,6 +1158,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		}
 	};
 
+
 	/* # For a host component */
 
 	/** @internal Takes the images that are only in the clipboard: `name` gives
@@ -1207,6 +1212,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		if (!start || !end) return false;
 		return end.top - start.top > view.defaultLineHeight / 2;
 	}
+
 
 	/* # Send */
 

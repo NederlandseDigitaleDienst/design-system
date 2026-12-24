@@ -4,6 +4,7 @@ import { EditorView, ViewPlugin, keymap, type ViewUpdate } from '@codemirror/vie
 import type { SyntaxNode } from '@lezer/common';
 import { enclosingNamed, enclosingNode } from './rich-text-editor.syntax.js';
 
+
 // # Held emphasis
 
 /* Emphasis that holds while you type inside it.
@@ -271,6 +272,7 @@ const repairOnRelease = ViewPlugin.fromClass(class {
 	}
 });
 
+
 // # Empty pairs
 
 /** A pair a press put down around nothing, with whether it put a space beside
@@ -467,6 +469,7 @@ function deleteEmptyPair(view: EditorView): boolean {
 	view.dispatch({ changes: { from: range.from, to: range.to }, selection: { anchor: range.from }, userEvent: 'delete.emphasis' });
 	return true;
 }
+
 
 // # Extension
 
