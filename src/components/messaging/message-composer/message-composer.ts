@@ -188,6 +188,9 @@ import { messageComposerTemplate } from './message-composer.template.js';
 import type { NLDDAttachment } from '../../content/attachment/attachment.js';
 import type { ImageTaker, NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
+
+// # Types
+
 export interface MessageComposerSendDetail {
 	value: string;
 }
@@ -199,23 +202,33 @@ export interface MessageComposerAttachDetail {
 	alts: string[];
 }
 
+
+// # Constants
+
+/** How long after a send the app cancels its `invalid` still answers it. */
+const CANCEL_ANSWER_MS = 1000;
+
+/** How long after a press on the textarea its focus still comes from it. */
+const PRESS_FOCUS_MS = 1000;
+
+/** How long the files of an `attach` are awaited: one the app has not shown by
+ *  then, it refused. */
+const FILES_WAIT_MS = 2000;
+
+/** How long a stop button that just came takes no click of a mouse or a
+ *  finger, in ms: about the time of a double click. */
+const STOP_AFTER_MS = 500;
+
+const OVERLAY = ':popover-open, dialog[open]';
+
+/** What a press in the formatting toolbar is for. */
+const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
+
 /** Extensions of image types that are not the name of their type. */
 const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/svg+xml': 'svg', 'image/x-icon': 'ico' };
 
-/** A `data:` address as a file, or null when it is none. */
-function fileFromDataUrl(src: string, name: string): File | null {
-	const found = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/is.exec(src);
-	if (!found) return null;
-	const [, type, parameters, data] = found;
-	try {
-		const bytes = /;base64/i.test(parameters)
-			? Uint8Array.from(atob(data.replace(/\s+/g, '')), (character) => character.charCodeAt(0))
-			: new TextEncoder().encode(decodeURIComponent(data));
-		return new File([bytes], name, { type });
-	} catch {
-		return null;
-	}
-}
+
+// # Across shadow roots
 
 /** `node` and everything it is drawn in, up to the page: out of a slot into the
  *  shadow root that has it, as the `dialog` of an nldd-sheet stands in its own
@@ -235,12 +248,6 @@ function closestAcross(node: Node, selector: string): Element | null {
 	return null;
 }
 
-/** How long after a send the app cancels its `invalid` still answers it. */
-const CANCEL_ANSWER_MS = 1000;
-
-/** How long after a press on the textarea its focus still comes from it. */
-const PRESS_FOCUS_MS = 1000;
-
 /** Whether `node` is `ancestor` or in it, through the shadow roots and the slots. */
 function isWithinAcross(node: Node, ancestor: Element): boolean {
 	for (const around of drawnIn(node)) if (around === ancestor) return true;
@@ -253,18 +260,26 @@ function focusIsSomewhere(): boolean {
 	return active !== null && active !== document.body;
 }
 
-const OVERLAY = ':popover-open, dialog[open]';
 
-/** How long the files of an `attach` are awaited: one the app has not shown by
- *  then, it refused. */
-const FILES_WAIT_MS = 2000;
+// # Pasted images
 
-/** How long a stop button that just came takes no click of a mouse or a
- *  finger, in ms: about the time of a double click. */
-const STOP_AFTER = 500;
+/** A `data:` address as a file, or null when it is none. */
+function fileFromDataUrl(src: string, name: string): File | null {
+	const found = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/is.exec(src);
+	if (!found) return null;
+	const [, type, parameters, data] = found;
+	try {
+		const bytes = /;base64/i.test(parameters)
+			? Uint8Array.from(atob(data.replace(/\s+/g, '')), (character) => character.charCodeAt(0))
+			: new TextEncoder().encode(decodeURIComponent(data));
+		return new File([bytes], name, { type });
+	} catch {
+		return null;
+	}
+}
 
-/** What a press in the formatting toolbar is for. */
-const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
+
+// # Measuring
 
 /** Without it the textarea keeps one line and scrolls: text that scrolled
  *  there stays above the button, or it would go back and forth. */
@@ -310,6 +325,9 @@ const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 const sizeObserver = sharedResizeObserver<NLDDMessageComposer>((composers) => {
 	for (const composer of composers) measurePass.schedule(composer);
 });
+
+
+// # nldd-message-composer
 
 @customElement('nldd-message-composer')
 export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElement, nlddMessageComposerTranslations)) {
@@ -595,13 +613,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		queueMicrotask(this._takeEditor);
 	}
 
-	override firstUpdated(): void {
-		// Taken out again before it rendered: it watches once it comes back.
-		if (!this.isConnected) return;
-		this._watchAttachments();
-		this._watchSize();
-	}
-
 	override disconnectedCallback(): void {
 		this._cancelledSend = null;
 		super.disconnectedCallback();
@@ -618,90 +629,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._focusInTop = null;
 	}
 
-	/** The user goes on elsewhere: the toolbar hides. Not for an open menu,
-	 *  popover or dialog, such as one a control of the composer opened, which can
-	 *  stand elsewhere in the page; one the composer itself stands in is no place
-	 *  it opened. */
-	private _handleElsewhere = (event: Event): void => {
-		// A selection dragged out of the composer ends in a click outside it, with
-		// the caret still in the text.
-		if (this._editor?.matches(':focus-within')) return;
-		const target = event.composedPath()[0];
-		if (target instanceof Node) {
-			if (isWithinAcross(target, this)) return;
-			const overlay = closestAcross(target, OVERLAY);
-			if (overlay && !isWithinAcross(this, overlay)) return;
-		}
-		this._collapse();
-	};
-
-	private _collapse(): void {
-		this._focusWithin = false;
-		// What the blur of the text left for a press in the toolbar goes now, so
-		// the app gets the text alone and the composer closes.
-		this._editor?._settle();
-		document.removeEventListener('focusin', this._handleElsewhere, true);
-		document.removeEventListener('click', this._handleElsewhere, true);
-	}
-
-	/** A send the app cancelled, and where the focus was as it went. */
-	private _cancelledSend: { active: Element | null; at: number } | null = null;
-
-	/** As when it was before the press, the focus goes to the text and a screen
-	 *  reader hears why. Focus the app moved elsewhere, also onto something in
-	 *  the composer, stays there. Later, focus the user moved stays too, and a
-	 *  screen reader hears it only in the composer. Whether there was an answer
-	 *  to give. */
-	private _answerCancelledSend(later = false): boolean {
-		const cancelled = this._cancelledSend;
-		if (!cancelled || !this.invalid) return false;
-		this._cancelledSend = null;
-		if (performance.now() - cancelled.at > CANCEL_ANSWER_MS) return false;
-		const after = deepActiveElement();
-		const inText = after !== null && (after === this._textarea || (this._editor !== null && isWithinAcross(after, this._editor)));
-		if (after === cancelled.active || (!later && !focusIsSomewhere()) || inText) this.focus();
-		if (this.errorText && (!later || this._hasFocus())) {
-			this._count.cancel();
-			this._live.say(this.errorText);
-		}
-		return true;
-	}
-
-	/** Whether the focus is in the composer now. */
-	private _hasFocus(): boolean {
-		const active = deepActiveElement();
-		return active !== null && isWithinAcross(active, this);
-	}
-
-	override focus(options?: FocusOptions): void {
-		if (deferFocus(this, options)) return;
-		(this._editor ?? this._textarea)?.focus(options);
-	}
-
-	/** Whether it had the focus when the app disabled it, such as while it sends:
-	 *  the browser takes the focus away, and the user goes on writing after it. */
-	private _focusedBeforeDisabled = false;
-	/** Whether the stop button showed at the last update. */
-	private _stopped = false;
-	/** When the stop button came, where the send button was just clicked: the
-	 *  second click of a double click does not stop the answer. */
-	private _stopCameAt = -Infinity;
-
-	private _restoreFocus(): void {
-		this._focusedBeforeDisabled = false;
-		// The editor gets `disabled` in this update, and takes the focus after its own.
-		void this.updateComplete.then(() => this._editor?.updateComplete).then(() => {
-			if (focusIsSomewhere() && !this._hasFocus()) return;
-			// Safari leaves the focus on the disabled field, and the caret behind.
-			this._textarea?.blur();
-			this.focus();
-		});
-	}
-
-	override formValue(): FormValue {
-		return this.value;
-	}
-
 	/** The send and the stop button take each other's place, and the send
 	 *  button goes when there is nothing left to send: the focus on either goes
 	 *  to the field. Not after a tap: focus in the field would open the
@@ -716,6 +643,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (swaps && this._stops) this._stopCameAt = performance.now();
 		const leaves = swaps || (!this.waiting && !this._canSend);
 		if (leaves && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
+	}
+
+	override firstUpdated(): void {
+		// Taken out again before it rendered: it watches once it comes back.
+		if (!this.isConnected) return;
+		this._watchAttachments();
+		this._watchSize();
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -772,6 +706,35 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		contributeInputDescribedBy(editor, this, 'validation', this._descriptions);
 	}
 
+	override render() {
+		return messageComposerTemplate(this);
+	}
+
+
+	// # Form
+
+	override formValue(): FormValue {
+		return this.value;
+	}
+
+	/** Where a form that is not valid puts the focus: the text. The browser
+	 *  focuses this element itself, so in an editor it is the one that edits. */
+	override validationAnchor(): HTMLElement | undefined {
+		return this._editor?._editable() ?? this._textarea ?? undefined;
+	}
+
+	/** Past the limit the form gets no value it would refuse. */
+	override ownValidity(): OwnValidity | null {
+		if (!this._count.tooLong) return null;
+		return {
+			flags: { tooLong: true },
+			message: this._t('components.message-composer.too-long-error-text', { max: this.maxlength! }),
+		};
+	}
+
+
+	// # Help text
+
 	/** @internal What describes the field: the limit, and what is wrong with the text. */
 	get _descriptions(): string[] {
 		const limit = this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : '';
@@ -788,11 +751,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  such as a translation: no slotchange says so. */
 	private _helpObserver: MutationObserver | null = null;
 
-	/** @internal */
-	_handleHelpTextSlotChange = (): void => {
-		this._watchHelpText();
-	};
-
 	private _watchHelpText(): void {
 		this._helpObserver?.disconnect();
 		const slot = this.renderRoot.querySelector<HTMLSlotElement>('slot[name="help-text"]');
@@ -806,6 +764,47 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _readHelpText = (): void => {
 		const elements = this.renderRoot.querySelector<HTMLSlotElement>('slot[name="help-text"]')?.assignedElements() ?? [];
 		this._helpSlotText = elements.map((element) => element.textContent!.replace(/\s+/g, ' ').trim()).join(' ').trim();
+	};
+
+
+	// # Slots
+
+	/** @internal */
+	_handleAttachmentActionSlotChange = (): void => {
+		this._buttons.handleSlotChange();
+	};
+
+	/** @internal */
+	_handleHelpTextSlotChange = (): void => {
+		this._watchHelpText();
+	};
+
+	/** @internal */
+	_handleTopSlotChange = (event: Event): void => {
+		this._hasTop = (event.target as HTMLSlotElement).assignedElements().length > 0;
+	};
+
+	/** @internal */
+	_handleAttachmentsSlotChange = (event: Event): void => {
+		const items = (event.target as HTMLSlotElement).assignedElements();
+		const before = this._attachmentItems;
+		this._attachmentItems = items;
+		// One that was sent stands in a message now, outside a list.
+		for (const item of before) {
+			if (!items.includes(item) && item.getAttribute('role') === 'listitem') item.removeAttribute('role');
+		}
+		markListItems(items);
+		measurePass.schedule(this);
+		this._forgetImageNames();
+		// The first ones show from the start; what comes later scrolls into view.
+		const added = items.filter((item) => !before.includes(item));
+		if (before.some((item) => items.includes(item)) && added.length) void this._revealAttachment(added[added.length - 1]);
+	};
+
+	/** @internal */
+	_handleStartSlotChange = (event: Event): void => {
+		this._hasStart = (event.target as HTMLSlotElement).assignedElements().length > 0;
+		this._buttons.handleSlotChange();
 	};
 
 	/** @internal The default slot. */
@@ -854,207 +853,93 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		editor.addController(this._editorValue);
 	};
 
-	/** Takes files dropped on the conversation, while `attachable`. */
-	private _watchDrops(): void {
-		this._unwatchDrops();
-		if (!this.attachable || !this.isConnected) return;
-		this._dropZone = this._messenger() ?? this;
-		this._dropZone.addEventListener('dragover', this._handleDragOver, true);
-		this._dropZone.addEventListener('drop', this._handleDrop, true);
-		watchDrags(this);
-	}
-
-	/** The nldd-messenger it is in, also from the shadow root of an element of the app. */
-	private _messenger(): HTMLElement | null {
-		for (let node: Element | null = this; node; node = (node.getRootNode() as ShadowRoot).host ?? null) {
-			const messenger = node.closest<HTMLElement>('nldd-messenger');
-			if (messenger) return messenger;
-		}
-		return null;
-	}
-
-	private _unwatchDrops(): void {
-		this._dropZone?.removeEventListener('dragover', this._handleDragOver, true);
-		this._dropZone?.removeEventListener('drop', this._handleDrop, true);
-		this._dropZone = null;
-		this._dropping = false;
-		unwatchDrags(this);
-	}
-
-	/** @internal Called by the shared window listeners in file-drop.ts. */
-	_setDrag(state: DragState): void {
-		this._dropping = state === 'over' && this._takesDrops;
-	}
-
-	/** Whether it can take a file now: not while disabled, or out of view, as
-	 *  in a `closed` messenger. */
-	private get _takesDrops(): boolean {
-		return !this.disabled && this.checkVisibility();
-	}
-
-	private _handleDragOver = (event: DragEvent): void => {
-		// Left alone when it cannot take it: the window listeners then refuse the drop.
-		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
-		event.preventDefault();
-		event.dataTransfer!.dropEffect = 'copy';
-	};
-
-	private _handleDrop = (event: DragEvent): void => {
-		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
-		event.preventDefault();
-		this._attach(looseFiles(event.dataTransfer!));
-	};
-
-	private _handlePaste = (event: ClipboardEvent): void => {
-		const data = event.clipboardData;
-		if (!this.attachable || this.disabled || !data) return;
-		// Text copied from an app such as Word brings a picture of itself along.
-		if (data.types.includes('text/html') && data.types.includes('text/plain')) return;
-		const files = looseFiles(data);
-		if (!files.length) return;
-		event.preventDefault();
-		this._attach(files);
+	/** @internal */
+	_handleFormattingToolbarSlotChange = (event: Event): void => {
+		const toolbar = (event.target as HTMLSlotElement).assignedElements().find((element) => element.localName === 'nldd-toolbar') ?? null;
+		this._hasToolbar = toolbar !== null;
+		if (toolbar && toolbar.getAttribute('size') !== 'sm') toolbar.setAttribute('size', 'sm');
+		if (toolbar === this._formattingToolbar) return;
+		this._formattingToolbar = toolbar;
+		this._editor?._bindToolbar(toolbar);
 	};
 
 	/** @internal */
-	_handleFilesPicked = (event: Event): void => {
-		const input = event.target as HTMLInputElement;
-		const files = [...(input.files ?? [])];
-		// The same file can be picked again after it was taken out.
-		input.value = '';
-		this._attach(files);
+	_handleEndSlotChange = (event: Event): void => {
+		this._hasEnd = (event.target as HTMLSlotElement).assignedElements().length > 0;
+		this._buttons.handleSlotChange();
 	};
 
-	/** @internal The file input is no field of the message. */
-	_stopNativeEvent = (event: Event): void => {
-		event.stopPropagation();
+
+	// # Focus
+
+	/** Whether the focus is in the composer now. */
+	private _hasFocus(): boolean {
+		const active = deepActiveElement();
+		return active !== null && isWithinAcross(active, this);
+	}
+
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		(this._editor ?? this._textarea)?.focus(options);
+	}
+
+	/** Whether it had the focus when the app disabled it, such as while it sends:
+	 *  the browser takes the focus away, and the user goes on writing after it. */
+	private _focusedBeforeDisabled = false;
+
+	private _restoreFocus(): void {
+		this._focusedBeforeDisabled = false;
+		// The editor gets `disabled` in this update, and takes the focus after its own.
+		void this.updateComplete.then(() => this._editor?.updateComplete).then(() => {
+			if (focusIsSomewhere() && !this._hasFocus()) return;
+			// Safari leaves the focus on the disabled field, and the caret behind.
+			this._textarea?.blur();
+			this.focus();
+		});
+	}
+
+	/** The user goes on elsewhere: the toolbar hides. Not for an open menu,
+	 *  popover or dialog, such as one a control of the composer opened, which can
+	 *  stand elsewhere in the page; one the composer itself stands in is no place
+	 *  it opened. */
+	private _handleElsewhere = (event: Event): void => {
+		// A selection dragged out of the composer ends in a click outside it, with
+		// the caret still in the text.
+		if (this._editor?.matches(':focus-within')) return;
+		const target = event.composedPath()[0];
+		if (target instanceof Node) {
+			if (isWithinAcross(target, this)) return;
+			const overlay = closestAcross(target, OVERLAY);
+			if (overlay && !isWithinAcross(this, overlay)) return;
+		}
+		this._collapse();
 	};
 
-	showAttachmentPicker = (): void => {
-		if (!this.disabled) this._fileInput?.click();
-	};
-
-	/** Images that came with pasted text, to attach once the paste is in. */
-	private _pastedImages: { file: File; alt: string }[] = [];
-
-	/** The names given to pasted images until the message goes or the draft
-	 *  is empty again: the app can show an attachment only after an upload, and
-	 *  the text names them. */
-	private _imageNames = new Set<string>();
-
-	/** An empty draft, with no text and no files, names no image any more. */
-	private _forgetImageNames(): void {
-		if (!this.value.trim() && !this._attachments.length) this._imageNames.clear();
+	private _collapse(): void {
+		this._focusWithin = false;
+		// What the blur of the text left for a press in the toolbar goes now, so
+		// the app gets the text alone and the composer closes.
+		this._editor?._settle();
+		document.removeEventListener('focusin', this._handleElsewhere, true);
+		document.removeEventListener('click', this._handleElsewhere, true);
 	}
 
-	/** Takes an image that is only in the clipboard, which came with pasted text,
-	 *  as a file to attach once the paste is in, named for what it is:
-	 *  `afbeelding.png`, and then `afbeelding-2.png`, with a number no attachment
-	 *  has yet, nor an image pasted before for this message. The text gets its name in its place, and the alt text goes along
-	 *  with `attach`. */
-	private _imageTaker: ImageTaker = {
-		name: (src, alt) => {
-			if (!this.attachable || this.disabled) return null;
-			const type = /^data:([^;,]*)/i.exec(src)?.[1].toLowerCase() ?? '';
-			const extension = IMAGE_EXTENSIONS[type] ?? type.split('/')[1]?.replace(/\+.*/, '') ?? 'png';
-			const base = this._t('components.message-composer.image-file-name');
-			const taken = new Set([
-				...this._attachments.map((attachment) => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || ''),
-				...this._pastedImages.map(({ file }) => file.name),
-				...this._imageNames,
-			]);
-			let name = `${base}.${extension}`;
-			for (let number = 2; taken.has(name); number++) name = `${base}-${number}.${extension}`;
-			const file = fileFromDataUrl(src, name);
-			if (!file) return null;
-			this._pastedImages.push({ file, alt });
-			return name;
-		},
-		done: (pasted) => {
-			const images = this._pastedImages;
-			this._pastedImages = [];
-			if (!pasted) return;
-			for (const { file } of images) this._imageNames.add(file.name);
-			this._attach(images.map(({ file }) => file), images.map(({ alt }) => alt));
-		},
-	};
+	/** What has the focus of the keyboard in `top`. */
+	private _focusInTop: Element | null = null;
 
-	private _attach(files: File[], alts: string[] = files.map(() => '')): void {
-		if (!files.length) return;
-		this._filesToCome += files.length;
-		clearTimeout(this._filesWait);
-		this._filesWait = setTimeout(() => { this._filesToCome = 0; }, FILES_WAIT_MS);
-		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files, alts }, bubbles: true, composed: true }));
-		// What goes with the files can be typed at once. On a touch screen that
-		// would open the keyboard over them. A field elsewhere keeps the focus.
-		if (shortcutsAvailable() && !isTouchMode() && (!focusIsSomewhere() || this._hasFocus())) this.focus();
+	/** Whether `element` stands in `top`, itself or in an element of the app there. */
+	private _inTop(element: Element): boolean {
+		return [...this.children].some((child) => child.slot === 'top' && child.contains(element));
 	}
 
-	/** The attachments of the message, in the slot itself or in a plain element
-	 *  there: not in the shadow root of one. */
-	private get _attachments(): HTMLElement[] {
-		return [...this.querySelectorAll<HTMLElement>(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')];
-	}
-
-	private _watchAttachments(): void {
-		const sync = (): void => {
-			const attachments = this._attachments;
-			this._hasAttachments = attachments.length > 0;
-			this._announceAttachments(attachments);
-			this._focusAfterDismiss();
-			this._focusAfterTop();
-		};
-		this._attachmentsObserver = new MutationObserver(sync);
-		this._attachmentsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
-		this._knownAttachments = this._attachments;
-		sync();
-	}
-
-	/** Tells a screen reader which attachments the user added or removed: one
-	 *  added by a drop or a paste shows nowhere near the focus, and one removed
-	 *  leaves no trace. */
-	private _announceAttachments(attachments: HTMLElement[]): void {
-		const before = this._knownAttachments;
-		this._knownAttachments = attachments;
-		const name = (attachment: Element): string => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || '';
-		// One that is refused says why. Its own live region arrives with that text
-		// already in it, and a screen reader skips that.
-		const addedText = (attachment: Element): string => {
-			const { invalid, _shownError } = attachment as Partial<NLDDAttachment>;
-			if (invalid) return `${name(attachment)}: ${_shownError}`;
-			return this._t('components.message-composer.attachment-added-text', { name: name(attachment) });
-		};
-		// An app can render those that were there anew: per name, only those
-		// past the number there were are new, as a second pasted `image.png`.
-		const count = (list: Element[], text: string): number => list.filter((attachment) => name(attachment) === text).length;
-		const added = attachments
-			.filter((attachment, index) => !before.includes(attachment) && count(attachments.slice(0, index + 1), name(attachment)) > count(before, name(attachment)))
-			.slice(0, this._filesToCome);
-		this._filesToCome -= added.length;
-		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
-		const named = [...added, ...removed].filter(name);
-		if (!named.length) return;
-		const say = (): void => this._live.add(named
-			.map((attachment) => (added.includes(attachment) ? addedText(attachment) : this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })))
-			.join(', '));
-		// Its module can load after this one, such as with the autoloader. Until
-		// then it does not say whether it is refused.
-		void customElements.whenDefined('nldd-attachment').then(say);
-	}
-
-	/** Where a form that is not valid puts the focus: the text. The browser
-	 *  focuses this element itself, so in an editor it is the one that edits. */
-	override validationAnchor(): HTMLElement | undefined {
-		return this._editor?._editable() ?? this._textarea ?? undefined;
-	}
-
-	/** Past the limit the form gets no value it would refuse. */
-	override ownValidity(): OwnValidity | null {
-		if (!this._count.tooLong) return null;
-		return {
-			flags: { tooLong: true },
-			message: this._t('components.message-composer.too-long-error-text', { max: this.maxlength! }),
-		};
+	/** What the app takes out of `top` with the focus on it, such as a suggestion
+	 *  that was chosen, leaves the focus to the field. */
+	private _focusAfterTop(): void {
+		if (!this._focusInTop || this._focusInTop.isConnected) return;
+		this._focusInTop = null;
+		if (focusIsSomewhere()) return;
+		this.focus();
+		ignoreHeldKey();
 	}
 
 	/** A press on a button, a link, a checkbox or a radio button leaves the
@@ -1070,197 +955,55 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (this._frameTouched || path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"], input:is([type="checkbox"], [type="radio"])'))) event.preventDefault();
 	};
 
-	/** The app removes the attachment, now or later, and focus goes with it. Only
-	 *  for a keyboard: after a tap, focus in the field would open the keyboard. */
-	private _handleAttachmentDismiss = (event: Event): void => {
-		const focused = deepActiveElement();
-		const byKeyboard = Boolean(focused?.matches(':focus-visible'));
-		const attachments = this._attachments;
-		const index = attachments.indexOf(event.target as HTMLElement);
-		if (index < 0) return;
-		this._dismissedAttachments.add(attachments[index]);
-		this._dismissed = byKeyboard
-			? { attachment: attachments[index], neighbors: [...attachments.slice(index + 1), ...attachments.slice(0, index).reverse()] }
-			: null;
-	};
 
-	/** Whether `element` stands in `top`, itself or in an element of the app there. */
-	private _inTop(element: Element): boolean {
-		return [...this.children].some((child) => child.slot === 'top' && child.contains(element));
+	// # Frame
+
+	/** Whether an event lands on the frame around the text, on the room around the
+	 *  controls, or on the error and the count under it. */
+	private _isOnFrame(event: Event): boolean {
+		const target = event.composedPath()[0];
+		if (!(target instanceof HTMLElement)) return false;
+		return target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
+			// Not the scrollbar of the attachments.
+			|| (target.matches('.message-composer__attachments') && (event as MouseEvent).offsetY < target.clientHeight)
+			|| target.closest('.message-composer__error-text, .message-composer__counter') !== null
+			|| this._isBesideToolbarControls(event);
 	}
 
-	/** What has the focus of the keyboard in `top`. */
-	private _focusInTop: Element | null = null;
-
-	/** What the app takes out of `top` with the focus on it, such as a suggestion
-	 *  that was chosen, leaves the focus to the field. */
-	private _focusAfterTop(): void {
-		if (!this._focusInTop || this._focusInTop.isConnected) return;
-		this._focusInTop = null;
-		if (focusIsSomewhere()) return;
-		this.focus();
-		ignoreHeldKey();
+	/** Whether a press lands in the formatting toolbar, but on no control in it. */
+	private _isBesideToolbarControls(event: Event): boolean {
+		const path = event.composedPath();
+		const at = this._formattingToolbar ? path.indexOf(this._formattingToolbar) : -1;
+		return at >= 0 && !path.slice(0, at).some((node) => node instanceof Element && (node.matches(CONTROL) || node.shadowRoot?.delegatesFocus));
 	}
 
-	private _focusAfterDismiss(): void {
-		if (!this._dismissed || this._dismissed.attachment.isConnected) return;
-		const { neighbors } = this._dismissed;
-		this._dismissed = null;
-		// Focus that the app or the user put somewhere else in the meantime stays there.
-		if (focusIsSomewhere()) return;
-		// One without a button or a link, such as while it uploads, takes no focus.
-		if (!neighbors.some((neighbor) => neighbor.isConnected && focusFirstWithin(neighbor))) this.focus();
-		ignoreHeldKey();
-	}
+	/** Whether a finger or a pen went down on the frame. That can be a swipe, so
+	 *  the text gets the focus on the click of a tap. */
+	private _frameTouched = false;
 
-	/** Follows what decides whether the text fits on one line: the room, the
-	 *  controls beside it, and the text itself, which a font that loads changes.
-	 *  And the height the text gets, which a keyboard that opens changes. */
-	private _watchSize(): void {
-		for (const part of ['single-line-total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
-	}
-
-	/** @internal Whether the text does not fit on the line between the controls.
-	 *  Always measured for that line, also while the text stands above them, so
-	 *  the answer does not depend on where the text is now. */
-	_textWraps(): boolean {
-		if (this._editor || !this.value) return false;
-		if (this.value.includes('\n')) return true;
-		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
-		const room = width('single-line-total-room-measure');
-		return room > 0 && width('single-line-text-measure') > room - width('start') - width('end');
-	}
-
-	/** @internal Whether the textarea has more text than it shows. */
-	_textScrolls(): boolean {
-		const textarea = this._textarea;
-		return Boolean(textarea) && textarea!.scrollHeight > textarea!.clientHeight + 1;
-	}
-
-	private get _besideProbe(): HTMLElement {
-		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure')!;
-	}
-
-	/** @internal The width the text has beside the controls. */
-	_roomBeside(): number {
-		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
-		return width('single-line-total-room-measure') - width('start') - width('end');
-	}
-
-	/** @internal The width of the text beside the controls: on the copy of the
-	 *  text, or on the editor itself, until null takes it off again. */
-	_setBesideWidth(width: number | null, editor = false): void {
-		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area')! : this._besideProbe;
-		target.style.width = width === null ? '' : `${width}px`;
-		// Measured with the padding it has beside the controls.
-		if (editor) target.classList.toggle('is-measured-beside', width !== null);
-	}
-
-	/** @internal Whether the text, beside the controls, would show whole. Only
-	 *  without an editor, so with the textarea. */
-	_textFitsBeside(): boolean {
-		return this._besideProbe.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
-	}
-
-	/** @internal Set by a change the user made in the text, until the layout
-	 *  holds and the caret is in view. */
-	_followsCaret = false;
-
-	/** @internal To the end, past the last line, where the fade does not fall over
-	 *  it: a long text is pasted there. The editor knows where its caret is. */
-	_scrollToCaret(): void {
-		this._followsCaret = false;
-		if (this._editor) {
-			if (this._editorTextFocused) this._editor._revealCaret();
+	/** @internal A press on the frame puts the caret in the text. Not through
+	 *  delegatesFocus: Safari puts it at the start, and Chrome too in a field that
+	 *  has the focus. */
+	_handleFramePointerDown = (event: PointerEvent): void => {
+		this._frameTouched = false;
+		if (event.button !== 0 || !this._isOnFrame(event)) return;
+		if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+			this._frameTouched = true;
 			return;
 		}
-		const textarea = this._textarea;
-		if (textarea && textarea.selectionEnd === textarea.value.length) textarea.scrollTop = textarea.scrollHeight;
-	}
-
-	/** @internal Both scroll, and both can have less in them than before. */
-	_releaseFades(): void {
-		for (const scroller of this.shadowRoot!.querySelectorAll<HTMLElement>('.message-composer__attachments, .message-composer__input')) releaseScrollFade(scroller);
-	}
-
-	/** @internal */
-	_handleFormattingToolbarSlotChange = (event: Event): void => {
-		const toolbar = (event.target as HTMLSlotElement).assignedElements().find((element) => element.localName === 'nldd-toolbar') ?? null;
-		this._hasToolbar = toolbar !== null;
-		if (toolbar && toolbar.getAttribute('size') !== 'sm') toolbar.setAttribute('size', 'sm');
-		if (toolbar === this._formattingToolbar) return;
-		this._formattingToolbar = toolbar;
-		this._editor?._bindToolbar(toolbar);
+		event.preventDefault();
+		this.focus();
 	};
 
 	/** @internal */
-	_handleStartSlotChange = (event: Event): void => {
-		this._hasStart = (event.target as HTMLSlotElement).assignedElements().length > 0;
-		this._buttons.handleSlotChange();
+	_handleFrameClick = (event: MouseEvent): void => {
+		if (!this._frameTouched || !this._isOnFrame(event)) return;
+		this._frameTouched = false;
+		this.focus();
 	};
 
-	/** @internal */
-	_handleAttachmentActionSlotChange = (): void => {
-		this._buttons.handleSlotChange();
-	};
 
-	/** @internal */
-	_handleEndSlotChange = (event: Event): void => {
-		this._hasEnd = (event.target as HTMLSlotElement).assignedElements().length > 0;
-		this._buttons.handleSlotChange();
-	};
-
-	/** @internal Whether there is something to send, so the send button shows. */
-	get _canSend(): boolean {
-		return this._sendableText.trim() !== '' || this._hasAttachments;
-	}
-
-	/** The text as it would be sent: Bold pressed on with nothing typed in it is
-	 *  no text yet. */
-	private get _sendableText(): string {
-		return this._editor && this._editor.value === this.value ? this._editor._sendable() : this.value;
-	}
-
-	/** @internal The stop button takes the place of the send button: while
-	 *  `waiting`, with nothing to send. */
-	get _stops(): boolean {
-		return this.waiting && !this._canSend;
-	}
-
-	/** @internal */
-	_handleTopSlotChange = (event: Event): void => {
-		this._hasTop = (event.target as HTMLSlotElement).assignedElements().length > 0;
-	};
-
-	/** @internal */
-	_handleAttachmentsSlotChange = (event: Event): void => {
-		const items = (event.target as HTMLSlotElement).assignedElements();
-		const before = this._attachmentItems;
-		this._attachmentItems = items;
-		// One that was sent stands in a message now, outside a list.
-		for (const item of before) {
-			if (!items.includes(item) && item.getAttribute('role') === 'listitem') item.removeAttribute('role');
-		}
-		markListItems(items);
-		measurePass.schedule(this);
-		this._forgetImageNames();
-		// The first ones show from the start; what comes later scrolls into view.
-		const added = items.filter((item) => !before.includes(item));
-		if (before.some((item) => items.includes(item)) && added.length) void this._revealAttachment(added[added.length - 1]);
-	};
-
-	/** Scrolls the row to an attachment, and nothing around the row. */
-	private async _revealAttachment(item: Element): Promise<void> {
-		// It has no width before it has rendered.
-		await (item as Partial<LitElement>).updateComplete;
-		const row = this.shadowRoot!.querySelector('.message-composer__attachments')!;
-		const [box, view] = [item.getBoundingClientRect(), row.getBoundingClientRect()];
-		const inset = parseFloat(getComputedStyle(row).scrollPaddingInlineEnd) || 0;
-		const past = Math.max(box.right - view.right + inset, 0) || Math.min(box.left - view.left - inset, 0);
-		if (!past) return;
-		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		row.scrollBy({ left: past, behavior: still ? 'instant' : 'smooth' });
-	}
+	// # Text
 
 	/** Where the caret was when the text lost the focus. A text the app sets
 	 *  forgets it. */
@@ -1356,49 +1099,362 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (!event.repeat) this._send();
 	};
 
-	/** Whether an event lands on the frame around the text, on the room around the
-	 *  controls, or on the error and the count under it. */
-	private _isOnFrame(event: Event): boolean {
-		const target = event.composedPath()[0];
-		if (!(target instanceof HTMLElement)) return false;
-		return target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
-			// Not the scrollbar of the attachments.
-			|| (target.matches('.message-composer__attachments') && (event as MouseEvent).offsetY < target.clientHeight)
-			|| target.closest('.message-composer__error-text, .message-composer__counter') !== null
-			|| this._isBesideToolbarControls(event);
-	}
 
-	/** Whether a finger or a pen went down on the frame. That can be a swipe, so
-	 *  the text gets the focus on the click of a tap. */
-	private _frameTouched = false;
+	// # Attachments
 
-	/** @internal A press on the frame puts the caret in the text. Not through
-	 *  delegatesFocus: Safari puts it at the start, and Chrome too in a field that
-	 *  has the focus. */
-	_handleFramePointerDown = (event: PointerEvent): void => {
-		this._frameTouched = false;
-		if (event.button !== 0 || !this._isOnFrame(event)) return;
-		if (event.pointerType === 'touch' || event.pointerType === 'pen') {
-			this._frameTouched = true;
-			return;
-		}
-		event.preventDefault();
-		this.focus();
+	showAttachmentPicker = (): void => {
+		if (!this.disabled) this._fileInput?.click();
 	};
 
 	/** @internal */
-	_handleFrameClick = (event: MouseEvent): void => {
-		if (!this._frameTouched || !this._isOnFrame(event)) return;
-		this._frameTouched = false;
-		this.focus();
+	_handleFilesPicked = (event: Event): void => {
+		const input = event.target as HTMLInputElement;
+		const files = [...(input.files ?? [])];
+		// The same file can be picked again after it was taken out.
+		input.value = '';
+		this._attach(files);
 	};
 
-	/** Whether a press lands in the formatting toolbar, but on no control in it. */
-	private _isBesideToolbarControls(event: Event): boolean {
-		const path = event.composedPath();
-		const at = this._formattingToolbar ? path.indexOf(this._formattingToolbar) : -1;
-		return at >= 0 && !path.slice(0, at).some((node) => node instanceof Element && (node.matches(CONTROL) || node.shadowRoot?.delegatesFocus));
+	/** @internal The file input is no field of the message. */
+	_stopNativeEvent = (event: Event): void => {
+		event.stopPropagation();
+	};
+
+	private _attach(files: File[], alts: string[] = files.map(() => '')): void {
+		if (!files.length) return;
+		this._filesToCome += files.length;
+		clearTimeout(this._filesWait);
+		this._filesWait = setTimeout(() => { this._filesToCome = 0; }, FILES_WAIT_MS);
+		this.dispatchEvent(new CustomEvent<MessageComposerAttachDetail>('attach', { detail: { files, alts }, bubbles: true, composed: true }));
+		// What goes with the files can be typed at once. On a touch screen that
+		// would open the keyboard over them. A field elsewhere keeps the focus.
+		if (shortcutsAvailable() && !isTouchMode() && (!focusIsSomewhere() || this._hasFocus())) this.focus();
 	}
+
+	/** The attachments of the message, in the slot itself or in a plain element
+	 *  there: not in the shadow root of one. */
+	private get _attachments(): HTMLElement[] {
+		return [...this.querySelectorAll<HTMLElement>(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')];
+	}
+
+	private _watchAttachments(): void {
+		const sync = (): void => {
+			const attachments = this._attachments;
+			this._hasAttachments = attachments.length > 0;
+			this._announceAttachments(attachments);
+			this._focusAfterDismiss();
+			this._focusAfterTop();
+		};
+		this._attachmentsObserver = new MutationObserver(sync);
+		this._attachmentsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
+		this._knownAttachments = this._attachments;
+		sync();
+	}
+
+	/** Tells a screen reader which attachments the user added or removed: one
+	 *  added by a drop or a paste shows nowhere near the focus, and one removed
+	 *  leaves no trace. */
+	private _announceAttachments(attachments: HTMLElement[]): void {
+		const before = this._knownAttachments;
+		this._knownAttachments = attachments;
+		const name = (attachment: Element): string => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || '';
+		// One that is refused says why. Its own live region arrives with that text
+		// already in it, and a screen reader skips that.
+		const addedText = (attachment: Element): string => {
+			const { invalid, _shownError } = attachment as Partial<NLDDAttachment>;
+			if (invalid) return `${name(attachment)}: ${_shownError}`;
+			return this._t('components.message-composer.attachment-added-text', { name: name(attachment) });
+		};
+		// An app can render those that were there anew: per name, only those
+		// past the number there were are new, as a second pasted `image.png`.
+		const count = (list: Element[], text: string): number => list.filter((attachment) => name(attachment) === text).length;
+		const added = attachments
+			.filter((attachment, index) => !before.includes(attachment) && count(attachments.slice(0, index + 1), name(attachment)) > count(before, name(attachment)))
+			.slice(0, this._filesToCome);
+		this._filesToCome -= added.length;
+		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
+		const named = [...added, ...removed].filter(name);
+		if (!named.length) return;
+		const say = (): void => this._live.add(named
+			.map((attachment) => (added.includes(attachment) ? addedText(attachment) : this._t('components.message-composer.attachment-removed-text', { name: name(attachment) })))
+			.join(', '));
+		// Its module can load after this one, such as with the autoloader. Until
+		// then it does not say whether it is refused.
+		void customElements.whenDefined('nldd-attachment').then(say);
+	}
+
+	/** The app removes the attachment, now or later, and focus goes with it. Only
+	 *  for a keyboard: after a tap, focus in the field would open the keyboard. */
+	private _handleAttachmentDismiss = (event: Event): void => {
+		const focused = deepActiveElement();
+		const byKeyboard = Boolean(focused?.matches(':focus-visible'));
+		const attachments = this._attachments;
+		const index = attachments.indexOf(event.target as HTMLElement);
+		if (index < 0) return;
+		this._dismissedAttachments.add(attachments[index]);
+		this._dismissed = byKeyboard
+			? { attachment: attachments[index], neighbors: [...attachments.slice(index + 1), ...attachments.slice(0, index).reverse()] }
+			: null;
+	};
+
+	private _focusAfterDismiss(): void {
+		if (!this._dismissed || this._dismissed.attachment.isConnected) return;
+		const { neighbors } = this._dismissed;
+		this._dismissed = null;
+		// Focus that the app or the user put somewhere else in the meantime stays there.
+		if (focusIsSomewhere()) return;
+		// One without a button or a link, such as while it uploads, takes no focus.
+		if (!neighbors.some((neighbor) => neighbor.isConnected && focusFirstWithin(neighbor))) this.focus();
+		ignoreHeldKey();
+	}
+
+	/** Scrolls the row to an attachment, and nothing around the row. */
+	private async _revealAttachment(item: Element): Promise<void> {
+		// It has no width before it has rendered.
+		await (item as Partial<LitElement>).updateComplete;
+		const row = this.shadowRoot!.querySelector('.message-composer__attachments')!;
+		const [box, view] = [item.getBoundingClientRect(), row.getBoundingClientRect()];
+		const inset = parseFloat(getComputedStyle(row).scrollPaddingInlineEnd) || 0;
+		const past = Math.max(box.right - view.right + inset, 0) || Math.min(box.left - view.left - inset, 0);
+		if (!past) return;
+		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		row.scrollBy({ left: past, behavior: still ? 'instant' : 'smooth' });
+	}
+
+
+	// # Dropping and pasting files
+
+	/** Takes files dropped on the conversation, while `attachable`. */
+	private _watchDrops(): void {
+		this._unwatchDrops();
+		if (!this.attachable || !this.isConnected) return;
+		this._dropZone = this._messenger() ?? this;
+		this._dropZone.addEventListener('dragover', this._handleDragOver, true);
+		this._dropZone.addEventListener('drop', this._handleDrop, true);
+		watchDrags(this);
+	}
+
+	/** The nldd-messenger it is in, also from the shadow root of an element of the app. */
+	private _messenger(): HTMLElement | null {
+		for (let node: Element | null = this; node; node = (node.getRootNode() as ShadowRoot).host ?? null) {
+			const messenger = node.closest<HTMLElement>('nldd-messenger');
+			if (messenger) return messenger;
+		}
+		return null;
+	}
+
+	private _unwatchDrops(): void {
+		this._dropZone?.removeEventListener('dragover', this._handleDragOver, true);
+		this._dropZone?.removeEventListener('drop', this._handleDrop, true);
+		this._dropZone = null;
+		this._dropping = false;
+		unwatchDrags(this);
+	}
+
+	/** @internal Called by the shared window listeners in file-drop.ts. */
+	_setDrag(state: DragState): void {
+		this._dropping = state === 'over' && this._takesDrops;
+	}
+
+	/** Whether it can take a file now: not while disabled, or out of view, as
+	 *  in a `closed` messenger. */
+	private get _takesDrops(): boolean {
+		return !this.disabled && this.checkVisibility();
+	}
+
+	private _handleDragOver = (event: DragEvent): void => {
+		// Left alone when it cannot take it: the window listeners then refuse the drop.
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
+		event.preventDefault();
+		event.dataTransfer!.dropEffect = 'copy';
+	};
+
+	private _handleDrop = (event: DragEvent): void => {
+		if (!carriesFiles(event.dataTransfer) || !this._takesDrops) return;
+		event.preventDefault();
+		this._attach(looseFiles(event.dataTransfer!));
+	};
+
+	private _handlePaste = (event: ClipboardEvent): void => {
+		const data = event.clipboardData;
+		if (!this.attachable || this.disabled || !data) return;
+		// Text copied from an app such as Word brings a picture of itself along.
+		if (data.types.includes('text/html') && data.types.includes('text/plain')) return;
+		const files = looseFiles(data);
+		if (!files.length) return;
+		event.preventDefault();
+		this._attach(files);
+	};
+
+
+	// # Pasted images
+
+	/** Images that came with pasted text, to attach once the paste is in. */
+	private _pastedImages: { file: File; alt: string }[] = [];
+
+	/** The names given to pasted images until the message goes or the draft
+	 *  is empty again: the app can show an attachment only after an upload, and
+	 *  the text names them. */
+	private _imageNames = new Set<string>();
+
+	/** An empty draft, with no text and no files, names no image any more. */
+	private _forgetImageNames(): void {
+		if (!this.value.trim() && !this._attachments.length) this._imageNames.clear();
+	}
+
+	/** Takes an image that is only in the clipboard, which came with pasted text,
+	 *  as a file to attach once the paste is in, named for what it is:
+	 *  `afbeelding.png`, and then `afbeelding-2.png`, with a number no attachment
+	 *  has yet, nor an image pasted before for this message. The text gets its name in its place, and the alt text goes along
+	 *  with `attach`. */
+	private _imageTaker: ImageTaker = {
+		name: (src, alt) => {
+			if (!this.attachable || this.disabled) return null;
+			const type = /^data:([^;,]*)/i.exec(src)?.[1].toLowerCase() ?? '';
+			const extension = IMAGE_EXTENSIONS[type] ?? type.split('/')[1]?.replace(/\+.*/, '') ?? 'png';
+			const base = this._t('components.message-composer.image-file-name');
+			const taken = new Set([
+				...this._attachments.map((attachment) => (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || ''),
+				...this._pastedImages.map(({ file }) => file.name),
+				...this._imageNames,
+			]);
+			let name = `${base}.${extension}`;
+			for (let number = 2; taken.has(name); number++) name = `${base}-${number}.${extension}`;
+			const file = fileFromDataUrl(src, name);
+			if (!file) return null;
+			this._pastedImages.push({ file, alt });
+			return name;
+		},
+		done: (pasted) => {
+			const images = this._pastedImages;
+			this._pastedImages = [];
+			if (!pasted) return;
+			for (const { file } of images) this._imageNames.add(file.name);
+			this._attach(images.map(({ file }) => file), images.map(({ alt }) => alt));
+		},
+	};
+
+
+	// # Measuring
+
+	/** Follows what decides whether the text fits on one line: the room, the
+	 *  controls beside it, and the text itself, which a font that loads changes.
+	 *  And the height the text gets, which a keyboard that opens changes. */
+	private _watchSize(): void {
+		for (const part of ['single-line-total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+	}
+
+	/** @internal Whether the text does not fit on the line between the controls.
+	 *  Always measured for that line, also while the text stands above them, so
+	 *  the answer does not depend on where the text is now. */
+	_textWraps(): boolean {
+		if (this._editor || !this.value) return false;
+		if (this.value.includes('\n')) return true;
+		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
+		const room = width('single-line-total-room-measure');
+		return room > 0 && width('single-line-text-measure') > room - width('start') - width('end');
+	}
+
+	/** @internal Whether the textarea has more text than it shows. */
+	_textScrolls(): boolean {
+		const textarea = this._textarea;
+		return Boolean(textarea) && textarea!.scrollHeight > textarea!.clientHeight + 1;
+	}
+
+	private get _besideProbe(): HTMLElement {
+		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure')!;
+	}
+
+	/** @internal The width the text has beside the controls. */
+	_roomBeside(): number {
+		const width = (part: string): number => this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
+		return width('single-line-total-room-measure') - width('start') - width('end');
+	}
+
+	/** @internal The width of the text beside the controls: on the copy of the
+	 *  text, or on the editor itself, until null takes it off again. */
+	_setBesideWidth(width: number | null, editor = false): void {
+		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area')! : this._besideProbe;
+		target.style.width = width === null ? '' : `${width}px`;
+		// Measured with the padding it has beside the controls.
+		if (editor) target.classList.toggle('is-measured-beside', width !== null);
+	}
+
+	/** @internal Whether the text, beside the controls, would show whole. Only
+	 *  without an editor, so with the textarea. */
+	_textFitsBeside(): boolean {
+		return this._besideProbe.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
+	}
+
+	/** @internal Set by a change the user made in the text, until the layout
+	 *  holds and the caret is in view. */
+	_followsCaret = false;
+
+	/** @internal To the end, past the last line, where the fade does not fall over
+	 *  it: a long text is pasted there. The editor knows where its caret is. */
+	_scrollToCaret(): void {
+		this._followsCaret = false;
+		if (this._editor) {
+			if (this._editorTextFocused) this._editor._revealCaret();
+			return;
+		}
+		const textarea = this._textarea;
+		if (textarea && textarea.selectionEnd === textarea.value.length) textarea.scrollTop = textarea.scrollHeight;
+	}
+
+	/** @internal Both scroll, and both can have less in them than before. */
+	_releaseFades(): void {
+		for (const scroller of this.shadowRoot!.querySelectorAll<HTMLElement>('.message-composer__attachments, .message-composer__input')) releaseScrollFade(scroller);
+	}
+
+
+	// # Send
+
+	/** @internal Whether there is something to send, so the send button shows. */
+	get _canSend(): boolean {
+		return this._sendableText.trim() !== '' || this._hasAttachments;
+	}
+
+	/** The text as it would be sent: Bold pressed on with nothing typed in it is
+	 *  no text yet. */
+	private get _sendableText(): string {
+		return this._editor && this._editor.value === this.value ? this._editor._sendable() : this.value;
+	}
+
+	/** @internal The stop button takes the place of the send button: while
+	 *  `waiting`, with nothing to send. */
+	get _stops(): boolean {
+		return this.waiting && !this._canSend;
+	}
+
+	/** A send the app cancelled, and where the focus was as it went. */
+	private _cancelledSend: { active: Element | null; at: number } | null = null;
+
+	/** As when it was before the press, the focus goes to the text and a screen
+	 *  reader hears why. Focus the app moved elsewhere, also onto something in
+	 *  the composer, stays there. Later, focus the user moved stays too, and a
+	 *  screen reader hears it only in the composer. Whether there was an answer
+	 *  to give. */
+	private _answerCancelledSend(later = false): boolean {
+		const cancelled = this._cancelledSend;
+		if (!cancelled || !this.invalid) return false;
+		this._cancelledSend = null;
+		if (performance.now() - cancelled.at > CANCEL_ANSWER_MS) return false;
+		const after = deepActiveElement();
+		const inText = after !== null && (after === this._textarea || (this._editor !== null && isWithinAcross(after, this._editor)));
+		if (after === cancelled.active || (!later && !focusIsSomewhere()) || inText) this.focus();
+		if (this.errorText && (!later || this._hasFocus())) {
+			this._count.cancel();
+			this._live.say(this.errorText);
+		}
+		return true;
+	}
+
+	/** Whether the stop button showed at the last update. */
+	private _stopped = false;
+	/** When the stop button came, where the send button was just clicked: the
+	 *  second click of a double click does not stop the answer. */
+	private _stopCameAt = -Infinity;
 
 	/** @internal */
 	_handleSendClick = (): void => {
@@ -1409,7 +1465,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_handleStopClick = (event: MouseEvent): void => {
 		// A click of a mouse or a finger, which a keyboard and a screen reader
 		// make with a detail of 0: they stop at once.
-		if (event.detail > 0 && performance.now() - this._stopCameAt < STOP_AFTER) return;
+		if (event.detail > 0 && performance.now() - this._stopCameAt < STOP_AFTER_MS) return;
 		// Held down, Enter would stop again and again.
 		ignoreHeldKey();
 		this.dispatchEvent(new CustomEvent('stop', { bubbles: true, composed: true }));
@@ -1482,10 +1538,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		}
 		this.commitFormValue();
 		if (refocus) this.focus();
-	}
-
-	override render() {
-		return messageComposerTemplate(this);
 	}
 }
 

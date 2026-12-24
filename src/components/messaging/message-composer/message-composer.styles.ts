@@ -173,15 +173,6 @@ export const messageComposerStyles = css`
 		overflow-wrap: break-word;
 	}
 
-	.message-composer__formatting-toolbar {
-		grid-area: toolbar;
-		padding: var(--_message-composer-inset);
-	}
-
-	.message-composer__formatting-toolbar[hidden] {
-		display: none;
-	}
-
 	.message-composer__start,
 	.message-composer__end {
 		display: flex;
@@ -323,6 +314,15 @@ export const messageComposerStyles = css`
 	.message-composer__main:has(.message-composer__start:not([hidden])) :is(.message-composer__single-line-text-measure, .message-composer__beside-text-measure),
 	.message-composer:not(.is-stacked) .message-composer__main:has(.message-composer__start:not([hidden])) .message-composer__input {
 		padding-inline-start: var(--_message-composer-inset);
+	}
+
+	.message-composer__formatting-toolbar {
+		grid-area: toolbar;
+		padding: var(--_message-composer-inset);
+	}
+
+	.message-composer__formatting-toolbar[hidden] {
+		display: none;
 	}
 
 

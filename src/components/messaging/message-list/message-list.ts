@@ -145,24 +145,24 @@ import { focusAsLastInput } from '../../../utilities/focus-return.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
-const CONTINUE_WITHIN = 5 * 60 * 1000;
+const CONTINUE_WITHIN_MS = 5 * 60 * 1000;
 /** How far below the view the end of the latest message may be and still
  *  count as being at it: about a line, so a small scroll keeps following. */
-const AT_END = 24;
+const AT_END_PX = 24;
 /** How close to the start asks for older messages. */
-const NEAR_START = 200;
+const NEAR_START_PX = 200;
 /** How long nothing changes size before the list looks whether it is full: a
  *  message is low until its text is drawn. */
-const AT_REST = 100;
+const AT_REST_MS = 100;
 /** How long nothing scrolls before a scroll to a message counts as stopped. */
-const STOPPED = 200;
+const STOPPED_MS = 200;
 /** How long after a wheel, a finger or a key the list leaves the scroll to the
  *  reader. */
-const HANDS_OFF = 300;
+const HANDS_OFF_MS = 300;
 /** How long after one step of an answer a screen reader hears the next. */
-const STATUS_EVERY = 3000;
+const STATUS_EVERY_MS = 3000;
 /** How long after a message is drawn anew a scroll up can come from that. */
-const REDRAWN = 100;
+const REDRAWN_MS = 100;
 /** The attributes of a message that change how it groups, what is heard, or
  *  where the reader goes: an `unsent` message that arrives after all. */
 const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'busy-text', 'hidden', 'unsent'];
@@ -171,17 +171,17 @@ const RESIZE_MS = 200;
 /** What the room above a message is multiplied by: 0 to 1 as it grows in. */
 const GAP_SCALE = '--_message-list-item-gap-scale';
 
+/** The keys that scroll the list. */
+const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+/** The keys that scroll it up, with Shift+Space. */
+const UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
+
 // Registered once for the document, so the room can grow with the height.
 try {
 	CSS.registerProperty({ name: GAP_SCALE, syntax: '<number>', inherits: false, initialValue: '1' });
 } catch {
 	// Already registered by another copy of this module.
 }
-
-/** The keys that scroll the list. */
-const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
-/** The keys that scroll it up, with Shift+Space. */
-const UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
 
 /** Where an element of the conversation stood in the scroller. */
 interface Place {
@@ -258,10 +258,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return this.scrollable || Boolean(this._messenger);
 	}
 
-	/** Asked for the latest before it rendered, without a scroller yet: a
-	 *  messenger it comes in through a slot may still make it scroll. */
-	private _latestAsked = false;
-
 	/** @internal Whether the list stands on the surface a bubble has itself. */
 	@state()
 	_onTinted = false;
@@ -270,8 +266,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  further up, for the button to the latest. */
 	@state()
 	_newCount = 0;
-	/** The first of the messages that `_newCount` counts. */
-	private _firstNew: NLDDMessage | null = null;
 
 	/** @internal What the live region says: the new messages of someone else. */
 	@state()
@@ -285,67 +279,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@query('.message-list__items')
 	_items!: HTMLElement;
 
-	private _fade = new ScrollFadeController(this, () => this._scroller);
-	private _mutations: MutationObserver | null = null;
-	private _resize: ResizeObserver | null = null;
-	private _intersection: IntersectionObserver | null = null;
-	/** The latest message or marker that takes up room, which the button follows. */
-	private _latest: Element | null = null;
-	/** How far the scroller could scroll when it was last looked at. */
-	private _range = 0;
-	/** What a reader who scrolled back has at the top of the view. */
-	private _place: Place | null = null;
-	/** The pane an nldd-messenger lends on a low screen, where the messages and
-	 *  the field scroll as one. */
-	private _lent: HTMLElement | null = null;
-	/** Whether the older messages were asked for, and have not come yet. */
-	private _asked = false;
-	private _askTimer = 0;
-	private _upTimer = 0;
-	private _toAnnounce: NLDDMessage[] = [];
-	/** The latest message that came in of someone else: one that is too long to
-	 *  fit is read from its start. One of a conversation that opens is not. */
-	private _readFrom: NLDDMessage | null = null;
-	/** The answer whose step is to be said next, and the wait before it may. */
-	private _statusOf: NLDDMessage | null = null;
-	private _statusTimer = 0;
-	/** The message a quote links to that has not loaded yet, and the first
-	 *  message there was when it was asked for. */
-	private _seeking: string | null = null;
-	private _seekFrom: Element | null = null;
-	private _seekFrame = 0;
-	/** The message it scrolls to, until it is there. */
-	private _going: Going | null = null;
-	private _goingTimer = 0;
-	/** Whether the messages are of a conversation that just opened: a scroll in
-	 *  it has nothing to start from. */
-	private _fresh = false;
-	/** Whether it scrolls to the latest message as asked, which an answer that
-	 *  grows meanwhile moves further on. */
-	private _toLatest = false;
-	/** When the reader last scrolled themselves, and when a message was last
-	 *  drawn anew. */
-	private _readerAt = -Infinity;
-	private _redrawnAt = -Infinity;
-	/** When the reader pressed a key to go up. */
-	private _upAt = -Infinity;
-	/** Where the scroller was when it was last at the end. */
-	private _endTop = 0;
-	private _handsOffTimer = 0;
-	private _latestHadFocus = false;
-	/** The message the user was at last, where Tab comes back into the list. */
-	private _current: NLDDMessage | null = null;
-	/** The message with the focus, still as it goes: no focusout says so then. */
-	private _focused: NLDDMessage | null = null;
-	/** The messages Tab goes to, in order, as they were before a change: where
-	 *  the one with the focus stood, when it goes. */
-	private _order: NLDDMessage[] = [];
-
-	/** The message the focus left to nothing, in this task, and what in it had
-	 *  the focus. */
-	private _leftFrom: NLDDMessage | null = null;
-	private _leftFromElement: Element | null = null;
-	private _leftFromChild: Element | null = null;
 	/** @internal Whether a message is where Tab comes in, so the scroller needs
 	 *  no stop of its own. */
 	@state()
@@ -354,10 +287,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  focus stays where it is when a message comes in. */
 	@state()
 	_scrollerFocused = false;
-	/** Until it first has messages to show: it opens at the new ones. */
-	private _opening = false;
-	/** Put back in the page, which starts its scroller at the top again. */
-	private _reattached = false;
 
 	constructor() {
 		super();
@@ -371,6 +300,201 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this.addEventListener('focusin', this._handleFocusIn);
 		this.addEventListener('focusout', this._handleFocusOut);
 	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// In a messenger it scrolls from its first update on, so it opens at the
+		// latest message or the new ones. Its slot may not have the list yet: the
+		// messenger asks it to look again when it does.
+		this._findMessenger();
+		if (!this.hasUpdated) return;
+		// Moved with the messenger, it keeps the pane it was lent, also through a
+		// slot of an element of the app; moved out, it scrolls in its own. The
+		// messenger is moved first, and lends nothing again.
+		if (this._lent && this._inLent(this._lent)) this._listenTo(this._lent, true);
+		else this._lent = null;
+		// Moved in the DOM: `firstUpdated` does not come again. Out of the page
+		// the scroller lost its scroll, so the place of the reader is put back.
+		this._reattached = true;
+		this._watch();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._mutations?.disconnect();
+		this._mutations = null;
+		this._resize?.disconnect();
+		this._resize = null;
+		this._intersection?.disconnect();
+		this._intersection = null;
+		this._listenTo(this._lent, false);
+		clearTimeout(this._askTimer);
+		clearTimeout(this._handsOffTimer);
+		clearTimeout(this._upTimer);
+		clearTimeout(this._statusTimer);
+		this._statusTimer = 0;
+		this._statusOf = null;
+		this._stopGoing();
+	}
+
+	override willUpdate(changed: PropertyValues): void {
+		// Into a messenger after it grew with the page: there it opens as it
+		// would have, at the new messages or the latest, unless the app went
+		// somewhere already. Only `scrollable` keeps the place it is at.
+		if (this.hasUpdated && changed.has('_messenger') && !changed.get('_messenger') && this._messenger && !this.scrollable) {
+			if (this._latestAsked) this._goToEnd();
+			else this._opening = !this._seeking && !this._going;
+			this._latestAsked = false;
+		}
+		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__go-to-latest-button'));
+		if (changed.has('_atEnd') && this._atEnd) this._clearNew();
+		// The button to the latest hides once it is there: the focus it holds
+		// stays in the list instead of falling to the page.
+		const hides = changed.has('_atEnd') || changed.has('_latestInView');
+		if (hides && (this._atEnd || this._latestInView) && this._latestHadFocus) {
+			// The latest is where the reader is now.
+			this._current = this._stops().at(-1) ?? null;
+			this._rove();
+			this._focusStop();
+		}
+	}
+
+	override firstUpdated(): void {
+		// Unless the app already went to a message in it, or to the latest.
+		this._opening = !this._seeking && !this._toLatest;
+		// Without a scroller of its own the page goes there, a frame later: a
+		// messenger it comes in through a slot finds it in the meantime.
+		if (this._toLatest && !this._scrolls) {
+			this._latestAsked = true;
+			requestAnimationFrame(() => {
+				if (this._latestAsked && !this._scrolls) this._lastShown()?.scrollIntoView({ block: 'end' });
+				this._latestAsked = false;
+			});
+		}
+		this._toLatest = false;
+		this._fresh = true;
+		this._watch();
+	}
+
+	override updated(changed: PropertyValues): void {
+		// A count turns the button into another one: the focus goes along.
+		if (changed.has('_newCount') && this._latestHadFocus && !this._atEnd && !this._latestInView) {
+			this.renderRoot.querySelector<HTMLElement>('.message-list__go-to-latest-button > *')?.focus();
+		}
+		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('noAvatars') || changed.has('_onTinted')) this._group();
+		// The indicator above the messages moves them once it has drawn itself,
+		// and neither of the elements the list observes changes size.
+		if (changed.get('loadingOlder') !== undefined) requestAnimationFrame(this._handleResize);
+		if (changed.get('loadingOlder') && !this.loadingOlder) {
+			// The batch it asked for brought nothing older: the message is not there.
+			if (this._seeking && this.firstElementChild === this._seekFrom && !this._messageById(this._seeking)) this._stopSeeking();
+			this._askForOlder();
+		}
+		if (changed.has('scrollable') || changed.has('_messenger')) this._handleResize();
+	}
+
+	override render() {
+		return messageListTemplate(this);
+	}
+
+	/** Scrolls to the message with this id, puts the focus on it and rings it
+	 *  for a moment. Asks for older messages until it is there. */
+	goToMessage(id: string): void {
+		// Another conversation the app just put in opens first: where it opens
+		// gives way to this message, and not the other way around.
+		const records = this._mutations?.takeRecords() ?? [];
+		if (records.length) this._handleMutations(records);
+		this._stopGoing();
+		this._toLatest = false;
+		this._latestAsked = false;
+		// The app chose where to go: no longer the new messages.
+		this._opening = false;
+		const message = this._messageById(id);
+		if (!message) {
+			this._seeking = id;
+			this._seekFrom = this.firstElementChild;
+			this._asked = true;
+			this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id } }));
+			return;
+		}
+		// The list itself is not there to scroll, or not in view: it goes once it is.
+		if (!this.isConnected || !this.hasUpdated || !this._isShown()) {
+			this._seeking = id;
+			this._seekFrom = this.firstElementChild;
+			return;
+		}
+		// Folded, it opens first: where it goes depends on its whole height.
+		if (message._long && message._collapses) message._expanded = true;
+		// Just put in and not drawn yet, such as in another conversation the app
+		// opens at it: it has no place to scroll to until it has drawn itself, and
+		// no end to be away from until the others have.
+		if (!message.hasUpdated || message.isUpdatePending || [...this.children].some((child) => isMessage(child) && child.hasUpdated === false)) {
+			this._seeking = id;
+			this._seekFrom = this.firstElementChild;
+			this._goNextFrame(id);
+			return;
+		}
+		this._stopSeeking();
+		if (!this._scrolls) {
+			message.scrollIntoView({ block: 'center', behavior: this._behavior() });
+			this._current = message;
+			this._rove();
+			message._point();
+			return;
+		}
+		const scroller = this._active();
+		const top = this._topFor(message, scroller);
+		// Away from the end, which the messages that still draw would pull it back to.
+		if (top < scroller.scrollHeight - scroller.clientHeight - AT_END_PX) this._atEnd = false;
+		// The place there was still says how far older messages moved the view.
+		if (!this._place) this._rememberPlace();
+		this._scrollToMessage(message, scroller, this._fresh ? 'auto' : this._behavior());
+		this._current = message;
+		this._rove();
+		message._point();
+	}
+
+	/** Scrolls to the latest message. */
+	scrollToLatest(): void {
+		this._stopSeeking();
+		this._stopGoing();
+		this._opening = false;
+		this._readerAt = -Infinity;
+		// Before it has rendered it opens there, also when a messenger it goes in
+		// makes it scrollable. Not in view it is there at once.
+		if (!this.hasUpdated) {
+			this._toLatest = true;
+			return;
+		}
+		if (!this._scrolls) {
+			this._lastShown()?.scrollIntoView({ block: 'end', behavior: this._behavior() });
+			return;
+		}
+		const scroller = this._active();
+		if (!scroller.clientHeight) {
+			this._atEnd = true;
+			this._toLatest = false;
+			return;
+		}
+		this._toLatest = scroller.scrollTop < scroller.scrollHeight - scroller.clientHeight - 1;
+		scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
+	}
+
+	// # Tab order and focus
+
+	/** The message the user was at last, where Tab comes back into the list. */
+	private _current: NLDDMessage | null = null;
+	/** The message with the focus, still as it goes: no focusout says so then. */
+	private _focused: NLDDMessage | null = null;
+	/** The messages Tab goes to, in order, as they were before a change: where
+	 *  the one with the focus stood, when it goes. */
+	private _order: NLDDMessage[] = [];
+	/** The message the focus left to nothing, in this task, and what in it had
+	 *  the focus. */
+	private _leftFrom: NLDDMessage | null = null;
+	private _leftFromElement: Element | null = null;
+	private _leftFromChild: Element | null = null;
+	private _latestHadFocus = false;
 
 	/** The messages that Tab and the arrows go to. */
 	private _stops(): NLDDMessage[] {
@@ -440,40 +564,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			if (!active || !within(active, this)) this._focused = null;
 		});
 	};
-
-	/** The arrows, Home and End on a message go to another one. At the first or
-	 *  the last, an arrow scrolls as it would. */
-	private _goByKey(event: KeyboardEvent): boolean {
-		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
-		if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return false;
-		const target = event.composedPath()[0];
-		if (!(target instanceof HTMLElement) || !target.classList.contains('message')) return false;
-		const from = (target.getRootNode() as ShadowRoot).host;
-		const stops = this._stops();
-		const at = stops.indexOf(from as NLDDMessage);
-		if (at < 0) return false;
-		const to = { ArrowUp: stops[at - 1], ArrowDown: stops[at + 1], Home: stops[0], End: stops.at(-1) }[event.key];
-		if (!to || to === from) return false;
-		this._current = to;
-		this._rove();
-		to.focus({ preventScroll: true });
-		to.scrollIntoView({ block: 'nearest' });
-		return true;
-	}
-
-	/** Escape on what is in a message puts the focus back on the message, for
-	 *  the arrows. Not while it is edited, nor from a menu or a popover. */
-	private _backToMessage(event: KeyboardEvent): void {
-		const path = event.composedPath();
-		const message = path.find((node): node is NLDDMessage => isMessage(node as Element) && (node as Element).parentElement === this);
-		if (!message || message.editing || message._menuOpen || message._reactionsOpen) return;
-		if (path.some((node) => node instanceof Element && node.matches(':popover-open'))) return;
-		const target = path[0];
-		if (!(target instanceof HTMLElement) || target.classList.contains('message')) return;
-		if (target.isContentEditable || target.matches('input, textarea, select')) return;
-		event.preventDefault();
-		message.focus();
-	}
 
 	/** @internal Puts the focus where Tab comes into the list: for an
 	 *  nldd-messenger with nothing else to focus. Out of view, the stop gives
@@ -549,6 +639,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._scrollerFocused = false;
 	};
 
+	// # Keys and clicks
+
+	/** When the reader pressed a key to go up. */
+	private _upAt = -Infinity;
+	private _upTimer = 0;
+
 	/** The reader scrolls themselves: a message that loads late no longer moves
 	 *  the view, and neither does the way to the latest. */
 	private _handleReaderScroll = (): void => {
@@ -558,11 +654,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._toLatest = false;
 		this._opening = false;
 	};
-
-	private _stopSeeking(): void {
-		this._seeking = null;
-		this._seekFrom = null;
-	}
 
 	/** A scroll key the reader presses, unless what has focus takes it: a
 	 *  field, a menu that moves through its items, a button that Space presses,
@@ -597,14 +688,48 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 				// The clock can be a little coarse: the key is past when this runs.
 				this._upAt = -Infinity;
 				this._handleScroll();
-			}, HANDS_OFF);
+			}, HANDS_OFF_MS);
 		}
 	};
 
 	/** Whether the reader just pressed a key to go up, though they may still be
 	 *  at the end. */
 	private _goesUp(): boolean {
-		return performance.now() - this._upAt < HANDS_OFF;
+		return performance.now() - this._upAt < HANDS_OFF_MS;
+	}
+
+	/** The arrows, Home and End on a message go to another one. At the first or
+	 *  the last, an arrow scrolls as it would. */
+	private _goByKey(event: KeyboardEvent): boolean {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+		if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return false;
+		const target = event.composedPath()[0];
+		if (!(target instanceof HTMLElement) || !target.classList.contains('message')) return false;
+		const from = (target.getRootNode() as ShadowRoot).host;
+		const stops = this._stops();
+		const at = stops.indexOf(from as NLDDMessage);
+		if (at < 0) return false;
+		const to = { ArrowUp: stops[at - 1], ArrowDown: stops[at + 1], Home: stops[0], End: stops.at(-1) }[event.key];
+		if (!to || to === from) return false;
+		this._current = to;
+		this._rove();
+		to.focus({ preventScroll: true });
+		to.scrollIntoView({ block: 'nearest' });
+		return true;
+	}
+
+	/** Escape on what is in a message puts the focus back on the message, for
+	 *  the arrows. Not while it is edited, nor from a menu or a popover. */
+	private _backToMessage(event: KeyboardEvent): void {
+		const path = event.composedPath();
+		const message = path.find((node): node is NLDDMessage => isMessage(node as Element) && (node as Element).parentElement === this);
+		if (!message || message.editing || message._menuOpen || message._reactionsOpen) return;
+		if (path.some((node) => node instanceof Element && node.matches(':popover-open'))) return;
+		const target = path[0];
+		if (!(target instanceof HTMLElement) || target.classList.contains('message')) return;
+		if (target.isContentEditable || target.matches('input, textarea, select')) return;
+		event.preventDefault();
+		message.focus();
 	}
 
 	/** A quote that links to a message in the list. Any other link, and a click
@@ -620,80 +745,43 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this.goToMessage(href.slice(1));
 	};
 
-	/** Whether it has a size to scroll in: not in a pane that is not shown. */
-	private _isShown(): boolean {
-		return this._scrolls ? this._active().clientHeight > 0 : this._items.getClientRects().length > 0;
-	}
+	// # Going to a message
+
+	/** The message a quote links to that has not loaded yet, and the first
+	 *  message there was when it was asked for. */
+	private _seeking: string | null = null;
+	private _seekFrom: Element | null = null;
+	private _seekFrame = 0;
+	/** The message it scrolls to, until it is there. */
+	private _going: Going | null = null;
+	private _goingTimer = 0;
+	/** Whether the messages are of a conversation that just opened: a scroll in
+	 *  it has nothing to start from. */
+	private _fresh = false;
 
 	private _messageById(id: string): NLDDMessage | null {
 		return this.querySelector<NLDDMessage>(`:scope > nldd-message#${CSS.escape(id)}`);
 	}
 
-	/** @internal Grows a message of someone who is typing in from nothing, or
-	 *  out to nothing, with the room above it. The message asks for it; with
-	 *  reduced motion it gets nothing, and comes and goes at once. */
-	_resizeTyping(message: NLDDMessage, growing: boolean): Animation | null {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-		const open = { height: `${message.getBoundingClientRect().height}px`, overflow: 'clip', [GAP_SCALE]: '1' };
-		const shut = { height: '0px', overflow: 'clip', [GAP_SCALE]: '0' };
-		return message.animate(growing ? [shut, open] : [open, shut], { duration: RESIZE_MS, easing: growing ? 'ease-out' : 'ease-in', fill: growing ? 'none' : 'forwards' });
+	private _stopSeeking(): void {
+		this._seeking = null;
+		this._seekFrom = null;
 	}
 
-	/** Scrolls to the message with this id, puts the focus on it and rings it
-	 *  for a moment. Asks for older messages until it is there. */
-	goToMessage(id: string): void {
-		// Another conversation the app just put in opens first: where it opens
-		// gives way to this message, and not the other way around.
-		const records = this._mutations?.takeRecords() ?? [];
-		if (records.length) this._handleMutations(records);
-		this._stopGoing();
-		this._toLatest = false;
-		this._latestAsked = false;
-		// The app chose where to go: no longer the new messages.
-		this._opening = false;
-		const message = this._messageById(id);
-		if (!message) {
-			this._seeking = id;
-			this._seekFrom = this.firstElementChild;
-			this._asked = true;
-			this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id } }));
-			return;
-		}
-		// The list itself is not there to scroll, or not in view: it goes once it is.
-		if (!this.isConnected || !this.hasUpdated || !this._isShown()) {
-			this._seeking = id;
-			this._seekFrom = this.firstElementChild;
-			return;
-		}
-		// Folded, it opens first: where it goes depends on its whole height.
-		if (message._long && message._collapses) message._expanded = true;
-		// Just put in and not drawn yet, such as in another conversation the app
-		// opens at it: it has no place to scroll to until it has drawn itself, and
-		// no end to be away from until the others have.
-		if (!message.hasUpdated || message.isUpdatePending || [...this.children].some((child) => isMessage(child) && child.hasUpdated === false)) {
-			this._seeking = id;
-			this._seekFrom = this.firstElementChild;
-			this._goNextFrame(id);
-			return;
-		}
-		this._stopSeeking();
-		if (!this._scrolls) {
-			message.scrollIntoView({ block: 'center', behavior: this._behavior() });
-			this._current = message;
-			this._rove();
-			message._point();
-			return;
-		}
-		const scroller = this._active();
-		const top = this._topFor(message, scroller);
-		// Away from the end, which the messages that still draw would pull it back to.
-		if (top < scroller.scrollHeight - scroller.clientHeight - AT_END) this._atEnd = false;
-		// The place there was still says how far older messages moved the view.
-		if (!this._place) this._rememberPlace();
-		this._scrollToMessage(message, scroller, this._fresh ? 'auto' : this._behavior());
-		this._current = message;
-		this._rove();
-		message._point();
+	/** Once in the next frame, however often it is asked before that. */
+	private _goNextFrame(id: string): void {
+		cancelAnimationFrame(this._seekFrame);
+		this._seekFrame = requestAnimationFrame(() => {
+			if (this._seeking === id) this.goToMessage(id);
+		});
+	}
+
+	/** Older messages came while it looks for one: there now, or ask again. */
+	private _seek(): void {
+		const id = this._seeking;
+		if (!id || this.firstElementChild === this._seekFrom) return;
+		// Once the place of the reader is kept, so the scroll starts from there.
+		this._goNextFrame(id);
 	}
 
 	/** Where `scroller` has the message in the middle, or its start in view when
@@ -750,169 +838,28 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			}
 			going.scroller.scrollTop = going.top;
 			this._arrive();
-		}, STOPPED);
-	}
-
-	/** Once in the next frame, however often it is asked before that. */
-	private _goNextFrame(id: string): void {
-		cancelAnimationFrame(this._seekFrame);
-		this._seekFrame = requestAnimationFrame(() => {
-			if (this._seeking === id) this.goToMessage(id);
-		});
-	}
-
-	/** Older messages came while it looks for one: there now, or ask again. */
-	private _seek(): void {
-		const id = this._seeking;
-		if (!id || this.firstElementChild === this._seekFrom) return;
-		// Once the place of the reader is kept, so the scroll starts from there.
-		this._goNextFrame(id);
-	}
-
-	override connectedCallback(): void {
-		super.connectedCallback();
-		// In a messenger it scrolls from its first update on, so it opens at the
-		// latest message or the new ones. Its slot may not have the list yet: the
-		// messenger asks it to look again when it does.
-		this._findMessenger();
-		if (!this.hasUpdated) return;
-		// Moved with the messenger, it keeps the pane it was lent, also through a
-		// slot of an element of the app; moved out, it scrolls in its own. The
-		// messenger is moved first, and lends nothing again.
-		if (this._lent && this._inLent(this._lent)) this._listenTo(this._lent, true);
-		else this._lent = null;
-		// Moved in the DOM: `firstUpdated` does not come again. Out of the page
-		// the scroller lost its scroll, so the place of the reader is put back.
-		this._reattached = true;
-		this._watch();
-	}
-
-	override firstUpdated(): void {
-		// Unless the app already went to a message in it, or to the latest.
-		this._opening = !this._seeking && !this._toLatest;
-		// Without a scroller of its own the page goes there, a frame later: a
-		// messenger it comes in through a slot finds it in the meantime.
-		if (this._toLatest && !this._scrolls) {
-			this._latestAsked = true;
-			requestAnimationFrame(() => {
-				if (this._latestAsked && !this._scrolls) this._lastShown()?.scrollIntoView({ block: 'end' });
-				this._latestAsked = false;
-			});
-		}
-		this._toLatest = false;
-		this._fresh = true;
-		this._watch();
-	}
-
-	override willUpdate(changed: PropertyValues): void {
-		// Into a messenger after it grew with the page: there it opens as it
-		// would have, at the new messages or the latest, unless the app went
-		// somewhere already. Only `scrollable` keeps the place it is at.
-		if (this.hasUpdated && changed.has('_messenger') && !changed.get('_messenger') && this._messenger && !this.scrollable) {
-			if (this._latestAsked) this._goToEnd();
-			else this._opening = !this._seeking && !this._going;
-			this._latestAsked = false;
-		}
-		this._latestHadFocus = Boolean(this.shadowRoot?.activeElement?.closest('.message-list__go-to-latest-button'));
-		if (changed.has('_atEnd') && this._atEnd) this._clearNew();
-		// The button to the latest hides once it is there: the focus it holds
-		// stays in the list instead of falling to the page.
-		const hides = changed.has('_atEnd') || changed.has('_latestInView');
-		if (hides && (this._atEnd || this._latestInView) && this._latestHadFocus) {
-			// The latest is where the reader is now.
-			this._current = this._stops().at(-1) ?? null;
-			this._rove();
-			this._focusStop();
-		}
-	}
-
-	override updated(changed: PropertyValues): void {
-		// A count turns the button into another one: the focus goes along.
-		if (changed.has('_newCount') && this._latestHadFocus && !this._atEnd && !this._latestInView) {
-			this.renderRoot.querySelector<HTMLElement>('.message-list__go-to-latest-button > *')?.focus();
-		}
-		if (changed.has('variant') || changed.has('hideAuthors') || changed.has('noAvatars') || changed.has('_onTinted')) this._group();
-		// The indicator above the messages moves them once it has drawn itself,
-		// and neither of the elements the list observes changes size.
-		if (changed.get('loadingOlder') !== undefined) requestAnimationFrame(this._handleResize);
-		if (changed.get('loadingOlder') && !this.loadingOlder) {
-			// The batch it asked for brought nothing older: the message is not there.
-			if (this._seeking && this.firstElementChild === this._seekFrom && !this._messageById(this._seeking)) this._stopSeeking();
-			this._askForOlder();
-		}
-		if (changed.has('scrollable') || changed.has('_messenger')) this._handleResize();
-	}
-
-	override disconnectedCallback(): void {
-		super.disconnectedCallback();
-		this._mutations?.disconnect();
-		this._mutations = null;
-		this._resize?.disconnect();
-		this._resize = null;
-		this._intersection?.disconnect();
-		this._intersection = null;
-		this._listenTo(this._lent, false);
-		clearTimeout(this._askTimer);
-		clearTimeout(this._handsOffTimer);
-		clearTimeout(this._upTimer);
-		clearTimeout(this._statusTimer);
-		this._statusTimer = 0;
-		this._statusOf = null;
-		this._stopGoing();
-	}
-
-	/** Scrolls to the latest message. */
-	scrollToLatest(): void {
-		this._stopSeeking();
-		this._stopGoing();
-		this._opening = false;
-		this._readerAt = -Infinity;
-		// Before it has rendered it opens there, also when a messenger it goes in
-		// makes it scrollable. Not in view it is there at once.
-		if (!this.hasUpdated) {
-			this._toLatest = true;
-			return;
-		}
-		if (!this._scrolls) {
-			this._lastShown()?.scrollIntoView({ block: 'end', behavior: this._behavior() });
-			return;
-		}
-		const scroller = this._active();
-		if (!scroller.clientHeight) {
-			this._atEnd = true;
-			this._toLatest = false;
-			return;
-		}
-		this._toLatest = scroller.scrollTop < scroller.scrollHeight - scroller.clientHeight - 1;
-		scroller.scrollTo({ top: scroller.scrollHeight, behavior: this._behavior() });
-	}
-
-	/** @internal Goes to the first of the new messages that the button counts,
-	 *  with its start at the top, so the reader reads on from there. */
-	_goToNew(): void {
-		const first = this._firstNew;
-		const scroller = this._active();
-		if (!this._scrolls || first?.parentElement !== this || !first.checkVisibility() || !scroller.clientHeight) {
-			this.scrollToLatest();
-			return;
-		}
-		this._stopSeeking();
-		this._stopGoing();
-		this._toLatest = false;
-		this._opening = false;
-		this._readerAt = -Infinity;
-		// Counted: what comes after it is the latest, which the button goes to next.
-		this._clearNew();
-		this._scrollToMessage(first, scroller, this._behavior(), true);
-	}
-
-	private _clearNew(): void {
-		this._newCount = 0;
-		this._firstNew = null;
+		}, STOPPED_MS);
 	}
 
 	private _behavior(): ScrollBehavior {
 		return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+	}
+
+	// # The pane
+
+	private _fade = new ScrollFadeController(this, () => this._scroller);
+	private _mutations: MutationObserver | null = null;
+	private _resize: ResizeObserver | null = null;
+	private _intersection: IntersectionObserver | null = null;
+	/** The pane an nldd-messenger lends on a low screen, where the messages and
+	 *  the field scroll as one. */
+	private _lent: HTMLElement | null = null;
+	/** Put back in the page, which starts its scroller at the top again. */
+	private _reattached = false;
+
+	/** Whether it has a size to scroll in: not in a pane that is not shown. */
+	private _isShown(): boolean {
+		return this._scrolls ? this._active().clientHeight > 0 : this._items.getClientRects().length > 0;
 	}
 
 	/** What scrolls the messages: the pane of the list, or the one it was lent. */
@@ -998,25 +945,48 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return own.scrollHeight > own.clientHeight + 1;
 	}
 
-	/** Where `element` stands in what `scroller` scrolls, wherever that is now. */
-	private _offsetOf(element: Element, scroller: Element): number {
-		return element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-	}
+	/** @internal Also called by an nldd-messenger as its height or its field changes. */
+	_handleResize = (): void => {
+		if (!this._items) return;
+		this._follow();
+		// The message the app went to while the list was not in view.
+		if (this._seeking && this._isShown() && this._messageById(this._seeking)) this._goNextFrame(this._seeking);
+		this._fade.release();
+		clearTimeout(this._askTimer);
+		this._askTimer = window.setTimeout(() => this._askForOlder(), AT_REST_MS);
+	};
 
-	/** Remembers the first message in view, for a reader who scrolled back. */
-	private _rememberPlace(): void {
-		this._place = null;
-		if (this._atEnd) return;
-		const scroller = this._active();
-		const top = scroller.getBoundingClientRect().top;
-		// One that is hidden has no place to keep.
-		const element = [...this.children].find((child) => {
-			const { height, bottom } = child.getBoundingClientRect();
-			return height > 0 && bottom > top;
-		});
-		if (!element) return;
-		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
-	}
+	// # Following the reader
+
+	/** Asked for the latest before it rendered, without a scroller yet: a
+	 *  messenger it comes in through a slot may still make it scroll. */
+	private _latestAsked = false;
+	/** Until it first has messages to show: it opens at the new ones. */
+	private _opening = false;
+	/** Whether it scrolls to the latest message as asked, which an answer that
+	 *  grows meanwhile moves further on. */
+	private _toLatest = false;
+	/** When the reader last scrolled themselves, and when a message was last
+	 *  drawn anew. */
+	private _readerAt = -Infinity;
+	private _redrawnAt = -Infinity;
+	/** Where the scroller was when it was last at the end. */
+	private _endTop = 0;
+	private _handsOffTimer = 0;
+	/** The latest message or marker that takes up room, which the button follows. */
+	private _latest: Element | null = null;
+	/** How far the scroller could scroll when it was last looked at. */
+	private _range = 0;
+	/** What a reader who scrolled back has at the top of the view. */
+	private _place: Place | null = null;
+	/** The latest message that came in of someone else: one that is too long to
+	 *  fit is read from its start. One of a conversation that opens is not. */
+	private _readFrom: NLDDMessage | null = null;
+	/** The first of the messages that `_newCount` counts. */
+	private _firstNew: NLDDMessage | null = null;
+	/** Whether the older messages were asked for, and have not come yet. */
+	private _asked = false;
+	private _askTimer = 0;
 
 	/** Puts the view where the reader is: at the latest message, or on what they
 	 *  read, whatever came in or grew above it. */
@@ -1064,12 +1034,85 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._rememberPlace();
 	}
 
+	/** Where `element` stands in what `scroller` scrolls, wherever that is now. */
+	private _offsetOf(element: Element, scroller: Element): number {
+		return element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+	}
+
+	/** Remembers the first message in view, for a reader who scrolled back. */
+	private _rememberPlace(): void {
+		this._place = null;
+		if (this._atEnd) return;
+		const scroller = this._active();
+		const top = scroller.getBoundingClientRect().top;
+		// One that is hidden has no place to keep.
+		const element = [...this.children].find((child) => {
+			const { height, bottom } = child.getBoundingClientRect();
+			return height > 0 && bottom > top;
+		});
+		if (!element) return;
+		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
+	}
+
+	/** Moves the view along with what the reader has at the top of it. Returns
+	 *  whether it had to. */
+	private _holdPlace(scroller: HTMLElement, reattached: boolean): boolean {
+		const place = this._place;
+		if (place?.element.parentElement !== this) return false;
+		const shift = this._offsetOf(place.element, scroller) - place.offset;
+		// On a low screen another element scrolls, from its start.
+		if (place.scroller !== scroller || reattached) scroller.scrollTop = place.scrollTop + shift;
+		// Only when needed: it ends a scroll that is still rolling on.
+		else if (Math.abs(shift) >= 1) scroller.scrollTop += shift;
+		else return false;
+		return true;
+	}
+
+	/** @internal Called by a message that opens its text: the view keeps it
+	 *  where it is, also at the end, which would otherwise follow the text down. */
+	_holdAt(message: NLDDMessage): void {
+		if (!this._scrolls) return;
+		this._stopGoing();
+		this._atEnd = false;
+		this._toLatest = false;
+		const scroller = this._active();
+		this._place = { scroller, scrollTop: scroller.scrollTop, element: message, offset: this._offsetOf(message, scroller) };
+	}
+
+	/** @internal Whether the view is held on a message after this one, which a
+	 *  change in its height does not move. */
+	_holdsAfter(message: NLDDMessage): boolean {
+		const element = this._place?.element;
+		return Boolean(this._scrolls && element && element.parentElement === this && message.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+	}
+
+	/** Puts a marker for the new messages at the top of the view, when they do
+	 *  not all fit under it: the reader starts where they left off. */
+	private _openAtNew(scroller: HTMLElement): void {
+		// By its property: a framework sets that, and the attribute follows only
+		// once the marker has drawn itself.
+		const marker = [...this.children].find((child): child is NLDDMessageListMarker => child.localName === 'nldd-message-list-marker'
+			&& (child as NLDDMessageListMarker).variant === 'new');
+		// The messages draw themselves after the list: it opens once they did.
+		if (marker && !marker.hasUpdated) return;
+		this._opening = false;
+		// A hidden marker is not there: shown later, it moves nothing.
+		if (!marker?.checkVisibility()) return;
+		// With the room above it that the first message has: the padding of its
+		// own pane, which stays around the messages in a lent one too.
+		const top = this._offsetOf(marker, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop);
+		if (top >= scroller.scrollHeight - scroller.clientHeight) return;
+		scroller.scrollTop = top;
+		this._atEnd = false;
+		this._rememberPlace();
+	}
+
 	/** Puts the view at the end, once the reader leaves the scroll alone: they may
 	 *  be on their way up. With `fromStart`, a message of someone else that no
 	 *  longer fits stops it at its start. */
 	private _pin(scroller: HTMLElement, fromStart = false): void {
 		clearTimeout(this._handsOffTimer);
-		const wait = this._readerAt + HANDS_OFF - performance.now();
+		const wait = this._readerAt + HANDS_OFF_MS - performance.now();
 		if (wait > 0) {
 			this._handsOffTimer = window.setTimeout(this._handleResize, wait);
 			return;
@@ -1096,74 +1139,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return true;
 	}
 
-	/** @internal Called by a message that opens its text: the view keeps it
-	 *  where it is, also at the end, which would otherwise follow the text down. */
-	_holdAt(message: NLDDMessage): void {
-		if (!this._scrolls) return;
-		this._stopGoing();
-		this._atEnd = false;
-		this._toLatest = false;
-		const scroller = this._active();
-		this._place = { scroller, scrollTop: scroller.scrollTop, element: message, offset: this._offsetOf(message, scroller) };
-	}
-
-	/** @internal Whether the view is held on a message after this one, which a
-	 *  change in its height does not move. */
-	_holdsAfter(message: NLDDMessage): boolean {
-		const element = this._place?.element;
-		return Boolean(this._scrolls && element && element.parentElement === this && message.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
-	}
-
-	/** Moves the view along with what the reader has at the top of it. Returns
-	 *  whether it had to. */
-	private _holdPlace(scroller: HTMLElement, reattached: boolean): boolean {
-		const place = this._place;
-		if (place?.element.parentElement !== this) return false;
-		const shift = this._offsetOf(place.element, scroller) - place.offset;
-		// On a low screen another element scrolls, from its start.
-		if (place.scroller !== scroller || reattached) scroller.scrollTop = place.scrollTop + shift;
-		// Only when needed: it ends a scroll that is still rolling on.
-		else if (Math.abs(shift) >= 1) scroller.scrollTop += shift;
-		else return false;
-		return true;
-	}
-
-	/** Puts a marker for the new messages at the top of the view, when they do
-	 *  not all fit under it: the reader starts where they left off. */
-	private _openAtNew(scroller: HTMLElement): void {
-		// By its property: a framework sets that, and the attribute follows only
-		// once the marker has drawn itself.
-		const marker = [...this.children].find((child): child is NLDDMessageListMarker => child.localName === 'nldd-message-list-marker'
-			&& (child as NLDDMessageListMarker).variant === 'new');
-		// The messages draw themselves after the list: it opens once they did.
-		if (marker && !marker.hasUpdated) return;
-		this._opening = false;
-		// A hidden marker is not there: shown later, it moves nothing.
-		if (!marker?.checkVisibility()) return;
-		// With the room above it that the first message has: the padding of its
-		// own pane, which stays around the messages in a lent one too.
-		const top = this._offsetOf(marker, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop);
-		if (top >= scroller.scrollHeight - scroller.clientHeight) return;
-		scroller.scrollTop = top;
-		this._atEnd = false;
-		this._rememberPlace();
-	}
-
-	/** Fires `load-more` near the first message, or when they all fit: once,
-	 *  until older ones came or the reader went away and back. */
-	private _askForOlder(): void {
-		const scroller = this._active();
-		// One that takes up room: a hidden one has no place.
-		const shown = [...this.children].some((child) => child.getBoundingClientRect().height);
-		if (!this._scrolls || this.loadingOlder || !shown || !scroller.clientHeight) return;
-		const start = this._items.getBoundingClientRect().top;
-		// All in view: there is nothing to scroll that could ask for them.
-		const near = scroller.scrollHeight <= scroller.clientHeight + 1
-			|| scroller.getBoundingClientRect().top - start < NEAR_START;
-		if (near && !this._asked) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id: '' } }));
-		this._asked = near;
-	}
-
 	/** The latest message or marker that takes up room: one that is hidden, such
 	 *  as someone who stopped typing, is not there to read. */
 	private _lastShown(): Element | null {
@@ -1178,7 +1153,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _atLatestEnd(scroller: HTMLElement): boolean {
 		const latest = this._lastShown();
 		if (!latest) return true;
-		return latest.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom < AT_END;
+		return latest.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom < AT_END_PX;
 	}
 
 	/** Has the browser tell whether the latest message is in view. Until it has
@@ -1204,7 +1179,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  when one is drawn anew, as an app does with every part of an answer. */
 	private _isChosen(settled: boolean): boolean {
 		const now = performance.now();
-		return now - this._readerAt < HANDS_OFF || (settled && now - this._redrawnAt > REDRAWN);
+		return now - this._readerAt < HANDS_OFF_MS || (settled && now - this._redrawnAt > REDRAWN_MS);
 	}
 
 	/** @internal */
@@ -1223,23 +1198,65 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this._endTop = Math.max(this._endTop, scroller.scrollTop);
 		} else if (this._atEnd) {
 			// By how far the reader went, not by how far the end moved on meanwhile.
-			if (scroller.scrollTop < this._endTop - AT_END && this._isChosen(settled)) this._atEnd = false;
+			if (scroller.scrollTop < this._endTop - AT_END_PX && this._isChosen(settled)) this._atEnd = false;
 			else this._pin(scroller, true);
 		}
 		if (settled) this._rememberPlace();
 		if (!this._atEnd) this._askForOlder();
 	};
 
-	/** @internal Also called by an nldd-messenger as its height or its field changes. */
-	_handleResize = (): void => {
-		if (!this._items) return;
-		this._follow();
-		// The message the app went to while the list was not in view.
-		if (this._seeking && this._isShown() && this._messageById(this._seeking)) this._goNextFrame(this._seeking);
-		this._fade.release();
-		clearTimeout(this._askTimer);
-		this._askTimer = window.setTimeout(() => this._askForOlder(), AT_REST);
-	};
+	private _goToEnd(): void {
+		this._stopSeeking();
+		this._stopGoing();
+		this._readerAt = -Infinity;
+		this._atEnd = true;
+	}
+
+	/** @internal Goes to the first of the new messages that the button counts,
+	 *  with its start at the top, so the reader reads on from there. */
+	_goToNew(): void {
+		const first = this._firstNew;
+		const scroller = this._active();
+		if (!this._scrolls || first?.parentElement !== this || !first.checkVisibility() || !scroller.clientHeight) {
+			this.scrollToLatest();
+			return;
+		}
+		this._stopSeeking();
+		this._stopGoing();
+		this._toLatest = false;
+		this._opening = false;
+		this._readerAt = -Infinity;
+		// Counted: what comes after it is the latest, which the button goes to next.
+		this._clearNew();
+		this._scrollToMessage(first, scroller, this._behavior(), true);
+	}
+
+	private _clearNew(): void {
+		this._newCount = 0;
+		this._firstNew = null;
+	}
+
+	/** Fires `load-more` near the first message, or when they all fit: once,
+	 *  until older ones came or the reader went away and back. */
+	private _askForOlder(): void {
+		const scroller = this._active();
+		// One that takes up room: a hidden one has no place.
+		const shown = [...this.children].some((child) => child.getBoundingClientRect().height);
+		if (!this._scrolls || this.loadingOlder || !shown || !scroller.clientHeight) return;
+		const start = this._items.getBoundingClientRect().top;
+		// All in view: there is nothing to scroll that could ask for them.
+		const near = scroller.scrollHeight <= scroller.clientHeight + 1
+			|| scroller.getBoundingClientRect().top - start < NEAR_START_PX;
+		if (near && !this._asked) this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id: '' } }));
+		this._asked = near;
+	}
+
+	// # Incoming messages
+
+	private _toAnnounce: NLDDMessage[] = [];
+	/** The answer whose step is to be said next, and the wait before it may. */
+	private _statusOf: NLDDMessage | null = null;
+	private _statusTimer = 0;
 
 	private _handleMutations = (records: MutationRecord[]): void => {
 		if (records.some(({ target, removedNodes }) => target !== this && removedNodes.length)) this._redrawnAt = performance.now();
@@ -1343,13 +1360,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return fresh.filter((message) => !message.busy);
 	}
 
-	private _goToEnd(): void {
-		this._stopSeeking();
-		this._stopGoing();
-		this._readerAt = -Infinity;
-		this._atEnd = true;
-	}
-
 	private _announce(messages: NLDDMessage[], received: NLDDMessage[]): void {
 		const others = messages.filter((message) => !message.outgoing && !message.hidden);
 		if (!others.length) return;
@@ -1395,8 +1405,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		requestAnimationFrame(() => {
 			this._announcements = [said];
 		});
-		this._statusTimer = window.setTimeout(this._sayStatus, STATUS_EVERY);
+		this._statusTimer = window.setTimeout(this._sayStatus, STATUS_EVERY_MS);
 	};
+
+	// # Grouping
 
 	/** Sets `continued` on a message that follows one of the same author, and
 	 *  tells each how to look and whether to show its author. */
@@ -1429,11 +1441,17 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const before = parseDateTime(previous.datetime)?.getTime() ?? NaN;
 		const now = parseDateTime(message.datetime)?.getTime() ?? NaN;
 		if (Number.isNaN(before) || Number.isNaN(now)) return true;
-		return now - before >= 0 && now - before <= CONTINUE_WITHIN;
+		return now - before >= 0 && now - before <= CONTINUE_WITHIN_MS;
 	}
 
-	override render() {
-		return messageListTemplate(this);
+	/** @internal Grows a message of someone who is typing in from nothing, or
+	 *  out to nothing, with the room above it. The message asks for it; with
+	 *  reduced motion it gets nothing, and comes and goes at once. */
+	_resizeTyping(message: NLDDMessage, growing: boolean): Animation | null {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+		const open = { height: `${message.getBoundingClientRect().height}px`, overflow: 'clip', [GAP_SCALE]: '1' };
+		const shut = { height: '0px', overflow: 'clip', [GAP_SCALE]: '0' };
+		return message.animate(growing ? [shut, open] : [open, shut], { duration: RESIZE_MS, easing: growing ? 'ease-out' : 'ease-in', fill: growing ? 'none' : 'forwards' });
 	}
 }
 

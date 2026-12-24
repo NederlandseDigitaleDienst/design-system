@@ -92,18 +92,18 @@ import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controll
 import { LiveRegionController } from '../../../utilities/live-region.js';
 import '../message-list/message-list.js';
 
+export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
+
 /** A screen this low has no room for the messages and the field apart: every phone
  *  in landscape. In rem, as the breakpoints are. */
 const LOW_SCREEN = '(max-height: 30rem)';
 /** The same for a messenger that is this low on a higher screen. */
-const LOW = 240;
-
-export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
+const LOW_HEIGHT_PX = 240;
 
 /** How long it reconnects before the line says it cannot connect. */
-const RECONNECTING_FAILS_AFTER = 10_000;
+const RECONNECTING_FAILS_AFTER_MS = 10_000;
 /** How long the line says the connection is back. */
-const RECONNECTED_SHOWS_FOR = 3_000;
+const RECONNECTED_SHOWS_FOR_MS = 3_000;
 
 @customElement('nldd-messenger')
 export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTranslations) {
@@ -134,22 +134,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	/** @internal Whether the messages and the field scroll as one. */
 	@state()
 	_isLow = false;
-
-	/** @internal It has reconnected for too long: the line says it cannot connect. */
-	@state()
-	_failed = false;
-
-	private _failTimer = 0;
-
-	/** @internal The connection came back just now: the line says so, a moment. */
-	@state()
-	_reconnected = false;
-
-	private _reconnectedTimer = 0;
-
-	/** @internal The user sent while it reconnects, and has not changed the text since. */
-	@state()
-	_unsent = false;
 
 	@query('.messenger')
 	private _frame!: HTMLElement;
@@ -182,6 +166,80 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this.addEventListener('click', this._handleClick, { capture: true });
 		this.addEventListener('input', this._handleInput);
 	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		this._inPage = this.parentElement?.localName === 'nldd-page';
+		this._lowScreen.addEventListener('change', this._handleResize);
+		document.addEventListener('pointerdown', this._handlePointerDownAnywhere, true);
+		// Moved in the DOM: `firstUpdated` does not come again, and the pane it
+		// lends starts at the top again.
+		if (this.hasUpdated) {
+			this._watch();
+			if (this._heldList?.isConnected) this._heldList._paneMoved();
+		}
+		this._countReconnecting();
+		whenScrollModeProviderDefined(this, () => this._holdOverscroll());
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._lowScreen.removeEventListener('change', this._handleResize);
+		document.removeEventListener('pointerdown', this._handlePointerDownAnywhere, true);
+		this._resize?.disconnect();
+		this._resize = null;
+		this._holding?.holdOverscroll(this, false);
+		this._holding = null;
+		clearTimeout(this._failTimer);
+		this._showReconnected(false);
+	}
+
+	override willUpdate(changed: PropertyValues): void {
+		if (changed.has('reconnecting') && !this.reconnecting) this._unsent = false;
+		// Also on the first update: set in the task that put it in the page, it
+		// was still off when `connectedCallback` counted.
+		if (changed.has('reconnecting')) this._countReconnecting();
+		// Back from reconnecting, not as it loads: the line says so a moment.
+		if (changed.get('reconnecting') === true && !this.reconnecting && !this.closed) this._showReconnected(true);
+		if (this.hasUpdated && ['reconnecting', '_failed', '_reconnected', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._say(this._statusText);
+		if (!changed.has('closed')) return;
+		// Focus in what goes out of view goes to what takes its place: the button
+		// that takes the conversation up again, and back to the field.
+		const leaving = this.closed ? 'footer' : 'closed';
+		const lost = !this.closed && this._focusWasInClosed && (!document.activeElement || document.activeElement === document.body);
+		if (lost || this.querySelector(`:scope > [slot="${leaving}"]`)?.matches(':focus-within')) {
+			this._focusTo = this.closed ? 'closed' : 'footer';
+		}
+	}
+
+	override firstUpdated(): void {
+		this._watch();
+		// There as the page loads, which a screen reader does not announce.
+		this._said = this._statusText;
+		this._status.show(this._said);
+	}
+
+	override updated(changed: PropertyValues): void {
+		if (this._focusTo) {
+			void this._moveFocus(this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`));
+			this._focusTo = null;
+		}
+		// Derived, and never written back into `height`.
+		this.toggleAttribute('data-fills', this._fills);
+		if (changed.has('height') || changed.has('_inPage')) this._holdOverscroll();
+		if (changed.has('reconnecting') || changed.has('closed')) {
+			this._holdMessages();
+		}
+		// The surface under the messages can be another one now.
+		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();
+	}
+
+	override render() {
+		return messengerTemplate(this);
+	}
+
+
+	// # Focus
 
 	/** Safari gives a button no focus on a click: a click on a control in
 	 *  `closed` counts as focus there, so the field takes it as `closed` goes.
@@ -217,248 +275,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		});
 	};
 
-	private _handleSend = (event: Event): void => {
-		if (!this._holds) return;
-		// Only the composer's own: the `send` of an editor in it is a request the
-		// composer may still turn down, as empty, invalid or too long.
-		// It can stand in the shadow root of an element of the app.
-		const path = event.composedPath();
-		if ((path[0] as Element).localName !== 'nldd-message-composer') return;
-		const footer = this.querySelector(':scope > [slot="footer"]');
-		if (!footer || !path.includes(footer)) return;
-		event.preventDefault();
-		event.stopPropagation();
-		this._repeatStatus();
-	};
-
-	/** Changed text is a message the user has not tried to send yet. */
-	private _handleInput = (event: Event): void => {
-		const footer = this.querySelector(':scope > [slot="footer"]');
-		if (footer && event.target instanceof Node && footer.contains(event.target)) this._unsent = false;
-	};
-
-	/** Trying a message that did not arrive again is sending it: held as `send`
-	 *  is, before any listener on the message. */
-	private _handleAction = (event: Event): void => {
-		if (!this._holds) return;
-		if ((event as CustomEvent<{ action?: string }>).detail?.action !== 'retry') return;
-		const message = event.target instanceof Element ? event.target.closest<NLDDMessage>('nldd-message') : null;
-		if (!message?.unsent || !this._messages.includes(message)) return;
-		event.preventDefault();
-		event.stopPropagation();
-		this._repeatStatus();
-	};
-
-	/** What a screen reader hears of the line: said when it changes, and again
-	 *  when the user sends while it cannot. Not when typing turns it gray. */
-	private _status = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.messenger__announcer'));
-
-	/** The last line said, so a change that leaves it the same is not heard again. */
-	private _said = '';
-
-	private _say(text: string, again = false): void {
-		if (text === this._said && !again) return;
-		this._said = text;
-		this._status.say(text);
-	}
-
-	/** The user sent while it cannot: the line was heard once already, and is
-	 *  heard again. */
-	private _repeatStatus(): void {
-		if (this.reconnecting && !this.closed) this._unsent = true;
-		this._say(this._statusText, true);
-	}
-
-	/** @internal Whether it cannot send, as it reconnects or is closed: what is
-	 *  sent is held, and a message offers no trying again. */
-	get _holds(): boolean {
-		return this.reconnecting || this.closed;
-	}
-
-	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
-	get _statusText(): string {
-		if (this.closed) return this.closedText || this._t('components.messenger.closed-text');
-		if (this._reconnected && !this.reconnecting) return this._t('components.messenger.reconnected-text');
-		if (this.reconnecting && this._failed) {
-			const text = this.reconnectingFailedText || this._t('components.messenger.reconnecting-failed-text');
-			return this._unsent ? this._t('components.messenger.unsent-failed-text', { text }) : text;
-		}
-		if (this.reconnecting) return this._t(this._unsent ? 'components.messenger.unsent-text' : 'components.messenger.reconnecting-text');
-		return '';
-	}
-
-	/** Counts from the moment it reconnects; it starts again once it is back. */
-	private _countReconnecting(): void {
-		clearTimeout(this._failTimer);
-		if (!this.reconnecting) {
-			this._failed = false;
-			return;
-		}
-		this._showReconnected(false);
-		if (this._failed || !this.isConnected) return;
-		this._failTimer = window.setTimeout(() => {
-			this._failed = true;
-		}, RECONNECTING_FAILS_AFTER);
-	}
-
-	override connectedCallback(): void {
-		super.connectedCallback();
-		this._inPage = this.parentElement?.localName === 'nldd-page';
-		this._lowScreen.addEventListener('change', this._handleResize);
-		document.addEventListener('pointerdown', this._handlePointerDownAnywhere, true);
-		// Moved in the DOM: `firstUpdated` does not come again, and the pane it
-		// lends starts at the top again.
-		if (this.hasUpdated) {
-			this._watch();
-			if (this._heldList?.isConnected) this._heldList._paneMoved();
-		}
-		this._countReconnecting();
-		whenScrollModeProviderDefined(this, () => this._holdOverscroll());
-	}
-
-	override firstUpdated(): void {
-		this._watch();
-		// There as the page loads, which a screen reader does not announce.
-		this._said = this._statusText;
-		this._status.show(this._said);
-	}
-
-	override disconnectedCallback(): void {
-		super.disconnectedCallback();
-		this._lowScreen.removeEventListener('change', this._handleResize);
-		document.removeEventListener('pointerdown', this._handlePointerDownAnywhere, true);
-		this._resize?.disconnect();
-		this._resize = null;
-		this._holding?.holdOverscroll(this, false);
-		this._holding = null;
-		clearTimeout(this._failTimer);
-		this._showReconnected(false);
-	}
-
-	/** The line says the connection is back, and goes after a moment. */
-	private _showReconnected(show: boolean): void {
-		clearTimeout(this._reconnectedTimer);
-		this._reconnected = show;
-		if (show) this._reconnectedTimer = window.setTimeout(() => this._showReconnected(false), RECONNECTED_SHOWS_FOR);
-	}
-
-	/** The list in the default slot, also one that comes in through a slot of
-	 *  an element of the app. */
-	private get _list(): NLDDMessageList | null {
-		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
-		const assigned = slot?.assignedElements({ flatten: true }) ?? [];
-		return (assigned.find((element) => element.localName === 'nldd-message-list') as NLDDMessageList | undefined)
-			?? this.querySelector<NLDDMessageList>(':scope > nldd-message-list');
-	}
-
-	/** The list it told it is in this messenger. */
-	private _heldList: NLDDMessageList | null = null;
-
-	/** The messages in it, also in a list that comes in through a slot. */
-	private get _messages(): NLDDMessage[] {
-		const list = this._list;
-		const messages = new Set(this.querySelectorAll<NLDDMessage>('nldd-message'));
-		if (list) for (const message of list.querySelectorAll<NLDDMessage>('nldd-message')) messages.add(message);
-		return [...messages];
-	}
-
-	/** A message offers no trying again while it cannot send. */
-	private _holdMessages(): void {
-		for (const message of this._messages) message._held = this._holds;
-	}
-
-	private _watch(): void {
-		this._resize?.disconnect();
-		this._resize = new ResizeObserver(this._handleResize);
-		this._resize.observe(this._frame);
-		this._resize.observe(this._footer);
-	}
-
-	/** Keeps the document from bouncing while it fills the screen and is in
-	 *  view: the document has nothing to scroll then, and Safari would move the
-	 *  field along with it. Not in an overlay, which has a page behind it. */
-	private _holdOverscroll(): void {
-		const fills = this._fills && this._frame?.offsetHeight && !inOverlay(this);
-		const provider = fills ? findScrollModeProvider(this) : null;
-		if (provider === this._holding) return;
-		this._holding?.holdOverscroll(this, false);
-		this._holding = provider;
-		provider?.holdOverscroll(this, true);
-	}
-
-	private _handleResize = async (): Promise<void> => {
-		this._holdOverscroll();
-		const height = this._frame.offsetHeight;
-		// Hidden, or not in the page yet.
-		if (!height) return;
-		const low = this._lowScreen.matches || height < LOW;
-		if (low !== this._isLow) {
-			this._isLow = low;
-			await this.updateComplete;
-			this._lend();
-		}
-		// The list follows its own messages, and here the field under them too.
-		// A field higher than the view is left to the browser, which follows the caret.
-		else if (low && this._footer.offsetHeight < height) this._list?._handleResize();
-	};
-
-	/** Lends the list the pane that scrolls on a low screen, with the field:
-	 *  the list follows its messages there. Elsewhere it scrolls in its own. */
-	private _lend(): void {
-		this._list?._scrollIn(this._isLow ? this._scroller : null);
-	}
-
-	/** @internal A list that comes in scrolls, and where the others did; one
-	 *  that goes is a list on its own again. */
-	_handleSlotChange = (): void => {
-		const list = this._list;
-		if (list !== this._heldList) {
-			// The one that went looks where it is now, and holds as that says.
-			const gone = this._heldList;
-			this._heldList = list;
-			if (gone) {
-				gone._findMessenger();
-				for (const message of gone.querySelectorAll<NLDDMessage>('nldd-message')) message._held = Boolean(gone._messenger?._holds);
-			}
-			list?._findMessenger();
-			this._holdMessages();
-		}
-		this._lend();
-	};
-
-	override willUpdate(changed: PropertyValues): void {
-		if (changed.has('reconnecting') && !this.reconnecting) this._unsent = false;
-		// Also on the first update: set in the task that put it in the page, it
-		// was still off when `connectedCallback` counted.
-		if (changed.has('reconnecting')) this._countReconnecting();
-		// Back from reconnecting, not as it loads: the line says so a moment.
-		if (changed.get('reconnecting') === true && !this.reconnecting && !this.closed) this._showReconnected(true);
-		if (this.hasUpdated && ['reconnecting', '_failed', '_reconnected', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._say(this._statusText);
-		if (!changed.has('closed')) return;
-		// Focus in what goes out of view goes to what takes its place: the button
-		// that takes the conversation up again, and back to the field.
-		const leaving = this.closed ? 'footer' : 'closed';
-		const lost = !this.closed && this._focusWasInClosed && (!document.activeElement || document.activeElement === document.body);
-		if (lost || this.querySelector(`:scope > [slot="${leaving}"]`)?.matches(':focus-within')) {
-			this._focusTo = this.closed ? 'closed' : 'footer';
-		}
-	}
-
-	override updated(changed: PropertyValues): void {
-		if (this._focusTo) {
-			void this._moveFocus(this.querySelector<HTMLElement>(`:scope > [slot="${this._focusTo}"]`));
-			this._focusTo = null;
-		}
-		// Derived, and never written back into `height`.
-		this.toggleAttribute('data-fills', this._fills);
-		if (changed.has('height') || changed.has('_inPage')) this._holdOverscroll();
-		if (changed.has('reconnecting') || changed.has('closed')) {
-			this._holdMessages();
-		}
-		// The surface under the messages can be another one now.
-		if (changed.has('appearance') || changed.has('height') || changed.has('_inPage')) this._list?._readSurface();
-	}
-
 	private async _moveFocus(target: HTMLElement | null): Promise<void> {
 		// What the app put there just now takes no focus before it has rendered.
 		const elements = target ? [target, ...target.querySelectorAll<HTMLElement>('*')] : [];
@@ -485,6 +301,168 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		focusAsLastInput(frame, { preventScroll: true });
 	}
 
+
+	// # Status line
+
+	/** @internal It has reconnected for too long: the line says it cannot connect. */
+	@state()
+	_failed = false;
+
+	private _failTimer = 0;
+
+	/** @internal The connection came back just now: the line says so, a moment. */
+	@state()
+	_reconnected = false;
+
+	private _reconnectedTimer = 0;
+
+	/** @internal The user sent while it reconnects, and has not changed the text since. */
+	@state()
+	_unsent = false;
+
+	/** What a screen reader hears of the line: said when it changes, and again
+	 *  when the user sends while it cannot. Not when typing turns it gray. */
+	private _status = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.messenger__announcer'));
+
+	/** The last line said, so a change that leaves it the same is not heard again. */
+	private _said = '';
+
+	private _say(text: string, again = false): void {
+		if (text === this._said && !again) return;
+		this._said = text;
+		this._status.say(text);
+	}
+
+	/** The user sent while it cannot: the line was heard once already, and is
+	 *  heard again. */
+	private _repeatStatus(): void {
+		if (this.reconnecting && !this.closed) this._unsent = true;
+		this._say(this._statusText, true);
+	}
+
+	/** @internal The line a screen reader hears: why it cannot send, or nothing. */
+	get _statusText(): string {
+		if (this.closed) return this.closedText || this._t('components.messenger.closed-text');
+		if (this._reconnected && !this.reconnecting) return this._t('components.messenger.reconnected-text');
+		if (this.reconnecting && this._failed) {
+			const text = this.reconnectingFailedText || this._t('components.messenger.reconnecting-failed-text');
+			return this._unsent ? this._t('components.messenger.unsent-failed-text', { text }) : text;
+		}
+		if (this.reconnecting) return this._t(this._unsent ? 'components.messenger.unsent-text' : 'components.messenger.reconnecting-text');
+		return '';
+	}
+
+	/** Counts from the moment it reconnects; it starts again once it is back. */
+	private _countReconnecting(): void {
+		clearTimeout(this._failTimer);
+		if (!this.reconnecting) {
+			this._failed = false;
+			return;
+		}
+		this._showReconnected(false);
+		if (this._failed || !this.isConnected) return;
+		this._failTimer = window.setTimeout(() => {
+			this._failed = true;
+		}, RECONNECTING_FAILS_AFTER_MS);
+	}
+
+	/** The line says the connection is back, and goes after a moment. */
+	private _showReconnected(show: boolean): void {
+		clearTimeout(this._reconnectedTimer);
+		this._reconnected = show;
+		if (show) this._reconnectedTimer = window.setTimeout(() => this._showReconnected(false), RECONNECTED_SHOWS_FOR_MS);
+	}
+
+	/** Changed text is a message the user has not tried to send yet. */
+	private _handleInput = (event: Event): void => {
+		const footer = this.querySelector(':scope > [slot="footer"]');
+		if (footer && event.target instanceof Node && footer.contains(event.target)) this._unsent = false;
+	};
+
+
+	// # Holding sends
+
+	/** @internal Whether it cannot send, as it reconnects or is closed: what is
+	 *  sent is held, and a message offers no trying again. */
+	get _holds(): boolean {
+		return this.reconnecting || this.closed;
+	}
+
+	private _handleSend = (event: Event): void => {
+		if (!this._holds) return;
+		// Only the composer's own: the `send` of an editor in it is a request the
+		// composer may still turn down, as empty, invalid or too long.
+		// It can stand in the shadow root of an element of the app.
+		const path = event.composedPath();
+		if ((path[0] as Element).localName !== 'nldd-message-composer') return;
+		const footer = this.querySelector(':scope > [slot="footer"]');
+		if (!footer || !path.includes(footer)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		this._repeatStatus();
+	};
+
+	/** Trying a message that did not arrive again is sending it: held as `send`
+	 *  is, before any listener on the message. */
+	private _handleAction = (event: Event): void => {
+		if (!this._holds) return;
+		if ((event as CustomEvent<{ action?: string }>).detail?.action !== 'retry') return;
+		const message = event.target instanceof Element ? event.target.closest<NLDDMessage>('nldd-message') : null;
+		if (!message?.unsent || !this._messages.includes(message)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		this._repeatStatus();
+	};
+
+	/** A message offers no trying again while it cannot send. */
+	private _holdMessages(): void {
+		for (const message of this._messages) message._held = this._holds;
+	}
+
+
+	// # List
+
+	/** The list in the default slot, also one that comes in through a slot of
+	 *  an element of the app. */
+	private get _list(): NLDDMessageList | null {
+		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+		const assigned = slot?.assignedElements({ flatten: true }) ?? [];
+		return (assigned.find((element) => element.localName === 'nldd-message-list') as NLDDMessageList | undefined)
+			?? this.querySelector<NLDDMessageList>(':scope > nldd-message-list');
+	}
+
+	/** The list it told it is in this messenger. */
+	private _heldList: NLDDMessageList | null = null;
+
+	/** The messages in it, also in a list that comes in through a slot. */
+	private get _messages(): NLDDMessage[] {
+		const list = this._list;
+		const messages = new Set(this.querySelectorAll<NLDDMessage>('nldd-message'));
+		if (list) for (const message of list.querySelectorAll<NLDDMessage>('nldd-message')) messages.add(message);
+		return [...messages];
+	}
+
+	/** @internal A list that comes in scrolls, and where the others did; one
+	 *  that goes is a list on its own again. */
+	_handleSlotChange = (): void => {
+		const list = this._list;
+		if (list !== this._heldList) {
+			// The one that went looks where it is now, and holds as that says.
+			const gone = this._heldList;
+			this._heldList = list;
+			if (gone) {
+				gone._findMessenger();
+				for (const message of gone.querySelectorAll<NLDDMessage>('nldd-message')) message._held = Boolean(gone._messenger?._holds);
+			}
+			list?._findMessenger();
+			this._holdMessages();
+		}
+		this._lend();
+	};
+
+
+	// # Layout
+
 	/** @internal Whether it takes the room that is left, or is a block. */
 	get _fills(): boolean {
 		return this.height ? this.height === 'full' : this._inPage;
@@ -495,8 +473,45 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		return this.appearance || (this._fills ? 'simple' : 'box-base');
 	}
 
-	override render() {
-		return messengerTemplate(this);
+	private _watch(): void {
+		this._resize?.disconnect();
+		this._resize = new ResizeObserver(this._handleResize);
+		this._resize.observe(this._frame);
+		this._resize.observe(this._footer);
+	}
+
+	private _handleResize = async (): Promise<void> => {
+		this._holdOverscroll();
+		const height = this._frame.offsetHeight;
+		// Hidden, or not in the page yet.
+		if (!height) return;
+		const low = this._lowScreen.matches || height < LOW_HEIGHT_PX;
+		if (low !== this._isLow) {
+			this._isLow = low;
+			await this.updateComplete;
+			this._lend();
+		}
+		// The list follows its own messages, and here the field under them too.
+		// A field higher than the view is left to the browser, which follows the caret.
+		else if (low && this._footer.offsetHeight < height) this._list?._handleResize();
+	};
+
+	/** Lends the list the pane that scrolls on a low screen, with the field:
+	 *  the list follows its messages there. Elsewhere it scrolls in its own. */
+	private _lend(): void {
+		this._list?._scrollIn(this._isLow ? this._scroller : null);
+	}
+
+	/** Keeps the document from bouncing while it fills the screen and is in
+	 *  view: the document has nothing to scroll then, and Safari would move the
+	 *  field along with it. Not in an overlay, which has a page behind it. */
+	private _holdOverscroll(): void {
+		const fills = this._fills && this._frame?.offsetHeight && !inOverlay(this);
+		const provider = fills ? findScrollModeProvider(this) : null;
+		if (provider === this._holding) return;
+		this._holding?.holdOverscroll(this, false);
+		this._holding = provider;
+		provider?.holdOverscroll(this, true);
 	}
 }
 
