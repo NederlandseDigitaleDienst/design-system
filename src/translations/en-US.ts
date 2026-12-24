@@ -241,7 +241,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.message-composer.over-text': '{count} characters too many',
 	'components.message-composer.maximum-text': 'Up to {max} characters',
 	'components.message-composer.too-long-error-text': 'Use up to {max} characters',
-	'components.message-composer.image-file-name': 'image',
+	'components.message-composer.pasted-image-file-name': 'image',
 	'components.message.ai-label': 'AI',
 	'components.message.ai-accessible-label': 'Made with AI',
 	'components.message.busy-label': 'Writing',

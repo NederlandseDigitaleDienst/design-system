@@ -2,8 +2,9 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import type { NLDDRichTextEditor } from '../components/inputs/rich-text-editor/rich-text-editor.js';
 import { shortcutsAvailable } from './shortcut.js';
 
-/** The most rows an embedded editor shows, as the plain field does. */
-const MAX_ROWS = 10;
+/** The most rows the plain field of a composer or a message shows, and an
+ *  editor in its place. */
+export const MAX_ROWS = 10;
 /** What an editor has when nobody sets them: a framework sets the property and
  *  not the attribute, so the value says whether the app did. */
 const DEFAULT_ROWS = 6;
@@ -90,7 +91,7 @@ export class EmbeddedEditorController implements ReactiveController {
 		this._observer = null;
 	}
 
-	/** Follows the toolbar of the editor: its size, and whether there is one. */
+	/** Keeps the toolbar of the editor at the size `sm`, also one put in later. */
 	private _watch(): void {
 		this.hostDisconnected();
 		const editor = this.editor;

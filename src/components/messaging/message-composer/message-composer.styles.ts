@@ -1,9 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import { inheritedTextReset, slottedText, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 import { scrollFade } from '../../../assets/styles/scroll-fade.js';
-
-/** The lines the text shows before it scrolls. */
-export const MAX_LINES = 10;
+import { MAX_ROWS } from '../../../utilities/embedded-editor.js';
 
 export const messageComposerStyles = css`
 
@@ -34,7 +32,7 @@ export const messageComposerStyles = css`
 		--_message-composer-primary-button-transition-easing: var(--primitives-transition-easing-default);
 		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2 - 1lh) / 2);
 		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
-		--_message-composer-max-lines: ${unsafeCSS(MAX_LINES)};
+		--_message-composer-max-lines: ${unsafeCSS(MAX_ROWS)};
 		--_message-composer-input-scroll-padding: var(--primitives-space-24);
 		--_message-composer-input-color: var(--semantics-content-color);
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);
@@ -149,7 +147,7 @@ export const messageComposerStyles = css`
 			"start . end";
 	}
 
-	.message-composer__single-line-total-room-measure {
+	.message-composer__total-room-measure {
 		position: absolute;
 		inset-inline: 0;
 		visibility: hidden;
@@ -164,7 +162,7 @@ export const messageComposerStyles = css`
 		padding-inline: var(--_message-composer-inline-padding) var(--_message-composer-text-controls-gap);
 	}
 
-	.message-composer__beside-text-measure {
+	.message-composer__beside-controls-text-measure {
 		box-sizing: border-box;
 		display: block;
 		position: absolute;
@@ -185,8 +183,8 @@ export const messageComposerStyles = css`
 	}
 
 	.message-composer__start {
-		grid-area: start;
 		padding-inline-end: 0;
+		grid-area: start;
 	}
 
 	.message-composer__start[hidden] {
@@ -194,8 +192,8 @@ export const messageComposerStyles = css`
 	}
 
 	.message-composer__end {
-		grid-area: end;
 		padding-inline-start: 0;
+		grid-area: end;
 	}
 
 	.message-composer.is-empty:not(.has-end) .message-composer__end {
@@ -248,8 +246,8 @@ export const messageComposerStyles = css`
 
 	.message-composer__input-area {
 		box-sizing: border-box;
-		grid-area: input;
 		min-height: calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2);
+		grid-area: input;
 		font: var(--_message-composer-text-font);
 	}
 
@@ -282,6 +280,7 @@ export const messageComposerStyles = css`
 		width: 100%;
 		min-height: calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2);
 		max-height: min(calc(var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2 + (var(--_message-composer-max-lines) - 1) * 1lh), var(--_message-composer-text-max-height));
+		field-sizing: content;
 		padding-block: var(--_message-composer-text-padding-block);
 		padding-inline: var(--_message-composer-inline-padding);
 		scroll-padding-block: var(--_message-composer-input-scroll-padding);
@@ -293,7 +292,6 @@ export const messageComposerStyles = css`
 		text-overflow: ellipsis;
 		appearance: none;
 		resize: none;
-		field-sizing: content;
 	}
 
 	${scrollFade('.message-composer__input')}
@@ -314,14 +312,14 @@ export const messageComposerStyles = css`
 		padding-inline-end: var(--_message-composer-text-controls-gap);
 	}
 
-	.message-composer__main:has(.message-composer__start:not([hidden])) :is(.message-composer__single-line-text-measure, .message-composer__beside-text-measure),
+	.message-composer__main:has(.message-composer__start:not([hidden])) :is(.message-composer__single-line-text-measure, .message-composer__beside-controls-text-measure),
 	.message-composer:not(.is-stacked) .message-composer__main:has(.message-composer__start:not([hidden])) .message-composer__input {
 		padding-inline-start: var(--_message-composer-inset);
 	}
 
 	.message-composer__formatting-toolbar {
-		grid-area: toolbar;
 		padding: var(--_message-composer-inset);
+		grid-area: toolbar;
 	}
 
 	.message-composer__formatting-toolbar[hidden] {

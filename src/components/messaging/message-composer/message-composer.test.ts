@@ -780,7 +780,7 @@ describe('nldd-message-composer', () => {
 			const pane = await fixture<HTMLElement>('<div style="width: 400px; --context-messenger-text-max-height: 2000px"><nldd-message-composer></nldd-message-composer></div>');
 			el = pane.querySelector('nldd-message-composer')!;
 			await settle();
-			const copies = () => ['single-line-text-measure', 'beside-text-measure'].map((name) => el.shadowRoot!.querySelector(`.message-composer__${name}`)!.textContent);
+			const copies = () => ['single-line-text-measure', 'beside-controls-text-measure'].map((name) => el.shadowRoot!.querySelector(`.message-composer__${name}`)!.textContent);
 			el.focus();
 			document.execCommand('insertText', false, Array.from({ length: 30 }, (_, i) => `Regel ${i}`).join('\n'));
 			for (let i = 0; i < 4; i++) await settle();

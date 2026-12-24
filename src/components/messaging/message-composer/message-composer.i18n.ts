@@ -21,7 +21,7 @@ export const nlddMessageComposerTranslations = {
 	// past it.
 	'components.message-composer.maximum-text': 'Maximaal {max} tekens',
 	'components.message-composer.too-long-error-text': 'Gebruik maximaal {max} tekens',
-	'components.message-composer.image-file-name': 'afbeelding',
+	'components.message-composer.pasted-image-file-name': 'afbeelding',
 };
 
 export type NLDDMessageComposerTranslations = typeof nlddMessageComposerTranslations;

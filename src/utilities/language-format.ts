@@ -65,6 +65,16 @@ export function parseDateTime(value: unknown): Date | null {
 	return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** What a time of day shows: hours and minutes, as `14:32`. */
+export const TIME_OF_DAY = { hour: '2-digit', minute: '2-digit' } as const;
+
+/** The time of day of a `datetime` value, in the language of the element, or
+ *  '' for a value without one. */
+export function timeText(el: Element, value: unknown): string {
+	const date = hasTime(value) ? parseDateTime(value) : null;
+	return date ? dateTimeFormat(el, TIME_OF_DAY).format(date) : '';
+}
+
 /** A number written in the language of the element. */
 export function numberFormat(el: Element, options: Intl.NumberFormatOptions): Intl.NumberFormat {
 	return cached('number', langOf(el) ?? '', options, (locales) => new Intl.NumberFormat(locales, options));

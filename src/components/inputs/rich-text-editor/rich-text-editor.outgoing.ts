@@ -27,7 +27,7 @@ type Change = { from: number; to: number; insert: string };
 
 /** How long the parser may take at most, before the tree it has so far is used. */
 const PARSE_BUDGET_MS = 1000;
-const HEADINGS = /^ATXHeading[1-6]$/;
+const HEADINGS_RE = /^ATXHeading[1-6]$/;
 /** A list or task marker with nothing after it. Right under a line of text
  *  Markdown reads it as more of that text, or `- ` as a line that makes it a
  *  heading, but the editor shows a bullet, and that is what was meant. */
@@ -110,7 +110,7 @@ function blockChanges(state: EditorState): { from: number; to: number; insert?: 
 	};
 	parsed(state).iterate({
 		enter: (ref) => {
-			if (ref.name !== 'ListItem' && ref.name !== 'Blockquote' && !HEADINGS.test(ref.name)) return undefined;
+			if (ref.name !== 'ListItem' && ref.name !== 'Blockquote' && !HEADINGS_RE.test(ref.name)) return undefined;
 			if (!emptyBlock(state, ref.node)) return undefined;
 			take(ref.from, ref.to);
 			return false;
@@ -145,7 +145,7 @@ function emptyBlock(state: EditorState, node: SyntaxNode): boolean {
 		const mark = node.getChild('ListMark');
 		return !!mark && !bareMark(state, node) && !state.sliceDoc(mark.to, node.to).replace(/^\s*\[[ xX]\](?=[ \t])/, '').trim();
 	}
-	if (HEADINGS.test(node.name)) return !text.replace(/^#{1,6}/, '').replace(/(?:^|\s)#+\s*$/, '').trim();
+	if (HEADINGS_RE.test(node.name)) return !text.replace(/^#{1,6}/, '').replace(/(?:^|\s)#+\s*$/, '').trim();
 	if (node.name === 'Blockquote') return !text.replace(/^[ \t]*>/gm, '').trim();
 	return false;
 }

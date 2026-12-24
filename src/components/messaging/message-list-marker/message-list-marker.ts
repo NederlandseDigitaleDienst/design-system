@@ -37,7 +37,7 @@
 
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { dateTimeFormat, dateTimeValue, hasTime, parseDateTime } from '../../../utilities/language-format.js';
+import { TIME_OF_DAY, dateTimeFormat, dateTimeValue, hasTime, parseDateTime, timeText } from '../../../utilities/language-format.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
@@ -80,10 +80,10 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		if (this.hasUpdated) this.requestUpdate();
 	}
 
-	/** @internal `datetime` as text. For `moment` a `Date` at midnight is its
-	 *  day; elsewhere it is the moment, also at 00:00. */
-	get _dateTime(): string {
-		return dateTimeValue(this.datetime, this.variant === 'moment');
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		clearTimeout(this._midnightTimer);
+		this._midnightTimer = 0;
 	}
 
 	override willUpdate(): void {
@@ -93,12 +93,6 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 
 	override updated(): void {
 		this._watchMidnight();
-	}
-
-	override disconnectedCallback(): void {
-		super.disconnectedCallback();
-		clearTimeout(this._midnightTimer);
-		this._midnightTimer = 0;
 	}
 
 	/** Renders once more at the next midnight while it writes a day relative to
@@ -114,6 +108,12 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 		this._midnightTimer = window.setTimeout(() => this.requestUpdate(), midnight - now.getTime());
 	}
 
+	/** @internal `datetime` as text. For `moment` a `Date` at midnight is its
+	 *  day; elsewhere it is the moment, also at 00:00. */
+	get _dateTime(): string {
+		return dateTimeValue(this.datetime, this.variant === 'moment');
+	}
+
 	/** @internal What it says: `text`, or what it writes itself. */
 	get _text(): string {
 		if (this.text) return this.text;
@@ -126,8 +126,8 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 	get _moment(): string {
 		const date = parseDateTime(this._dateTime);
 		if (!date) return '';
-		const clock = hasTime(this._dateTime) ? { hour: '2-digit', minute: '2-digit' } as const : {};
-		const time = 'hour' in clock ? dateTimeFormat(this, clock).format(date) : '';
+		const clock = hasTime(this._dateTime) ? TIME_OF_DAY : {};
+		const time = timeText(this, this._dateTime);
 		const now = new Date();
 		const ago = daysAgo(date);
 		if (ago === 0) return time ? this._t('components.message-list-marker.today-time-label', { time }) : this._t('components.message-list-marker.today-label');
@@ -144,10 +144,7 @@ export class NLDDMessageListMarker extends withTranslations(LitElement, nlddMess
 
 	/** @internal The time of a `system` marker, as the language of the page writes it. */
 	get _time(): string {
-		if (this.variant !== 'system' || !hasTime(this._dateTime)) return '';
-		const date = parseDateTime(this._dateTime);
-		if (!date) return '';
-		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
+		return this.variant === 'system' ? timeText(this, this._dateTime) : '';
 	}
 
 	override render() {

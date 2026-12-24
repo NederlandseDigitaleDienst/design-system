@@ -46,15 +46,15 @@
  * checks a task on a task line.
  *
  * Sending fires `send` with the text. The composer then empties the field and
- * puts focus in it, so the next message can follow; on a touch screen only
- * when the focus was in the text, so a closed keyboard stays closed. Cancel
- * the event to keep the text, for instance when sending failed. Empty text, or
- * only spaces, is not sent: the press puts focus in the field. A press on
- * another button, such as the paperclip, the cross of an attachment or Bold in
- * the formatting toolbar, leaves the focus where it is, so on a phone it does not open the keyboard. In a form, sending
- * submits the form, with the text under `name`, before the field is emptied. A
- * form with another field that is not valid sends nothing: it shows what is
- * wrong there, and the text stays.
+ * puts focus in it, so the next message can follow; on a touch screen only when
+ * the focus was in the text, so a closed keyboard stays closed. Cancel the
+ * event to keep the text, for instance when sending failed. Empty text, or only
+ * spaces, is not sent: the press puts focus in the field. A press on another
+ * button, such as the paperclip, the cross of an attachment or Bold in the
+ * formatting toolbar, leaves the focus where it is, so on a phone it does not
+ * open the keyboard. In a form, sending submits the form, with the text under
+ * `name`, before the field is emptied. A form with another field that is not
+ * valid sends nothing: it shows what is wrong there, and the text stays.
  *
  * With `attachable` you can add files: with a paperclip before the text, by
  * dropping them, and by pasting them, such as a screenshot. Inside an
@@ -96,32 +96,33 @@
  * it away when the text changes. Set in a `send` listener that cancels it, or
  * through a binding right after it, the focus goes to the text, unless the
  * listener moves it elsewhere, and a screen reader hears it at once, as with
- * each new `error-text` while the focus is in the composer. A message the server did not take is not the
- * field's: it stands in the list, `unsent` on its nldd-message.
+ * each new `error-text` while the focus is in the composer. A message the
+ * server did not take is not the field's: it stands in the list, `unsent` on
+ * its nldd-message.
  *
  * `waiting` is for while an answer is still coming in, from an assistant or a
- * process: the composer waits for it. With an empty field the send button becomes a stop button that
- * fires `stop`. What you write meanwhile you can send, with Enter or the send
- * button that comes back with the text: the app decides whether it goes after
- * the answer or stops it, and cancels `send` when it can take nothing now,
- * which keeps the text in the field. For half a second after it comes, the
- * stop button takes no click of a mouse or a finger: the second click of a
- * double click on send does not stop the answer. A key or a screen reader
- * stops it at once. A press on the stop button leaves the focus where it is.
- * Clear `waiting` when the answer is in: focus on the stop button then goes to
- * the field, after a key or a mouse. After a tap it does not, as focus in the
- * field would open the keyboard.
+ * process: the composer waits for it. With an empty field the send button
+ * becomes a stop button that fires `stop`. What you write meanwhile you can
+ * send, with Enter or the send button that comes back with the text: the app
+ * decides whether it goes after the answer or stops it, and cancels `send` when
+ * it can take nothing now, which keeps the text in the field. For half a second
+ * after it comes, the stop button takes no click of a mouse or a finger: the
+ * second click of a double click on send does not stop the answer. A key or a
+ * screen reader stops it at once. A press on the stop button leaves the focus
+ * where it is. Clear `waiting` when the answer is in: focus on the stop button
+ * then goes to the field, after a key or a mouse. After a tap it does not, as
+ * focus in the field would open the keyboard.
  *
  * The send button shows once there is text or an attachment: an empty field has
  * nothing to send. It is disabled only with the composer. Other controls go in
  * `start` (more options) and `end` (dictation, an emoji picker), where the
  * composer sizes them to fit inside the border and disables them with itself.
  * Those in `end` stand against the right edge while the field is empty, and
- * move over for the send button when it comes. What else belongs to the message you are writing,
- * such as the message you reply to, or suggestions for what to ask, goes in
- * `top`. When a keyboard user dismisses the nldd-message-quote of a reply
- * there and the app removes it, focus goes to the field. A message you edit
- * is edited in its own place: see `editing` on nldd-message.
+ * move over for the send button when it comes. What else belongs to the message
+ * you are writing, such as the message you reply to, or suggestions for what to
+ * ask, goes in `top`. When a keyboard user dismisses the nldd-message-quote of
+ * a reply there and the app removes it, focus goes to the field. A message you
+ * edit is edited in its own place: see `editing` on nldd-message.
  *
  * Name it with `accessible-label`: a placeholder is no name, and a message
  * field usually has no visible label.
@@ -172,7 +173,7 @@ import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
-import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
+import { EmbeddedEditorController, MAX_ROWS, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { focusFirstWithin, focusIsNowhere, ignoreHeldKey } from '../../../utilities/focus-return.js';
@@ -184,8 +185,9 @@ import { CharacterCountController } from '../../../utilities/character-count.js'
 import { LiveRegionController } from '../../../utilities/live-region.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { clipboardMarkdown } from '../../../utilities/markdown-from-clipboard.js';
+import { attachmentName, slottedAttachments } from '../../../utilities/attachment-slot.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
-import { MAX_LINES, messageComposerStyles } from './message-composer.styles.js';
+import { messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
 import type { NLDDAttachment } from '../../content/attachment/attachment.js';
 import type { ImageTaker, NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
@@ -205,34 +207,29 @@ export interface MessageComposerAttachDetail {
 }
 
 
-// # Constants
+// # Focus
 
-/** How long after a send the app cancels its `invalid` still answers it. */
-const CANCEL_ANSWER_MS = 1000;
-
-/** How long after a press on the textarea its focus still comes from it. */
-const PRESS_FOCUS_MS = 1000;
-
-/** How long the files of an `attach` are awaited: one the app has not shown by
- *  then, it refused. */
-const FILES_WAIT_MS = 2000;
-
-/** How long a stop button that just came takes no click of a mouse or a
- *  finger, in ms: about the time of a double click. */
-const STOP_AFTER_MS = 500;
-
+/** An open menu, popover or dialog: a press in one is not elsewhere. */
 const OVERLAY = ':popover-open, dialog[open]';
+
+
+// # Frame
 
 /** What a press in the formatting toolbar is for. */
 const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
 
 
+// # Text
+
+/** How long after a press on the textarea its focus still comes from it. */
+const PRESS_FOCUS_MS = 1000;
+
+
 // # Attachments
 
-/** The name of an attachment, from its `text`. */
-function nameOf(attachment: Element): string {
-	return (attachment as Partial<NLDDAttachment>).text || attachment.getAttribute('text') || '';
-}
+/** How long the files of an `attach` are awaited: one the app has not shown by
+ *  then, it refused. */
+const FILES_WAIT_MS = 2000;
 
 
 // # Pasted images
@@ -328,6 +325,16 @@ const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 const sizeObserver = sharedResizeObserver<NLDDMessageComposer>((composers) => {
 	for (const composer of composers) measurePass.schedule(composer);
 });
+
+
+// # Send
+
+/** How long after a send the app cancels its `invalid` still answers it. */
+const CANCEL_ANSWER_MS = 1000;
+
+/** How long a stop button that just came takes no click of a mouse or a
+ *  finger, in ms: about the time of a double click. */
+const STOP_AFTER_MS = 500;
 
 
 // # nldd-message-composer
@@ -1043,6 +1050,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this._imageTaker.done(true);
 	};
 
+	/** @internal */
 	_handleTextBlur = (event: FocusEvent): void => {
 		const { selectionStart, selectionEnd } = event.target as HTMLTextAreaElement;
 		this._caret = [selectionStart, selectionEnd];
@@ -1126,7 +1134,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The attachments of the message, in the slot itself or in a plain element
 	 *  there: not in the shadow root of one. */
 	private get _attachments(): HTMLElement[] {
-		return [...this.querySelectorAll<HTMLElement>(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')];
+		return slottedAttachments(this);
 	}
 
 	private _watchAttachments(): void {
@@ -1153,21 +1161,21 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// already in it, and a screen reader skips that.
 		const addedText = (attachment: Element): string => {
 			const { invalid, _shownError } = attachment as Partial<NLDDAttachment>;
-			if (invalid) return `${nameOf(attachment)}: ${_shownError}`;
-			return this._t('components.message-composer.attachment-added-text', { name: nameOf(attachment) });
+			if (invalid) return `${attachmentName(attachment)}: ${_shownError}`;
+			return this._t('components.message-composer.attachment-added-text', { name: attachmentName(attachment) });
 		};
 		// An app can render those that were there anew: per name, only those
 		// past the number there were are new, as a second pasted `image.png`.
-		const count = (list: Element[], text: string): number => list.filter((attachment) => nameOf(attachment) === text).length;
+		const count = (list: Element[], text: string): number => list.filter((attachment) => attachmentName(attachment) === text).length;
 		const added = attachments
-			.filter((attachment, index) => !before.includes(attachment) && count(attachments.slice(0, index + 1), nameOf(attachment)) > count(before, nameOf(attachment)))
+			.filter((attachment, index) => !before.includes(attachment) && count(attachments.slice(0, index + 1), attachmentName(attachment)) > count(before, attachmentName(attachment)))
 			.slice(0, this._filesToCome);
 		this._filesToCome -= added.length;
 		const removed = before.filter((attachment) => !attachment.isConnected && this._dismissedAttachments.has(attachment));
-		const named = [...added, ...removed].filter(nameOf);
+		const named = [...added, ...removed].filter(attachmentName);
 		if (!named.length) return;
 		const say = (): void => this._live.add(named
-			.map((attachment) => (added.includes(attachment) ? addedText(attachment) : this._t('components.message-composer.attachment-removed-text', { name: nameOf(attachment) })))
+			.map((attachment) => (added.includes(attachment) ? addedText(attachment) : this._t('components.message-composer.attachment-removed-text', { name: attachmentName(attachment) })))
 			.join(', '));
 		// Its module can load after this one, such as with the autoloader. Until
 		// then it does not say whether it is refused.
@@ -1292,19 +1300,20 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (!this.value.trim() && !this._attachments.length) this._imageNames.clear();
 	}
 
-	/** Takes an image that is only in the clipboard, which came with pasted text,
-	 *  as a file to attach once the paste is in, named for what it is:
-	 *  `afbeelding.png`, and then `afbeelding-2.png`, with a number no attachment
-	 *  has yet, nor an image pasted before for this message. The text gets its name in its place, and the alt text goes along
-	 *  with `attach`. */
+	/** Takes an image that is only in the clipboard, which came with pasted
+	 *  text, as a file to attach once the paste is in, named for what it is:
+	 *  `afbeelding.png`, and then `afbeelding-2.png`, with a number no
+	 *  attachment has yet, nor an image pasted before for this message. The
+	 *  text gets its name in its place, and the alt text goes along with
+	 *  `attach`. */
 	private _imageTaker: ImageTaker = {
 		name: (src, alt) => {
 			if (!this.attachable || this.disabled) return null;
 			const type = /^data:([^;,]*)/i.exec(src)?.[1].toLowerCase() ?? '';
 			const extension = IMAGE_EXTENSIONS[type] ?? type.split('/')[1]?.replace(/\+.*/, '') ?? 'png';
-			const base = this._t('components.message-composer.image-file-name');
+			const base = this._t('components.message-composer.pasted-image-file-name');
 			const taken = new Set([
-				...this._attachments.map(nameOf),
+				...this._attachments.map(attachmentName),
 				...this._pastedImages.map(({ file }) => file.name),
 				...this._imageNames,
 			]);
@@ -1357,7 +1366,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  controls beside it, and the text itself, which a font that loads changes.
 	 *  And the height the text gets, which a keyboard that opens changes. */
 	private _watchSize(): void {
-		for (const part of ['single-line-total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+		for (const part of ['total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
 	}
 
 	/** @internal Whether the text does not fit on the line between the controls.
@@ -1366,7 +1375,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_textWraps(): boolean {
 		if (this._editor || !this.value) return false;
 		if (!this._mightFitOneLine) return true;
-		return this._widthOf('single-line-total-room-measure') > 0 && this._widthOf('single-line-text-measure') > this._roomBeside();
+		return this._widthOf('total-room-measure') > 0 && this._widthOf('single-line-text-measure') > this._roomBeside();
 	}
 
 	/** @internal Whether the text can be on one line at all. Only then a copy
@@ -1378,7 +1387,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal Whether the text can show whole beside the controls: not with
 	 *  more lines than the field shows. Only then a copy of it measures that. */
 	get _mightFitBeside(): boolean {
-		return !hasMoreLinesThan(this.value, MAX_LINES);
+		return !hasMoreLinesThan(this.value, MAX_ROWS);
 	}
 
 	/** @internal Whether the textarea has more text than it shows. */
@@ -1386,13 +1395,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return overflowsBlock(this._textarea);
 	}
 
-	private get _besideProbe(): HTMLElement {
-		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-text-measure')!;
+	private get _besideControlsTextMeasure(): HTMLElement {
+		return this.shadowRoot!.querySelector<HTMLElement>('.message-composer__beside-controls-text-measure')!;
 	}
 
 	/** @internal The width the text has beside the controls. */
 	_roomBeside(): number {
-		return this._widthOf('single-line-total-room-measure') - this._widthOf('start') - this._widthOf('end');
+		return this._widthOf('total-room-measure') - this._widthOf('start') - this._widthOf('end');
 	}
 
 	/** The width of the part of the composer with the class `message-composer__${part}`. */
@@ -1403,7 +1412,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal The width of the text beside the controls: on the copy of the
 	 *  text, or on the editor itself, until null takes it off again. */
 	_setBesideWidth(width: number | null, editor = false): void {
-		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area')! : this._besideProbe;
+		const target = editor ? this.shadowRoot!.querySelector<HTMLElement>('.message-composer__input-area')! : this._besideControlsTextMeasure;
 		target.style.width = width === null ? '' : `${width}px`;
 		// Measured with the padding it has beside the controls.
 		if (editor) target.classList.toggle('is-measured-beside', width !== null);
@@ -1413,7 +1422,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  without an editor, so with the textarea. */
 	_textFitsBeside(): boolean {
 		if (!this._mightFitBeside) return false;
-		return this._besideProbe.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
+		return this._besideControlsTextMeasure.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
 	}
 
 	/** @internal Set by a change the user made in the text, until the layout
@@ -1484,6 +1493,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** Whether the stop button showed at the last update. */
 	private _stopped = false;
+
 	/** When the stop button came, where the send button was just clicked: the
 	 *  second click of a double click does not stop the answer. */
 	private _stopCameAt = -Infinity;

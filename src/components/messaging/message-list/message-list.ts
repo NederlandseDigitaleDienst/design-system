@@ -51,14 +51,14 @@
  * `goToMessage()` does the same from your own code, such as for a
  * search result.
  *
- * The list is one stop for Tab: the newest message, also someone who is
- * typing, or the one the user was at last. Tab goes on through what is in that message, such as its links, its
- * files and its actions, and then out of the list; what is in the other
- * messages is left out of the Tab order, and a screen reader still reads it.
- * On a message, the arrows up and down go to the one before or after it, Home
- * and End to the first and the last, and Escape on what is in a message goes
- * back to the message. The list sets `tabindex="-1"` on the messages that are
- * not the stop.
+ * The list is one stop for Tab: the newest message, also someone who is typing,
+ * or the one the user was at last. Tab goes on through what is in that message,
+ * such as its links, its files and its actions, and then out of the list; what
+ * is in the other messages is left out of the Tab order, and a screen reader
+ * still reads it. On a message, the arrows up and down go to the one before or
+ * after it, Home and End to the first and the last, and Escape on what is in a
+ * message goes back to the message. The list sets `tabindex="-1"` on the
+ * messages that are not the stop.
  *
  * When the message with the focus goes, the focus goes to the message with the
  * same `id`, such as when your framework draws the list anew, and else to the

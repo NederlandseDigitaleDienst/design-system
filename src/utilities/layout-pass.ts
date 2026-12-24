@@ -12,9 +12,10 @@ import { afterParse } from './after-parse.js';
  *
  * `LayoutPass` collects the hosts that ask in the same tick, and runs them
  * together: at the next microtask, or after the parse while the page is still
- * loading (see afterParse). `sharedResizeObserver` does the same for resize
- * notifications: one observer for every host of a component, so its callback
- * gets them all at once, where an observer per host calls back once per host.
+ * loading (see afterParse). `FramePass` does so at the next animation frame.
+ * `sharedResizeObserver` does the same for resize notifications: one observer
+ * for every host of a component, so its callback gets them all at once, where
+ * an observer per host calls back once per host.
  */
 export class LayoutPass<T> {
 	private _pending = new Set<T>();
@@ -44,6 +45,49 @@ export class LayoutPass<T> {
 	flush = (): void => this._flush();
 
 	private _flush = (): void => {
+		if (!this._pending.size) return;
+		const hosts = [...this._pending];
+		this._pending.clear();
+		this._run(hosts);
+	};
+}
+
+/**
+ * Work for many hosts at the next animation frame, in one callback.
+ *
+ * A host that asks for its own frame gets its own callback, and the browser
+ * runs the microtasks between two callbacks: a Lit render of the host before
+ * lands between them, so each host reads a layout that the one before it has
+ * just changed. One frame for all of them lets `run` read for every host
+ * first and write after, so the page lays out once.
+ *
+ * Like LayoutPass above, but at the next animation frame instead of the next
+ * microtask, for work that waits for the frame, such as measuring after a
+ * resize or a first render. A hidden tab runs no frames, so the pass waits
+ * until the tab shows again.
+ */
+export class FramePass<T> {
+	private _pending = new Set<T>();
+	private _frame: number | null = null;
+
+	/** @param run gets every host that asked, in the order they asked. It must
+	 *  not throw: the pass has already let go of its hosts, so one that throws
+	 *  drops the rest of that pass. */
+	constructor(private _run: (hosts: T[]) => void) {}
+
+	/** Adds a host to the next frame. */
+	schedule(host: T): void {
+		this._pending.add(host);
+		this._frame ??= requestAnimationFrame(this._flush);
+	}
+
+	/** Takes a host out of the next frame, when it left the page. */
+	cancel(host: T): void {
+		this._pending.delete(host);
+	}
+
+	private _flush = (): void => {
+		this._frame = null;
 		if (!this._pending.size) return;
 		const hosts = [...this._pending];
 		this._pending.clear();
@@ -130,48 +174,5 @@ export function sharedResizeObserver<T extends object>(
 			}
 			targetsOf.delete(host);
 		},
-	};
-}
-
-/**
- * Work for many hosts at the next animation frame, in one callback.
- *
- * A host that asks for its own frame gets its own callback, and the browser
- * runs the microtasks between two callbacks: a Lit render of the host before
- * lands between them, so each host reads a layout that the one before it has
- * just changed. One frame for all of them lets `run` read for every host
- * first and write after, so the page lays out once.
- *
- * Like LayoutPass above, but at the next animation frame instead of the next
- * microtask, for work that waits for the frame, such as measuring after a
- * resize or a first render. A hidden tab runs no frames, so the pass waits
- * until the tab shows again.
- */
-export class FramePass<T> {
-	private _pending = new Set<T>();
-	private _frame: number | null = null;
-
-	/** @param run gets every host that asked, in the order they asked. It must
-	 *  not throw: the pass has already let go of its hosts, so one that throws
-	 *  drops the rest of that pass. */
-	constructor(private _run: (hosts: T[]) => void) {}
-
-	/** Adds a host to the next frame. */
-	schedule(host: T): void {
-		this._pending.add(host);
-		this._frame ??= requestAnimationFrame(this._flush);
-	}
-
-	/** Takes a host out of the next frame, when it left the page. */
-	cancel(host: T): void {
-		this._pending.delete(host);
-	}
-
-	private _flush = (): void => {
-		this._frame = null;
-		if (!this._pending.size) return;
-		const hosts = [...this._pending];
-		this._pending.clear();
-		this._run(hosts);
 	};
 }

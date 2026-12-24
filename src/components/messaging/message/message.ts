@@ -71,26 +71,26 @@
  * `ai` labels a message an AI wrote, so nobody has to guess whether a person
  * answered.
  *
- * `editing` turns the message into a field with its text, in its own place,
- * as in Slack and Mattermost: you see what you edit among what was said
- * around it, and what you were writing in the composer stays there. Set it on
- * `edit`. The field grows with the text up to ten lines, with "Bewaar" and
- * "Annuleer" under it. Enter saves and Shift+Enter starts a new line, as in
- * the composer, and Escape cancels. Saving fires `edit-save` with the text in
- * `detail.value`, as the user typed it: put the new text in the message
- * there. The message then takes `editing` away itself, unless you cancel the
- * event, for instance when saving failed. Canceling fires `edit-cancel`, as
- * does saving the same text. Empty text is not saved: delete the message
- * instead. If your composer writes with an nldd-rich-text-editor, put the
- * same editor in `editor`, with the same toolbar: the message fills it with
- * the text, as markdown, sets its toolbar to `sm` as the composer does, and
- * uses it in place of its plain field, so a message is edited as it was
- * written. A web address comes back between angle brackets, `<https://…>`,
- * with `http://` before one that starts with `www.`. The text comes from what the message shows: a mention you render
- * as a link or as text comes back as that, not as a mention. While it is `editing`, its actions, its reactions, its footer and
- * the line of `unsent` step aside, and a bubble gives up its surface, so the
- * field has the width it can get. Focus goes back to the message afterwards,
- * so Tab goes on from there.
+ * `editing` turns the message into a field with its text, in its own place, as
+ * in Slack and Mattermost: you see what you edit among what was said around it,
+ * and what you were writing in the composer stays there. Set it on `edit`. The
+ * field grows with the text up to ten lines, with "Bewaar" and "Annuleer" under
+ * it. Enter saves and Shift+Enter starts a new line, as in the composer, and
+ * Escape cancels. Saving fires `edit-save` with the text in `detail.value`, as
+ * the user typed it: put the new text in the message there. The message then
+ * takes `editing` away itself, unless you cancel the event, for instance when
+ * saving failed. Canceling fires `edit-cancel`, as does saving the same text.
+ * Empty text is not saved: delete the message instead. If your composer writes
+ * with an nldd-rich-text-editor, put the same editor in `editor`, with the same
+ * toolbar: the message fills it with the text, as markdown, sets its toolbar to
+ * `sm` as the composer does, and uses it in place of its plain field, so a
+ * message is edited as it was written. A web address comes back between angle
+ * brackets, `<https://…>`, with `http://` before one that starts with `www.`.
+ * The text comes from what the message shows: a mention you render as a link or
+ * as text comes back as that, not as a mention. While it is `editing`, its
+ * actions, its reactions, its footer and the line of `unsent` step aside, and a
+ * bubble gives up its surface, so the field has the width it can get. Focus
+ * goes back to the message afterwards, so Tab goes on from there.
  *
  * What you can do with a message is a fixed set, so it looks and reads the
  * same in every app. List the ones that apply in `actions`, in any order: the
@@ -218,7 +218,7 @@ import { getOverflowAncestors } from '@floating-ui/dom';
 import { customElement } from '../../../utilities/custom-element.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { langOf } from '../../../utilities/context-carry.js';
-import { dateTimeFormat, dateTimeValue, hasTime, parseDateTime } from '../../../utilities/language-format.js';
+import { dateTimeValue, timeText } from '../../../utilities/language-format.js';
 import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/clipboard.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
 import { focusAsLastInput, focusIsFree, focusIsNowhere } from '../../../utilities/focus-return.js';
@@ -232,6 +232,7 @@ import { styleState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/markdown-from-html.js';
 import { toPlainHtml, toPlainText } from '../../../utilities/plain-html-from-nodes.js';
+import { attachmentName, slottedAttachments } from '../../../utilities/attachment-slot.js';
 import { nlddMessageTranslations } from './message.i18n.js';
 import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter, toggleReaction } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
@@ -887,11 +888,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 */
 	get _spokenText(): string {
 		if (this.deleted) return this._t('components.message.deleted-text');
-		const attachments = [...this.querySelectorAll(':scope > nldd-attachment[slot="attachments"], :scope > [slot="attachments"] nldd-attachment')]
-			.map((attachment) => {
-				const { alt, text } = attachment as Partial<NLDDAttachment>;
-				return alt || attachment.getAttribute('alt') || text || attachment.getAttribute('text') || '';
-			});
+		const attachments = slottedAttachments(this)
+			.map((attachment) => (attachment as Partial<NLDDAttachment>).alt || attachment.getAttribute('alt') || attachmentName(attachment));
 		return [...attachments.filter(Boolean).map((name) => `${name}.`), toPlainText(this._content)].join(' ').trim();
 	}
 
@@ -1016,9 +1014,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The time of `datetime`, as the language of the page writes it. */
 	get _time(): string {
-		const date = hasTime(this.datetime) ? parseDateTime(this.datetime) : null;
-		if (!date) return '';
-		return dateTimeFormat(this, { hour: '2-digit', minute: '2-digit' }).format(date);
+		return timeText(this, this.datetime);
 	}
 
 	/** @internal Who wrote it, as the header says it: the name, that an AI made

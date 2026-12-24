@@ -207,9 +207,9 @@ export const attachmentStyles = css`
 
 	.attachment__file-name-end {
 		max-width: 100%;
+		overflow: hidden;
 		flex-shrink: 0;
 		text-overflow: ellipsis;
-		overflow: hidden;
 	}
 
 	.attachment__supporting-text,

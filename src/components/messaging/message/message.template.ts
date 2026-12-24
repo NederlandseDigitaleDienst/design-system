@@ -5,6 +5,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
 import { dateTimeValue } from '../../../utilities/language-format.js';
+import { MAX_ROWS } from '../../../utilities/embedded-editor.js';
 import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
 
 /** Beside the message they are as light as can be; in the row, the buttons of an answer. */
@@ -161,7 +162,7 @@ function renderEditor(component: NLDDMessage): TemplateResult {
 				${component._editor ? nothing : html`
 					<nldd-multi-line-text-field
 						rows="1"
-						max-rows="10"
+						max-rows=${MAX_ROWS}
 						accessible-label=${component._t('components.message.editor-accessible-label')}
 						.value=${component._draft}
 						@input=${component._handleEditInput}
