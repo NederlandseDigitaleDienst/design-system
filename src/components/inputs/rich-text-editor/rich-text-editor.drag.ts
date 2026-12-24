@@ -216,12 +216,13 @@ class DragMove {
 	private showGhost(from: number, to: number): void {
 		const ghost = document.createElement('div');
 		ghost.className = 'cm-drag-ghost';
-		ghost.popover = 'manual';
+		// The attribute, not the `popover` property: that one came to iOS later.
+		ghost.setAttribute('popover', 'manual');
 		// Show a mention as plain @Name — drop the markdown link wrapper and user id.
 		ghost.textContent = stripSentinels(this.view.state.sliceDoc(from, to)).replace(MENTION_TOKEN_RE, '$1');
 		this.view.dom.appendChild(ghost);
-		ghost.showPopover();
 		this.ghost = ghost;
+		ghost.showPopover();
 	}
 
 	private moveGhost(x: number, y: number): void {
