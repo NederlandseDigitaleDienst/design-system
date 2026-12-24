@@ -19,80 +19,41 @@ const BLOCKS = 'h1, h2, h3, h4, h5, h6, p, hr, ul, ol, dl, blockquote, figure, d
 /** What stands apart from the words before and after it. */
 const APART = `${BLOCKS}, br, div, li, dt, dd, th, td, caption, figcaption, summary`;
 
-function contentOf(element: Element): Node[] {
-	if (element instanceof HTMLSlotElement) {
-		const assigned = element.assignedNodes({ flatten: true });
-		return assigned.length ? assigned : [...element.childNodes];
+/**
+ * What these nodes say, as HTML without anything of the page: no classes,
+ * styles, controls or components, for the clipboard or for `toMarkdown()`. Of a
+ * component it takes what is drawn, through its shadow root. The box of a task is
+ * the character for it, or with `tasks` a checkbox, which `toMarkdown()` writes
+ * as `[x]`.
+ */
+export function toPlainHtml(nodes: Iterable<Node>, { tasks = false } = {}): DocumentFragment {
+	const content = convertAll(nodes);
+	for (const box of content.querySelectorAll('input')) {
+		if (!tasks || !box.closest('li')) box.replaceWith(box.checked ? '☑ ' : '☐ ');
 	}
-	return [...(element.shadowRoot ?? element).childNodes];
+	return content;
 }
 
-/** `content` in an element, except that a block does not go into a paragraph. */
-function wrap(name: string, content: DocumentFragment): Element | DocumentFragment {
-	if (name === 'p' && content.querySelector(`${BLOCKS}, div`)) return content;
-	const element = document.createElement(name);
-	element.append(content);
-	return element;
+/** What these nodes say as one line of text, for a voice: an image says its
+ *  `alt`. */
+export function toPlainText(nodes: Iterable<Node>): string {
+	const words = (node: Node): string => {
+		if (node.nodeType === Node.TEXT_NODE) return node.textContent!;
+		if (node instanceof HTMLImageElement) return ` ${node.alt} `;
+		const text = [...node.childNodes].map(words).join('');
+		return node instanceof Element && node.matches(APART) ? ` ${text} ` : text;
+	};
+	return words(toPlainHtml(nodes)).replace(/\s+/g, ' ').trim();
 }
 
-function code(element: Element, language: string): Element {
-	const block = document.createElement('pre');
-	const inner = document.createElement('code');
-	if (language) inner.className = `language-${language}`;
-	inner.textContent = codeText(element).replace(/^\n|\n$/g, '');
-	block.append(inner);
-	return block;
+function convertAll(nodes: Iterable<Node>): DocumentFragment {
+	return fragmentOf([...nodes].map(convert).filter((node) => node !== null));
 }
-
-/** The line breaks in an attribute are written ones; in HTML they are a space. */
-function lines(text: string): DocumentFragment {
-	const fragment = document.createDocumentFragment();
-	text.split(/\r?\n/).forEach((line, index) => fragment.append(...(index ? [document.createElement('br'), line] : [line])));
-	return fragment;
-}
-
-/** The components whose shadow root says something else than what they mean. */
-const COMPONENTS: Record<string, (element: Element) => Node> = {
-	'nldd-text': (element) => wrap('p', element.textContent!.trim() ? convertAll(element.childNodes) : lines(element.getAttribute('text') ?? '')),
-	'nldd-link': (element) => {
-		const content = element.textContent!.trim() ? convertAll(element.childNodes) : lines(element.getAttribute('text') ?? '');
-		const href = element.getAttribute('href');
-		if (!href || content.querySelector('a')) return content;
-		const link = wrap('a', content) as HTMLAnchorElement;
-		try { setAddress(link, 'href', href); } catch { /* No address. */ }
-		return link;
-	},
-	'nldd-code-viewer': (element) => code(element, element.getAttribute('language') ?? ''),
-	'nldd-table': (element) => {
-		// Its own rows, not those of a table in a cell.
-		const rows = [...element.querySelectorAll('nldd-table-row')].filter((row) => row.closest('nldd-table') === element);
-		return wrap('table', fragmentOf(rows.map((row) => wrap('tr', fragmentOf([...row.children].map((cell) => wrap(row.slot === 'header' ? 'th' : 'td', convertAll([cell]))))))));
-	},
-};
 
 function fragmentOf(nodes: Node[]): DocumentFragment {
 	const fragment = document.createDocumentFragment();
 	fragment.append(...nodes);
 	return fragment;
-}
-
-/** The whole address, since the text is read on another page. A link gets
- *  none that runs or holds a page of its own; an image may show a `data:` one. */
-function setAddress(element: Element, name: string, value: string): void {
-	// No address is none: never the address of the page it is on.
-	if (!value.trim()) return;
-	const { href, protocol } = new URL(value, document.baseURI);
-	const safe = name === 'href' ? sanitizeUrl(href) : protocol === 'javascript:' ? null : href;
-	if (safe) element.setAttribute(name, safe);
-}
-
-/** Bold that draws nothing, as the `<b>` Google Docs puts around all it
- *  copies: no heavier than what is around it. */
-function addsNoWeight(element: Element): boolean {
-	if (element.id.startsWith('docs-internal-guid')) return true;
-	const weight = Number(getComputedStyle(element).fontWeight);
-	const around = element.parentElement && Number(getComputedStyle(element.parentElement).fontWeight);
-	return Boolean(weight && around) && weight <= around!;
 }
 
 function convert(node: Node): Node | null {
@@ -134,33 +95,72 @@ function convert(node: Node): Node | null {
 	return kept;
 }
 
-function convertAll(nodes: Iterable<Node>): DocumentFragment {
-	return fragmentOf([...nodes].map(convert).filter((node) => node !== null));
+/** The components whose shadow root says something else than what they mean. */
+const COMPONENTS: Record<string, (element: Element) => Node> = {
+	'nldd-text': (element) => wrap('p', element.textContent!.trim() ? convertAll(element.childNodes) : lines(element.getAttribute('text') ?? '')),
+	'nldd-link': (element) => {
+		const content = element.textContent!.trim() ? convertAll(element.childNodes) : lines(element.getAttribute('text') ?? '');
+		const href = element.getAttribute('href');
+		if (!href || content.querySelector('a')) return content;
+		const link = wrap('a', content) as HTMLAnchorElement;
+		try { setAddress(link, 'href', href); } catch { /* No address. */ }
+		return link;
+	},
+	'nldd-code-viewer': (element) => code(element, element.getAttribute('language') ?? ''),
+	'nldd-table': (element) => {
+		// Its own rows, not those of a table in a cell.
+		const rows = [...element.querySelectorAll('nldd-table-row')].filter((row) => row.closest('nldd-table') === element);
+		return wrap('table', fragmentOf(rows.map((row) => wrap('tr', fragmentOf([...row.children].map((cell) => wrap(row.slot === 'header' ? 'th' : 'td', convertAll([cell]))))))));
+	},
+};
+
+/** `content` in an element, except that a block does not go into a paragraph. */
+function wrap(name: string, content: DocumentFragment): Element | DocumentFragment {
+	if (name === 'p' && content.querySelector(`${BLOCKS}, div`)) return content;
+	const element = document.createElement(name);
+	element.append(content);
+	return element;
 }
 
-/**
- * What these nodes say, as HTML without anything of the page: no classes,
- * styles, controls or components, for the clipboard or for `toMarkdown()`. Of a
- * component it takes what is drawn, through its shadow root. The box of a task is
- * the character for it, or with `tasks` a checkbox, which `toMarkdown()` writes
- * as `[x]`.
- */
-export function toPlainHtml(nodes: Iterable<Node>, { tasks = false } = {}): DocumentFragment {
-	const content = convertAll(nodes);
-	for (const box of content.querySelectorAll('input')) {
-		if (!tasks || !box.closest('li')) box.replaceWith(box.checked ? '☑ ' : '☐ ');
+/** The line breaks in an attribute are written ones; in HTML they are a space. */
+function lines(text: string): DocumentFragment {
+	const fragment = document.createDocumentFragment();
+	text.split(/\r?\n/).forEach((line, index) => fragment.append(...(index ? [document.createElement('br'), line] : [line])));
+	return fragment;
+}
+
+/** The whole address, since the text is read on another page. A link gets
+ *  none that runs or holds a page of its own; an image may show a `data:` one. */
+function setAddress(element: Element, name: string, value: string): void {
+	// No address is none: never the address of the page it is on.
+	if (!value.trim()) return;
+	const { href, protocol } = new URL(value, document.baseURI);
+	const safe = name === 'href' ? sanitizeUrl(href) : protocol === 'javascript:' ? null : href;
+	if (safe) element.setAttribute(name, safe);
+}
+
+function code(element: Element, language: string): Element {
+	const block = document.createElement('pre');
+	const inner = document.createElement('code');
+	if (language) inner.className = `language-${language}`;
+	inner.textContent = codeText(element).replace(/^\n|\n$/g, '');
+	block.append(inner);
+	return block;
+}
+
+function contentOf(element: Element): Node[] {
+	if (element instanceof HTMLSlotElement) {
+		const assigned = element.assignedNodes({ flatten: true });
+		return assigned.length ? assigned : [...element.childNodes];
 	}
-	return content;
+	return [...(element.shadowRoot ?? element).childNodes];
 }
 
-/** What these nodes say as one line of text, for a voice: an image says its
- *  `alt`. */
-export function toPlainText(nodes: Iterable<Node>): string {
-	const words = (node: Node): string => {
-		if (node.nodeType === Node.TEXT_NODE) return node.textContent!;
-		if (node instanceof HTMLImageElement) return ` ${node.alt} `;
-		const text = [...node.childNodes].map(words).join('');
-		return node instanceof Element && node.matches(APART) ? ` ${text} ` : text;
-	};
-	return words(toPlainHtml(nodes)).replace(/\s+/g, ' ').trim();
+/** Bold that draws nothing, as the `<b>` Google Docs puts around all it
+ *  copies: no heavier than what is around it. */
+function addsNoWeight(element: Element): boolean {
+	if (element.id.startsWith('docs-internal-guid')) return true;
+	const weight = Number(getComputedStyle(element).fontWeight);
+	const around = element.parentElement && Number(getComputedStyle(element.parentElement).fontWeight);
+	return Boolean(weight && around) && weight <= around!;
 }

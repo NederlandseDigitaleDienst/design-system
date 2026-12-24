@@ -137,6 +137,9 @@ type Kind = keyof typeof OPENS;
  *  renderer decides whether a sign of markup opens or closes. */
 const isWordLike = (character?: string) => character !== undefined && character !== '' && !/^[\s\p{P}\p{S}]/u.test(character);
 
+/** An e-mail address a renderer makes a link of, as marked does, at the start of a text. */
+const EMAIL_START = /^[A-Za-z0-9._+-]+@[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+/;
+
 /**
  * Bold, italic, struck or marked text, with its signs marked for `settle()`.
  * With `underscore`, bold or italic is written with `_`. A mark ends with its
@@ -157,8 +160,8 @@ export function signed(text: string, sign: string, underscore = false, inBracket
 	return `${lead}${OPENS[kind]}${written}${words}${written}${CLOSES[kind]}${tail}`;
 }
 
-/** An e-mail address a renderer makes a link of, as marked does, at the start of a text. */
-const EMAIL_START = /^[A-Za-z0-9._+-]+@[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+/;
+/** A script written without spaces, where a word has no end to find. */
+const NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
 
 /**
  * A sign against a letter or a digit outside it, with punctuation inside it,
@@ -421,6 +424,3 @@ export function settle(text: string): string {
 	}
 	return parts.map((part, at) => (spaces.has(at) ? ' ' : '') + (prefix.get(at) ?? '') + (isMarker(part) ? '' : part) + (suffix.get(at) ?? '')).join('');
 }
-
-/** A script written without spaces, where a word has no end to find. */
-const NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
