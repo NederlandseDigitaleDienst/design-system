@@ -343,10 +343,15 @@ describe('nldd-attachment', () => {
 			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
 			await customElements.whenDefined('nldd-multi-line-text-field');
 			await el.updateComplete;
-			const focused = vi.spyOn(field(), 'focusAtEnd');
-			await open();
-			await vi.waitFor(() => expect(focused).toHaveBeenCalledWith({ preventScroll: true }));
-			expect(field().hasAttribute('autofocus')).toBe(false);
+			// The sheet and its field are only made as it opens.
+			const focused = vi.spyOn(customElements.get('nldd-multi-line-text-field')!.prototype, 'focusAtEnd');
+			try {
+				await open();
+				await vi.waitFor(() => expect(focused).toHaveBeenCalledWith({ preventScroll: true }));
+				expect(field().hasAttribute('autofocus')).toBe(false);
+			} finally {
+				focused.mockRestore();
+			}
 		});
 
 		it('opens with the alt there is, also after what was typed and canceled', async () => {
@@ -399,19 +404,30 @@ describe('nldd-attachment', () => {
 
 		it('renders its sheet in body, so the notifications of the page can come along, and takes it away with itself', async () => {
 			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
-			expect($('nldd-sheet')).toBeNull();
-			expect(sheet().getRootNode()).toBe(document);
 			el.setAttribute('lang', 'fy');
 			await open();
+			expect($('nldd-sheet')).toBeNull();
+			expect(sheet().getRootNode()).toBe(document);
 			expect(sheet().closest('[lang]')!.getAttribute('lang')).toBe('fy');
 			el.describable = false;
 			await el.updateComplete;
 			expect(document.querySelector('nldd-sheet')).toBeNull();
 			el.describable = true;
 			await el.updateComplete;
-			expect(sheet().open).toBe(false);
+			await open();
 			el.remove();
 			expect(document.querySelector('nldd-sheet')).toBeNull();
+		});
+
+		it('makes its sheet only when the ALT button is pressed, and opens it with its animation', async () => {
+			el = await fixture(`<nldd-attachment text="Vlinder.jpg" src="${IMAGE}" describable></nldd-attachment>`);
+			await el.updateComplete;
+			// A tile of each image would hold a whole sheet with its observers.
+			expect(document.querySelector('nldd-sheet')).toBeNull();
+			altButton()!.click();
+			await vi.waitFor(() => expect(sheet().open).toBe(true));
+			const dialog = sheet().shadowRoot!.querySelector('dialog')!;
+			expect(dialog.getAnimations().length).toBeGreaterThan(0);
 		});
 
 		it('brings its sheet back when it is moved, with the alt there is', async () => {
@@ -430,7 +446,11 @@ describe('nldd-attachment', () => {
 		it('gives each sheet a title of its own to follow', async () => {
 			const wrapper = await fixture<HTMLDivElement>(`<div><nldd-attachment text="A.jpg" src="${IMAGE}" describable></nldd-attachment><nldd-attachment text="B.jpg" src="${IMAGE}" describable></nldd-attachment></div>`);
 			el = wrapper.querySelector('nldd-attachment')!;
-			await Promise.all([...wrapper.querySelectorAll<NLDDAttachment>('nldd-attachment')].map((attachment) => attachment.updateComplete));
+			for (const attachment of wrapper.querySelectorAll<NLDDAttachment>('nldd-attachment')) {
+				await attachment.updateComplete;
+				attachment.shadowRoot!.querySelector<HTMLElement>('.attachment__alt-button nldd-button')!.click();
+			}
+			await vi.waitFor(() => expect(document.querySelectorAll('nldd-top-title-bar').length).toBe(2));
 			const ids = [...document.querySelectorAll('nldd-top-title-bar')].map((bar) => bar.getAttribute('collapse-anchor'));
 			expect(new Set(ids).size).toBe(2);
 			for (const id of ids) expect(document.getElementById(id!)).not.toBeNull();

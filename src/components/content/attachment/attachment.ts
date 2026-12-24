@@ -181,6 +181,11 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	 *  page behind it, inert. */
 	private _sheetRoot: HTMLElement | null = null;
 
+	/** Whether the sheet is made: on the first press of the alt button, and
+	 *  from then on, so it closes with its animation. Not before: a tile of each
+	 *  image would hold a whole sheet with its field and observers. */
+	private _sheetMade = false;
+
 	/** @internal The id of the title in the sheet, which the title bar follows. */
 	readonly _describeTitleId = `attachment-describe-title-${++describeTitles}`;
 
@@ -226,6 +231,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		nameObserver.unobserveAll(this);
 		this._observedName = null;
 		this._describing = false;
+		this._sheetMade = false;
 		this._renderSheet();
 	}
 
@@ -239,7 +245,10 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		this.alt ??= '';
 		super.willUpdate(changed);
 		// Its sheet goes with it, and would open again by itself when it comes back.
-		if (changed.has('describable') && !this.describable) this._describing = false;
+		if (changed.has('describable') && !this.describable) {
+			this._describing = false;
+			this._sheetMade = false;
+		}
 		if (changed.has('describable') && this.describable) void loadDescribe();
 		if (this._showsAlt) void loadAlt();
 		this._focused = this.shadowRoot?.activeElement ?? null;
@@ -252,10 +261,10 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		if (this._focused && this.isConnected && !this._focused.isConnected) this._handOnFocus();
 	}
 
-	/** Renders the sheet in `<body>` while the attachment is describable and on
-	 *  the page, and takes it away otherwise. */
+	/** Renders the sheet in `<body>` once it is made, while the attachment is
+	 *  describable and on the page, and takes it away otherwise. */
 	private _renderSheet(): void {
-		if (!this.describable || !this.isConnected) {
+		if (!this._sheetMade || !this.describable || !this.isConnected) {
 			if (!this._sheetRoot) return;
 			render(nothing, this._sheetRoot);
 			this._sheetRoot.remove();
@@ -327,6 +336,13 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	 *  once here, and not on every render: what someone types stays. */
 	_handleDescribe = async (): Promise<void> => {
 		await loadDescribe();
+		// Made closed and opened after its first render: a sheet that is open as
+		// it comes into the page skips its animation.
+		if (!this._sheetMade) {
+			this._sheetMade = true;
+			this._renderSheet();
+			await this._sheetRoot?.querySelector<LitElement>('nldd-sheet')?.updateComplete;
+		}
 		await this.updateComplete;
 		if (this._field) this._field.value = this.alt;
 		if (this._sheetRoot) carryContext(this._sheetRoot, this);
