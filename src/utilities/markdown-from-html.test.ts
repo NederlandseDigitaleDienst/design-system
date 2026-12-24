@@ -114,6 +114,27 @@ describe('toMarkdown', () => {
 		expect(performance.now() - start).toBeLessThan(200);
 	});
 
+	// Twice the lines may take about twice as long, not four times: the time is
+	// compared with itself, so a slow machine slows both.
+	it('takes twice as long for twice the lines, not four times, as a pasted log or chat', () => {
+		const lines = (count: number) => `<p>${Array.from({ length: count }, (_, at) => `regel *${at}* met <b>vet</b>`).join('<br>')}</p>`;
+		const time = (html: string, escape: boolean) => {
+			const template = document.createElement('template');
+			template.innerHTML = html;
+			const runs = [0, 1, 2, 3, 4].map(() => {
+				const start = performance.now();
+				toMarkdown(template.content, { escape });
+				return performance.now() - start;
+			});
+			return runs.sort((a, b) => a - b)[2];
+		};
+		for (const escape of [false, true]) {
+			const once = time(lines(2000), escape);
+			const twice = time(lines(4000), escape);
+			expect(twice / once, `escape: ${escape}`).toBeLessThan(3);
+		}
+	});
+
 	it('keeps the spaces of code in a heading after a backtick in its text', () => {
 		expect(convert('<h2>tick ` dan <code>x  y</code><br>en ``` los</h2>')).toBe('## tick \\` dan `x  y` en \\`\\`\\` los');
 	});

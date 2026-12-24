@@ -379,9 +379,10 @@ function cellText(cell: Element, escape: boolean): string {
 
 function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touches: Touches = {}, signs: ReadonlySet<string> = new Set()): string {
 	let out = '';
+	let last = '';
 	const all = [...nodes];
 	let previous: { node: Node; text: string } | undefined;
-	const next = (from: number) => all.slice(from).find(writes);
+	const around = surroundings(all, touches);
 	for (let index = 0; index < all.length; index += 1) {
 		const node = all[index];
 		let text = '';
@@ -390,15 +391,10 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		// not bold twice.
 		const same = [node];
 		while (sign && all[index + 1] && isElement(all[index + 1]) && SIGNS[(all[index + 1] as Element).localName] === sign) same.push(all[index += 1]);
-		const following = all.slice(index + 1).map((node) => node.textContent).join('') + (touches.following ?? '');
-		const after = next(index + 1);
-		// Spaces and line breaks at the edge of bold or a link go outside it, so
-		// with only those after it a text ends against what comes after the bold.
-		// So does an element with only spaces in it, as `<b> </b>` from a word
-		// processor: they go outside it as well.
-		const blank = (node: Node) => !writes(node) || (isElement(node) ? isBlankElement(node) : !node.textContent!.trim());
-		const wrapStart = touches.wrapStart && all.slice(0, index).every(blank);
-		const wrapEnd = touches.wrapEnd && all.slice(index + 1).every(blank);
+		const following = around.following(index + 1);
+		const after = around.writer(index + 1);
+		const wrapStart = touches.wrapStart && around.blankBefore(index);
+		const wrapEnd = touches.wrapEnd && around.blankFrom(index + 1);
 		const edges = {
 			start: previous && !wrapStart ? writtenEdge(previous.node, previous.text) : touches.start,
 			end: after && !wrapEnd ? edge(after, false) : touches.end,
@@ -436,14 +432,64 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 				text = escape ? escapeMarkdown(collapsed, inBrackets, edges) : collapsed;
 			} else if (isElement(node)) text = inlineElement(node, escape, inBrackets, edges, signs);
 		}
-		// With a sign right before it a link is an image.
-		if (text.startsWith('[') && out.endsWith('!')) out = `${out.slice(0, -1)}\\!`;
+		// With a sign right before it a link is an image. The last part is kept
+		// apart, as reading the end of the whole would join it again each time.
+		if (text.startsWith('[') && last.endsWith('!')) last = `${last.slice(0, -1)}\\!`;
 		// Whitespace collapses across elements too.
-		if (/^ /.test(text) && /\s$/.test(out)) text = text.slice(1);
-		out += text;
+		if (/^ /.test(text) && /\s$/.test(last)) text = text.slice(1);
+		if (text) {
+			out += last;
+			last = text;
+		}
 		if (text) previous = { node: all[index], text };
 	}
-	return out;
+	return out + last;
+}
+
+/** What surrounds each node of `all`, worked out once from both ends: asked
+ *  of every node it would read all the others again, and a page pasted with a
+ *  few thousand lines took seconds.
+ *
+ *  - `following(i)`: the text from node `i` on, and what follows the nodes.
+ *  - `writer(i)`: the first node from `i` on that writes anything.
+ *  - `blankBefore(i)` and `blankFrom(i)`: whether the nodes before `i`, or
+ *    from `i` on, write no more than spaces. Spaces and line breaks at the
+ *    edge of bold or a link go outside it, so with only those after it a text
+ *    ends against what comes after the bold. So does an element with only
+ *    spaces in it, as `<b> </b>` from a word processor. */
+function surroundings(all: Node[], touches: Touches) {
+	const count = all.length;
+	const following: string[] = [];
+	const writer: (Node | undefined)[] = [];
+	following[count] = touches.following ?? '';
+	for (let at = count - 1; at >= 0; at -= 1) {
+		following[at] = (all[at].textContent ?? '') + following[at + 1];
+		writer[at] = writes(all[at]) ? all[at] : writer[at + 1];
+	}
+	const blank = (node: Node) => !writes(node) || (isElement(node) ? isBlankElement(node) : !node.textContent!.trim());
+	let blanks: boolean[] | undefined;
+	const blankAt = (at: number) => (blanks ??= all.map(blank))[at];
+	let before: boolean[] | undefined;
+	let from: boolean[] | undefined;
+	return {
+		following: (at: number) => following[at],
+		writer: (at: number) => writer[at],
+		blankBefore(at: number): boolean {
+			if (!before) {
+				before = [true];
+				for (let i = 0; i < count; i += 1) before[i + 1] = before[i] && blankAt(i);
+			}
+			return before[at];
+		},
+		blankFrom(at: number): boolean {
+			if (!from) {
+				from = [];
+				from[count] = true;
+				for (let i = count - 1; i >= 0; i -= 1) from[i] = blankAt(i) && from[i + 1];
+			}
+			return from[at];
+		},
+	};
 }
 
 /** A line break, or an element that writes no more than spaces. */
