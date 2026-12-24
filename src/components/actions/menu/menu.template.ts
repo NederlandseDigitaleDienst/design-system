@@ -1,16 +1,17 @@
 import { html, nothing } from 'lit';
 import type { NLDDMenuItem, NLDDMenu, NLDDMenuGroup } from './menu.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { linkHintKey } from '../../../utilities/link-hint.js';
-import { renderBold, renderQueryMark } from '../../../utilities/render-marked.js';
+import { renderBold, renderQueryMark } from '../../../utilities/query-mark.js';
 
-export type MenuVariant = 'menu' | 'listbox' | 'navigation';
+export type MenuVariant = 'menu' | 'listbox' | 'navigation' | 'popover';
 
 const menuRoleMap = {
 	menu: 'menu',
 	listbox: 'listbox',
 	navigation: 'list',
+	popover: 'dialog',
 } as const;
 
 // A navigation menu is a list of links. The list item is the nldd-menu-item
@@ -122,7 +123,7 @@ export function menuItemTemplate(this: NLDDMenuItem, variant: MenuVariant | null
 	// around you, and an item sitting on its own cannot make that true: it is
 	// then a button, and says so. aria-checked and aria-selected fall away with
 	// it, both being part of the same promise.
-	const role = variant && variant !== 'navigation' ? itemRoleMap[this.type][variant] : nothing;
+	const role = variant && variant !== 'navigation' && variant !== 'popover' ? itemRoleMap[this.type][variant] : nothing;
 	const hasSubmenu = this._hasSubmenu;
 	// A plain button item with an href renders as a real link. Submenu openers,
 	// checkbox/radio items, and disabled items keep the button — they need its
@@ -196,7 +197,7 @@ export function menuItemTemplate(this: NLDDMenuItem, variant: MenuVariant | null
 				?disabled=${this.disabled}
 				aria-checked=${hasCheckState ? String(this.selected) : nothing}
 				aria-selected=${variant === 'listbox' ? String(this.selected) : nothing}
-				aria-haspopup=${hasSubmenu && variant !== 'navigation' ? 'menu' : nothing}
+				aria-haspopup=${hasSubmenu && variant !== 'navigation' ? (this._submenuEl?.variant === 'popover' ? 'dialog' : 'menu') : nothing}
 				aria-expanded=${hasSubmenu ? String(this._submenuOpen) : nothing}
 				aria-controls=${hasSubmenu && this._submenuEl?.id ? this._submenuEl.id : nothing}
 				.popoverTargetElement=${this._submenuEl}

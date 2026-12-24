@@ -1,5 +1,19 @@
 {
 	"components.date-field.cancel-action": {"last":"0.23.0","use":"components.date-field.confirm-action"},
 	"components.split-button.menu-action": {"last":"0.15.0","use":"components.split-button.show-options-action"},
+	"components.text-editor.annotation-count-label": {"last":"0.33.0","use":"components.rich-text-editor.annotation-count-label"},
+	"components.text-editor.annotation-plural-lowercase": {"last":"0.33.0","use":"components.rich-text-editor.annotation-plural-lowercase"},
+	"components.text-editor.annotation-singular-lowercase": {"last":"0.33.0","use":"components.rich-text-editor.annotation-singular-lowercase"},
+	"components.text-editor.code-copy-failure-text": {"last":"0.33.0","use":"components.rich-text-editor.code-copy-failure-text"},
+	"components.text-editor.code-copy-success-text": {"last":"0.33.0","use":"components.rich-text-editor.code-copy-success-text"},
+	"components.text-editor.copy-code-action": {"last":"0.33.0","use":"components.rich-text-editor.copy-code-action"},
+	"components.text-editor.open-in-new-tab-label": {"last":"0.33.0","use":"components.rich-text-editor.open-in-new-tab-label"},
+	"components.text-editor.task-done-label": {"last":"0.33.0","use":"components.rich-text-editor.task-done-label"},
+	"components.text-editor.task-open-label": {"last":"0.33.0","use":"components.rich-text-editor.task-open-label"},
+	"components.text-editor.typeahead-no-results-text": {"last":"0.33.0","use":"components.rich-text-editor.typeahead-no-results-text"},
+	"components.text-editor.typeahead-one-result-text": {"last":"0.33.0","use":"components.rich-text-editor.typeahead-one-result-text"},
+	"components.text-editor.typeahead-results-text": {"last":"0.33.0","use":"components.rich-text-editor.typeahead-results-text"},
+	"components.text-editor.typeahead-start-typing-text": {"last":"0.33.0","use":"components.rich-text-editor.typeahead-start-typing-text"},
+	"components.text-editor.variable-empty-text": {"last":"0.33.0","use":"components.rich-text-editor.variable-empty-text"},
 	"components.time-field.cancel-action": {"last":"0.23.0","use":"components.time-field.confirm-action"}
 }

@@ -63,6 +63,49 @@ describe('nldd-text', () => {
 		expect(text.horizontalAlignment).toBe('center');
 	});
 
+	describe('alignment', () => {
+		/** The sides of the block and of its words, measured in a wide box. */
+		const sides = async (attributes: string, style = '', content = 'Kort') => {
+			const wide = await fixture<HTMLElement>(`<div style="width: 1000px; ${style}"><nldd-text style="max-width: 400px" ${attributes}><span>${content}</span></nldd-text></div>`);
+			el = wide;
+			await waitForUpdate(wide.querySelector('nldd-text')!);
+			const outer = wide.getBoundingClientRect();
+			const range = document.createRange();
+			range.selectNodeContents(wide.querySelector('span')!);
+			const words = [...range.getClientRects()].at(-1)!;
+			const block = wide.querySelector('nldd-text')!.getBoundingClientRect();
+			const round = ({ left, right }: DOMRect) => [Math.round(left - outer.left), Math.round(outer.right - right)];
+			const found = { block: round(block), words: round(words) };
+			cleanup(wide);
+			return found;
+		};
+		const long = 'Een langere tekst die over meer regels loopt. '.repeat(4);
+
+		it('moves the block, also past its max-width and in a flex or grid box', async () => {
+			for (const style of ['', 'display: flex; flex-direction: column', 'display: grid', 'display: flex']) {
+				for (const content of ['Kort', long]) {
+					const { block, words } = await sides('horizontal-alignment="center"', style, content);
+					expect(Math.abs(block[0] - block[1]), `${style} ${content.length}`).toBeLessThanOrEqual(1);
+					expect(Math.abs(words[0] - words[1]), `${style} ${content.length}`).toBeLessThanOrEqual(8);
+					const right = await sides('horizontal-alignment="right"', style, content);
+					expect(right.block[1]).toBe(0);
+					expect((await sides('', style, content)).block[0]).toBe(0);
+				}
+			}
+		});
+
+		it('aligns the lines by `text-align` when it has one', async () => {
+			// In the center, with every line from the left edge of the block.
+			const centered = await sides('horizontal-alignment="center" text-align="left"', '', long);
+			expect(Math.abs(centered.block[0] - centered.block[1])).toBeLessThanOrEqual(1);
+			expect(centered.words[0]).toBe(centered.block[0]);
+			// At the left, with the words in the middle of the block.
+			const { block, words } = await sides('text-align="center"');
+			expect(block[0]).toBe(0);
+			expect(Math.abs(words[0] - (400 - (1000 - words[1])))).toBeLessThanOrEqual(2);
+		});
+	});
+
 	it('draws `text` as a paragraph', async () => {
 		el = await fixture('<nldd-text text="Toegewezen aan Yara"></nldd-text>');
 		await waitForUpdate(el);
@@ -293,6 +336,17 @@ describe('nldd-text – breaking long words', () => {
 		const style = getComputedStyle(el.querySelector('p')!);
 		expect(style.hyphens).toBe('auto');
 		expect(style.overflowWrap).toBe('anywhere');
+	});
+});
+
+describe('nldd-text – horizontal-alignment in a narrow parent', () => {
+	it.each(['block', 'flex'])('stays within its parent with a word that is longer: %s', async (display) => {
+		for (const alignment of ['center', 'right']) {
+			const parent = await fixture<HTMLElement>(`<div style="display: ${display}; flex-direction: column; width: 200px;"><nldd-text horizontal-alignment="${alignment}" text="Mail naar vergunningverleningenhandhaving@voorbeeldorganisatie.nl"></nldd-text></div>`);
+			await waitForUpdate(parent.firstElementChild as HTMLElement);
+			expect(parent.scrollWidth, alignment).toBe(200);
+			cleanup(parent);
+		}
 	});
 });
 

@@ -22,11 +22,11 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { SlotContent } from '../../../utilities/slot-content.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { breadcrumbsStyles, breadcrumbsItemStyles } from './breadcrumbs.styles.js';
 import { breadcrumbsTemplate, breadcrumbsItemTemplate } from './breadcrumbs.template.js';
 import { nlddBreadcrumbsTranslations } from './breadcrumbs.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 
 // # nldd-breadcrumbs-item
 

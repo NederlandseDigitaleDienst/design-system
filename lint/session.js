@@ -8,7 +8,7 @@
 
 import { lstatSync, readFileSync, statSync } from 'node:fs';
 import { extname, relative, resolve } from 'node:path';
-import { applyFixes, linesNaming, renameReferences } from './fix.js';
+import { applyFixes, attributesOf, linesNaming, renameReferences } from './fix.js';
 import { listenerFunctions } from './listeners.js';
 import { BUILT_IN_RULES, GROUPS, OPT_IN_GROUPS } from './rule-data.js';
 import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, inBuildDirectory, isBuiltScript, isRelevant, openProject, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
@@ -43,24 +43,26 @@ export async function fixUntilStable(linter, original, filename, options) {
 	let fixed = 0;
 	const byRule = {};
 	const renamedTags = new Map();
+	const renamedAttributes = new Set();
 	for (let pass = 0; pass < MAX_FIX_PASSES; pass++) {
 		const { findings, undecided } = await linter.lintSource(source, filename, options);
 		const change = applyFixes(source, findings);
-		if (change.fixed === 0) return { source, fixed, byRule, renamedTags, findings, undecided, unstable: false };
+		if (change.fixed === 0) return { source, fixed, byRule, renamedTags, renamedAttributes, findings, undecided, unstable: false };
 		source = change.source;
 		fixed += change.fixed;
 		for (const [rule, count] of Object.entries(change.byRule)) byRule[rule] = (byRule[rule] ?? 0) + count;
 		for (const [from, to] of change.renamedTags) renamedTags.set(from, to);
+		for (const name of change.renamedAttributes) renamedAttributes.add(name);
 	}
 	const { findings, undecided } = await linter.lintSource(source, filename, options);
-	return { source, fixed, byRule, renamedTags, findings, undecided, unstable: applyFixes(source, findings).fixed > 0 };
+	return { source, fixed, byRule, renamedTags, renamedAttributes, findings, undecided, unstable: applyFixes(source, findings).fixed > 0 };
 }
 
 const isUnread = (filename) => UNREAD_EXTENSIONS.includes(extname(filename));
 const hasOurMarkup = (source) => /<nldd-[a-z]/.test(source);
 
-/** The tag is gone from the markup; what still names it would break or stop matching. */
-function fixReferences(renamedTags, paths, root, project) {
+/** The old names are gone from the markup; what still uses them would break or stop matching. */
+function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
 	const inMarkup = project.files(DEFAULT_EXTENSIONS, paths);
 	const elsewhere = project.files(REFERENCE_EXTENSIONS, paths).filter((file) => REFERENCE_EXTENSIONS.includes(extname(file)) && !inMarkup.includes(file));
 	let fixed = 0;
@@ -78,7 +80,7 @@ function fixReferences(renamedTags, paths, root, project) {
 				fixed += change.fixed;
 				files += 1;
 			}
-			for (const line of linesNaming(change.source, renamedTags)) remaining.push(`${relative(root, filename)}:${line}`);
+			for (const line of linesNaming(change.source, renamedTags, renamedAttributes)) remaining.push(`${relative(root, filename)}:${line}`);
 		}
 	}
 	return { fixed, files, remaining };
@@ -138,6 +140,7 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	const symlinks = [];
 	const unstable = [];
 	const renamedTags = new Map();
+	const renamedInMarkup = new Set();
 	let fixed = 0;
 	let fixedFiles = 0;
 	const fixedByRule = {};
@@ -164,11 +167,13 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 				for (const [rule, count] of Object.entries(change.byRule)) fixedByRule[rule] = (fixedByRule[rule] ?? 0) + count;
 				fixedIn.push({ filename, rules: Object.keys(change.byRule) });
 				for (const [from, to] of change.renamedTags) renamedTags.set(from, to);
+				for (const name of change.renamedAttributes) renamedInMarkup.add(name);
 			}
 			results.push({ filename, source: change.source, findings: change.findings, undecided: change.undecided });
 		}
 	}
-	const references = renamedTags.size > 0 ? fixReferences(renamedTags, paths, root, project) : undefined;
+	const renamedAttributes = attributesOf(data.rules, renamedTags, renamedInMarkup);
+	const references = renamedTags.size > 0 || renamedAttributes.length > 0 ? fixReferences(renamedTags, renamedAttributes, paths, root, project) : undefined;
 	// Not in `files`: what has our markup and was not read, so the summary can say so.
 	// Counted on the markup, so a suppressed `file-not-read` does not make it read.
 	const unread = inputs.filter(({ filename, source }) => isUnread(filename) && hasOurMarkup(source)).length;

@@ -17,9 +17,9 @@ export const fileFieldStyles = css`
 		--_file-field-inline-padding: var(--semantics-controls-md-inline-padding);
 		--_file-field-value-color: var(--semantics-content-color);
 		--_file-field-text-font: var(--semantics-input-fields-md-text-font);
-		--_file-field-clear-button-padding-right: calc((var(--_file-field-min-size) - var(--semantics-controls-sm-min-size)) / 2);
-		--_file-field-nested-control-corner-radius: calc(var(--_file-field-corner-radius) - var(--_file-field-clear-button-padding-right));
-		--_file-field-more-button-padding-right: var(--_file-field-clear-button-padding-right);
+		--_file-field-nested-control-inset: calc((var(--_file-field-min-size) - var(--semantics-controls-sm-min-size)) / 2);
+		--_file-field-nested-control-corner-radius: calc(var(--_file-field-corner-radius) - var(--_file-field-nested-control-inset));
+		--_file-field-edit-button-group-is-narrow-padding-right: var(--_file-field-nested-control-inset);
 		--_file-field-validation-icon-area-padding-right: var(--_file-field-inline-padding);
 		--_file-field-validation-icon-size: var(--semantics-input-fields-md-validation-icon-size);
 		--_file-field-highlight-border-width: var(--semantics-surfaces-highlight-border-width);
@@ -35,6 +35,7 @@ export const fileFieldStyles = css`
 		--_file-field-file-icon-size: var(--primitives-space-24);
 		--_file-field-file-icon-gap: var(--primitives-space-8);
 		--_file-field-button-group-gap: var(--primitives-space-6);
+		--_file-field-text-block-padding: var(--primitives-space-8);
 		--_file-field-choose-text-color: var(--semantics-controls-is-selected-indicator-color);
 		--_file-field-choose-button-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
 		--_file-field-choose-button-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
@@ -70,15 +71,17 @@ export const fileFieldStyles = css`
 		--_file-field-min-size: var(--semantics-controls-sm-min-size);
 		--_file-field-inline-padding: var(--semantics-controls-sm-inline-padding);
 		--_file-field-text-font: var(--semantics-input-fields-sm-text-font);
-		--_file-field-clear-button-padding-right: calc((var(--_file-field-min-size) - var(--semantics-controls-xs-min-size)) / 2);
-		--_file-field-more-button-padding-right: var(--primitives-space-6);
+		--_file-field-nested-control-inset: calc((var(--_file-field-min-size) - var(--semantics-controls-xs-min-size)) / 2);
+		--_file-field-edit-button-group-is-narrow-padding-right: var(--primitives-space-6);
 		--_file-field-validation-icon-size: var(--semantics-input-fields-sm-validation-icon-size);
 		--_file-field-file-icon-size: var(--primitives-space-20);
 		--_file-field-file-icon-gap: var(--primitives-space-6);
+		--_file-field-text-block-padding: var(--primitives-space-4);
 		--_file-field-choose-text-font: var(--semantics-buttons-sm-primary-text-font);
 		--_file-field-area-icon-size: var(--primitives-space-32);
 		--_file-field-area-min-height: var(--primitives-area-120);
 		--_file-field-area-padding: var(--primitives-space-12);
+		--_file-field-area-edit-button-group-padding-top: var(--primitives-space-2);
 		--_file-field-accepted-types-font: var(--primitives-font-body-xs-regular-tight);
 	}
 
@@ -243,7 +246,7 @@ export const fileFieldStyles = css`
 	}
 
 	.file-field__text {
-		padding-block: var(--primitives-space-8);
+		padding-block: var(--_file-field-text-block-padding);
 		white-space: normal;
 		${wrapUiText}
 		text-wrap: balance;
@@ -325,7 +328,7 @@ export const fileFieldStyles = css`
 			}
 
 			.file-field__edit-button-group:last-child {
-				padding-right: var(--_file-field-more-button-padding-right);
+				padding-right: var(--_file-field-edit-button-group-is-narrow-padding-right);
 			}
 		}
 
@@ -467,8 +470,11 @@ export const fileFieldStyles = css`
 	}
 
 	.file-field__name-end {
+		max-width: 100%;
 		flex-shrink: 0;
 		white-space: pre;
+		text-overflow: ellipsis;
+		overflow: hidden;
 	}
 
 	.file-field__edit-button-group {
@@ -476,7 +482,7 @@ export const fileFieldStyles = css`
 		position: relative;
 		flex-shrink: 0;
 		gap: var(--_file-field-button-group-gap);
-		padding-right: var(--_file-field-clear-button-padding-right);
+		padding-right: var(--_file-field-nested-control-inset);
 		align-items: center;
 	}
 

@@ -98,11 +98,79 @@ describe('nldd-progress-circle', () => {
 		expect(wrapper.getAttribute('aria-valuetext')).toBe("Foto's: 40%, Video's: 30%");
 	});
 
-	it('accessible-label overrides aria-valuetext', async () => {
-		el = await fixture('<nldd-progress-circle value="60" accessible-label="Custom"></nldd-progress-circle>');
+	it('says the total of a distribution where it shows', async () => {
+		for (const [display, spoken] of [['none', 'Open: 2 van 10, Dicht: 3 van 10'], ['inline', 'Open: 2 van 10, Dicht: 3 van 10. Totaal 5 van 10']]) {
+			el = await fixture(`<nldd-progress-circle variant="distribution" text="Dossiers" max="10" value-format="fraction" value-display="${display}">
+				<nldd-progress-circle-segment-indicator name="Open" value="2"></nldd-progress-circle-segment-indicator>
+				<nldd-progress-circle-segment-indicator name="Dicht" value="3"></nldd-progress-circle-segment-indicator>
+			</nldd-progress-circle>`);
+			await waitForUpdate(el);
+			expect(el.shadowRoot!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuetext')).toBe(spoken);
+			cleanup(el);
+		}
+	});
+
+	it('says the segments before value-text', async () => {
+		const spoken = async (attributes: string, second = 'name="Video"') => {
+			el = await fixture(`<nldd-progress-circle text="Opslag" value-text="350 GB van 500 GB" ${attributes}>
+				<nldd-progress-circle-segment-indicator name="Foto" value="40"></nldd-progress-circle-segment-indicator>
+				<nldd-progress-circle-segment-indicator ${second} value="20"></nldd-progress-circle-segment-indicator>
+			</nldd-progress-circle>`);
+			await waitForUpdate(el);
+			const text = el.shadowRoot!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuetext');
+			cleanup(el);
+			return text;
+		};
+		expect(await spoken('variant="distribution"')).toBe('Foto: 40%, Video: 20%. 350 GB van 500 GB');
+		expect(await spoken('')).toBe('Foto: 40%, Video: 20%. 350 GB van 500 GB');
+		expect(await spoken('', '')).toBe('350 GB van 500 GB');
+	});
+
+	it('says the value as it shows: value-text as written, a fraction in words', async () => {
+		const spoken = async (attributes: string) => {
+			el = await fixture(`<nldd-progress-circle value="2" max="3" ${attributes}></nldd-progress-circle>`);
+			await waitForUpdate(el);
+			const text = el.shadowRoot!.querySelector('.progress-circle__circle')!.getAttribute('aria-valuetext');
+			cleanup(el);
+			return text;
+		};
+		expect(await spoken('value-text="2 van 3 stappen"')).toBe('2 van 3 stappen');
+		expect(await spoken('value-format="fraction"')).toBe('2 van 3 voltooid');
+		expect(await spoken('')).toBe('67% voltooid');
+	});
+
+	it('names the circle with text, also when hide-text keeps it out of view', async () => {
+		el = await fixture('<nldd-progress-circle value="60" text="Offerte.pdf wordt geüpload" hide-text></nldd-progress-circle>');
 		await waitForUpdate(el);
-		const wrapper = el.shadowRoot!.querySelector('.progress-circle__circle')!;
-		expect(wrapper.getAttribute('aria-valuetext')).toBe('Custom');
+		expect(el.shadowRoot!.querySelector('.progress-circle__circle')!.getAttribute('aria-label')).toBe('Offerte.pdf wordt geüpload');
+		expect(el.shadowRoot!.querySelector('.progress-circle__caption')).toBeNull();
+		el.removeAttribute('hide-text');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.progress-circle__caption')!.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('draws a line as thin as that of nldd-activity-indicator with thickness="sm"', async () => {
+		el = await fixture('<nldd-progress-circle value="60" size="48" thickness="sm"></nldd-progress-circle>');
+		await waitForUpdate(el);
+		const track = el.shadowRoot!.querySelector('.progress-circle__track')!;
+		// 2 on the 24 of the indicator, in units of the viewBox of 100: 4px at 48.
+		expect(parseFloat(getComputedStyle(track).strokeWidth)).toBeCloseTo(100 / 12, 2);
+		expect(Number(track.getAttribute('r'))).toBeCloseTo(50 - 100 / 12 / 2, 2);
+		expect(getStrokeWidthPx(48, 'sm')).toBe(4);
+	});
+
+	it('draws the ring at 5/6 of its box with icon-aligned, with the line as thick as without', async () => {
+		const removeTokens = loadTokens();
+		el = await fixture('<nldd-progress-circle value="60" size="48" thickness="sm" icon-aligned></nldd-progress-circle>');
+		await waitForUpdate(el);
+		const box = el.shadowRoot!.querySelector('.progress-circle__circle')!.getBoundingClientRect();
+		const svg = el.shadowRoot!.querySelector('svg')!.getBoundingClientRect();
+		expect([box.width, svg.width, svg.left - box.left, svg.top - box.top]).toEqual([48, 40, 4, 4]);
+		const track = el.shadowRoot!.querySelector('.progress-circle__track')!;
+		// 4px at 48, in units of a viewBox of 100 drawn at 40.
+		expect(parseFloat(getComputedStyle(track).strokeWidth) * 40 / 100).toBeCloseTo(4, 2);
+		expect(Number(track.getAttribute('r'))).toBeCloseTo(50 - 10 / 2, 2);
+		removeTokens();
 	});
 
 	it('value-display="inline" shows the value as text below the label', async () => {

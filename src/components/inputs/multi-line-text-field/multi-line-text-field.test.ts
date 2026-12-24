@@ -22,6 +22,16 @@ describe('nldd-multi-line-text-field', () => {
 		expect(el.shadowRoot!.querySelector('textarea')).not.toBeNull();
 	});
 
+	it('focusAtEnd() focuses the field with the caret after the text', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Tekst" value="Hallo wereld"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		(el as HTMLElement & { focusAtEnd(): void }).focusAtEnd();
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		expect(el.shadowRoot!.activeElement).toBe(textarea);
+		expect(textarea.selectionStart).toBe('Hallo wereld'.length);
+		expect(textarea.selectionEnd).toBe('Hallo wereld'.length);
+	});
+
 	it('renders valid icon when valid attribute is set', async () => {
 		el = await fixture('<nldd-multi-line-text-field valid></nldd-multi-line-text-field>');
 		await waitForUpdate(el);
@@ -141,6 +151,23 @@ describe('nldd-multi-line-text-field', () => {
 		el = await fixture('<nldd-multi-line-text-field></nldd-multi-line-text-field>');
 		await waitForUpdate(el);
 		expect(el.style.getPropertyValue('--_multi-line-text-field-rows')).toBe('3');
+	});
+
+	it('exposes max-rows to CSS and reflects it', async () => {
+		el = await fixture('<nldd-multi-line-text-field rows="2" max-rows="4"></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(el.getAttribute('max-rows')).toBe('4');
+		expect(el.style.getPropertyValue('--_multi-line-text-field-max-rows')).toBe('4');
+		(el as any).maxRows = 6;
+		await waitForUpdate(el);
+		expect(el.getAttribute('max-rows')).toBe('6');
+		expect(el.style.getPropertyValue('--_multi-line-text-field-max-rows')).toBe('6');
+	});
+
+	it('keeps max-rows off the attribute while it is 0', async () => {
+		el = await fixture('<nldd-multi-line-text-field></nldd-multi-line-text-field>');
+		await waitForUpdate(el);
+		expect(el.hasAttribute('max-rows')).toBe(false);
 	});
 
 	it('updates --_multi-line-text-field-rows when rows changes at runtime', async () => {
@@ -319,6 +346,80 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 		expect(mask().maskImage).toContain('linear-gradient');
 		expect(mask().maskImage).not.toContain('), linear-gradient');
 	});
+
+	it('shows no fade once the text fits again', async () => {
+		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-start');
+		(el as any).value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n');
+		await waitForUpdate(el);
+		textarea.scrollTop = textarea.scrollHeight;
+		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+		(el as any).value = 'Kort';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+	});
+
+	it('starts at max-rows when it is below rows, in every resize mode', async () => {
+		for (const resize of ['auto', 'vertical', 'none']) {
+			const reference = await fixture(`<nldd-multi-line-text-field resize="${resize}" rows="2" accessible-label="Bericht"></nldd-multi-line-text-field>`);
+			el = await fixture(`<nldd-multi-line-text-field resize="${resize}" max-rows="2" accessible-label="Bericht"></nldd-multi-line-text-field>`);
+			const height = (field: HTMLElement) => field.shadowRoot!.querySelector('textarea')!.getBoundingClientRect().height;
+			expect(height(el)).toBe(height(reference));
+			cleanup(reference);
+			cleanup(el);
+		}
+	});
+
+	it('sets no limit for max-rows="0" in markup', async () => {
+		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
+		expect(mask().maxHeight).not.toBe('none');
+		// As a framework binding writes it: the attribute stays, and is not reflected
+		// away.
+		el.setAttribute('max-rows', '0');
+		await waitForUpdate(el);
+		expect(el.getAttribute('max-rows')).toBe('0');
+		expect(mask().maxHeight).toBe('none');
+	});
+
+	it('watches no scroller while the field grows with its text, and starts once it scrolls inside', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
+		(el as any).value = 'Tekst';
+		await waitForUpdate(el);
+		expect((el as any)._fade._scroller).toBeNull();
+		(el as any).maxRows = 3;
+		await waitForUpdate(el);
+		expect((el as any)._fade._scroller).toBe(el.shadowRoot!.querySelector('textarea'));
+	});
+
+	it('does no fade work while the field grows with its text, and starts with max-rows or resize', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		const followed = () => (el as any)._fade._scroller;
+		expect(followed()).toBeNull();
+		(el as any).maxRows = 3;
+		await waitForUpdate(el);
+		expect(followed()).toBe(textarea);
+		(el as any).maxRows = 0;
+		await waitForUpdate(el);
+		expect(followed()).toBeNull();
+		el.setAttribute('resize', 'none');
+		await waitForUpdate(el);
+		expect(followed()).toBe(textarea);
+	});
+
+	it('fades with a max-rows set after the first render, and drops the fade once the text fits', async () => {
+		el = await fixture('<nldd-multi-line-text-field accessible-label="Bericht"></nldd-multi-line-text-field>');
+		(el as any).maxRows = 3;
+		await waitForUpdate(el);
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-start');
+		(el as any).value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n');
+		await waitForUpdate(el);
+		textarea.scrollTop = textarea.scrollHeight;
+		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
+		(el as any).value = 'Kort';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+	});
 });
 
 describe('nldd-multi-line-text-field – counter', () => {
@@ -352,6 +453,19 @@ describe('nldd-multi-line-text-field – counter', () => {
 		expect(counter()).toBeNull();
 	});
 
+	it('counts null as no text, and shows the text the app keeps', async () => {
+		el = await fixture('<nldd-multi-line-text-field counter maxlength="10" value="Hallo"></nldd-multi-line-text-field>');
+		const textarea = el.shadowRoot!.querySelector('textarea')!;
+		el.addEventListener('input', () => { (el as unknown as { value: string }).value = 'Hallo'; });
+		textarea.value = 'Hallo daar';
+		textarea.dispatchEvent(new Event('input', { bubbles: true }));
+		await waitForUpdate(el);
+		expect(textarea.value).toBe('Hallo');
+		(el as unknown as { value: unknown }).value = undefined;
+		await waitForUpdate(el);
+		expect(textarea.value).toBe('');
+	});
+
 	it('shows nothing with counter but no maxlength', async () => {
 		el = await fixture('<nldd-multi-line-text-field counter></nldd-multi-line-text-field>');
 		await waitForUpdate(el);
@@ -367,7 +481,7 @@ describe('nldd-multi-line-text-field – counter', () => {
 		expect(counter()!.textContent!.trim()).toBe('Nog 10 tekens');
 
 		await type('Dakisolati');
-		expect(counter()!.textContent!.trim()).toBe('Nog 0 tekens');
+		expect(counter()!.textContent!.trim()).toBe('Maximaal aantal tekens bereikt');
 		expect(field.validity.valid).toBe(true);
 
 		await type('Dakisolatie');
@@ -489,5 +603,17 @@ describe('nldd-multi-line-text-field – counter', () => {
 		(el as Field).value = '';
 		await (el as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
 		expect(region.textContent).toBe('');
+	});
+});
+
+describe('nldd-multi-line-text-field without a value', () => {
+	it('stays in the form with no text when the app sets null', async () => {
+		const form = await fixture<HTMLFormElement>('<form><nldd-multi-line-text-field name="bericht" value="Hallo"></nldd-multi-line-text-field></form>');
+		const field = form.querySelector('nldd-multi-line-text-field')!;
+		await waitForUpdate(field);
+		(field as { value: string | null }).value = null;
+		await field.updateComplete;
+		expect([...new FormData(form)]).toEqual([['bericht', '']]);
+		cleanup(form);
 	});
 });

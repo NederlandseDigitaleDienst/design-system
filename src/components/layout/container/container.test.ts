@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate, installUniversalReset } from '../../../test-utils.js';
 import './container.js';
+import '../page/page.js';
 
 describe('nldd-container', () => {
 	let el: HTMLElement;
@@ -263,6 +264,25 @@ describe('nldd-container', () => {
 		const child = el.querySelector('div')!.getBoundingClientRect();
 		expect(host.height).toBe(240);
 		expect(child.top - host.top).toBe(100);
+	});
+
+	it('takes the height its page has left with grow, and only then', async () => {
+		const child = '<div style="height: 40px"></div>';
+		for (const [attributes, height, top] of [['', 40, 0], ['vertical-alignment="bottom"', 40, 0], ['grow', 260, 0], ['grow vertical-alignment="bottom"', 260, 220]] as const) {
+			el = await fixture(`<nldd-page style="height: 300px"><nldd-container ${attributes}>${child}</nldd-container><div slot="footer" style="height: 40px"></div></nldd-page>`);
+			await waitForUpdate(el);
+			const container = el.querySelector('nldd-container')!;
+			await waitForUpdate(container);
+			const box = container.getBoundingClientRect();
+			expect([box.height, container.querySelector('div')!.getBoundingClientRect().top - box.top], attributes).toEqual([height, top]);
+			cleanup(el);
+		}
+	});
+
+	it('stays hidden with grow', async () => {
+		el = await fixture('<nldd-container grow hidden></nldd-container>');
+		await waitForUpdate(el);
+		expect(getComputedStyle(el).display).toBe('none');
 	});
 
 	it('clears a width that is not a length, so the default rule applies again', async () => {

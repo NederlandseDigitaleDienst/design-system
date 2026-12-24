@@ -824,7 +824,7 @@ describe('--fix', () => {
 			assert.equal(read(root, 'main.ts'), "import { NLDDShell } from '@nldd/design-system/shell';\nconst a = html`<nldd-shell></nldd-shell>`;");
 			assert.equal(read(root, 'style.css'), 'nldd-shell { color: red; }');
 			assert.equal(read(root, 'unrelated.ts'), 'const a = 1;');
-			assert.match(stderr, /Renamed 6 imports, classes and selectors of old tags in 3 files/);
+			assert.match(stderr, /Renamed 6 imports, classes and selectors with an old name in 3 files/);
 		});
 
 		it('leaves what only looks like the tag', () => {
@@ -862,7 +862,7 @@ describe('--fix', () => {
 
 		it('points at a translation key: its catalog may be anywhere', () => {
 			const root = project({ 'a.html': '<nldd-step-indicator accessible-label="a"></nldd-step-indicator>', 'b.ts': "t('components.step-indicator.label');" });
-			assert.match(run(root, 'lint', '--fix').stderr, /Still names an old tag: b\.ts:1/);
+			assert.match(run(root, 'lint', '--fix').stderr, /Still uses an old name: b\.ts:1/);
 			assert.equal(read(root, 'b.ts'), "t('components.step-indicator.label');");
 		});
 
@@ -886,8 +886,23 @@ describe('--fix', () => {
 			const root = project({ 'a.vue': '<template><nldd-app-view></nldd-app-view></template>\n<style>nldd-app-view { color: red; }</style>', 'b.ts': lit });
 			const { stderr } = run(root, 'lint', '--fix');
 			assert.equal(read(root, 'b.ts'), lit);
-			assert.match(stderr, /Still names an old tag: a\.vue:2/);
-			assert.match(stderr, /Still names an old tag: b\.ts:2/);
+			assert.match(stderr, /Still uses an old name: a\.vue:2/);
+			assert.match(stderr, /Still uses an old name: b\.ts:2/);
+		});
+
+		it('points at the attributes named after the tag in scripts and stylesheets', () => {
+			const script = "b.querySelectorAll('[text-editor-command]');\nb.dataset['data-text-editor-for'];";
+			const styles = '[text-editor-command] { margin: 0; }';
+			const markup = '<nldd-text-editor id="e" accessible-label="a"></nldd-text-editor>';
+			for (const html of [markup, '<nldd-button text="Vet" text-editor-for="e" text-editor-command="bold"></nldd-button>']) {
+				const root = project({ 'a.html': html, 'b.ts': script, 'c.css': styles });
+				const { stderr } = run(root, 'lint', '--fix');
+				assert.equal(read(root, 'b.ts'), script);
+				assert.equal(read(root, 'c.css'), styles);
+				assert.match(stderr, /Still uses an old name: b\.ts:1/);
+				assert.match(stderr, /Still uses an old name: c\.css:1/);
+				assert.doesNotMatch(stderr, /b\.ts:2/);
+			}
 		});
 
 		it('keeps a longer name that starts the same', () => {
@@ -1066,11 +1081,11 @@ describe('--fix', () => {
 
 	it('turns a written value into a boolean attribute, and leaves a bound one', () => {
 		const flag = (name, source) => fixed(name, source).text;
-		assert.equal(flag('a.html', '<nldd-text-editor appearance="simple" accessible-label="a"></nldd-text-editor>'), '<nldd-text-editor embedded accessible-label="a"></nldd-text-editor>');
+		assert.equal(flag('a.html', '<nldd-rich-text-editor appearance="simple" accessible-label="a"></nldd-rich-text-editor>'), '<nldd-rich-text-editor embedded accessible-label="a"></nldd-rich-text-editor>');
 		assert.equal(flag('a.html', '<nldd-code-editor accessible-label="a" appearance=simple></nldd-code-editor>'), '<nldd-code-editor accessible-label="a" embedded></nldd-code-editor>');
-		assert.equal(flag('a.vue', '<template><nldd-text-editor\n  appearance="simple"\n  accessible-label="a"\n/></template>'), '<template><nldd-text-editor\n  embedded\n  accessible-label="a"\n/></template>');
-		assert.equal(flag('a.tsx', 'const a = <nldd-text-editor accessible-label="a" appearance="simple" />;'), 'const a = <nldd-text-editor accessible-label="a" embedded />;');
-		const bound = '<template><nldd-text-editor accessible-label="a" :appearance="b" /></template>';
+		assert.equal(flag('a.vue', '<template><nldd-rich-text-editor\n  appearance="simple"\n  accessible-label="a"\n/></template>'), '<template><nldd-rich-text-editor\n  embedded\n  accessible-label="a"\n/></template>');
+		assert.equal(flag('a.tsx', 'const a = <nldd-rich-text-editor accessible-label="a" appearance="simple" />;'), 'const a = <nldd-rich-text-editor accessible-label="a" embedded />;');
+		const bound = '<template><nldd-rich-text-editor accessible-label="a" :appearance="b" /></template>';
 		assert.equal(flag('a.vue', bound), bound);
 	});
 
@@ -1082,7 +1097,7 @@ describe('--fix', () => {
 	});
 
 	it('names the rules about the values of a bound attribute that is gone', async () => {
-		const findings = (await createLinter(loadData()).lintSource("const a = <nldd-text-editor accessible-label=\"a\" appearance={b ? 'simple' : 'input-field'} />;", 'a.tsx')).findings;
+		const findings = (await createLinter(loadData()).lintSource("const a = <nldd-rich-text-editor accessible-label=\"a\" appearance={b ? 'simple' : 'input-field'} />;", 'a.tsx')).findings;
 		const [finding] = findings.filter(({ rule }) => rule === 'unknown-attribute');
 		assert.match(finding.message, /nldd explain editor-appearance-no-effect`.*nldd explain editor-appearance-renamed`/);
 	});
@@ -2221,7 +2236,7 @@ describe('attributes a component reads at any depth', () => {
 	});
 
 	it('accepts an attribute an editor reads on any element, and checks no value of it', async () => {
-		assert.deepEqual(await unknown(page('<nldd-toolbar text-editor-for="notities" accessible-label="Opmaak"><nldd-toolbar-item slot="start" label="Vet"><nldd-toggle-button text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-text-editor id="notities"></nldd-text-editor>')), []);
+		assert.deepEqual(await unknown(page('<nldd-toolbar rich-text-editor-for="notities" accessible-label="Opmaak"><nldd-toolbar-item slot="start" label="Vet"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-rich-text-editor id="notities"></nldd-rich-text-editor>')), []);
 	});
 
 	it('cannot tell in a fragment, whose section may be in another file', async () => {

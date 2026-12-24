@@ -1,15 +1,15 @@
 import { LitElement } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { listItemSegmentStyles } from './list-item-segment.styles.js';
 import { template, type ListItemSegmentControl } from './list-item-segment.template.js';
 import type { ListContext, NLDDList } from '../list/list.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 import { nlddListItemSegmentTranslations } from './list-item-segment.i18n.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { PressFeedback } from '../../../utilities/press-feedback.js';
 import { anchorPopoverTarget, popoverTargetOf } from '../../../utilities/overlay-invoker.js';
 
@@ -191,6 +191,9 @@ export class NLDDListItemSegment extends withTranslations(LitElement, nlddListIt
 		// stay on.
 		this.addEventListener('pointerdown', this._onPointerDown);
 		this.addEventListener('mousedown', this._onMouseDown);
+		// Moved in the DOM: the disconnect let go of the overlay, and nothing
+		// renders again to take it back.
+		if (this.hasUpdated) anchorPopoverTarget(this, popoverTargetOf(this, this.popovertarget, this.popoverTargetElement));
 	}
 
 	override disconnectedCallback() {

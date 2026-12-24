@@ -1,4 +1,4 @@
-import { carryContext, releaseContext } from '../../../utilities/carried-context.js';
+import { carryContext, releaseContext } from '../../../utilities/context-carry.js';
 import type { NLDDMenu } from './menu.js';
 import type { NLDDMenuItem } from './menu-item.js';
 
@@ -98,7 +98,10 @@ export class SubmenuLevel {
 	collapse(): void {
 		// Off first, so this hide is not also taken for a step back.
 		this.submenu.removeEventListener('toggle', this._handleToggle);
-		this.submenu.hidePopover?.();
+		// Hidden already, without a `toggle` (Safari drops the top layer for a
+		// modal dialog): hiding again fires none, so the submenu re-syncs itself.
+		if (this.submenu.matches(':popover-open')) this.submenu.hidePopover?.();
+		else this.submenu._resyncOpenState();
 		this._teardown(false);
 	}
 

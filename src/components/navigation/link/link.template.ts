@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import type { NLDDLink } from './link.js';
 import { linkRel } from '../../../utilities/link-rel.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 
 interface TemplateHelpers {

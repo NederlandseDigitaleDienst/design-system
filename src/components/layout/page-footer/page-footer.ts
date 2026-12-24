@@ -31,7 +31,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { SlotContent } from '../../../utilities/slot-content.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import {
 	pageFooterStyles,
 	pageFooterLegalBarStyles,
@@ -43,7 +43,7 @@ import {
 	pageFooterLegalBarItemTemplate,
 } from './page-footer.template.js';
 import { nlddPageFooterTranslations } from './page-footer.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { markListItems } from '../../../utilities/list-items.js';
 

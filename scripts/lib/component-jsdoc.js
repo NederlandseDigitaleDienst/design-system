@@ -157,6 +157,7 @@ function parseComponent(block, filePath, fallbackTag) {
 		attrs: [],
 		slots: [],
 		events: [],
+		methods: [],
 		accepts: [],
 		properties: [],
 		cssProperties: [],
@@ -298,6 +299,16 @@ function parseComponent(block, filePath, fallbackTag) {
 				if (!current) break;
 				const entry = parseNamedTag(rest);
 				current.events.push(entry);
+				lastEntry = entry;
+				break;
+			}
+			case 'method': {
+				// Written with its parameters, which may hold spaces:
+				// `@method moveItem(item, toColumn, toIndex?) - Moves an item`.
+				if (!current) break;
+				const m = rest.trim().match(/^(.+?)\s+-\s+([\s\S]*)$/);
+				const entry = m ? { name: m[1], description: m[2].replace(/\s+/g, ' ').trim() } : { name: rest.trim(), description: '' };
+				current.methods.push(entry);
 				lastEntry = entry;
 				break;
 			}

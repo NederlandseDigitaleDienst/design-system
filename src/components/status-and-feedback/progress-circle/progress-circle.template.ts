@@ -12,7 +12,9 @@ import type { NLDDProgressCircle } from './progress-circle.js';
 // Stroke width scales with circle size for visual harmony — thin strokes look
 // out of place on a huge ring and thick strokes overpower a tiny ring. Must
 // stay in sync with the per-size --_progress-circle-stroke-width rules in the stylesheet.
-export function getStrokeWidthPx(sizeInPixels: number): number {
+export function getStrokeWidthPx(sizeInPixels: number, thickness = 'md'): number {
+	// As thick as the line of nldd-activity-indicator: 2 on its 24.
+	if (thickness === 'sm') return sizeInPixels / 12;
 	if (sizeInPixels <= 16) return 3;
 	if (sizeInPixels <= 28) return 4;
 	if (sizeInPixels <= 40) return 5;
@@ -21,13 +23,18 @@ export function getStrokeWidthPx(sizeInPixels: number): number {
 	return 8;
 }
 
-export function getRadius(sizeInPixels: number): number {
-	const strokeWidthUserUnits = getStrokeWidthPx(sizeInPixels) * 100 / sizeInPixels;
+/** The width the ring is drawn at: 5/6 of `size` when it is `icon-aligned`. */
+export function getDrawnSize(sizeInPixels: number, iconAligned = false): number {
+	return iconAligned ? sizeInPixels * 5 / 6 : sizeInPixels;
+}
+
+export function getRadius(sizeInPixels: number, thickness = 'md', drawnSize = sizeInPixels): number {
+	const strokeWidthUserUnits = getStrokeWidthPx(sizeInPixels, thickness) * 100 / drawnSize;
 	return 50 - strokeWidthUserUnits / 2;
 }
 
-export function getCircumference(sizeInPixels: number): number {
-	return 2 * Math.PI * getRadius(sizeInPixels);
+export function getCircumference(sizeInPixels: number, thickness = 'md', drawnSize = sizeInPixels): number {
+	return 2 * Math.PI * getRadius(sizeInPixels, thickness, drawnSize);
 }
 
 /**
@@ -58,9 +65,10 @@ export function progressCircleTemplate(component: NLDDProgressCircle, onSlotChan
 	const showArcs = !component.indeterminate || component._indeterminateEntering;
 	const arcs = showArcs ? component._buildArcs() : [];
 	const sizeInPixels = Number(component.size) || 28;
-	const radius = getRadius(sizeInPixels);
-	const circumference = getCircumference(sizeInPixels);
-	const borderErodeRadius = getBorderErodeRadius(sizeInPixels).toFixed(3);
+	const drawnSize = getDrawnSize(sizeInPixels, component.iconAligned);
+	const radius = getRadius(sizeInPixels, component.thickness, drawnSize);
+	const circumference = getCircumference(sizeInPixels, component.thickness, drawnSize);
+	const borderErodeRadius = getBorderErodeRadius(drawnSize).toFixed(3);
 	// Unique segment colors in use — one border filter each (not all 24).
 	const arcColors = [...new Set(arcs.map(arc => arc.color))];
 	// Per-instance suffix: keeps the SVG filter ids + their url(#…) references
@@ -244,9 +252,11 @@ export function progressCircleTemplate(component: NLDDProgressCircle, onSlotChan
 	return html`
 		${wrappedCircle}
 		<slot @slotchange=${onSlotChange}></slot>
-		${component.text || (component.valueDisplay === 'inline' && component._displayValue) ? html`
-			<div class="progress-circle__caption">
-				${component.text ? html`<span class="progress-circle__text">${component.text}</span>` : nothing}
+		${component._showsText || (component.valueDisplay === 'inline' && component._displayValue) ? html`
+			<div class="progress-circle__caption"
+				aria-hidden="true"
+			>
+				${component._showsText ? html`<span class="progress-circle__text">${component.text}</span>` : nothing}
 				${component.valueDisplay === 'inline' && component._displayValue ? html`<span class="progress-circle__supporting-text">${component._displayValue}</span>` : nothing}
 			</div>
 		` : nothing}

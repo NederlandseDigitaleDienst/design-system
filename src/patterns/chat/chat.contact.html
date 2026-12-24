@@ -1,0 +1,37 @@
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section width="800px">
+      <nldd-title
+        slot="header"
+        size="display-3"
+        text="Contact"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-text text="Heb je een vraag? Stel hem in de chat, dan krijg je zo snel mogelijk antwoord."></nldd-text>
+      <nldd-spacer size="24"></nldd-spacer>
+      <nldd-messenger>
+        <nldd-message-list
+          accessible-label="Gesprek met Mijn Dienst"
+          no-avatars
+        >
+          <nldd-message
+            author="Medewerker"
+            datetime="2026-12-10T11:00"
+          >
+            <nldd-rich-text spacing="tight">
+              <p>Hoi! Wat wil je weten?</p>
+            </nldd-rich-text>
+          </nldd-message>
+        </nldd-message-list>
+        <nldd-message-composer
+          slot="footer"
+          name="bericht"
+          accessible-label="Bericht aan Mijn Dienst"
+          placeholder="Bericht"
+        ></nldd-message-composer>
+      </nldd-messenger>
+      <nldd-spacer size="24"></nldd-spacer>
+      <nldd-text><p>Liever bellen of mailen? <a href="#contactgegevens">Bekijk de contactgegevens</a>.</p></nldd-text>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>

@@ -22,6 +22,24 @@ describe('nldd-code-editor', () => {
 		expect(el.shadowRoot!.querySelector('.cm-content')).not.toBeNull();
 	});
 
+	it('houdt de caret na verplaatsen, en neemt een value over die de app zette terwijl hij los was', async () => {
+		el = await fixture('<nldd-code-editor accessible-label="Code" value="eerste tekst"></nldd-code-editor>');
+		await waitForUpdate(el);
+		type View = { state: { selection: { main: { head: number } }; doc: { toString(): string } }; dispatch(spec: object): void };
+		const view = () => (el as unknown as { view: View }).view;
+		view().dispatch({ selection: { anchor: 3 } });
+		const parent = el.parentElement!;
+		el.remove();
+		parent.append(el);
+		expect(view().state.selection.main.head).toBe(3);
+		el.remove();
+		(el as HTMLElement & { value: string }).value = 'tweede tekst';
+		await (el as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+		parent.append(el);
+		expect(view().state.doc.toString()).toBe('tweede tekst');
+		expect(view().state.selection.main.head).toBe(0);
+	});
+
 	it('toont de initiële waarde in de editor', async () => {
 		el = await fixture('<nldd-code-editor accessible-label="Code" value="foo: bar"></nldd-code-editor>');
 		await waitForUpdate(el);
@@ -45,6 +63,18 @@ describe('nldd-code-editor', () => {
 		(el2 as unknown as { focus(): void }).focus();
 		const content = el2.shadowRoot!.querySelector('.cm-content');
 		expect(el2.shadowRoot!.activeElement).toBe(content);
+		cleanup(el2);
+	});
+
+	it('focusAtEnd() focuses the editor with the caret after the text', async () => {
+		const el2 = await fixture<HTMLElement & { focusAtEnd(): void; view: { state: { doc: { length: number }; selection: { main: { head: number; empty: boolean } } } } }>('<nldd-code-editor accessible-label="Code" value="foo: bar"></nldd-code-editor>');
+		await waitForUpdate(el2);
+		el2.focusAtEnd();
+		expect(el2.shadowRoot!.activeElement).toBe(el2.shadowRoot!.querySelector('.cm-content'));
+		const { doc, selection } = el2.view.state;
+		expect(doc.length).toBe(8);
+		expect(selection.main.empty).toBe(true);
+		expect(selection.main.head).toBe(doc.length);
 		cleanup(el2);
 	});
 
@@ -83,16 +113,16 @@ describe('nldd-code-editor', () => {
 		expect(content.getAttribute('contenteditable')).toBe('false');
 	});
 
-	it('emits input event en synct value bij typen', async () => {
+	it('emits input event en synct value bij typen, zonder het native event van de tekst', async () => {
 		const el2 = await fixture<HTMLElement & { value: string }>('<nldd-code-editor accessible-label="Code"></nldd-code-editor>');
 		await waitForUpdate(el2);
-		let received: string | undefined;
-		el2.addEventListener('input', ((e: CustomEvent) => { received = e.detail.value; }) as EventListener);
+		const received: unknown[] = [];
+		el2.addEventListener('input', ((e: CustomEvent) => { received.push(e.detail?.value); }) as EventListener);
 		const content = el2.shadowRoot!.querySelector('.cm-content') as HTMLElement;
 		content.focus();
 		document.execCommand('insertText', false, 'foo: bar');
 		await waitForUpdate(el2);
-		expect(received).toBe('foo: bar');
+		expect(received).toEqual(['foo: bar']);
 		expect(el2.value).toBe('foo: bar');
 		cleanup(el2);
 	});
@@ -242,5 +272,17 @@ describe('nldd-code-editor – focus() before the view', () => {
 		box.querySelector('button')!.focus();
 		await waitForUpdate(el);
 		expect(document.activeElement).toBe(box.querySelector('button'));
+	});
+
+	it('leaves Escape with a selection to what is around it', async () => {
+		box = document.createElement('div');
+		document.body.append(box);
+		box.innerHTML = '<nldd-code-editor accessible-label="Tekst" value="Hallo"></nldd-code-editor>';
+		const el = box.firstElementChild as HTMLElement & { updateComplete: Promise<boolean>; view: { dispatch(spec: object): void } };
+		await waitForUpdate(el);
+		el.view.dispatch({ selection: { anchor: 0, head: 5 } });
+		const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true });
+		el.shadowRoot!.querySelector('.cm-content')!.dispatchEvent(escape);
+		expect(escape.defaultPrevented).toBe(false);
 	});
 });

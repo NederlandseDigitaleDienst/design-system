@@ -41,12 +41,20 @@ export const toggleButtonStyles = css`
 		--_toggle-button-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-highlight-border-color);
 
 		${inheritedTextReset}
-		display: inline-block;
+		/* inline-flex, as nldd-button: inline-block puts the control on a line,
+		   and the strut makes the host taller than the button inside. */
+		display: inline-flex;
 		isolation: isolate;
 		position: relative;
 		-webkit-user-select: none;
 		user-select: none;
 		-webkit-tap-highlight-color: transparent;
+	}
+
+	:host([width="full"]) {
+		display: flex;
+		width: 100%;
+		flex-grow: 1;
 	}
 
 	:host([hidden]) {
@@ -210,6 +218,11 @@ export const toggleButtonStyles = css`
 		padding-block: var(--_toggle-button-block-padding);
 		padding-inline: var(--_toggle-button-inline-padding);
 		gap: max(0px, calc(var(--_toggle-button-gap) - var(--_toggle-button-text-inline-padding)));
+	}
+
+	.toggle-button.has-width {
+		min-width: 100%;
+		max-width: 100%;
 	}
 
 	.toggle-button__text {

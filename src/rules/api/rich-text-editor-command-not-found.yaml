@@ -1,0 +1,5 @@
+severity: warn
+aliases: ['text-editor-command-not-found']
+runtime: true
+context: 'nldd-rich-text-editor:state(unknown-command)'
+message: 'runCommand() got a name that is not a command.'

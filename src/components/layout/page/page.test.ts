@@ -73,6 +73,49 @@ describe('nldd-page', () => {
 		expect(getComputedStyle(scroll).paddingTop).toBe('60px');
 	});
 
+	it('holds no room for a header that is 0 high at scroll top, as a title bar that shows only once the page scrolls', async () => {
+		el = await fixture(`
+			<nldd-page sticky-header style="height: 200px;">
+				<div slot="header" id="header" style="height: 0;"></div>
+				<div style="height: 900px;">Content</div>
+			</nldd-page>
+		`);
+		await waitForUpdate(el);
+		await new Promise(r => setTimeout(r, 100));
+		const scroll = el.shadowRoot!.querySelector('.page__scroll') as HTMLElement;
+		expect(getComputedStyle(scroll).paddingTop).toBe('0px');
+
+		scroll.scrollTop = 200;
+		el.querySelector<HTMLElement>('#header')!.style.height = '50px';
+		await nextFrames();
+		await nextFrames();
+
+		expect(getComputedStyle(scroll).paddingTop).toBe('0px');
+	});
+
+	it('keeps the header space while it is hidden, so it is there when it opens scrolled, as a sheet in Safari does', async () => {
+		el = await fixture(`
+			<nldd-page sticky-header style="height: 200px;">
+				<div slot="header" style="height: 60px;">Header</div>
+				<div style="height: 900px;">Content</div>
+			</nldd-page>
+		`);
+		await waitForUpdate(el);
+		await new Promise(r => setTimeout(r, 100));
+		const scroll = el.shadowRoot!.querySelector('.page__scroll') as HTMLElement;
+		expect(getComputedStyle(scroll).paddingTop).toBe('60px');
+
+		el.style.display = 'none';
+		await nextFrames();
+		await nextFrames();
+		el.style.display = '';
+		scroll.scrollTop = 200;
+		await nextFrames();
+		await nextFrames();
+
+		expect(getComputedStyle(scroll).paddingTop).toBe('60px');
+	});
+
 	it('lets the insets follow a collapsing header down while the reserved space stays put', async () => {
 		el = await fixture(`
 			<nldd-page sticky-header style="height: 200px;">
@@ -123,6 +166,93 @@ describe('nldd-page', () => {
 			window.removeEventListener('error', onError);
 		}
 		expect(errors).toEqual([]);
+	});
+
+	it('keeps a sticky footer outside what scrolls, and scrolls a header that is not sticky along', async () => {
+		for (const [attributes, headerInside, footerInside] of [
+			['', false, true],
+			['sticky-header', false, true],
+			['sticky-footer', true, false],
+			['sticky-header sticky-footer', false, false],
+		] as const) {
+			el = await fixture(`
+				<nldd-page ${attributes} style="height: 300px;">
+					<div slot="header" style="height: 48px;">Header</div>
+					<div style="height: 900px;">Content</div>
+					<div slot="footer" style="height: 32px;">Footer</div>
+				</nldd-page>
+			`);
+			await waitForUpdate(el);
+			await nextFrames();
+			const scroller = el.shadowRoot!.querySelector('.page__scroll')!;
+			expect(scroller.querySelector('.page__header') !== null, `header of "${attributes}"`).toBe(headerInside);
+			expect(scroller.querySelector('.page__footer') !== null, `footer of "${attributes}"`).toBe(footerInside);
+			const target = (el as unknown as { scrollTarget: HTMLElement }).scrollTarget;
+			expect(target).toBe(attributes ? scroller : el);
+			const [header, footer] = ['header', 'footer'].map((slot) => el.querySelector(`[slot="${slot}"]`)!);
+			const top = () => [header, footer].map((bar) => bar.getBoundingClientRect().top - el.getBoundingClientRect().top);
+			const before = top();
+			target.scrollTop = 100;
+			await nextFrames();
+			expect(top()[0] === before[0], `header of "${attributes}" stays`).toBe(attributes.includes('sticky-header'));
+			expect(top()[1] === before[1], `footer of "${attributes}" stays`).toBe(attributes.includes('sticky-footer'));
+			if (attributes.includes('sticky-footer')) expect(top()[1]).toBe(268);
+			cleanup(el);
+		}
+	});
+
+	describe('a sticky footer, which stands outside what scrolls', () => {
+		const make = async (footer: string): Promise<HTMLElement> => {
+			el = await fixture(`<nldd-page sticky-footer style="height: 300px;"><div style="height: 2000px;">Content</div><div slot="footer">${footer}</div></nldd-page>`);
+			await waitForUpdate(el);
+			await nextFrames();
+			return (el as unknown as { scrollTarget: HTMLElement }).scrollTarget;
+		};
+		const wheel = (target: Element, deltaY: number, init: WheelEventInit = {}): boolean => !target.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, composed: true, cancelable: true, ...init }));
+
+		it('scrolls the page with a wheel over it', async () => {
+			const scroller = await make('<button>Bewaar</button>');
+			const button = el.querySelector('button')!;
+			expect(wheel(button, 120)).toBe(true);
+			expect(scroller.scrollTop).toBe(120);
+			// At the start there is nothing left to take, and a zoom is no scroll.
+			wheel(button, -120);
+			expect(wheel(button, -120)).toBe(false);
+			expect(wheel(button, 120, { ctrlKey: true })).toBe(false);
+			expect(scroller.scrollTop).toBe(0);
+		});
+
+		it('lets what scrolls in it go first', async () => {
+			const scroller = await make('<div class="text" style="height: 40px; overflow-y: auto;"><div style="height: 400px;">Tekst</div></div>');
+			const text = el.querySelector('.text')!;
+			expect(wheel(text, 40)).toBe(false);
+			text.scrollTop = 400;
+			expect(wheel(text, 40)).toBe(true);
+			expect(scroller.scrollTop).toBe(40);
+		});
+
+		it('leaves a wheel alone in an overlay opened from it, and one that goes sideways', async () => {
+			const scroller = await make('<div popover>Menu</div><button>Bewaar</button>');
+			const overlay = el.querySelector<HTMLElement>('[popover]')!;
+			overlay.showPopover();
+			expect(wheel(overlay, 120)).toBe(false);
+			expect(wheel(el.querySelector('button')!, 10, { deltaX: 120 })).toBe(false);
+			expect(scroller.scrollTop).toBe(0);
+		});
+	});
+
+	it('moves the scroller along when a footer turns sticky', async () => {
+		el = await fixture('<nldd-page style="height: 300px;"><div style="height: 900px;">Content</div><div slot="footer">Footer</div></nldd-page>');
+		await waitForUpdate(el);
+		el.toggleAttribute('sticky-footer', true);
+		await waitForUpdate(el);
+		await nextFrames();
+		const footer = el.shadowRoot!.querySelector('.page__footer')!;
+		expect(footer.classList.contains('is-at-end')).toBe(false);
+		(el as unknown as { scrollTarget: HTMLElement }).scrollTarget.scrollTop = 900;
+		await nextFrames();
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.page__footer')!.classList.contains('is-at-end')).toBe(true);
 	});
 
 	describe('layer heights for sticky content', () => {
@@ -594,6 +724,30 @@ describe('nldd-page – sticky bars and focus', () => {
 			expect(wrapper.getAttribute('tabindex')).toBe('0');
 			expect(scroller(wrapper).hasAttribute('tabindex')).toBe(false);
 			wrapper.querySelector('div')!.style.height = '10px';
+			await settle();
+			expect(wrapper.hasAttribute('tabindex')).toBe(false);
+		});
+
+		// A header that is not sticky scrolls along, so what Tab lands on in it
+		// already brings the keyboard to the scroller.
+		it('takes none when a header that scrolls along holds a button, with a sticky footer', async () => {
+			wrapper = await fixture(`
+				<nldd-page sticky-footer style="display:flex;height: 200px;">
+					<button slot="header">Terug</button>
+					<div style="height: 900px;">Tekst</div>
+					<div slot="footer">Voet</div>
+				</nldd-page>`);
+			await settle();
+			expect(scroller(wrapper).contains(wrapper.shadowRoot!.querySelector('.page__header'))).toBe(true);
+			expect(scroller(wrapper).hasAttribute('tabindex')).toBe(false);
+		});
+
+		it('takes none on the host when a header that scrolls along holds a button', async () => {
+			wrapper = await fixture(`
+				<nldd-page style="display:block;height: 200px;">
+					<button slot="header">Terug</button>
+					<div style="height: 900px;">Tekst</div>
+				</nldd-page>`);
 			await settle();
 			expect(wrapper.hasAttribute('tabindex')).toBe(false);
 		});

@@ -1,7 +1,7 @@
 import { nothing } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { NLDDTitleCell } from './title-cell.js';
-import { renderQueryMark } from '../../../../utilities/render-marked.js';
+import { renderQueryMark } from '../../../../utilities/query-mark.js';
 
 // SAFETY: whitelist of allowed heading tags for unsafeStatic.
 // This map is the sole guard against XSS — never derive a tag name

@@ -61,14 +61,14 @@ import { customElement } from '../../../utilities/custom-element.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDTimePicker } from '../time-picker/time-picker.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { timeFieldStyles } from './time-field.styles.js';
 import { timeFieldTemplate } from './time-field.template.js';
 import { nlddTimeFieldTranslations } from './time-field.i18n.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { PickerPopoverController } from '../../../utilities/picker-popover-controller.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import {
 	checkText,
 	commitText,
@@ -106,7 +106,7 @@ export class NLDDTimeField extends DescribedBy(FormAssociated(withTranslations(L
 	static isTextEntry = true;
 
 	/** Counts for the implicit-submission rule: a single-line field where Enter
-	 *  would submit the form. See utilities/implicit-submission.ts. */
+	 *  would submit the form. See utilities/form-implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
 	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })

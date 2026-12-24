@@ -40,8 +40,8 @@ export const progressBarStyles = css`
 		display: none;
 	}
 
-	:host([size="sm"]) { --_progress-bar-height: var(--primitives-space-4); }
-	:host([size="lg"]) { --_progress-bar-height: var(--primitives-space-16); }
+	:host([thickness="sm"]) { --_progress-bar-height: var(--primitives-space-4); }
+	:host([thickness="lg"]) { --_progress-bar-height: var(--primitives-space-16); }
 
 	:host([variant="distribution"]) {
 		--_progress-bar-segment-indicator-gap: var(--primitives-space-2);

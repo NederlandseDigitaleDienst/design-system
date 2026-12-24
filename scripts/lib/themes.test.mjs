@@ -264,6 +264,16 @@ for (const { name, hex } of themes) {
 			for (const token of STATUS_IN_COLOR) assert.ok(!written.has(token), `${token} is written, so it keeps its gray`);
 		});
 
+		test(`${name}: the accent-tinted surface stays gray on hover and press, or it would read as an error`, () => {
+			const rule = themeCss(name, palette, hex, { grounds, defaults });
+			for (const token of defaults.keys()) {
+				if (!token.startsWith('--semantics-surfaces-accent-tinted-')) continue;
+				const value = rule.match(new RegExp(`^\\t${token}: (.+);$`, 'm'))?.[1] ?? '';
+				assert.match(value, /neutral/, token);
+				assert.doesNotMatch(value, /-accent-/, token);
+			}
+		});
+
 		test(`${name}: a light tint is gray in light mode and the theme color in dark mode`, () => {
 			const rule = themeCss(name, palette, hex, { grounds, defaults });
 			for (const token of STATUS_TINT_IN_DARK) {

@@ -41,6 +41,10 @@ src/components/{categorie}/{naam}/
   {naam}.test.ts      # Unit tests
 ```
 
+## Utilities
+
+Wat meer componenten delen, staat in `src/utilities/`, elk in één bestand en zonder submappen. De naam begint met het onderwerp, zodat bestanden over hetzelfde bij elkaar staan: `focus-defer.ts` en `focus-return.ts`, `form-owner.ts`, `markdown-from-html.ts` en `markdown-escape.ts`, `codemirror-input.ts`. De functie erin houdt de naam die in code het best leest (`deferFocus`, `sanitizeUrl`). De importregel toont ze allebei.
+
 ## CSS Variabelen
 
 ### Structuur
@@ -286,7 +290,7 @@ Een regel komt erbij met een echte vondst. Hij heeft een `passed`- en `failed`-v
 
 Elke regel draait in twee werelden: in W+ valt alles wat onbekend is gunstig uit, in W- ongunstig. Geschonden in beide is `failed`, en alleen dat wordt gemeld. Een gebonden waarde of een kindcomponent uit een ander bestand is dus `cantTell` en nooit vals alarm. Hele pagina's zie je alleen op gebouwde HTML of in de browser.
 
-Een attribuut dat een ouder van zijn kinderen leest (`sm-order` op een pane) documenteer je met `@childattr` bij de ouder. Het is dan alleen op een kind van die ouder geldig. Leest hij het op alles wat erin staat, op elke diepte (`sidebar-section-only`), dan is het `@descendantattr`, en draagt het de naam van de ouder als voorvoegsel, want het komt op elementen van andere componenten te staan. Leest een component het op elk element van de pagina, ook buiten zichzelf (`text-editor-for` en `text-editor-command` van `nldd-text-editor`), dan is het `@globalattr`, met hetzelfde voorvoegsel. De linter accepteert het dan overal; of het ergens werkt, zegt een eigen regel (`text-editor-command-needs-editor`).
+Een attribuut dat een ouder van zijn kinderen leest (`sm-order` op een pane) documenteer je met `@childattr` bij de ouder. Het is dan alleen op een kind van die ouder geldig. Leest hij het op alles wat erin staat, op elke diepte (`sidebar-section-only`), dan is het `@descendantattr`, en draagt het de naam van de ouder als voorvoegsel, want het komt op elementen van andere componenten te staan. Leest een component het op elk element van de pagina, ook buiten zichzelf (`rich-text-editor-for` en `rich-text-editor-command` van `nldd-rich-text-editor`), dan is het `@globalattr`, met hetzelfde voorvoegsel. De linter accepteert het dan overal; of het ergens werkt, zegt een eigen regel (`rich-text-editor-command-needs-editor`).
 
 Kale HTML die een component zelf opmaakt (de `<select>` in `nldd-dropdown`, inline tekst in `nldd-text`, de tekst-elementen in `nldd-rich-text`) documenteer je met `@accepts` bij dat component. Wat telt is of het component het opmaakt (een `::slotted(a)`, een slot dat zijn eigen kop meebrengt), niet of het er alleen in mag staan. Het komt in het manifest en in `reference.md`, en de regels van `pure` lezen het als `:accepted`: zo'n element in het dichtstbijzijnde component dat het accepteert is geen opmaak van de app, mits elk element ertussen ook geaccepteerd is (een `<a>` in een `<h2>` in `nldd-title` wel, een `<h2>` in een slotdrager-`<span>` niet, want `::slotted` bereikt alleen directe kinderen). `lint:rules` faalt op een `::slotted(x)` zonder `@accepts x` bij het element dat die stijl gebruikt, en op een plain element dat de stylesheet van een component zonder shadow DOM bereikt (`nldd-rich-text p`). Een `class` mag alleen op een geaccepteerde `code` of `pre` (de `language-js` uit een markdown-renderer); wat in een `<svg>` staat (`:within(svg)`) is de tekening zelf.
 

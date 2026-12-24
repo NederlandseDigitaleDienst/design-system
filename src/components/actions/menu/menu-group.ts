@@ -1,6 +1,6 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { menuGroupStyles } from './menu.styles.js';
 import { menuGroupTemplate, type MenuVariant } from './menu.template.js';
 import { syncListItemRole } from './menu-item.js';

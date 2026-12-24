@@ -57,12 +57,13 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { topTitleBarStyles } from './top-title-bar.styles.js';
 import { topTitleBarTemplate } from './top-title-bar.template.js';
 import type { NLDDPage } from '../../layout/page/page.js';
 import { setState } from '../../../utilities/element-state.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
+import { SCROLLER_CHANGE_EVENT } from '../../../utilities/scroll-mode-controller.js';
 
 /**
  * Every bar that has to check its anchor measures in one pass, and only then
@@ -151,7 +152,6 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 	private _anchorElement: Element | null = null;
 	private _activeScrollTarget: EventTarget | null = null;
 	private _scrollTargetStyleObserver: MutationObserver | null = null;
-	private _pageModeObserver: MutationObserver | null = null;
 	private _anchorAppearObserver: MutationObserver | null = null;
 	private _boundOnScroll = this._onScroll.bind(this);
 	private _pageWait = 0;
@@ -277,17 +277,11 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 
 		this._wireScrollTarget();
 
-		// The page's scroll target flips when it switches scroll mode (nested
-		// inner scroller <-> the document, derived on resize by nldd-shell).
-		// Re-wire onto the new target whenever the page reflects a new
-		// [data-scroll], so the collapse keeps tracking the live scroller.
-		if (this._pageElement) {
-			this._pageModeObserver = new MutationObserver(() => this._wireScrollTarget());
-			this._pageModeObserver.observe(this._pageElement, {
-				attributes: true,
-				attributeFilter: ['data-scroll'],
-			});
-		}
+		// The page has another scroller once it has rendered, when a bar turns
+		// sticky, and as its scroll mode changes (nested <-> the document, derived
+		// on resize by nldd-shell). Re-wire, so the collapse keeps tracking the
+		// live scroller.
+		this._pageElement?.addEventListener(SCROLLER_CHANGE_EVENT, this._handleScrollerChange);
 
 		// updateComplete only awaits this bar's own render, not the pane below it.
 		// A pane pushed by the app can still be laying out, or mid-transition, so
@@ -347,6 +341,8 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 		this._checkAnchor();
 	}
 
+	private _handleScrollerChange = (): void => this._wireScrollTarget();
+
 	/** Checks the anchor in the next pass, with the other bars. */
 	private _checkAnchor(): void {
 		anchorPass.schedule(this, this.ownerDocument);
@@ -361,8 +357,7 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 		this._anchorElement = null;
 		this._scrollTargetStyleObserver?.disconnect();
 		this._scrollTargetStyleObserver = null;
-		this._pageModeObserver?.disconnect();
-		this._pageModeObserver = null;
+		this._pageElement?.removeEventListener(SCROLLER_CHANGE_EVENT, this._handleScrollerChange);
 		anchorObserver.unobserveAll(this);
 		anchorPass.cancel(this);
 		this._anchorAppearObserver?.disconnect();

@@ -1,7 +1,7 @@
 /* eslint-disable lit-a11y/click-events-have-key-events -- label delegates to inner input */
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
-import { renderBold } from '../../../utilities/render-marked.js';
+import { renderBold } from '../../../utilities/query-mark.js';
 import type { NLDDFormField } from './form-field.js';
 
 /* ============================================================

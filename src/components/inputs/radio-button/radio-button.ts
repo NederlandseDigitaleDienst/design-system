@@ -48,10 +48,10 @@ import { FormAssociated, type FormValue } from '../../../utilities/form-associat
 import { radioButtonStyles } from './radio-button.styles.js';
 import { radioButtonTemplate } from './radio-button.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';
-import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
+import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { styleState } from '../../../utilities/element-state.js';
 
 @customElement('nldd-radio-button')

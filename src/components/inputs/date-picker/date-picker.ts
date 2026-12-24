@@ -43,8 +43,8 @@ import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
-import { resolveDateBound, toIso } from '../../../utilities/resolve-date-bound.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { resolveDateBound, toIso } from '../../../utilities/date-bound.js';
 import { datePickerStyles } from './date-picker.styles.js';
 import { datePickerTemplate } from './date-picker.template.js';
 import { nlddDatePickerTranslations, MONTH_KEYS, WEEKDAY_KEYS } from './date-picker.i18n.js';
@@ -53,8 +53,8 @@ import './../../actions/icon-button/icon-button.js';
 import './../../actions/button/button.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 
 /**
  * All arithmetic runs on UTC-midnight Dates and ISO strings. UTC keeps a DST

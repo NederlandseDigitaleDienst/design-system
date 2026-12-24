@@ -273,8 +273,8 @@ async function runLint(data, paths, options) {
 	if (options.fix) console.error(`Fixed ${session.fixed} in ${session.fixedFiles} of ${session.files} files.`);
 	if (session.references) {
 		const { references } = session;
-		if (references.fixed > 0) console.error(`Renamed ${references.fixed} imports, classes and selectors of old tags in ${references.files} files.`);
-		for (const place of references.remaining) console.error(`Still names an old tag: ${place}`);
+		if (references.fixed > 0) console.error(`Renamed ${references.fixed} imports, classes and selectors with an old name in ${references.files} files.`);
+		for (const place of references.remaining) console.error(`Still uses an old name: ${place}`);
 		if (paths.some((path) => resolve(root, path) !== root)) {
 			console.error('Only in the paths you named: run it without paths to reach the rest of the project.');
 		}

@@ -3,6 +3,7 @@ import { InterestIntent, type InterestIntentOptions } from './interest-intent.js
 import { _resetInputModalityForTesting } from './input-modality.js';
 
 const touch = () => document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+const click = () => document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse' }));
 
 function setup(overrides: Partial<InterestIntentOptions> = {}) {
 	let open = false;
@@ -22,6 +23,8 @@ function setup(overrides: Partial<InterestIntentOptions> = {}) {
 beforeEach(() => {
 	vi.useFakeTimers();
 	_resetInputModalityForTesting();
+	// Focus counts after a key.
+	document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 });
 afterEach(() => {
 	vi.useRealTimers();
@@ -69,11 +72,13 @@ describe('InterestIntent', () => {
 		expect(isOpen()).toBe(false);
 	});
 
-	it('ignores the focus a tap gives', () => {
-		touch();
-		const { intent, isOpen } = setup();
-		intent.focus();
-		expect(isOpen()).toBe(false);
+	it('ignores the focus a tap or a click gives', () => {
+		for (const press of [touch, click]) {
+			press();
+			const { intent, isOpen } = setup();
+			intent.focus();
+			expect(isOpen()).toBe(false);
+		}
 	});
 
 	it('stays while focus holds it after the pointer leaves, and the other way round', () => {

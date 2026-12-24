@@ -13,7 +13,7 @@ function init(): void {
 	// Capture, so a key or press a component stops (Escape in nldd-popover)
 	// still counts.
 	document.addEventListener('keydown', (e: KeyboardEvent) => {
-		if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Escape'].includes(e.key)) {
+		if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ', 'Escape'].includes(e.key)) {
 			modality = 'keyboard';
 		}
 	}, { signal, capture: true });

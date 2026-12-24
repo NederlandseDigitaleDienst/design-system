@@ -167,7 +167,6 @@ export const Standaard = {
 export const AllePosities = {
 	render: () => html`
 		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="24">
 				${['overlap-left', 'overlap-center', 'overlap-right', 'top-left', 'top-center', 'top-right', 'left', 'right', 'bottom-left', 'bottom-center', 'bottom-right'].map((position) => html`
 					<nldd-hero main-position=${position}>
@@ -202,7 +201,6 @@ export const Overlap = {
 	args: { mainWidth: 'auto', overlapSize: '', mainPosition: 'overlap-left' },
 	render: (args: Record<string, any>) => html`
 		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="48">
 				${[
 					['Veel tekst', html`<nldd-rich-text><p>De Nederlandse Digitale Dienst maakt regels begrijpelijk en uitvoerbaar, voor wie ze maakt en voor wie ermee werkt.</p><p>Elke regel krijgt een vorm die mensen en systemen allebei kunnen lezen, zodat de uitvoering volgt wat er bedoeld is. Wie wil weten waarom een besluit zo uitvalt, kan het nalezen.</p></nldd-rich-text><nldd-spacer size="16"></nldd-spacer><nldd-button appearance="content-filled" text="Bekijk de regels"></nldd-button>`],
@@ -254,7 +252,6 @@ export const Overlap = {
 export const VolleStrook = {
 	render: () => html`
 		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="24">
 				<nldd-hero
 					main-position="bottom-left"
@@ -302,7 +299,6 @@ export const VolleStrook = {
 export const ZonderMedia = {
 	render: () => html`
 		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="24">
 				<nldd-hero>
 					<nldd-title
@@ -380,7 +376,6 @@ export const MetAfgerondeHoek = {
 	name: 'Met afgeronde hoek',
 	render: () => html`
 		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="24">
 				${['overlap-left', 'overlap-right', 'bottom-left', 'bottom-right', 'top-left', 'top-right', 'left', 'right'].map((position) => html`
 					<nldd-hero
@@ -428,7 +423,6 @@ export const AfgerondeHoekZonderMedia = {
 	name: 'Afgeronde hoek zonder media',
 	render: () => html`
 		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="24">
 				${[375, 800, 1200].map((width) => html`
 					<div style="width: min(${width}px, 100%)">
@@ -474,7 +468,6 @@ export const AfgerondeHoekGekozen = {
 	name: 'Afgeronde hoek gekozen',
 	render: () => html`
 		<nldd-page>
-			<!-- nldd-lint-disable-next-line page-content-goes-in-section -- Shows the variants together; a page has one hero. -->
 			<nldd-container gap="24">
 				${['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((corner) => html`
 					<nldd-hero

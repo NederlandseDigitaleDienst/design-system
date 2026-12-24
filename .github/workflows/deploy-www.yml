@@ -90,7 +90,7 @@ jobs:
       url: ${{ env.SITE_URL }}
     steps:
       - id: deploy
-        uses: RijksICTGilde/zad-actions/deploy@0b604742a137d43f6fe8fceb06bdffeb0a1665db  # v4.4.1
+        uses: RijksICTGilde/zad-actions/deploy@fca76d85e8b8ba6033f5f1c3a680e99b5ace6a83  # v4.5.0
         with:
           api-key: ${{ secrets.ZAD_API_KEY }}
           project-id: ${{ vars.ZAD_PROJECT_ID }}

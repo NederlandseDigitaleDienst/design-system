@@ -42,13 +42,13 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ReorderHandleMixin } from '../../../../utilities/reorder-handle-mixin.js';
 import { customElement } from '../../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 import { VisibilityMixin } from '../../../../utilities/visibility-mixin.js';
 import { stepCellStyles } from './step-cell.styles.js';
 import { stepCellTemplate } from './step-cell.template.js';
 import '../../../content/icon/icon.js';
 import { setState } from '../../../../utilities/element-state.js';
-import { withTranslations } from '../../../../utilities/with-translations.js';
+import { withTranslations } from '../../../../utilities/translations-mixin.js';
 import { nlddStepCellTranslations } from './step-cell.i18n.js';
 
 type Status = 'past' | 'current' | 'future';

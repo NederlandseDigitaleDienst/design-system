@@ -1,0 +1,145 @@
+<nldd-shell>
+  <nldd-navigation-split-view>
+    <nldd-page
+      slot="primary-sidebar"
+      accessible-label="Gesprekken"
+      sticky-header
+    >
+      <nldd-top-title-bar
+        slot="header"
+        text="Gesprekken"
+        heading-level="2"
+        collapse-anchor="gesprekken-titel"
+      ></nldd-top-title-bar>
+      <nldd-simple-section>
+        <nldd-title
+          id="gesprekken-titel"
+          slot="header"
+          size="display-4"
+          text="Gesprekken"
+          heading-level="2"
+        ></nldd-title>
+        <nldd-list
+          type="navigation"
+          accessible-label="Gesprekken"
+        >
+          <nldd-list-item
+            href="#anouk-de-vries"
+            current
+          >
+            <nldd-cell vertical-alignment="top">
+              <nldd-avatar
+                name="Anouk de Vries"
+                size="32"
+                decorative
+              ></nldd-avatar>
+            </nldd-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell
+              text="Anouk de Vries"
+              supporting-text="En de foto ook. Kan team Uitvoering nu verder?"
+            ></nldd-text-cell>
+          </nldd-list-item>
+          <nldd-list-item href="#team-uitvoering">
+            <nldd-cell vertical-alignment="top">
+              <nldd-avatar
+                name="Team Uitvoering"
+                size="32"
+                decorative
+              ></nldd-avatar>
+            </nldd-cell>
+            <nldd-spacer-cell size="12"></nldd-spacer-cell>
+            <nldd-text-cell
+              text="Team Uitvoering"
+              supporting-text="Dossier D-318 staat klaar."
+            ></nldd-text-cell>
+          </nldd-list-item>
+        </nldd-list>
+      </nldd-simple-section>
+    </nldd-page>
+
+    <nldd-page
+      slot="main"
+      landmarks="page"
+      sticky-header
+    >
+      <nldd-top-title-bar
+        slot="header"
+        text="Anouk de Vries"
+        back-text="Gesprekken"
+      ></nldd-top-title-bar>
+      <nldd-messenger>
+        <nldd-message-list
+          accessible-label="Gesprek met Anouk de Vries"
+          hide-authors
+        >
+          <nldd-message-list-marker
+            datetime="2026-12-10"
+            heading-level="2"
+          ></nldd-message-list-marker>
+          <nldd-message
+            author="Anouk de Vries"
+            datetime="2026-12-10T14:32"
+            actions="copy"
+          >
+            <nldd-rich-text spacing="tight">
+              <p>Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?</p>
+            </nldd-rich-text>
+          </nldd-message>
+          <nldd-message
+            author="Jij"
+            datetime="2026-12-10T14:33"
+            outgoing
+            actions="copy"
+          >
+            <nldd-rich-text spacing="tight">
+              <p>De offerte van de dakisolatie en een foto van het dak.</p>
+            </nldd-rich-text>
+          </nldd-message>
+          <nldd-message
+            author="Anouk de Vries"
+            datetime="2026-12-10T14:35"
+            actions="copy"
+          >
+            <nldd-attachment
+              slot="attachments"
+              text="Offerte dakisolatie.pdf"
+              supporting-text="240 kB"
+              href="#offerte-dakisolatie"
+            ></nldd-attachment>
+            <nldd-rich-text spacing="tight">
+              <p>De offerte staat erbij.</p>
+            </nldd-rich-text>
+          </nldd-message>
+          <nldd-message-list-marker
+            variant="new"
+            heading-level="2"
+          ></nldd-message-list-marker>
+          <nldd-message
+            author="Anouk de Vries"
+            datetime="2026-12-10T14:41"
+            actions="copy"
+          >
+            <nldd-attachment
+              slot="attachments"
+              text="Foto van het dak.jpg"
+              src=""
+              alt="Een schuin dak met rode pannen en een dakraam"
+              href="#foto-van-het-dak"
+            ></nldd-attachment>
+            <nldd-rich-text spacing="tight">
+              <p>En de foto ook. Kan team Uitvoering nu verder?</p>
+            </nldd-rich-text>
+          </nldd-message>
+        </nldd-message-list>
+        <nldd-message-composer
+          slot="footer"
+          name="bericht"
+          accessible-label="Bericht aan Anouk de Vries"
+          placeholder="Bericht"
+          attachable
+        ></nldd-message-composer>
+      </nldd-messenger>
+    </nldd-page>
+  </nldd-navigation-split-view>
+</nldd-shell>

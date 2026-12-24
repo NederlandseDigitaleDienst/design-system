@@ -13,6 +13,8 @@ export const shellStyles = css`
 		--context-background-color: var(--semantics-surfaces-base-background-color);
 		${surfaceContent}
 		--_shell-background-color: var(--context-background-color);
+		--_shell-scroll-mode: initial;
+		--context-scroll-mode: var(--_shell-scroll-mode);
 
 		display: flex;
 		background-color: var(--_shell-background-color);

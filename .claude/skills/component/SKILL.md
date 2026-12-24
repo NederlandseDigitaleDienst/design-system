@@ -411,10 +411,10 @@ Per component: pak alleen de keys die je gebruikt en zet ze in deze volgorde. De
 
 ```
 [1. Visueel dominant]
-variant, appearance, destructive, color, customColor, iconColor,
+variant, outgoing, appearance, destructive, color, customColor, iconColor,
 background, mainBackground, scheme, level, status, spinButtons, size, smSize, mdSize,
-lgSize, smCustomSize, mdCustomSize, lgCustomSize, weight, lineHeight,
-shape, corner, tile, compact, minor, pulse, line, dividers, dividerStart,
+lgSize, smCustomSize, mdCustomSize, lgCustomSize, thickness, weight, lineHeight,
+shape, corner, tile, compact, continued, minor, pulse, line, dividers, dividerStart,
 dividerEnd, noRibbon, layout, mainPosition, labelAlignment, formLabelAlignment,
 columns, smColumns, mdColumns, lgColumns, columnCount, smColumnCount, mdColumnCount, lgColumnCount,
 panes, iconOnly, responsive, showItemLabels, inspectorAsSheet,
@@ -422,8 +422,8 @@ sidebarAsSheet, primarySidebarAsSheet, inspectorAutoHidden, stickyHeader, sticky
 noLogo, noBlink
 
 [2. Sizing]
-resize, rows, width, minWidth, maxWidth, height, minHeight, maxHeight,
-aspectRatio, mediaHeight, mediaAspectRatio, fullWidth, smFullHeight, grow, fluid, soloFluid, shrinkable, mainWidth,
+resize, rows, maxRows, width, minWidth, maxWidth, height, minHeight, maxHeight,
+aspectRatio, mediaHeight, mediaAspectRatio, fullWidth, smFullHeight, grow, scrollable, fluid, soloFluid, shrinkable, mainWidth,
 overlapSize, itemMinWidth, itemMaxWidth, containerSize
 
 [3. Space]
@@ -432,15 +432,15 @@ paddingTop, paddingRight, paddingBottom, paddingLeft
 + smPadding…, mdPadding…, lgPadding…, layoutAreaXxxxPadding…
 
 [4. Alignment and position]
-horizontalAlignment, verticalAlignment, align, centered, iconAligned,
+horizontalAlignment, textAlign, verticalAlignment, align, centered, iconAligned,
 direction, orientation, placement,
 markerOffset, top, right, bottom, left, position, stickyTop, stickyBottom,
 order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn
 
 [5. Main content]
-text, shortText, supportingText, shortSupportingText, overline, label,
-supportingLabel, helpText, optional, placeholder, number, details, hint, headingLevel,
+text, shortText, supportingText, shortSupportingText, overline, author, authorRole, datetime, ai, markdown, reactions, label,
+supportingLabel, optional, placeholder, helpText, errorText, number, details, hint, headingLevel,
 icon, startIcon, endIcon, selectedIcon, containerColor,
 initials, src, srcset, sizes, alt, image, imageSrcset, avatarSrc,
 avatarSrcset, avatarAlt, mediaSrc, mediaSrcset, mediaSizes, mediaAlt,
@@ -454,7 +454,7 @@ websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
 [6. Key behavior]
 control, group, button, checkbox, radio, navigation, embedded, expandable,
 disclosure, popupType, haspopup, popovertarget, interestfor, controls,
-selectable, reorderable, exclusive, collapsible
+selectable, reorderable, attachable, exclusive, collapsible
 
 [7. A11y]
 accessibleLabel, accessibleLabeledBy, accessibleDescription,
@@ -462,15 +462,15 @@ accessibleDescribedBy, inspectorAccessibleLabel,
 primarySidebarAccessibleLabel, decorative, role, landmarks, list,
 rowHeader, currentType
 
-[8. Elements]
+[8. Elements: welke onderdelen er zijn]
 showSearchButton, searchButton, noPicker, noFilter,
-noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
-noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable,
+actions, reactionPopover, showActions, noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
+hideAuthors, noAvatars, noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, describable, retryable,
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
-showText, hideText, overflowText, menuText, tooltipText, emptyText,
-emptySupportingText, loadingText, valueText, valueFormat, valueDisplay,
+showText, hideText, overflowText, menuText, tooltipText, reconnectingFailedText, closedText, loadingText,
+busyText, emptyText, emptySupportingText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 
 [10. Elements A11y]
@@ -479,14 +479,14 @@ showAccessibleLabel, hideAccessibleLabel
 [11. Behavior]
 modeless, movable, hasContent, alwaysVisible,
 showLoadMore, lazyLoad, collapseAnchor, contentPriority, priority, anchor,
-noTab, roving, timing, tooltipTiming, duration, noLightDismiss, noCollapse,
-wrap, singleLine, uppercase, syntax, annotatable, query,
+noTab, roving, timing, tooltipPlacement, tooltipTiming, duration, noLightDismiss, noCollapse,
+wrap, singleLine, uppercase, syntax, annotatable, enterSends, query,
 queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
-textEditorFor, textEditorCommand, sidebarSectionOnly, parent
+richTextEditorFor, richTextEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
-selected, checked, indeterminate, expanded, collapsed, open, active,
-loading, complete, shrunk, valid, invalid, judging, unmet, masked,
+selected, checked, indeterminate, rating, expanded, collapsed, open, active, reconnecting, closed,
+loading, progress, loadingOlder, busy, waiting, complete, shrunk, valid, invalid, unsent, editing, edited, deleted, judging, unmet, masked,
 current, empty, visible, hidden, copyUnavailable
 
 [13. Form]
@@ -628,6 +628,16 @@ override disconnectedCallback(): void {
 Een listener die alleen tijdens een gebaar bestaat (een `pointerup` na een `pointerdown`) valt hierbuiten: die ruim je bij loskoppelen op en hoeft niet terug te komen.
 
 `src/reconnect.test.ts` meet dit. Hij telt welke observers en listeners leven, verplaatst het component en faalt op wat er daarna niet meer is. Zet een component dat iets opzet in `firstUpdated` of vanuit een `slotchange` daar in `CASES`, met markup waarin dat ook echt gebeurt.
+
+---
+
+## MELDVLAK (LIVE REGION)
+
+Een component dat iets zegt zonder het te tonen (een bestand is toegevoegd, de limiet is bereikt), doet dat met een meldvlak: een leeg element met `role="status"`, of `aria-live` met `aria-atomic`, dat `LiveRegionController` uit `src/utilities/live-region.ts` vult.
+
+- **Zet het als laatste in de template.** Een schermlezer meldt een wijziging waar het vlak ook staat, maar wie met de virtuele cursor door de pagina loopt, leest de tekst die erin staat op die plek. Achteraan breekt die niets op.
+- **Niet in iets dat `hidden` of `inert` kan worden.** Daar zegt het niets. Een overlay is de uitzondering: in een modale dialog is alles erbuiten inert, dus daar staat het vlak in de overlay.
+- **Zeg je wat er gebeurde, geef de controller dan `{ transient: true }`.** Hij maakt het vlak dan weer leeg nadat de tekst gezegd is. Een toestand die blijft (de verbinding is weg) laat je staan, want die moet je later nog kunnen lezen.
 
 ---
 
@@ -861,6 +871,7 @@ Gebruik BEM (Block Element Modifier) + state classes:
 
 - Block: logische naam (`.pagination`, `.checkbox`, `.button`)
 - Element: na dubbele underscore `__` (`.pagination__page-button`)
+- Een element zegt wat het hier doet, niet alleen welk component erin zit. Zet de context voor de volledige componentnaam: `.attachment__upload-progress-circle`, niet `.attachment__progress-circle`. Is de naam ook een attribuut of slot van het component, dan is dat de context al: `.badge__icon`, `.message__avatar`
 - Modifier: na dubbele hyphen `--` (`.button--primary`)
 - Geen nesting: niet `.block__element__subelement`
 - **Subcomponent van een block** (`nldd-{block}-{sub}`, geleverd bij en gebruikt binnen `nldd-{block}`): de shadow root gebruikt het ouder-block — root-element `.{block}__{sub}`, diepere elementen geplat met een streepje: `.{block}__{sub}-{element}`. Voorbeelden: `.menu__group-title` in `nldd-menu-group`, `.progress-bar__segment-indicator-tooltip-area` in `nldd-progress-bar-segment-indicator`. Zelfstandige componenten blijven hun eigen block (`.menu-bar-item`, `.text-cell`).
@@ -942,6 +953,7 @@ Andere regels die hetzelfde slotted element raken (`:hover`, `@media`, een speci
 **Accessibility:**
 - [ ] ARIA attributes
 - [ ] Keyboard navigation
+- [ ] Meldvlak als laatste in de template, `transient` voor wat er gebeurde (zie MELDVLAK)
 - [ ] `@media (prefers-reduced-motion)`
 - [ ] `@media (forced-colors: active)`
 
@@ -949,6 +961,8 @@ Andere regels die hetzelfde slotted element raken (`:hover`, `@media`, een speci
 - [ ] TypeScript types correct
 - [ ] `declare global` block
 - [ ] Private methods met underscore
+- [ ] Een constante met een maat heeft de eenheid achteraan in zijn naam: `CONTINUE_WITHIN_MS`, `SCROLL_EDGE_PX`, `PARSE_BUDGET_MS`. Een aantal of verhouding heeft geen eenheid, daar zegt de naam wat er geteld wordt (`MAX_LINES`, `LONG_CODE_LINES`, `INITIALS_FIT_RATIO`)
+- [ ] Een constante met een CSS-selector eindigt op `_SELECTOR`, een met een media query op `_QUERY`. Het begin zegt wat hij aanwijst: `OPEN_OVERLAY_SELECTOR`, `CONTROL_SELECTOR`, `LOW_SCREEN_QUERY`
 - [ ] Geen inline styles of templates in de component class
 - [ ] Wat `disconnectedCallback` afbreekt, komt terug vanuit `connectedCallback`, en het component staat in `src/reconnect.test.ts` (zie VERPLAATSEN IN DE DOM)
 

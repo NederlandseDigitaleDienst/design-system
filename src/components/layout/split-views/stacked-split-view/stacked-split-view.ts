@@ -23,7 +23,7 @@ import { customElement } from '../../../../utilities/custom-element.js';
 import { ScrollModeController } from '../../../../utilities/scroll-mode-controller.js';
 import { stackedSplitViewStyles } from './stacked-split-view.styles.js';
 import { stackedSplitViewTemplate } from './stacked-split-view.template.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 import { LayoutPass, sharedResizeObserver } from '../../../../utilities/layout-pass.js';
 
 /** Every stacked split view that changed size measures, then they all apply:

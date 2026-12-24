@@ -75,7 +75,7 @@ import { property, state, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { OverlayInvoker, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { comboBoxStyles } from './combo-box.styles.js';
 import { comboBoxTemplate } from './combo-box.template.js';
 import { nlddComboBoxTranslations } from './combo-box.i18n.js';
@@ -83,11 +83,11 @@ import type { NLDDMenu, NLDDMenuItem } from '../../actions/menu/menu.js';
 import '../../actions/menu/menu.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 
 export type ComboBoxSize = 'sm' | 'md';
 
@@ -106,7 +106,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	static isTextEntry = true;
 
 	/** Counts for the implicit-submission rule: a single-line field where Enter
-	 *  would submit the form. See utilities/implicit-submission.ts. */
+	 *  would submit the form. See utilities/form-implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
 

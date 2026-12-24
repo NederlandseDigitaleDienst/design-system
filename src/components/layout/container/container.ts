@@ -11,6 +11,11 @@
  * that is placed in more than one context gets no padding of its own: whoever
  * places it wraps it in a container, so the inset is not counted twice.
  *
+ * Directly in an nldd-page it is the finer tool next to the sections: a section
+ * such as nldd-simple-section sets the reading width, the margins per breakpoint
+ * and the surface of a block of content, and here you set the space yourself.
+ * That fits a pane of an application, a sheet or a popover.
+ *
  * Responsive padding and gap have sm/md/lg variants. Each variant emits both
  * an @media (viewport) and @container (layout-container) query. When inside a
  * layout-container the @container query wins; otherwise the @media query
@@ -75,6 +80,7 @@
  * @attr {string} min-width - Minimum width as a CSS length (e.g. '280px')
  * @attr {string} max-width - Maximum width as a CSS length (e.g. '480px')
  * @attr {string} min-height - Minimum height as a CSS length (e.g. '240px'), padding included. Reserves the room that content still on its way will take; vertical-alignment then places the children within it.
+ * @attr {boolean} grow - Takes the room its parent has left, such as the height of a short nldd-page; vertical-alignment then places the children within it. Unlike a section, a container only grows with this set, also as the last one in a page.
  * @attr {string} gap - Gap between children. One distance for all of them, so it fits children of one kind; for a stack of different kinds, space each seam with nldd-spacer instead.
  * @attr {string} sm-gap - Gap at sm breakpoint
  * @attr {string} md-gap - Gap at md breakpoint
@@ -123,7 +129,7 @@
 import { LitElement, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { containerStyles } from './container.styles.js';
 import { containerTemplate } from './container.template.js';
 import { spacingToValue, type SpacingSize } from '../../../utilities/spacing-scale.js';
@@ -192,6 +198,9 @@ export class NLDDContainer extends LitElement {
 
 	@property({ reflect: true, attribute: 'min-height', converter: reflectNonDefault<string>('') })
 	minHeight = '';
+
+	@property({ type: Boolean, reflect: true })
+	grow = false;
 
 	@property({ type: String, reflect: true })
 	gap: PaddingSize | undefined = undefined;

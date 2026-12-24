@@ -50,6 +50,43 @@ nldd-rich-text[spacing="flat"]  { --_rich-text-spacing: var(--primitives-space-0
 nldd-rich-text[spacing="tight"] { --_rich-text-spacing: calc(var(--_rich-text-grid-size) / 4); }
 nldd-rich-text[spacing="loose"] { --_rich-text-spacing: var(--_rich-text-grid-size); }
 
+/* One column as wide as what is in it. A query container has no width of its
+   own to give, so it stops being one. These components have none either and
+   would collapse, so with one in it the text keeps the full width. */
+nldd-rich-text[width="fit-content"]:not(:has(
+	nldd-blockquote,
+	nldd-button-group,
+	nldd-card,
+	nldd-collection,
+	nldd-container,
+	nldd-form-actions,
+	nldd-form-field,
+	nldd-identity,
+	nldd-list,
+	nldd-pagination,
+	nldd-progress-bar,
+	nldd-step-bar,
+	nldd-table
+)) {
+	container-type: normal;
+	width: fit-content;
+	max-width: 100%;
+	grid-template-columns: [full-start wide-start main-start] minmax(0, auto) [main-end wide-end full-end];
+
+	dl {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	dt,
+	dd {
+		grid-column: 1;
+	}
+
+	dd + dt + dd {
+		margin-top: 0;
+	}
+}
+
 nldd-rich-text[hidden] {
 	display: none;
 }

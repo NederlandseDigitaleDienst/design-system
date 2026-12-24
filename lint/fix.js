@@ -441,9 +441,28 @@ export function renameReferences(source, renamedTags, kind) {
 	return { source: text, fixed };
 }
 
-/** Lines that still name a renamed tag or its translation keys, for someone to look at. */
-export function linesNaming(source, renamedTags) {
-	const names = [...renamedTags.keys()].flatMap((tag) => [new RegExp(tagName(tag)), nameIn(translationKey(tag))]);
+/**
+ * The attributes named after a tag that got another name, which stand on any
+ * element, such as `text-editor-command` on the buttons of nldd-text-editor.
+ * Elsewhere they can stand on a component of the app, so `linesNaming` only
+ * points at them, when that tag was renamed or they were in the markup.
+ * @returns {string[]}
+ */
+export function attributesOf(rules, renamedTags, renamedInMarkup) {
+	const tags = rules.flatMap(({ fix, removed }) => (fix?.tag ? removed ?? [] : []));
+	const attributes = rules.flatMap(({ fix }) => Object.keys(fix?.rename ?? {}));
+	return attributes.filter((name) => {
+		const tag = tags.find((old) => name.startsWith(`${old.replace(/^nldd-/, '')}-`));
+		return tag && (renamedTags.has(tag) || renamedInMarkup.has(name));
+	});
+}
+
+/** Lines that still name a renamed tag, its attributes or its translation keys, for someone to look at. */
+export function linesNaming(source, renamedTags, renamedAttributes) {
+	const names = [
+		...[...renamedTags.keys()].flatMap((tag) => [new RegExp(tagName(tag)), nameIn(translationKey(tag))]),
+		...renamedAttributes.map(nameIn),
+	];
 	return source.split('\n').flatMap((line, index) => (names.some((name) => line.search(name) !== -1) ? [index + 1] : []));
 }
 
@@ -458,10 +477,11 @@ const overlaps = (a, b) => a.from === b.from || (a.from < b.to && b.from < a.to)
 /**
  * One pass of fixes. An edit that overlaps one already taken is left for the next pass, so a
  * caller applies this until `fixed` is 0, as fixUntilStable does.
- * @returns {{ source: string, fixed: number, renamedTags: Map<string, string | null> }}
+ * @returns {{ source: string, fixed: number, renamedTags: Map<string, string | null>, renamedAttributes: Set<string> }}
  */
 export function applyFixes(source, findings) {
 	const renamedTags = new Map();
+	const renamedAttributes = new Set();
 	const translated = new Set();
 	const unique = [];
 	for (const finding of findings.filter(({ fix }) => fix)) {
@@ -478,6 +498,7 @@ export function applyFixes(source, findings) {
 		// A tag that took attributes with its new name meant more than that name, so
 		// what names it elsewhere is pointed at, not renamed: `null` says so.
 		if (finding.fix.tag) renamedTags.set(finding.tag, finding.fix.attributes ? null : finding.fix.tag);
+		for (const name of Object.keys(finding.fix.rename ?? {})) renamedAttributes.add(name);
 		if (finding.fix.translation) translated.add(finding.offset);
 	}
 	let fixed = source;
@@ -487,5 +508,5 @@ export function applyFixes(source, findings) {
 	const counted = unique.filter(({ closing }) => !closing);
 	const byRule = {};
 	for (const { rule } of counted) byRule[rule] = (byRule[rule] ?? 0) + 1;
-	return { source: fixed, fixed: counted.length, byRule, renamedTags };
+	return { source: fixed, fixed: counted.length, byRule, renamedTags, renamedAttributes };
 }

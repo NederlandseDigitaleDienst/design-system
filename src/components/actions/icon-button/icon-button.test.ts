@@ -177,6 +177,12 @@ describe('nldd-icon-button – tooltip', () => {
 		expect(tooltip).not.toBeNull();
 		expect(tooltip!.getAttribute('timing')).toBe('instant');
 	});
+
+	it('forwards tooltip-placement to the inner nldd-tooltip', async () => {
+		el = await fixture<NLDDIconButton>('<nldd-icon-button icon="arrow-down" text="Naar nieuwste" tooltip-placement="top"></nldd-icon-button>');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('nldd-tooltip')!.getAttribute('placement')).toBe('top');
+	});
 });
 
 
@@ -395,6 +401,15 @@ describe('nldd-icon-button – width', () => {
 		await waitForUpdate(el);
 		expect((el as HTMLElement).style.width).toBe('');
 		expect(el.style.getPropertyValue('--_icon-button-width')).toBe('100%');
+	});
+
+	it('is as high with width="full" as without, as its button stands on no line of text', async () => {
+		el = await fixture<NLDDIconButton>('<nldd-icon-button icon="dismiss" text="X" size="sm" tooltip-timing="never"></nldd-icon-button>');
+		await waitForUpdate(el);
+		const height = el.getBoundingClientRect().height;
+		el.width = 'full';
+		await waitForUpdate(el);
+		expect(el.getBoundingClientRect().height).toBe(height);
 	});
 
 	it('ignores invalid width values', async () => {
@@ -699,6 +714,16 @@ describe('nldd-icon-button – slotted popup overlay', () => {
 		menu.remove();
 		await waitForUpdate(el);
 		expect((menu as unknown as { anchorElement: Element | null }).anchorElement).toBeNull();
+	});
+
+	it('anchors the menu of popovertarget again when it is moved, before it renders again', async () => {
+		el = await fixture<HTMLElement>('<div><div><nldd-icon-button icon="ellipsis" accessible-label="Acties" popovertarget="verplaatst-menu"></nldd-icon-button></div><nldd-menu id="verplaatst-menu"></nldd-menu></div>');
+		const button = el.querySelector<NLDDIconButton>('nldd-icon-button')!;
+		await waitForUpdate(button);
+		const menu = el.querySelector('nldd-menu') as unknown as { anchorElement: Element | null };
+		expect(menu.anchorElement).toBe(button);
+		el.append(button);
+		expect(menu.anchorElement).toBe(button);
 	});
 
 	it('opens the overlay on a keyboard click after a pointer gesture that never became a click', async () => {
