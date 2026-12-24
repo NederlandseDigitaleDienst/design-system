@@ -411,10 +411,10 @@ Per component: pak alleen de keys die je gebruikt en zet ze in deze volgorde. De
 
 ```
 [1. Visueel dominant]
-variant, appearance, destructive, color, customColor, iconColor,
+variant, outgoing, appearance, destructive, color, customColor, iconColor,
 background, mainBackground, scheme, level, status, spinButtons, size, smSize, mdSize,
 lgSize, smCustomSize, mdCustomSize, lgCustomSize, thickness, weight, lineHeight,
-shape, corner, tile, compact, minor, pulse, line, dividers, dividerStart,
+shape, corner, tile, compact, continued, minor, pulse, line, dividers, dividerStart,
 dividerEnd, noRibbon, layout, mainPosition, labelAlignment, formLabelAlignment,
 columns, smColumns, mdColumns, lgColumns, columnCount, smColumnCount, mdColumnCount, lgColumnCount,
 panes, iconOnly, responsive, showItemLabels, inspectorAsSheet,
@@ -423,7 +423,7 @@ noLogo, noBlink
 
 [2. Sizing]
 resize, rows, maxRows, width, minWidth, maxWidth, height, minHeight, maxHeight,
-aspectRatio, mediaHeight, mediaAspectRatio, fullWidth, smFullHeight, grow, fluid, soloFluid, shrinkable, mainWidth,
+aspectRatio, mediaHeight, mediaAspectRatio, fullWidth, smFullHeight, grow, scrollable, fluid, soloFluid, shrinkable, mainWidth,
 overlapSize, itemMinWidth, itemMaxWidth, containerSize
 
 [3. Space]
@@ -433,20 +433,20 @@ paddingTop, paddingRight, paddingBottom, paddingLeft
 
 [4. Alignment and position]
 horizontalAlignment, textAlign, verticalAlignment, align, centered, iconAligned,
-direction, outgoing, orientation, placement,
+direction, orientation, placement,
 markerOffset, top, right, bottom, left, position, stickyTop, stickyBottom,
 order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn
 
 [5. Main content]
 text, shortText, supportingText, shortSupportingText, overline, label,
-supportingLabel, helpText, optional, placeholder, number, details, hint, headingLevel,
+supportingLabel, helpText, errorText, optional, placeholder, number, details, hint, headingLevel,
 icon, startIcon, endIcon, selectedIcon, containerColor,
 initials, src, srcset, sizes, alt, image, imageSrcset, avatarSrc,
 avatarSrcset, avatarAlt, mediaSrc, mediaSrcset, mediaSizes, mediaAlt,
 objectFit, objectPosition,
 lqip, decoding, fetchPriority, caption, credit,
-quote, attribution, cite, author, authorRole, datetime, ai, markdown, definition, source, sourceHref, keys, macKeys,
+quote, attribution, cite, author, authorRole, datetime, ai, markdown, reactions, definition, source, sourceHref, keys, macKeys,
 windowsKeys, linuxKeys, language, diff, hyphens,
 logoTitle, logoSubtitle, logoSupportingText1, logoSupportingText2, logoHref,
 websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
@@ -454,7 +454,7 @@ websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
 [6. Key behavior]
 control, group, button, checkbox, radio, navigation, embedded, expandable,
 disclosure, popupType, haspopup, popovertarget, reactionPopover, interestfor, controls,
-selectable, reorderable, attachable, exclusive, collapsible, scrollable
+selectable, reorderable, attachable, exclusive, collapsible
 
 [7. A11y]
 accessibleLabel, accessibleLabeledBy, accessibleDescription,
@@ -462,15 +462,15 @@ accessibleDescribedBy, inspectorAccessibleLabel,
 primarySidebarAccessibleLabel, decorative, role, landmarks, list,
 rowHeader, currentType
 
-[8. Elements]
+[8. Elements: welke onderdelen er zijn]
 showSearchButton, searchButton, noPicker, noFilter,
 actions, showActions, noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
-noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, describable, retryable,
+hideAuthors, noAvatars, noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, describable, retryable,
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
-showText, hideText, hideAuthors, noAvatars, overflowText, menuText, tooltipText, emptyText, closedText, reconnectingFailedText,
-emptySupportingText, loadingText, busyText, errorText, valueText, valueFormat, valueDisplay,
+showText, hideText, overflowText, menuText, tooltipText, emptyText, closedText, reconnectingFailedText,
+emptySupportingText, loadingText, busyText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 
 [10. Elements A11y]
@@ -485,9 +485,9 @@ queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
 richTextEditorFor, richTextEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
-selected, checked, indeterminate, rating, reactions, expanded, collapsed, open, active, reconnecting, closed,
+selected, checked, indeterminate, rating, expanded, collapsed, open, active, reconnecting, closed,
 loading, loadingOlder, progress, busy, waiting, complete, shrunk, valid, invalid, unsent, editing, edited, deleted, judging, unmet, masked,
-current, continued, empty, visible, hidden, copyUnavailable
+current, empty, visible, hidden, copyUnavailable
 
 [13. Form]
 form, for, name, inputId, groupName, value, values, startValue, endValue,
