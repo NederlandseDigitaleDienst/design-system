@@ -10,7 +10,7 @@ import { createEngine } from './engine.js';
 import { parseAstro, parseHtml, parseMarkdown, parseStylesheet, parseVue, readerOf } from './frontends.js';
 import { parseJsx } from './jsx.js';
 import { createCanonical, createLinter, loadData } from './linter.js';
-import { splitTop } from './listeners.js';
+import { listenerFunctions, splitTop } from './listeners.js';
 import { resolveSeverities } from './rule-data.js';
 import { readBaseline, UNREAD_EXTENSIONS } from './project.js';
 import { BOUND, walk } from './tree.js';
@@ -2293,6 +2293,34 @@ describe('renamed events', () => {
 
 	it('splits the parameters of a function at its commas, also after a default that is a function', () => {
 		assert.deepEqual(splitTop('done = () => {}, type: Map<string, number>, [a, b] = []'), ['done = () => {}', 'type: Map<string, number>', '[a, b] = []']);
+	});
+
+	it('counts a function only where every use of the name is known', () => {
+		const counts = (use, parameters = 'el, type') => listenerFunctions([{ source: `function useEvent(${parameters}) {\n  el.addEventListener(type, show);\n  ${use}\n}\n` }]).has('useEvent');
+		for (const use of [
+			'',
+			'el?.removeEventListener(type as keyof HTMLElementEventMap, show);',
+			'useEffect(() => {}, [el, type]);',
+			'if (saved.type === type) return;',
+			'if (type !== undefined && el) show();',
+		]) assert.equal(counts(use), true, use);
+		for (const use of [
+			'bus.emit(`list:${type}`);',
+			'const payload = { type }; bus.emit(payload);',
+			'const name = type; bus.emit(name);',
+			"if (type === 'tabchange') prepare(el);",
+			"if ('tabchange' === type) prepare(el);",
+			'if (type === TAB_CHANGE) prepare(el);',
+			'if (type === Events.TabChange) prepare(el);',
+			"switch (type) { case 'tabchange': prepare(el); }",
+			"if (['tabchange'].includes(type)) prepare(el);",
+			'const label = labels[type];',
+			'const items = useMemo(() => [type], []);',
+			"el.addEventListener('click', type);",
+			'el.addEventListener(`x-${type}`, show);',
+			'return type;',
+		]) assert.equal(counts(use), false, use);
+		assert.equal(counts('', 'el, type, label = type'), false, 'a default of another parameter');
 	});
 
 	it('renames the name in a hook of the project that only listens with it', () => {
