@@ -34,8 +34,8 @@
  * @attr {'top'|'right'|'left'} label-alignment - 'top' (default) | 'right' | 'left'. Where the label of the row stands, as on nldd-form-field: beside the fields, it is the column the labels of the form stand in. A value of its own wins over the one of a wrapping nldd-form. The fields in the row keep their labels on top.
  * @attr {string} label - Name of the row as a group, above its fields. Omit when the labels of the fields say enough, such as under a heading.
  * @attr {string} supporting-label - Short supporting text below the label of the row. Supports **bold** markdown syntax. Read as part of the accessible description of the group.
- * @attr {string} help-text - Help text below the row, about the row as a whole, as plain text. Supports **bold** markdown syntax. Help text with a link goes in the `help-text` slot, which takes its place.
  * @attr {boolean} optional - Shows an optional badge next to the label of the row, and adds it to the name of the group. Mark an optional field in the row on that field instead.
+ * @attr {string} help-text - Help text below the row, about the row as a whole, as plain text. Supports **bold** markdown syntax. Help text with a link goes in the `help-text` slot, which takes its place.
  * @attr {object} translations - Override translation keys, the ones of nldd-form-field (the text of the optional badge); unset keys fall back to Dutch
  *
  * @childattr {string} for - On help text in the row: the id of the control it is about. It describes that control alone, and stands with the validation lists.
