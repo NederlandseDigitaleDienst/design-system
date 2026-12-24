@@ -440,7 +440,7 @@ above, below, only, hideAbove, hideBelow, hideOn
 
 [5. Main content]
 text, shortText, supportingText, shortSupportingText, overline, author, authorRole, datetime, ai, markdown, reactions, label,
-supportingLabel, placeholder, helpText, errorText, optional, number, details, hint, headingLevel,
+supportingLabel, optional, placeholder, helpText, errorText, number, details, hint, headingLevel,
 icon, startIcon, endIcon, selectedIcon, containerColor,
 initials, src, srcset, sizes, alt, image, imageSrcset, avatarSrc,
 avatarSrcset, avatarAlt, mediaSrc, mediaSrcset, mediaSizes, mediaAlt,
@@ -469,8 +469,8 @@ hideAuthors, noAvatars, noArrow, arrowLength, noBackdrop, mdTitleBar, dismissibl
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
-showText, hideText, overflowText, menuText, tooltipText, emptyText, reconnectingFailedText, closedText,
-emptySupportingText, loadingText, busyText, valueText, valueFormat, valueDisplay,
+showText, hideText, overflowText, menuText, tooltipText, reconnectingFailedText, closedText, loadingText,
+busyText, emptyText, emptySupportingText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 
 [10. Elements A11y]
@@ -486,7 +486,7 @@ richTextEditorFor, richTextEditorCommand, sidebarSectionOnly, parent
 
 [12. States]
 selected, checked, indeterminate, rating, expanded, collapsed, open, active, reconnecting, closed,
-loading, loadingOlder, progress, busy, waiting, complete, shrunk, valid, invalid, unsent, editing, edited, deleted, judging, unmet, masked,
+loading, progress, loadingOlder, busy, waiting, complete, shrunk, valid, invalid, unsent, editing, edited, deleted, judging, unmet, masked,
 current, empty, visible, hidden, copyUnavailable
 
 [13. Form]
