@@ -46,7 +46,7 @@ jq --null-input --arg home "$HOME" --arg work "$WORK" --argjson sandboxed "$sand
 # there, such as package.json, a lockfile or .bashrc, and adds them to .git/info/exclude.
 # What stands in the project now is the project's; what is added and empty is the sandbox's.
 cd "$PROJECT"
-ls -A | sort > "$TOOLS/root.before"
+find . -mindepth 1 -maxdepth 1 -print0 | sort --zero-terminated > "$TOOLS/root.before"
 cp .git/info/exclude "$TOOLS/exclude.before" 2> /dev/null || true
 
 claude="$TOOLS/tools/node_modules/.bin/claude"
@@ -144,7 +144,7 @@ if [ -n "$undone" ]; then
 fi
 
 # Out of the sandbox again: what it left goes, so nothing after this trips over an empty package.json.
-ls -A | sort | comm -13 "$TOOLS/root.before" - | while read -r entry; do
+find . -mindepth 1 -maxdepth 1 -print0 | sort --zero-terminated | comm --zero-terminated -13 "$TOOLS/root.before" - | while IFS= read -r -d '' entry; do
 	if [ -f "$entry" ] && [ ! -s "$entry" ]; then rm -f "$entry"; elif [ -d "$entry" ]; then rmdir "$entry" 2> /dev/null || true; fi
 done
 if [ -f "$TOOLS/exclude.before" ]; then cp --remove-destination "$TOOLS/exclude.before" .git/info/exclude; fi

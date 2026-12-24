@@ -14,7 +14,13 @@ if [ -f "$WORK/keuzes.md" ]; then
 	cp "$WORK/keuzes.md" "$TOOLS/keuzes.md"
 	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" --report "$reports/upgrade.md")
 fi
-cp "$reports"/upgrade*.md "$TOOLS/report/"
+# The parts by their number, and never by the names that are there: code of the project can write next to
+# them, and a name can hold a line break or anything else.
+cp "$reports/upgrade.md" "$TOOLS/report/"
+for part in {2..20}; do
+	[ -f "$reports/upgrade.$part.md" ] || break
+	cp "$reports/upgrade.$part.md" "$TOOLS/report/"
+done
 
 reset_git
 git -C "$PROJECT" ls-files > "$TOOLS/tracked"

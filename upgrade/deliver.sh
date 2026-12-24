@@ -79,7 +79,8 @@ fi
 # A report too long for one text continues in comments. Those of an earlier run go first.
 part_mark='<!-- nldd-upgrade -->'
 drop_comments "$number" "$part_mark"
-find "$TOOLS/report" -name 'upgrade.*.md' | sort --version-sort | while read -r part; do
-	{ echo "$part_mark"; cat "$part"; } | gh pr comment "$number" --repo "$REPOSITORY" --body-file -
+for part in {2..20}; do
+	[ -f "$TOOLS/report/upgrade.$part.md" ] || break
+	{ echo "$part_mark"; cat "$TOOLS/report/upgrade.$part.md"; } | gh pr comment "$number" --repo "$REPOSITORY" --body-file -
 done
 echo "$REPOSITORY naar $VERSION: https://github.com/$REPOSITORY/pull/$number" >> "$GITHUB_STEP_SUMMARY"

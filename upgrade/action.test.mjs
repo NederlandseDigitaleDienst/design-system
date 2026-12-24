@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -82,7 +82,7 @@ function world(extra = {}) {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, reach, fails, findings = 'link', sandbox = 'true', site } = {}) {
+	function run({ drafts, script, plant, reach, fails, findings = 'link', sandbox = 'true', site } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -101,6 +101,8 @@ function world(extra = {}) {
 		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '', FINDINGS: findings });
 		if (prepare.go !== 'true') return { prepare, upgrade: {}, deliver: {}, tools };
 		const upgrade = step('upgrade.sh');
+		// What code of the project, which runs in that step, can leave next to the report.
+		for (const [name, text] of Object.entries(plant ?? {})) writeFileSync(join(temp, 'nldd-work', name), text);
 		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts), ...(script && { AGENT_SCRIPT: script }) });
 		if (upgrade.changed !== 'true' && !prepare.number && prepare.carried !== 'true') return { prepare, upgrade, deliver: {}, tools };
 		step('report.sh');
@@ -240,6 +242,16 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const { run, state } = world();
 		assert.throws(() => run({ drafts: {}, script: 'echo "const x = \'sleutel\'" > lek.js', fails: 'agent.sh' }), ({ stdout }) => /The agent left the key for the model in its work/.test(stdout) && !stdout.includes('sleutel'));
 		assert.equal(state().prs.length, 0);
+	});
+
+	it('takes only the parts of the report by their number, and no name that code of the project made up', () => {
+		const { root, run, state } = world();
+		const work = mkdtempSync(join(root, 'commit-'));
+		execFileSync('git', ['clone', '--quiet', join(root, 'github', 'team', 'app'), work]);
+		symlinkSync('/proc/self/environ', join(work, 'lek.md'));
+		for (const args of [['add', '.'], ['-c', 'user.name=T', '-c', 'user.email=t@example.org', 'commit', '--quiet', '-m', 'Een link'], ['push', '--quiet']]) execFileSync('git', args, { cwd: work });
+		run({ plant: { 'upgrade.2.md': 'Deel twee.', 'upgrade.2\nlek.md': 'x', 'upgrade.x.md': 'Verzonnen.' } });
+		assert.deepEqual(state().prs[0].comments.map(({ body }) => body), ['<!-- nldd-upgrade -->\nDeel twee.']);
 	});
 
 	it('refuses a private repository in a run anyone can read', () => {
