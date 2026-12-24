@@ -12,7 +12,7 @@ here; consult the commit history if you need that level of detail.
 ### Highlights
 
 - **Components for a conversation, and two patterns that put them together.** `nldd-messenger` is a conversation with the field under it: an `nldd-message-list` that scrolls and an `nldd-message-composer` that stays in view. `nldd-message` is one message, as a bubble or plain, with a fixed set of actions and reactions, `nldd-message-quote` the message it replies to, `nldd-message-list-marker` a moment, "Nieuw" or something that happened between the messages, and `nldd-attachment` a file or an image that goes with it. *Chat* is a conversation that fills the page, with versions for a team and an assistant. *Bericht sturen* puts a field under the messages on a page about something else.
-- **2 accessibility fixes:** a screen reader hears the value of `nldd-progress-bar` and `nldd-progress-circle` as it shows, and the label once, and the button of an `nldd-menu` opens it again from the keyboard after it closed without a `toggle`. See Fixed.
+- **An accessibility fix:** a screen reader hears the value of `nldd-progress-bar` and `nldd-progress-circle` as it shows, and the label once. See Fixed.
 - **8 new icons:** `microphone-filled` (alias `microphone-on`), `arrow-turn-up-left` (alias `reply`), `arrow-turn-up-right` (alias `forward-message`), `app-window`, `phone-horn` (alias `phone`), `mobile`, and `bird` and `bird-light`.
 
 ### Breaking
