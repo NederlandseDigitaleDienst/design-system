@@ -180,7 +180,7 @@
  * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and "Bewerkt" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none.
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
- * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it.
+ * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, before the one of `ai`, and read with it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`), or as a `Date` in the property. Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
  * @attr {string} markdown - The text of the message as the app keeps it, in Markdown. Editing starts from it, and copying writes it. Without it the message makes Markdown of the text in its slot, which can lose what Markdown cannot say, such as italic that starts inside a word.
@@ -1026,7 +1026,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** @internal Who wrote it, as the header says it: the name, that an AI made
 	 *  it, and the role. */
 	get _spokenAuthor(): string {
-		return [this.author, this.ai ? this._t('components.message.ai-accessible-label') : '', this.authorRole].filter(Boolean).join(', ');
+		return [this.author, this.authorRole, this.ai ? this._t('components.message.ai-accessible-label') : ''].filter(Boolean).join(', ');
 	}
 
 	/** @internal A continued plain message shows its time and whether it was

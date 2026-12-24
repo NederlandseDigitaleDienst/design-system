@@ -19,6 +19,15 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 			id="header"
 		>
 			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
+			${component.authorRole ? html`
+				<span class="message__author-tag">
+					<nldd-tag
+						size="sm"
+						color="neutral"
+						text=${component.authorRole}
+					></nldd-tag>
+				</span>
+			` : nothing}
 			${component.ai ? html`
 				<span class="message__author-tag"
 					aria-hidden="true"
@@ -30,15 +39,6 @@ function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 					></nldd-tag>
 				</span>
 				<span class="message__author-tag-text">${component._t('components.message.ai-accessible-label')}</span>
-			` : nothing}
-			${component.authorRole ? html`
-				<span class="message__author-tag">
-					<nldd-tag
-						size="sm"
-						color="neutral"
-						text=${component.authorRole}
-					></nldd-tag>
-				</span>
 			` : nothing}
 			${component._isEdited ? html`<span class="message__header-edited-label">${component._t('components.message.edited-label')}</span>` : nothing}
 			${time ? html`<time class="message__header-time" datetime=${dateTimeValue(component.datetime)}>${time}</time>` : nothing}

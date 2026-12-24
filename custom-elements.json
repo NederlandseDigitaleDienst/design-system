@@ -5614,7 +5614,7 @@
           "methods": [
             {
               "name": "focus()",
-              "description": "Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again"
+              "description": "Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again, or else a name that is cut short"
             }
           ]
         }
@@ -55147,7 +55147,7 @@
               },
               "default": "''",
               "fieldName": "authorRole",
-              "description": "The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it."
+              "description": "The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, before the one of `ai`, and read with it."
             },
             {
               "name": "datetime",

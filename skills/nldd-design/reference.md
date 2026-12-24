@@ -665,7 +665,7 @@ A file or an image that goes with something else, such as a message: a small til
 
 | Method | Description |
 | --- | --- |
-| `focus()` | Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again |
+| `focus()` | Focuses the link to the file, or else the cross, or else the ALT button, or else the button to try again, or else a name that is cut short |
 
 ### `<nldd-avatar>`
 
@@ -4451,7 +4451,7 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 | `outgoing` | `boolean` | A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar. |
 | `continued` | `boolean` | Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and "Bewerkt" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none. |
 | `author` | `string` | Who wrote the message. Shown above it, and the start of what a screen reader hears for it. |
-| `author-role` | `string` | The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, after the one of `ai`, and read with it. |
+| `author-role` | `string` | The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, before the one of `ai`, and read with it. |
 | `datetime` | `string` | When the message was sent, as an ISO date and time (`2026-12-10T14:32`), or as a `Date` in the property. Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author. |
 | `ai` | `boolean` | The message was written by an AI. Shows a label beside the author. |
 | `markdown` | `string` | The text of the message as the app keeps it, in Markdown. Editing starts from it, and copying writes it. Without it the message makes Markdown of the text in its slot, which can lose what Markdown cannot say, such as italic that starts inside a word. |
