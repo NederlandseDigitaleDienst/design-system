@@ -2839,7 +2839,7 @@
         },
         {
           "kind": "variable",
-          "name": "APEX_X_OFFSET",
+          "name": "APEX_X_OFFSET_PX",
           "type": {
             "text": "number"
           },
@@ -2946,7 +2946,7 @@
               }
             }
           ],
-          "description": "The apex where the cursor crossed the top or bottom edge of the opener: x\nclamped to the opener so the wedge starts at its visual edge however far\npast it this sample is, then pulled away by APEX_X_OFFSET."
+          "description": "The apex where the cursor crossed the top or bottom edge of the opener: x\nclamped to the opener so the wedge starts at its visual edge however far\npast it this sample is, then pulled away by APEX_X_OFFSET_PX."
         },
         {
           "kind": "class",
@@ -3129,9 +3129,9 @@
         },
         {
           "kind": "js",
-          "name": "APEX_X_OFFSET",
+          "name": "APEX_X_OFFSET_PX",
           "declaration": {
-            "name": "APEX_X_OFFSET",
+            "name": "APEX_X_OFFSET_PX",
             "module": "src/components/actions/menu/menu.safe-triangle.ts"
           }
         },
@@ -59960,7 +59960,7 @@
             },
             {
               "name": "duration",
-              "default": "DEFAULT_DURATION",
+              "default": "DEFAULT_DURATION_MS",
               "fieldName": "duration",
               "description": "Milliseconds before it leaves once it is front of the deck (default: 10000). `0` keeps it until dismissed, which is what `critical` does regardless.",
               "type": {
@@ -69661,7 +69661,7 @@
       "declarations": [
         {
           "kind": "variable",
-          "name": "TOUCH_PRESS_DELAY",
+          "name": "TOUCH_PRESS_DELAY_MS",
           "type": {
             "text": "number"
           },
@@ -69670,7 +69670,7 @@
         },
         {
           "kind": "class",
-          "description": "Toggles `is-pressed` on a row's control. A touch shows the press only once\nit has lasted TOUCH_PRESS_DELAY: a tap opens the row without a grey flash\nbefore its current state, and a touch that turns into a scroll is cancelled\nbefore anything shows. Mouse and pen show it at once.",
+          "description": "Toggles `is-pressed` on a row's control. A touch shows the press only once\nit has lasted TOUCH_PRESS_DELAY_MS: a tap opens the row without a grey flash\nbefore its current state, and a touch that turns into a scroll is cancelled\nbefore anything shows. Mouse and pen show it at once.",
           "name": "PressFeedback",
           "members": [
             {
@@ -69703,9 +69703,9 @@
       "exports": [
         {
           "kind": "js",
-          "name": "TOUCH_PRESS_DELAY",
+          "name": "TOUCH_PRESS_DELAY_MS",
           "declaration": {
-            "name": "TOUCH_PRESS_DELAY",
+            "name": "TOUCH_PRESS_DELAY_MS",
             "module": "src/utilities/press-feedback.ts"
           }
         },
