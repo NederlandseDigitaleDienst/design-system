@@ -12,6 +12,10 @@ export function sayAgain(text: string, last: { said: string; again: boolean }): 
 	return last.again ? `${text}\u00a0` : text;
 }
 
+/** How long a text that was only to be said stays in its region: long enough
+ *  to be said, and short enough not to be read again as part of the page. */
+export const SAID_FOR_MS = 7000;
+
 /**
  * Says a text in a live region of a component, also the same text again: the
  * region is emptied first and filled two frames later, which a screen reader
@@ -28,13 +32,19 @@ export function sayAgain(text: string, last: { said: string; again: boolean }): 
 export class LiveRegionController implements ReactiveController {
 	private _frame = 0;
 
+	/** Empties the region once a text was said, with `transient`. */
+	private _emptyTimer = 0;
+
 	/** The text that waits for its frames. */
 	private _waiting = '';
 
 	/** The text said last, and whether it went with a no-break space. */
 	private _last = { said: '', again: false };
 
-	constructor(host: ReactiveControllerHost, private _region: () => HTMLElement | null | undefined) {
+	/** With `transient`, a text is emptied again once it was said: for what
+	 *  happened, such as a file that was added, and not for a state that
+	 *  holds, which someone reading the page should still find. */
+	constructor(host: ReactiveControllerHost, private _region: () => HTMLElement | null | undefined, private _options: { transient?: boolean } = {}) {
 		host.addController(this);
 	}
 
@@ -52,6 +62,7 @@ export class LiveRegionController implements ReactiveController {
 				this._frame = 0;
 				// Only what is said counts: a text that another took the place of was not.
 				region.textContent = sayAgain(text, this._last);
+				if (this._options.transient) this._emptyTimer = window.setTimeout(() => (region.textContent = ''), SAID_FOR_MS);
 			});
 		});
 	}
@@ -74,6 +85,7 @@ export class LiveRegionController implements ReactiveController {
 	cancel(): void {
 		cancelAnimationFrame(this._frame);
 		this._frame = 0;
+		clearTimeout(this._emptyTimer);
 	}
 
 	/** Leaves a text that waits to its frames: the region moves with the host,

@@ -156,11 +156,6 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			>
 				<slot name="attachments" @slotchange=${component._handleAttachmentsSlotChange}></slot>
 			</div>
-			<div class="message-composer__announcer"
-				role="status"
-				aria-live="polite"
-				aria-atomic="true"
-			></div>
 			<div class="message-composer__main">
 				<div class="message-composer__total-room-measure">
 					<span class="message-composer__single-line-text-measure">${component._editor || !component._mightFitOneLine ? '' : component.value.trimEnd()}</span>
@@ -213,5 +208,10 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 		</div>
 		${renderFooter(component)}
 		${component._dropZone === component ? nothing : dropArea}
+		<div class="message-composer__announcer"
+			role="status"
+			aria-live="polite"
+			aria-atomic="true"
+		></div>
 	`;
 }

@@ -1,6 +1,6 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
-import { LiveRegionController } from './live-region.js';
+import { LiveRegionController, SAID_FOR_MS } from './live-region.js';
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
@@ -34,6 +34,37 @@ describe('LiveRegionController', () => {
 			said.push(region.textContent!);
 		}
 		expect(said).toEqual(['Opnieuw', 'Opnieuw\u00a0', 'Opnieuw', 'Anders']);
+	});
+
+	it('empties a transient text once it was said, so the page does not read it again', async () => {
+		const live = new LiveRegionController(host, () => region, { transient: true });
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			live.say('Foto.jpg toegevoegd');
+			await frame();
+			await frame();
+			expect(region.textContent).toBe('Foto.jpg toegevoegd');
+			vi.advanceTimersByTime(SAID_FOR_MS - 1);
+			expect(region.textContent).toBe('Foto.jpg toegevoegd');
+			vi.advanceTimersByTime(1);
+			expect(region.textContent).toBe('');
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('keeps a text that is not transient, a state someone may read later', async () => {
+		const live = new LiveRegionController(host, () => region);
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			live.say('Verbinding verbroken');
+			await frame();
+			await frame();
+			vi.advanceTimersByTime(SAID_FOR_MS * 2);
+			expect(region.textContent).toBe('Verbinding verbroken');
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('says only the last of two texts said right after another', async () => {

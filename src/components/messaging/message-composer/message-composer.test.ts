@@ -105,6 +105,32 @@ describe('nldd-message-composer', () => {
 		expect(enter.defaultPrevented).toBe(false);
 	});
 
+	it('says the field is empty with input after a send, so a binding of value does not bring the text back', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		// As v-model in Vue: the model follows input, and a render writes it back.
+		let model = '';
+		el.addEventListener('input', (event) => { model = (event as CustomEvent).detail.value; });
+		el.addEventListener('send', () => { el.value = model; });
+		type(el, 'Hallo');
+		await el.updateComplete;
+		pressEnter(textarea(el));
+		await el.updateComplete;
+		el.value = model;
+		await el.updateComplete;
+		expect(model).toBe('');
+		expect(textarea(el).value).toBe('');
+	});
+
+	it('fires no input after a send of only files, as the text did not change', async () => {
+		el = await fixture('<nldd-message-composer attachable><nldd-attachment slot="attachments" text="Offerte.pdf"></nldd-attachment></nldd-message-composer>');
+		await el.updateComplete;
+		const input = vi.fn();
+		el.addEventListener('input', input);
+		pressEnter(textarea(el));
+		await el.updateComplete;
+		expect(input).not.toHaveBeenCalled();
+	});
+
 	it('does not send during a composition', async () => {
 		el = await fixture('<nldd-message-composer></nldd-message-composer>');
 		const sent = vi.fn();

@@ -45,16 +45,17 @@
  * Cmd/Ctrl+Enter sends from a code block and an open typeahead list too, and
  * checks a task on a task line.
  *
- * Sending fires `send` with the text. The composer then empties the field and
- * puts focus in it, so the next message can follow; on a touch screen only when
- * the focus was in the text, so a closed keyboard stays closed. Cancel the
- * event to keep the text, for instance when sending failed. Empty text, or only
- * spaces, is not sent: the press puts focus in the field. A press on another
- * button, such as the paperclip, the cross of an attachment or Bold in the
- * formatting toolbar, leaves the focus where it is, so on a phone it does not
- * open the keyboard. In a form, sending submits the form, with the text under
- * `name`, before the field is emptied. A form with another field that is not
- * valid sends nothing: it shows what is wrong there, and the text stays.
+ * Sending fires `send` with the text. The composer then empties the field, with
+ * an `input` for a binding of `value`, and puts focus in it, so the next
+ * message can follow; on a touch screen only when the focus was in the text, so
+ * a closed keyboard stays closed. Cancel the event to keep the text, for
+ * instance when sending failed. Empty text, or only spaces, is not sent: the
+ * press puts focus in the field. A press on another button, such as the
+ * paperclip, the cross of an attachment or Bold in the formatting toolbar,
+ * leaves the focus where it is, so on a phone it does not open the keyboard. In
+ * a form, sending submits the form, with the text under `name`, before the
+ * field is emptied. A form with another field that is not valid sends nothing:
+ * it shows what is wrong there, and the text stays.
  *
  * With `attachable` you can add files: with a paperclip before the text, by
  * dropping them, and by pasting them, such as a screenshot. Inside an
@@ -146,7 +147,7 @@
  * @attr {boolean} disabled - Disabled state, also of the editor, the attachments and the controls in `start` and `end`
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
- * @method showAttachmentPicker - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
+ * @method showAttachmentPicker() - Opens the file picker of `attachable`. Only from a click or a key press, as the browser asks.
  *
  * @slot - An nldd-rich-text-editor, in place of the plain textarea
  * @slot formatting-toolbar - With an nldd-rich-text-editor, an nldd-toolbar with its controls, each with `rich-text-editor-command`: above the text, while there is text or once the focus is in the text or the toolbar. The composer sets its `size`.
@@ -158,9 +159,9 @@
  * @slot end - Controls before the send button, such as one that starts dictation. `nldd-icon-button`, `nldd-button` or `nldd-toggle-button`; the composer sets their `size`.
  *
  * @fires send - When the user sends the text or the attachments, by Enter or the send button (detail: { value }, which is empty for attachments without text, also with only spaces). With an nldd-rich-text-editor in it, the value is tidied as that editor's `send` says. Cancelable: cancel it to keep the text in the field.
- * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files, alts }, an array of File and what each shows). Show each as an nldd-attachment in `attachments`, with its alt as `alt`. An image that is only in the clipboard, which comes with formatted text pasted in the field, comes as a file too: `afbeelding.png`, then `afbeelding-2.png`, with that name in its place in the text and its alt text in `alts`.
+ * @fires attach - When the user adds files, with `attachable`: picked, dropped or pasted (detail: { files, alts }, an array of File and what each shows). Show each as an nldd-attachment in `attachments`, with its alt as `alt`. An image that is only in the clipboard, which comes with formatted text pasted in the field, comes as a file too, named after the translation `pasted-image-file-name` with the extension of its type: `afbeelding.png`, then `afbeelding-2.png`, with that name in its place in the text and its alt text in `alts`.
  * @fires stop - When the user presses the stop button, while `waiting`
- * @fires input - When the user changes the text (detail: { value })
+ * @fires input - When the user changes the text, and when a send empties it (detail: { value })
  */
 import { LitElement, type PropertyValues, type ReactiveController } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
@@ -425,7 +426,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		announce: (message) => this._live.say(message),
 	});
 
-	private _live = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.message-composer__announcer'));
+	private _live = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.message-composer__announcer'), { transient: true });
 
 	constructor() {
 		super();
@@ -1301,11 +1302,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 	/** Takes an image that is only in the clipboard, which came with pasted
-	 *  text, as a file to attach once the paste is in, named for what it is:
-	 *  `afbeelding.png`, and then `afbeelding-2.png`, with a number no
-	 *  attachment has yet, nor an image pasted before for this message. The
-	 *  text gets its name in its place, and the alt text goes along with
-	 *  `attach`. */
+	 *  text, as a file to attach once the paste is in, named for what it is,
+	 *  with the extension of its type: `afbeelding.png`, and then
+	 *  `afbeelding-2.png`, with a number no attachment has yet, nor an image
+	 *  pasted before for this message. The text gets its name in its place, and
+	 *  the alt text goes along with `attach`. */
 	private _imageTaker: ImageTaker = {
 		name: (src, alt) => {
 			if (!this.attachable || this.disabled) return null;
@@ -1563,6 +1564,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// A listener can have changed the text that the form submits.
 		this.commitFormValue();
 		this.form?.requestSubmit();
+		const emptied = this.value !== '';
 		this.value = '';
 		if (this._editor) {
 			const editor = this._editor;
@@ -1573,6 +1575,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			});
 		}
 		this.commitFormValue();
+		// A binding such as `v-model` in Vue holds the text it heard last, and
+		// would put the message that went back in the field.
+		if (emptied) this.emitFormEvent('input', { value: '' });
 		if (refocus) this.focus();
 	}
 }
