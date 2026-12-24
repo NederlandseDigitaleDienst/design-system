@@ -90,8 +90,8 @@
  *
  * A screen reader hears a new message of someone else once, when it is
  * complete: when it comes in, or when an answer that came in `busy` is done.
- * It hears who wrote it as the header says it: with `ai` that an AI made it,
- * and the `author-role`.
+ * It hears who wrote it as the header says it: the `author-role`, and with
+ * `ai` that an AI made it.
  * Not the messages you send yourself (`outgoing`), not the older messages
  * that load, and not every word of an answer while it grows. Nor what comes
  * into a list with nothing to read yet, empty or with only someone who is

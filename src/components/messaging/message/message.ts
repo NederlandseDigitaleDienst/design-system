@@ -1023,8 +1023,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return timeText(this, this.datetime);
 	}
 
-	/** @internal Who wrote it, as the header says it: the name, that an AI made
-	 *  it, and the role. */
+	/** @internal Who wrote it, as the header says it: the name, the role, and
+	 *  that an AI made it. */
 	get _spokenAuthor(): string {
 		return [this.author, this.authorRole, this.ai ? this._t('components.message.ai-accessible-label') : ''].filter(Boolean).join(', ');
 	}
