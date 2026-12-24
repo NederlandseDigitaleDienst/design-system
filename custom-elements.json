@@ -27078,7 +27078,8 @@
         },
         {
           "kind": "variable",
-          "name": "orderedListRenumber"
+          "name": "orderedListRenumber",
+          "description": "Renumbers ordered lists in the same transaction as the edit that disturbed them,\nso it's one atomic (single-undo) step and the caret/selection maps through it."
         }
       ],
       "exports": [
@@ -70621,6 +70622,40 @@
           "declaration": {
             "name": "ScrollModeController",
             "module": "src/utilities/scroll-mode-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/scroll-overflow.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "overflowsBlock",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "element",
+              "type": {
+                "text": "Element | null | undefined"
+              }
+            }
+          ],
+          "description": "Whether `element` has more content in the block direction than it shows.\nA pixel of rounding, as a zoomed page gives, does not count."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "overflowsBlock",
+          "declaration": {
+            "name": "overflowsBlock",
+            "module": "src/utilities/scroll-overflow.ts"
           }
         }
       ]
