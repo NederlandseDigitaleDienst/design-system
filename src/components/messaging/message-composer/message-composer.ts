@@ -131,10 +131,10 @@
  * @related nldd-messenger, nldd-message-list, nldd-message, nldd-message-list-marker, nldd-message-quote, nldd-attachment, nldd-rich-text-editor, nldd-multi-line-text-field
  *
  * @attr {string} help-text - A line under the field that stays, such as that the answers of an assistant can be wrong, with the field as its description, so a screen reader hears it once
+ * @attr {string} error-text - What is wrong with the text, under the field while `invalid`, and its description
  * @attr {string} placeholder - Placeholder text, also passed to an nldd-rich-text-editor in it
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
- * @attr {string} error-text - What is wrong with the text, under the field while `invalid`, and its description
  * @attr {boolean} no-collapse - With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom of an nldd-messenger, such as on its own under the messages of a page: collapsed, it grows downward on focus and moves what stands under it.
  * @attr {boolean} waiting - An answer is coming in: with an empty field the send button becomes a stop button that fires `stop`. Text written meanwhile can be sent.
  * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
@@ -354,6 +354,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: String, attribute: 'help-text' })
 	helpText = '';
 
+	@property({ type: String, attribute: 'error-text' })
+	errorText = '';
+
 	@property({ type: String })
 	placeholder = '';
 
@@ -362,9 +365,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	@property({ type: String, attribute: 'accessible-label' })
 	accessibleLabel = '';
-
-	@property({ type: String, attribute: 'error-text' })
-	errorText = '';
 
 	@property({ type: Boolean, reflect: true, attribute: 'no-collapse' })
 	noCollapse = false;
@@ -613,7 +613,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** What describes the field, each with the id of its part in the template:
 	 *  the limit, what is wrong with the text, and the help text. */
 	private get _describing(): [id: string, text: string][] {
-		const parts: [string, string][] = [
+		const parts: [id: string, text: string][] = [
 			['maximum', this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : ''],
 			['error', this.invalid ? this.errorText : ''],
 			['help-text', this._helpText],

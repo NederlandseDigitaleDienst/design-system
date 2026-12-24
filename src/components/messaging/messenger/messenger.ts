@@ -250,25 +250,25 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	}
 
 	/** Whether `node` is what the app put in `closed`. */
-	private _isClosed = (node: EventTarget): boolean => node instanceof Element && node.slot === 'closed' && node.parentElement === this;
+	private _isInClosedSlot = (node: EventTarget): boolean => node instanceof Element && node.slot === 'closed' && node.parentElement === this;
 
 	/** Safari gives a button no focus on a click: a click on a control in
 	 *  `closed` counts as focus there, so the field takes it as `closed` goes.
 	 *  A click on its text does not. */
 	private _handleClick = (event: MouseEvent): void => {
 		const path = event.composedPath();
-		const at = path.findIndex(this._isClosed);
+		const at = path.findIndex(this._isInClosedSlot);
 		if (at < 0 || (path[at] as Element).matches(':focus-within')) return;
 		if (path.slice(0, at + 1).some((node) => node instanceof HTMLElement && node.tabIndex >= 0)) this._focusWasInClosed = true;
 	};
 
 	/** A press anywhere else, which may move no focus, ends that. */
 	private _handlePointerDownAnywhere = (event: PointerEvent): void => {
-		if (!event.composedPath().some(this._isClosed)) this._focusWasInClosed = false;
+		if (!event.composedPath().some(this._isInClosedSlot)) this._focusWasInClosed = false;
 	};
 
 	private _handleFocusIn = (event: FocusEvent): void => {
-		this._focusWasInClosed = event.target instanceof Element && Boolean(event.target.closest('[slot="closed"]'));
+		this._focusWasInClosed = event.composedPath().some(this._isInClosedSlot);
 	};
 
 	/** Focus that leaves the messenger no longer comes back as `closed` goes.

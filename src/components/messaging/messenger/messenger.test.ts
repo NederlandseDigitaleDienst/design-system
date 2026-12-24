@@ -157,13 +157,13 @@ describe('nldd-messenger', () => {
 		const messenger = root as NLDDMessenger;
 		const messages = [...root.querySelectorAll('nldd-message')];
 		for (let i = 0; i < 4; i++) await frame();
-		// Drawn for the hold: with it among the changes, or with nothing else.
+		// Drawn for the hold: a bare update, as the setter of `_held` asks.
 		// The line that shows moves the list, which a message may measure again.
 		const drawn = new Set<Element>();
 		for (const each of messages) {
 			const update = (each as unknown as { update(changed: Map<PropertyKey, unknown>): void }).update.bind(each);
 			(each as unknown as { update(changed: Map<PropertyKey, unknown>): void }).update = (changed) => {
-				if (!changed.size || changed.has('_held')) drawn.add(each);
+				if (!changed.size) drawn.add(each);
 				update(changed);
 			};
 		}
