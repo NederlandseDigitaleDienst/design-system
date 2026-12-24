@@ -275,6 +275,20 @@ describe('nldd-attachment', () => {
 		expect($('.attachment__file-name-end')!.textContent).toBe('versie 3.pdf');
 	});
 
+	it('lets the keyboard reach a cut name without a link, to show it whole', async () => {
+		await loadTokens();
+		el = await fixture('<nldd-attachment text="Offerte.pdf"></nldd-attachment>');
+		await waitForUpdate(el);
+		const main = () => $<HTMLElement>('.attachment__main')!;
+		expect(main().tabIndex).toBe(-1);
+		el.text = 'Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf';
+		await vi.waitFor(() => expect(main().tabIndex).toBe(0));
+		el.href = '/offerte.pdf';
+		await el.updateComplete;
+		expect(main().localName).toBe('a');
+		expect(main().hasAttribute('tabindex')).toBe(false);
+	});
+
 	it('focuses the link, or else the cross', async () => {
 		el = await fixture('<nldd-attachment text="Offerte.pdf" dismissible></nldd-attachment>');
 		await waitForUpdate(el);

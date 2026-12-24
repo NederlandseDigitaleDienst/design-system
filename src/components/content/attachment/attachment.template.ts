@@ -99,8 +99,11 @@ function renderMain(component: NLDDAttachment): TemplateResult {
 	// A file that is not there cannot be opened, and a link holds no button.
 	const href = component.invalid ? null : sanitizeUrl(component.href, { allowData: typeof component.download === 'string' });
 	if (!href) {
+		// A cut name is whole only in the tooltip, which a keyboard opens on focus.
 		return html`
-			<div class="attachment__main">
+			<div class="attachment__main"
+				tabindex=${component._nameCut && !component._showsImage ? '0' : nothing}
+			>
 				${content}
 			</div>
 		`;
