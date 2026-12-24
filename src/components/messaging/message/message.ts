@@ -81,16 +81,19 @@
  * takes `editing` away itself, unless you cancel the event, for instance when
  * saving failed. Canceling fires `edit-cancel`, as does saving the same text.
  * Empty text is not saved: delete the message instead. If your composer writes
- * with an nldd-rich-text-editor, put the same editor in `editor`, with the same
- * toolbar: the message fills it with the text, as markdown, sets its toolbar to
- * `sm` as the composer does, and uses it in place of its plain field, so a
- * message is edited as it was written. A web address comes back between angle
- * brackets, `<https://…>`, with `http://` before one that starts with `www.`.
- * The text comes from what the message shows: a mention you render as a link or
- * as text comes back as that, not as a mention. While it is `editing`, its
- * actions, its reactions, its footer and the line of `unsent` step aside, and a
- * bubble gives up its surface, so the field has the width it can get. Focus
- * goes back to the message afterwards, so Tab goes on from there.
+ * with an nldd-rich-text-editor, put one in `editor` as the message turns
+ * `editing`, and take it away on `edit-save` and `edit-cancel`: an editor in
+ * every message makes a long conversation slow to draw. Give it the toolbar of
+ * the composer, in its own `toolbar` slot: the message fills it with the text,
+ * as markdown, sets its toolbar to `sm` as the composer does, and uses it in
+ * place of its plain field, so a message is edited as it was written. A web
+ * address comes back between angle brackets, `<https://…>`, with `http://`
+ * before one that starts with `www.`. The text comes from what the message
+ * shows: a mention you render as a link or as text comes back as that, not as a
+ * mention. While it is `editing`, its actions, its reactions, its footer and
+ * the line of `unsent` step aside, and a bubble gives up its surface, so the
+ * field has the width it can get. Focus goes back to the message afterwards, so
+ * Tab goes on from there.
  *
  * What you can do with a message is a fixed set, so it looks and reads the
  * same in every app. List the ones that apply in `actions`, in any order: the

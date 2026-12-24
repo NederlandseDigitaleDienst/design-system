@@ -1,4 +1,4 @@
-import { html, nothing } from 'lit';
+import { html, nothing, render } from 'lit';
 import './message.js';
 import '../message-list/message-list.js';
 import '../message-quote/message-quote.js';
@@ -352,35 +352,61 @@ const saveMarkdown = (event: Event) => {
 	message.querySelector(':scope > nldd-rich-text')!.replaceWith(fromMarkdown((event as CustomEvent<{ value: string }>).detail.value));
 };
 
+/** The editor an app puts in a message to edit it, with the toolbar of its
+ *  composer in its own `toolbar` slot. */
+const messageEditor = html`
+	<nldd-rich-text-editor slot="editor">
+		<nldd-toolbar
+			slot="toolbar"
+			accessible-label="Opmaak"
+		>
+			<nldd-toolbar-item slot="start">
+				<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
+					<nldd-segmented-control-item rich-text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
+					<nldd-segmented-control-item rich-text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
+				</nldd-segmented-control>
+				<nldd-menu-group slot="overflow" text="Nadruk">
+					<nldd-menu-item type="checkbox" rich-text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
+					<nldd-menu-item type="checkbox" rich-text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
+				</nldd-menu-group>
+			</nldd-toolbar-item>
+		</nldd-toolbar>
+	</nldd-rich-text-editor>
+`;
+
+/** Puts the editor in as the message turns `editing`, and takes it away after:
+ *  an editor in every message makes a long conversation slow to draw. */
+const startEditingWithEditor = (event: Event) => {
+	const message = event.currentTarget as HTMLElement;
+	if ((event as CustomEvent<{ action: string }>).detail.action !== 'edit') return;
+	if (!message.querySelector(':scope > [slot="editor"]')) {
+		const holder = document.createElement('div');
+		render(messageEditor, holder);
+		message.append(...holder.children);
+	}
+	message.setAttribute('editing', '');
+};
+const removeEditor = (event: Event) => {
+	(event.currentTarget as HTMLElement).querySelector(':scope > [slot="editor"]')?.remove();
+};
+const saveMarkdownAndRemoveEditor = (event: Event) => {
+	saveMarkdown(event);
+	removeEditor(event);
+};
+
 export const MetEenEditor = {
 	name: 'Met een editor',
 	render: () => html`
-		<nldd-message variant="plain" author="Sanne Visser" actions="copy edit delete" editing @action=${startEditing} @edit-save=${saveMarkdown}>
+		<nldd-message variant="plain" author="Sanne Visser" actions="copy edit delete" editing @action=${startEditingWithEditor} @edit-save=${saveMarkdownAndRemoveEditor} @edit-cancel=${removeEditor}>
 			<nldd-avatar slot="avatar" name="Sanne Visser" decorative></nldd-avatar>
 			<nldd-rich-text spacing="tight">
 				<p>Die doe ik <strong>morgen</strong>.</p>
 			</nldd-rich-text>
-			<nldd-rich-text-editor slot="editor">
-				<nldd-toolbar
-					slot="toolbar"
-					accessible-label="Opmaak"
-				>
-					<nldd-toolbar-item slot="start">
-						<nldd-segmented-control appearance="neutral-base" type="checkbox" variant="icon" accessible-label="Nadruk">
-							<nldd-segmented-control-item rich-text-editor-command="bold" value="bold" text="Vet" shortcut="Ctrl+B" shortcut-mac="Cmd+B" icon="bold"></nldd-segmented-control-item>
-							<nldd-segmented-control-item rich-text-editor-command="italic" value="italic" text="Cursief" shortcut="Ctrl+I" shortcut-mac="Cmd+I" icon="italic"></nldd-segmented-control-item>
-						</nldd-segmented-control>
-						<nldd-menu-group slot="overflow" text="Nadruk">
-							<nldd-menu-item type="checkbox" rich-text-editor-command="bold" text="Vet" icon="bold"></nldd-menu-item>
-							<nldd-menu-item type="checkbox" rich-text-editor-command="italic" text="Cursief" icon="italic"></nldd-menu-item>
-						</nldd-menu-group>
-					</nldd-toolbar-item>
-				</nldd-toolbar>
-			</nldd-rich-text-editor>
+			${messageEditor}
 		</nldd-message>
 	`,
 	parameters: {
-		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet dan dezelfde editor in `editor`, met dezelfde werkbalk. Het bericht geeft die werkbalk de maat `sm`. Het bericht zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Zolang het bericht niet `editing` is, zie je de editor niet.' } },
+		docs: { description: { story: 'Schrijft de composer met een `nldd-rich-text-editor`, zet er dan een in `editor` zodra het bericht `editing` wordt, en haal hem weg bij `edit-save` en `edit-cancel`: een editor in elk bericht maakt een lang gesprek traag. Geef hem dezelfde werkbalk als de composer, in zijn eigen slot `toolbar`. Het bericht geeft die werkbalk de maat `sm`, zet de tekst erin als Markdown en bewerkt hem daar, in plaats van in het gewone veld: je bewerkt zoals je schreef. Bewaar of annuleer, en bewerk het bericht opnieuw via zijn menu.' } },
 	},
 };
 
