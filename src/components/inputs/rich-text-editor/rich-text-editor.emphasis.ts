@@ -4,6 +4,8 @@ import { EditorView, ViewPlugin, keymap, type ViewUpdate } from '@codemirror/vie
 import type { SyntaxNode } from '@lezer/common';
 import { enclosingNamed, enclosingNode } from './rich-text-editor.syntax.js';
 
+// # Held emphasis
+
 /* Emphasis that holds while you type inside it.
  *
  * CommonMark's flanking rules decide whether a `**` opens or closes, and a
@@ -269,6 +271,8 @@ const repairOnRelease = ViewPlugin.fromClass(class {
 	}
 });
 
+// # Empty pairs
+
 /** A pair a press put down around nothing, with whether it put a space beside
  *  it, because a pair against a run that closes or opens there would break it. */
 export interface EmptyPair {
@@ -464,7 +468,9 @@ function deleteEmptyPair(view: EditorView): boolean {
 	return true;
 }
 
-export const heldEmphasis: Extension = [
+// # Extension
+
+export const emphasisEditing: Extension = [
 	heldEmphasisField,
 	repairOnRelease,
 	emptyPairsField,

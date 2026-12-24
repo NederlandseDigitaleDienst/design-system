@@ -276,6 +276,12 @@ export interface TextChange {
 	insert?: string;
 }
 
+/** Takes the images that are only in the clipboard, for a paste. */
+export interface ImageTaker {
+	name: (src: string, alt: string) => string | null;
+	done: (pasted: boolean) => void;
+}
+
 /** A Cmd/Ctrl+Shift+V waiting for its paste event, or for the editor to read
  *  the clipboard itself where none comes (Safari). */
 interface PlainPaste {
@@ -331,17 +337,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	@property({ type: Boolean, reflect: true, attribute: 'enter-sends' })
 	enterSends = false;
 
-	/** @internal Set by a component that takes this editor in and sends for it,
-	 *  as nldd-message-composer: Enter then leaves the text as it is, and that
-	 *  component tidies it once its checks let it go out. */
-	_senderTidies = false;
-
-	/** @internal Takes the images that are only in the clipboard: `name` gives
-	 *  the name of the file it would make of one, or null, and `done` says
-	 *  whether the paste went in, so it attaches them or forgets them. Set by
-	 *  nldd-message-composer with `attachable`. */
-	_imageTaker: ImageTaker | null = null;
-
 	/** Turns spellchecking off. On by default, without code, URLs and mentions. */
 	@property({ type: Boolean, reflect: true, attribute: 'no-spellcheck' })
 	noSpellcheck = false;
@@ -376,21 +371,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	@property({ attribute: false })
 	typeaheads: Typeahead[] = [];
 
-	/** The built-in mention as a typeahead: the `@` list fed by `mentionSource`,
-	 *  writing the token. One object, so a choice can be told apart from a
-	 *  consumer's own `@` list and fire the mention event. */
-	private readonly _mentionTypeahead: Typeahead = ((host: NLDDRichTextEditor): Typeahead => ({
-		trigger: '@',
-		source: (query) => host.mentionSource?.(query) ?? [],
-		insert: mentionInsert,
-		get query() {
-			return host.mentionQuery;
-		},
-		get emptyText() {
-			return host.mentionEmptyText;
-		},
-	}))(this);
-
 	/** Consumer-supplied annotations (W3C-style overlay). Property only (set via
 	 *  JS). Render only when `annotatable` is on. The text stays clean; these
 	 *  render as a light tint and a count badge, anchored by offset and mapped
@@ -408,6 +388,17 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  known, its value. Property only. Assign a new array to apply a change. */
 	@property({ attribute: false })
 	variables: RichTextEditorVariable[] = [];
+
+	/** @internal Set by a component that takes this editor in and sends for it,
+	 *  as nldd-message-composer: Enter then leaves the text as it is, and that
+	 *  component tidies it once its checks let it go out. */
+	_senderTidies = false;
+
+	/** @internal Takes the images that are only in the clipboard: `name` gives
+	 *  the name of the file it would make of one, or null, and `done` says
+	 *  whether the paste went in, so it attaches them or forgets them. Set by
+	 *  nldd-message-composer with `attachable`. */
+	_imageTaker: ImageTaker | null = null;
 
 	@query('.rich-text-editor')
 	private _container!: HTMLElement;
@@ -660,33 +651,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	protected override beforeChangeCheck(view: EditorView): void {
 		repairHeldEmphasis(view);
 		completeLinkDestination(view);
-	}
-
-	/** @internal The text there is to send: without the pairs pressed on and
-	 *  left empty, also with the caret still in one, links without an address
-	 *  and blocks without text. See rich-text-editor.outgoing.ts. */
-	_sendable(): string {
-		if (!this.view || this.view.state.readOnly) return this.value;
-		// The address being typed counts with the scheme it gets on the send.
-		const scheme = pendingDestinationChanges(this.view);
-		const state = scheme.length ? this.view.state.update({ changes: scheme }).state : this.view.state;
-		const changes = sendChanges(state);
-		return scheme.length || changes ? stripSentinels((changes ? changes.apply(state.doc) : state.doc).toString()) : this.value;
-	}
-
-	/** @internal Does what a blur does to the text before its value goes out
-	 *  without one, such as with Enter that sends or a press on a button that
-	 *  takes no focus. When it is sent, what _sendable() leaves out goes too. */
-	_settle(sending = false): void {
-		if (!this.view) return;
-		// The address being typed gets its scheme first, as _sendable() counts it.
-		completeLinkDestination(this.view);
-		const changes = sending && !this.view.state.readOnly ? sendChanges(this.view.state) : null;
-		if (changes) this.view.dispatch({ changes, userEvent: 'input.send' });
-		// Pairs pressed on and left empty are nothing to send.
-		else dropEmptyPairs(this.view);
-		// The text can stay, and the next word goes after the space.
-		repairHeldEmphasis(this.view, false);
 	}
 
 	/* Runs on the initial mount and on every re-mount after a detach/reattach
@@ -1155,15 +1119,20 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		}));
 	}
 
-	/** Enter asked to send, with `enter-sends`. The text stays: whoever sends clears it. */
-	private _emitSend(): void {
-		if (!this._senderTidies) this._settle(true);
-		this.dispatchEvent(new CustomEvent('send', {
-			detail: { value: this.value },
-			bubbles: true,
-			composed: true,
-		}));
-	}
+	/** The built-in mention as a typeahead: the `@` list fed by `mentionSource`,
+	 *  writing the token. One object, so a choice can be told apart from a
+	 *  consumer's own `@` list and fire the mention event. */
+	private readonly _mentionTypeahead: Typeahead = ((host: NLDDRichTextEditor): Typeahead => ({
+		trigger: '@',
+		source: (query) => host.mentionSource?.(query) ?? [],
+		insert: mentionInsert,
+		get query() {
+			return host.mentionQuery;
+		},
+		get emptyText() {
+			return host.mentionEmptyText;
+		},
+	}))(this);
 
 	private _typeaheadLists(): Typeahead[] {
 		return this.mentionSource ? [this._mentionTypeahead, ...this.typeaheads] : this.typeaheads;
@@ -1191,6 +1160,45 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	private _emitMention(detail: MentionInsertedDetail): void {
 		this.dispatchEvent(new CustomEvent('mention', {
 			detail,
+			bubbles: true,
+			composed: true,
+		}));
+	}
+
+	/* # Send */
+
+	/** @internal The text there is to send: without the pairs pressed on and
+	 *  left empty, also with the caret still in one, links without an address
+	 *  and blocks without text. See rich-text-editor.outgoing.ts. */
+	_sendable(): string {
+		if (!this.view || this.view.state.readOnly) return this.value;
+		// The address being typed counts with the scheme it gets on the send.
+		const scheme = pendingDestinationChanges(this.view);
+		const state = scheme.length ? this.view.state.update({ changes: scheme }).state : this.view.state;
+		const changes = sendChanges(state);
+		return scheme.length || changes ? stripSentinels((changes ? changes.apply(state.doc) : state.doc).toString()) : this.value;
+	}
+
+	/** @internal Does what a blur does to the text before its value goes out
+	 *  without one, such as with Enter that sends or a press on a button that
+	 *  takes no focus. When it is sent, what _sendable() leaves out goes too. */
+	_settle(sending = false): void {
+		if (!this.view) return;
+		// The address being typed gets its scheme first, as _sendable() counts it.
+		completeLinkDestination(this.view);
+		const changes = sending && !this.view.state.readOnly ? sendChanges(this.view.state) : null;
+		if (changes) this.view.dispatch({ changes, userEvent: 'input.send' });
+		// Pairs pressed on and left empty are nothing to send.
+		else dropEmptyPairs(this.view);
+		// The text can stay, and the next word goes after the space.
+		repairHeldEmphasis(this.view, false);
+	}
+
+	/** Enter asked to send, with `enter-sends`. The text stays: whoever sends clears it. */
+	private _emitSend(): void {
+		if (!this._senderTidies) this._settle(true);
+		this.dispatchEvent(new CustomEvent('send', {
+			detail: { value: this.value },
 			bubbles: true,
 			composed: true,
 		}));
@@ -1238,12 +1246,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	override render() {
 		return richTextEditorTemplate(this);
 	}
-}
-
-/** Takes the images that are only in the clipboard, for a paste. */
-export interface ImageTaker {
-	name: (src: string, alt: string) => string | null;
-	done: (pasted: boolean) => void;
 }
 
 declare global {

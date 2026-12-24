@@ -6,7 +6,7 @@ import { StateField, type EditorState, type Extension, type Range } from '@codem
 import type { SyntaxNode } from '@lezer/common';
 import { isMentionLink, mentionTokens } from './rich-text-editor.mention.js';
 import { inLinkContext } from './rich-text-editor.links.js';
-import { heldEmphasis, heldEmphasisField } from './rich-text-editor.emphasis.js';
+import { emphasisEditing, heldEmphasisField } from './rich-text-editor.emphasis.js';
 import { linkDestination } from './rich-text-editor.link-destination.js';
 import { TextHighlight } from './rich-text-editor.text-highlight.js';
 import { focusTracking } from './rich-text-editor.focus.js';
@@ -328,7 +328,7 @@ export const markdownEditing: Extension = [
 	listKeymap,
 	listMarkerInput,
 	markDecorationPlugin,
-	heldEmphasis,
+	emphasisEditing,
 	linkDestination,
 	hangingIndentField,
 	mentionTokens,

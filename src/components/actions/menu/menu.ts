@@ -1319,17 +1319,6 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		});
 	}
 
-	// — Public API ————————————————————————————————————————————————————————————
-
-	/**
-	 * Closes the menu and every menu it hangs in or opens: the whole stack, as
-	 * a chosen item does. For a choice in a `popover`, which has no items to
-	 * close it.
-	 */
-	public close(): void {
-		this._collapseChain();
-	}
-
 	/** @internal Focus to where the menu starts: its first item, or the first
 	 *  control of a popover. */
 	_focusStart(): void {
@@ -1341,6 +1330,17 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 *  back to its menu comes before it, and Shift+Tab reaches that. */
 	private _popoverStart(): HTMLElement | undefined {
 		return tabbablesIn(this).find((element) => !this.shadowRoot!.contains(element));
+	}
+
+	// — Public API ————————————————————————————————————————————————————————————
+
+	/**
+	 * Closes the menu and every menu it hangs in or opens: the whole stack, as
+	 * a chosen item does. For a choice in a `popover`, which has no items to
+	 * close it.
+	 */
+	public close(): void {
+		this._collapseChain();
 	}
 
 	/**
@@ -1674,43 +1674,6 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		}
 	};
 
-	/** Closes the menu, with the focus back on the item a submenu hangs off, so
-	 *  the user stays where they were in the chain, or on the control. */
-	private _closeByEscape(event: KeyboardEvent): void {
-		event.preventDefault();
-		event.stopPropagation();
-		(this as HTMLElement).hidePopover();
-		const focusTarget = this._isSubmenu ? this._parentItem : (this._getAnchorEl() as HTMLElement | null);
-		focusTarget?.focus();
-	}
-
-	/** Closes the menu and goes on from `anchor`, the control it hangs off: to
-	 *  what follows it, or back to it with Shift+Tab. */
-	private _leaveByTab(event: KeyboardEvent, anchor: HTMLElement): void {
-		event.preventDefault();
-		event.stopPropagation();
-		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, this);
-		(this as HTMLElement).hidePopover();
-		(next ?? anchor).focus();
-	}
-
-	/** Tab past the edge of a submenu: every menu of the chain closes, and the
-	 *  focus goes on from the control the root hangs off, as from the root.
-	 *  Left to the browser, it went to the next item of the parent, or to the
-	 *  page on a narrow screen, with the submenu still open. */
-	private _leaveChainByTab(event: KeyboardEvent): boolean {
-		const root = this._rootMenu;
-		const anchor = root._getAnchorEl() as HTMLElement | null;
-		if (!anchor) return false;
-		event.preventDefault();
-		event.stopPropagation();
-		// Closed first: on a phone an open level stands in <body>, after the control.
-		root._collapseChain();
-		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, root);
-		(next ?? anchor).focus();
-		return true;
-	}
-
 	/** The keys of a popover: Escape and Tab. The rest belong to its content. */
 	private _handlePopoverKeydown(event: KeyboardEvent): void {
 		if (event.key === 'Escape') {
@@ -1753,6 +1716,43 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const index = items.findIndex((item) => item.matches(':focus-within'));
 		if (index === -1 || index !== (event.shiftKey ? 0 : items.length - 1)) return false;
 		this._leaveByTab(event, anchor);
+		return true;
+	}
+
+	/** Closes the menu, with the focus back on the item a submenu hangs off, so
+	 *  the user stays where they were in the chain, or on the control. */
+	private _closeByEscape(event: KeyboardEvent): void {
+		event.preventDefault();
+		event.stopPropagation();
+		(this as HTMLElement).hidePopover();
+		const focusTarget = this._isSubmenu ? this._parentItem : (this._getAnchorEl() as HTMLElement | null);
+		focusTarget?.focus();
+	}
+
+	/** Closes the menu and goes on from `anchor`, the control it hangs off: to
+	 *  what follows it, or back to it with Shift+Tab. */
+	private _leaveByTab(event: KeyboardEvent, anchor: HTMLElement): void {
+		event.preventDefault();
+		event.stopPropagation();
+		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, this);
+		(this as HTMLElement).hidePopover();
+		(next ?? anchor).focus();
+	}
+
+	/** Tab past the edge of a submenu: every menu of the chain closes, and the
+	 *  focus goes on from the control the root hangs off, as from the root.
+	 *  Left to the browser, it went to the next item of the parent, or to the
+	 *  page on a narrow screen, with the submenu still open. */
+	private _leaveChainByTab(event: KeyboardEvent): boolean {
+		const root = this._rootMenu;
+		const anchor = root._getAnchorEl() as HTMLElement | null;
+		if (!anchor) return false;
+		event.preventDefault();
+		event.stopPropagation();
+		// Closed first: on a phone an open level stands in <body>, after the control.
+		root._collapseChain();
+		const next = event.shiftKey ? anchor : nextTabbableAfter(anchor, root);
+		(next ?? anchor).focus();
 		return true;
 	}
 
