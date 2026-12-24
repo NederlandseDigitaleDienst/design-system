@@ -152,6 +152,26 @@ describe('nldd-messenger', () => {
 		expect(unsent.shadowRoot!.querySelector('nldd-button[data-action="retry"]')).not.toBeNull();
 	});
 
+	it('draws only an unsent message again as it reconnects, as a long conversation has many that are not', async () => {
+		root = await fixture(`<nldd-messenger><nldd-message-list accessible-label="Gesprek">${conversation(20)}${message('Hallo', 'outgoing unsent')}</nldd-message-list></nldd-messenger>`);
+		const messenger = root as NLDDMessenger;
+		const messages = [...root.querySelectorAll('nldd-message')];
+		for (let i = 0; i < 4; i++) await frame();
+		const drawn: Element[] = [];
+		for (const each of messages) {
+			const update = (each as unknown as { update(changed: unknown): void }).update.bind(each);
+			(each as unknown as { update(changed: unknown): void }).update = (changed) => {
+				drawn.push(each);
+				update(changed);
+			};
+		}
+		messenger.reconnecting = true;
+		await waitForUpdate(messenger);
+		for (let i = 0; i < 2; i++) await frame();
+		expect(drawn).toEqual([messages.at(-1)]);
+		expect(messages.at(-1)!.shadowRoot!.querySelector('nldd-button[data-action="retry"]')).toBeNull();
+	});
+
 	it('opens a list at the new messages when it goes into a messenger after it was drawn on its own', async () => {
 		const many = (name: string) => Array.from({ length: 12 }, (_, i) => message(`${name} ${i}`)).join('');
 		const loose = await fixture<NLDDMessageList>(`<nldd-message-list accessible-label="Gesprek">${many('Oud')}<nldd-message-list-marker variant="new"></nldd-message-list-marker>${many('Nieuw')}</nldd-message-list>`);

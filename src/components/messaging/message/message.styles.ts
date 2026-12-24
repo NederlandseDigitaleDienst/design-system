@@ -91,6 +91,7 @@ export const messageStyles = css`
 		${inheritedTextReset}
 		display: block;
 		isolation: isolate;
+		contain: layout style;
 	}
 
 	:host([hidden]) {

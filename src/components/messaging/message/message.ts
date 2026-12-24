@@ -916,10 +916,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@state()
 	_hasAttachments = false;
 
-	/** The nldd-attachments in `attachments`, and the nldd-message-quote in
-	 *  `quote`, which get the surface they stand on. */
-	private _tiles: Element[] = [];
+	/** The nldd-attachments in `attachments`. */
+	private _attachmentTiles: Element[] = [];
 
+	/** The nldd-message-quote in `quote`. */
 	private _quotes: Element[] = [];
 
 	/** @internal */
@@ -935,17 +935,18 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			this._paintTiles();
 		} else if (slot.name === 'attachments') {
 			this._hasAttachments = assigned.length > 0;
-			this._tiles = assigned.filter((item) => item.localName === 'nldd-attachment');
+			this._attachmentTiles = assigned.filter((item) => item.localName === 'nldd-attachment');
 			this._paintTiles();
 		}
 	};
 
-	/** A tile stands out from the surface under it: base in a bubble, tinted on
-	 *  the page, and the other way round when the list itself is tinted, which
-	 *  makes the bubble of someone else base. */
+	/** Gives the quotes and attachments the surface they stand on. A tile stands
+	 *  out from the surface under it: base in a bubble, tinted on the page, and
+	 *  the other way round when the list itself is tinted, which makes the
+	 *  bubble of someone else base. */
 	private _paintTiles(): void {
 		const onBase = this._shownVariant === 'bubble' ? !this.outgoing && this._listOnTinted : !this._listOnTinted;
-		for (const tile of [...this._quotes, ...this._tiles]) tile.setAttribute('background', onBase ? 'tinted' : 'base');
+		for (const tile of [...this._quotes, ...this._attachmentTiles]) tile.setAttribute('background', onBase ? 'tinted' : 'base');
 	}
 
 
@@ -1336,9 +1337,20 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	// # Unsent
 
 	/** @internal Set by an nldd-messenger that cannot send, as it reconnects or
-	 *  is closed: trying again is not offered then. */
-	@state()
-	_held = false;
+	 *  is closed: trying again is not offered then. Only an unsent message
+	 *  shows it, so only that one draws again: a messenger sets it on each
+	 *  of its messages, and a long conversation has many. */
+	get _held(): boolean {
+		return this._heldBy;
+	}
+
+	set _held(held: boolean) {
+		if (held === this._heldBy) return;
+		this._heldBy = held;
+		if (this._isUnsent) this.requestUpdate();
+	}
+
+	private _heldBy = false;
 
 	/** @internal Whether it shows that it did not arrive: a deleted message does not. */
 	get _isUnsent(): boolean {

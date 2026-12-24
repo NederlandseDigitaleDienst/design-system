@@ -55,6 +55,12 @@ describe('nldd-message', () => {
 		expect(frame().classList.contains('message--bubble')).toBe(true);
 	});
 
+	it('keeps its layout to itself, so a new message in a long list lays out only that message', async () => {
+		el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
+		await waitForUpdate(el);
+		expect(getComputedStyle(el).contain).toBe('layout style');
+	});
+
 	it('is an article named by its author and time', async () => {
 		el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32">Hallo</nldd-message>');
 		const article = el.shadowRoot!.querySelector('article')!;
