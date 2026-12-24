@@ -14,7 +14,8 @@ cd "$TOOLS/compare"
 	cat compare.md
 	printf '\nAlle beelden: %s\n' "$ALL"
 } > comment.md
-images="$(grep --only-matching '(\./[^)]*\.png)' comment.md | tr -d '()' | sed 's#^\./##')"
+# Only a name as `nldd compare` writes it: it goes into a sed script and a path below, and the text holds words of the site.
+images="$(grep --only-matching '(\./[A-Za-z0-9_.-]*\.png)' comment.md | tr -d '()' | sed 's#^\./##')"
 id="$(gh api "repos/$REPOSITORY" --jq .id)"
 
 # Each picture goes where GitHub keeps what is attached to a comment, the address `gh --attach`

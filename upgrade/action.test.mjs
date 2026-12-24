@@ -194,12 +194,16 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const { root, run, state, show } = world();
 		run({ drafts: {} });
 		const read = () => JSON.parse(readFileSync(join(root, 'agent.json'), 'utf8'));
-		const { env, ...rest } = read();
+		const { env, prompt, ...rest } = read();
 		assert.deepEqual(rest, { sandbox: [true, true, true], domains: ['registry.npmjs.org', 'pypi.org', 'files.pythonhosted.org'], scrub: '1' });
 		assert.ok(env.includes('CLAUDE_CODE_OAUTH_TOKEN'));
 		assert.deepEqual(env.filter((name) => /^(GH_TOKEN|OAUTH_TOKEN|API_KEY|GITHUB_(ENV|PATH|OUTPUT))$/.test(name)), []);
 		assert.equal(show(BRANCH, 'gemaakt.txt'), 'Van de agent.');
 		assert.match(state().prs[0].body, /## Keuzes\n\n- De kleur volgt het vlak\.[^]*_Afgewerkt door een agent: een-model, met Claude Code 2\.1\.330\._/);
+
+		assert.match(prompt, new RegExp(`upgraded to @nldd/design-system ${version.replaceAll('.', '\\.')} by`));
+		assert.match(prompt, /on 0\.20\.0, so say what differs/);
+		assert.doesNotMatch(prompt, /\{[A-Z]+\}/, 'every name is filled in');
 
 		const open = world();
 		open.run({ drafts: {}, sandbox: 'false' });

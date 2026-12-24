@@ -47,8 +47,15 @@ ls -A | sort > "$TOOLS/root.before"
 cp .git/info/exclude "$TOOLS/exclude.before" 2> /dev/null || true
 
 claude="$TOOLS/claude/node_modules/.bin/claude"
-from="$(jq --raw-output '.from // "the version before"' "$TOOLS/upgrade.json")"
-prompt="$(sed -e "s#{FROM}#$from#g" -e "s#{VERSION}#$VERSION#g" -e "s#{WORK}#$WORK#g" -e "s#{SKILLS}#$SKILLS#g" "$ACTION/prompt.md")"
+# Where the project came from is what the text of the pull request says, and anyone who can edit that can
+# change it: only a version gets in, and the shell fills it in. GNU sed can run a command from its script.
+from="$(jq --raw-output '.from // ""' "$TOOLS/upgrade.json")"
+[[ "$from" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || from="the version before"
+prompt="$(< "$ACTION/prompt.md")"
+prompt="${prompt//"{FROM}"/"$from"}"
+prompt="${prompt//"{VERSION}"/"$VERSION"}"
+prompt="${prompt//"{WORK}"/"$WORK"}"
+prompt="${prompt//"{SKILLS}"/"$SKILLS"}"
 # --restricted reads no settings of the user, the project or `local`: a repository could otherwise
 # bring a hook of its own in .claude/, which runs as Claude Code itself, outside the sandbox and with
 # the key in its environment. Only the settings of the action apply, and no MCP server of the project.

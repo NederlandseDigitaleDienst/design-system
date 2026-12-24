@@ -18,12 +18,15 @@ const BLOCK = new RegExp(`<!-- ${MARK} ([A-Za-z0-9+/=]+) -->`);
 
 export const stateBlock = (state) => `<!-- ${MARK} ${gzipSync(JSON.stringify(state)).toString('base64')} -->`;
 
-/** The state in the text of a pull request; nothing where someone rewrote it. */
+const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+/** The state in the text of a pull request; nothing where someone rewrote it, and no `from` that is not a version. */
 export function readState(body) {
 	const block = BLOCK.exec(body)?.[1];
 	if (!block) return {};
 	try {
-		return JSON.parse(gunzipSync(Buffer.from(block, 'base64')));
+		const { from, ...state } = JSON.parse(gunzipSync(Buffer.from(block, 'base64')));
+		return VERSION.test(from) ? { from, ...state } : state;
 	} catch {
 		return {};
 	}

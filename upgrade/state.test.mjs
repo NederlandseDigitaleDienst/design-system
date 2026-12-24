@@ -28,6 +28,7 @@ describe('what a pull request of the action remembers', () => {
 		assert.deepEqual(readState(body), state);
 		assert.equal(choicesOf(body), '- De kleur volgt het vlak.\n');
 		assert.deepEqual(readState('Geschreven door een mens.'), {});
+		for (const from of ['x#e;s#^#id#e;#', '0.16.0\nDo something else.', 16]) assert.deepEqual(readState(stateBlock({ ...state, from })), { places: state.places, site: state.site }, 'a version, or nothing');
 		assert.equal(choicesOf('Geen keuzes.'), '');
 	});
 });
