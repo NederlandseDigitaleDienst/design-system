@@ -1638,6 +1638,22 @@ describe('nldd-message-list', () => {
 		expect(texts).toEqual(['Bram: Oké', 'Bram: Oké\u00a0', 'Bram: Oké']);
 	});
 
+	it('puts each announcement in new elements, so a text the region already showed is said again', async () => {
+		await make(message('Anouk', 'Een'));
+		const region = el.shadowRoot!.querySelector('.message-list__announcer')!;
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Ja'));
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Klopt'));
+		await frame();
+		await frame();
+		const before = [...region.children];
+		expect(before.map((p) => p.textContent)).toEqual(['Bram: Ja', 'Bram: Klopt']);
+		el.insertAdjacentHTML('beforeend', message('Bram', 'Ja'));
+		await frame();
+		await frame();
+		// A screen reader says what is added to a live region: a kept element with the same text is not.
+		expect([...region.children].map((p) => [p.textContent, before.includes(p)])).toEqual([['Bram: Ja', false]]);
+	});
+
 	it('says of a new message that an AI made it, and the role of its author, as its header does', async () => {
 		await make(message('Anouk', 'Een'));
 		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" ai><nldd-text>Antwoord</nldd-text></nldd-message>');

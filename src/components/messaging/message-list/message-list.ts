@@ -145,6 +145,7 @@ import { focusAsLastInput, focusIsNowhere } from '../../../utilities/focus-retur
 import { isWithin } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { sayAgain } from '../../../utilities/live-region.js';
+import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
 
 // # Constants
 
@@ -946,8 +947,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	private _overflows(): boolean {
-		const own = this._scroller;
-		return own.scrollHeight > own.clientHeight + 1;
+		return overflowsBlock(this._scroller);
 	}
 
 	/** @internal Also called by an nldd-messenger as its height or its field changes. */
@@ -1424,6 +1424,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this._newCount += unseen.length;
 		}
 		// Read a frame later, once the elements in the message have drawn their text.
+		// Emptied first, so what comes is new to the region even with a text it had.
+		this._announcements = [];
 		this._toAnnounce.push(...others);
 		if (this._toAnnounce.length > others.length) return;
 		requestAnimationFrame(() => {
@@ -1462,6 +1464,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._statusTimer = 0;
 		if (!message?.isConnected || message.hidden || !message.busy || !message.busyText) return;
 		const said = [message._spokenAuthor, message.busyText].filter(Boolean).join(': ');
+		this._announcements = [];
 		requestAnimationFrame(() => this._say([said]));
 		this._statusTimer = window.setTimeout(this._sayStatus, STATUS_EVERY_MS);
 	};
