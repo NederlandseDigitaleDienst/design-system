@@ -114,11 +114,6 @@ nldd-shell
             datetime="2026-12-10T14:32"
             actions="copy"
           >
-            <nldd-avatar
-              slot="avatar"
-              name="Anouk de Vries"
-              decorative
-            ></nldd-avatar>
             <nldd-rich-text spacing="tight">
               <p>Hoi, ik heb een vraag over Aanvraag A-1042. Welke stukken heb je nog van mij nodig?</p>
             </nldd-rich-text>
@@ -138,11 +133,6 @@ nldd-shell
             datetime="2026-12-10T14:35"
             actions="copy"
           >
-            <nldd-avatar
-              slot="avatar"
-              name="Anouk de Vries"
-              decorative
-            ></nldd-avatar>
             <nldd-attachment
               slot="attachments"
               text="Offerte dakisolatie.pdf"
@@ -162,11 +152,6 @@ nldd-shell
             datetime="2026-12-10T14:41"
             actions="copy"
           >
-            <nldd-avatar
-              slot="avatar"
-              name="Anouk de Vries"
-              decorative
-            ></nldd-avatar>
             <nldd-attachment
               slot="attachments"
               text="Foto van het dak.jpg"
