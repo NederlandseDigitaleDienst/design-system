@@ -45,7 +45,8 @@ function walkDirectory(directory, found, extensions) {
 /** `git ls-files` honors .gitignore without this tool parsing it. */
 function trackedFiles(root, extensions) {
 	try {
-		const output = execFileSync('git', ['ls-files', '-coz', '--exclude-standard'], {
+		// The configuration of a repository can name a command there, which git would run.
+		const output = execFileSync('git', ['-c', 'core.fsmonitor=false', 'ls-files', '-coz', '--exclude-standard'], {
 			cwd: root,
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'ignore'],

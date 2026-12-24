@@ -112,7 +112,7 @@ jobs:
           # Each version of a request is a pull request of its own: an approval of one says nothing about the next.
           prefix="fleet/request-$NUMBER-"
           entry() { jq --compact-output --arg repository "$REPOSITORY" '.repositories[] | select(.repository == $repository)'; }
-          earlier="$(gh pr list --state open --limit 100 --json number,headRefName --jq ".[] | select(.headRefName | startswith(\"$prefix\")) | \"\(.number) \(.headRefName)\"" | head -n 1)"
+          earlier="$(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository --jq ".[] | select(.isCrossRepository | not) | select(.headRefName | startswith(\"$prefix\")) | \"\(.number) \(.headRefName)\"" | head -n 1)"
           if [ -n "$earlier" ]; then
             git fetch --quiet origin "${earlier#* }"
             if [ "$(git show FETCH_HEAD:fleet.json | entry)" = "$(entry < fleet.json)" ]; then

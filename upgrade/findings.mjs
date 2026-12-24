@@ -171,10 +171,10 @@ const MAX_BODY_IN_LINK = 6000;
 
 /** A link that opens the issue filled in, marker and all. Without the text where there is no room for it. */
 function issueLink({ title, body = '', fingerprint, blocking }, short) {
-	let text = short ? '' : body;
+	let text = short ? '' : publicText(body);
 	// Half of a character in two parts does not encode, so the cut takes the other half too.
 	while (encodeURIComponent(text).length > MAX_BODY_IN_LINK) text = text.slice(0, Math.floor(text.length * 0.9)).replace(/[\uD800-\uDBFF]$/, '');
-	return `https://github.com/${DESIGN}/issues/new?labels=${blocking ? 'uit-upgrade,blocking' : 'uit-upgrade'}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\n${marker(fingerprint)}\n`)}`;
+	return `https://github.com/${DESIGN}/issues/new?labels=${blocking ? 'uit-upgrade,blocking' : 'uit-upgrade'}&title=${encodeURIComponent(publicText(title))}&body=${encodeURIComponent(`${text}\n\n${marker(fingerprint)}\n`)}`;
 }
 
 /** Whether the pull request waits for the design system. */

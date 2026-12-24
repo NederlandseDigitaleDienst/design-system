@@ -89,6 +89,13 @@ describe('the text of the pull request', () => {
 		assert.ok(new URL(link).searchParams.get('body').endsWith(`${marker(long.fingerprint)}\n`));
 	});
 
+	it('fills in no marker of another finding and no mention', () => {
+		const other = marker('0123456789ab');
+		const link = /\((https:[^)]*)\)/.exec(findingsSection([{ ...finding(`Voor @iemand ${other}`, { body: `Aan @iemand. ${other}` }), status: 'unfiled' }], { inFleet: false }))[1];
+		const { searchParams } = new URL(link);
+		assert.doesNotMatch(searchParams.get('title') + searchParams.get('body'), /@iemand|0123456789ab/);
+	});
+
 	it('stays under the limit of GitHub, with the state readable', () => {
 		const judged = Array.from({ length: 12 }, (_, at) => ({ ...finding(`bevinding ${at}`, { body: `${at} é `.repeat(1500) }), status: 'unfiled' }));
 		const run = { base: 'main', merge: 'src/a.vue\nsrc/b.vue', inFleet: false, duplicates: [] };
