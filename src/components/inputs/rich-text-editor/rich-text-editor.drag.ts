@@ -209,13 +209,18 @@ class DragMove {
 		return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 	}
 
-	// A translucent copy of the dragged text that follows the pointer.
+	// A translucent copy of the dragged text that follows the pointer. In the top
+	// layer: a containment or transform around the editor, as on a message or a
+	// sheet that slides in, would place a fixed one from there, and a scroller
+	// would cut it off.
 	private showGhost(from: number, to: number): void {
 		const ghost = document.createElement('div');
 		ghost.className = 'cm-drag-ghost';
+		ghost.popover = 'manual';
 		// Show a mention as plain @Name — drop the markdown link wrapper and user id.
 		ghost.textContent = stripSentinels(this.view.state.sliceDoc(from, to)).replace(MENTION_TOKEN_RE, '$1');
 		this.view.dom.appendChild(ghost);
+		ghost.showPopover();
 		this.ghost = ghost;
 	}
 

@@ -1192,7 +1192,9 @@ export const richTextEditorStyles = css`
 
 	.cm-drag-ghost {
 		position: fixed;
-		z-index: 5;
+		inset: auto;
+		margin: 0;
+		border: none;
 		max-width: 24ch;
 		padding: 0 var(--primitives-space-4);
 		border-radius: var(--_rich-text-editor-token-corner-radius);
