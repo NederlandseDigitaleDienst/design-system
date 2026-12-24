@@ -184,7 +184,7 @@ import { LiveRegionController } from '../../../utilities/live-region.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { clipboardMarkdown } from '../../../utilities/markdown-from-clipboard.js';
 import { nlddMessageComposerTranslations } from './message-composer.i18n.js';
-import { messageComposerStyles } from './message-composer.styles.js';
+import { MAX_LINES, messageComposerStyles } from './message-composer.styles.js';
 import { messageComposerTemplate } from './message-composer.template.js';
 import type { NLDDAttachment } from '../../content/attachment/attachment.js';
 import type { ImageTaker, NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
@@ -239,6 +239,18 @@ function nameOf(attachment: Element): string {
 /** Extensions of image types that are not the name of their type. */
 const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/svg+xml': 'svg', 'image/x-icon': 'ico' };
 
+/** The bytes of base64 text. At once where the browser can, else in a plain
+ *  loop: a call per byte took a fifth of a second for an image of a few MB,
+ *  while the paste waits. */
+function base64Bytes(base64: string): Uint8Array<ArrayBuffer> {
+	const decoded = (Uint8Array as unknown as { fromBase64?: (text: string) => Uint8Array<ArrayBuffer> }).fromBase64?.(base64);
+	if (decoded) return decoded;
+	const binary = atob(base64);
+	const bytes = new Uint8Array(binary.length);
+	for (let at = 0; at < binary.length; at += 1) bytes[at] = binary.charCodeAt(at);
+	return bytes;
+}
+
 /** A `data:` address as a file, or null when it is none. */
 function fileFromDataUrl(src: string, name: string): File | null {
 	const found = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/is.exec(src);
@@ -246,7 +258,7 @@ function fileFromDataUrl(src: string, name: string): File | null {
 	const [, type, parameters, data] = found;
 	try {
 		const bytes = /;base64/i.test(parameters)
-			? Uint8Array.from(atob(data.replace(/\s+/g, '')), (character) => character.charCodeAt(0))
+			? base64Bytes(data.replace(/\s+/g, ''))
 			: new TextEncoder().encode(decodeURIComponent(data));
 		return new File([bytes], name, { type });
 	} catch {
@@ -256,6 +268,20 @@ function fileFromDataUrl(src: string, name: string): File | null {
 
 
 // # Measuring
+
+/** Longer than this a line wraps, however narrow its characters and wide the
+ *  composer: the copy that measures it would cost each key more than it says. */
+const ONE_LINE_MAX_LENGTH = 2000;
+
+/** Whether `text` has more than `count` lines, without reading past them. */
+function hasMoreLinesThan(text: string, count: number): boolean {
+	let at = -1;
+	for (let line = 0; line < count; line += 1) {
+		at = text.indexOf('\n', at + 1);
+		if (at === -1) return false;
+	}
+	return true;
+}
 
 /** Without it the textarea keeps one line and scrolls: text that scrolled
  *  there stays above the button, or it would go back and forth. */
@@ -398,13 +424,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// What the user types in the editor.
 		this.addEventListener('input', (event) => {
 			if (!this._editor || event.target !== this._editor) return;
-			this._valueFromInput = this._editor.value !== this.value;
-			this._followsCaret = true;
-			this.value = this._editor.value;
+			this._takeTyped(this._editor.value);
 			// The form has the text before the `input` reaches the page, as from the
 			// textarea.
 			this.commitFormValue();
-			this._count.schedule();
 		});
 		// The textarea fires no `change` that leaves the composer, nor does the
 		// editor in it.
@@ -517,8 +540,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (!answered && (changed.has('invalid') || changed.has('errorText')) && this.invalid && this.errorText && (changed.get('invalid') === false || changed.has('errorText'))) {
 			const active = deepActiveElement();
 			if (active && isDrawnIn(active, this)) {
-				this._count.cancel();
-				this._live.say(this.errorText);
+				this._sayNow(this.errorText);
 			}
 		}
 		if (changed.has('attachable')) this._watchDrops();
@@ -545,7 +567,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			if (this.placeholder || editor.placeholder === changed.get('placeholder')) editor.placeholder = this.placeholder;
 		}
 		if (changed.has('_editor') || changed.has('disabled')) editor.disabled = this.disabled;
-		if (changed.has('_editor') || changed.has('invalid') || changed.has('value') || changed.has('maxlength')) editor.invalid = this.invalid || this._count.tooLong;
+		if (changed.has('_editor') || changed.has('invalid') || changed.has('value') || changed.has('maxlength')) editor.invalid = this._showsInvalid;
 		// The texts and not the elements: a reference from the editor does not
 		// reach into the shadow root of the composer. Only a change is written.
 		contributeInputDescribedBy(editor, this, 'validation', this._descriptions);
@@ -571,10 +593,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Past the limit the form gets no value it would refuse. */
 	override ownValidity(): OwnValidity | null {
 		if (!this._count.tooLong) return null;
-		return {
-			flags: { tooLong: true },
-			message: this._t('components.message-composer.too-long-error-text', { max: this.maxlength! }),
-		};
+		return { flags: { tooLong: true }, message: this._tooLongText };
+	}
+
+	/** @internal What says the text is past the limit. */
+	get _tooLongText(): string {
+		return this._t('components.message-composer.too-long-error-text', { max: this.maxlength! });
+	}
+
+	/** @internal Whether the field shows as invalid: by the app, or past the limit. */
+	get _showsInvalid(): boolean {
+		return this.invalid || this._count.tooLong;
 	}
 
 
@@ -590,6 +619,17 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const limit = this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : '';
 		const error = this.invalid ? this.errorText : '';
 		return [limit, error, this._helpText].filter(Boolean);
+	}
+
+	/** @internal The ids of the parts of the template that describe the text field. */
+	get _describedBy(): string {
+		return [this._count.counting ? 'maximum' : '', this.invalid && this.errorText ? 'error' : '', this._helpText ? 'help-text' : ''].filter(Boolean).join(' ');
+	}
+
+	/** Says `text` at once: the count waiting to be read gives way to it. */
+	private _sayNow(text: string): void {
+		this._count.cancel();
+		this._live.say(text);
 	}
 
 	/** @internal The line under the field: what its slot holds, or the attribute. */
@@ -903,6 +943,15 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
 	private _valueFromInput = false;
 
+	/** Takes what the user typed, in the textarea or the editor. */
+	private _takeTyped(value: string): void {
+		// Only a change reaches updated(), which clears the flag again.
+		this._valueFromInput = value !== this.value;
+		this._followsCaret = true;
+		this.value = value;
+		this._count.schedule();
+	}
+
 	/** The value of the editor the composer saw last, so an update of the
 	 *  editor for something else does not undo a value the app set here. */
 	private _editorValueSeen = '';
@@ -1003,13 +1052,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal */
 	_handleInput = (event: Event): void => {
 		event.stopPropagation();
-		const textarea = event.target as HTMLTextAreaElement;
-		// Only a change reaches updated(), which clears the flag again.
-		this._valueFromInput = textarea.value !== this.value;
-		this._followsCaret = true;
-		this.value = textarea.value;
+		this._takeTyped((event.target as HTMLTextAreaElement).value);
 		this.emitFormEvent('input', { value: this.value });
-		this._count.schedule();
 	};
 
 	/** @internal Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
@@ -1322,8 +1366,20 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  the answer does not depend on where the text is now. */
 	_textWraps(): boolean {
 		if (this._editor || !this.value) return false;
-		if (this.value.includes('\n')) return true;
+		if (!this._mightFitOneLine) return true;
 		return this._widthOf('single-line-total-room-measure') > 0 && this._widthOf('single-line-text-measure') > this._roomBeside();
+	}
+
+	/** @internal Whether the text can be on one line at all. Only then a copy
+	 *  of it measures that, as each key would lay out the copy too. */
+	get _mightFitOneLine(): boolean {
+		return !this.value.includes('\n') && this.value.length <= ONE_LINE_MAX_LENGTH;
+	}
+
+	/** @internal Whether the text can show whole beside the controls: not with
+	 *  more lines than the field shows. Only then a copy of it measures that. */
+	get _mightFitBeside(): boolean {
+		return !hasMoreLinesThan(this.value, MAX_LINES);
 	}
 
 	/** @internal Whether the textarea has more text than it shows. */
@@ -1358,6 +1414,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal Whether the text, beside the controls, would show whole. Only
 	 *  without an editor, so with the textarea. */
 	_textFitsBeside(): boolean {
+		if (!this._mightFitBeside) return false;
 		return this._besideProbe.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
 	}
 
@@ -1417,10 +1474,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (performance.now() - cancelled.at > CANCEL_ANSWER_MS) return false;
 		const after = deepActiveElement();
 		if (after === cancelled.active || (!later && focusIsNowhere()) || this._isInText(after)) this.focus();
-		if (this.errorText && (!later || this._hasFocus())) {
-			this._count.cancel();
-			this._live.say(this.errorText);
-		}
+		if (this.errorText && (!later || this._hasFocus())) this._sayNow(this.errorText);
 		return true;
 	}
 
@@ -1454,16 +1508,10 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			return;
 		}
 		// The button stays: a disabled one would not say why.
-		if (this._count.tooLong || this.invalid) {
+		if (this._showsInvalid) {
 			this.focus();
-			const reason = this._count.tooLong
-				? this._t('components.message-composer.too-long-error-text', { max: this.maxlength! })
-				: this.errorText;
-			// The count waiting to be read gives way to the reason.
-			if (reason) {
-				this._count.cancel();
-				this._live.say(reason);
-			}
+			const reason = this._count.tooLong ? this._tooLongText : this.errorText;
+			if (reason) this._sayNow(reason);
 			return;
 		}
 		// A form that would refuse to submit, such as for an empty field before this

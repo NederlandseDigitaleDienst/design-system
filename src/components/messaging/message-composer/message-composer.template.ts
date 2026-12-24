@@ -136,9 +136,8 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 		'has-end': component._hasEnd,
 		'is-text-focused': component._editorTextFocused,
 		'is-empty': !component._canSend && !component.waiting,
-		'is-invalid': component.invalid || component._count.tooLong,
+		'is-invalid': component._showsInvalid,
 	};
-	const described = [component._count.counting ? 'maximum' : '', component.invalid && component.errorText ? 'error' : '', component._helpText ? 'help-text' : ''].filter(Boolean).join(' ');
 	return html`
 		<div class="message-composer ${classMap(states)}"
 			@pointerdown=${component._handleFramePointerDown}
@@ -164,8 +163,8 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			></div>
 			<div class="message-composer__main">
 				<div class="message-composer__single-line-total-room-measure">
-					<span class="message-composer__single-line-text-measure">${component._editor ? '' : component.value.trimEnd()}</span>
-					<span class="message-composer__beside-text-measure">${component._editor || !component._stacksOnScroll || !component._scrolled ? '' : `${component.value}\u200b`}</span>
+					<span class="message-composer__single-line-text-measure">${component._editor || !component._mightFitOneLine ? '' : component.value.trimEnd()}</span>
+					<span class="message-composer__beside-text-measure">${component._editor || !component._stacksOnScroll || !component._scrolled || !component._mightFitBeside ? '' : `${component.value}\u200b`}</span>
 				</div>
 				<div class="message-composer__start"
 					?hidden=${!hasStart}
@@ -184,8 +183,8 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 								placeholder=${component.placeholder || nothing}
 								?disabled=${component.disabled}
 								aria-label=${component.accessibleLabel || nothing}
-								aria-invalid=${component.invalid || component._count.tooLong ? 'true' : nothing}
-								aria-describedby=${described || nothing}
+								aria-invalid=${component._showsInvalid ? 'true' : nothing}
+								aria-describedby=${component._describedBy || nothing}
 								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
 								@input=${component._handleInput}
 								@paste=${component._handleTextPaste}

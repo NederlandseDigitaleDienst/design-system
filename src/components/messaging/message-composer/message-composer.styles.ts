@@ -1,6 +1,9 @@
-import { css } from 'lit';
+import { css, unsafeCSS } from 'lit';
 import { inheritedTextReset, slottedText, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
 import { scrollFade } from '../../../assets/styles/scroll-fade.js';
+
+/** The lines the text shows before it scrolls. */
+export const MAX_LINES = 10;
 
 export const messageComposerStyles = css`
 
@@ -31,7 +34,7 @@ export const messageComposerStyles = css`
 		--_message-composer-primary-button-transition-easing: var(--primitives-transition-easing-default);
 		--_message-composer-text-padding-block: calc((var(--_message-composer-min-height) - var(--_message-composer-border-width) * 2 - 1lh) / 2);
 		--_message-composer-text-max-height: var(--context-messenger-text-max-height, 40cqh);
-		--_message-composer-max-lines: 10;
+		--_message-composer-max-lines: ${unsafeCSS(MAX_LINES)};
 		--_message-composer-input-scroll-padding: var(--primitives-space-24);
 		--_message-composer-input-color: var(--semantics-content-color);
 		--_message-composer-caret-color: var(--semantics-input-fields-caret-color);

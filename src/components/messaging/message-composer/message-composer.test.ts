@@ -776,6 +776,24 @@ describe('nldd-message-composer', () => {
 			el = undefined as unknown as NLDDMessageComposer;
 		});
 
+		it('lays out no copy of a text that cannot fit, as every key would lay it out again', async () => {
+			const pane = await fixture<HTMLElement>('<div style="width: 400px; --context-messenger-text-max-height: 2000px"><nldd-message-composer></nldd-message-composer></div>');
+			el = pane.querySelector('nldd-message-composer')!;
+			await settle();
+			const copies = () => ['single-line-text-measure', 'beside-text-measure'].map((name) => el.shadowRoot!.querySelector(`.message-composer__${name}`)!.textContent);
+			el.focus();
+			document.execCommand('insertText', false, Array.from({ length: 30 }, (_, i) => `Regel ${i}`).join('\n'));
+			for (let i = 0; i < 4; i++) await settle();
+			expect(stacked()).toBe(true);
+			expect(copies()).toEqual(['', '']);
+			el.value = 'Hallo';
+			for (let i = 0; i < 4; i++) await settle();
+			expect(copies()[0]).toBe('Hallo');
+			expect(stacked()).toBe(false);
+			cleanup(pane);
+			el = undefined as unknown as NLDDMessageComposer;
+		});
+
 		it('measures again when only the height it may take changes, as when a keyboard opens', async () => {
 			const pane = await fixture<HTMLElement>('<div style="width: 300px; --context-messenger-text-max-height: 2000px"><nldd-message-composer></nldd-message-composer></div>');
 			el = pane.querySelector('nldd-message-composer')!;
@@ -2395,6 +2413,28 @@ describe('nldd-message-composer', () => {
 			expect(files.map((file) => [file.name, file.type, file.size])).toEqual([['afbeelding-2.png', 'image/png', 8], ['afbeelding.jpg', 'image/jpeg', 5]]);
 			expect(alts).toEqual(['Omzet per maand', '']);
 			expect(el.value).toBe('Zie **de grafiek**: afbeelding-2.png en afbeelding.jpg');
+		});
+
+		it('attaches the bytes of a pasted image, also where the browser cannot decode base64 at once', async () => {
+			const bytes = Uint8Array.from({ length: 3000 }, (_, at) => (at * 7) % 256);
+			const base64 = btoa(String.fromCharCode(...bytes));
+			const fast = (Uint8Array as unknown as { fromBase64?: unknown }).fromBase64;
+			for (const decodes of [true, false]) {
+				if (!decodes) Object.defineProperty(Uint8Array, 'fromBase64', { value: undefined, configurable: true });
+				try {
+					el = await fixture('<nldd-message-composer attachable><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+					await waitForUpdate(el);
+					const attached: File[][] = [];
+					el.addEventListener('attach', (event) => attached.push((event as CustomEvent<{ files: File[] }>).detail.files));
+					const content = el.querySelector('nldd-rich-text-editor')!.shadowRoot!.querySelector('.cm-content')!;
+					paste(content, carrying([], { 'text/plain': 'Zie', 'text/html': `<p>Zie <img src="data:image/png;base64,${base64.replace(/(.{76})/g, '$1\n')}" alt="Omzet"></p>` }));
+					await vi.waitFor(() => expect(attached).toHaveLength(1));
+					expect(new Uint8Array(await attached[0][0].arrayBuffer()), `fromBase64: ${decodes}`).toEqual(bytes);
+				} finally {
+					Object.defineProperty(Uint8Array, 'fromBase64', { value: fast, configurable: true, writable: true });
+					cleanup(el);
+				}
+			}
 		});
 
 		it('attaches an image that came with text only once the text goes in, and with its name in it', async () => {
