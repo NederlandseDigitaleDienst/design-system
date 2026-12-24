@@ -1082,6 +1082,35 @@ describe('nldd-message', () => {
 			expect([first, second, status()]).toEqual(['Gekopieerd', 'Gekopieerd\u00a0', 'Gekopieerd']);
 		});
 
+		it('says it again after it went back to rest, as VoiceOver remembers what it said', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			const status = () => el.shadowRoot!.querySelector('[role="status"]')!.textContent!.replace(/^\s+|[ \n\t]+$/g, '');
+			await copy();
+			(button() as HTMLElement).blur();
+			await vi.waitFor(() => expect(status()).toBe(''));
+			await copy();
+			expect(status()).toBe('Gekopieerd\u00a0');
+		});
+
+		it('keeps saying that it worked while what scrolls keeps it in view, as a list that follows its newest message', async () => {
+			el = await fixture<NLDDMessage>('<div data-fixture style="height: 200px; overflow: auto"><nldd-message author="Anouk">Hallo</nldd-message><div style="height: 2000px"></div></div>');
+			const box = el as unknown as HTMLElement;
+			el = box.querySelector('nldd-message')!;
+			await waitForUpdate(el);
+			const status = () => el.shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
+			const scrollTo = async (top: number) => {
+				box.scrollTop = top;
+				await new Promise((resolve) => box.addEventListener('scroll', resolve, { once: true }));
+				await waitForUpdate(el);
+			};
+			await copy();
+			await scrollTo(4);
+			expect(status()).toBe('Gekopieerd');
+			await scrollTo(1500);
+			expect(status()).toBe('');
+		});
+
 		it('says that it worked, or not, and whose message it is', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
 			await waitForUpdate(el);
@@ -1200,6 +1229,27 @@ describe('nldd-message', () => {
 			openMenu();
 			expect(opened.matches(':popover-open')).toBe(true);
 			opened.hidePopover();
+		});
+
+		it('opens its menu once nldd-menu is there, when "Meer" is pressed while it still loads', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply copy edit">Hallo</nldd-message>');
+			await waitForUpdate(el);
+			let defined!: () => void;
+			const loaded = new Promise<void>((resolve) => (defined = resolve));
+			const get = customElements.get.bind(customElements);
+			const whenDefined = customElements.whenDefined.bind(customElements);
+			vi.spyOn(customElements, 'get').mockImplementation((name) => (name === 'nldd-menu' ? undefined : get(name)));
+			vi.spyOn(customElements, 'whenDefined').mockImplementation((name) => (name === 'nldd-menu' ? loaded.then(() => get(name)!) : whenDefined(name)));
+			try {
+				press(el.shadowRoot!.querySelector('.message__more-button nldd-icon-button')!);
+				expect(el.shadowRoot!.querySelector('nldd-menu[id^="nldd-message-menu"]')).toBeNull();
+				vi.mocked(customElements.get).mockRestore();
+				defined();
+				await vi.waitFor(() => expect(overflowMenu(el)?.matches(':popover-open')).toBe(true));
+				overflowMenu(el).hidePopover();
+			} finally {
+				vi.restoreAllMocks();
+			}
 		});
 
 		it('ends the menu with the items of the app, and delete below everything', async () => {

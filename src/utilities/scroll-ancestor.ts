@@ -13,7 +13,7 @@ import { getOverflowAncestors } from '@floating-ui/dom';
  *
  * @returns a function that stops listening
  */
-export function onAncestorScroll(element: Element, handler: () => void): () => void {
+export function onAncestorScroll(element: Element, handler: (event: Event) => void): () => void {
 	const targets = getOverflowAncestors(element);
 	for (const target of targets) target.addEventListener('scroll', handler, { passive: true });
 	return () => {

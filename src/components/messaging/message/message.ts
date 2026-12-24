@@ -221,7 +221,8 @@ import { langOf } from '../../../utilities/context-carry.js';
 import { dateTimeFormat, dateTimeValue, hasTime, parseDateTime } from '../../../utilities/language-format.js';
 import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/clipboard.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
-import { focusAsLastInput, focusIsFree } from '../../../utilities/focus-return.js';
+import { focusAsLastInput, focusIsFree, focusIsNowhere } from '../../../utilities/focus-return.js';
+import { ancestorsAcross } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
@@ -271,6 +272,12 @@ function loadAvatar(): Promise<unknown> {
 }
 
 
+// # In a list
+
+/** How long a message shows a ring after an nldd-message-list went to it. */
+const POINT_MS = 2000;
+
+
 // # Focus
 
 /** What has the focus in a message, and whether that is its retry or a
@@ -298,14 +305,6 @@ export function focusWaits(): boolean {
 }
 
 
-// # Timing
-
-/** How long a `busy` message stays after it gets `hidden`. */
-const LINGER_MS = 3000;
-/** How long a message shows a ring after an nldd-message-list went to it. */
-const POINT_MS = 2000;
-
-
 // # Text
 
 /** What shows without text of its own: an element with a `text`, such as an
@@ -321,12 +320,6 @@ function holdsText(nodes: readonly Node[]): boolean {
 	return nodes.some((node) => (node.textContent ?? '').trim() !== ''
 		|| (node instanceof Element && (node.matches(SHOWN) || node.querySelector(SHOWN) !== null)));
 }
-
-
-// # Taps
-
-/** What a tap in the message is for itself, and not to show the actions. */
-const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
 
 
 // # Measuring the metadata
@@ -381,12 +374,12 @@ interface MetadataFit {
 	fits: boolean;
 	/** How wide the last line is with the metadata beside it, in px. */
 	room: number;
-	/** How wide the bubble could be, which the line was measured against. */
+	/** How wide the bubble could be, which the line was measured against, in px. */
 	width: number;
 	/** The text is longer than a message shows folded. */
 	long: boolean;
-	/** How high its folded part was. */
-	text: number;
+	/** How high the text inside the clip was, in px. */
+	textHeight: number;
 }
 
 /**
@@ -423,13 +416,13 @@ const widthObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) =>
 });
 
 /** A text that wraps to more lines or fewer, as the view gets narrower or an
- *  image in it loads, can turn long or short: its folded part tells. */
+ *  image in it loads, can turn long or short: the text inside the clip tells. */
 const textObserver = sharedResizeObserver<NLDDMessage>((messages, entriesOf) => {
 	for (const message of messages) {
 		// Only its height tells, also where the fold cuts it off. The first report
 		// is of the height it was just measured at.
 		const height = entriesOf(message).at(-1)?.contentRect.height;
-		if (height !== undefined && Math.abs(height - message._measuredText) > 0.5) metadataPass.schedule(message, message.ownerDocument);
+		if (height !== undefined && Math.abs(height - message._measuredTextHeight) > 0.5) metadataPass.schedule(message, message.ownerDocument);
 	}
 });
 
@@ -454,6 +447,18 @@ function measureWhenFontsLoad(): void {
 		measureAfterFonts();
 	});
 }
+
+
+// # Typing
+
+/** How long a `busy` message stays after it gets `hidden`. */
+const LINGER_MS = 3000;
+
+
+// # Showing the actions
+
+/** What a tap in the message is for itself, and not to show the actions. */
+const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
 
 @customElement('nldd-message')
 export class NLDDMessage extends withTranslations(LitElement, nlddMessageTranslations) {
@@ -597,9 +602,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		widthObserver.unobserveAll(this);
 		this._observedWidth = null;
 		textObserver.unobserveAll(this);
-		this._observedText = null;
+		this._observedTextContent = null;
 		this._measuredWidth = -1;
-		this._measuredText = -1;
+		this._measuredTextHeight = -1;
 		connectedMessages.delete(this);
 		if (!connectedMessages.size) document.fonts?.removeEventListener('loadingdone', measureAfterFonts);
 		this._setTapped(false);
@@ -752,8 +757,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			void this.updateComplete.then(() => {
 				if (waitingForFocus !== this) return;
 				waitingForFocus = null;
-				const active = deepActiveElement();
-				if (this.isConnected && (!active || active === document.body || active === before) && this.renderRoot.querySelector('.message')) this._focusSelf(options);
+				if (this.isConnected && (focusIsNowhere() || deepActiveElement() === before) && this.renderRoot.querySelector('.message')) this._focusSelf(options);
 			});
 			return;
 		}
@@ -785,7 +789,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 */
 	private _focusInside(): FocusInMessage | null {
 		const element = deepActiveElement();
-		for (let node: Node | null = element; node && element; node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null)) {
+		if (!element) return null;
+		for (const node of ancestorsAcross(element)) {
 			if (node === this.shadowRoot) {
 				const part = this.shadowRoot.activeElement as HTMLElement | null;
 				return { element, on: part?.dataset.action === 'retry' ? 'retry' : part?.closest('.message__reactions') ? 'reaction' : null };
@@ -803,10 +808,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this._focusIntent?.to === 'field' && this.editing) return;
 		const focused = this.hasUpdated ? this._focusInside() : null;
 		const ended = this._focusIntent?.to === 'back' ? this._focusIntent : null;
-		const active = deepActiveElement();
 		// Gone before now, with the editor or as the message moved, and nothing
 		// else took it.
-		const free = !focused && (!active || active === document.body);
+		const free = !focused && focusIsNowhere();
 		this._focusIntent = focused?.element.checkVisibility() ? { to: 'back', from: focused } : free ? ended : null;
 	}
 
@@ -1040,7 +1044,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	_metadataRoom = 0;
 
 	/** @internal How high the text was at the last measure, in px. */
-	_measuredText = -1;
+	_measuredTextHeight = -1;
 
 	/** @internal How wide the bubble could be at the last measure, in px. */
 	_measuredWidth = -1;
@@ -1048,8 +1052,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	/** The probe whose width the shared observer watches for this message. */
 	private _observedWidth: Element | null = null;
 
-	/** The folded part, whose size the shared observer watches for this message. */
-	private _observedText: Element | null = null;
+	/** The text inside the clip, whose size the shared observer watches for this message. */
+	private _observedTextContent: Element | null = null;
 
 	/** Measures the metadata in the next pass, with the other messages that ask. */
 	private _scheduleMeasure(): void {
@@ -1069,8 +1073,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const probe = this.renderRoot.querySelector<HTMLElement>('.message__bubble-width');
 		const clip = this.renderRoot.querySelector<HTMLElement>('.message__text-clip');
 		const long = clip !== null && this._collapses && clip.scrollHeight > this._foldedHeight(clip) + 1;
-		const text = clip?.firstElementChild?.getBoundingClientRect().height ?? -1;
-		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0, long, text };
+		const textHeight = clip?.firstElementChild?.getBoundingClientRect().height ?? -1;
+		const fit: MetadataFit = { fits: false, room: 0, width: probe?.getBoundingClientRect().width ?? 0, long, textHeight };
 		// Under its last line is the button, which takes the whole width: the
 		// time goes on a line of its own, folded or not.
 		if (long) return fit;
@@ -1092,9 +1096,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	}
 
 	/** @internal Puts the metadata where `_measureMetadata` found it fits. */
-	_fitMetadata({ fits, room, width, long, text }: MetadataFit): void {
+	_fitMetadata({ fits, room, width, long, textHeight }: MetadataFit): void {
 		this._long = long;
-		this._measuredText = text;
+		this._measuredTextHeight = textHeight;
 		this._measuredWidth = width;
 		this._metadataFits = fits;
 		this._metadataRoom = room;
@@ -1113,10 +1117,10 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		// An update after the removal would hold it in the shared observer.
 		if (!this.isConnected) return;
 		const text = this.renderRoot.querySelector('.message__text-content');
-		if (text === this._observedText) return;
-		if (this._observedText) textObserver.unobserve(this._observedText, this);
+		if (text === this._observedTextContent) return;
+		if (this._observedTextContent) textObserver.unobserve(this._observedTextContent, this);
 		if (text) textObserver.observe(text, this);
-		this._observedText = text;
+		this._observedTextContent = text;
 	}
 
 
@@ -1425,16 +1429,15 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			const menu = list.filter((action) => !beside.includes(action));
 			return { buttons: beside, menu, more: menu.length > 0 || this._appMenuItems.length > 0 };
 		}
-		const places = PLACES_IN_ROW;
 		const width = (action: MessageAction) => (action === 'rate' ? 2 : 1);
 		let buttons = list.filter((action) => AS_BUTTON.has(action));
 		const needsMenu = () => list.length > buttons.length || this._appMenuItems.length > 0;
 		const taken = buttons.reduce((sum, action) => sum + width(action), 0);
-		if (taken + (needsMenu() ? 1 : 0) > places) {
+		if (taken + (needsMenu() ? 1 : 0) > PLACES_IN_ROW) {
 			const kept: MessageAction[] = [];
 			let used = 0;
 			for (const action of buttons) {
-				if (used + width(action) > places - 1) break;
+				if (used + width(action) > PLACES_IN_ROW - 1) break;
 				kept.push(action);
 				used += width(action);
 			}
@@ -1503,6 +1506,13 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 *  on the first press, which opens it then: of a long conversation few
 	 *  messages ever open theirs, and each would build one. */
 	_fillMenu = (): void => {
+		// The button can show while nldd-menu still loads: the menu opens once it is there.
+		if (!customElements.get('nldd-menu')) {
+			void customElements.whenDefined('nldd-menu').then(() => {
+				if (!this._overflow && this.isConnected) this._fillMenu();
+			});
+			return;
+		}
 		const { menu } = this._actionLayout;
 		const made = !this._overflow;
 		this._overflow ??= new OverflowMenu(this, {
@@ -1557,12 +1567,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	private async _runFromMenu(action: MessageAction): Promise<void> {
 		if (action === 'copy') {
-			await this._copy.press();
-			this._copiedFromMenu = this._copy.state !== 'idle';
-			if (['touch', 'pen'].includes(this._pointerType)) {
-				clearTimeout(this._copiedTimer);
-				this._copiedTimer = setTimeout(this._clearCopied, COPY_TOUCH_DURATION_MS);
-			}
+			await this._copyFromMenu();
 			return;
 		}
 		if (action === 'read-aloud') {
@@ -1728,16 +1733,17 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._emit({ action: 'react' });
 		const button = event.currentTarget as Element;
 		this._reactionsFromRow = Boolean(button.closest('.message__add-reaction-button'));
-		this._openReactionsAt(button, this._emojiTarget);
+		this._openReactionsAt(button);
 	};
 
-	private _openReactionsAt(button: Element, target: NLDDPopover | NLDDMenu | null): void {
+	private _openReactionsAt(button: Element): void {
 		// Its own emoji come on the first hover or focus; a click without either
 		// opens them here.
 		if (!this.reactionPopover && !this._reactionsReady) {
 			void this._showAt(button);
 			return;
 		}
+		const target = this._emojiTarget;
 		if (!target) return;
 		target.anchorElement = button;
 		// The button toggles it natively, after this listener.
@@ -1816,6 +1822,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The button that copies the text. */
 	_copy = new CopyButtonController(this, {
+		// The list scrolls by itself as messages come in.
+		keepWhileInView: true,
 		write: () => this._write(),
 		texts: () => ({
 			action: this._t('components.message.copy-action'),
@@ -1847,6 +1855,16 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const box = document.createElement('div');
 		box.append(content.cloneNode(true));
 		return copyToClipboard(text, box.innerHTML);
+	}
+
+	/** Copies from the menu: its item shows the outcome, after a tap only for a while. */
+	private async _copyFromMenu(): Promise<void> {
+		await this._copy.press();
+		this._copiedFromMenu = this._copy.state !== 'idle';
+		if (['touch', 'pen'].includes(this._pointerType)) {
+			clearTimeout(this._copiedTimer);
+			this._copiedTimer = setTimeout(this._clearCopied, COPY_TOUCH_DURATION_MS);
+		}
 	}
 
 	/** @internal The button of the menu goes back to its own icon and name. */

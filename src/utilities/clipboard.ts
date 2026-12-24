@@ -50,6 +50,10 @@ interface CopyButtonOptions {
 	texts: () => { action: string; label?: string; success: string; failure: string };
 	appearance?: CopyButtonAppearance;
 	placement?: 'top' | 'bottom' | 'left' | 'right';
+	/** A scroll clears the outcome only once the button is out of what scrolls,
+	 *  for a button in a list that scrolls by itself, as one that follows its
+	 *  newest message. By default any scroll clears it. */
+	keepWhileInView?: boolean;
 }
 
 /** Time to cross from the button onto the tooltip without losing it. */
@@ -100,6 +104,9 @@ export class CopyButtonController implements ReactiveController {
 
 	/** Whether the outcome is said again, as the same text. */
 	private _again = false;
+	/** The outcome said last, also after the button went back to rest: VoiceOver
+	 *  compares with what it said, not with the empty text between. */
+	private _said: CopyState = 'idle';
 
 	hostDisconnected(): void {
 		this.clear();
@@ -124,10 +131,9 @@ export class CopyButtonController implements ReactiveController {
 		}
 		clearTimeout(this._timer);
 		if (!this.host.isConnected) return;
-		if (outcome === this._state) {
-			this._again = !this._again;
-			this.host.requestUpdate();
-		}
+		this._again = outcome === this._said && !this._again;
+		this._said = outcome;
+		this.host.requestUpdate();
 		this._setState(outcome);
 		if (this._pointerType && this._pointerType !== 'mouse') this._clearAfter(COPY_TOUCH_DURATION_MS);
 	};
@@ -140,11 +146,10 @@ export class CopyButtonController implements ReactiveController {
 	private _setState(state: CopyState): void {
 		if (state === this._state) return;
 		this._state = state;
-		this._again = false;
 		this._stopScroll?.();
 		this._stopScroll = undefined;
 		if (state === 'idle') return this.host.requestUpdate();
-		const stopScroll = onAncestorScroll(this.host, this.clear);
+		const stopScroll = onAncestorScroll(this.host, this._handleScroll);
 		window.addEventListener('resize', this.clear);
 		this._stopScroll = () => {
 			stopScroll();
@@ -152,6 +157,15 @@ export class CopyButtonController implements ReactiveController {
 		};
 		this.host.requestUpdate();
 	}
+
+	/** A scroll clears the outcome, with `keepWhileInView` only once the button
+	 *  is out of what scrolls. */
+	private _handleScroll = (event: Event): void => {
+		if (!this.options.keepWhileInView) return this.clear();
+		const button = (this._button ?? this.host).getBoundingClientRect();
+		const area = event.currentTarget instanceof Element ? event.currentTarget.getBoundingClientRect() : new DOMRect(0, 0, innerWidth, innerHeight);
+		if (button.bottom <= area.top || button.top >= area.bottom || button.right <= area.left || button.left >= area.right) this.clear();
+	};
 
 	private _handlePointerLeave = (): void => {
 		// With focus on the button the outcome stays: a tap and a click both
