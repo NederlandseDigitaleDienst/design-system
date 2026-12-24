@@ -121,6 +121,18 @@ describe('nldd-message-composer', () => {
 		expect(textarea(el).value).toBe('');
 	});
 
+	it('says the field is empty with input also when a listener of send empties it itself', async () => {
+		el = await fixture('<nldd-message-composer></nldd-message-composer>');
+		const heard: string[] = [];
+		el.addEventListener('input', (event) => heard.push((event as CustomEvent).detail.value));
+		el.addEventListener('send', () => { el.value = ''; });
+		type(el, 'Hallo');
+		await el.updateComplete;
+		pressEnter(textarea(el));
+		await el.updateComplete;
+		expect(heard.at(-1)).toBe('');
+	});
+
 	it('fires no input after a send of only files, as the text did not change', async () => {
 		el = await fixture('<nldd-message-composer attachable><nldd-attachment slot="attachments" text="Offerte.pdf"></nldd-attachment></nldd-message-composer>');
 		await el.updateComplete;

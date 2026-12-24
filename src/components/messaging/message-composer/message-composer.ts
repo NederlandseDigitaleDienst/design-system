@@ -1540,6 +1540,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		if (tidied !== null && tidied !== this.value) this.value = tidied;
 		// Only spaces next to a file is no text.
 		const value = this.value.trim() ? this.value : '';
+		// Read before the event: a listener that empties the field itself still
+		// leaves a binding with the text it heard last.
+		const emptied = this.value !== '';
 		const send = new CustomEvent<MessageComposerSendDetail>('send', {
 			detail: { value },
 			bubbles: true,
@@ -1564,7 +1567,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// A listener can have changed the text that the form submits.
 		this.commitFormValue();
 		this.form?.requestSubmit();
-		const emptied = this.value !== '';
 		this.value = '';
 		if (this._editor) {
 			const editor = this._editor;
