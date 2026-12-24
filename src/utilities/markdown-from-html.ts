@@ -55,11 +55,47 @@ export function hasMarkup(root: ParentNode): boolean {
 	return [...root.querySelectorAll(MARKUP)].some((element) => element.localName !== 'a' || !isBareAddress(element));
 }
 
-/** The text of code, where a `<br>` is a new line like any other. */
-export function textWithBreaks(element: Element): string {
-	const copy = element.cloneNode(true) as Element;
-	for (const line of copy.querySelectorAll('br')) line.replaceWith('\n');
-	return copy.textContent!;
+/** Whether an element is a line of code of its own: a block, or what says
+ *  it is one, as `span.line` from shiki, `span.token-line` from Prism or
+ *  `div.ec-line` from Expressive Code, whose lines are under each other by CSS. */
+function isCodeLine(element: Element): boolean {
+	return /^(?:div|p|li|h[1-6])$/.test(element.localName) || element.hasAttribute('data-line')
+		|| [...element.classList].some((name) => name === 'line' || name.endsWith('-line'));
+}
+
+/** The text of code as the browser shows it: a `<br>` or the end of a line of
+ *  its own is a new line. A line break the HTML has after a line is that same
+ *  one, so a line that is empty stays and no other comes in between. */
+export function codeText(element: Element): string {
+	let text = '';
+	// Where the last line ended, while nothing has started since.
+	let end: number | null = null;
+	const close = (): void => {
+		if (end !== null && !text.slice(end).includes('\n')) text += '\n';
+		end = null;
+	};
+	const walk = (node: Node): void => {
+		if (node.nodeType === Node.TEXT_NODE) {
+			const value = node.nodeValue!;
+			// Space between lines is no part of either.
+			if (end !== null && !value.trim() && !value.includes('\n')) return;
+			if (value.trim()) close();
+			text += value;
+		} else if (node instanceof Element && node.localName === 'br') {
+			close();
+			text += '\n';
+		} else if (node instanceof Element) {
+			const line = isCodeLine(node);
+			if (line) {
+				close();
+				if (text && !text.endsWith('\n')) text += '\n';
+			}
+			node.childNodes.forEach(walk);
+			if (line) end = text.length;
+		}
+	};
+	element.childNodes.forEach(walk);
+	return text;
 }
 
 
@@ -101,6 +137,8 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 	const same = (element: Element) => Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
 	for (const element of [...copy.querySelectorAll('*')].reverse()) {
 		if (!copy.contains(element)) continue;
+		// Code is read as the browser shows it, by the elements of its lines.
+		if (element.parentElement?.closest('pre')) continue;
 		const name = element.localName;
 		if (aroundBlocks(element)) {
 			pushDown(element);
@@ -204,8 +242,10 @@ function block(element: Element, escape: boolean): string[] {
 		case 'table': return table(element, escape);
 		case 'blockquote': return [blocks(element, escape).join('\n\n').replace(/^/gm, '> ').replace(/^> $/gm, '>')];
 		case 'pre': {
-			const language = /\blanguage-([\w+#-]+)/.exec(element.querySelector('code')?.className ?? '')?.[1] ?? '';
-			const text = textWithBreaks(element).replace(/\n$/, '');
+			// Through its code, as a label or a copy button can be next to it.
+			const code = element.querySelector('code');
+			const language = /\blanguage-([\w+#-]+)/.exec(code?.className ?? '')?.[1] ?? '';
+			const text = codeText(code ?? element).replace(/\n$/, '');
 			const ticks = fence(text, 3);
 			return [`${ticks}${language}\n${text}\n${ticks}`];
 		}
@@ -387,8 +427,8 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 		} else if (isElement(node) && CODE.has(node.localName)) {
 			// A code span is one line. Code right after code is one span: two would
 			// read as one with a run of backticks in it.
-			let code = textWithBreaks(node);
-			while (all[index + 1] && isElement(all[index + 1]) && CODE.has((all[index + 1] as Element).localName)) code += textWithBreaks(all[index += 1] as Element);
+			let code = codeText(node);
+			while (all[index + 1] && isElement(all[index + 1]) && CODE.has((all[index + 1] as Element).localName)) code += codeText(all[index += 1] as Element);
 			text = codeSpan(code.replace(/\n/g, ' '));
 		} else {
 			if (node.nodeType === Node.TEXT_NODE) {

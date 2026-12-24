@@ -1,4 +1,4 @@
-import { hasMarkup, toMarkdown } from './markdown-from-html.js';
+import { codeText, hasMarkup, toMarkdown } from './markdown-from-html.js';
 import { SKIPPED } from './plain-html-from-nodes.js';
 import { sanitizeUrl } from './url-sanitizer.js';
 
@@ -65,24 +65,6 @@ function styledSpans(body: HTMLElement): void {
 	}
 }
 
-/** The text of an element with each line on one of its own, as an editor
- *  writes a line as a `<div>`. */
-function lineText(element: Element): string {
-	let text = '';
-	const walk = (node: Node): void => {
-		if (node.nodeType === Node.TEXT_NODE) text += node.nodeValue;
-		else if (node instanceof Element && node.localName === 'br') text += '\n';
-		else if (node instanceof Element) {
-			const line = /^(?:div|p|li|h[1-6])$/.test(node.localName);
-			if (line && text && !text.endsWith('\n')) text += '\n';
-			node.childNodes.forEach(walk);
-			if (line && !text.endsWith('\n')) text += '\n';
-		}
-	};
-	element.childNodes.forEach(walk);
-	return text.replace(/\n+$/, '');
-}
-
 /** Text in `white-space: pre` that is no `<pre>`, as plain text: a block of
  *  lines among other text as a code block, as it is the only way its lines and
  *  spaces stay, and a piece of a line, as a tab in a mail, as its text. Says
@@ -96,7 +78,7 @@ function preformatted(body: HTMLElement): boolean {
 	const letters = (text: string): number => text.replace(/\s+/g, '').length;
 	if (letters(outer.map((element) => element.textContent).join('')) === letters(body.textContent!)) return true;
 	for (const element of outer) {
-		const text = lineText(element);
+		const text = codeText(element).replace(/\n+$/, '');
 		const isBlock = /^(?:div|p|section|article|figure)$/.test(element.localName);
 		if (isBlock && text.includes('\n')) {
 			const pre = body.ownerDocument.createElement('pre');

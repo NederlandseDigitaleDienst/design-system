@@ -1,4 +1,4 @@
-import { textWithBreaks } from './markdown-from-html.js';
+import { codeText } from './markdown-from-html.js';
 import { sanitizeUrl } from './url-sanitizer.js';
 
 /** The elements that mean the same in any app you paste in, with the attributes
@@ -39,7 +39,7 @@ function code(element: Element, language: string): Element {
 	const block = document.createElement('pre');
 	const inner = document.createElement('code');
 	if (language) inner.className = `language-${language}`;
-	inner.textContent = textWithBreaks(element).replace(/^\n|\n$/g, '');
+	inner.textContent = codeText(element).replace(/^\n|\n$/g, '');
 	block.append(inner);
 	return block;
 }
@@ -110,7 +110,7 @@ function convert(node: Node): Node | null {
 	if (name in COMPONENTS) return COMPONENTS[name](node);
 	if (name === 'pre') return code(node, /\blanguage-([\w+#-]+)/.exec(node.querySelector('code')?.className ?? '')?.[1] ?? '');
 	// Not in KEPT with the rest: in a `pre` it is part of the block above.
-	if (name === 'code') return wrap('code', fragmentOf([new Text(textWithBreaks(node))]));
+	if (name === 'code') return wrap('code', fragmentOf([new Text(codeText(node))]));
 	const content = convertAll(contentOf(node));
 	// The rich text draws the @ in front of a mention.
 	if (node.hasAttribute('data-mention')) content.prepend('@');
