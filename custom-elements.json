@@ -62407,7 +62407,7 @@
               "kind": "field",
               "name": "_handleScroll",
               "privacy": "private",
-              "description": "A scroll clears the outcome once the button is out of what scrolls, not\nbefore: a list that follows its newest message scrolls by itself."
+              "description": "A scroll clears the outcome, with `keepWhileInView` only once the button\nis out of what scrolls."
             },
             {
               "kind": "field",
