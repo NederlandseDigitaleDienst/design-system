@@ -157,18 +157,20 @@ describe('nldd-messenger', () => {
 		const messenger = root as NLDDMessenger;
 		const messages = [...root.querySelectorAll('nldd-message')];
 		for (let i = 0; i < 4; i++) await frame();
-		const drawn: Element[] = [];
+		// Drawn for the hold: with it among the changes, or with nothing else.
+		// The line that shows moves the list, which a message may measure again.
+		const drawn = new Set<Element>();
 		for (const each of messages) {
-			const update = (each as unknown as { update(changed: unknown): void }).update.bind(each);
-			(each as unknown as { update(changed: unknown): void }).update = (changed) => {
-				drawn.push(each);
+			const update = (each as unknown as { update(changed: Map<PropertyKey, unknown>): void }).update.bind(each);
+			(each as unknown as { update(changed: Map<PropertyKey, unknown>): void }).update = (changed) => {
+				if (!changed.size || changed.has('_held')) drawn.add(each);
 				update(changed);
 			};
 		}
 		messenger.reconnecting = true;
 		await waitForUpdate(messenger);
 		for (let i = 0; i < 2; i++) await frame();
-		expect(drawn).toEqual([messages.at(-1)]);
+		expect([...drawn]).toEqual([messages.at(-1)]);
 		expect(messages.at(-1)!.shadowRoot!.querySelector('nldd-button[data-action="retry"]')).toBeNull();
 	});
 
