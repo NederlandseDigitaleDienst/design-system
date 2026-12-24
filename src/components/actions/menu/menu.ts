@@ -10,6 +10,7 @@ import '../../content/keyboard-shortcut/keyboard-shortcut.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
 import { isKeyboardMode, isTouchMode } from '../../../utilities/input-modality.js';
 import { FocusReturn } from '../../../utilities/focus-return.js';
+import { ancestorsAcross } from '../../../utilities/ancestor-walk.js';
 import { OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
 import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
@@ -65,7 +66,7 @@ const HOVER_OPEN_MAX_MS = 150;
 
 /** The menu an element is in, through the shadow roots on the way up. */
 function menuAround(node: Node): NLDDMenu | null {
-	for (let at: Node | null = node; at; at = at.parentNode ?? (at instanceof ShadowRoot ? at.host : null)) {
+	for (const at of ancestorsAcross(node)) {
 		if (at instanceof NLDDMenu) return at;
 	}
 	return null;
@@ -383,40 +384,6 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		}
 	}
 
-	/**
-	 * Also on every connect after the first render: `disconnectedCallback` takes
-	 * the listener off the anchor, and a move changes neither `anchor` nor
-	 * `anchorElement`, so `updated` would not put it back.
-	 */
-	private _watchAnchorPress(): void {
-		this._unwatchAnchorPress();
-		const anchor = this._getAnchorEl();
-		anchor?.addEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
-		anchor?.addEventListener('keydown', this._resyncOnAnchorKey, true);
-		this._previousAnchorForResync = anchor;
-	}
-
-	private _unwatchAnchorPress(): void {
-		this._previousAnchorForResync?.removeEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
-		this._previousAnchorForResync?.removeEventListener('keydown', this._resyncOnAnchorKey, true);
-		this._previousAnchorForResync = null;
-	}
-
-	/** The keyboard press of the anchor: Enter and Space activate it. */
-	private _resyncOnAnchorKey = (event: Event): void => {
-		const { key } = event as KeyboardEvent;
-		if (key === 'Enter' || key === ' ') this._resyncAnchorFromPopoverState();
-	};
-
-	/** @internal The name of the element with the menu or listbox role: its
-	 *  own, else the name of what it hangs off. */
-	get _listLabel(): string {
-		if (this.accessibleLabel) return this.accessibleLabel;
-		if (this._parentItem?.text) return this._parentItem.text;
-		const anchor = this._getAnchorEl();
-		return anchor ? nameOfAnchor(anchor) : '';
-	}
-
 	// — Anchor ————————————————————————————————————————————————————————————————
 
 	/**
@@ -466,6 +433,15 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (this.anchorElement) return this.anchorElement;
 		if (this.anchor) return document.getElementById(this.anchor);
 		return null;
+	}
+
+	/** @internal The name of the element with the menu or listbox role: its
+	 *  own, else the name of what it hangs off. */
+	get _listLabel(): string {
+		if (this.accessibleLabel) return this.accessibleLabel;
+		if (this._parentItem?.text) return this._parentItem.text;
+		const anchor = this._getAnchorEl();
+		return anchor ? nameOfAnchor(anchor) : '';
 	}
 
 	/**
@@ -531,6 +507,31 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		// Nor does a `toggle` come for a submenu, whose level would keep the
 		// anchor saying open.
 		if (this._resyncOpenState()) this._collapseChain();
+	};
+
+	/**
+	 * Also on every connect after the first render: `disconnectedCallback` takes
+	 * the listener off the anchor, and a move changes neither `anchor` nor
+	 * `anchorElement`, so `updated` would not put it back.
+	 */
+	private _watchAnchorPress(): void {
+		this._unwatchAnchorPress();
+		const anchor = this._getAnchorEl();
+		anchor?.addEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
+		anchor?.addEventListener('keydown', this._resyncOnAnchorKey, true);
+		this._previousAnchorForResync = anchor;
+	}
+
+	private _unwatchAnchorPress(): void {
+		this._previousAnchorForResync?.removeEventListener('pointerdown', this._resyncAnchorFromPopoverState, true);
+		this._previousAnchorForResync?.removeEventListener('keydown', this._resyncOnAnchorKey, true);
+		this._previousAnchorForResync = null;
+	}
+
+	/** The keyboard press of the anchor: Enter and Space activate it. */
+	private _resyncOnAnchorKey = (event: Event): void => {
+		const { key } = event as KeyboardEvent;
+		if (key === 'Enter' || key === ' ') this._resyncAnchorFromPopoverState();
 	};
 
 	/** Takes the open state from the popover itself, for a menu that closed

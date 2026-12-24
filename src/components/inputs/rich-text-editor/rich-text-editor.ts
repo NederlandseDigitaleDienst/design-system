@@ -427,6 +427,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	@state()
 	_hasSlottedToolbar = false;
 
+	/* # Lifecycle */
+
 	override connectedCallback(): void {
 		super.connectedCallback();
 		this._toolbar.connect();
@@ -452,6 +454,53 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			this._toolbar.reflect();
 		});
 	}
+
+	override updated(changed: PropertyValues): void {
+		super.updated(changed);
+		if (changed.has('maxRows')) {
+			this.style.setProperty('--_rich-text-editor-max-rows', String(this.maxRows));
+			// The attribute stays when it is 0 in markup, so the styles read this instead.
+			styleState(this, 'max-rows', this.maxRows > 0);
+		}
+		if (changed.has('disabled') || changed.has('readonly')) {
+			this._toolbar.reflect();
+			if (this.view) closeCompletion(this.view);
+		}
+		if (changed.has('embedded') || changed.has('_hasSlottedToolbar')) this._stuck.update();
+		if (import.meta.env?.DEV && changed.has('typeaheads')) setState(this, 'invalid-typeahead-query', hasInvalidQuery(this.typeaheads));
+		if (!this.view) return;
+		// A render after setTranslations() or a new `translations`: the labels
+		// drawn inside the document follow when their text changed.
+		const labels = this._labelSignature();
+		if (labels !== this._labels) {
+			if (this._labels !== null) this.view.dispatch({ effects: relabel.of(null) });
+			this._labels = labels;
+		}
+		if (changed.has('wrap')) {
+			this.reconfigure(this._wrapCompartment, this.wrap ? EditorView.lineWrapping : []);
+		}
+		if (changed.has('syntax')) {
+			this.reconfigure(this._syntaxCompartment, this.syntax === 'hidden' ? [hiddenSyntax(), linkBadgeTooltip.of(true)] : []);
+		}
+		if (changed.has('noTextHighlight')) {
+			this.reconfigure(this._languageCompartment, markdownLanguage(!this.noTextHighlight));
+			this._toolbar.reflect();
+		}
+		if (changed.has('noSpellcheck')) {
+			this.reconfigure(this._spellcheckCompartment, this.noSpellcheck ? [] : spellcheck());
+			this._redrawForSpellcheck();
+		}
+		if (changed.has('annotations') || changed.has('annotatable')) {
+			this._syncAnnotations();
+		}
+		if (changed.has('variables')) this._syncVariables();
+	}
+
+	override render() {
+		return richTextEditorTemplate(this);
+	}
+
+	/* # The CodeMirror view */
 
 	private _labels: string | null = null;
 
@@ -645,6 +694,14 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		return stripSentinels(doc);
 	}
 
+	/* The document carries annotation sentinels and `text` does not, so the change
+	 * is found in clean text and goes in around them. */
+	protected override setDoc(text: string): void {
+		const view = this.view;
+		const change = view && minimalChange(stripSentinels(view.state.doc.toString()), text);
+		if (change) this.applyChanges([change]);
+	}
+
 	/** An emphasis held together while it was being typed is closed properly
 	 *  first, so the committed value renders the way it looked, and a link
 	 *  destination being typed gets its scheme. */
@@ -670,47 +727,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		// real state (e.g. undo/redo disabled with no history yet) instead of its
 		// default, without waiting for the first edit or selection change.
 		this._emitState();
-	}
-
-	override updated(changed: PropertyValues): void {
-		super.updated(changed);
-		if (changed.has('maxRows')) {
-			this.style.setProperty('--_rich-text-editor-max-rows', String(this.maxRows));
-			// The attribute stays when it is 0 in markup, so the styles read this instead.
-			styleState(this, 'max-rows', this.maxRows > 0);
-		}
-		if (changed.has('disabled') || changed.has('readonly')) {
-			this._toolbar.reflect();
-			if (this.view) closeCompletion(this.view);
-		}
-		if (changed.has('embedded') || changed.has('_hasSlottedToolbar')) this._stuck.update();
-		if (import.meta.env?.DEV && changed.has('typeaheads')) setState(this, 'invalid-typeahead-query', hasInvalidQuery(this.typeaheads));
-		if (!this.view) return;
-		// A render after setTranslations() or a new `translations`: the labels
-		// drawn inside the document follow when their text changed.
-		const labels = this._labelSignature();
-		if (labels !== this._labels) {
-			if (this._labels !== null) this.view.dispatch({ effects: relabel.of(null) });
-			this._labels = labels;
-		}
-		if (changed.has('wrap')) {
-			this.reconfigure(this._wrapCompartment, this.wrap ? EditorView.lineWrapping : []);
-		}
-		if (changed.has('syntax')) {
-			this.reconfigure(this._syntaxCompartment, this.syntax === 'hidden' ? [hiddenSyntax(), linkBadgeTooltip.of(true)] : []);
-		}
-		if (changed.has('noTextHighlight')) {
-			this.reconfigure(this._languageCompartment, markdownLanguage(!this.noTextHighlight));
-			this._toolbar.reflect();
-		}
-		if (changed.has('noSpellcheck')) {
-			this.reconfigure(this._spellcheckCompartment, this.noSpellcheck ? [] : spellcheck());
-			this._redrawForSpellcheck();
-		}
-		if (changed.has('annotations') || changed.has('annotatable')) {
-			this._syncAnnotations();
-		}
-		if (changed.has('variables')) this._syncVariables();
 	}
 
 	private _syncVariables(): void {
@@ -914,14 +930,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		view.dispatch({ changes: specs, annotations: [Transaction.remote.of(true), Transaction.addToHistory.of(false)] });
 	}
 
-	/* The document carries annotation sentinels and `text` does not, so the change
-	 * is found in clean text and goes in around them. */
-	protected override setDoc(text: string): void {
-		const view = this.view;
-		const change = view && minimalChange(stripSentinels(view.state.doc.toString()), text);
-		if (change) this.applyChanges([change]);
-	}
-
 	/** Replaces the text between two offsets with `text`, and leaves the caret
 	 *  after it. The offsets are CLEAN, the same coordinates `getSelection()` and
 	 *  the annotations speak, so a consumer can act on what it read there. Both
@@ -945,55 +953,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		this.view.focus();
 	}
 
-	/** @internal Takes the controls in `container` as those of its toolbar, as
-	 *  nldd-message-composer does with its `formatting-toolbar`; null lets go. */
-	_bindToolbar(container: Element | null): void {
-		this._toolbar.bind(container);
-		if (this.hasUpdated) this._toolbar.reflect();
-	}
-
-	/** @internal Puts the caret in view again, as a component around the
-	 *  editor does once it has the size a change gave it. */
-	_revealCaret(): void {
-		const view = this.view;
-		const caret = view?.coordsAtPos(view.state.selection.main.head);
-		if (!view || !caret) return;
-		// Only the editor's own scroller: CodeMirror's scrollIntoView also
-		// scrolls the page, and the field is in view already.
-		const scroller = view.scrollDOM;
-		const style = getComputedStyle(scroller);
-		const box = scroller.getBoundingClientRect();
-		// Clear of the padding and of the fade, which falls over the text while
-		// there is more to scroll; past the last line, that is the end.
-		const fade = scrollFadeSize(scroller);
-		const top = box.top + Math.max(parseFloat(style.paddingTop), fade);
-		const bottom = box.bottom - Math.max(parseFloat(style.paddingBottom), fade);
-		if (caret.bottom > bottom) scroller.scrollTop += caret.bottom - bottom;
-		else if (caret.top < top) scroller.scrollTop -= top - caret.top;
-	}
-
-	/** @internal Whether the text is more than the editor shows. */
-	_textScrolls(): boolean {
-		const scroller = this.view?.scrollDOM;
-		return Boolean(scroller) && scroller!.scrollHeight > scroller!.clientHeight + 1;
-	}
-
-	/** @internal Whether the text takes more than one line at the width it has
-	 *  now: a host sets that width before it asks. */
-	_textWraps(): boolean {
-		const view = this.view;
-		if (!view) return false;
-		if (view.state.doc.lines > 1) return true;
-		// By where the text starts and ends, not by its height: a heading or
-		// `rows` makes one line taller.
-		const start = view.coordsAtPos(0, 1);
-		const end = view.coordsAtPos(view.state.doc.length, -1);
-		if (!start || !end) return false;
-		return end.top - start.top > view.defaultLineHeight / 2;
-	}
-
 	/** Escape hatch: run a command by name, so a toolbar can carry the name in its
-	 *  markup instead of a method reference. Every method above is reachable.
+	 *  markup instead of a method reference. Every toggle and setter above is reachable.
 	 *
 	 *  Toggles (no payload): `bold`, `italic`, `inlineCode`, `strikethrough`,
 	 *  `textHighlight`, `bulletList`, `taskList`, `quote`, `codeBlock`, `heading` (payload: the
@@ -1119,6 +1080,8 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		}));
 	}
 
+	/* # Typeaheads */
+
 	/** The built-in mention as a typeahead: the `@` list fed by `mentionSource`,
 	 *  writing the token. One object, so a choice can be told apart from a
 	 *  consumer's own `@` list and fire the mention event. */
@@ -1165,6 +1128,74 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		}));
 	}
 
+	private _onMentionPointerDown = (event: PointerEvent): void => {
+		const token = (event.target as HTMLElement | null)?.closest?.('.cm-md-mention-token');
+		if (!token || !this.view) return;
+		// Don't dispatch a selection on a read-only/disabled view — matches the drag
+		// path, which guards its selection change on state.readOnly.
+		if (this.view.state.readOnly) return;
+		const range = mentionRangeAt(this.view.state, this.view.posAtDOM(token));
+		if (!range) return;
+		event.preventDefault();
+		event.stopPropagation();
+		this.view.dispatch({ selection: { anchor: range.from, head: range.to } });
+		this.view.focus();
+		// Hand off to the drag machinery: a plain release keeps the mention selected,
+		// dragging past the threshold moves the whole token. Left button, no modifiers.
+		if (event.button === 0 && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
+			this.view.plugin(dragMovePlugin)?.startFor(event, range.from, range.to);
+		}
+	};
+
+	/* # For a host component */
+
+	/** @internal Takes the controls in `container` as those of its toolbar, as
+	 *  nldd-message-composer does with its `formatting-toolbar`; null lets go. */
+	_bindToolbar(container: Element | null): void {
+		this._toolbar.bind(container);
+		if (this.hasUpdated) this._toolbar.reflect();
+	}
+
+	/** @internal Puts the caret in view again, as a component around the
+	 *  editor does once it has the size a change gave it. */
+	_revealCaret(): void {
+		const view = this.view;
+		const caret = view?.coordsAtPos(view.state.selection.main.head);
+		if (!view || !caret) return;
+		// Only the editor's own scroller: CodeMirror's scrollIntoView also
+		// scrolls the page, and the field is in view already.
+		const scroller = view.scrollDOM;
+		const style = getComputedStyle(scroller);
+		const box = scroller.getBoundingClientRect();
+		// Clear of the padding and of the fade, which falls over the text while
+		// there is more to scroll; past the last line, that is the end.
+		const fade = scrollFadeSize(scroller);
+		const top = box.top + Math.max(parseFloat(style.paddingTop), fade);
+		const bottom = box.bottom - Math.max(parseFloat(style.paddingBottom), fade);
+		if (caret.bottom > bottom) scroller.scrollTop += caret.bottom - bottom;
+		else if (caret.top < top) scroller.scrollTop -= top - caret.top;
+	}
+
+	/** @internal Whether the text is more than the editor shows. */
+	_textScrolls(): boolean {
+		const scroller = this.view?.scrollDOM;
+		return Boolean(scroller) && scroller!.scrollHeight > scroller!.clientHeight + 1;
+	}
+
+	/** @internal Whether the text takes more than one line at the width it has
+	 *  now: a host sets that width before it asks. */
+	_textWraps(): boolean {
+		const view = this.view;
+		if (!view) return false;
+		if (view.state.doc.lines > 1) return true;
+		// By where the text starts and ends, not by its height: a heading or
+		// `rows` makes one line taller.
+		const start = view.coordsAtPos(0, 1);
+		const end = view.coordsAtPos(view.state.doc.length, -1);
+		if (!start || !end) return false;
+		return end.top - start.top > view.defaultLineHeight / 2;
+	}
+
 	/* # Send */
 
 	/** @internal The text there is to send: without the pairs pressed on and
@@ -1207,25 +1238,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	/* # Internals */
 
-	private _onMentionPointerDown = (event: PointerEvent): void => {
-		const token = (event.target as HTMLElement | null)?.closest?.('.cm-md-mention-token');
-		if (!token || !this.view) return;
-		// Don't dispatch a selection on a read-only/disabled view — matches the drag
-		// path, which guards its selection change on state.readOnly.
-		if (this.view.state.readOnly) return;
-		const range = mentionRangeAt(this.view.state, this.view.posAtDOM(token));
-		if (!range) return;
-		event.preventDefault();
-		event.stopPropagation();
-		this.view.dispatch({ selection: { anchor: range.from, head: range.to } });
-		this.view.focus();
-		// Hand off to the drag machinery: a plain release keeps the mention selected,
-		// dragging past the threshold moves the whole token. Left button, no modifiers.
-		if (event.button === 0 && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
-			this.view.plugin(dragMovePlugin)?.startFor(event, range.from, range.to);
-		}
-	};
-
 	/** A click on an annotation's count badge emits annotation-click
 	 *  with the id(s) it covers (a merged badge carries several) and the badge's
 	 *  viewport rect, so the consumer can anchor its own note UI to the badge. The
@@ -1242,10 +1254,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			composed: true,
 		}));
 	};
-
-	override render() {
-		return richTextEditorTemplate(this);
-	}
 }
 
 declare global {

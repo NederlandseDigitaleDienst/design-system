@@ -1,10 +1,10 @@
 import {
 	around,
+	aroundEachParagraph,
 	escapeLine,
 	escapeMarkdown,
 	isMarker,
 	MARK,
-	mark,
 	settle,
 	SIGN,
 	signed,
@@ -422,7 +422,7 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 				within.add(sign);
 				if (underscore) within.add('_');
 				const content = inline(children, escape, inBrackets, { start: inner, end: inner, following, wrapStart: true, wrapEnd: true }, within);
-				text = escape ? signed(content, sign, underscore, inBrackets) : mark(content, sign);
+				text = escape ? signed(content, sign, underscore, inBrackets) : aroundEachParagraph(content, sign);
 			}
 		} else if (isElement(node) && CODE.has(node.localName)) {
 			// A code span is one line. Code right after code is one span: two would

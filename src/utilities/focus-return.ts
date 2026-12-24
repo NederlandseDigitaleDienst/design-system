@@ -1,4 +1,5 @@
 import { deepActiveElement } from './focus-deep-active-element.js';
+import { ancestorsAcross, isWithin } from './ancestor-walk.js';
 import { isPointerMode } from './input-modality.js';
 
 /**
@@ -68,16 +69,13 @@ export function focusFirstWithin(container: HTMLElement): boolean {
  * a click does not focus a button, that can be a text field next to it.
  */
 export function focusIsFree(container: Element): boolean {
-	const active = deepActiveElement();
-	return !active || active === document.body || isWithin(active, container);
+	return focusIsNowhere() || isWithin(deepActiveElement()!, container);
 }
 
-/** Whether `node` is `container` or inside it, across shadow roots. */
-function isWithin(node: Node, container: Element): boolean {
-	for (let n: Node | null = node; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) {
-		if (n === container) return true;
-	}
-	return false;
+/** Whether focus is on nothing: no element, or the body. */
+export function focusIsNowhere(): boolean {
+	const active = deepActiveElement();
+	return !active || active === document.body;
 }
 
 function isTextEntry(el: HTMLElement): boolean {
@@ -97,7 +95,7 @@ type MenuLike = Element & { _rootMenu?: MenuLike; _getAnchorEl?: () => Element |
  * item out of view (#503). A menu without a button leaves `el` as it is.
  */
 function openerOfMenu(el: Element): HTMLElement | null {
-	for (let n: Node | null = el; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) {
+	for (const n of ancestorsAcross(el)) {
 		if (!(n instanceof Element) || n.localName !== 'nldd-menu') continue;
 		const root = (n as MenuLike)._rootMenu ?? (n as MenuLike);
 		const anchor = root._getAnchorEl?.();

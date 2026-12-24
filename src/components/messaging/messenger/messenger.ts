@@ -145,16 +145,6 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	@query('.messenger__footer')
 	private _footer!: HTMLElement;
 
-	private _resize: ResizeObserver | null = null;
-	// The shell it keeps from bouncing the document while it fills the screen.
-	private _holding: ScrollModeProvider | null = null;
-	private _lowScreen = matchMedia(LOW_SCREEN);
-	/** Whether focus was last on what takes the conversation up again: an app
-	 *  may take that button away as `closed` goes, with the focus on it. */
-	private _focusWasInClosed = false;
-	/** Where the focus goes after an update that took its element out of view. */
-	private _focusTo: 'closed' | 'footer' | null = null;
-
 	constructor() {
 		super();
 		// Before any listener on the composer, htmx's included: the message stays in
@@ -240,6 +230,13 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 
 	// # Focus
+
+	/** Whether focus was last on what takes the conversation up again: an app
+	 *  may take that button away as `closed` goes, with the focus on it. */
+	private _focusWasInClosed = false;
+
+	/** Where the focus goes after an update that took its element out of view. */
+	private _focusTo: 'closed' | 'footer' | null = null;
 
 	/** Safari gives a button no focus on a click: a click on a control in
 	 *  `closed` counts as focus there, so the field takes it as `closed` goes.
@@ -462,6 +459,13 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 
 	// # Layout
+
+	private _resize: ResizeObserver | null = null;
+
+	private _lowScreen = matchMedia(LOW_SCREEN);
+
+	// The shell it keeps from bouncing the document while it fills the screen.
+	private _holding: ScrollModeProvider | null = null;
 
 	/** @internal Whether it takes the room that is left, or is a block. */
 	get _fills(): boolean {

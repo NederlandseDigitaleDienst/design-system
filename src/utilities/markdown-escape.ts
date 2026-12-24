@@ -1,37 +1,3 @@
-/** A web address without markup of its own, where a renderer starts a link:
- *  as marked does, `http` not after a letter and `www.` in small letters only
- *  after a space or `*_~(`, or after a sign that gets a backslash (`<`, a
- *  backtick, a `[` before an address), which ends a run of text. Without a
- *  backslash at its end: one before a sign right after it would go along. */
-const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<>]*[^\s<>\\])?/g;
-
-/** An address between angle brackets, which a renderer makes a link of. */
-const AUTOLINK = /<(?:(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/[^\s<>]+|[mM][aA][iI][lL][tT][oO]:[^\s<>]+|[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/;
-
-/** The addresses in a text. One at its start goes by the Markdown written
- *  before the text: after a sign of markup or a backslash a renderer starts
- *  one in any case, and after a character as it does inside a text. */
-function addressesIn(text: string, touches: Touches): RegExpExecArray[] {
-	const before = touches.start;
-	return [...text.matchAll(ADDRESS)].filter(({ 0: address, index }) => index > 0 || before === undefined || before === SIGN || before === MARK
-		|| (address.startsWith('www.') ? /[\s*_~(]/.test(before) : !/[a-zA-Z]/.test(before)));
-}
-
-/** What a renderer keeps of an address, without the signs at its end. A
- *  closing quote, backtick or bracket at its end goes too: `‘https://x.nl’`
- *  links to `https://x.nl`. A bracket only when it does not close. */
-const LINKED = /(?:[^?!.,:;*_'"~()[\]{}&`’”»…]+|\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)\]}`’”»…]+(?!$)|[[{](?!$))+/;
-
-/** The part of an address a renderer makes a link of, as marked does it. */
-function kept(address: string): string {
-	let before;
-	do {
-		before = address;
-		address = LINKED.exec(address)?.[0] ?? '';
-	} while (before !== address);
-	return address;
-}
-
 /** What the Markdown has right before and after a text: a character, `SIGN`
  *  or `MARK`, or nothing at the edge of a block. And the text that follows it
  *  further on, where a bracket can close. With `wrapStart` or `wrapEnd` that
@@ -106,6 +72,40 @@ export function escapeMarkdown(text: string, inBrackets = false, touches: Touche
 	});
 }
 
+/** A web address without markup of its own, where a renderer starts a link:
+ *  as marked does, `http` not after a letter and `www.` in small letters only
+ *  after a space or `*_~(`, or after a sign that gets a backslash (`<`, a
+ *  backtick, a `[` before an address), which ends a run of text. Without a
+ *  backslash at its end: one before a sign right after it would go along. */
+const ADDRESS = /(?:(?<![a-zA-Z])(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|(?<![^\s*_~(<`[])www\.)[a-zA-Z0-9-](?:[^\s<>]*[^\s<>\\])?/g;
+
+/** An address between angle brackets, which a renderer makes a link of. */
+const AUTOLINK = /<(?:(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/[^\s<>]+|[mM][aA][iI][lL][tT][oO]:[^\s<>]+|[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/;
+
+/** The addresses in a text. One at its start goes by the Markdown written
+ *  before the text: after a sign of markup or a backslash a renderer starts
+ *  one in any case, and after a character as it does inside a text. */
+function addressesIn(text: string, touches: Touches): RegExpExecArray[] {
+	const before = touches.start;
+	return [...text.matchAll(ADDRESS)].filter(({ 0: address, index }) => index > 0 || before === undefined || before === SIGN || before === MARK
+		|| (address.startsWith('www.') ? /[\s*_~(]/.test(before) : !/[a-zA-Z]/.test(before)));
+}
+
+/** What a renderer keeps of an address, without the signs at its end. A
+ *  closing quote, backtick or bracket at its end goes too: `‘https://x.nl’`
+ *  links to `https://x.nl`. A bracket only when it does not close. */
+const LINKED = /(?:[^?!.,:;*_'"~()[\]{}&`’”»…]+|\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)\]}`’”»…]+(?!$)|[[{](?!$))+/;
+
+/** The part of an address a renderer makes a link of, as marked does it. */
+function kept(address: string): string {
+	let before;
+	do {
+		before = address;
+		address = LINKED.exec(address)?.[0] ?? '';
+	} while (before !== address);
+	return address;
+}
+
 /** A line that would be a link reference definition, `[1]: https://…`,
  *  which a renderer takes out of the text. What else Markdown does with the
  *  start of a line, a list, a heading, a quote or a rule, it does: the text
@@ -120,8 +120,9 @@ export function around(text: string, start: string, end = start): string {
 	return words ? text.replace(words, () => `${start}${words}${end}`) : text;
 }
 
-/** A mark ends with its paragraph, so with an empty line in it there are two. */
-export function mark(text: string, sign: string): string {
+/** Inline markup ends with its paragraph, so with an empty line in the text
+ *  `sign` goes around each paragraph. */
+export function aroundEachParagraph(text: string, sign: string): string {
 	return text.split(/(\n{2,})/).map((part) => around(part, sign)).join('');
 }
 
@@ -132,10 +133,6 @@ const CLOSES = { star: '\u0003', tilde: '\u0005', always: '\u0007' } as const;
 export const isMarker = (part?: string) => part !== undefined && part.length === 1 && part >= '\u0002' && part <= '\u0007';
 export const withoutMarkers = (text: string) => [...text].filter((part) => !isMarker(part)).join('');
 type Kind = keyof typeof OPENS;
-
-/** Whether a character counts as neither a space nor punctuation, where a
- *  renderer decides whether a sign of markup opens or closes. */
-const isWordLike = (character?: string) => character !== undefined && character !== '' && !/^[\s\p{P}\p{S}]/u.test(character);
 
 /** An e-mail address a renderer makes a link of, as marked does, at the start of a text. */
 const EMAIL_START = /^[A-Za-z0-9._+-]+@[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+/;
@@ -159,6 +156,10 @@ export function signed(text: string, sign: string, underscore = false, inBracket
 	const written = underscore ? sign.replaceAll('*', '_') : sign;
 	return `${lead}${OPENS[kind]}${written}${words}${written}${CLOSES[kind]}${tail}`;
 }
+
+/** Whether a character counts as neither a space nor punctuation, where a
+ *  renderer decides whether a sign of markup opens or closes. */
+const isWordLike = (character?: string) => character !== undefined && character !== '' && !/^[\s\p{P}\p{S}]/u.test(character);
 
 /** A script written without spaces, where a word has no end to find. */
 const NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
