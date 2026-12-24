@@ -323,6 +323,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// messenger asks it to look again when it does.
 		this._findMessenger();
 		if (!this.hasUpdated) return;
+		// What it said before the move still empties.
+		if (this._announcements.length) this._emptyLater();
 		// Moved with the messenger, it keeps the pane it was lent, also through a
 		// slot of an element of the app; moved out, it scrolls in its own. The
 		// messenger is moved first, and lends nothing again.
@@ -1483,6 +1485,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const space = sayAgain(said, this._lastSaid).slice(said.length);
 		this._announcements = [...texts.slice(0, -1), `${texts.at(-1)}${space}`];
 		// Said once: the message itself stands above it, and stays news no longer.
+		this._emptyLater();
+	}
+
+	/** Empties the live region once its text was said. */
+	private _emptyLater(): void {
 		clearTimeout(this._emptyTimer);
 		this._emptyTimer = window.setTimeout(() => (this._announcements = []), SAID_FOR_MS);
 	}

@@ -1645,6 +1645,21 @@ describe('nldd-message-list', () => {
 		}
 	});
 
+	it('empties the region after a move too', async () => {
+		await make(message('Anouk', 'Een'));
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));
+			await vi.waitFor(() => expect(announcer()).toBe('Bram: Hoi daar'));
+			el.parentElement!.append(el);
+			vi.advanceTimersByTime(SAID_FOR_MS);
+			await el.updateComplete;
+			expect(announcer()).toBe('');
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('announces a new message of someone else, not your own or older ones', async () => {
 		await make(message('Anouk', 'Een'));
 		el.insertAdjacentHTML('beforeend', message('Bram', 'Hoi daar'));
