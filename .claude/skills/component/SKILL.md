@@ -950,6 +950,7 @@ Andere regels die hetzelfde slotted element raken (`:hover`, `@media`, een speci
 - [ ] TypeScript types correct
 - [ ] `declare global` block
 - [ ] Private methods met underscore
+- [ ] Een constante met een maat heeft de eenheid achteraan in zijn naam: `CONTINUE_WITHIN_MS`, `SCROLL_EDGE_PX`, `PARSE_BUDGET_MS`. Een aantal of verhouding heeft geen eenheid, daar zegt de naam wat er geteld wordt (`MAX_LINES`, `LONG_CODE_LINES`, `INITIALS_FIT_RATIO`)
 - [ ] Geen inline styles of templates in de component class
 - [ ] Wat `disconnectedCallback` afbreekt, komt terug vanuit `connectedCallback`, en het component staat in `src/reconnect.test.ts` (zie VERPLAATSEN IN DE DOM)
 
