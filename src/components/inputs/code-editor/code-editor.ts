@@ -12,13 +12,14 @@
  *
  * Embedded, it has no surrounding space of its own: let a layout container own
  * the spacing and forward clicks with `focusFromPoint()` so clicking the
- * padding still starts editing.
+ * padding still starts editing. `focusAtEnd()` focuses it with the caret after
+ * the last character, for a field that opens with text to change in it.
  *
  * Optional `language` enables lazy syntax highlighting; `line-numbers` adds a
  * gutter (click a number to move the caret to that line).
  *
  * @element nldd-code-editor
- * @related nldd-code-viewer, nldd-text-editor
+ * @related nldd-code-viewer, nldd-rich-text-editor
  *
  * @attr {'none'|'vertical'|'auto'} resize - 'none' (fixed) | 'vertical' (drag) | 'auto' (grow, default)
  * @attr {number} rows - Minimum visible rows (the floor in every resize mode). Default: 6.
@@ -38,17 +39,19 @@
  *
  * @fires input - When the content changes (detail: { value })
  * @fires change - When the content is committed on blur (detail: { value })
+ *
+ * @method focusAtEnd() - Focuses the editor with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited.
  */
 import { type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { EditorView, keymap, drawSelection, lineNumbers as cmLineNumbers } from '@codemirror/view';
 import { Compartment, type Extension } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { NLDDCodeMirrorInput } from '../../../utilities/codemirror/codemirror-input.js';
-import { nlddCodeMirrorTheme } from '../../../utilities/codemirror/theme.js';
-import { loadLanguage } from '../../../utilities/codemirror/languages.js';
+import { NLDDCodeMirrorInput } from '../../../utilities/codemirror-input.js';
+import { nlddCodeMirrorTheme } from '../../../utilities/codemirror-theme.js';
+import { loadLanguage } from '../../../utilities/codemirror-languages.js';
 import { codeEditorStyles } from './code-editor.styles.js';
 import { codeEditorTemplate } from './code-editor.template.js';
 
@@ -93,7 +96,8 @@ export class NLDDCodeEditor extends NLDDCodeMirrorInput {
 			nlddCodeMirrorTheme,
 			history(),
 			drawSelection(),
-			keymap.of([...defaultKeymap, ...historyKeymap]),
+			// Escape is for what is around the editor, as in nldd-rich-text-editor.
+			keymap.of([...defaultKeymap.filter(({ key }) => key !== 'Escape'), ...historyKeymap]),
 			...this.inputExtensions(),
 			this._wrapCompartment.of(this.wrap ? EditorView.lineWrapping : []),
 			this._lineNumbersCompartment.of(this._lineNumbersExtension()),

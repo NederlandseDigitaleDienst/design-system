@@ -13,7 +13,7 @@
  * @attr {string} shortcut-mac - Override of `shortcut` on macOS, where the keys differ (falls back to `shortcut`).
  * @attr {string} shortcut-windows - Override of `shortcut` on Windows (falls back to `shortcut`).
  * @attr {string} shortcut-linux - Override of `shortcut` on Linux (falls back to `shortcut`).
- * @attr {string} timing - When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus shows it at once, except the focus a press gives a button, so a click does not flash it up.
+ * @attr {string} timing - When the tooltip appears on hover: 'instant' shows it right away, without a show delay or a fade, also on the way out. 'delay' (the default) shows it after the standard show delay (700ms). 'never' never shows it: hover and focus events are ignored, aria-describedby is suppressed, and a tooltip that is already visible disappears. The hide delay and the touch suppression stay in force under every value. Focus shows it at once, but only after a key press: focus after a click or a tap does not, nor focus that assistive software or the app moves there after one.
  * @attr {boolean} open - Forces the tooltip visible, whatever hover or focus does. Use it for programmatic feedback ("Copied", for instance). Reset it to false to restore the hover behavior.
  *
  * Escape closes a tooltip that hover or focus opened, wherever focus is: the
@@ -56,15 +56,16 @@ import type { PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { computePosition, flip, hide, limitShift, shift, offset, type OffsetOptions } from '@floating-ui/dom';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { tooltipStyles } from './tooltip.styles.js';
 import { tooltipTemplate } from './tooltip.template.js';
 import { InterestIntent } from '../../../utilities/interest-intent.js';
 import { ShortcutAvailabilityController, shortcutLabel } from '../../../utilities/shortcut.js';
 import '../keyboard-shortcut/keyboard-shortcut.js';
-import { carryContext } from '../../../utilities/carried-context.js';
-import { onAncestorScroll } from '../../../utilities/ancestor-scroll.js';
+import { carryContext } from '../../../utilities/context-carry.js';
+import { onAncestorScroll } from '../../../utilities/scroll-ancestor.js';
 import { cssTimeToMs } from '../../../utilities/css-time.js';
+import { isPointerMode } from '../../../utilities/input-modality.js';
 
 /**
  * What can clip a trigger. Floating UI walks every ancestor, but a trigger in
@@ -154,7 +155,6 @@ export class NLDDTooltip extends LitElement {
 	private _positionVersion = 0;
 	private _stopScroll?: () => void;
 	private _fadeTimer?: ReturnType<typeof setTimeout>;
-	private _pressed = false;
 	/** What can clip the trigger, found once per showing: every scroll repositions. */
 	private _boundary?: Element[] | 'clippingAncestors';
 
@@ -249,10 +249,16 @@ export class NLDDTooltip extends LitElement {
 			 * Re-position so the popover snaps to the new content's box. */
 			this._updatePosition();
 		}
+		// Off forgets everything, an Escape too. A pending show would otherwise
+		// open it after all.
 		if (changed.has('timing') && this.timing === 'never') {
-			// A pending show would otherwise open it after all.
 			this._interest.reset();
 			if (this._visible) this._visible = false;
+		}
+		// On again while the keyboard is on the trigger: it shows, as focus
+		// coming there now would show it.
+		else if (changed.get('timing') === 'never' && this._getTriggerElement()?.matches(':focus-within')) {
+			this._handleFocusIn();
 		}
 	}
 
@@ -341,24 +347,11 @@ export class NLDDTooltip extends LitElement {
 	_handleFocusIn(): void {
 		if (this.timing === 'never') return;
 		this._syncAriaDescribedBy();
-		// Chrome focuses a button on the press, before its click: shown for
-		// that focus, the tooltip flashed up and went again with the click.
-		if (this._pressed) return;
+		// After a mouse or a finger, hovering is what shows it: a press focuses a
+		// button before its click, and an overlay hands focus back as it closes.
+		if (isPointerMode()) return;
 		this._interest.focus();
 	}
-
-	/** A press on the trigger, until the pointer lets go or focus leaves: a release can get lost. */
-	_handleTriggerPress(): void {
-		this._pressed = true;
-		document.addEventListener('pointerup', this._release, true);
-		document.addEventListener('pointercancel', this._release, true);
-	}
-
-	private _release = (): void => {
-		this._pressed = false;
-		document.removeEventListener('pointerup', this._release, true);
-		document.removeEventListener('pointercancel', this._release, true);
-	};
 
 	_handleTriggerLeave(): void {
 		this._interest.leave();
@@ -373,7 +366,6 @@ export class NLDDTooltip extends LitElement {
 			el.contains(related) || (el as HTMLElement).shadowRoot?.contains(related)
 		);
 		if (stillInside) return;
-		this._release();
 		this._interest.blur();
 	}
 
@@ -530,7 +522,6 @@ export class NLDDTooltip extends LitElement {
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		document.removeEventListener('keydown', this._handleKeyDown, true);
-		this._release();
 		clearTimeout(this._fadeTimer);
 		this._fadingText = undefined;
 		this._stopScroll?.();

@@ -1,11 +1,11 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import type { NLDDMenu } from '../components/actions/menu/menu.js';
-import '../components/actions/menu/menu.js';
-import { focusAsLastInput } from './return-focus.js';
+import { focusAsLastInput } from './focus-return.js';
 
 /** What the overflow menu needs from the bar it belongs to. */
 export interface OverflowMenuHost extends ReactiveControllerHost, HTMLElement {
 	readonly renderRoot: HTMLElement | DocumentFragment;
+	readonly hasUpdated: boolean;
 }
 
 export interface OverflowMenuOptions {
@@ -18,7 +18,8 @@ export interface OverflowMenuOptions {
 /**
  * The "more" menu of a bar that hides what does not fit: nldd-toolbar,
  * nldd-menu-bar and nldd-document-tab-bar. Each bar decides for itself what
- * fits; this is the menu that lists the rest.
+ * fits; this is the menu that lists the rest. The bar imports nldd-menu
+ * itself, so one that seldom has a menu, such as nldd-message, can load it later.
  *
  * It lives in the bar's shadow root, not in document.body. It is a popover,
  * so the top layer gets it past any clipping anyway, and a menu in the body
@@ -69,6 +70,9 @@ export class OverflowMenu implements ReactiveController {
 		menu.addEventListener('select', this._handleSelect);
 		this._host.renderRoot.appendChild(menu);
 		this._menu = menu;
+		// Moved in the DOM, the bar anchors the new menu in its next update,
+		// and nothing else may ask for one.
+		if (this._host.hasUpdated) this._host.requestUpdate();
 	}
 
 	hostDisconnected(): void {
@@ -115,12 +119,17 @@ export class OverflowMenu implements ReactiveController {
 		if (button instanceof HTMLElement && button.isConnected) focusAsLastInput(button);
 	}
 
-	/** Fill the menu with entries the bar built itself. */
-	replace(entries: Element[]): void {
+	/**
+	 * Fill the menu with entries the bar built itself. Given a function, the
+	 * entries can hold copies of items the app wrote, made with `copy`, whose
+	 * `select` goes on to the original as with `mirror`.
+	 */
+	replace(entries: Element[] | ((copy: (item: Element) => Element) => Element[])): void {
 		this._fill(() => {
 			this._originals.clear();
 			this._copiedAttributes.clear();
-			this._menu?.replaceChildren(...entries);
+			const built = typeof entries === 'function' ? entries((item) => this._clone(item)) : entries;
+			this._menu?.replaceChildren(...built);
 		});
 	}
 

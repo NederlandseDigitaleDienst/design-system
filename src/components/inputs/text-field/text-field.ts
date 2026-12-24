@@ -35,14 +35,14 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { textFieldStyles } from './text-field.styles.js';
 import { textFieldTemplate } from './text-field.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
-import { FieldButtonController } from '../../../utilities/field-button-controller.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
+import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
 
 export type InputType = 'text' | 'email' | 'tel' | 'url';
 
@@ -84,7 +84,7 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 	static isTextEntry = true;
 
 	/** Counts for the implicit-submission rule: a single-line field where Enter
-	 *  would submit the form. See utilities/implicit-submission.ts. */
+	 *  would submit the form. See utilities/form-implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
 

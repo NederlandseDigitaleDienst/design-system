@@ -49,6 +49,7 @@ const GROUPS: Group[] = [
 		key: 'status',
 		title: 'Status',
 		options: [
+			{ value: 'all-updates', label: 'Alle updates', matches: name => NEW_ICONS.has(name) || UPDATED_ICONS.has(name) },
 			{ value: 'new', label: 'Nieuw', matches: name => NEW_ICONS.has(name) },
 			{ value: 'updated', label: 'Bijgewerkt', matches: name => UPDATED_ICONS.has(name) },
 		],

@@ -118,7 +118,7 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { fileFieldStyles } from './file-field.styles.js';
 import { fileFieldTemplate } from './file-field.template.js';
 import { nlddFileFieldTranslations } from './file-field.i18n.js';
@@ -133,12 +133,13 @@ import {
 	watchDrags,
 	type DragState,
 	type DropRejection,
-} from './file-field.drop.js';
-import { lineFitter, textMeasurer, truncateMiddle, truncateMiddleToFit } from './file-field.truncate.js';
+} from '../../../utilities/file-drop.js';
+import { truncateMiddleToFit } from '../../../utilities/truncation.js';
+import { lineFitter, splitName } from '../../../utilities/file-name.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
-import { fileDragAndDropAvailable, FileDragAndDropAvailabilityController } from '../../../utilities/file-drag-and-drop.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
+import { fileDragAndDropAvailable, FileDragAndDropAvailabilityController } from '../../../utilities/file-drop.js';
 
 /** How long the message of a refused drop stays in the field. */
 const REJECTION_MS = 4000;
@@ -451,11 +452,11 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 		this._fitName();
 	}
 
-	/** Cuts the chosen name in the middle to the room it has: one line, or in a
-	 *  control as many lines as its texts reserve anyway, so a name never makes
-	 *  the field taller. A folder keeps its count whole and gives up its name.
-	 *  Without a width (a hidden field), it falls back to the CSS cut of the
-	 *  first render. */
+	/** Fits the chosen name to the room it has, its start giving way and its end
+	 *  in view. On one line CSS cuts it; in a control with more lines, as many as
+	 *  its texts reserve anyway, so a name never makes the field taller, it is
+	 *  measured. A folder keeps its count whole and gives up its name. Without a
+	 *  width (a hidden field), it falls back to the CSS cut. */
 	private _fitName(): void {
 		const root = this.shadowRoot;
 		const value = root?.querySelector<HTMLElement>('.file-field__value');
@@ -494,33 +495,34 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 				: this._valueLabel();
 			const at = text.indexOf(folder);
 			const [before, after] = at < 0 ? ['', ''] : [text.slice(0, at), text.slice(at + folder.length)];
-			const { text: fitted, truncated } = this._cutToLines(value, width, lines, folder, (name) => before + name + after, false);
+			const { text: fitted, truncated } = this._cutToLines(value, width, lines, folder, (name) => before + name + after, '');
 			this._fittedFolder = fitted;
 			this._nameTruncated = truncated;
 			return;
 		}
 		const name = this._files[0].name;
 		if (lines === 1) {
-			const { measure, done } = textMeasurer(label);
-			try {
-				const { text, truncated } = truncateMiddle(name, width, measure);
-				this._fittedName = text;
-				this._nameTruncated = truncated;
-			} finally {
-				done();
+			this._fittedName = null;
+			// Still drawn on more lines, where CSS cuts nothing: measured once it
+			// is on one.
+			if (label.classList.contains('is-wrapped')) {
+				void this.updateComplete.then(() => this._fitName());
+				return;
 			}
+			// CSS cuts the name, so only whether it did is measured.
+			this._nameTruncated = Array.from(label.children).some((part) => part.scrollWidth > part.clientWidth);
 			return;
 		}
-		const { text, truncated } = this._cutToLines(value, width, lines, name);
+		const { text, truncated } = this._cutToLines(value, width, lines, name, undefined, splitName(name)[1]);
 		this._fittedName = text;
 		this._nameTruncated = truncated;
 	}
 
 	/** `name` cut in the middle until `shown(name)` fits on `lines` lines. */
-	private _cutToLines(value: HTMLElement, width: number, lines: number, name: string, shown = (text: string) => text, keepExtension = true): { text: string; truncated: boolean } {
+	private _cutToLines(value: HTMLElement, width: number, lines: number, name: string, shown = (text: string) => text, end = ''): { text: string; truncated: boolean } {
 		const { fits, done } = lineFitter(value, width, lines);
 		try {
-			return truncateMiddleToFit(name, (text) => fits(shown(text)), { keepExtension });
+			return truncateMiddleToFit(name, (text) => fits(shown(text)), { end });
 		} finally {
 			done();
 		}
@@ -640,7 +642,7 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 		return items.some((item) => typeRuledOut(this.accept, item.type)) ? 'type' : null;
 	}
 
-	/** @internal Called by the shared window listeners in file-field.drop.ts. */
+	/** @internal Called by the shared window listeners in file-drop.ts. */
 	public _setDrag(state: DragState, transfer: DataTransfer | null): void {
 		if (this.disabled) state = 'none';
 		// Called on every dragover on the page; only over the field is there

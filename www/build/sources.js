@@ -145,6 +145,7 @@ const CATEGORY_LABELS = {
 	Inputs: 'Invoer',
 	Layout: 'Layout',
 	'Lists & Tables': 'Lijsten en tabellen',
+	Messaging: 'Berichten',
 	Navigation: 'Navigatie',
 	'Status & Feedback': 'Status en feedback',
 };

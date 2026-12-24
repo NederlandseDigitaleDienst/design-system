@@ -34,6 +34,10 @@ describe('hasSlotContent', () => {
 		cleanup(el);
 		expect(hasSlotContent(await slotOf('\n\t  '))).toBe(false);
 	});
+
+	it('counts no template, as Alpine leaves one in the page', async () => {
+		expect(hasSlotContent(await slotOf('<template><p>Tekst</p></template>'))).toBe(false);
+	});
 });
 
 // Every component that takes both an attribute and a slot for the same thing

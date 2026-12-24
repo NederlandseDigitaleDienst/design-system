@@ -33,7 +33,7 @@ export const STALL_DISMISS_MS = 500;
  * the near submenu corner. Always negative: the standard placement is
  * submenu-right, so "left" is the intuitive forgive direction.
  */
-export const APEX_X_OFFSET = 4;
+export const APEX_X_OFFSET_PX = 4;
 
 /** True when the rect contains the point (inclusive). False for a missing rect
  *  or point. */
@@ -68,10 +68,10 @@ export function wedge(apex: Point, cursor: Point, submenu: DOMRect): Point[] {
 
 /** The apex where the cursor crossed the top or bottom edge of the opener: x
  *  clamped to the opener so the wedge starts at its visual edge however far
- *  past it this sample is, then pulled away by APEX_X_OFFSET. */
+ *  past it this sample is, then pulled away by APEX_X_OFFSET_PX. */
 export function apexAt(cursor: Point, opener: DOMRect): Point {
 	return {
-		x: Math.max(opener.left, Math.min(opener.right, cursor.x)) - APEX_X_OFFSET,
+		x: Math.max(opener.left, Math.min(opener.right, cursor.x)) - APEX_X_OFFSET_PX,
 		y: cursor.y > opener.bottom ? opener.bottom : opener.top,
 	};
 }
@@ -158,7 +158,7 @@ export class SafeTriangleController implements ReactiveController {
 				const opener = this._host.safeTriangleOpener;
 				if (opener && !opener.hasAttribute('highlighted')) this._host.highlightOpener();
 				if (this._host.debugSafeTriangle && openerRect) {
-					this._drawOverlay(wedge({ x: p.x - APEX_X_OFFSET, y: p.y }, p, r));
+					this._drawOverlay(wedge({ x: p.x - APEX_X_OFFSET_PX, y: p.y }, p, r));
 				}
 				return;
 			}

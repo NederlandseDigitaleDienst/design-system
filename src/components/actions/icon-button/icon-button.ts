@@ -21,6 +21,7 @@
  * @attr {string} shortcut-windows - Override of `shortcut` on Windows (falls back to `shortcut`).
  * @attr {string} shortcut-linux - Override of `shortcut` on Linux (falls back to `shortcut`).
  * @attr {boolean} no-tab - Takes the button out of the tab order (tabindex="-1"), for a control owned by a roving container (an nldd-token in nldd-token-field, a button in a row of an nldd-list) that manages focus itself. Still mouse- and script-focusable.
+ * @attr {'top' | 'bottom' | 'left' | 'right'} tooltip-placement - Forwarded to the inner nldd-tooltip's `placement` (default: 'bottom'), for a button with something below it that the tooltip would cover, such as the button to the latest message above a message composer.
  * @attr {string} tooltip-timing - Forwarded to the inner nldd-tooltip's `timing`: 'delay' (the default, a 700 ms show-delay), 'instant', or 'never' (suppress the visual tooltip; screen readers still get the aria-label). Use 'never' when the surrounding context already explains the button (e.g. spin buttons in nldd-number-field, the chevron in nldd-split-button).
  * @attr {boolean} expanded - Whether the popover/menu controlled by this button is currently open. Forwarded as aria-expanded on the inner button; toggles the is-expanded visual state.
  * @attr {boolean} loading - Loading state (default: false). Shows an activity indicator over the visually hidden icon, sets aria-busy on the inner control and blocks activation, without dropping the button from the tab order (unlike disabled). Meant for an action that has to wait for the server, such as sending an application. For most actions, show the result right away and confirm in the background, as the design guidelines describe.
@@ -51,10 +52,10 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { iconButtonStyles } from './icon-button.styles.js';
 import { template } from './icon-button.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddIconButtonTranslations } from './icon-button.i18n.js';
 import { anchorPopoverTarget, OverlayInvoker, popoverTargetOf } from '../../../utilities/overlay-invoker.js';
 import { InterestInvoker } from '../../../utilities/interest-invoker.js';
@@ -63,7 +64,7 @@ import { ShortcutAvailabilityController } from '../../../utilities/shortcut.js';
 import './../../content/icon/icon.js';
 import './../../status-and-feedback/activity-indicator/activity-indicator.js';
 import { internalsOf, styleState } from '../../../utilities/element-state.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 
 export type Size = 'xs' | 'sm' | 'md' | 'lg';
 export type Appearance =
@@ -187,6 +188,10 @@ export class NLDDIconButton extends DescribedBy(withTranslations(LitElement, nld
 	@property({ type: Boolean, reflect: true, attribute: 'no-tab' })
 	noTab = false;
 
+	/** Forwarded to the inner nldd-tooltip's `placement`. */
+	@property({ reflect: true, attribute: 'tooltip-placement', converter: reflectNonDefault<'top' | 'bottom' | 'left' | 'right'>('bottom') })
+	tooltipPlacement: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
+
 	/** Forwarded to the inner nldd-tooltip's `timing`. Use `'never'` to
 	 * suppress the visual tooltip; aria-label still describes the button. */
 	@property({ reflect: true, attribute: 'tooltip-timing', converter: reflectNonDefault<'delay' | 'instant' | 'never'>('delay') })
@@ -253,6 +258,13 @@ export class NLDDIconButton extends DescribedBy(withTranslations(LitElement, nld
 
 	/** Renders again when shortcuts become available or unavailable, for the shortcut in the accessible name. */
 	private _shortcutAvailability = new ShortcutAvailabilityController(this);
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// Moved in the DOM: the disconnect let go of the overlay, and nothing
+		// renders again to take it back.
+		if (this.hasUpdated) anchorPopoverTarget(this, popoverTargetOf(this, this.popovertarget, this.popoverTargetElement));
+	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();

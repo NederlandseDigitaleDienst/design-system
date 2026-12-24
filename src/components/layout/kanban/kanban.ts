@@ -57,14 +57,14 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddKanbanTranslations } from './kanban.i18n.js';
 import { kanbanStyles } from './kanban.styles.js';
 import { kanbanTemplate } from './kanban.template.js';
 import { NLDDKanbanColumn } from './kanban-column.js';
 import { setState } from '../../../utilities/element-state.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
-import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 
 export { NLDDKanbanColumn };
@@ -78,13 +78,13 @@ export interface NLDDMoveEventDetail {
 }
 
 /** How far a mouse or pen moves before a press becomes a drag, in pixels. */
-const DRAG_THRESHOLD = 4;
+const DRAG_THRESHOLD_PX = 4;
 /** How far a finger may wander while it holds an item, and how long it holds. */
-const TOUCH_SLOP = 8;
+const TOUCH_SLOP_PX = 8;
 const TOUCH_HOLD_MS = 300;
 /** How close to an edge the pointer scrolls the board or a column, and how fast. */
-const SCROLL_EDGE = 48;
-const SCROLL_SPEED = 12;
+const SCROLL_EDGE_PX = 48;
+const SCROLL_SPEED_PX = 12;
 /** How long the pointer rests on a column cut off at a side before the board
  *  brings the whole column into view. */
 const COLUMN_REVEAL_DELAY_MS = 300;
@@ -390,10 +390,10 @@ export class NLDDKanban extends withTranslations(LitElement, nlddKanbanTranslati
 			const distance = Math.hypot(event.clientX - press.startX, event.clientY - press.startY);
 			if (press.pointerType === 'touch') {
 				// A finger that moves before the hold is up is scrolling.
-				if (distance > TOUCH_SLOP) this._endPress();
+				if (distance > TOUCH_SLOP_PX) this._endPress();
 				return;
 			}
-			if (distance > DRAG_THRESHOLD) this._startDrag(event.clientX, event.clientY);
+			if (distance > DRAG_THRESHOLD_PX) this._startDrag(event.clientX, event.clientY);
 		}
 		const drag = this._drag;
 		if (!drag) return;
@@ -611,13 +611,13 @@ export class NLDDKanban extends withTranslations(LitElement, nlddKanbanTranslati
 		const drag = this._drag;
 		if (!drag) return;
 		const board = this._scroller.getBoundingClientRect();
-		const dx = drag.x < board.left + SCROLL_EDGE ? -SCROLL_SPEED : drag.x > board.right - SCROLL_EDGE ? SCROLL_SPEED : 0;
+		const dx = drag.x < board.left + SCROLL_EDGE_PX ? -SCROLL_SPEED_PX : drag.x > board.right - SCROLL_EDGE_PX ? SCROLL_SPEED_PX : 0;
 		if (dx) this._scroller.scrollBy({ left: dx, behavior: 'instant' });
 		this._followColumnReveal(dx !== 0);
 		const main = drag.target?._main;
 		if (main) {
 			const rect = main.getBoundingClientRect();
-			const dy = drag.y < rect.top + SCROLL_EDGE ? -SCROLL_SPEED : drag.y > rect.bottom - SCROLL_EDGE ? SCROLL_SPEED : 0;
+			const dy = drag.y < rect.top + SCROLL_EDGE_PX ? -SCROLL_SPEED_PX : drag.y > rect.bottom - SCROLL_EDGE_PX ? SCROLL_SPEED_PX : 0;
 			if (dy) main.scrollTop += dy;
 		}
 		if (dx || main) this._follow();
@@ -741,7 +741,7 @@ export class NLDDKanban extends withTranslations(LitElement, nlddKanbanTranslati
 		const text = this._t('components.kanban.readonly-text');
 		this._announce(text);
 		const rect = item.getBoundingClientRect();
-		const below = rect.top < SCROLL_EDGE;
+		const below = rect.top < SCROLL_EDGE_PX;
 		const note = this._note(text);
 		Object.assign(note.style, {
 			top: `${below ? rect.bottom : rect.top}px`,

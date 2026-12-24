@@ -24,7 +24,7 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { kanbanColumnStyles } from './kanban.styles.js';
 import { kanbanColumnTemplate } from './kanban-column.template.js';
 import { afterParse } from '../../../utilities/after-parse.js';

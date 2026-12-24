@@ -29,6 +29,7 @@ export default {
 		size: 'md',
 		resize: 'auto',
 		rows: 3,
+		maxRows: 0,
 		width: '',
 		placeholder: 'Schrijf hier je toelichting',
 		accessibleLabel: '',
@@ -66,6 +67,11 @@ export default {
 			control: 'number',
 			description: 'Initiële hoogte in regels (minimum)',
 			table: { defaultValue: { summary: '3' } },
+		},
+		maxRows: {
+			name: 'max-rows',
+			control: 'number',
+			description: 'Meeste zichtbare regels; daarboven scrollt de tekst in het veld. 0 = geen grens.',
 		},
 		width: {
 			control: 'text',
@@ -161,11 +167,12 @@ export default {
 	},
 };
 
-const Template = ({ size, resize, rows, width, placeholder, accessibleLabel, accessibleDescription, counter, valid, invalid, name, value, keyboard, enterKey, minlength, maxlength, required, autocomplete, noSpellcheck, readonly, disabled }: Record<string, any>) => html`
+const Template = ({ size, resize, rows, maxRows, width, placeholder, accessibleLabel, accessibleDescription, counter, valid, invalid, name, value, keyboard, enterKey, minlength, maxlength, required, autocomplete, noSpellcheck, readonly, disabled }: Record<string, any>) => html`
 	<nldd-multi-line-text-field
 		size=${size}
 		resize=${resize}
 		rows=${rows}
+		max-rows=${maxRows || nothing}
 		width=${width}
 		.placeholder=${placeholder}
 		accessible-label=${accessibleLabel || nothing}
@@ -235,6 +242,10 @@ export const Grootten = {
  * blijft daarbij de ondergrens: het veld wordt nooit korter dan dat aantal
  * regels, maar groeit er wel voorbij. Hieronder een veld met `rows="2"` naast
  * één met `rows="5"`. Beide groeien mee, maar starten op hun eigen minimum.
+ *
+ * Met `max-rows` groeit het veld tot dat aantal regels, en scrollt de tekst
+ * daarna erin, met een fade aan de rand waar nog tekst staat. Zo duwt een
+ * lange tekst de rest van de pagina niet weg.
  */
 export const Meegroeiend = {
 	name: 'Meegroeiend (resize="auto")',
@@ -251,6 +262,13 @@ export const Meegroeiend = {
 				placeholder="Zelfde gedrag, maar minimaal 5 regels hoog"
 				resize="auto"
 				rows="5"
+			></nldd-multi-line-text-field>
+			<nldd-multi-line-text-field
+				accessible-label="Groeit mee tot 4 regels"
+				resize="auto"
+				rows="2"
+				max-rows="4"
+				value=${'Dossier D-318 is compleet.\nAanvraag A-1042 staat erbij.\nDe dakisolatie is beoordeeld.\nHet team Uitvoering pakt hem op.\nDe aanvrager krijgt bericht.\nDaarna sluiten we het dossier.'}
 			></nldd-multi-line-text-field>
 		</nldd-container>
 	`,

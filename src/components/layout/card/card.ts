@@ -38,10 +38,10 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { cardStyles } from './card.styles.js';
 import { cardTemplate } from './card.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddCardTranslations } from './card.i18n.js';
 
 export type CardBackground = 'base' | 'tinted' | 'accent-tinted';

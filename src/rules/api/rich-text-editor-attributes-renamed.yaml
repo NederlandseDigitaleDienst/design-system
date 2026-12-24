@@ -1,0 +1,8 @@
+severity: error
+context: '[text-editor-for], [text-editor-command]'
+removed: ['text-editor-for', 'text-editor-command']
+fix: { rename: { text-editor-for: rich-text-editor-for, text-editor-command: rich-text-editor-command } }
+message: '`text-editor-for` and `text-editor-command` are now `rich-text-editor-for` and `rich-text-editor-command`, after nldd-rich-text-editor. Rename them here and on every other control.'
+examples:
+  passed: ['<nldd-toolbar rich-text-editor-for="notitie"><nldd-toggle-button rich-text-editor-command="bold" variant="icon" icon="bold" text="Vet"></nldd-toggle-button></nldd-toolbar><nldd-rich-text-editor id="notitie" accessible-label="Notitie"></nldd-rich-text-editor>']
+  failed: ['<nldd-toolbar text-editor-for="notitie"><nldd-toggle-button text-editor-command="bold" variant="icon" icon="bold" text="Vet"></nldd-toggle-button></nldd-toolbar><nldd-rich-text-editor id="notitie" accessible-label="Notitie"></nldd-rich-text-editor>']

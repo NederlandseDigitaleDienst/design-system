@@ -14,6 +14,7 @@ De set groeit met wat zich in productie bewijst. Staat jouw geval er nog niet bi
 | [Navigatiepagina](navigation-page.md) | De weg wijzen naar de pagina's eronder |
 | [Contentpagina](content-page.md) | De details op het laagste niveau: uitleg over één onderwerp, taak of besluit |
 | [Applicatie](application.md) | Een scherm met panelen naast elkaar, elk met een eigen pagina |
+| [Chat](chat.md) | Een gesprek dat heen en weer gaat, dat het scherm vult of als blok op een pagina staat |
 | [Werkbalk met acties](toolbar-with-actions.md) | Acties boven een scherm die ook op smal bereikbaar blijven |
 
 **Inhoud tonen**
@@ -43,6 +44,7 @@ De set groeit met wat zich in productie bewijst. Staat jouw geval er nog niet bi
 
 | Patroon | Voor welke taak |
 |---|---|
+| [Bericht sturen](send-a-message.md) | Iets kort zeggen tegen een ander, onder de berichten op de pagina waar het over gaat |
 | [Menu bij een knop](menu-from-a-button.md) | Meer acties of keuzes aanbieden dan er knoppen passen |
 | [Bewerken in een sheet](edit-in-a-sheet.md) | Iets laten bewerken zonder de context weg te halen |
 | [Onomkeerbare actie](irreversible-action.md) | Een keuze over iets dat niet terug te draaien is |

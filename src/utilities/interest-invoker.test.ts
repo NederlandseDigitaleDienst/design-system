@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate, reduceMotion } from '../test-utils.js';
 import { _resetInputModalityForTesting } from './input-modality.js';
 import '../components/actions/button/button.js';
@@ -16,6 +16,14 @@ const MARKUP = '<div>'
 	+ '<nldd-popover slot="interest"><p>Sam, Noor</p></nldd-popover>'
 	+ '</nldd-button>'
 	+ '</div>';
+
+/** Focus counts after a key, not after a click or a tap. */
+function keyboardMode(): void {
+	_resetInputModalityForTesting();
+	document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+}
+
+beforeEach(keyboardMode);
 
 function pointer(type: string, target: Element, pointerType: string, x = 0, y = 0): void {
 	target.dispatchEvent(new PointerEvent(type, { pointerType, clientX: x, clientY: y, bubbles: type !== 'pointerenter' && type !== 'pointerleave', composed: true }));
@@ -390,8 +398,6 @@ describe('nldd-button interestfor', () => {
 		await waitForUpdate(second);
 		popover = wrapper.querySelector('nldd-popover')!;
 		await waitForUpdate(popover);
-		// The touch presses of earlier tests left the page in touch mode.
-		_resetInputModalityForTesting();
 		first.shadowRoot!.querySelector('button')!.focus();
 		await waitForUpdate(popover);
 		expect(popover.matches(':popover-open')).toBe(true);
@@ -411,7 +417,6 @@ describe('nldd-button interestfor', () => {
 		await waitForUpdate(button);
 		popover = wrapper.querySelector('nldd-popover')!;
 		await waitForUpdate(popover);
-		_resetInputModalityForTesting();
 		button.shadowRoot!.querySelector('button')!.focus();
 		await waitForUpdate(popover);
 		expect(popover.matches(':popover-open')).toBe(true);

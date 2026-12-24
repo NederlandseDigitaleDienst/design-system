@@ -78,12 +78,12 @@ describe('a theme with rounded corners', () => {
 	});
 
 	it('rounds the ends of a track', async () => {
-		el = await fixture('<nldd-progress-bar value="40" accessible-label="Voortgang"></nldd-progress-bar>');
+		el = await fixture('<nldd-progress-bar value="40" text="Voortgang" hide-text></nldd-progress-bar>');
 		expect(radiusOf(el, '.progress-bar__track')).toBeGreaterThan(100);
 	});
 
 	it('gives an arc round caps', async () => {
-		el = await fixture('<nldd-progress-circle value="40" accessible-label="Voortgang"></nldd-progress-circle>');
+		el = await fixture('<nldd-progress-circle value="40" text="Voortgang" hide-text></nldd-progress-circle>');
 		await waitForUpdate(el);
 		const arc = el.shadowRoot!.querySelector('.progress-circle__segment-indicator')!;
 		expect(getComputedStyle(arc).strokeLinecap).toBe('round');

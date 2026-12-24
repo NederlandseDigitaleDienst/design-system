@@ -88,6 +88,20 @@ test('parseComponent: single element with attrs, slots, events', () => {
 	assert.equal(c.events[0].name, 'change');
 });
 
+test('parseComponent: a method keeps its parameters, also with spaces in them', () => {
+	const block = [
+		'@element nldd-thing',
+		'@method show() - Opens the thing',
+		'@method moveItem(item, toColumn, toIndex?) - Moves an item',
+		'  to a column.',
+	].join('\n');
+	const [c] = parseComponent(block, '/x/src/components/a/b/b.ts', null);
+	assert.deepEqual(c.methods, [
+		{ name: 'show()', description: 'Opens the thing' },
+		{ name: 'moveItem(item, toColumn, toIndex?)', description: 'Moves an item to a column.' },
+	]);
+});
+
 test('parseComponent: multi-line tag description is joined, not truncated', () => {
 	const block = [
 		'@element nldd-thing',

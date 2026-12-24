@@ -12,7 +12,7 @@ import { ReorderHandleMixin } from '../../../../utilities/reorder-handle-mixin.j
 import { customElement } from '../../../../utilities/custom-element.js';
 import { spacerCellStyles } from './spacer-cell.styles.js';
 import { VisibilityMixin } from '../../../../utilities/visibility-mixin.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 
 type Size = '2' | '4' | '6' | '8' | '10' | '12' | '16' | '20' | '24' | '28' | '32' | '40' | '44' | '48' | '56' | '64' | '80' | '96' | 'flexible';
 

@@ -1,7 +1,7 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 /** A title bar names the overlay closest around it, not one further out. */
-const OVERLAYS = 'nldd-sheet, nldd-window, nldd-modal-dialog, nldd-popover';
+const OVERLAY_SELECTOR = 'nldd-sheet, nldd-window, nldd-modal-dialog, nldd-popover';
 
 /**
  * Whether `bar` sits in any hidden element inside `host`, such as a page that
@@ -64,7 +64,7 @@ export class TitleBarLabelController implements ReactiveController {
 
 	private _read(): void {
 		const bar = [...this._host.querySelectorAll('nldd-top-title-bar')]
-			.find((el) => el.closest(OVERLAYS) === this._host && !inHiddenStep(el, this._host));
+			.find((el) => el.closest(OVERLAY_SELECTOR) === this._host && !inHiddenStep(el, this._host));
 		const text = bar?.getAttribute('text')?.trim() ?? '';
 		if (text === this.text) return;
 		this.text = text;

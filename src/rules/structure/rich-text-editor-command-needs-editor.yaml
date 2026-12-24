@@ -1,0 +1,16 @@
+severity: warn
+aliases: ['text-editor-command-needs-editor']
+context: '[rich-text-editor-command]'
+assert: 'nldd-rich-text-editor [rich-text-editor-command], [rich-text-editor-for] [rich-text-editor-command], [rich-text-editor-for][rich-text-editor-command], nldd-message-composer:has(> nldd-rich-text-editor) > nldd-toolbar[slot=formatting-toolbar] [rich-text-editor-command]'
+message: 'A control with `rich-text-editor-command` needs to be inside nldd-rich-text-editor, inside an element with `rich-text-editor-for`, or in the nldd-toolbar in `formatting-toolbar` of an nldd-message-composer with an editor, or it drives no editor.'
+examples:
+  passed:
+    - '<nldd-rich-text-editor><nldd-toggle-button slot="toolbar" rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-rich-text-editor>'
+    - '<html><body><nldd-toolbar rich-text-editor-for="notities" accessible-label="Opmaak"><nldd-toolbar-item slot="start"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-rich-text-editor id="notities"></nldd-rich-text-editor></body></html>'
+    - '<html><body><nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor><nldd-toolbar slot="formatting-toolbar" accessible-label="Opmaak"><nldd-toolbar-item slot="start"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar></nldd-message-composer></body></html>'
+  failed:
+    - '<html><body><nldd-message-composer><nldd-rich-text-editor></nldd-rich-text-editor><div slot="formatting-toolbar"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></div></nldd-message-composer></body></html>'
+    - '<html><body><nldd-message-composer><nldd-toolbar slot="formatting-toolbar" accessible-label="Opmaak"><nldd-toolbar-item slot="start"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar></nldd-message-composer></body></html>'
+    - '<html><body><nldd-toolbar accessible-label="Opmaak"><nldd-toolbar-item slot="start"><nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button></nldd-toolbar-item></nldd-toolbar><nldd-rich-text-editor></nldd-rich-text-editor></body></html>'
+  cantTell:
+    - '<nldd-toggle-button rich-text-editor-command="bold" text="Vet"></nldd-toggle-button>'

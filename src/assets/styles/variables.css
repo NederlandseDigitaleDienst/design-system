@@ -951,12 +951,22 @@
 	--semantics-surfaces-ring-thickness: var(--primitives-border-width-regular);
 	--semantics-surfaces-base-background-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-neutral-100));
 	--semantics-surfaces-base-highlight-border-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-200));
+	--semantics-surfaces-base-is-hovered-background-color: light-dark(var(--primitives-color-neutral-25), var(--primitives-color-neutral-150));
+	--semantics-surfaces-base-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
+	--semantics-surfaces-base-is-active-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-200));
+	--semantics-surfaces-base-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
 	--semantics-surfaces-tinted-background-color: light-dark(var(--primitives-color-neutral-25), var(--primitives-color-neutral-75));
 	--semantics-surfaces-tinted-highlight-border-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-200));
-	--semantics-surfaces-tinted-is-hovered-background-color: var(--primitives-color-neutral-50);
+	--semantics-surfaces-tinted-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-100));
+	--semantics-surfaces-tinted-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
+	--semantics-surfaces-tinted-is-active-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-150));
+	--semantics-surfaces-tinted-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
 	--semantics-surfaces-accent-tinted-background-color: light-dark(var(--primitives-color-accent-25), var(--primitives-color-accent-75));
 	--semantics-surfaces-accent-tinted-highlight-border-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-200));
-	--semantics-surfaces-accent-tinted-is-hovered-background-color: var(--primitives-color-accent-50);
+	--semantics-surfaces-accent-tinted-is-hovered-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-100));
+	--semantics-surfaces-accent-tinted-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
+	--semantics-surfaces-accent-tinted-is-active-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
+	--semantics-surfaces-accent-tinted-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-300));
 	--semantics-surfaces-accent-filled-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-250));
 	--semantics-surfaces-accent-filled-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-300));
 	--semantics-surfaces-success-tinted-background-color: light-dark(var(--primitives-color-success-50), var(--primitives-color-success-75));
@@ -1589,13 +1599,13 @@
 	--semantics-input-fields-is-autofill-background-color: light-dark(var(--primitives-color-mark-50), var(--primitives-color-mark-950));
 	--semantics-input-fields-is-autofill-content-color: light-dark(var(--primitives-color-mark-800), var(--primitives-color-mark-200));
 
-	--semantics-input-fields-xs-text-font: var(--primitives-font-body-xs-regular-flat);
+	--semantics-input-fields-xs-text-font: var(--primitives-font-body-xs-regular-snug);
 	/* Font for an xs <select> on touch: iOS Safari auto-zooms inputs below 16px,
 	   so this must stay >= 16px. */
 	--semantics-input-fields-native-select-font: var(--primitives-font-body-sm-regular-snug);
-	--semantics-input-fields-sm-text-font: var(--primitives-font-body-sm-regular-flat);
+	--semantics-input-fields-sm-text-font: var(--primitives-font-body-sm-regular-snug);
 	--semantics-input-fields-sm-mask-font: 400 var(--primitives-font-size-90)/var(--primitives-line-height-flat) Verdana, system-ui;
-	--semantics-input-fields-md-text-font: var(--primitives-font-body-md-regular-flat);
+	--semantics-input-fields-md-text-font: var(--primitives-font-body-md-regular-snug);
 	--semantics-input-fields-md-mask-font: 400 var(--primitives-font-size-100)/var(--primitives-line-height-flat) Verdana, system-ui;
 
 	--semantics-input-fields-xs-validation-icon-size: var(--primitives-space-16);
@@ -1821,14 +1831,6 @@
 	--components-banner-accent-icon-color: var(--primitives-color-accent-700);
 
 
-	/* ## Card */
-
-	--components-card-is-hovered-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-100));
-	--components-card-is-hovered-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
-	--components-card-is-active-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
-	--components-card-is-active-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-300));
-
-
 	/* ## Date picker */
 
 	--components-date-picker-day-is-in-range-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
@@ -1848,22 +1850,27 @@
 	--components-menu-bar-item-is-current-indicator-color: var(--primitives-color-accent-750);
 
 
+	/* ## Message */
+
+	--components-message-outgoing-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
+
+
 	/* ## Notification */
 
 	--components-notification-icon-color: var(--primitives-color-accent-700);
 
 
-	/* ## Text editor */
+	/* ## Rich text editor */
 
-	--components-text-editor-drop-cursor-color: var(--primitives-color-accent-600);
-	--components-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
-	--components-text-editor-link-badge-content-color: var(--primitives-color-accent-700);
-	--components-text-editor-link-badge-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-150));
-	--components-text-editor-link-badge-highlight-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-200));
-	--components-text-editor-link-badge-is-hovered-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-200));
-	--components-text-editor-link-badge-is-active-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
-	--components-text-editor-link-badge-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
-	--components-text-editor-link-badge-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-200), var(--primitives-color-accent-300));
+	--components-rich-text-editor-drop-cursor-color: var(--primitives-color-accent-600);
+	--components-rich-text-editor-drag-ghost-background-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
+	--components-rich-text-editor-link-badge-content-color: var(--primitives-color-accent-700);
+	--components-rich-text-editor-link-badge-background-color: light-dark(var(--primitives-color-accent-50), var(--primitives-color-accent-150));
+	--components-rich-text-editor-link-badge-highlight-border-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-200));
+	--components-rich-text-editor-link-badge-is-hovered-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-200));
+	--components-rich-text-editor-link-badge-is-active-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-250));
+	--components-rich-text-editor-link-badge-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-250));
+	--components-rich-text-editor-link-badge-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-200), var(--primitives-color-accent-300));
 
 
 	/* ## Progress bar */

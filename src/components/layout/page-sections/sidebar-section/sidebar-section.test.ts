@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate, sectionFixture } from '../../../../test-utils.js';
 import './sidebar-section.js';
 import '../../page/page.js';
@@ -500,5 +500,31 @@ describe('nldd-sidebar-section meten', () => {
 		await raf();
 		document.removeEventListener('collapse-change', onChange);
 		expect(changes).toEqual([]);
+	});
+});
+
+describe('nldd-sidebar-section fade where the sidebar scrolls', () => {
+	let host: HTMLElement;
+	let removeTokens: (() => void) | undefined;
+	afterEach(() => {
+		if (host) cleanup(host);
+		removeTokens?.();
+	});
+
+	it('drops the fade once the sidebar fits again', async () => {
+		removeTokens = loadTokens();
+		host = await fixture(`<nldd-page style="width: 1200px; height: 400px">
+			<nldd-sidebar-section><div style="height: 2000px"></div><div slot="sidebar" style="height: 1200px"></div></nldd-sidebar-section>
+		</nldd-page>`);
+		const section = host.querySelector('nldd-sidebar-section') as NLDDSidebarSection;
+		await waitForUpdate(section);
+		const scroller = section.shadowRoot!.querySelector<HTMLElement>('.sidebar-section__sidebar-scroller')!;
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		await vi.waitFor(() => expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight));
+		scroller.scrollTop = scroller.scrollHeight;
+		await vi.waitFor(() => expect(fade()).toBe('24px'));
+		section.querySelector<HTMLElement>('[slot="sidebar"]')!.style.height = '50px';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+		expect(scroller.scrollHeight).toBe(scroller.clientHeight);
 	});
 });

@@ -7,6 +7,7 @@ import { nlddMenuItemTranslations } from '../components/actions/menu/menu-item.i
 import { nlddMenuTranslations } from '../components/actions/menu/menu.i18n.js';
 import { nlddSplitButtonTranslations } from '../components/actions/split-button/split-button.i18n.js';
 import { nlddToolbarTranslations } from '../components/actions/toolbar/toolbar.i18n.js';
+import { nlddAttachmentTranslations } from '../components/content/attachment/attachment.i18n.js';
 import { nlddAvatarGroupTranslations } from '../components/content/avatar-group/avatar-group.i18n.js';
 import { nlddAvatarTranslations } from '../components/content/avatar/avatar.i18n.js';
 import { nlddCodeViewerTranslations } from '../components/content/code-viewer/code-viewer.i18n.js';
@@ -23,11 +24,11 @@ import { nlddFileFieldTranslations } from '../components/inputs/file-field/file-
 import { nlddMultiLineTextFieldTranslations } from '../components/inputs/multi-line-text-field/multi-line-text-field.i18n.js';
 import { nlddNumberFieldTranslations } from '../components/inputs/number-field/number-field.i18n.js';
 import { nlddPasswordFieldTranslations } from '../components/inputs/password-field/password-field.i18n.js';
+import { nlddRichTextEditorTranslations } from '../components/inputs/rich-text-editor/rich-text-editor.i18n.js';
 import { nlddSearchFieldTranslations } from '../components/inputs/search-field/search-field.i18n.js';
 import { nlddSliderTranslations } from '../components/inputs/slider/slider.i18n.js';
 import { nlddStepperTranslations } from '../components/inputs/stepper/stepper.i18n.js';
 import { nlddSwatchPickerItemTranslations } from '../components/inputs/swatch-picker/swatch-picker.i18n.js';
-import { nlddTextEditorTranslations } from '../components/inputs/text-editor/text-editor.i18n.js';
 import { nlddTimeFieldTranslations } from '../components/inputs/time-field/time-field.i18n.js';
 import { nlddTimePickerTranslations } from '../components/inputs/time-picker/time-picker.i18n.js';
 import { nlddTokenFieldTranslations } from '../components/inputs/token-field/token-field.i18n.js';
@@ -44,6 +45,12 @@ import { nlddListItemSegmentTranslations } from '../components/lists-and-tables/
 import { nlddListItemTranslations } from '../components/lists-and-tables/list-item/list-item.i18n.js';
 import { nlddListTranslations } from '../components/lists-and-tables/list/list.i18n.js';
 import { nlddTableTranslations } from '../components/lists-and-tables/table/table.i18n.js';
+import { nlddMessageComposerTranslations } from '../components/messaging/message-composer/message-composer.i18n.js';
+import { nlddMessageListMarkerTranslations } from '../components/messaging/message-list-marker/message-list-marker.i18n.js';
+import { nlddMessageListTranslations } from '../components/messaging/message-list/message-list.i18n.js';
+import { nlddMessageQuoteTranslations } from '../components/messaging/message-quote/message-quote.i18n.js';
+import { nlddMessageTranslations } from '../components/messaging/message/message.i18n.js';
+import { nlddMessengerTranslations } from '../components/messaging/messenger/messenger.i18n.js';
 import { nlddBreadcrumbsTranslations } from '../components/navigation/breadcrumbs/breadcrumbs.i18n.js';
 import { nlddDocumentTabBarTranslations } from '../components/navigation/document-tab-bar/document-tab-bar.i18n.js';
 import { nlddLinkTranslations } from '../components/navigation/link/link.i18n.js';
@@ -69,6 +76,7 @@ export const nl = {
 	...nlddMenuTranslations,
 	...nlddSplitButtonTranslations,
 	...nlddToolbarTranslations,
+	...nlddAttachmentTranslations,
 	...nlddAvatarGroupTranslations,
 	...nlddAvatarTranslations,
 	...nlddCodeViewerTranslations,
@@ -85,11 +93,11 @@ export const nl = {
 	...nlddMultiLineTextFieldTranslations,
 	...nlddNumberFieldTranslations,
 	...nlddPasswordFieldTranslations,
+	...nlddRichTextEditorTranslations,
 	...nlddSearchFieldTranslations,
 	...nlddSliderTranslations,
 	...nlddStepperTranslations,
 	...nlddSwatchPickerItemTranslations,
-	...nlddTextEditorTranslations,
 	...nlddTimeFieldTranslations,
 	...nlddTimePickerTranslations,
 	...nlddTokenFieldTranslations,
@@ -106,6 +114,12 @@ export const nl = {
 	...nlddListItemTranslations,
 	...nlddListTranslations,
 	...nlddTableTranslations,
+	...nlddMessageComposerTranslations,
+	...nlddMessageListMarkerTranslations,
+	...nlddMessageListTranslations,
+	...nlddMessageQuoteTranslations,
+	...nlddMessageTranslations,
+	...nlddMessengerTranslations,
 	...nlddBreadcrumbsTranslations,
 	...nlddDocumentTabBarTranslations,
 	...nlddLinkTranslations,

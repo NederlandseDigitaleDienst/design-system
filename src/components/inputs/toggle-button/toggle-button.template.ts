@@ -2,6 +2,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDToggleButton } from './toggle-button.js';
 import { hasShortcut, shortcutLabel } from '../../../utilities/shortcut.js';
+import { withEmoji } from '../../../utilities/emoji-text.js';
 import '../../content/tooltip/tooltip.js';
 
 
@@ -55,10 +56,13 @@ export function toggleButtonTemplate(component: NLDDToggleButton): TemplateResul
 
 	/* What the stylesheet can't see for itself: a slotted icon lives in the
 	 * light DOM. On lg the icon then stands above the text. */
-	const states = { 'has-icon': component.variant !== 'text' && (component._hasIcon || showPlaceholder) };
+	const states = {
+		'has-icon': component.variant !== 'text' && (component._hasIcon || showPlaceholder),
+		'has-width': component._fillsHost,
+	};
 
 	const textContent = showText
-		? html`<span class="toggle-button__text">${component.text}</span>`
+		? html`<span class="toggle-button__text">${withEmoji(component.text)}</span>`
 		: nothing;
 
 	let result: TemplateResult;

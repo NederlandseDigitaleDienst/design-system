@@ -49,9 +49,10 @@ import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { buttonStyles } from './button.styles.js';
+import { emojiText } from '../../../utilities/emoji-text.js';
 import { template } from './button.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { nlddButtonTranslations } from './button.i18n.js';
 import { anchorPopoverTarget, OverlayInvoker, popoverTargetOf } from '../../../utilities/overlay-invoker.js';
 import { InterestInvoker } from '../../../utilities/interest-invoker.js';
@@ -60,8 +61,8 @@ import './../../status-and-feedback/activity-indicator/activity-indicator.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { ShortcutAvailabilityController } from '../../../utilities/shortcut.js';
 import { internalsOf, styleState } from '../../../utilities/element-state.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
-import { ownerForm } from '../../../utilities/owner-form.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
+import { ownerForm } from '../../../utilities/form-owner.js';
 
 type Appearance =
 	| 'primary'
@@ -82,7 +83,7 @@ type PopupType = 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid';
 
 @customElement('nldd-button')
 export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddButtonTranslations)) {
-	static override styles = buttonStyles;
+	static override styles = [buttonStyles, emojiText];
 
 	// Form-associated so a type="submit"/"reset" button can drive its form.
 	// The inner <button> lives in the shadow root and has no form owner across
@@ -252,6 +253,13 @@ export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddBut
 
 	/** Renders again when shortcuts become available or unavailable, for the shortcut in the accessible name. */
 	private _shortcutAvailability = new ShortcutAvailabilityController(this);
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// Moved in the DOM: the disconnect let go of the overlay, and nothing
+		// renders again to take it back.
+		if (this.hasUpdated) anchorPopoverTarget(this, popoverTargetOf(this, this.popovertarget, this.popoverTargetElement));
+	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();

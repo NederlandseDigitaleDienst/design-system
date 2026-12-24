@@ -1,6 +1,7 @@
 import { html, nothing } from 'lit';
 import './progress-circle.js';
 import '../../layout/container/container.js';
+import '../../content/icon/icon.js';
 
 const SEMANTIC_COLORS = ['neutral', 'accent', 'success', 'warning', 'critical'] as const;
 
@@ -50,19 +51,26 @@ export default {
 			description: 'Diameter in px (zelfde set als nldd-icon)',
 			table: { defaultValue: { summary: '28' } },
 		},
+		thickness: {
+			control: 'select',
+			options: ['sm', 'md'],
+			description: 'Dikte van de lijn: `sm` zoals die van nldd-activity-indicator, `md` groeit mee met de grootte',
+			table: { defaultValue: { summary: 'md' } },
+		},
 		text: {
 			control: 'text',
-			description: 'Label onder de cirkel',
+			description: 'Label onder de cirkel, en de naam voor een schermlezer',
 		},
-		accessibleLabel: {
-			name: 'accessible-label',
-			control: 'text',
-			description: 'Volledige override van aria-valuetext',
+		hideText: {
+			name: 'hide-text',
+			control: 'boolean',
+			description: 'Houdt het label uit beeld: `text` is dan alleen de naam voor een schermlezer',
+			table: { defaultValue: { summary: false } },
 		},
 		valueText: {
 			name: 'value-text',
 			control: 'text',
-			description: 'Volledige override van de getoonde waarde',
+			description: 'De waarde zoals hij in beeld staat en zoals een schermlezer hem hoort, in plaats van die uit `value-format`',
 		},
 		valueFormat: {
 			name: 'value-format',
@@ -97,8 +105,9 @@ export default {
 		variant: 'progress',
 		color: 'accent',
 		size: '28',
+		thickness: 'md',
 		text: 'Bestanden uploaden',
-		accessibleLabel: '',
+		hideText: false,
 		valueText: '',
 		valueFormat: 'percentage',
 		valueDisplay: 'tooltip',
@@ -113,8 +122,9 @@ const Template = (args: Record<string, any>) => html`
 		variant=${args.variant}
 		color=${args.color}
 		size=${args.size}
+		thickness=${args.thickness}
 		text=${args.text || nothing}
-		accessible-label=${args.accessibleLabel || nothing}
+		?hide-text=${args.hideText}
 		value-text=${args.valueText || nothing}
 		value-format=${args.valueFormat}
 		value-display=${args.valueDisplay}
@@ -168,6 +178,70 @@ export const Grootten = {
 		</nldd-container>
 	`,
 	parameters: { controls: { disable: true } },
+};
+
+export const Diktes = {
+	render: () => html`
+		<nldd-container
+			layout="row"
+			gap="32"
+			vertical-alignment="center"
+		>
+			<nldd-progress-circle
+				size="48"
+				value="60"
+				text="md"
+			></nldd-progress-circle>
+			<nldd-progress-circle
+				size="48"
+				thickness="sm"
+				value="60"
+				text="sm"
+			></nldd-progress-circle>
+		</nldd-container>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `thickness="sm"` is de lijn zo dik als die van `nldd-activity-indicator`. Gebruik dat waar de cirkel de plek van een activity indicator inneemt, zoals bij een bestand dat uploadt.',
+			},
+		},
+	},
+};
+
+export const NaastEenIcoon = {
+	name: 'Naast een icoon',
+	render: () => html`
+		<nldd-container
+			layout="row"
+			gap="8"
+			vertical-alignment="center"
+		>
+			<nldd-icon
+				icon="file-pdf"
+				size="48"
+				aria-hidden="true"
+			></nldd-icon>
+			<nldd-progress-circle
+				size="48"
+				thickness="sm"
+				icon-aligned
+				text="Offerte dak.pdf wordt geüpload"
+				hide-text
+				value="60"
+				value-display="none"
+			></nldd-progress-circle>
+		</nldd-container>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `icon-aligned` staat de ring op 5/6 van zijn vak, met dezelfde ruimte rondom als een icoon. Zo neemt de cirkel de plek van een icoon in zonder dat iets verspringt, zoals in `nldd-attachment`.',
+			},
+		},
+	},
 };
 
 export const Kleuren = {
@@ -358,10 +432,13 @@ export const Waardeweergave = {
 	},
 };
 
-export const ZonderCaption = {
+export const ZonderLabelInBeeld = {
+	name: 'Zonder label in beeld',
 	render: () => html`
 		<nldd-progress-circle
 			size="56"
+			text="Offerte dak.pdf wordt geüpload"
+			hide-text
 			value="40"
 			value-display="none"
 		></nldd-progress-circle>
@@ -370,7 +447,7 @@ export const ZonderCaption = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met `value-display="none"` en geen `text` verschijnt geen caption, alleen de cirkel. Handig voor inline gebruik.',
+				story: 'Met `hide-text` en `value-display="none"` staat alleen de cirkel in beeld. Een schermlezer hoort nog steeds `text` als naam, en de waarde.',
 			},
 		},
 	},

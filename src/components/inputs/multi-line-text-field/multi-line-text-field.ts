@@ -3,11 +3,12 @@
  *
  * @element nldd-multi-line-text-field
  * @keywords textarea, tekstvak
- * @related nldd-text-field, nldd-text-editor
+ * @related nldd-text-field, nldd-rich-text-editor
  *
  * @attr {'md'|'sm'} size - 'md' (default) | 'sm'. Set automatically by nldd-form-field.
  * @attr {'none'|'vertical'|'auto'} resize - 'none' | 'vertical' | 'auto' (default). 'auto' grows with content (native field-sizing), no manual handle.
  * @attr {number} rows - Initial visible rows (minimum height). Default: 3.
+ * @attr {number} max-rows - Most visible rows: past them the text scrolls inside the field, and fades at the edge where more text waits. For a field that must not grow with its text, such as a comment under a list. Below `rows` it wins: the field then also starts at `max-rows`. Default: 0, no limit (the field grows and the page scrolls).
  * @attr {string} width - Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container.
  * @attr {string} placeholder - Placeholder text
  * @attr {string} accessible-label - Accessible label forwarded to the inner textarea. Set automatically by nldd-form-field.
@@ -29,6 +30,8 @@
  *
  * @slot button - One `nldd-button`, `nldd-icon-button` or `nldd-toggle-button` in a row under the text, inside the border: the one action of a form that is only this field (post a reply, add a note), or an aid for filling in the field, such as an `nldd-toggle-button` that starts and stops dictation. The field passes on its corner, so the button's corners follow the field's. The field sets its `size`, `sm` in a field of `md` and `xs` in one of `sm`; a `size` of your own is overwritten. A disabled field disables the button too. Give it `type="submit"` in a form, and its own `text`. A form with more fields keeps its buttons in `nldd-form-actions`.
  *
+ * @method focusAtEnd() - Focuses the field with the caret after the last character, as it is after typing the text. For a field that opens with text to change in it, such as a message being edited. Takes the options of `focus()`, such as `preventScroll`.
+ *
  * @fires input - When value changes
  * @fires change - When value is committed (blur)
  */
@@ -36,21 +39,21 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { nlddMultiLineTextFieldTranslations } from './multi-line-text-field.i18n.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { multiLineTextFieldStyles } from './multi-line-text-field.styles.js';
 import { multiLineTextFieldTemplate } from './multi-line-text-field.template.js';
 import type { Keyboard, EnterKey } from '../text-field/text-field.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { FieldButtonController } from '../../../utilities/field-button-controller.js';
+import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
+import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { styleState } from '../../../utilities/element-state.js';
+import { CharacterCountController } from '../../../utilities/character-count.js';
+import { LiveRegionController } from '../../../utilities/live-region.js';
 
 export type ResizeMode = 'none' | 'vertical' | 'auto';
-
-/** From this share of `maxlength` on, a pause in typing reads the count. */
-const ANNOUNCE_FROM = 0.8;
-/** How long typing has to pause before the count is read. */
-const ANNOUNCE_DELAY_MS = 1000;
 
 export type { Keyboard, EnterKey } from '../text-field/text-field.js';
 
@@ -86,6 +89,9 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	@property({ type: Number })
 	rows = 3;
+
+	@property({ attribute: 'max-rows', reflect: true, converter: reflectNonDefault<number>(0) })
+	maxRows = 0;
 
 	/** Optional fixed width (any CSS length). When unset, the field stretches to fill its container. */
 	@property({ reflect: true, converter: reflectNonDefault('') })
@@ -151,39 +157,31 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 	@query('.multi-line-text-field__input')
 	private _textarea!: HTMLTextAreaElement;
 
-	/** Waits for a pause in typing before the count is read. */
-	private _announceTimer = 0;
+	private _fade = new ScrollFadeController(this, () => (this._scrollsInside ? this._textarea : null));
+
+	/** Whether the text can scroll inside the field, and so fade: with a limit,
+	 *  at a fixed height, or where the field cannot grow with its text. */
+	private get _scrollsInside(): boolean {
+		return this.maxRows > 0 || this.resize !== 'auto' || !CSS.supports('field-sizing', 'content');
+	}
+
+	/** @internal The count under the text: with `counter` and a `maxlength`. */
+	_count = new CharacterCountController(this, {
+		max: () => (this.counter ? this.maxlength : undefined),
+		value: () => this.value,
+		text: (key, count) => this._t(`components.multi-line-text-field.${key}`, { count }),
+		announce: (message) => this._live.say(message),
+	});
+
+	private _live = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer'));
+
 	/** Set while a value comes from typing, so updated() can tell it from one the app set. */
 	private _valueFromInput = false;
-
-	/** @internal Whether the count shows: `counter` with a `maxlength`. */
-	get _counting(): boolean {
-		return this.counter && typeof this.maxlength === 'number' && this.maxlength >= 0;
-	}
-
-	/** @internal Characters left; below zero, how many are too many. Counted as
-	 *  `maxlength` counts them, in UTF-16 code units. */
-	get _remaining(): number {
-		return (this.maxlength ?? 0) - this.value.length;
-	}
-
-	/** @internal The count in words: what is left, or what is too many. */
-	get _counterText(): string {
-		const remaining = this._remaining;
-		if (remaining >= 0) {
-			return remaining === 1
-				? this._t('components.multi-line-text-field.remaining-one-text')
-				: this._t('components.multi-line-text-field.remaining-text', { count: remaining });
-		}
-		return remaining === -1
-			? this._t('components.multi-line-text-field.over-one-text')
-			: this._t('components.multi-line-text-field.over-text', { count: -remaining });
-	}
 
 	/** Past the limit with `counter`: the textarea has no `maxlength` then, so
 	 *  the field says it is too long itself. */
 	override ownValidity(): OwnValidity | null {
-		if (!this._counting || this._remaining >= 0) return null;
+		if (!this._count.tooLong) return null;
 		return {
 			flags: { tooLong: true },
 			message: this._t('components.multi-line-text-field.too-long-error-text', { max: this.maxlength! }),
@@ -192,23 +190,23 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 	/** The limit, read with the field, so it is known before typing. */
 	override ownDescriptions(): readonly Element[] {
-		const maximum = this._counting ? this.shadowRoot?.querySelector('.multi-line-text-field__maximum') : null;
+		const maximum = this._count.counting ? this.shadowRoot?.querySelector('.multi-line-text-field__maximum') : null;
 		return maximum ? [maximum] : [];
 	}
 
-	override disconnectedCallback(): void {
-		super.disconnectedCallback();
-		clearTimeout(this._announceTimer);
+	override willUpdate(changed: PropertyValues): void {
+		super.willUpdate(changed);
+		// Null, which React and Vue pass on, is no text, as on a native field.
+		this.value ??= '';
 	}
-
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('value')) {
+			this._fade.release();
 			// A value the app sets is not read, so the count read last no longer holds.
 			if (!this._valueFromInput) {
-				clearTimeout(this._announceTimer);
-				const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
-				if (region) region.textContent = '';
+				this._count.cancel();
+				this._live.show('');
 			}
 			this._valueFromInput = false;
 		}
@@ -226,12 +224,34 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 			// ignores the rows attribute and lets it shrink to one line).
 			this.style.setProperty('--_multi-line-text-field-rows', String(this.rows));
 		}
-		if (changed.has('resize') && this.resize === 'auto' && this._textarea) {
+		if (changed.has('maxRows')) {
+			this.style.setProperty('--_multi-line-text-field-max-rows', String(this.maxRows));
+			// The attribute stays when it is 0 in markup, so the styles read this instead.
+			styleState(this, 'max-rows', this.maxRows > 0);
+		}
+		if (changed.has('resize') && this.resize === 'auto') {
 			// Manual resize sets inline width/height on the textarea, which would
 			// override field-sizing: content. Clear them when switching to auto.
 			this._textarea.style.width = '';
 			this._textarea.style.height = '';
 		}
+	}
+
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		super.focus(options);
+	}
+
+	/**
+	 * Focuses the field with the caret after the last character, as it is after
+	 * typing the text. For a field that opens with text to change in it, such as
+	 * a message in nldd-message that is being edited.
+	 */
+	focusAtEnd(options?: FocusOptions): void {
+		if (deferFocus(this, options, () => this.focusAtEnd(options))) return;
+		const textarea = this._textarea;
+		textarea.focus(options);
+		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 	}
 
 	override formValue(): FormValue {
@@ -245,28 +265,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 		this._valueFromInput = textarea.value !== this.value;
 		this.value = textarea.value;
 		this.emitFormEvent('input', { value: this.value });
-		this._scheduleAnnouncement();
-	}
-
-	/**
-	 * Reads the count once typing pauses, from near the limit on. Not on every
-	 * key, which would be a stream of numbers, and not for a value the app sets.
-	 * Clears the region first and writes on a double rAF, so the same text is
-	 * read again.
-	 */
-	private _scheduleAnnouncement(): void {
-		clearTimeout(this._announceTimer);
-		const max = this.maxlength;
-		if (!this._counting || typeof max !== 'number' || this.value.length < max * ANNOUNCE_FROM) return;
-		this._announceTimer = window.setTimeout(() => {
-			const region = this.shadowRoot?.querySelector<HTMLElement>('.multi-line-text-field__announcer');
-			if (!region) return;
-			const message = this._counterText;
-			region.textContent = '';
-			requestAnimationFrame(() => requestAnimationFrame(() => {
-				region.textContent = message;
-			}));
-		}, ANNOUNCE_DELAY_MS);
+		this._count.schedule();
 	}
 
 	public _handleChange(e: Event): void {

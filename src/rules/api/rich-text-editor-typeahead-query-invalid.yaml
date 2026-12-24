@@ -1,0 +1,5 @@
+severity: warn
+aliases: ['text-editor-typeahead-query-invalid']
+runtime: true
+context: 'nldd-rich-text-editor:state(invalid-typeahead-query)'
+message: 'The query of this typeahead is not a valid regular expression; the default is used.'

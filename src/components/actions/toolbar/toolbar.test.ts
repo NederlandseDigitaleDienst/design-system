@@ -1217,3 +1217,22 @@ describe('nldd-toolbar – while the page loads', () => {
 		expect(order.slice(0, 4)).toEqual(['read 0', 'read 1', 'write 0', 'write 1']);
 	});
 });
+
+describe('nldd-toolbar – gap', () => {
+	let el: HTMLElement;
+	let removeTokens: () => void;
+	beforeAll(() => { removeTokens = loadTokens(); });
+	afterAll(() => removeTokens());
+	afterEach(() => cleanup(el));
+
+	const gap = (toolbar: HTMLElement) => getComputedStyle(toolbar.shadowRoot!.querySelector('.toolbar__items')!).gap;
+
+	it('puts 8px between its controls, and 4px at size sm', async () => {
+		el = await fixture('<nldd-toolbar></nldd-toolbar>');
+		await waitForUpdate(el);
+		expect(gap(el)).toBe('8px');
+		el.setAttribute('size', 'sm');
+		await waitForUpdate(el);
+		expect(gap(el)).toBe('4px');
+	});
+});

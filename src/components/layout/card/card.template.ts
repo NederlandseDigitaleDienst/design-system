@@ -1,7 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDCard } from './card.js';
 import { linkRel } from '../../../utilities/link-rel.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 
 export function cardTemplate(component: NLDDCard): TemplateResult {

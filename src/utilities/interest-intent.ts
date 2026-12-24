@@ -1,4 +1,4 @@
-import { isTouchMode } from './input-modality.js';
+import { isPointerMode } from './input-modality.js';
 
 export interface InterestIntentOptions {
 	/** Milliseconds a resting pointer waits before it shows; 0 shows at once. */
@@ -81,9 +81,10 @@ export class InterestIntent {
 		}, this.options.hideDelay());
 	}
 
-	/** Keyboard focus came into the control. A tap that focuses is no keyboard intent. */
+	/** Keyboard focus came into the control. A click or a tap that focuses is no
+	 *  keyboard intent: Chrome focuses a button as it is pressed. */
 	focus(): void {
-		if (this._focused || isTouchMode()) return;
+		if (this._focused || isPointerMode()) return;
 		this._focused = true;
 		this.update();
 	}

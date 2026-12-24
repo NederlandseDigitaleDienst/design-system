@@ -456,6 +456,7 @@ describe('nldd-toggle-button – tooltip', () => {
 		const tooltip = el.shadowRoot!.querySelector('nldd-tooltip') as HTMLElement & { _visible?: boolean };
 		const bubble = tooltip.shadowRoot!.querySelector('.tooltip') as HTMLElement;
 
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 		(el as NLDDToggleButton).focus();
 		await waitForUpdate(tooltip);
 		expect(bubble.matches(':popover-open')).toBe(true);
@@ -657,6 +658,7 @@ describe('nldd-toggle-button – selected-icon', () => {
 		it('shows a tooltip with the shortcut for a text-only toggle', async () => {
 			el = await fixture<NLDDToggleButton>('<nldd-toggle-button text="Vet" shortcut="Ctrl+B"></nldd-toggle-button>');
 			await waitForUpdate(el);
+			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 			el.shadowRoot!.querySelector('button')!.focus();
 			const tooltip = el.shadowRoot!.querySelector<NLDDTooltip>('nldd-tooltip')!;
 			await waitForUpdate(tooltip);
@@ -882,5 +884,49 @@ describe('nldd-toggle-button – stacked on lg', () => {
 		el = await fixture('<nldd-toggle-button size="lg" text="Vet"><nldd-icon slot="icon" icon="plus"></nldd-icon></nldd-toggle-button>');
 		await waitForUpdate(el);
 		expect(getComputedStyle(el.shadowRoot!.querySelector('.toggle-button')!).flexDirection).toBe('column');
+	});
+});
+
+describe('nldd-toggle-button – width', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const widths = (root: HTMLElement) => [...root.querySelectorAll('nldd-toggle-button')].map((button) => [button, button.shadowRoot!.querySelector('.toggle-button')!].map((box) => Math.round(box.getBoundingClientRect().width)));
+
+	it('fills its container with full, also without text', async () => {
+		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="full" text="Vet"></nldd-toggle-button><nldd-toggle-button width="full" icon="plus" accessible-label="Vet"></nldd-toggle-button><nldd-toggle-button width="full" size="lg" icon="plus" text="Vet"></nldd-toggle-button></div>');
+		await waitForUpdate(el);
+		expect(widths(el)).toEqual([[320, 320], [320, 320], [320, 320]]);
+	});
+
+	it('is as tall with full as without', async () => {
+		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="full" icon="plus" accessible-label="Vet"></nldd-toggle-button><nldd-toggle-button icon="plus" accessible-label="Vet"></nldd-toggle-button></div>');
+		await waitForUpdate(el);
+		const [full, own] = [...el.querySelectorAll('nldd-toggle-button')].map((button) => button.getBoundingClientRect().height);
+		expect(full).toBe(own);
+	});
+
+	it('takes a CSS length, and leaves a value that is none alone', async () => {
+		el = await fixture('<div style="width: 320px"><nldd-toggle-button width="200px" text="Vet"></nldd-toggle-button><nldd-toggle-button width="breed" text="Vet"></nldd-toggle-button><nldd-toggle-button text="Vet"></nldd-toggle-button></div>');
+		await waitForUpdate(el);
+		const [length, invalid, unset] = widths(el);
+		expect(length).toEqual([200, 200]);
+		expect(invalid).toEqual(unset);
+		expect(unset[0]).toBeLessThan(200);
+	});
+
+	it('leaves an inline width of the app alone until it gets a width, and takes its own back after', async () => {
+		el = await fixture('<nldd-toggle-button style="width: 180px" text="Vet"></nldd-toggle-button>');
+		await waitForUpdate(el);
+		expect(el.style.width).toBe('180px');
+		el.setAttribute('width', '200px');
+		await waitForUpdate(el);
+		expect(el.style.width).toBe('200px');
+		el.removeAttribute('width');
+		await waitForUpdate(el);
+		expect(el.style.width).toBe('');
 	});
 });

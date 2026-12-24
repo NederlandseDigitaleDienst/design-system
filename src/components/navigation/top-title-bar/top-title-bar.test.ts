@@ -414,10 +414,27 @@ describe('nldd-top-title-bar – collapse against the bar', () => {
 		// Page switches to root-scroll: its scroll event target becomes `window`
 		// (where viewport scroll actually fires), not document.scrollingElement.
 		vi.spyOn(page as unknown as { scrollEventTarget: EventTarget }, 'scrollEventTarget', 'get').mockReturnValue(window);
-		page.setAttribute('data-scroll', 'root');
-
-		// Let the bar's MutationObserver on [data-scroll] fire.
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		(page as unknown as { readScrollMode(mode: string): void }).readScrollMode('root');
 		expect(barInternals._activeScrollTarget).toBe(window);
+	});
+
+	it('turns compact in a page that gets a sticky bar later, or that rendered after the bar', async () => {
+		for (const sticky of ['sticky-header', '']) {
+			page = await fixture<HTMLElement>(`
+				<nldd-page ${sticky} style="height: 300px">
+					<nldd-top-title-bar slot="header" text="Titel" collapse-anchor="late-anchor"></nldd-top-title-bar>
+					<h1 id="late-anchor">Titel</h1>
+					<div style="height: 2000px"></div>
+				</nldd-page>
+			`) as typeof page;
+			bar = page.querySelector<NLDDTopTitleBar>('nldd-top-title-bar')!;
+			await bar.updateComplete;
+			(page as HTMLElement & { stickyHeader: boolean }).stickyHeader = true;
+			await (page as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+			(page as unknown as { scrollTarget: HTMLElement }).scrollTarget.scrollTop = 400;
+			await vi.waitFor(() => expect(bar.classList.contains('is-compact'), sticky).toBe(true));
+			if (!sticky) break;
+			cleanup(page);
+		}
 	});
 });

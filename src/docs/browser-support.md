@@ -26,11 +26,14 @@ Werkt in alle grote browsers, maar is nog geen 30 maanden beschikbaar.
 | `contrast-color` | Tekst op een gekleurd vlak, zoals in [`nldd-badge`](/componenten/badge/) | Een fallback in de tokens maakt dezelfde keuze: zwart of wit, met minstens 4,5:1 contrast. Je ziet geen verschil. |
 | `details-content` | [`nldd-accordion`](/componenten/accordion/), [`nldd-admonition`](/componenten/admonition/), een `<details>` in [`nldd-rich-text`](/componenten/rich-text/) | Openen en sluiten gaan zonder overgang. |
 | `fetch-priority` | [`nldd-image`](/componenten/image/) met `fetchpriority` | De browser bepaalt zelf wanneer de afbeelding laadt. |
-| `field-sizing` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/) | Het veld groeit niet mee met de tekst. Het houdt de hoogte van `rows`, en de tekst scrolt erin. |
+| `field-sizing` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/), [`nldd-message-composer`](/componenten/message-composer/) | Het veld groeit niet mee met de tekst. Het houdt de hoogte van `rows`, en de tekst scrolt erin. |
+| `hyphenate-limit-chars` | [`nldd-rich-text`](/componenten/rich-text/) en tekst die afbreekt | De browser breekt woorden af met zijn eigen grenzen. |
 | `input-file-webkitdirectory` | [`nldd-file-field`](/componenten/file-field/) | Van een bestand uit een map toont het veld de naam, niet het pad. |
-| `scroll-driven-animations` | Wat scrolt in [`nldd-menu`](/componenten/menu/), [`nldd-popover`](/componenten/popover/) en de zijbalk van [`nldd-sidebar-section`](/componenten/sidebar-section/), en [`nldd-top-navigation-bar`](/componenten/top-navigation-bar/) en [`nldd-status-bar`](/componenten/status-bar/) in Safari | Geen vervaging aan de rand waar meer inhoud wacht, en geen kleur boven de pagina als je voorbij de bovenkant scrolt. |
+| `overflow-anchor` | [`nldd-message-list`](/componenten/message-list/) | Geen verschil. De lijst houdt zelf haar plek vast als er berichten bijkomen, en zet daarvoor alleen uit wat de browser anders zou doen. |
+| `scroll-driven-animations` | Wat scrolt in [`nldd-menu`](/componenten/menu/), [`nldd-popover`](/componenten/popover/), de zijbalk van [`nldd-sidebar-section`](/componenten/sidebar-section/), [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/), [`nldd-rich-text-editor`](/componenten/rich-text-editor/) met `max-rows`, [`nldd-message-list`](/componenten/message-list/) en de tekst en de rij bijlagen van [`nldd-message-composer`](/componenten/message-composer/), en [`nldd-top-navigation-bar`](/componenten/top-navigation-bar/) en [`nldd-status-bar`](/componenten/status-bar/) in Safari | Geen vervaging aan de rand waar meer inhoud wacht, en geen kleur boven de pagina als je voorbij de bovenkant scrolt. |
 | `scrollbar-width` | [`nldd-collection`](/componenten/collection/), [`nldd-time-picker`](/componenten/time-picker/), [`nldd-rich-text`](/componenten/rich-text/) | In [`nldd-rich-text`](/componenten/rich-text/) de gewone scrollbalk van de browser, in plaats van een smalle. In [`nldd-collection`](/componenten/collection/) en [`nldd-time-picker`](/componenten/time-picker/) blijft hij verborgen. |
-| `starting-style` | [`nldd-tooltip`](/componenten/tooltip/), [`nldd-popover`](/componenten/popover/), [`nldd-activity-indicator`](/componenten/activity-indicator/), [`nldd-just-in-time-education`](/componenten/just-in-time-education/) | Het verschijnt zonder in te faden. |
+| `starting-style` | [`nldd-tooltip`](/componenten/tooltip/), [`nldd-popover`](/componenten/popover/), [`nldd-activity-indicator`](/componenten/activity-indicator/), [`nldd-just-in-time-education`](/componenten/just-in-time-education/), [`nldd-message-composer`](/componenten/message-composer/) | Het verschijnt zonder in te faden. |
+| `user-select` | Knoppen en andere bediening | Een oudere Safari kent alleen `-webkit-user-select`, en dat staat er steeds naast. |
 
 ## Nog niet overal
 
@@ -39,19 +42,18 @@ Nog niet in elke grote browser. Een deel ervan heeft alleen op een telefoon of a
 | Feature | Waar | Zonder |
 | --- | --- | --- |
 | `autocapitalize` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/) met `uppercase` | Het toetsenbord van de telefoon schakelt niet vanzelf naar hoofdletters. |
-| `box-decoration-break` | Een mention in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-text-editor`](/componenten/text-editor/) | Loopt een mention over meer regels, dan krijgen de regels niet afzonderlijk ronde hoeken en een rand. |
+| `box-decoration-break` | Een mention in [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/) en [`nldd-rich-text-editor`](/componenten/rich-text-editor/) | Loopt een mention over meer regels, dan krijgen de regels niet afzonderlijk ronde hoeken en een rand. |
 | `cursor` | Wat je kunt aanklikken of slepen | De gewone cursor. Een touchscreen heeft er geen. |
+| `execcommand` | Opgemaakte tekst plakken in [`nldd-message-composer`](/componenten/message-composer/) zonder editor | Undo haalt de geplakte tekst niet in één stap terug. |
 | `forced-colors` | [`nldd-text`](/componenten/text/), [`nldd-rich-text`](/componenten/rich-text/), [`nldd-swatch-picker`](/componenten/swatch-picker/) en de cellen | `forced-color-adjust` speelt alleen bij geforceerde kleuren, en die kent Safari niet. |
 | `grid-lanes` | [`nldd-collection`](/componenten/collection/) en [`nldd-container`](/componenten/container/) met `layout="lanes"` | Een gewoon raster in de collectie en kolommen in de container, in plaats van banen waarin elk item onder het kortste komt. |
-| `hyphenate-limit-chars` | [`nldd-rich-text`](/componenten/rich-text/) en tekst die afbreekt | De browser breekt woorden af met zijn eigen grenzen. |
 | `interpolate-size` | [`nldd-accordion`](/componenten/accordion/), [`nldd-admonition`](/componenten/admonition/), een `<details>` in [`nldd-rich-text`](/componenten/rich-text/) | Openen en sluiten gaan zonder overgang. |
-| `overscroll-behavior` | [`nldd-page`](/componenten/page/) | Scrol je voorbij het einde van een pagina in een paneel, dan kan wat eromheen staat meebewegen. |
-| `resize` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/), [`nldd-code-editor`](/componenten/code-editor/), [`nldd-text-editor`](/componenten/text-editor/) | Geen greep om het veld groter te slepen. Op een telefoon is die er nooit. |
-| `selection` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/), [`nldd-text-editor`](/componenten/text-editor/) | Geselecteerde tekst krijgt de kleur van de browser. |
+| `overscroll-behavior` | [`nldd-page`](/componenten/page/), [`nldd-message-list`](/componenten/message-list/) | Scrol je voorbij het einde van een pagina in een paneel, dan kan wat eromheen staat meebewegen. |
+| `resize` | [`nldd-multi-line-text-field`](/componenten/multi-line-text-field/), [`nldd-code-editor`](/componenten/code-editor/), [`nldd-rich-text-editor`](/componenten/rich-text-editor/) | Geen greep om het veld groter te slepen. Op een telefoon is die er nooit. |
+| `selection` | [`nldd-one-time-code-field`](/componenten/one-time-code-field/), [`nldd-rich-text-editor`](/componenten/rich-text-editor/) | Geselecteerde tekst krijgt de kleur van de browser. |
 | `text-size-adjust` | De reset van het document, [`nldd-code-viewer`](/componenten/code-viewer/) | Een telefoon kan de tekst zelf vergroten als je hem draait. Op een computer speelt het niet. |
 | `text-wrap-pretty` | Tekst in de meeste componenten | De browser breekt de regels af zoals hij gewend is, en de laatste regel kan één los woord hebben. |
-| `transition-behavior` | [`nldd-activity-indicator`](/componenten/activity-indicator/) | Het vlak erover verschijnt en verdwijnt zonder te faden. |
-| `user-select` | Knoppen en andere bediening | Safari kent alleen `-webkit-user-select`, en dat staat er steeds naast. |
+| `transition-behavior` | [`nldd-activity-indicator`](/componenten/activity-indicator/), [`nldd-message-composer`](/componenten/message-composer/) | Het vlak erover verschijnt en verdwijnt zonder te faden. |
 
 ## Voorkeuren van de gebruiker
 

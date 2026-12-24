@@ -136,10 +136,10 @@ describe('the rules in source', () => {
 	const rulesIn = async (source, filename, using = linter) => (await using.lintSource(source, filename)).findings.map(({ rule }) => rule).sort();
 
 	it('cannot tell a reference whose target may be in an include or has a bound id', async () => {
-		const bar = '<nldd-button-bar text-editor-for="ed"></nldd-button-bar>';
+		const bar = '<nldd-button-bar rich-text-editor-for="ed"></nldd-button-bar>';
 		assert.deepEqual(await rulesIn(`<html><body>{% include "x.html" %}${bar}</body></html>`, 'page.html.j2'), []);
-		assert.deepEqual(await rulesIn(`<html><body><nldd-text-editor accessible-label="a" id="{{ edid }}"></nldd-text-editor>${bar}</body></html>`, 'page.html.j2'), []);
-		assert.deepEqual(await rulesIn(`<html><body>${bar}</body></html>`, 'page.html'), ['text-editor-for-needs-editor']);
+		assert.deepEqual(await rulesIn(`<html><body><nldd-rich-text-editor accessible-label="a" id="{{ edid }}"></nldd-rich-text-editor>${bar}</body></html>`, 'page.html.j2'), []);
+		assert.deepEqual(await rulesIn(`<html><body>${bar}</body></html>`, 'page.html'), ['rich-text-editor-for-needs-editor']);
 	});
 
 	it('judges a placed tree the same whatever the order of its placements', async () => {
@@ -151,7 +151,7 @@ describe('the rules in source', () => {
 	});
 
 	it('gives a bound value of a removed name one finding, not one per value', async () => {
-		assert.deepEqual(await rulesIn('<template><nldd-text-editor accessible-label="a" :appearance="mode"></nldd-text-editor></template>', 'a.vue'), ['unknown-attribute']);
+		assert.deepEqual(await rulesIn('<template><nldd-rich-text-editor accessible-label="a" :appearance="mode"></nldd-rich-text-editor></template>', 'a.vue'), ['unknown-attribute']);
 	});
 
 	it('cannot tell whether an input with a bound type is hidden', async () => {

@@ -29,7 +29,7 @@ describe('scroll mode: a provider defined after its layers', () => {
 		const own = Object.getPrototypeOf(shell);
 		Object.setPrototypeOf(shell, HTMLElement.prototype);
 		// A shell that has not upgraded has not published its mode either.
-		shell.style.removeProperty('--context-scroll-mode');
+		shell.style.removeProperty('--_shell-scroll-mode');
 		shell.innerHTML = layer;
 		Object.setPrototypeOf(shell, own);
 		const child = shell.firstElementChild as HTMLElement;

@@ -22,8 +22,8 @@ import { paginationStyles } from './pagination.styles.js';
 import { paginationTemplate } from './pagination.template.js';
 import { nlddPaginationTranslations } from './pagination.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 
 @customElement('nldd-pagination')
 export class NLDDPagination extends withTranslations(LitElement, nlddPaginationTranslations) {

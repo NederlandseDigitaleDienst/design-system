@@ -55,6 +55,10 @@
       "types": "./dist/components/content/admonition/admonition.d.ts",
       "default": "./dist/components/content/admonition/admonition.js"
     },
+    "./attachment": {
+      "types": "./dist/components/content/attachment/attachment.d.ts",
+      "default": "./dist/components/content/attachment/attachment.js"
+    },
     "./avatar": {
       "types": "./dist/components/content/avatar/avatar.d.ts",
       "default": "./dist/components/content/avatar/avatar.js"
@@ -231,9 +235,9 @@
       "types": "./dist/components/inputs/switch-field/switch-field.d.ts",
       "default": "./dist/components/inputs/switch-field/switch-field.js"
     },
-    "./text-editor": {
-      "types": "./dist/components/inputs/text-editor/text-editor.d.ts",
-      "default": "./dist/components/inputs/text-editor/text-editor.js"
+    "./rich-text-editor": {
+      "types": "./dist/components/inputs/rich-text-editor/rich-text-editor.d.ts",
+      "default": "./dist/components/inputs/rich-text-editor/rich-text-editor.js"
     },
     "./text-field": {
       "types": "./dist/components/inputs/text-field/text-field.d.ts",
@@ -410,6 +414,30 @@
     "./step-cell": {
       "types": "./dist/components/lists-and-tables/cells/step-cell/step-cell.d.ts",
       "default": "./dist/components/lists-and-tables/cells/step-cell/step-cell.js"
+    },
+    "./messenger": {
+      "types": "./dist/components/messaging/messenger/messenger.d.ts",
+      "default": "./dist/components/messaging/messenger/messenger.js"
+    },
+    "./message-list": {
+      "types": "./dist/components/messaging/message-list/message-list.d.ts",
+      "default": "./dist/components/messaging/message-list/message-list.js"
+    },
+    "./message-list-marker": {
+      "types": "./dist/components/messaging/message-list-marker/message-list-marker.d.ts",
+      "default": "./dist/components/messaging/message-list-marker/message-list-marker.js"
+    },
+    "./message": {
+      "types": "./dist/components/messaging/message/message.d.ts",
+      "default": "./dist/components/messaging/message/message.js"
+    },
+    "./message-quote": {
+      "types": "./dist/components/messaging/message-quote/message-quote.d.ts",
+      "default": "./dist/components/messaging/message-quote/message-quote.js"
+    },
+    "./message-composer": {
+      "types": "./dist/components/messaging/message-composer/message-composer.d.ts",
+      "default": "./dist/components/messaging/message-composer/message-composer.js"
     },
     "./breadcrumbs": {
       "types": "./dist/components/navigation/breadcrumbs/breadcrumbs.d.ts",
@@ -629,7 +657,7 @@
     "build:components:modules": "tsc -p tsconfig.build.json",
     "build:exports": "node scripts/generate-exports.js",
     "clean": "rm -rf dist",
-    "clean:components": "rm -rf dist/components dist/nldd.min.js",
+    "clean:components": "rm -rf dist/components dist/utilities dist/translations dist/nldd.min.js",
     "prewww": "npm run build:icons",
     "www": "vite --config www/vite.config.ts",
     "prebuild:www": "npm run build:icons",
@@ -680,7 +708,7 @@
     "svgo": "^4.1.0",
     "typescript": "^5.3.0",
     "typescript-eslint": "^8.73.0",
-    "vite": "8.4.1",
+    "vite": "8.4.4",
     "vitest": "5.1.2",
     "vue": "^3.5.40",
     "vue-tsc": "^3.3.7",
@@ -727,7 +755,7 @@
     "conventional-changelog-conventionalcommits": "10.2.1"
   },
   "optionalDependencies": {
-    "oxc-parser": "^0.161.0"
+    "oxc-parser": "^0.163.0"
   },
   "bin": {
     "nldd": "lint/cli.js"

@@ -1,0 +1,12 @@
+severity: warn
+aliases: ['text-editor-for-needs-editor']
+context: '[rich-text-editor-for]'
+ref: { attr: rich-text-editor-for, target: nldd-rich-text-editor }
+message: '`rich-text-editor-for` needs the id of an nldd-rich-text-editor on this page, or its controls drive no editor.'
+examples:
+  passed:
+    - '<html><body><div rich-text-editor-for="notities"></div><nldd-rich-text-editor id="notities"></nldd-rich-text-editor></body></html>'
+  failed:
+    - '<html><body><div rich-text-editor-for="notitie"></div><nldd-rich-text-editor id="notities"></nldd-rich-text-editor></body></html>'
+  cantTell:
+    - '<div rich-text-editor-for="notities"></div>'

@@ -14,24 +14,37 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 	const outer = region ? literal`section` : literal`div`;
 	const body = region ? literal`div` : literal`main`;
 	const label = component.accessibleLabel.trim() || nothing;
+	const header = staticHtml`
+		<header class="page__header ${classMap({ 'is-scrolled': component._scrolled })}">
+			<slot name="header"></slot>
+		</header>
+	`;
+	const footer = staticHtml`
+		<footer class="page__footer ${classMap({ 'is-at-end': component._atEnd })}"
+			@wheel=${component._handleFooterWheel}
+		>
+			<slot name="footer"></slot>
+		</footer>
+	`;
+	// A sticky bar stands outside what scrolls, so it stays still when Safari
+	// lets the content bounce. A header that is not sticky scrolls along.
+	const headerScrolls = component.stickyFooter && !component.stickyHeader;
 
 	return staticHtml`
 		<${outer} class="page"
 			aria-label=${region ? label : nothing}
 		>
-			<header class="page__header ${classMap({ 'is-scrolled': component._scrolled })}">
-				<slot name="header"></slot>
-			</header>
+			${headerScrolls ? nothing : header}
 			<div class="page__scroll">
+				${headerScrolls ? header : nothing}
 				<${body} class="page__main"
 					aria-label=${region ? nothing : label}
 				>
 					<slot></slot>
 				</${body}>
-				<footer class="page__footer ${classMap({ 'is-at-end': component._atEnd })}">
-					<slot name="footer"></slot>
-				</footer>
+				${component.stickyFooter ? nothing : footer}
 			</div>
+			${component.stickyFooter ? footer : nothing}
 		</${outer}>
 	`;
 }

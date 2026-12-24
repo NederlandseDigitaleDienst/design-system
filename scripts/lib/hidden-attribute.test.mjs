@@ -29,6 +29,14 @@ test('flags a more specific rule before the hidden rule', () => {
 	assert.deepEqual(messages(css), ['`:host([a][b])` overrides `:host([hidden])` (line 1)']);
 });
 
+test('passes a rule that keeps a hidden host in view by a state of its own', () => {
+	const css = ':host { display: block; } :host([hidden]) { display: none; } :host([hidden]:state(lingering)) { display: block; }';
+	assert.deepEqual(messages(css), []);
+	assert.deepEqual(messages(':host([hidden]) { display: none; } :host(:state(lingering)) { display: block; }'), [
+		'`:host(:state(lingering))` overrides `:host([hidden])` (line 1)',
+	]);
+});
+
 test('an important hidden rule wins from any later rule', () => {
 	const css = ':host([hidden]) { display: none !important; } :host([a][b]) { display: flex; }';
 	assert.deepEqual(messages(css), []);

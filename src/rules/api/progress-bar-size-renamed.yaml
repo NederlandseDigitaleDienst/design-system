@@ -1,0 +1,8 @@
+severity: error
+context: 'nldd-progress-bar[size]'
+removed: ['size']
+fix: { rename: { size: thickness } }
+message: 'The `size` attribute is now `thickness`, as on nldd-progress-circle. Rename it here and on every other nldd-progress-bar.'
+examples:
+  passed: ['<nldd-progress-bar value="60" text="Dossier compleet" thickness="sm"></nldd-progress-bar>']
+  failed: ['<nldd-progress-bar value="60" text="Dossier compleet" size="sm"></nldd-progress-bar>']

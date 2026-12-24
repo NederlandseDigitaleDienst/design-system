@@ -54,7 +54,7 @@
 import { LitElement } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { collectionStyles } from './collection.styles.js';
 import { collectionTemplate } from './collection.template.js';
 import { nlddCollectionTranslations } from './collection.i18n.js';
@@ -63,7 +63,7 @@ import '../../actions/button-bar/button-bar.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
 import { spacingToValue, type SpacingSize } from '../../../utilities/spacing-scale.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';

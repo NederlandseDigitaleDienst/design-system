@@ -38,12 +38,12 @@ import { FormAssociated, type FormValue } from '../../../utilities/form-associat
 import { radioButtonFieldStyles } from './radio-button-field.styles.js';
 import { radioButtonFieldTemplate } from './radio-button-field.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import type { RadioPosition } from '../../../utilities/radio-position.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';
 import { ChoiceGroup } from '../../../utilities/choice-group.js';
-import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
+import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { isKeyboardMode } from '../../../utilities/input-modality.js';
 
 @customElement('nldd-radio-button-field')
