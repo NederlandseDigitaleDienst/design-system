@@ -1,6 +1,6 @@
 ---
 name: nldd-design-upgrade
-description: "Verhoog de versie van @nldd/design-system in een bestaande applicatie: lees het upgradepad uit de changelog, vind de breaking changes en pas ze toe. Triggers: 'upgraden naar een nieuwe versie', 'nldd bijwerken', 'nldd-versie verhogen', 'wat is er veranderd sinds versie x', 'npm update @nldd/design-system', een afhankelijkheid die een paar versies achterloopt. Voor een nieuwe app bouwen: nldd-design-build. Voor een frontend die nog niet op dit designsysteem zit: nldd-design-migrate."
+description: "Verhoog de versie van @nldd/design-system in een bestaande applicatie: lees het upgradepad uit de changelog, vind de breaking changes en pas ze toe, met `nldd upgrade` voor wat zeker is. Ook om de pull request van de upgrade-action af te maken. Triggers: 'nldd upgrade', 'upgraden naar een nieuwe versie', 'maak deze upgrade-PR af', 'werk de lijst van de upgrade af', 'nldd bijwerken', 'nldd-versie verhogen', 'wat is er veranderd sinds versie x', 'npm update @nldd/design-system', een afhankelijkheid die een paar versies achterloopt. Voor een nieuwe app bouwen: nldd-design-build. Voor een frontend die nog niet op dit designsysteem zit: nldd-design-migrate."
 metadata:
   type: reference
 ---
