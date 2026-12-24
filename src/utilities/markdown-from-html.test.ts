@@ -84,6 +84,8 @@ describe('toMarkdown', () => {
 		['code with lines and a line break after each, as shiki writes it', '<pre class="shiki"><code><span class="line"><span>a</span></span>\n<span class="line"></span>\n<span class="line"><span>  b</span></span></code></pre>', '```\na\n\n  b\n```'],
 		['code with lines and a space between them', '<pre><code><span class="token-line">a</span> <span class="token-line">b</span></code></pre>', '```\na\nb\n```'],
 		['code next to a label and a copy button, through its code', '<pre><div>python</div><button>Copy code</button><code class="language-python">def f():\n    return 1</code></pre>', '```python\ndef f():\n    return 1\n```'],
+		['code with lines that end with a break of their own, as Docusaurus and Hugo write them', '<pre><code><span class="token-line">npm ci<br></span><span class="token-line">npm test<br></span><span class="token-line"><br></span><span class="line"><span class="cl">npm run build\n</span></span></code></pre>', '```\nnpm ci\nnpm test\n\nnpm run build\n```'],
+		['code with an empty line as a block with a break', '<pre><code><div>a</div><div><br></div><div>b</div></code></pre>', '```\na\n\nb\n```'],
 		['a class with line in it that is no line', '<pre><code><span class="underline">a</span><span class="line-number">1</span><span class="inline">b</span></code></pre>', '```\na1b\n```'],
 		['a line break at the end of a link', '<p>Zie <a href="https://voorbeeld.nl/a">het dossier<br></a></p>', 'Zie [het dossier](https://voorbeeld.nl/a)'],
 		['bold twice in a row', '<p><b>Een</b><b>Twee</b></p>', '**EenTwee**'],
@@ -365,16 +367,6 @@ describe('toMarkdown', () => {
 			template.innerHTML = html;
 			expect(toMarkdown(template.content, { escape: true }), html).toBe(markdown);
 		}
-	});
-
-	it('leaves out bold without weight, as Google Docs puts around what it copies', () => {
-		const template = document.createElement('template');
-		template.innerHTML = '<b style="font-weight: normal" id="docs-internal-guid-1"><p>Hier</p><ul><li>Een</li><li><b>Twee</b></li></ul></b>';
-		expect(toMarkdown(template.content, { escape: true })).toBe('Hier\n\n- Een\n- **Twee**');
-		// Then it is no markup, and the text stays as it is.
-		expect(convert('<b style="font-weight: normal" id="docs-internal-guid-1"><span>Een *ster*</span></b>')).toBe('Een *ster*');
-		expect(convert('<b id="docs-internal-guid-1">Een *ster*</b>')).toBe('Een *ster*');
-		expect(convert('<strong style="font-weight: 400">Een *ster*</strong>')).toBe('Een *ster*');
 	});
 
 	it('puts bold, italic or the like around blocks into each of them', () => {

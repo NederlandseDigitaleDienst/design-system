@@ -24,6 +24,7 @@ const GLYPH_RE = /^([ \t]*)(?:[•◦▪‣·]|o(?=\t))[ \t]+/;
 // A markdown marker with a tab after it, as a word processor writes a number.
 const TABBED_MARKER_RE = /^([ \t]*)([-*+]|\d{1,9}[.)])\t+/;
 const EMPTY_ITEM_RE = /^( *)([-*+]|\d{1,9}[.)]) $/;
+const FENCE_RE = /^ *(`{3,}|~{3,})/;
 
 /** The start of a block: a heading, quote, table, code block or list. */
 const BLOCK_START_RE = /^(?:#{1,6}[ \t]|>|\||```|~~~|[-*+][ \t]|\d{1,9}[.)][ \t])/;
@@ -138,7 +139,10 @@ export function planPaste(state: EditorState, text: string): PastePlan | null {
  *  what it has more, as the lines of code in a block in the item. */
 function reindentList(lines: string[], base: number): string[] {
 	const stack: { orig: number; origContent: number; content: number }[] = [];
-	return lines.map((l) => {
+	// The code block a line is in, and how far its fence moved: its lines move
+	// as far, as a `- ` in it is YAML and no item.
+	let fence: { marker: string; shift: number } | null = null;
+	const moved = (l: string): string => {
 		if (l.trim() === '') return '';
 		const orig = leading(l);
 		const item = ITEM_RE.exec(l);
@@ -152,5 +156,16 @@ function reindentList(lines: string[], base: number): string[] {
 		if (top && orig > top.orig) return ' '.repeat(top.content + Math.max(0, orig - top.origContent)) + l.trimStart();
 		stack.length = 0;
 		return ' '.repeat(base + orig) + l.trimStart();
+	};
+	return lines.map((l) => {
+		const marker = FENCE_RE.exec(l)?.[1];
+		if (fence) {
+			const line = l.trim() === '' ? '' : ' '.repeat(Math.max(0, leading(l) + fence.shift)) + l.trimStart();
+			if (marker && marker[0] === fence.marker[0] && marker.length >= fence.marker.length && !l.trim().slice(marker.length)) fence = null;
+			return line;
+		}
+		const line = moved(l);
+		if (marker) fence = { marker, shift: leading(line) - leading(l) };
+		return line;
 	});
 }

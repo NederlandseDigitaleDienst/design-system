@@ -21,8 +21,16 @@ function wordLists(body: HTMLElement): void {
 		const kind = /^(?:\w{1,4}[.)])+$/.test(marker) ? 'ol' : 'ul';
 		let previous = paragraph.previousElementSibling;
 		if (current && previous !== current.root) previous = null;
+		// A numbered list goes on from the number of its first item, as one Word
+		// breaks with a paragraph between two items.
+		const list = (): Element => {
+			const element = document.createElement(kind);
+			const number = Number(/(\d+)[.)]$/.exec(marker)?.[1] ?? 1);
+			if (kind === 'ol' && number > 1) element.setAttribute('start', String(number));
+			return element;
+		};
 		if (!current || current.id !== id || !previous) {
-			const root = document.createElement(kind);
+			const root = list();
 			paragraph.before(root);
 			current = { id, root, lists: [root], levels: [Number(level)] };
 		}
@@ -37,7 +45,7 @@ function wordLists(body: HTMLElement): void {
 		if (depth > current.levels.at(-1)!) {
 			const parent = current.lists.at(-1)!;
 			const item = parent.lastElementChild ?? parent.appendChild(document.createElement('li'));
-			current.lists.push(item.appendChild(document.createElement(kind)));
+			current.lists.push(item.appendChild(list()));
 			current.levels.push(depth);
 		}
 		const item = document.createElement('li');
@@ -47,13 +55,21 @@ function wordLists(body: HTMLElement): void {
 	}
 }
 
+/** Whether a weight makes text bold, from the style of an element: `bold`,
+ *  `bolder` or 600 and more is, any other weight is not, and none says
+ *  nothing. Google Docs puts a `<b>` with a normal weight around all it copies. */
+function isBold(weight: string): boolean | null {
+	if (!weight) return null;
+	return weight === 'bold' || weight === 'bolder' || Number(weight) >= 600;
+}
+
 /** Formatting a document writes in the style of a span, as Google Docs does:
  *  as the elements it would be. */
 function styledSpans(body: HTMLElement): void {
 	for (const span of body.querySelectorAll<HTMLElement>('span[style]')) {
 		const { fontWeight, fontStyle, textDecorationLine, textDecoration } = span.style;
 		const tags = [
-			(fontWeight === 'bold' || fontWeight === 'bolder' || Number(fontWeight) >= 600) && 'b',
+			isBold(fontWeight) && 'b',
 			/italic|oblique/.test(fontStyle) && 'i',
 			/line-through/.test(textDecorationLine || textDecoration) && 's',
 		].filter((tag): tag is string => Boolean(tag));
@@ -73,7 +89,11 @@ function styledSpans(body: HTMLElement): void {
 function preformatted(body: HTMLElement): boolean {
 	const styled = [...body.querySelectorAll<HTMLElement>('[style*="white-space"]')]
 		.filter((element) => element.style.whiteSpace === 'pre' && !element.closest('pre'));
-	const outer = styled.filter((element) => !styled.some((other) => other !== element && other.contains(element)));
+	const all = new Set(styled);
+	const outer = styled.filter((element) => {
+		for (let parent = element.parentElement; parent; parent = parent.parentElement) if (all.has(parent)) return false;
+		return true;
+	});
 	if (!outer.length) return false;
 	const letters = (text: string): number => text.replace(/\s+/g, '').length;
 	if (letters(outer.map((element) => element.textContent).join('')) === letters(body.textContent!)) return true;
@@ -127,6 +147,36 @@ export interface ClipboardOptions {
 	/** Gives the name of the file an image that is only in the clipboard would
 	 *  be, or null. */
 	nameImage?: (src: string, alt: string) => string | null;
+	/** For a field that shows its text as it is: nothing gets a backslash. */
+	plain?: boolean;
+}
+
+interface TrustedTypePolicy {
+	createHTML(input: string): unknown;
+}
+
+/** The policy a page that requires Trusted Types allows by its name, made on
+ *  the first paste; null where it does not. It passes the HTML on as it is:
+ *  it is read in a document where nothing runs or loads, and only what
+ *  `toMarkdown()` knows comes out of it. */
+let policy: TrustedTypePolicy | null | undefined;
+
+/** The HTML read in a document of its own, or null where the page does not
+ *  let it be read, so the text is pasted as it is. */
+function parsed(html: string): HTMLElement | null {
+	const types = (globalThis as { trustedTypes?: { createPolicy(name: string, rules: { createHTML(input: string): string }): TrustedTypePolicy } }).trustedTypes;
+	if (policy === undefined) {
+		try {
+			policy = types?.createPolicy('nldd-design-system', { createHTML: (input) => input }) ?? null;
+		} catch {
+			policy = null;
+		}
+	}
+	try {
+		return new DOMParser().parseFromString((policy?.createHTML(html) ?? html) as string, 'text/html').body;
+	} catch {
+		return null;
+	}
 }
 
 /**
@@ -145,8 +195,9 @@ export interface ClipboardOptions {
  * The text of a button stays, as the name of who wrote a message in a chat;
  * the box of a task stays too. A table of one cell is its text.
  */
-export function clipboardMarkdown(html: string, { nameImage }: ClipboardOptions = {}): string | null {
-	const body = new DOMParser().parseFromString(html, 'text/html').body;
+export function clipboardMarkdown(html: string, { nameImage, plain = false }: ClipboardOptions = {}): string | null {
+	const body = parsed(html);
+	if (!body) return null;
 	for (const element of body.querySelectorAll(`${[...SKIPPED].join(', ')}, [hidden], [aria-hidden="true"]`)) {
 		if (element.matches('input[type="checkbox"]')) continue;
 		if (element.localName === 'button' && !element.matches('[hidden], [aria-hidden="true"]')) element.replaceWith(...element.childNodes);
@@ -155,7 +206,7 @@ export function clipboardMarkdown(html: string, { nameImage }: ClipboardOptions 
 	for (const element of body.querySelectorAll<HTMLElement>('[style]')) if (element.style.display === 'none') element.remove();
 	if (preformatted(body)) return null;
 	for (const bold of body.querySelectorAll<HTMLElement>('b, strong')) {
-		if (bold.id.startsWith('docs-internal-guid') || /^(?:normal|lighter|[1-4]00)$/.test(bold.style.fontWeight)) bold.replaceWith(...bold.childNodes);
+		if (bold.id.startsWith('docs-internal-guid') || isBold(bold.style.fontWeight) === false) bold.replaceWith(...bold.childNodes);
 	}
 	wordLists(body);
 	styledSpans(body);
@@ -165,5 +216,5 @@ export function clipboardMarkdown(html: string, { nameImage }: ClipboardOptions 
 		const cells = [...table.querySelectorAll('th, td')].filter((cell) => cell.closest('table') === table);
 		if (cells.length === 1) table.replaceWith(...cells[0].childNodes);
 	}
-	return images || hasMarkup(body) ? toMarkdown(body, { escape: true }) : null;
+	return images || hasMarkup(body) ? toMarkdown(body, { escape: plain ? 'never' : true }) : null;
 }

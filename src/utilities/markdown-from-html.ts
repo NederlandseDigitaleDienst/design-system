@@ -30,8 +30,10 @@ const isBlock = (node: Node): node is Element => isElement(node) && BLOCK.has(no
 // # Markdown from HTML
 
 export interface ToMarkdownOptions {
-	/** Escape text without markup too, for a field that reads it as Markdown. */
-	escape?: boolean;
+	/** `true`: escape text without markup too, for a field that reads it as
+	 *  Markdown. `'never'`: no backslash at all, for a field that shows the
+	 *  text as it is. */
+	escape?: boolean | 'never';
 }
 
 /**
@@ -44,7 +46,7 @@ export interface ToMarkdownOptions {
  */
 export function toMarkdown(root: ParentNode & Node, { escape = false }: ToMarkdownOptions = {}): string {
 	const copy = unwrapped(root);
-	return blocks(copy, escape || hasMarkup(copy)).join('\n\n');
+	return blocks(copy, escape !== 'never' && (escape || hasMarkup(copy))).join('\n\n');
 }
 
 const MARKUP = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, mark, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
@@ -90,8 +92,10 @@ export function codeText(element: Element): string {
 				close();
 				if (text && !text.endsWith('\n')) text += '\n';
 			}
+			const start = text.length;
 			node.childNodes.forEach(walk);
-			if (line) end = text.length;
+			// A line that ends with a break of its own has ended already.
+			if (line) end = text.length > start && text.endsWith('\n') ? null : text.length;
 		}
 	};
 	element.childNodes.forEach(walk);
@@ -116,7 +120,6 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 	const gone: ChildNode[] = [];
 	while (comments.nextNode()) gone.push(comments.currentNode as ChildNode);
 	for (const comment of gone) comment.remove();
-	for (const light of [...copy.querySelectorAll('b, strong')].filter(addsNoWeight)) light.replaceWith(...light.childNodes);
 	// What stays one line, with blocks in it: a space between them.
 	for (const part of copy.querySelectorAll(`:is(a[href], q, h1, h2, h3, h4, h5, h6) :is(${BLOCKS})`)) {
 		part.before(' ');
@@ -134,7 +137,6 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 		next.remove();
 	}
 	const aroundBlocks = (element: Element) => SIGNS[element.localName] !== undefined && element.querySelector(BLOCKS) !== null;
-	const same = (element: Element) => Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
 	for (const element of [...copy.querySelectorAll('*')].reverse()) {
 		if (!copy.contains(element)) continue;
 		// Code is read as the browser shows it, by the elements of its lines.
@@ -144,7 +146,7 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 			pushDown(element);
 			continue;
 		}
-		const outer = SIGNS[name] !== undefined ? element.parentElement?.closest(same(element)) : null;
+		const outer = SIGNS[name] !== undefined ? element.parentElement?.closest(sameSign(element)) : null;
 		const inSame = Boolean(outer && copy.contains(outer) && !aroundBlocks(outer));
 		if (!inSame && (BLOCK.has(name) || KEPT_ELEMENTS.has(name) || (name === 'a' && element.hasAttribute('href')))) continue;
 		element.replaceWith(...element.childNodes);
@@ -154,18 +156,16 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 	return copy;
 }
 
-/** Bold that draws nothing: the `<b>` Google Docs puts around all it copies,
- *  with a normal weight. */
-function addsNoWeight(element: Element): boolean {
-	if (element.localName !== 'b' && element.localName !== 'strong') return false;
-	const weight = (element as HTMLElement).style?.fontWeight;
-	return element.id.startsWith('docs-internal-guid') || weight === 'normal' || (Boolean(weight) && Number(weight) <= 400);
+/** A selector for the elements written with the same sign as `element`: `b,
+ *  strong` for a `b`. */
+function sameSign(element: Element): string {
+	return Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
 }
 
 /** Bold, italic or the like around blocks, which Markdown has no way to write,
  *  goes into them: around the text of each. */
 function pushDown(element: Element): void {
-	const same = Object.keys(SIGNS).filter((name) => SIGNS[name] === SIGNS[element.localName]).join(', ');
+	const same = sameSign(element);
 	const wrapRuns = (parent: Element) => {
 		let run: ChildNode[] = [];
 		const flush = () => {
@@ -342,8 +342,6 @@ function bold(element: Element, escape: boolean): string {
 	return oneLine(settle(inline([wrapper], escape)));
 }
 
-/** A cell as one line. A table in it, which Markdown has no way to write, is
- *  the text of its cells. */
 /** A copy without bold, for what shows bold of itself: a heading, a header
  *  cell. */
 function unbolded(element: Element): Element {
@@ -364,6 +362,8 @@ function table(element: Element, escape: boolean): string[] {
 	return [...(caption ? blocks(caption, escape) : []), [line(head), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join('\n')];
 }
 
+/** A cell as one line. A table in it, which Markdown has no way to write, is
+ *  the text of its cells. */
 function cellText(cell: Element, escape: boolean): string {
 	const copy = cell.localName === 'th' ? unbolded(cell) : cell.cloneNode(true) as Element;
 	for (const inner of [...copy.querySelectorAll('table')].reverse()) {

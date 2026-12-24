@@ -127,6 +127,13 @@ describe('nldd-rich-text-editor paste', () => {
 		expect(doc()).toBe('- a\n  - b\n\n    ```\n    x\n      y\n    ```');
 	});
 
+	it('leaves a dash or star in a code block in a list item as code', async () => {
+		await editor('');
+		const steps = '1. Voeg de workflow toe:\n\n   ```yaml\n   steps:\n     - uses: checkout\n       with:\n         depth: 0\n   ```\n\n   ```js\n   /**\n    * Telt op.\n    */\n   ```';
+		paste(steps);
+		expect(doc()).toBe(steps);
+	});
+
 	it('takes the shared indent off text that is no list', async () => {
 		await editor('');
 		paste('    tekst\n      meer');
