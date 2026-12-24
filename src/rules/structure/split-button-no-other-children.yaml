@@ -1,6 +1,6 @@
 severity: warn
 context: 'nldd-split-button'
-report: ':has(> :not(nldd-menu, nldd-popover))'
+report: ':has(> :not(nldd-menu, nldd-popover, template))'
 message: 'Only an nldd-menu or nldd-popover goes in nldd-split-button; anything else does not render. Set the label with `text` and the icon with `icon`.'
 examples:
   passed: ['<nldd-split-button text="Bewaar"><nldd-menu slot="popup"></nldd-menu></nldd-split-button>']

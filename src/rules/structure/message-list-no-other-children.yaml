@@ -1,8 +1,10 @@
 severity: warn
 context: 'nldd-message-list'
-report: ':has(> :not(nldd-message, nldd-message-list-marker))'
+report: ':has(> :not(nldd-message, nldd-message-list-marker, template))'
 message: 'nldd-message-list reads its messages and markers as its own children: one inside another element is not grouped, announced or reached with the arrow keys.'
 see: patronen/chat
 examples:
-  passed: ['<nldd-message-list accessible-label="Gesprek"><nldd-message-list-marker datetime="2026-12-10"></nldd-message-list-marker><nldd-message author="Anouk de Vries">Hoi</nldd-message></nldd-message-list>']
+  passed:
+    - '<nldd-message-list accessible-label="Gesprek"><nldd-message-list-marker datetime="2026-12-10"></nldd-message-list-marker><nldd-message author="Anouk de Vries">Hoi</nldd-message></nldd-message-list>'
+    - '<nldd-message-list accessible-label="Gesprek"><template x-for="message in messages"><nldd-message author="Anouk de Vries">Hoi</nldd-message></template></nldd-message-list>'
   failed: ['<nldd-message-list accessible-label="Gesprek"><div><nldd-message author="Anouk de Vries">Hoi</nldd-message></div></nldd-message-list>']

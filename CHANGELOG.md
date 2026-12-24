@@ -115,6 +115,7 @@ here; consult the commit history if you need that level of detail.
 - **`--context-scroll-mode` set on `nldd-shell` now overrides the mode the shell derives.** It was documented, but the shell wrote its own value over it. Set `nested` to let the page scroll instead of the document, in a media query when it differs by width.
 - **The control for text highlight of `nldd-rich-text-editor` turns off when you set `no-text-highlight` on an editor that is already there.** It stayed on, while its command did nothing.
 - **Turning bold off again in an empty `nldd-rich-text-editor` with `syntax="hidden"` no longer flashes a line across it.** The empty marks `****` also read as a divider, and that showed while the toolbar button was pressed.
+- **`nldd lint` in the browser no longer warns about a `<template>` among the children of `nldd-avatar-group`, `nldd-list-item`, `nldd-split-button`, `nldd-checkbox-field`, `nldd-bar-split-view`, `nldd-title`, `nldd-title-cell` and `nldd-text-cell`.** Alpine leaves its `<template x-for>` and `x-if` in the page, beside what it renders. The linter on source already passed over it.
 
 ## [0.33.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.32.1...v0.33.0) (2026-12-09)
 

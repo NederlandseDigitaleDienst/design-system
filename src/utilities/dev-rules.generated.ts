@@ -40,7 +40,7 @@ export const devRules: DevRule[] = [
 		"id": "avatar-group-no-other-children",
 		"message": "nldd-avatar-group sizes, stacks and rings its avatars, and only an nldd-avatar carries the name that the tooltip and the overflow list read.",
 		"context": "nldd-avatar-group",
-		"report": ":has(> :not(nldd-avatar))"
+		"report": ":has(> :not(nldd-avatar, template))"
 	},
 	{
 		"id": "avatar-group-no-small-target",
@@ -77,7 +77,7 @@ export const devRules: DevRule[] = [
 		"id": "bar-split-view-child-needs-slot",
 		"message": "Every child of nldd-bar-split-view needs a `slot`, or it does not render.",
 		"context": "nldd-bar-split-view",
-		"report": ":has(> :not([slot]))"
+		"report": ":has(> :not([slot], template))"
 	},
 	{
 		"id": "bar-split-view-visibility-renamed",
@@ -181,7 +181,7 @@ export const devRules: DevRule[] = [
 		"id": "checkbox-field-child-needs-slot",
 		"message": "nldd-checkbox-field only renders nldd-checkbox-fields with `slot=\"children\"`, the options under it. Anything else in it does not render.",
 		"context": "nldd-checkbox-field",
-		"report": ":has(> :not(nldd-checkbox-field[slot=\"children\"]))"
+		"report": ":has(> :not(nldd-checkbox-field[slot=\"children\"], template))"
 	},
 	{
 		"id": "code-viewer-diff-lines-invalid",
@@ -576,7 +576,7 @@ export const devRules: DevRule[] = [
 		"id": "list-item-no-other-children",
 		"message": "A row takes cells and segments. Anything else sits outside its layout.",
 		"context": "nldd-list-item",
-		"report": ":has(> :not([slot], :is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell), nldd-list-item-segment, input[type=\"hidden\"]))"
+		"report": ":has(> :not([slot], :is(nldd-cell, nldd-description-cell, nldd-icon-cell, nldd-reorder-handle-cell, nldd-spacer-cell, nldd-step-cell, nldd-text-cell, nldd-title-cell), nldd-list-item-segment, input[type=\"hidden\"], template))"
 	},
 	{
 		"id": "list-item-reorderable-only-renamed",
@@ -669,7 +669,7 @@ export const devRules: DevRule[] = [
 		"id": "message-list-no-other-children",
 		"message": "nldd-message-list reads its messages and markers as its own children: one inside another element is not grouped, announced or reached with the arrow keys.",
 		"context": "nldd-message-list",
-		"report": ":has(> :not(nldd-message, nldd-message-list-marker))"
+		"report": ":has(> :not(nldd-message, nldd-message-list-marker, template))"
 	},
 	{
 		"id": "modal-dialog-destructive-goes-last",
@@ -1008,7 +1008,7 @@ export const devRules: DevRule[] = [
 	{
 		"id": "slot-needs-element",
 		"message": "A slot for text takes the element that carries it: a `<p>`, or a heading in the default slot of nldd-title and nldd-title-cell. In a cell or nldd-identity, text with a link, bold or code goes in an nldd-text with the `<p>` in it. Put inline markup inside that element, and plain text in the attribute.",
-		"context": ":is(nldd-title, nldd-title-cell):has(> :not([slot]):not(h1, h2, h3, h4, h5, h6, p)), nldd-text-cell:has(> :not([slot]):not(p, nldd-text)), nldd-title:has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p)), :is(nldd-title-cell, nldd-text-cell):has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p, nldd-text)), nldd-identity:has(> :is([slot=\"text\"], [slot=\"supporting-text\"]):not(p, nldd-text))"
+		"context": ":is(nldd-title, nldd-title-cell):has(> :not([slot]):not(h1, h2, h3, h4, h5, h6, p, template)), nldd-text-cell:has(> :not([slot]):not(p, nldd-text, template)), nldd-title:has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p)), :is(nldd-title-cell, nldd-text-cell):has(> :is([slot=\"overline\"], [slot=\"supporting-text\"]):not(p, nldd-text)), nldd-identity:has(> :is([slot=\"text\"], [slot=\"supporting-text\"]):not(p, nldd-text))"
 	},
 	{
 		"id": "slot-text-needs-element",
@@ -1035,7 +1035,7 @@ export const devRules: DevRule[] = [
 		"id": "split-button-no-other-children",
 		"message": "Only an nldd-menu or nldd-popover goes in nldd-split-button; anything else does not render. Set the label with `text` and the icon with `icon`.",
 		"context": "nldd-split-button",
-		"report": ":has(> :not(nldd-menu, nldd-popover))"
+		"report": ":has(> :not(nldd-menu, nldd-popover, template))"
 	},
 	{
 		"id": "split-view-needs-main-page",
