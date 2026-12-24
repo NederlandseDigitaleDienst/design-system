@@ -1702,7 +1702,7 @@ describe('nldd-message-list', () => {
 		expect([...region.children].map((p) => [p.textContent, before.includes(p)])).toEqual([['Bram: Ja', false]]);
 	});
 
-	it('says of a new message that an AI made it, and the role of its author, as its header does', async () => {
+	it('says of a new message the role of its author, and that an AI made it, as its header does', async () => {
 		await make(message('Anouk', 'Een'));
 		el.insertAdjacentHTML('beforeend', '<nldd-message author="Assistent" ai><nldd-text>Antwoord</nldd-text></nldd-message>');
 		await frame();
@@ -1710,6 +1710,8 @@ describe('nldd-message-list', () => {
 		el.insertAdjacentHTML('beforeend', '<nldd-message author="Bram" author-role="Beheerder" busy busy-text="Zoekt de regels op"></nldd-message>');
 		await frame();
 		await vi.waitFor(() => expect(announcer()).toBe('Bram, Beheerder: Zoekt de regels op'));
+		el.insertAdjacentHTML('beforeend', '<nldd-message author="Hulp" author-role="Assistent" ai><nldd-text>Klaar</nldd-text></nldd-message>');
+		await vi.waitFor(() => expect(announcer()).toBe('Hulp, Assistent, Gemaakt met AI: Klaar'));
 	});
 
 	// A move is a removal and an add in the same batch: the message was there.
