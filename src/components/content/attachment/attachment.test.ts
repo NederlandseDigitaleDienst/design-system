@@ -289,6 +289,14 @@ describe('nldd-attachment', () => {
 		expect(main().hasAttribute('tabindex')).toBe(false);
 	});
 
+	it('focuses a cut name without a link, as the first it can', async () => {
+		await loadTokens();
+		el = await fixture('<nldd-attachment text="Offerte dakisolatie met spouwmuur en vloer, versie 3.pdf"></nldd-attachment>');
+		await vi.waitFor(() => expect($<HTMLElement>('.attachment__main')!.tabIndex).toBe(0));
+		el.focus();
+		expect(el.shadowRoot!.activeElement?.classList.contains('attachment__main')).toBe(true);
+	});
+
 	it('focuses the link, or else the cross', async () => {
 		el = await fixture('<nldd-attachment text="Offerte.pdf" dismissible></nldd-attachment>');
 		await waitForUpdate(el);

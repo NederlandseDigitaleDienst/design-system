@@ -294,7 +294,7 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	}
 
 	private _focusTarget(): HTMLElement | undefined {
-		return ['a.attachment__main', '.attachment__dismiss-button nldd-icon-button', '.attachment__alt-button nldd-button', '.attachment__retry-button']
+		return ['a.attachment__main', '.attachment__main[tabindex]', '.attachment__dismiss-button nldd-icon-button', '.attachment__alt-button nldd-button', '.attachment__retry-button']
 			.map((selector) => this.shadowRoot?.querySelector<HTMLElement>(selector))
 			.find((target): target is HTMLElement => Boolean(target));
 	}
