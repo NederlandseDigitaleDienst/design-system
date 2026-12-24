@@ -26,6 +26,21 @@ export const reactionsConverter = {
 	},
 };
 
+/**
+ * The reactions after the user gave `emoji` or took it back: a new one goes
+ * last, and one with nobody left goes.
+ */
+export function toggleReaction(reactions: MessageReaction[], emoji: string, selected: boolean): MessageReaction[] {
+	const given = reactions.find((reaction) => reaction.emoji === emoji);
+	if (selected) {
+		if (!given) return [...reactions, { emoji, count: 1, mine: true }];
+		return reactions.map((reaction) => (reaction === given && !reaction.mine ? { ...reaction, count: Number(reaction.count) + 1, mine: true } : reaction));
+	}
+	if (!given?.mine) return reactions;
+	if (Number(given.count) <= 1) return reactions.filter((reaction) => reaction !== given);
+	return reactions.map((reaction) => (reaction === given ? { ...reaction, count: Number(reaction.count) - 1, mine: false } : reaction));
+}
+
 export interface MessageActionDetail {
 	action: MessageAction;
 	rating?: MessageRating | '';

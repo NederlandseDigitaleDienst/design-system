@@ -335,7 +335,100 @@ export const messageStyles = css`
 		min-width: calc(var(--_message-bubble-metadata-room) + 2 * var(--_message-bubble-padding-inline));
 	}
 
-	/* ## Metadata in a bubble */
+	.message--bubble.has-avatar .message__content,
+	.message--bubble.has-avatar .message__reactions {
+		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
+	}
+
+	.message--bubble.is-editing .message__content {
+		--context-background-color: inherit;
+		margin-inline-start: 0;
+		background-color: transparent;
+		width: 100%;
+		max-width: none;
+		padding: 0;
+	}
+
+	.message--bubble:is(.has-quote, .has-attachments) .message__content {
+		padding-block: var(--_message-bubble-padding-inline) var(--_message-bubble-padding-block);
+	}
+
+	.message--bubble:is(.has-quote, .has-attachments):not(.has-text) .message__content {
+		padding-block-end: var(--_message-bubble-padding-inline);
+	}
+
+	.message--bubble.has-metadata:is(.has-quote, .has-attachments):not(.has-text, .is-busy, .is-editing) .message__content {
+		padding-block-end: var(--_message-bubble-padding-block);
+	}
+
+
+	/* # Quote */
+
+	.message__quote {
+		display: none;
+	}
+
+	.message.has-quote .message__quote {
+		display: block;
+	}
+
+	.message--plain .message__quote ::slotted(nldd-message-quote) {
+		width: fit-content;
+		max-width: 100%;
+	}
+
+	.message.has-quote:is(.has-attachments, .has-text) .message__quote {
+		margin-block-end: var(--_message-quote-margin-block-end);
+	}
+
+
+	/* # Attachments */
+
+	.message__attachments {
+		display: none;
+	}
+
+	.message.has-attachments .message__attachments {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--_message-attachments-gap);
+		align-items: flex-start;
+	}
+
+	.message.has-attachments.has-text .message__attachments {
+		margin-block-end: var(--_message-attachments-gap);
+	}
+
+
+	/* # Folded text */
+
+	.message.is-foldable .message__text-clip {
+		max-height: calc(var(--_message-text-folded-lines) * 1lh);
+		overflow: clip;
+	}
+
+	.message.is-folded .message__text-clip {
+		mask-image: linear-gradient(to bottom, black calc(100% - var(--_message-text-folded-fade-height)), transparent);
+	}
+
+	.message__expand-button {
+		margin-block-start: var(--_message-expand-button-margin-block-start);
+	}
+
+
+	/* # Deleted */
+
+	.message.is-deleted .message__text {
+		display: none;
+	}
+
+	.message__deleted-text {
+		color: var(--_message-deleted-text-color);
+		--context-content-color: var(--_message-deleted-text-color);
+	}
+
+
+	/* # Metadata in a bubble */
 
 	.message--bubble.has-metadata .message__main {
 		position: relative;
@@ -385,53 +478,11 @@ export const messageStyles = css`
 		margin-block: calc(-1lh - var(--_message-bubble-metadata-margin-block-end)) var(--_message-bubble-metadata-margin-block-end);
 	}
 
-	.message--bubble.has-avatar .message__content,
-	.message--bubble.has-avatar .message__reactions {
-		margin-inline-start: calc(-1 * var(--_message-bubble-padding-inline));
-	}
-
-
-	/* # Folded text */
-
-	.message.is-foldable .message__text-clip {
-		max-height: calc(var(--_message-text-folded-lines) * 1lh);
-		overflow: clip;
-	}
-
-	.message.is-folded .message__text-clip {
-		mask-image: linear-gradient(to bottom, black calc(100% - var(--_message-text-folded-fade-height)), transparent);
-	}
-
-	.message__expand-button {
-		margin-block-start: var(--_message-expand-button-margin-block-start);
-	}
-
-
-	/* # Deleted */
-
-	.message.is-deleted .message__text {
-		display: none;
-	}
-
-	.message__deleted-text {
-		color: var(--_message-deleted-text-color);
-		--context-content-color: var(--_message-deleted-text-color);
-	}
-
 
 	/* # Editor */
 
 	.message.is-editing .message__text {
 		display: none;
-	}
-
-	.message--bubble.is-editing .message__content {
-		--context-background-color: inherit;
-		margin-inline-start: 0;
-		background-color: transparent;
-		width: 100%;
-		max-width: none;
-		padding: 0;
 	}
 
 	.message__editor {
@@ -443,56 +494,6 @@ export const messageStyles = css`
 	.message__editor-actions {
 		display: flex;
 		gap: var(--_message-editor-gap);
-	}
-
-
-	/* # Quote */
-
-	.message__quote {
-		display: none;
-	}
-
-	.message.has-quote .message__quote {
-		display: block;
-	}
-
-	.message--plain .message__quote ::slotted(nldd-message-quote) {
-		width: fit-content;
-		max-width: 100%;
-	}
-
-	.message.has-quote:is(.has-attachments, .has-text) .message__quote {
-		margin-block-end: var(--_message-quote-margin-block-end);
-	}
-
-
-	/* # Attachments */
-
-	.message__attachments {
-		display: none;
-	}
-
-	.message.has-attachments .message__attachments {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--_message-attachments-gap);
-		align-items: flex-start;
-	}
-
-	.message.has-attachments.has-text .message__attachments {
-		margin-block-end: var(--_message-attachments-gap);
-	}
-
-	.message--bubble:is(.has-quote, .has-attachments) .message__content {
-		padding-block: var(--_message-bubble-padding-inline) var(--_message-bubble-padding-block);
-	}
-
-	.message--bubble:is(.has-quote, .has-attachments):not(.has-text) .message__content {
-		padding-block-end: var(--_message-bubble-padding-inline);
-	}
-
-	.message--bubble.has-metadata:is(.has-quote, .has-attachments):not(.has-text, .is-busy, .is-editing) .message__content {
-		padding-block-end: var(--_message-bubble-padding-block);
 	}
 
 
