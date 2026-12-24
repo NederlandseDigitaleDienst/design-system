@@ -22,6 +22,9 @@ import { inCodeBlock } from './rich-text-editor.syntax.js';
  *   `-` or `1.` alone sends `\-` or `1\.`, so it shows as it was typed.
  * - Empty lines at the start and the end go. */
 
+/** A change to the text that replaces a range. */
+type Change = { from: number; to: number; insert: string };
+
 const PARSE_BUDGET = 1000;
 const HEADINGS = /^ATXHeading[1-6]$/;
 /** A list or task marker with nothing after it. Right under a line of text
@@ -31,13 +34,45 @@ const EMPTY_ITEM_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?$/;
 /** A line that starts a list item of its own. */
 const ITEM_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
 
+/** The changes that make the text ready to send, in one set, or null when
+ *  there is nothing to change. Each step reads the text the step before it
+ *  left: `- []()` is an empty bullet once its link has gone. */
+export function sendChanges(state: EditorState): ChangeSet | null {
+	let all: ChangeSet | null = null;
+	let current = state;
+	// The step for empty blocks goes again on what it left: a quote holding
+	// only an empty bullet is an empty quote once that bullet has gone.
+	const steps = [emptyPairChanges, linkChanges, blockChanges, blockChanges, blockChanges, bareMarkChanges, endChanges];
+	for (const step of steps) {
+		const specs = step(current);
+		if (!specs.length) continue;
+		const changes = current.changes(specs);
+		all = all ? all.compose(changes) : changes;
+		current = current.update({ changes }).state;
+	}
+	return all;
+}
+
 function parsed(state: EditorState) {
 	return ensureSyntaxTree(state, state.doc.length, PARSE_BUDGET) ?? syntaxTree(state);
 }
 
+function linkChanges(state: EditorState): Change[] {
+	const changes: Change[] = [];
+	parsed(state).iterate({
+		enter: (ref) => {
+			if (ref.name !== 'Link') return undefined;
+			const change = linkWithoutAddress(state, ref.node) ?? linkWithoutText(state, ref.node);
+			if (change) changes.push(change);
+			return false;
+		},
+	});
+	return changes;
+}
+
 /** `[tekst]()` as its text: the marks are `[`, `]`, `(` and `)`, with no
  *  address between the last two. */
-function linkWithoutAddress(state: EditorState, node: SyntaxNode): { from: number; to: number; insert: string } | null {
+function linkWithoutAddress(state: EditorState, node: SyntaxNode): Change | null {
 	const marks = node.getChildren('LinkMark');
 	if (node.getChild('URL') || marks.length !== 4 || state.sliceDoc(marks[2].from, marks[2].to) !== '(') return null;
 	if (state.sliceDoc(marks[2].to, marks[3].from).trim()) return null;
@@ -47,7 +82,7 @@ function linkWithoutAddress(state: EditorState, node: SyntaxNode): { from: numbe
 /** `[](https://x.nl)` as `<https://x.nl>`, or the address as its text when it
  *  has no scheme or a space: a link without text shows nothing. The address
  *  goes as it was written, in `<…>` and with its title. */
-function linkWithoutText(state: EditorState, node: SyntaxNode): { from: number; to: number; insert: string } | null {
+function linkWithoutText(state: EditorState, node: SyntaxNode): Change | null {
 	const marks = node.getChildren('LinkMark');
 	const url = node.getChild('URL');
 	if (!url || marks.length < 4 || state.sliceDoc(marks[0].to, marks[1].from).trim()) return null;
@@ -62,43 +97,11 @@ function linkWithoutText(state: EditorState, node: SyntaxNode): { from: number; 
 	return { from: node.from, to: node.to, insert: `[${text}](${destination})` };
 }
 
-/** The marker of a list item that holds nothing at all, not even the space
- *  after it: a `-` or `1.` that was typed as text. */
-function bareMark(state: EditorState, node: SyntaxNode): SyntaxNode | null {
-	const mark = node.name === 'ListItem' ? node.getChild('ListMark') : null;
-	return mark && mark.to === node.to && !/[ \t]/.test(state.sliceDoc(mark.to, mark.to + 1)) ? mark : null;
-}
-
-/** Whether a block holds nothing but its markers and white space. */
-function emptyBlock(state: EditorState, node: SyntaxNode): boolean {
-	const text = state.sliceDoc(node.from, node.to);
-	if (node.name === 'ListItem') {
-		const mark = node.getChild('ListMark');
-		return !!mark && !bareMark(state, node) && !state.sliceDoc(mark.to, node.to).replace(/^\s*\[[ xX]\](?=[ \t])/, '').trim();
-	}
-	if (HEADINGS.test(node.name)) return !text.replace(/^#{1,6}/, '').replace(/(?:^|\s)#+\s*$/, '').trim();
-	if (node.name === 'Blockquote') return !text.replace(/^[ \t]*>/gm, '').trim();
-	return false;
-}
-
-function linkChanges(state: EditorState): { from: number; to: number; insert: string }[] {
-	const changes: { from: number; to: number; insert: string }[] = [];
-	parsed(state).iterate({
-		enter: (ref) => {
-			if (ref.name !== 'Link') return undefined;
-			const change = linkWithoutAddress(state, ref.node) ?? linkWithoutText(state, ref.node);
-			if (change) changes.push(change);
-			return false;
-		},
-	});
-	return changes;
-}
-
 /** The lines of each empty block, with one line break that went with them,
  *  and each empty bullet joined to the text on the indented line under it. */
 function blockChanges(state: EditorState): { from: number; to: number; insert?: string }[] {
 	const lines: { from: number; to: number }[] = [];
-	const joins: { from: number; to: number; insert: string }[] = [];
+	const joins: Change[] = [];
 	const take = (start: number, end: number): void => {
 		const from = state.doc.lineAt(start).from;
 		const to = state.doc.lineAt(end).to;
@@ -132,6 +135,25 @@ function blockChanges(state: EditorState): { from: number; to: number; insert?: 
 	}
 	return [...merged, ...joins.filter((join) => !merged.some((range) => join.from < range.to && join.to > range.from))]
 		.sort((one, two) => one.from - two.from);
+}
+
+/** Whether a block holds nothing but its markers and white space. */
+function emptyBlock(state: EditorState, node: SyntaxNode): boolean {
+	const text = state.sliceDoc(node.from, node.to);
+	if (node.name === 'ListItem') {
+		const mark = node.getChild('ListMark');
+		return !!mark && !bareMark(state, node) && !state.sliceDoc(mark.to, node.to).replace(/^\s*\[[ xX]\](?=[ \t])/, '').trim();
+	}
+	if (HEADINGS.test(node.name)) return !text.replace(/^#{1,6}/, '').replace(/(?:^|\s)#+\s*$/, '').trim();
+	if (node.name === 'Blockquote') return !text.replace(/^[ \t]*>/gm, '').trim();
+	return false;
+}
+
+/** The marker of a list item that holds nothing at all, not even the space
+ *  after it: a `-` or `1.` that was typed as text. */
+function bareMark(state: EditorState, node: SyntaxNode): SyntaxNode | null {
+	const mark = node.name === 'ListItem' ? node.getChild('ListMark') : null;
+	return mark && mark.to === node.to && !/[ \t]/.test(state.sliceDoc(mark.to, mark.to + 1)) ? mark : null;
 }
 
 /** Where the text of the item whose marker is at `at` starts, when it starts
@@ -179,23 +201,4 @@ function endChanges(state: EditorState): { from: number; to: number }[] {
 	const end = /\s*$/.exec(state.doc.toString())!;
 	if (end[0] && !inCodeBlock(state, end.index) && end.index > (start?.[0].length ?? 0)) changes.push({ from: end.index, to: state.doc.length });
 	return changes;
-}
-
-/** The changes that make the text ready to send, in one set, or null when
- *  there is nothing to change. Each step reads the text the step before it
- *  left: `- []()` is an empty bullet once its link has gone. */
-export function sendChanges(state: EditorState): ChangeSet | null {
-	let all: ChangeSet | null = null;
-	let current = state;
-	// The step for empty blocks goes again on what it left: a quote holding
-	// only an empty bullet is an empty quote once that bullet has gone.
-	const steps = [emptyPairChanges, linkChanges, blockChanges, blockChanges, blockChanges, bareMarkChanges, endChanges];
-	for (const step of steps) {
-		const specs = step(current);
-		if (!specs.length) continue;
-		const changes = current.changes(specs);
-		all = all ? all.compose(changes) : changes;
-		current = current.update({ changes }).state;
-	}
-	return all;
 }

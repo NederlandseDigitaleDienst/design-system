@@ -166,7 +166,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		// lends starts at the top again.
 		if (this.hasUpdated) {
 			this._watch();
-			if (this._heldList?.isConnected) this._heldList._paneMoved();
+			if (this._toldList?.isConnected) this._toldList._paneMoved();
 		}
 		this._countReconnecting();
 		whenScrollModeProviderDefined(this, () => this._holdOverscroll());
@@ -178,8 +178,8 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		document.removeEventListener('pointerdown', this._handlePointerDownAnywhere, true);
 		this._resize?.disconnect();
 		this._resize = null;
-		this._holding?.holdOverscroll(this, false);
-		this._holding = null;
+		this._overscrollHolder?.holdOverscroll(this, false);
+		this._overscrollHolder = null;
 		clearTimeout(this._failTimer);
 		this._showReconnected(false);
 	}
@@ -429,7 +429,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	}
 
 	/** The list it told it is in this messenger. */
-	private _heldList: NLDDMessageList | null = null;
+	private _toldList: NLDDMessageList | null = null;
 
 	/** The messages in it, also in a list that comes in through a slot. */
 	private get _messages(): NLDDMessage[] {
@@ -443,10 +443,10 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	 *  that goes is a list on its own again. */
 	_handleSlotChange = (): void => {
 		const list = this._list;
-		if (list !== this._heldList) {
+		if (list !== this._toldList) {
 			// The one that went looks where it is now, and holds as that says.
-			const gone = this._heldList;
-			this._heldList = list;
+			const gone = this._toldList;
+			this._toldList = list;
 			if (gone) {
 				gone._findMessenger();
 				for (const message of gone.querySelectorAll<NLDDMessage>('nldd-message')) message._held = Boolean(gone._messenger?._holds);
@@ -465,7 +465,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _lowScreen = matchMedia(LOW_SCREEN);
 
 	// The shell it keeps from bouncing the document while it fills the screen.
-	private _holding: ScrollModeProvider | null = null;
+	private _overscrollHolder: ScrollModeProvider | null = null;
 
 	/** @internal Whether it takes the room that is left, or is a block. */
 	get _fills(): boolean {
@@ -512,9 +512,9 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _holdOverscroll(): void {
 		const fills = this._fills && this._frame?.offsetHeight && !inOverlay(this);
 		const provider = fills ? findScrollModeProvider(this) : null;
-		if (provider === this._holding) return;
-		this._holding?.holdOverscroll(this, false);
-		this._holding = provider;
+		if (provider === this._overscrollHolder) return;
+		this._overscrollHolder?.holdOverscroll(this, false);
+		this._overscrollHolder = provider;
 		provider?.holdOverscroll(this, true);
 	}
 }

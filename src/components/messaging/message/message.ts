@@ -460,6 +460,9 @@ const LINGER_MS = 3000;
 /** What a tap in the message is for itself, and not to show the actions. */
 const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
 
+
+// # nldd-message
+
 @customElement('nldd-message')
 export class NLDDMessage extends withTranslations(LitElement, nlddMessageTranslations) {
 
@@ -654,7 +657,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		// Only when it turns on: one that loads editing takes no focus from the page.
 		if (changed.get('editing') === false && this.editing) this._focusField();
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
-		this._overflow?.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
+		this._overflow?.anchorTo(this._moreButton);
 		for (const react of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__add-reaction-button nldd-icon-button')) {
 			react.popoverTargetElement = this._emojiTarget;
 		}
@@ -679,7 +682,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	async showReactions(anchor?: Element): Promise<void> {
 		this._reactionsFromRow = false;
-		await this._showAt(anchor ?? this.renderRoot.querySelector('.message__react-button nldd-icon-button') ?? undefined);
+		await this._showAt(anchor ?? this._reactButton ?? undefined);
 	}
 
 
@@ -740,12 +743,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 
 	// # Focus
-
-	/** @internal Whether a focus() asked for waits for this message to render:
-	 *  the list leaves the focus to it then, as the app put it there. */
-	get _focusPending(): boolean {
-		return waitingForFocus === this;
-	}
 
 	private _focusSelf(options?: FocusOptions): void {
 		const article = this.renderRoot.querySelector<HTMLElement>('.message');
@@ -1379,10 +1376,15 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._pointerType = event.pointerType;
 	};
 
+	/** Whether the last press was a tap, of a finger or a pen. */
+	private get _byTouch(): boolean {
+		return ['touch', 'pen'].includes(this._pointerType);
+	}
+
 	/** For a finger: with a keyboard, focus on an action shows them. */
 	private _handleClick = (event: Event): void => {
 		const layout = this._actionLayout;
-		if (!['touch', 'pen'].includes(this._pointerType) || !((!this.showActions && (layout.buttons.length || layout.more)) || this._hasCornerMetadata)) return;
+		if (!this._byTouch || !((!this.showActions && (layout.buttons.length || layout.more)) || this._hasCornerMetadata)) return;
 		const path = event.composedPath();
 		const inside = path.slice(0, path.indexOf(this));
 		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
@@ -1402,6 +1404,16 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 
 	// # Actions
+
+	/** The button that opens the menu. */
+	private get _moreButton(): HTMLElement | null {
+		return this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button');
+	}
+
+	/** The button that opens the reactions. */
+	private get _reactButton(): HTMLElement | null {
+		return this.renderRoot.querySelector<HTMLElement>('.message__react-button nldd-icon-button');
+	}
 
 	/** @internal The actions it has, each once, in the order they stand. */
 	get _actionList(): MessageAction[] {
@@ -1542,7 +1554,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		});
 		// The button had no menu to open yet; from now on it opens it itself.
 		if (made) {
-			this._overflow.anchorTo(this.renderRoot.querySelector<HTMLElement>('.message__more-button nldd-icon-button'));
+			this._overflow.anchorTo(this._moreButton);
 			this._overflow.menu?.showPopover();
 		}
 	};
@@ -1861,7 +1873,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	private async _copyFromMenu(): Promise<void> {
 		await this._copy.press();
 		this._copiedFromMenu = this._copy.state !== 'idle';
-		if (['touch', 'pen'].includes(this._pointerType)) {
+		if (this._byTouch) {
 			clearTimeout(this._copiedTimer);
 			this._copiedTimer = setTimeout(this._clearCopied, COPY_TOUCH_DURATION_MS);
 		}

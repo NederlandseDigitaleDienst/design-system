@@ -1,6 +1,18 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 /**
+ * `text` as a live region says it after `last`, which it updates. The same
+ * text as the last adds or drops a no-break space, which is not spoken:
+ * VoiceOver skips a text that is the same as the one it said last, also after
+ * the region was empty. Another text goes as it is.
+ */
+export function sayAgain(text: string, last: { said: string; again: boolean }): string {
+	last.again = text === last.said && !last.again;
+	last.said = text;
+	return last.again ? `${text}\u00a0` : text;
+}
+
+/**
  * Says a text in a live region of a component, also the same text again: the
  * region is emptied first and filled two frames later, which a screen reader
  * takes as a new announcement. A text said meanwhile takes its place. The
@@ -20,8 +32,7 @@ export class LiveRegionController implements ReactiveController {
 	private _waiting = '';
 
 	/** The text said last, and whether it went with a no-break space. */
-	private _said = '';
-	private _again = false;
+	private _last = { said: '', again: false };
 
 	constructor(host: ReactiveControllerHost, private _region: () => HTMLElement | null | undefined) {
 		host.addController(this);
@@ -40,9 +51,7 @@ export class LiveRegionController implements ReactiveController {
 			this._frame = requestAnimationFrame(() => {
 				this._frame = 0;
 				// Only what is said counts: a text that another took the place of was not.
-				this._again = text === this._said && !this._again;
-				this._said = text;
-				region.textContent = this._again ? `${text}\u00a0` : text;
+				region.textContent = sayAgain(text, this._last);
 			});
 		});
 	}

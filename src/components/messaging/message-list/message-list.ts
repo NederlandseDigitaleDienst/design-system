@@ -144,6 +144,9 @@ import { parseDateTime } from '../../../utilities/language-format.js';
 import { focusAsLastInput, focusIsNowhere } from '../../../utilities/focus-return.js';
 import { isWithin } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
+import { sayAgain } from '../../../utilities/live-region.js';
+
+// # Constants
 
 /** A message within this time of the one before, by the same author, continues it. */
 const CONTINUE_WITHIN_MS = 5 * 60 * 1000;
@@ -212,6 +215,8 @@ try {
 }
 
 
+// # nldd-message-list
+
 @customElement('nldd-message-list')
 export class NLDDMessageList extends withTranslations(LitElement, nlddMessageListTranslations) {
 	static override styles = messageListStyles;
@@ -262,15 +267,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	@state()
 	_onTinted = false;
 
-	/** @internal The messages of others that came in while the reader was
-	 *  further up, for the button to the latest. */
-	@state()
-	_newCount = 0;
-
-	/** @internal What the live region says: the new messages of someone else. */
-	@state()
-	_announcements: string[] = [];
-
 	/** @internal The pane of its own, which scrolls once the list has a height. */
 	@query('.message-list__scroller')
 	_scroller!: HTMLElement;
@@ -278,15 +274,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** @internal */
 	@query('.message-list__items')
 	_items!: HTMLElement;
-
-	/** @internal Whether a message is where Tab comes in, so the scroller needs
-	 *  no stop of its own. */
-	@state()
-	_hasTabStop = false;
-	/** @internal Whether the scroller has the focus: it keeps its stop, so the
-	 *  focus stays where it is when a message comes in. */
-	@state()
-	_scrollerFocused = false;
 
 	constructor() {
 		super();
@@ -397,6 +384,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return messageListTemplate(this);
 	}
 
+	// # Public methods
+
 	/** Scrolls to the message with this id, puts the focus on it and rings it
 	 *  for a moment. Asks for older messages until it is there. */
 	goToMessage(id: string): void {
@@ -439,7 +428,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			message._point();
 			return;
 		}
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		const top = this._topFor(message, scroller);
 		// Away from the end, which the messages that still draw would pull it back to.
 		if (top < scroller.scrollHeight - scroller.clientHeight - AT_END_PX) this._atEnd = false;
@@ -467,7 +456,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this._lastShown()?.scrollIntoView({ block: 'end', behavior: this._behavior() });
 			return;
 		}
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		if (!scroller.clientHeight) {
 			this._atEnd = true;
 			this._toLatest = false;
@@ -504,6 +493,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return this._stops().filter((message) => !isTyping(message));
 	}
 
+	/** The message of the list that an event in `path` happened in. */
+	private _messageIn(path: EventTarget[]): NLDDMessage | undefined {
+		return path.find((node): node is NLDDMessage => isMessage(node as Element) && (node as Element).parentElement === this);
+	}
+
 	/** Makes the list one stop for Tab: the message the user was at last, or
 	 *  else the newest. The others are left out of the Tab order whole, with
 	 *  what is in them; the arrows go there. */
@@ -523,8 +517,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (active instanceof HTMLElement && active.isConnected && !active.matches(':focus')) focusAsLastInput(active, { preventScroll: true });
 	}
 
+	/** Makes `message` the stop and puts the focus on it, in view. */
+	private _moveFocusTo(message: NLDDMessage): void {
+		this._current = message;
+		this._rove();
+		message.focus({ preventScroll: true });
+		message.scrollIntoView({ block: 'nearest' });
+	}
+
 	private _handleFocusIn = (event: FocusEvent): void => {
-		const message = event.composedPath().find((node): node is NLDDMessage => isMessage(node as Element) && (node as Element).parentElement === this);
+		const message = this._messageIn(event.composedPath());
 		this._focused = message ?? null;
 		// Now, not later: the app may take it out in the same go.
 		if (message) this._order = this._readable();
@@ -605,12 +607,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const stops = this._readable();
 		const same = id ? stops.find((message) => message.id === id) : undefined;
 		const to: NLDDMessage | undefined = same ?? stops[place < 0 ? stops.length - 1 : Math.min(place, stops.length - 1)];
-		if (to) {
-			this._current = to;
-			this._rove();
-			to.focus({ preventScroll: true });
-			to.scrollIntoView({ block: 'nearest' });
-		} else if (!this._focusStop()) {
+		if (to) this._moveFocusTo(to);
+		else if (!this._focusStop()) {
 			// Nothing in it takes the focus: the list itself does, until it leaves.
 			this.tabIndex = -1;
 			const release = (): void => {
@@ -623,6 +621,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			focusAsLastInput(this, { preventScroll: true });
 		}
 	}
+
+	/** @internal Whether a message is where Tab comes in, so the scroller needs
+	 *  no stop of its own. */
+	@state()
+	_hasTabStop = false;
+
+	/** @internal Whether the scroller has the focus: it keeps its stop, so the
+	 *  focus stays where it is when a message comes in. */
+	@state()
+	_scrollerFocused = false;
 
 	/** @internal */
 	_handleScrollerFocus = (): void => {
@@ -655,9 +663,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		else {
 			if (!SCROLL_KEYS.includes(event.key)) return;
 			const path = event.composedPath();
-			if (path.some((node) => node instanceof Element && node.matches(':popover-open'))) return;
+			if (this._takenElsewhere(path)) return;
 			const target = path[0];
-			if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
 			if (event.key === ' ' && target instanceof HTMLElement && target.matches('button, [role="button"]')) return;
 		}
 		this._handleReaderScroll();
@@ -665,7 +672,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// as it does with every part of an answer: the key says it all. Only when
 		// there is anything above to go to.
 		const up = UP_KEYS.includes(event.key) || (event.key === ' ' && event.shiftKey);
-		if (up && this._active().scrollTop > 0) {
+		if (up && this._activeScroller().scrollTop > 0) {
 			this._upAt = performance.now();
 			this._atEnd = false;
 			// The end may still be in view once the key is done, as in a list that
@@ -678,6 +685,14 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			}, HANDS_OFF_MS);
 		}
 	};
+
+	/** Whether another control takes the key of an event in `path`: a popover
+	 *  that is open, or a field. */
+	private _takenElsewhere(path: EventTarget[]): boolean {
+		if (path.some((node) => node instanceof Element && node.matches(':popover-open'))) return true;
+		const target = path[0];
+		return target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'));
+	}
 
 	/** Whether the reader just pressed a key to go up, though they may still be
 	 *  at the end. */
@@ -698,10 +713,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (at < 0) return false;
 		const to = { ArrowUp: stops[at - 1], ArrowDown: stops[at + 1], Home: stops[0], End: stops.at(-1) }[event.key];
 		if (!to || to === from) return false;
-		this._current = to;
-		this._rove();
-		to.focus({ preventScroll: true });
-		to.scrollIntoView({ block: 'nearest' });
+		this._moveFocusTo(to);
 		return true;
 	}
 
@@ -709,12 +721,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  the arrows. Not while it is edited, nor from a menu or a popover. */
 	private _backToMessage(event: KeyboardEvent): void {
 		const path = event.composedPath();
-		const message = path.find((node): node is NLDDMessage => isMessage(node as Element) && (node as Element).parentElement === this);
+		const message = this._messageIn(path);
 		if (!message || message.editing || message._menuOpen || message._reactionsOpen) return;
-		if (path.some((node) => node instanceof Element && node.matches(':popover-open'))) return;
+		if (this._takenElsewhere(path)) return;
 		const target = path[0];
 		if (!(target instanceof HTMLElement) || target.classList.contains('message')) return;
-		if (target.isContentEditable || target.matches('input, textarea, select')) return;
 		event.preventDefault();
 		message.focus();
 	}
@@ -803,7 +814,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** At the message: from here the place of the reader is kept again. */
 	private _arrive(): void {
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		this._stopGoing();
 		// Hidden, nothing has a size to tell where the reader is.
 		if (!scroller.clientHeight) return;
@@ -853,11 +864,11 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** Whether it has a size to scroll in: not in a pane that is not shown. */
 	private _isShown(): boolean {
-		return this._scrolls ? this._active().clientHeight > 0 : this._items.getClientRects().length > 0;
+		return this._scrolls ? this._activeScroller().clientHeight > 0 : this._items.getClientRects().length > 0;
 	}
 
 	/** What scrolls the messages: the pane of the list, or the one it was lent. */
-	private _active(): HTMLElement {
+	private _activeScroller(): HTMLElement {
 		return this._lent ?? this._scroller;
 	}
 
@@ -1001,7 +1012,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			this._opening = false;
 			return;
 		}
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		// Hidden, as in a tab or a pane that is not shown: nothing has a size,
 		// and the place of the reader waits until it shows again.
 		if (!scroller.clientHeight) return;
@@ -1055,7 +1066,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const from = this._place?.element;
 		this._place = null;
 		if (this._atEnd) return;
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		const element = this._firstInView(scroller.getBoundingClientRect().top, from);
 		if (!element) return;
 		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
@@ -1109,7 +1120,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._stopGoing();
 		this._atEnd = false;
 		this._toLatest = false;
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		this._place = { scroller, scrollTop: scroller.scrollTop, element: message, offset: this._offsetOf(message, scroller) };
 	}
 
@@ -1215,7 +1226,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	/** @internal */
 	_handleScroll = (): void => {
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		// With a message or a line more than last time it is the content that
 		// moved, and `_handleResize` follows it later in this frame.
 		const settled = scroller.scrollHeight - scroller.clientHeight === this._range;
@@ -1247,7 +1258,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  with its start at the top, so the reader reads on from there. */
 	_goToNew(): void {
 		const first = this._firstNew;
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		if (!this._scrolls || first?.parentElement !== this || !first.checkVisibility() || !scroller.clientHeight) {
 			this.scrollToLatest();
 			return;
@@ -1270,7 +1281,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** Fires `load-more` near the first message, or when they all fit: once,
 	 *  until older ones came or the reader went away and back. */
 	private _askForOlder(): void {
-		const scroller = this._active();
+		const scroller = this._activeScroller();
 		// One that takes up room: a hidden one has no place.
 		const shown = [...this.children].some((child) => child.getBoundingClientRect().height);
 		if (!this._scrolls || this.loadingOlder || !shown || !scroller.clientHeight) return;
@@ -1283,6 +1294,15 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	// # Incoming messages
+
+	/** @internal The messages of others that came in while the reader was
+	 *  further up, for the button to the latest. */
+	@state()
+	_newCount = 0;
+
+	/** @internal What the live region says: the new messages of someone else. */
+	@state()
+	_announcements: string[] = [];
 
 	private _toAnnounce: NLDDMessage[] = [];
 	/** The answer whose step is to be said next, and the wait before it may. */
@@ -1398,13 +1418,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			// One that starts in view was seen, such as an answer the view stopped
 			// at. Not one that just came while a key scrolls up: that takes it out of
 			// view. An answer that was there and is now done, the reader may be reading.
-			const bottom = this._active().getBoundingClientRect().bottom;
+			const bottom = this._activeScroller().getBoundingClientRect().bottom;
 			const unseen = others.filter((message) => (this._goesUp() && received.includes(message)) || message.getBoundingClientRect().top >= bottom);
 			if (unseen.length && !this._newCount) this._firstNew = unseen[0];
 			this._newCount += unseen.length;
 		}
 		// Read a frame later, once the elements in the message have drawn their text.
-		this._announcements = [];
 		this._toAnnounce.push(...others);
 		if (this._toAnnounce.length > others.length) return;
 		requestAnimationFrame(() => {
@@ -1416,19 +1435,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	}
 
 	/** What the live region said last, and whether it went with a no-break space. */
-	private _said = '';
-	private _saidAgain = false;
+	private _last = { said: '', again: false };
 
-	/** Puts `texts` in the live region. The same as the last adds or drops a
-	 *  no-break space, which is not spoken: VoiceOver skips a text that is the
-	 *  same as the one it said last, also after the region was empty, and two
-	 *  messages that say "Oké" are two messages. */
+	/** Puts `texts` in the live region. The same as the last gets a no-break
+	 *  space on its last text, or loses it: two messages that say "Oké" are two
+	 *  messages. See `sayAgain`. */
 	private _say(texts: string[]): void {
 		if (!texts.length) return;
 		const said = texts.join('\n');
-		this._saidAgain = said === this._said && !this._saidAgain;
-		this._said = said;
-		this._announcements = this._saidAgain ? [...texts.slice(0, -1), `${texts.at(-1)}\u00a0`] : texts;
+		const space = sayAgain(said, this._last).slice(said.length);
+		this._announcements = [...texts.slice(0, -1), `${texts.at(-1)}${space}`];
 	}
 
 	/** Says what an answer of someone else does while it comes in, its
@@ -1446,7 +1462,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._statusTimer = 0;
 		if (!message?.isConnected || message.hidden || !message.busy || !message.busyText) return;
 		const said = [message._spokenAuthor, message.busyText].filter(Boolean).join(': ');
-		this._announcements = [];
 		requestAnimationFrame(() => this._say([said]));
 		this._statusTimer = window.setTimeout(this._sayStatus, STATUS_EVERY_MS);
 	};

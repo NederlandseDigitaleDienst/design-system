@@ -225,7 +225,7 @@ import { spellcheck } from './rich-text-editor.spellcheck.js';
 import { annotations as annotationExtension, setAnnotations, currentAnnotations, type Annotation } from './rich-text-editor.annotations.js';
 import { AnnotationClipboard } from './rich-text-editor.clipboard.js';
 import { richTextEditorKeymap } from './rich-text-editor.keymap.js';
-import { sendOnEnter } from './rich-text-editor.send.js';
+import { sendOnEnter } from './rich-text-editor.enter-sends.js';
 import { orderedListRenumber } from './rich-text-editor.ordered-list.js';
 import { dragToMove, dragMovePlugin } from './rich-text-editor.drag.js';
 import { linkBadgeTooltip, linkOpenBadge } from './rich-text-editor.links.js';
@@ -388,17 +388,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  known, its value. Property only. Assign a new array to apply a change. */
 	@property({ attribute: false })
 	variables: RichTextEditorVariable[] = [];
-
-	/** @internal Set by a component that takes this editor in and sends for it,
-	 *  as nldd-message-composer: Enter then leaves the text as it is, and that
-	 *  component tidies it once its checks let it go out. */
-	_senderTidies = false;
-
-	/** @internal Takes the images that are only in the clipboard: `name` gives
-	 *  the name of the file it would make of one, or null, and `done` says
-	 *  whether the paste went in, so it attaches them or forgets them. Set by
-	 *  nldd-message-composer with `attachable`. */
-	_imageTaker: ImageTaker | null = null;
 
 	@query('.rich-text-editor')
 	private _container!: HTMLElement;
@@ -744,6 +733,23 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			annotations: Transaction.addToHistory.of(false),
 		});
 	}
+
+	/** A click on an annotation's count badge emits annotation-click
+	 *  with the id(s) it covers (a merged badge carries several) and the badge's
+	 *  viewport rect, so the consumer can anchor its own note UI to the badge. The
+	 *  tinted text stays plain-clickable for caret placement. */
+	private _onAnnotationBadgeClick = (event: MouseEvent): void => {
+		const badge = (event.target as HTMLElement | null)?.closest?.('.cm-annotation-badge') as HTMLElement | null;
+		if (!badge) return;
+		const ids = (badge.dataset.annotations ?? '').split(' ').filter(Boolean);
+		if (!ids.length) return;
+		event.preventDefault();
+		this.dispatchEvent(new CustomEvent('annotation-click', {
+			detail: { ids, rect: badge.getBoundingClientRect() },
+			bubbles: true,
+			composed: true,
+		}));
+	};
 
 	/* # Headless command API */
 
@@ -1149,6 +1155,12 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	/* # For a host component */
 
+	/** @internal Takes the images that are only in the clipboard: `name` gives
+	 *  the name of the file it would make of one, or null, and `done` says
+	 *  whether the paste went in, so it attaches them or forgets them. Set by
+	 *  nldd-message-composer with `attachable`. */
+	_imageTaker: ImageTaker | null = null;
+
 	/** @internal Takes the controls in `container` as those of its toolbar, as
 	 *  nldd-message-composer does with its `formatting-toolbar`; null lets go. */
 	_bindToolbar(container: Element | null): void {
@@ -1198,6 +1210,11 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 
 	/* # Send */
 
+	/** @internal Set by a component that takes this editor in and sends for it,
+	 *  as nldd-message-composer: Enter then leaves the text as it is, and that
+	 *  component tidies it once its checks let it go out. */
+	_senderTidies = false;
+
 	/** @internal The text there is to send: without the pairs pressed on and
 	 *  left empty, also with the caret still in one, links without an address
 	 *  and blocks without text. See rich-text-editor.outgoing.ts. */
@@ -1234,26 +1251,6 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			composed: true,
 		}));
 	}
-
-
-	/* # Internals */
-
-	/** A click on an annotation's count badge emits annotation-click
-	 *  with the id(s) it covers (a merged badge carries several) and the badge's
-	 *  viewport rect, so the consumer can anchor its own note UI to the badge. The
-	 *  tinted text stays plain-clickable for caret placement. */
-	private _onAnnotationBadgeClick = (event: MouseEvent): void => {
-		const badge = (event.target as HTMLElement | null)?.closest?.('.cm-annotation-badge') as HTMLElement | null;
-		if (!badge) return;
-		const ids = (badge.dataset.annotations ?? '').split(' ').filter(Boolean);
-		if (!ids.length) return;
-		event.preventDefault();
-		this.dispatchEvent(new CustomEvent('annotation-click', {
-			detail: { ids, rect: badge.getBoundingClientRect() },
-			bubbles: true,
-			composed: true,
-		}));
-	};
 }
 
 declare global {
