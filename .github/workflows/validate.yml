@@ -54,6 +54,14 @@ jobs:
           sudo apt-get install --yes --quiet --quiet --no-install-recommends bubblewrap
           sudo sysctl --quiet --write kernel.apparmor_restrict_unprivileged_userns=0
 
+      # The tests of the action have a stand-in for its tools; this is the lockfile it installs for real.
+      - name: Install the tools of the upgrade action
+        run: |
+          npm ci --prefix upgrade/tools --ignore-scripts --no-audit --no-fund
+          node upgrade/tools/node_modules/@anthropic-ai/claude-code/install.cjs
+          upgrade/tools/node_modules/.bin/claude --version
+          upgrade/tools/node_modules/.bin/playwright --version
+
       - name: Test reference generator
         run: npm run test:scripts
 

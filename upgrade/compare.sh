@@ -23,5 +23,5 @@ for version in before after; do
 	fi
 done
 PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/compare" -- \
-	nldd compare "$TOOLS/before/$SITE" "$TOOLS/after/$SITE" --out "$TOOLS/compare" --report "$TOOLS/compare/compare.md" --playwright "$TOOLS/browser/node_modules/playwright"
+	nldd compare "$TOOLS/before/$SITE" "$TOOLS/after/$SITE" --out "$TOOLS/compare" --report "$TOOLS/compare/compare.md" --playwright "$TOOLS/tools/node_modules/playwright"
 output made true

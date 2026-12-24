@@ -46,7 +46,7 @@ cd "$PROJECT"
 ls -A | sort > "$TOOLS/root.before"
 cp .git/info/exclude "$TOOLS/exclude.before" 2> /dev/null || true
 
-claude="$TOOLS/claude/node_modules/.bin/claude"
+claude="$TOOLS/tools/node_modules/.bin/claude"
 # Where the project came from is what the text of the pull request says, and anyone who can edit that can
 # change it: only a version gets in, and the shell fills it in. GNU sed can run a command from its script.
 from="$(jq --raw-output '.from // ""' "$TOOLS/upgrade.json")"

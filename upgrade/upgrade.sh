@@ -16,7 +16,7 @@ cd "$PROJECT"
 confine "$PROJECT" "$WORK" -- nldd upgrade --install full ${from:+--from "$from"} --report "$WORK/upgrade.md" --format json > "$TOOLS/upgrade.json"
 # Dependabot and Renovate leave this package to the action: an exception in the configuration the
 # project has, in this pull request, for the team to see. The yaml library keeps the comments.
-confine "$PROJECT" -- "$NODE" "$ACTION/bots.mjs" "$PROJECT" "$TOOLS/yaml/node_modules/yaml" > "$TOOLS/bots.json"
+confine "$PROJECT" -- "$NODE" "$ACTION/bots.mjs" "$PROJECT" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.json"
 
 # Changed: the upgrade wrote something, the default branch came in, or it can no longer come in.
 if git diff --quiet && { [ -z "$MERGE" ] || [ "$MERGE" = resolved ]; } && [ "$(git rev-parse HEAD)" = "$(git rev-parse "@{upstream}")" ]; then

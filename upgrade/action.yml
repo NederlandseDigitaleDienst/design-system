@@ -56,9 +56,6 @@ inputs:
   claude-code-oauth-token:
     description: 'For the agent: a token of a subscription, from `claude setup-token`. Used before anthropic-api-key.'
     default: ''
-  claude-code-version:
-    description: 'The version of Claude Code the agent runs on. Fixed, as the model is: what its sandbox does depends on it.'
-    default: '2.1.352'
   model:
     description: 'The model the agent works with. Fixed, so the same run does the same work, and named in the pull request.'
     default: claude-opus-5-6
@@ -127,7 +124,6 @@ runs:
         WANTED: ${{ inputs.version }}
         FROM_SOURCE: ${{ inputs.from-source }}
         AGENT: ${{ inputs.agent }}
-        CLAUDE_CODE_VERSION: ${{ inputs.claude-code-version }}
         BUILD: ${{ inputs.build }}
       run: bash "$GITHUB_ACTION_PATH/prepare.sh"
 

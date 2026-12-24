@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Everything that needs a token or the network before code of the project runs: who commits, which
 # version, the pull request that is open, the tools of the later steps, and a clone.
-# In: REPOSITORY, BASE, WANTED, FROM_SOURCE, APP, AGENT, CLAUDE_CODE_VERSION, BUILD, GH_TOKEN.
+# In: REPOSITORY, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, GH_TOKEN.
 # Out: version, number, go.
 #
 # Without an open pull request of the action, it starts from the default branch. With one, it
@@ -73,31 +73,29 @@ fi
 
 # The tools, each in a directory only the action writes. `nldd` is the command of the version the
 # project goes to, in every step from here.
-add_tool() {
-	local prefix="$1"
-	shift
-	env -u GH_TOKEN npm install --prefix "$TOOLS/$prefix" --no-audit --no-fund "$@" > /dev/null
-}
 if [ "$FROM_SOURCE" = true ]; then
 	package="$(cd "$ACTION/.." && pwd)"
 	env -u GH_TOKEN npm ci --prefix "$package" --omit=dev --ignore-scripts --no-audit --no-fund
 	remember SKILLS "$package/skills"
 else
-	add_tool npm --ignore-scripts "@nldd/design-system@$version"
+	env -u GH_TOKEN npm install --prefix "$TOOLS/npm" --ignore-scripts --no-audit --no-fund "@nldd/design-system@$version" > /dev/null
 	package="$TOOLS/npm/node_modules/@nldd/design-system"
 fi
 printf '#!/bin/sh\nexec "%s" "%s" "$@"\n' "$NODE" "$package/lint/cli.js" > "$TOOLS/bin/nldd"
 chmod +x "$TOOLS/bin/nldd"
-add_tool yaml --ignore-scripts yaml@2.9.1
-if [ "$AGENT" = true ]; then
-	# A fixed version: what the sandbox and the settings do depends on it, and the pull request names it.
-	add_tool claude "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
-fi
+# The rest is in tools/package.json, at the versions and hashes of its lockfile, where Dependabot raises
+# them. What the sandbox of the agent does depends on the version of Claude Code. Its program is an
+# optional dependency, one per platform, that its own script puts in place: without an agent both stay out.
+mkdir "$TOOLS/tools"
+cp "$ACTION/tools/package.json" "$ACTION/tools/package-lock.json" "$TOOLS/tools/"
+omit=()
+[ "$AGENT" = true ] || omit=(--omit=optional)
+env -u GH_TOKEN npm ci --prefix "$TOOLS/tools" --ignore-scripts --no-audit --no-fund "${omit[@]}" > /dev/null
+[ "$AGENT" != true ] || env -u GH_TOKEN "$NODE" "$TOOLS/tools/node_modules/@anthropic-ai/claude-code/install.cjs"
 # For the pictures, where something says or may find how the site builds. They are an extra, so a
 # browser that does not install stops nothing.
 if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -f "$WORK/site.json" ]; then
-	add_tool browser --ignore-scripts playwright &&
-		env -u GH_TOKEN PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" "$TOOLS/browser/node_modules/.bin/playwright" install --with-deps chromium ||
+	env -u GH_TOKEN PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" "$TOOLS/tools/node_modules/.bin/playwright" install --with-deps chromium ||
 		echo "::warning::The browser for the pictures did not install, so there are none."
 fi
 # Bubblewrap, and a runner that lets a process without privileges make a namespace. Some runners have

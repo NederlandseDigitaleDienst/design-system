@@ -64,11 +64,6 @@ on:
 permissions:
   contents: read
 
-# One place for the version of the command both the action and the job that files the findings
-# install, so they cannot drift apart.
-env:
-  NLDD_CLAUDE_CODE_VERSION: 2.1.352
-
 jobs:
   # The list to run, from fleet.json: every entry, or the one repository asked for by hand.
   list:
@@ -145,7 +140,6 @@ jobs:
           claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           model: ${{ vars.NLDD_FLEET_MODEL || 'claude-opus-5-6' }}
-          claude-code-version: ${{ env.NLDD_CLAUDE_CODE_VERSION }}
           sandbox: ${{ matrix.target.sandbox }}
           build: ${{ matrix.target.build }}
           site: ${{ matrix.target.site }}
@@ -207,6 +201,13 @@ jobs:
           find "$FINDINGS" -name '*.json' ! -name source.json -exec cat {} + | jq --slurp 'unique_by(.fingerprint) | map({fingerprint, title, body})' > "$WORK/findings.json"
           echo 'decide=true' >> "$GITHUB_OUTPUT"
 
+      # The version the action works with, before the step that holds the key for the model.
+      - name: Claude Code
+        if: steps.gather.outputs.decide == 'true'
+        run: |
+          npm ci --prefix upgrade/tools --ignore-scripts --no-audit --no-fund
+          node upgrade/tools/node_modules/@anthropic-ai/claude-code/install.cjs
+
       # A model reads the findings next to the issues and says which say the same in other words.
       # It only reads, and writes one file; the script after it does the posting.
       - name: Which findings an issue says already
@@ -216,11 +217,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           WORK: ${{ runner.temp }}/dedupe
           MODEL: ${{ vars.NLDD_FLEET_MODEL || 'claude-opus-5-6' }}
-          CLAUDE_CODE_VERSION: ${{ env.NLDD_CLAUDE_CODE_VERSION }}
         run: |
-          npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
           cd "$WORK"
-          claude --print --model "$MODEL" --restricted --strict-mcp-config --tools Read Write --allowedTools Read Write \
+          "$GITHUB_WORKSPACE/upgrade/tools/node_modules/.bin/claude" --print --model "$MODEL" --restricted --strict-mcp-config --tools Read Write --allowedTools Read Write \
             "findings.json holds problems found in the design system, issues.json the issues of its repository of the last ninety days. For each finding, decide whether an issue says the same problem, in other words too: the same component doing the same wrong thing. Write decisions.json: an object from the fingerprint of a finding to the number of that issue, for those findings only. Leave out a finding no issue covers. When in doubt, leave it out: a new issue is better than one that mixes two problems." ||
             echo '{}' > decisions.json
           jq --exit-status 'type == "object"' decisions.json > /dev/null || echo '{}' > decisions.json

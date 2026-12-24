@@ -1,0 +1,10 @@
+{
+	"name": "nldd-upgrade-tools",
+	"description": "What the upgrade action installs, at a fixed version. Dependabot raises them; prepare.sh installs them.",
+	"private": true,
+	"dependencies": {
+		"@anthropic-ai/claude-code": "2.1.352",
+		"playwright": "1.66.1",
+		"yaml": "2.9.1"
+	}
+}
