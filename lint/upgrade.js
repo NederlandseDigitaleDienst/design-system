@@ -11,7 +11,7 @@
  * `npx @nldd/design-system@<version> upgrade` upgrades to that version.
  */
 
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { lockfileCommand, runQuietly } from './lockfiles.js';
 import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, raisePins } from './pins.js';
@@ -131,7 +131,8 @@ function raiseVersion(project, { root, target, run }) {
 	const directories = new Set();
 	const dist = createDist(run, root);
 	for (const filename of project.files(PIN_EXTENSIONS)) {
-		if (NOT_A_PIN.test(basename(filename))) continue;
+		// A link is left alone, as --fix does: what it points at is raised where it stands, or is not of this project.
+		if (NOT_A_PIN.test(basename(filename)) || lstatSync(filename).isSymbolicLink()) continue;
 		const source = project.read(filename);
 		const change = raisePins(filename, source, target, dist);
 		if (change.source !== source) project.write(filename, change.source);

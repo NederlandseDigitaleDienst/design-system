@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -192,6 +192,16 @@ describe('nldd upgrade', () => {
 		};
 		return upgradeProject(DATA, { root, target: '0.27.1', breaking: { '0.22.0': ['`size` on `nldd-title` takes `display-1` to `display-6`'] }, config: {}, severities, run, ...options }).then((result) => ({ result, ran }));
 	};
+
+	it('does not write through a link: what it points at is raised where it stands, or is not of this project', async () => {
+		const pin = 'npx @nldd/design-system@0.20.0 lint\n';
+		const outside = project({ 'pins.sh': pin });
+		const root = project({ ...files, 'own.sh': pin });
+		symlinkSync(join(outside, 'pins.sh'), join(root, 'pins.sh'));
+		await upgrade(root);
+		assert.notEqual(read(root, 'own.sh'), pin);
+		assert.equal(read(outside, 'pins.sh'), pin);
+	});
 
 	it('raises the version, rewrites the lockfile and applies every fix, in each kind of file', async () => {
 		const root = project(files);
