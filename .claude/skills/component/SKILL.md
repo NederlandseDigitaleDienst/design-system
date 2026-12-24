@@ -439,21 +439,21 @@ order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn
 
 [5. Main content]
-text, shortText, supportingText, shortSupportingText, overline, label,
-supportingLabel, helpText, errorText, optional, placeholder, number, details, hint, headingLevel,
+text, shortText, supportingText, shortSupportingText, overline, author, authorRole, datetime, ai, markdown, reactions, label,
+supportingLabel, placeholder, helpText, errorText, optional, number, details, hint, headingLevel,
 icon, startIcon, endIcon, selectedIcon, containerColor,
 initials, src, srcset, sizes, alt, image, imageSrcset, avatarSrc,
 avatarSrcset, avatarAlt, mediaSrc, mediaSrcset, mediaSizes, mediaAlt,
 objectFit, objectPosition,
 lqip, decoding, fetchPriority, caption, credit,
-quote, attribution, cite, author, authorRole, datetime, ai, markdown, reactions, definition, source, sourceHref, keys, macKeys,
+quote, attribution, cite, definition, source, sourceHref, keys, macKeys,
 windowsKeys, linuxKeys, language, diff, hyphens,
 logoTitle, logoSubtitle, logoSupportingText1, logoSupportingText2, logoHref,
 websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
 
 [6. Key behavior]
 control, group, button, checkbox, radio, navigation, embedded, expandable,
-disclosure, popupType, haspopup, popovertarget, reactionPopover, interestfor, controls,
+disclosure, popupType, haspopup, popovertarget, interestfor, controls,
 selectable, reorderable, attachable, exclusive, collapsible
 
 [7. A11y]
@@ -464,12 +464,12 @@ rowHeader, currentType
 
 [8. Elements: welke onderdelen er zijn]
 showSearchButton, searchButton, noPicker, noFilter,
-actions, showActions, noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
+actions, reactionPopover, showActions, noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
 hideAuthors, noAvatars, noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, describable, retryable,
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
-showText, hideText, overflowText, menuText, tooltipText, emptyText, closedText, reconnectingFailedText,
+showText, hideText, overflowText, menuText, tooltipText, emptyText, reconnectingFailedText, closedText,
 emptySupportingText, loadingText, busyText, valueText, valueFormat, valueDisplay,
 shortcut, shortcutMac, shortcutWindows, shortcutLinux
 
