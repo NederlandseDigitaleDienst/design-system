@@ -27124,6 +27124,12 @@
       "path": "src/components/inputs/rich-text-editor/rich-text-editor.outgoing.ts",
       "declarations": [
         {
+          "kind": "variable",
+          "name": "ITEM_LINE_RE",
+          "default": "/^[ \\t]*(?:[-*+]|\\d{1,9}[.)])(?:[ \\t]|$)/",
+          "description": "A line that starts a list item of its own."
+        },
+        {
           "kind": "function",
           "name": "sendChanges",
           "return": {
@@ -27143,6 +27149,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "ITEM_LINE_RE",
+          "declaration": {
+            "name": "ITEM_LINE_RE",
+            "module": "src/components/inputs/rich-text-editor/rich-text-editor.outgoing.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "sendChanges",
@@ -53394,6 +53408,10 @@
               "reflects": true
             },
             {
+              "kind": "field",
+              "name": "showAttachmentPicker"
+            },
+            {
               "kind": "method",
               "name": "formValue",
               "return": {
@@ -53452,10 +53470,6 @@
                   }
                 }
               ]
-            },
-            {
-              "kind": "field",
-              "name": "showAttachmentPicker"
             },
             {
               "kind": "field",
@@ -54681,19 +54695,19 @@
           "kind": "variable",
           "name": "MESSAGE_ACTIONS",
           "type": {
-            "text": "Record<MessageAction, { icon: string; text: Key }>"
+            "text": "Record<MessageAction, { icon: string; text: TranslationKey }>"
           },
           "default": "{ react: { icon: 'add-emoji', text: 'components.message.to-add-emoji-action' }, reply: { icon: 'reply', text: 'components.message.to-reply-action' }, copy: { icon: 'copy', text: 'components.message.copy-action' }, rate: { icon: 'like', text: 'components.message.good-answer-label' }, retry: { icon: 'refresh', text: 'components.message.retry-action' }, 'read-aloud': { icon: 'high-volume', text: 'components.message.read-aloud-action' }, share: { icon: 'share', text: 'components.message.to-share-action' }, forward: { icon: 'arrow-turn-up-right', text: 'components.message.to-forward-action' }, edit: { icon: 'edit', text: 'components.message.to-edit-action' }, delete: { icon: 'delete', text: 'components.message.to-delete-action' }, }",
           "description": "Every action, in the order they stand, with its icon and its text."
         },
         {
           "kind": "variable",
-          "name": "ORDER",
+          "name": "ACTION_ORDER",
           "default": "Object.keys(MESSAGE_ACTIONS)"
         },
         {
           "kind": "variable",
-          "name": "AS_BUTTON",
+          "name": "BUTTON_ACTIONS",
           "default": "new Set<MessageAction>(['react', 'reply', 'copy', 'rate', 'retry'])",
           "description": "What may stand as a button: the rest always goes in the menu."
         },
@@ -54701,16 +54715,16 @@
           "kind": "variable",
           "name": "RATINGS",
           "type": {
-            "text": "{ rating: MessageRating; icon: string; text: Key }[]"
+            "text": "{ rating: MessageRating; icon: string; text: TranslationKey }[]"
           },
           "default": "[ { rating: 'good', icon: 'like', text: 'components.message.good-answer-label' }, { rating: 'bad', icon: 'dislike', text: 'components.message.bad-answer-label' }, ]",
           "description": "The two buttons of `rate`."
         },
         {
           "kind": "variable",
-          "name": "EMOJI",
+          "name": "REACTION_EMOJI",
           "type": {
-            "text": "{ emoji: string; text: Key }[]"
+            "text": "{ emoji: string; text: TranslationKey }[]"
           },
           "default": "[ { emoji: '👍', text: 'components.message.emoji-thumbs-up-label' }, { emoji: '❤️', text: 'components.message.emoji-heart-label' }, { emoji: '😄', text: 'components.message.emoji-smiling-face-label' }, { emoji: '🎉', text: 'components.message.emoji-party-popper-label' }, { emoji: '👀', text: 'components.message.emoji-eyes-label' }, { emoji: '🙏', text: 'components.message.emoji-folded-hands-label' }, ]",
           "description": "The emoji of `react`."
@@ -54752,17 +54766,17 @@
         },
         {
           "kind": "js",
-          "name": "ORDER",
+          "name": "ACTION_ORDER",
           "declaration": {
-            "name": "ORDER",
+            "name": "ACTION_ORDER",
             "module": "src/components/messaging/message/message.actions.ts"
           }
         },
         {
           "kind": "js",
-          "name": "AS_BUTTON",
+          "name": "BUTTON_ACTIONS",
           "declaration": {
-            "name": "AS_BUTTON",
+            "name": "BUTTON_ACTIONS",
             "module": "src/components/messaging/message/message.actions.ts"
           }
         },
@@ -54776,9 +54790,9 @@
         },
         {
           "kind": "js",
-          "name": "EMOJI",
+          "name": "REACTION_EMOJI",
           "declaration": {
-            "name": "EMOJI",
+            "name": "REACTION_EMOJI",
             "module": "src/components/messaging/message/message.actions.ts"
           }
         },
@@ -65676,6 +65690,38 @@
         },
         {
           "kind": "function",
+          "name": "focusUntilBlur",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "element",
+              "type": {
+                "text": "HTMLElement"
+              }
+            },
+            {
+              "name": "options",
+              "optional": true,
+              "type": {
+                "text": "FocusOptions"
+              }
+            },
+            {
+              "name": "keep",
+              "optional": true,
+              "type": {
+                "text": "() => boolean"
+              }
+            }
+          ],
+          "description": "Focuses `element`, which takes no focus otherwise, with `focusAsLastInput`.\nIt has `tabindex=\"-1\"` only while it has the focus, so a click does not focus\nit later. The tabindex stays when the window lost the focus, not the\nelement, or when `keep` says so."
+        },
+        {
+          "kind": "function",
           "name": "focusFirstWithin",
           "return": {
             "type": {
@@ -65807,6 +65853,14 @@
           "name": "focusAsLastInput",
           "declaration": {
             "name": "focusAsLastInput",
+            "module": "src/utilities/focus-return.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusUntilBlur",
+          "declaration": {
+            "name": "focusUntilBlur",
             "module": "src/utilities/focus-return.ts"
           }
         },

@@ -213,8 +213,15 @@ export interface MessageComposerAttachDetail {
 /** An open menu, popover or dialog: a press in one is not elsewhere. */
 const OPEN_OVERLAY_SELECTOR = ':popover-open, dialog[open]';
 
+/** A button, a link, a checkbox or a radio button: a press on one leaves the
+ *  focus where it is. */
+const PRESS_KEEPS_FOCUS_SELECTOR = 'button, a[href], [role="button"], input:is([type="checkbox"], [type="radio"])';
+
 
 // # Frame
+
+/** The frame around the text and the room around the controls. */
+const FRAME_SELECTOR = '.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end';
 
 /** What a press in the formatting toolbar is for. */
 const CONTROL_SELECTOR = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
@@ -428,6 +435,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	private _live = new LiveRegionController(this, () => this.shadowRoot?.querySelector<HTMLElement>('.message-composer__announcer'), { transient: true });
 
+
+	// # Lifecycle
+
 	constructor() {
 		super();
 		// What the user types in the editor.
@@ -515,9 +525,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// button goes when there is nothing left to send: the focus on either goes
 		// to the field. Not after a tap: focus in the field would open the
 		// keyboard.
-		const swaps = this._stops !== this._stopped;
-		this._stopped = this._stops;
-		if (swaps && this._stops) this._stopCameAt = performance.now();
+		const swaps = this._showsStop !== this._showedStopBefore;
+		this._showedStopBefore = this._showsStop;
+		if (swaps && this._showsStop) this._stopCameAt = performance.now();
 		const leaves = swaps || (!this.waiting && !this._canSend);
 		if (leaves && !isTouchMode() && this.shadowRoot?.activeElement?.closest('.message-composer__primary-button')) this.focus();
 	}
@@ -582,6 +592,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 
+	// # Public methods
+
+	showAttachmentPicker = (): void => {
+		if (!this.disabled) this._fileInput?.click();
+	};
+
+
 	// # Form
 
 	override formValue(): FormValue {
@@ -620,7 +637,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** What describes the field, each with the id of its part in the template:
 	 *  the limit, what is wrong with the text, and the help text. */
-	private get _describing(): [id: string, text: string][] {
+	private get _descriptionParts(): [id: string, text: string][] {
 		const parts: [id: string, text: string][] = [
 			['maximum', this._count.counting ? this._t('components.message-composer.maximum-text', { max: this.maxlength! }) : ''],
 			['error', this.invalid ? this.errorText : ''],
@@ -631,12 +648,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal What describes the field. */
 	get _descriptions(): string[] {
-		return this._describing.map(([, text]) => text);
+		return this._descriptionParts.map(([, text]) => text);
 	}
 
 	/** @internal The ids of the parts of the template that describe the text field. */
 	get _describedBy(): string {
-		return this._describing.map(([id]) => id).join(' ');
+		return this._descriptionParts.map(([id]) => id).join(' ');
 	}
 
 	/** @internal The line under the field: what its slot holds, or the attribute. */
@@ -666,17 +683,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	// # Slots
 
-	/** @internal Whether `start` holds anything, so an empty one takes no room. */
-	@state()
-	_hasStart = false;
-
-	/** @internal Whether `end` holds anything, so the row keeps its end while empty. */
-	@state()
-	_hasEnd = false;
-
 	/** @internal Whether `top` holds anything, so an empty one takes no room. */
 	@state()
 	_hasTop = false;
+
+	/** @internal Whether `start` holds anything, so an empty one takes no room. */
+	@state()
+	_hasStart = false;
 
 	/** @internal Whether `formatting-toolbar` holds a toolbar. */
 	@state()
@@ -685,15 +698,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** The toolbar in `formatting-toolbar`, which the editor takes the controls of. */
 	private _formattingToolbar: Element | null = null;
 
-	/** @internal */
-	_handleAttachmentActionSlotChange = (): void => {
-		this._buttons.handleSlotChange();
-	};
-
-	/** @internal */
-	_handleHelpTextSlotChange = (): void => {
-		this._watchHelpText();
-	};
+	/** @internal Whether `end` holds anything, so the row keeps its end while empty. */
+	@state()
+	_hasEnd = false;
 
 	/** @internal */
 	_handleTopSlotChange = (event: Event): void => {
@@ -715,6 +722,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// The first ones show from the start; what comes later scrolls into view.
 		const added = items.filter((item) => !before.includes(item));
 		if (before.some((item) => items.includes(item)) && added.length) void this._revealAttachment(added[added.length - 1]);
+	};
+
+	/** @internal */
+	_handleAttachmentActionSlotChange = (): void => {
+		this._buttons.handleSlotChange();
 	};
 
 	/** @internal */
@@ -783,6 +795,11 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	_handleEndSlotChange = (event: Event): void => {
 		this._hasEnd = (event.target as HTMLSlotElement).assignedElements().length > 0;
 		this._buttons.handleSlotChange();
+	};
+
+	/** @internal */
+	_handleHelpTextSlotChange = (): void => {
+		this._watchHelpText();
 	};
 
 
@@ -894,7 +911,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const path = event.composedPath();
 		if (this._editor && path.includes(this._editor)) return;
 		// A tap on the frame focuses the text on its click.
-		if (this._frameTouched || path.some((node) => node instanceof Element && node.matches('button, a[href], [role="button"], input:is([type="checkbox"], [type="radio"])'))) event.preventDefault();
+		if (this._frameTouched || path.some((node) => node instanceof Element && node.matches(PRESS_KEEPS_FOCUS_SELECTOR))) event.preventDefault();
 	};
 
 
@@ -905,7 +922,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _isOnFrame(event: Event): boolean {
 		const target = event.composedPath()[0];
 		if (!(target instanceof HTMLElement)) return false;
-		return target.matches('.message-composer, .message-composer__main, .message-composer__input-area, .message-composer__top, .message-composer__formatting-toolbar, .message-composer__start, .message-composer__end')
+		return target.matches(FRAME_SELECTOR)
 			// Not the scrollbar of the attachments.
 			|| (target.matches('.message-composer__attachments') && (event as MouseEvent).offsetY < target.clientHeight)
 			|| target.closest('.message-composer__error-text, .message-composer__counter') !== null
@@ -1102,10 +1119,6 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** Attachments the user dismissed, announced once the app removes them, and
 	 *  not the ones the app clears after sending. */
 	private _dismissedAttachments = new WeakSet<Element>();
-
-	showAttachmentPicker = (): void => {
-		if (!this.disabled) this._fileInput?.click();
-	};
 
 	/** @internal */
 	_handleFilesPicked = (event: Event): void => {
@@ -1463,7 +1476,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 
 	/** @internal The stop button takes the place of the send button: while
 	 *  `waiting`, with nothing to send. */
-	get _stops(): boolean {
+	get _showsStop(): boolean {
 		return this.waiting && !this._canSend;
 	}
 
@@ -1493,7 +1506,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	}
 
 	/** Whether the stop button showed at the last update. */
-	private _stopped = false;
+	private _showedStopBefore = false;
 
 	/** When the stop button came, where the send button was just clicked: the
 	 *  second click of a double click does not stop the answer. */

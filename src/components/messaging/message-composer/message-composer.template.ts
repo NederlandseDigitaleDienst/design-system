@@ -8,7 +8,7 @@ import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
 
 function renderPrimaryButton(component: NLDDMessageComposer): TemplateResult {
-	if (component._stops) {
+	if (component._showsStop) {
 		return html`
 			<nldd-icon-button
 				appearance="primary"
@@ -174,13 +174,13 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 						: html`
 							<textarea class="message-composer__input"
 								rows="1"
-								.value=${live(component.value)}
 								placeholder=${component.placeholder || nothing}
-								?disabled=${component.disabled}
+								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
 								aria-label=${component.accessibleLabel || nothing}
 								aria-invalid=${component._showsInvalid ? 'true' : nothing}
 								aria-describedby=${component._describedBy || nothing}
-								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
+								.value=${live(component.value)}
+								?disabled=${component.disabled}
 								@input=${component._handleInput}
 								@paste=${component._handleTextPaste}
 								@keydown=${component._handleKeydown}
@@ -199,7 +199,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 				</div>
 				<div class="message-composer__end">
 					<slot name="end" @slotchange=${component._handleEndSlotChange}></slot>
-					<span class="message-composer__primary-button ${classMap({ 'is-waiting': component._stops })}">
+					<span class="message-composer__primary-button ${classMap({ 'has-stop-button': component._showsStop })}">
 						${renderPrimaryButton(component)}
 					</span>
 				</div>

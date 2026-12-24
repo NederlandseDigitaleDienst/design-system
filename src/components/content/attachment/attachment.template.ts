@@ -141,7 +141,7 @@ function renderDismissButton(component: NLDDAttachment): TemplateResult | typeof
 
 /** The button that opens the field for the alt text, with a check once there is one. */
 function renderDescribeButton(component: NLDDAttachment): TemplateResult | typeof nothing {
-	if (!component._describes) return nothing;
+	if (!component._showsDescribeButton) return nothing;
 	const described = component.alt.trim() !== '';
 	return html`
 		<div class="attachment__alt-button">
@@ -159,7 +159,7 @@ function renderDescribeButton(component: NLDDAttachment): TemplateResult | typeo
 
 /** On an image with alt text that is not describable: a button that shows it. */
 function renderAltButton(component: NLDDAttachment): TemplateResult | typeof nothing {
-	if (!component._showsAlt) return nothing;
+	if (!component._showsAltButton) return nothing;
 	return html`
 		<div class="attachment__alt-button">
 			<nldd-button
@@ -188,7 +188,7 @@ export function describeSheetTemplate(component: NLDDAttachment): TemplateResult
 	const title = component._t('components.attachment.describe-image-title');
 	return html`
 		<nldd-sheet
-			?open=${component._describing}
+			?open=${component._describeSheetOpen}
 			@open=${component._handleDescribeOpen}
 			@close=${component._handleDescribeClose}
 		>
@@ -219,9 +219,7 @@ export function describeSheetTemplate(component: NLDDAttachment): TemplateResult
 								label=${component._t('components.attachment.description-label')}
 								help-text=${component._t('components.attachment.description-help-text')}
 							>
-								<nldd-multi-line-text-field
-									rows="3"
-								></nldd-multi-line-text-field>
+								<nldd-multi-line-text-field rows="3"></nldd-multi-line-text-field>
 							</nldd-form-field>
 							<nldd-form-actions>
 								<nldd-button-group>

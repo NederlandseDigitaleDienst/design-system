@@ -48,10 +48,10 @@ export interface MessageActionDetail {
 	selected?: boolean;
 }
 
-export type Key = keyof NLDDMessageTranslations;
+export type TranslationKey = keyof NLDDMessageTranslations;
 
 /** Every action, in the order they stand, with its icon and its text. */
-export const MESSAGE_ACTIONS: Record<MessageAction, { icon: string; text: Key }> = {
+export const MESSAGE_ACTIONS: Record<MessageAction, { icon: string; text: TranslationKey }> = {
 	react: { icon: 'add-emoji', text: 'components.message.to-add-emoji-action' },
 	reply: { icon: 'reply', text: 'components.message.to-reply-action' },
 	copy: { icon: 'copy', text: 'components.message.copy-action' },
@@ -64,19 +64,19 @@ export const MESSAGE_ACTIONS: Record<MessageAction, { icon: string; text: Key }>
 	delete: { icon: 'delete', text: 'components.message.to-delete-action' },
 };
 
-export const ORDER = Object.keys(MESSAGE_ACTIONS) as MessageAction[];
+export const ACTION_ORDER = Object.keys(MESSAGE_ACTIONS) as MessageAction[];
 
 /** What may stand as a button: the rest always goes in the menu. */
-export const AS_BUTTON = new Set<MessageAction>(['react', 'reply', 'copy', 'rate', 'retry']);
+export const BUTTON_ACTIONS = new Set<MessageAction>(['react', 'reply', 'copy', 'rate', 'retry']);
 
 /** The two buttons of `rate`. */
-export const RATINGS: { rating: MessageRating; icon: string; text: Key }[] = [
+export const RATINGS: { rating: MessageRating; icon: string; text: TranslationKey }[] = [
 	{ rating: 'good', icon: 'like', text: 'components.message.good-answer-label' },
 	{ rating: 'bad', icon: 'dislike', text: 'components.message.bad-answer-label' },
 ];
 
 /** The emoji of `react`. */
-export const EMOJI: { emoji: string; text: Key }[] = [
+export const REACTION_EMOJI: { emoji: string; text: TranslationKey }[] = [
 	{ emoji: '👍', text: 'components.message.emoji-thumbs-up-label' },
 	{ emoji: '❤️', text: 'components.message.emoji-heart-label' },
 	{ emoji: '😄', text: 'components.message.emoji-smiling-face-label' },

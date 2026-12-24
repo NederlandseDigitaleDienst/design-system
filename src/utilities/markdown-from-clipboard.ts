@@ -35,14 +35,14 @@ export function clipboardMarkdown(html: string, { nameImage, plain = false }: Cl
 		else element.remove();
 	}
 	for (const element of body.querySelectorAll<HTMLElement>('[style]')) if (element.style.display === 'none') element.remove();
-	if (preformatted(body)) return null;
+	if (rewritePreformatted(body)) return null;
 	for (const bold of body.querySelectorAll<HTMLElement>('b, strong')) {
 		if (bold.id.startsWith('docs-internal-guid') || isBold(bold.style.fontWeight) === false) bold.replaceWith(...bold.childNodes);
 	}
-	wordLists(body);
-	styledSpans(body);
-	keptBreaks(body);
-	const images = unsentParts(body, nameImage);
+	rewriteWordLists(body);
+	rewriteStyledSpans(body);
+	keepBreaks(body);
+	const images = replaceUnsentParts(body, nameImage);
 	for (const table of body.querySelectorAll('table')) {
 		const cells = [...table.querySelectorAll('th, td')].filter((cell) => cell.closest('table') === table);
 		if (cells.length === 1) table.replaceWith(...cells[0].childNodes);
@@ -83,7 +83,7 @@ function parsed(html: string): HTMLElement | null {
  *  spaces stay, and a piece of a line, as a tab in a mail, as its text. Says
  *  whether it is all the text there is, as code from an editor is, which is
  *  then pasted as it is. */
-function preformatted(body: HTMLElement): boolean {
+function rewritePreformatted(body: HTMLElement): boolean {
 	const styled = [...body.querySelectorAll<HTMLElement>('[style*="white-space"]')]
 		.filter((element) => element.style.whiteSpace === 'pre' && !element.closest('pre'));
 	const all = new Set(styled);
@@ -119,7 +119,7 @@ function isBold(weight: string): boolean | null {
  *  span of its own. Paragraphs of the same list right after each other are one
  *  list, nested by their level, at most one deeper than the item before; a
  *  number or letter makes it a numbered one, also `1.1.`. */
-function wordLists(body: HTMLElement): void {
+function rewriteWordLists(body: HTMLElement): void {
 	const document = body.ownerDocument;
 	// Each open list with the Word level of its items.
 	let current: { id: string; root: Element; lists: Element[]; levels: number[] } | null = null;
@@ -169,7 +169,7 @@ function wordLists(body: HTMLElement): void {
 
 /** Formatting a document writes in the style of a span, as Google Docs does:
  *  as the elements it would be. */
-function styledSpans(body: HTMLElement): void {
+function rewriteStyledSpans(body: HTMLElement): void {
 	for (const span of body.querySelectorAll<HTMLElement>('span[style]')) {
 		const { fontWeight, fontStyle, textDecorationLine, textDecoration } = span.style;
 		const tags = [
@@ -187,7 +187,7 @@ function styledSpans(body: HTMLElement): void {
 
 /** Line breaks in text whose style keeps them, as a chat writes a message in
  *  `pre-wrap`: as `<br>`, so they stay lines. */
-function keptBreaks(body: HTMLElement): void {
+function keepBreaks(body: HTMLElement): void {
 	const walker = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT);
 	const texts: Text[] = [];
 	for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.nodeValue!.includes('\n')) texts.push(node as Text);
@@ -205,7 +205,7 @@ function keptBreaks(body: HTMLElement): void {
  *  it, to write in its place, or null. Else, and for one only on the computer
  *  it came from, its alt text stands there. Says whether an image left text,
  *  which the plain text of the clipboard does not have. */
-function unsentParts(body: HTMLElement, nameImage?: (src: string, alt: string) => string | null): boolean {
+function replaceUnsentParts(body: HTMLElement, nameImage?: (src: string, alt: string) => string | null): boolean {
 	let wrote = false;
 	for (const image of body.querySelectorAll('img')) {
 		const src = image.getAttribute('src')?.trim() ?? '';

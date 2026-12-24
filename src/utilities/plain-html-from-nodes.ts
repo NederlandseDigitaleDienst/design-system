@@ -3,7 +3,7 @@ import { sanitizeUrl } from './url-sanitizer.js';
 
 /** The elements that mean the same in any app you paste in, with the attributes
  *  that go along. Any other element gives only what is in it. */
-const KEPT: Record<string, readonly string[]> = {
+const KEPT_ELEMENTS: Record<string, readonly string[]> = {
 	a: ['href', 'title'], img: ['src', 'alt'], ol: ['start'], td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'],
 	...Object.fromEntries((
 		'h1 h2 h3 h4 h5 h6 p br hr strong b em i u s del ins sub sup mark small q kbd samp var abbr cite '
@@ -14,10 +14,11 @@ const KEPT: Record<string, readonly string[]> = {
 /** What is no text: a control, a drawing, a player. */
 export const SKIPPED = new Set(['style', 'script', 'template', 'button', 'input', 'select', 'textarea', 'svg', 'video', 'audio', 'iframe', 'object', 'nldd-icon']);
 
-const BLOCK_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, hr, ul, ol, dl, blockquote, figure, details, table, pre';
+/** The blocks it keeps by their own name: any other block becomes a `div`. */
+const KEPT_BLOCK_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, hr, ul, ol, dl, blockquote, figure, details, table, pre';
 
 /** What stands apart from the words before and after it. */
-const APART_SELECTOR = `${BLOCK_SELECTOR}, br, div, li, dt, dd, th, td, caption, figcaption, summary`;
+const APART_SELECTOR = `${KEPT_BLOCK_SELECTOR}, br, div, li, dt, dd, th, td, caption, figcaption, summary`;
 
 /**
  * What these nodes say, as HTML without anything of the page: no classes,
@@ -70,18 +71,18 @@ function convert(node: Node): Node | null {
 	if (SKIPPED.has(name) || node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true' || getComputedStyle(node).display === 'none') return null;
 	if (name in COMPONENTS) return COMPONENTS[name](node);
 	if (name === 'pre') return code(node, /\blanguage-([\w+#-]+)/.exec(node.querySelector('code')?.className ?? '')?.[1] ?? '');
-	// Not in KEPT with the rest: in a `pre` it is part of the block above.
+	// Not in KEPT_ELEMENTS with the rest: in a `pre` it is part of the block above.
 	if (name === 'code') return wrap('code', fragmentOf([new Text(codeText(node))]));
 	const content = convertAll(contentOf(node));
 	// The rich text draws the @ in front of a mention.
 	if (node.hasAttribute('data-mention')) content.prepend('@');
 	if ((name === 'b' || name === 'strong') && addsNoWeight(node)) return content;
-	const attributes = KEPT[name];
+	const attributes = KEPT_ELEMENTS[name];
 	if (!attributes) {
 		const inline = node instanceof HTMLSlotElement || /^(inline|contents)/.test(getComputedStyle(node).display);
 		if (!inline) return wrap('div', content);
 		// Inline, and only drawn with boxes: a tag is a word in the sentence.
-		return content.querySelector('div') && !content.querySelector(BLOCK_SELECTOR) ? new Text(content.textContent!.trim()) : content;
+		return content.querySelector('div') && !content.querySelector(KEPT_BLOCK_SELECTOR) ? new Text(content.textContent!.trim()) : content;
 	}
 	const kept = wrap(name, content);
 	if (!(kept instanceof Element)) return kept;
@@ -116,7 +117,7 @@ const COMPONENTS: Record<string, (element: Element) => Node> = {
 
 /** `content` in an element, except that a block does not go into a paragraph. */
 function wrap(name: string, content: DocumentFragment): Element | DocumentFragment {
-	if (name === 'p' && content.querySelector(`${BLOCK_SELECTOR}, div`)) return content;
+	if (name === 'p' && content.querySelector(`${KEPT_BLOCK_SELECTOR}, div`)) return content;
 	const element = document.createElement(name);
 	element.append(content);
 	return element;

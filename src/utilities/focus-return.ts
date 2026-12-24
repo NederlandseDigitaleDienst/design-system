@@ -51,6 +51,24 @@ export function focusAsLastInput(target: HTMLElement, options?: FocusOptions): v
 }
 
 /**
+ * Focuses `element`, which takes no focus otherwise, with `focusAsLastInput`.
+ * It has `tabindex="-1"` only while it has the focus, so a click does not focus
+ * it later. The tabindex stays when the window lost the focus, not the
+ * element, or when `keep` says so.
+ */
+export function focusUntilBlur(element: HTMLElement, options?: FocusOptions, keep?: () => boolean): void {
+	element.tabIndex = -1;
+	const release = (): void => {
+		// The window lost the focus, not the element.
+		if ((element.getRootNode() as Document | ShadowRoot).activeElement === element) return;
+		element.removeEventListener('blur', release);
+		if (!keep?.()) element.removeAttribute('tabindex');
+	};
+	element.addEventListener('blur', release);
+	focusAsLastInput(element, options);
+}
+
+/**
  * Focuses `container`, or else the first element in it that takes the focus: a
  * component of the app can stand in an element around it. Returns whether
  * something did. `focusAsLastInput` decides on the ring.

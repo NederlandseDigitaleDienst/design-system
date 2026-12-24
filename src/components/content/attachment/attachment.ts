@@ -172,19 +172,19 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	/** @internal Whether the sheet with the field for the alt text is open. */
 	@state()
-	_describing = false;
+	_describeSheetOpen = false;
 
 	private _observedName: Element | null = null;
 
 	/** Where the sheet for the alt text is rendered: in `<body>`, as a sheet
 	 *  asks. In the shadow root, its modal dialog left the notifications of the
 	 *  page behind it, inert. */
-	private _sheetRoot: HTMLElement | null = null;
+	private _describeSheetRoot: HTMLElement | null = null;
 
-	/** Whether the sheet is made: on the first press of the alt button, and
+	/** Whether the sheet is made: on the first press of the describe button, and
 	 *  from then on, so it closes with its animation. Not before: a tile of each
 	 *  image would hold a whole sheet with its field and observers. */
-	private _sheetMade = false;
+	private _describeSheetMade = false;
 
 	/** @internal The id of the title in the sheet, which the title bar follows. */
 	readonly _describeTitleId = `attachment-describe-title-${++describeTitles}`;
@@ -196,13 +196,13 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 
 	/** @internal Whether it shows the button for the alt text: on an image
 	 *  only, once it has uploaded. */
-	get _describes(): boolean {
+	get _showsDescribeButton(): boolean {
 		return this.describable && this._showsImage && !this.loading;
 	}
 
 	/** @internal Whether it shows the button that shows the alt text: on an
 	 *  image that has one and is not describable. */
-	get _showsAlt(): boolean {
+	get _showsAltButton(): boolean {
 		return !this.describable && this._showsImage && this.alt.trim() !== '';
 	}
 
@@ -230,8 +230,8 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		super.disconnectedCallback();
 		nameObserver.unobserveAll(this);
 		this._observedName = null;
-		this._describing = false;
-		this._sheetMade = false;
+		this._describeSheetOpen = false;
+		this._describeSheetMade = false;
 		this._renderSheet();
 	}
 
@@ -246,11 +246,11 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		super.willUpdate(changed);
 		// Its sheet goes with it, and would open again by itself when it comes back.
 		if (changed.has('describable') && !this.describable) {
-			this._describing = false;
-			this._sheetMade = false;
+			this._describeSheetOpen = false;
+			this._describeSheetMade = false;
 		}
 		if (changed.has('describable') && this.describable) void loadDescribe();
-		if (this._showsAlt) void loadAlt();
+		if (this._showsAltButton) void loadAlt();
 		this._focused = this.shadowRoot?.activeElement ?? null;
 	}
 
@@ -264,19 +264,19 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	/** Renders the sheet in `<body>` once it is made, while the attachment is
 	 *  describable and on the page, and takes it away otherwise. */
 	private _renderSheet(): void {
-		if (!this._sheetMade || !this.describable || !this.isConnected) {
-			if (!this._sheetRoot) return;
-			render(nothing, this._sheetRoot);
-			this._sheetRoot.remove();
-			this._sheetRoot = null;
+		if (!this._describeSheetMade || !this.describable || !this.isConnected) {
+			if (!this._describeSheetRoot) return;
+			render(nothing, this._describeSheetRoot);
+			this._describeSheetRoot.remove();
+			this._describeSheetRoot = null;
 			return;
 		}
-		if (!this._sheetRoot) {
-			this._sheetRoot = document.createElement('div');
-			this._sheetRoot.style.display = 'contents';
-			document.body.append(this._sheetRoot);
+		if (!this._describeSheetRoot) {
+			this._describeSheetRoot = document.createElement('div');
+			this._describeSheetRoot.style.display = 'contents';
+			document.body.append(this._describeSheetRoot);
 		}
-		render(describeSheetTemplate(this), this._sheetRoot);
+		render(describeSheetTemplate(this), this._describeSheetRoot);
 	}
 
 	override focus(options?: FocusOptions): void {
@@ -338,15 +338,15 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		await loadDescribe();
 		// Made closed and opened after its first render: a sheet that is open as
 		// it comes into the page skips its animation.
-		if (!this._sheetMade) {
-			this._sheetMade = true;
+		if (!this._describeSheetMade) {
+			this._describeSheetMade = true;
 			this._renderSheet();
-			await this._sheetRoot?.querySelector<LitElement>('nldd-sheet')?.updateComplete;
+			await this._describeSheetRoot?.querySelector<LitElement>('nldd-sheet')?.updateComplete;
 		}
 		await this.updateComplete;
 		if (this._field) this._field.value = this.alt;
-		if (this._sheetRoot) carryContext(this._sheetRoot, this);
-		this._describing = true;
+		if (this._describeSheetRoot) carryContext(this._describeSheetRoot, this);
+		this._describeSheetOpen = true;
 		// Held a moment longer, Enter would type line breaks in the field.
 		ignoreHeldKey();
 	};
@@ -357,15 +357,15 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 	 *  it into view, `preventScroll` or not. */
 	_handleDescribeOpen = (): void => {
 		requestAnimationFrame(() => requestAnimationFrame(() => {
-			if (this._describing) this._field?.focusAtEnd({ preventScroll: true });
+			if (this._describeSheetOpen) this._field?.focusAtEnd({ preventScroll: true });
 		}));
 	};
 
 	/** @internal When the button that opened the sheet is gone, because the
 	 *  image failed while it was open, focus goes to what the tile has left. */
 	_handleDescribeClose = (): void => {
-		this._describing = false;
-		const target = this._describes ? undefined : this._focusTarget();
+		this._describeSheetOpen = false;
+		const target = this._showsDescribeButton ? undefined : this._focusTarget();
 		if (target) focusAsLastInput(target);
 	};
 
@@ -374,12 +374,12 @@ export class NLDDAttachment extends withTranslations(LitElement, nlddAttachmentT
 		event.preventDefault();
 		const alt = (this._field?.value ?? '').trim();
 		this.alt = alt;
-		this._describing = false;
+		this._describeSheetOpen = false;
 		this.dispatchEvent(new CustomEvent('describe', { bubbles: true, composed: true, detail: { alt } }));
 	};
 
 	private get _field(): NLDDMultiLineTextField | null {
-		return this._sheetRoot?.querySelector('nldd-multi-line-text-field') ?? null;
+		return this._describeSheetRoot?.querySelector('nldd-multi-line-text-field') ?? null;
 	}
 
 	override render() {

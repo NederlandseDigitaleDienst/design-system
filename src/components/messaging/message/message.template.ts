@@ -6,7 +6,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
 import { dateTimeValue } from '../../../utilities/language-format.js';
 import { MAX_ROWS } from '../../../utilities/embedded-editor.js';
-import { EMOJI, MESSAGE_ACTIONS, RATINGS, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
+import { MESSAGE_ACTIONS, RATINGS, REACTION_EMOJI, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
 
 /** Beside the message they are as light as can be; in the row, the buttons of an answer. */
 function appearanceOf(component: NLDDMessage): 'neutral-base' | 'neutral-transparent' {
@@ -358,7 +358,7 @@ function renderEmoji(component: NLDDMessage): TemplateResult {
 			column-count="6"
 			gap="4"
 		>
-			${EMOJI.map(({ emoji, text }) => html`
+			${REACTION_EMOJI.map(({ emoji, text }) => html`
 				<nldd-toggle-button
 					appearance="neutral-base"
 					size="sm"

@@ -230,7 +230,7 @@ export const messageComposerStyles = css`
 		transition-behavior: allow-discrete;
 	}
 
-	.message-composer__primary-button.is-waiting {
+	.message-composer__primary-button.has-stop-button {
 		width: auto;
 	}
 

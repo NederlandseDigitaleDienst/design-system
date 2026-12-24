@@ -141,50 +141,32 @@ import type { NLDDMessenger } from '../messenger/messenger.js';
 import '../message/message.js';
 import '../message-list-marker/message-list-marker.js';
 import { parseDateTime } from '../../../utilities/language-format.js';
-import { focusAsLastInput, focusIsNowhere } from '../../../utilities/focus-return.js';
+import { focusAsLastInput, focusIsNowhere, focusUntilBlur } from '../../../utilities/focus-return.js';
 import { isWithin } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { SAID_FOR_MS, sayAgain } from '../../../utilities/live-region.js';
 import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
 
 
-// # Constants
+// # Messages
 
-/** A message within this time of the one before, by the same author, continues it. */
-const CONTINUE_WITHIN_MS = 5 * 60 * 1000;
-/** How far below the view the end of the latest message may be and still
- *  count as being at it: about a line, so a small scroll keeps following. */
-const AT_END_PX = 24;
-/** How close to the start asks for older messages. */
-const NEAR_START_PX = 200;
-/** How long nothing changes size before the list looks whether it is full: a
- *  message is low until its text is drawn. */
-const AT_REST_MS = 100;
-/** How long nothing scrolls before a scroll to a message counts as stopped. */
-const STOPPED_MS = 200;
-/** How long after a wheel, a finger or a key the list leaves the scroll to the
- *  reader. */
-const HANDS_OFF_MS = 300;
-/** How long after one step of an answer a screen reader hears the next. */
-const STATUS_EVERY_MS = 3000;
-/** How long after a message is drawn anew a scroll up can come from that. */
-const REDRAWN_MS = 100;
-/** The attributes of a message that change how it groups, what is heard, or
- *  where the reader goes: an `unsent` message that arrives after all. */
-const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'busy-text', 'hidden', 'unsent'];
+const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
+/** Whether it stands for someone who is typing, or an answer of which no text came yet. */
+const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (el.hidden || !el._hasText);
+
+
+// # Keys and clicks
 
 /** The keys that scroll the list. */
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 /** The keys that scroll it up, with Shift+Space. */
 const UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
 
-/** Where an element of the conversation stood in the scroller. */
-interface Place {
-	scroller: Element;
-	scrollTop: number;
-	element: Element;
-	offset: number;
-}
+
+// # Going to a message
+
+/** How long nothing scrolls before a scroll to a message counts as stopped. */
+const STOPPED_MS = 200;
 
 /** The message it scrolls to, and where that scroll ends. */
 interface Going {
@@ -195,11 +177,52 @@ interface Going {
 	start: boolean;
 }
 
-const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
+
+// # The pane
+
+/** How long nothing changes size before the list looks whether it is full: a
+ *  message is low until its text is drawn. */
+const AT_REST_MS = 100;
+/** The attributes of a message that change how it groups, what is heard, or
+ *  where the reader goes: an `unsent` message that arrives after all. */
+const WATCHED_ATTRIBUTES = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'busy-text', 'hidden', 'unsent'];
+
+
+// # Following the reader
+
+/** How far below the view the end of the latest message may be and still
+ *  count as being at it: about a line, so a small scroll keeps following. */
+const AT_END_PX = 24;
+/** How close to the start asks for older messages. */
+const NEAR_START_PX = 200;
+/** How long after a wheel, a finger or a key the list leaves the scroll to the
+ *  reader. */
+const HANDS_OFF_MS = 300;
+/** How long after a message is drawn anew a scroll up can come from that. */
+const REDRAWN_MS = 100;
+
+/** Where an element of the conversation stood in the scroller. */
+interface Place {
+	scroller: Element;
+	scrollTop: number;
+	element: Element;
+	offset: number;
+}
+
 /** Whether it is a message there is something to read of: not someone typing. */
 const isReadable = (el: Element): boolean => isMessage(el) && !el.busy && !el.hidden;
-/** Whether it stands for someone who is typing, or an answer of which no text came yet. */
-const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (el.hidden || !el._hasText);
+
+
+// # Incoming messages
+
+/** How long after one step of an answer a screen reader hears the next. */
+const STATUS_EVERY_MS = 3000;
+
+
+// # Grouping
+
+/** A message within this time of the one before, by the same author, continues it. */
+const CONTINUE_WITHIN_MS = 5 * 60 * 1000;
 
 
 // # Typing
@@ -207,11 +230,11 @@ const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (el.hidde
 /** How long a message of someone who is typing takes to grow in or out. */
 const RESIZE_MS = 200;
 /** What the room above a message is multiplied by: 0 to 1 as it grows in. */
-const GAP_SCALE = '--_message-list-item-gap-scale';
+const GAP_SCALE_PROPERTY = '--_message-list-item-gap-scale';
 
 // Registered once for the document, so the room can grow with the height.
 try {
-	CSS.registerProperty({ name: GAP_SCALE, syntax: '<number>', inherits: false, initialValue: '1' });
+	CSS.registerProperty({ name: GAP_SCALE_PROPERTY, syntax: '<number>', inherits: false, initialValue: '1' });
 } catch {
 	// Already registered by another copy of this module.
 }
@@ -276,6 +299,9 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** @internal */
 	@query('.message-list__items')
 	_items!: HTMLElement;
+
+
+	// # Lifecycle
 
 	constructor() {
 		super();
@@ -615,15 +641,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (to) this._moveFocusTo(to);
 		else if (!this._focusStop()) {
 			// Nothing in it takes the focus: the list itself does, until it leaves.
-			this.tabIndex = -1;
-			const release = (): void => {
-				// The window lost the focus, not the list.
-				if ((this.getRootNode() as Document | ShadowRoot).activeElement === this) return;
-				this.removeEventListener('blur', release);
-				this.removeAttribute('tabindex');
-			};
-			this.addEventListener('blur', release);
-			focusAsLastInput(this, { preventScroll: true });
+			focusUntilBlur(this, { preventScroll: true });
 		}
 	}
 
@@ -935,7 +953,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _watch(): void {
 		this._mutations?.disconnect();
 		this._mutations = new MutationObserver(this._handleMutations);
-		this._mutations.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: WATCHED, attributeOldValue: true });
+		this._mutations.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: WATCHED_ATTRIBUTES, attributeOldValue: true });
 		this._resize?.disconnect();
 		this._resize = new ResizeObserver(this._handleResize);
 		this._resize.observe(this._items);
@@ -1454,7 +1472,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _emptyTimer = 0;
 
 	/** What the live region said last, and whether it went with a no-break space. */
-	private _last = { said: '', again: false };
+	private _lastSaid = { said: '', again: false };
 
 	/** Puts `texts` in the live region. The same as the last gets a no-break
 	 *  space on its last text, or loses it: two messages that say "Oké" are two
@@ -1462,7 +1480,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _say(texts: string[]): void {
 		if (!texts.length) return;
 		const said = texts.join('\n');
-		const space = sayAgain(said, this._last).slice(said.length);
+		const space = sayAgain(said, this._lastSaid).slice(said.length);
 		this._announcements = [...texts.slice(0, -1), `${texts.at(-1)}${space}`];
 		// Said once: the message itself stands above it, and stays news no longer.
 		clearTimeout(this._emptyTimer);
@@ -1534,8 +1552,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	 *  reduced motion it gets nothing, and comes and goes at once. */
 	_resizeTyping(message: NLDDMessage, growing: boolean): Animation | null {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-		const open = { height: `${message.getBoundingClientRect().height}px`, overflow: 'clip', [GAP_SCALE]: '1' };
-		const shut = { height: '0px', overflow: 'clip', [GAP_SCALE]: '0' };
+		const open = { height: `${message.getBoundingClientRect().height}px`, overflow: 'clip', [GAP_SCALE_PROPERTY]: '1' };
+		const shut = { height: '0px', overflow: 'clip', [GAP_SCALE_PROPERTY]: '0' };
 		return message.animate(growing ? [shut, open] : [open, shut], { duration: RESIZE_MS, easing: growing ? 'ease-out' : 'ease-in', fill: growing ? 'none' : 'forwards' });
 	}
 }

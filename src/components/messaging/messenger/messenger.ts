@@ -86,7 +86,7 @@ import { messengerStyles } from './messenger.styles.js';
 import { messengerTemplate } from './messenger.template.js';
 import type { NLDDMessageList } from '../message-list/message-list.js';
 import type { NLDDMessage } from '../message/message.js';
-import { focusAsLastInput, focusFirstWithin, focusIsNowhere } from '../../../utilities/focus-return.js';
+import { focusFirstWithin, focusIsNowhere, focusUntilBlur } from '../../../utilities/focus-return.js';
 import { findScrollModeProvider, inOverlay, whenScrollModeProviderDefined } from '../../../utilities/scroll-mode-controller.js';
 import type { ScrollModeProvider } from '../../../utilities/scroll-mode-controller.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
@@ -95,18 +95,21 @@ import '../message-list/message-list.js';
 export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
 
 
-// # Constants
+// # Status line
+
+/** How long it reconnects before the line says it cannot connect. */
+const RECONNECTING_FAILS_AFTER_MS = 10_000;
+/** How long the line says the connection is back. */
+const RECONNECTED_SHOWS_FOR_MS = 3_000;
+
+
+// # Layout
 
 /** A screen this low has no room for the messages and the field apart: every phone
  *  in landscape. In rem, as the breakpoints are. */
 const LOW_SCREEN_QUERY = '(max-height: 30rem)';
 /** The same for a messenger that is this low on a higher screen. */
 const LOW_HEIGHT_PX = 240;
-
-/** How long it reconnects before the line says it cannot connect. */
-const RECONNECTING_FAILS_AFTER_MS = 10_000;
-/** How long the line says the connection is back. */
-const RECONNECTED_SHOWS_FOR_MS = 3_000;
 
 
 // # nldd-messenger
@@ -150,6 +153,9 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	@query('.messenger__footer')
 	private _footer!: HTMLElement;
+
+
+	// # Lifecycle
 
 	constructor() {
 		super();
@@ -301,16 +307,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _focusConversation(): void {
 		if (this._list?._focusStop()) return;
 		// Only while it has the focus: a click in the messenger would focus it too.
-		const frame = this._frame;
-		frame.tabIndex = -1;
-		const release = (): void => {
-			// The window lost the focus, not the messenger.
-			if (this.shadowRoot?.activeElement === frame) return;
-			frame.removeEventListener('blur', release);
-			frame.removeAttribute('tabindex');
-		};
-		frame.addEventListener('blur', release);
-		focusAsLastInput(frame, { preventScroll: true });
+		focusUntilBlur(this._frame, { preventScroll: true });
 	}
 
 
@@ -423,10 +420,10 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (!this._holds) return;
 		// Only the composer's own: the `send` of an editor in it is a request the
 		// composer may still turn down, as empty, invalid or too long.
-		// It can stand in the shadow root of an element of the app.
 		const path = event.composedPath();
 		if ((path[0] as Element).localName !== 'nldd-message-composer') return;
 		const footer = this._slotted('footer');
+		// It can stand in the shadow root of an element of the app.
 		if (!footer || !path.includes(footer)) return;
 		event.preventDefault();
 		event.stopPropagation();

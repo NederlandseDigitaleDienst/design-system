@@ -1,6 +1,7 @@
 import type { EditorState } from '@codemirror/state';
 import { CODE_BLOCK_NODES, enclosingNamed } from './rich-text-editor.syntax.js';
 import { ITEM_RE, itemsAbove } from './rich-text-editor.list-input.js';
+import { ITEM_LINE_RE } from './rich-text-editor.outgoing.js';
 
 /* Pasted text, made into the markdown it looks like. Applies when the paste
  * lands at the start of a line (or on an empty list item), never in a code
@@ -23,7 +24,9 @@ import { ITEM_RE, itemsAbove } from './rich-text-editor.list-input.js';
 const GLYPH_RE = /^([ \t]*)(?:[•◦▪‣·]|o(?=\t))[ \t]+/;
 // A markdown marker with a tab after it, as a word processor writes a number.
 const TABBED_MARKER_RE = /^([ \t]*)([-*+]|\d{1,9}[.)])\t+/;
-const EMPTY_ITEM_RE = /^( *)([-*+]|\d{1,9}[.)]) $/;
+/** The text before the caret on an empty list item: the indent, the marker
+ *  and one space. */
+const EMPTY_ITEM_BEFORE_CARET_RE = /^( *)([-*+]|\d{1,9}[.)]) $/;
 const FENCE_RE = /^ *(`{3,}|~{3,})/;
 
 /** The start of a block: a heading, quote, table, code block or list. */
@@ -49,12 +52,12 @@ export function onLinesOfItsOwn(state: EditorState, markdown: string): string {
 	const before = line.text.slice(0, from - line.from);
 	const after = end.text.slice(to - end.from);
 	const list = /^(?:[-*+]|\d{1,9}[.)])[ \t]/.test(first);
-	if (EMPTY_ITEM_RE.test(before)) return list ? markdown : lines.map((text, index) => (index && text ? ' '.repeat(before.length) + text : text)).join('\n');
+	if (EMPTY_ITEM_BEFORE_CARET_RE.test(before)) return list ? markdown : lines.map((text, index) => (index && text ? ' '.repeat(before.length) + text : text)).join('\n');
 	// Text before it on this line, or right above it.
 	const textBefore = before.trim() !== '' || (!before && line.number > 1 && state.doc.line(line.number - 1).text.trim() !== '');
 	const textAfter = after.trim() !== '' || (!after && end.number < state.doc.lines && state.doc.line(end.number + 1).text.trim() !== '');
 	// The list goes on in an item under it, which stays tight.
-	const itemBelow = end.number < state.doc.lines && /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/.test(state.doc.line(end.number + 1).text);
+	const itemBelow = end.number < state.doc.lines && ITEM_LINE_RE.test(state.doc.line(end.number + 1).text);
 	if (startsBlock && list && before.trim() && !after.trim() && markdown.includes('\n')) return textAfter && endsBlock && !itemBelow ? `${markdown}\n` : markdown;
 	const apart = first.startsWith('|');
 	const head = startsBlock && textBefore ? (before.trim() ? '\n' : '') + (apart ? '\n' : '') : '';
@@ -89,7 +92,7 @@ export function planPaste(state: EditorState, text: string): PastePlan | null {
 	const code = enclosingNamed(state, from, 1, CODE_BLOCK_NODES) ?? enclosingNamed(state, line.from, 1, CODE_BLOCK_NODES);
 	if (code && code.from < from) return null;
 	const before = line.text.slice(0, from - line.from);
-	const emptyItem = EMPTY_ITEM_RE.exec(before);
+	const emptyItem = EMPTY_ITEM_BEFORE_CARET_RE.exec(before);
 	// After the text at the end of a line, only a list applies: it starts on the next line.
 	const afterText = !emptyItem && before.trim() !== '';
 	if (afterText && (from !== line.to || state.doc.lineAt(to).to !== to)) return null;

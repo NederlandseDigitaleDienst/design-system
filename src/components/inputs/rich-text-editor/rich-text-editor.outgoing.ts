@@ -33,7 +33,7 @@ const HEADINGS_RE = /^ATXHeading[1-6]$/;
  *  heading, but the editor shows a bullet, and that is what was meant. */
 const EMPTY_ITEM_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?$/;
 /** A line that starts a list item of its own. */
-const ITEM_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
+export const ITEM_LINE_RE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
 
 /** The changes that make the text ready to send, in one set, or null when
  *  there is nothing to change. Each step reads the text the step before it
@@ -167,7 +167,7 @@ function itemText(state: EditorState, at: number, end: number): { from: number }
 	if (!node) {
 		const below = state.doc.lineAt(end).number < state.doc.lines ? state.doc.lineAt(end + 1) : null;
 		const indent = below ? /^[ \t]+(?=\S)/.exec(below.text) : null;
-		return below && indent && !ITEM_RE.test(below.text) ? { from: below.from + indent[0].length } : null;
+		return below && indent && !ITEM_LINE_RE.test(below.text) ? { from: below.from + indent[0].length } : null;
 	}
 	const task = node?.getChild('Task');
 	if (task && task.to > end) {

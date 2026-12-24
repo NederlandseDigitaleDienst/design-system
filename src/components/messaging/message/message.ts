@@ -224,7 +224,7 @@ import { langOf } from '../../../utilities/context-carry.js';
 import { dateTimeValue, timeText } from '../../../utilities/language-format.js';
 import { copyToClipboard, isClipboardAvailable, COPY_TOUCH_DURATION_MS, CopyButtonController } from '../../../utilities/clipboard.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
-import { focusAsLastInput, focusIsFree, focusIsNowhere } from '../../../utilities/focus-return.js';
+import { focusAsLastInput, focusIsFree, focusIsNowhere, focusUntilBlur } from '../../../utilities/focus-return.js';
 import { ancestorsAcross } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
@@ -237,7 +237,7 @@ import { hasMarkup, toMarkdown } from '../../../utilities/markdown-from-html.js'
 import { toPlainHtml, toPlainText } from '../../../utilities/plain-html-from-nodes.js';
 import { attachmentName, slottedAttachments } from '../../../utilities/attachment-slot.js';
 import { nlddMessageTranslations } from './message.i18n.js';
-import { AS_BUTTON, EMOJI, MESSAGE_ACTIONS, ORDER, PLACES_IN_ROW, RATINGS, type Key, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, reactionsConverter, toggleReaction } from './message.actions.js';
+import { ACTION_ORDER, BUTTON_ACTIONS, MESSAGE_ACTIONS, PLACES_IN_ROW, RATINGS, REACTION_EMOJI, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, type TranslationKey, reactionsConverter, toggleReaction } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
@@ -391,7 +391,7 @@ interface MetadataFit {
  * text and the width, which a message watches itself. An update of anything
  * else, such as the focus in it, measures nothing.
  */
-const MEASURED = new Set<PropertyKey>([
+const MEASURED_PROPERTIES = new Set<PropertyKey>([
 	'variant', '_listVariant', 'outgoing', 'author', 'authorRole', 'ai', 'datetime', 'edited', 'deleted',
 	'busy', 'editing', 'unsent', 'continued', 'actions', 'showActions', 'translations',
 	'_hidesAuthor', '_hidesAvatar', '_hasAvatar', '_hasText', '_hasQuote', '_hasAttachments', '_menuItems',
@@ -580,7 +580,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		this._listed = listed;
 		// Only as it comes in: a move does not grow it from nothing again.
-		if (this.busy && !this.hidden && !this.hasUpdated) void this._open();
+		if (this.busy && !this.hidden && !this.hasUpdated) void this._growIn();
 		this._held = Boolean((this.closest<NLDDMessenger>('nldd-messenger') ?? this._list?._messenger)?._holds);
 		this._hiddenObserver = new MutationObserver(this._handleHidden);
 		this._hiddenObserver.observe(this, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
@@ -659,7 +659,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._watchWidth();
 		this._watchText();
 		// A bare requestUpdate, such as from the translations or a move, too.
-		if (!changed.size || [...changed.keys()].some((key) => MEASURED.has(key))) this._scheduleMeasure();
+		if (!changed.size || [...changed.keys()].some((key) => MEASURED_PROPERTIES.has(key))) this._scheduleMeasure();
 		if (changed.has('variant') || changed.has('_listVariant')) this._fitRichText();
 		if (changed.has('_pointed')) styleState(this, 'pointed', this._pointed);
 		// Read by the list, which raises it as long as its actions show: a browser
@@ -776,17 +776,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		// Only while it has the focus: a tap on the message would focus it too.
 		// The stop of a list keeps its own.
-		if (!article.hasAttribute('tabindex')) {
-			article.tabIndex = -1;
-			const release = (): void => {
-				// The window lost the focus, not the message.
-				if (this.shadowRoot?.activeElement === article) return;
-				article.removeEventListener('blur', release);
-				if (!this._tabStop) article.removeAttribute('tabindex');
-			};
-			article.addEventListener('blur', release);
-		}
-		focusAsLastInput(article, options);
+		if (article.hasAttribute('tabindex')) focusAsLastInput(article, options);
+		else focusUntilBlur(article, options, () => this._tabStop);
 	}
 
 	/** Where the focus goes after the update: read in willUpdate, or set as
@@ -1167,25 +1158,25 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 				this._resizing?.cancel();
 				this._setLingering(false);
 			} else if (this.busy) {
-				void this._open();
+				void this._growIn();
 			}
 			return;
 		}
 		if (!this.busy) return;
 		this._setLingering(true);
-		this._lingerTimer = window.setTimeout(() => this._close(), LINGER_MS);
+		this._lingerTimer = window.setTimeout(() => this._shrinkOut(), LINGER_MS);
 	}
 
 	/** Grows in, once it has rendered. Not with text in it, such as an answer
 	 *  that was coming when the conversation opened: the list looks where to
 	 *  open while it would still be small. */
-	private async _open(): Promise<void> {
+	private async _growIn(): Promise<void> {
 		await this.updateComplete;
 		if (this.hidden || this._hasText || !this.isConnected) return;
 		this._resizing = this._list?._resizeTyping(this, true) ?? undefined;
 	}
 
-	private _close(): void {
+	private _shrinkOut(): void {
 		const closing = this._list?._resizeTyping(this, false);
 		this._resizing = closing ?? undefined;
 		if (!closing) {
@@ -1442,7 +1433,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	get _actionList(): MessageAction[] {
 		if (this._isUnsent || this.deleted) return [];
 		const named = new Set((this.actions ?? '').split(/\s+/));
-		return ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
+		return ACTION_ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
 	}
 
 	/**
@@ -1457,7 +1448,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	get _actionLayout(): MessageActionLayout {
 		const list = this._actionList;
 		if (!this.showActions) {
-			const button = (action: MessageAction) => AS_BUTTON.has(action) && action !== 'rate';
+			const button = (action: MessageAction) => BUTTON_ACTIONS.has(action) && action !== 'rate';
 			const beside: MessageAction[] = list.filter((action) => action === 'react');
 			const rest = list.filter((action) => action !== 'react');
 			if (rest.length === 1 && !this._appMenuItems.length && button(rest[0])) beside.push(rest[0]);
@@ -1465,7 +1456,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 			return { buttons: beside, menu, more: menu.length > 0 || this._appMenuItems.length > 0 };
 		}
 		const width = (action: MessageAction) => (action === 'rate' ? 2 : 1);
-		let buttons = list.filter((action) => AS_BUTTON.has(action));
+		let buttons = list.filter((action) => BUTTON_ACTIONS.has(action));
 		const needsMenu = () => list.length > buttons.length || this._appMenuItems.length > 0;
 		const taken = buttons.reduce((sum, action) => sum + width(action), 0);
 		if (taken + (needsMenu() ? 1 : 0) > PLACES_IN_ROW) {
@@ -1584,7 +1575,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** An entry of the menu for `action`, which does nothing once the message no
 	 *  longer offers it, such as after it was deleted. */
-	private _menuItem(action: MessageAction, text: Key, icon: string, run: () => void, selected?: boolean): HTMLElement {
+	private _menuItem(action: MessageAction, text: TranslationKey, icon: string, run: () => void, selected?: boolean): HTMLElement {
 		const item = document.createElement('nldd-menu-item');
 		item.setAttribute('text', this._t(text));
 		if (selected === undefined) item.setAttribute('icon', icon);
@@ -1698,7 +1689,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal The name of an emoji: that of one of the six, or the emoji itself. */
 	_emojiName(emoji: string): string {
-		const known = EMOJI.find((entry) => entry.emoji === emoji);
+		const known = REACTION_EMOJI.find((entry) => entry.emoji === emoji);
 		return known ? this._t(known.text) : emoji;
 	}
 

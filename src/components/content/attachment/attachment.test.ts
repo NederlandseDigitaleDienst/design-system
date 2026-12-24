@@ -374,7 +374,7 @@ describe('nldd-attachment', () => {
 			expect(field().value).toBe('Een vlinder');
 			field().value = 'Iets anders';
 			sheet().hide();
-			await vi.waitFor(() => expect(el._describing).toBe(false));
+			await vi.waitFor(() => expect(el._describeSheetOpen).toBe(false));
 			await open();
 			expect(field().value).toBe('Een vlinder');
 			expect(el.alt).toBe('Een vlinder');
@@ -487,7 +487,7 @@ describe('nldd-attachment', () => {
 			el.invalid = true;
 			await el.updateComplete;
 			sheet().hide();
-			await vi.waitFor(() => expect(el._describing).toBe(false));
+			await vi.waitFor(() => expect(el._describeSheetOpen).toBe(false));
 			expect(el.shadowRoot!.activeElement).toBe($('.attachment__dismiss-button nldd-icon-button'));
 		});
 	});

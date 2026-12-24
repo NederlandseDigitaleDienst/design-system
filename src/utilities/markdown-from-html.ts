@@ -12,19 +12,22 @@ import {
 	withoutMarkers,
 } from './markdown-escape.js';
 
-const BLOCK = new Set((
+/** The elements HTML draws as a block, which start on a line of their own. */
+const BLOCK_ELEMENTS = new Set((
 	'address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 '
 	+ 'header hr li main nav ol p pre section summary table ul'
 ).split(' '));
 
-const BLOCK_SELECTOR = [...BLOCK].join(', ');
+/** Any of the block elements, as a selector. */
+const BLOCK_SELECTOR = [...BLOCK_ELEMENTS].join(', ');
 
 const SIGNS: Record<string, string> = { strong: '**', b: '**', em: '*', i: '*', s: '~~', del: '~~', mark: '==' };
 
-const CODE = new Set(['code', 'kbd', 'samp']);
+/** The elements that Markdown writes as inline code. */
+const CODE_ELEMENTS = new Set(['code', 'kbd', 'samp']);
 
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
-const isBlock = (node: Node): node is Element => isElement(node) && BLOCK.has(node.localName);
+const isBlock = (node: Node): node is Element => isElement(node) && BLOCK_ELEMENTS.has(node.localName);
 /** Runs of white space as HTML collapses them, to one space. */
 const collapseSpaces = (text: string): string => text.replace(/[ \t\r\n\f]+/g, ' ');
 
@@ -108,7 +111,7 @@ export function codeText(element: Element): string {
 // # The copy it writes
 
 /** What writes something of its own, or holds a table, a list or a task. */
-const KEPT_ELEMENTS = new Set([...Object.keys(SIGNS), ...CODE, 'br', 'q', 'img', 'input', 'li', 'dt', 'dd', 'summary', 'details',
+const KEPT_ELEMENTS = new Set([...Object.keys(SIGNS), ...CODE_ELEMENTS, 'br', 'q', 'img', 'input', 'li', 'dt', 'dd', 'summary', 'details',
 	'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'colgroup', 'col']);
 
 /** A copy without the elements around text that write nothing, as a `<span>`,
@@ -150,7 +153,7 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 		}
 		const outer = SIGNS[name] !== undefined ? element.parentElement?.closest(sameSign(element)) : null;
 		const inSame = Boolean(outer && copy.contains(outer) && !aroundBlocks(outer));
-		if (!inSame && (BLOCK.has(name) || KEPT_ELEMENTS.has(name) || (name === 'a' && element.hasAttribute('href')))) continue;
+		if (!inSame && (BLOCK_ELEMENTS.has(name) || KEPT_ELEMENTS.has(name) || (name === 'a' && element.hasAttribute('href')))) continue;
 		element.replaceWith(...element.childNodes);
 	}
 	copy.normalize();
@@ -180,7 +183,7 @@ function pushDown(element: Element): void {
 			run = [];
 		};
 		for (const child of [...parent.childNodes]) {
-			if (isElement(child) && (BLOCK.has(child.localName) || child.querySelector(BLOCK_SELECTOR))) {
+			if (isElement(child) && (BLOCK_ELEMENTS.has(child.localName) || child.querySelector(BLOCK_SELECTOR))) {
 				flush();
 				if (child.localName !== 'pre') wrapRuns(child);
 			} else run.push(child);
@@ -270,7 +273,7 @@ function block(element: Element, escape: boolean): string[] {
 					// that starts with a number.
 					let first: Node | undefined = part;
 					do first = [...first.childNodes].find((node) => isElement(node) || node.textContent?.trim());
-					while (first && isElement(first) && BLOCK.has(first.localName) && !['ul', 'ol', 'dl'].includes(first.localName));
+					while (first && isElement(first) && BLOCK_ELEMENTS.has(first.localName) && !['ul', 'ol', 'dl'].includes(first.localName));
 					const list = first !== undefined && isElement(first) && ['ul', 'ol', 'dl'].includes(first.localName);
 					terms.at(-1)!.descriptions.push({ text, list });
 				}
@@ -422,11 +425,11 @@ function inline(nodes: Iterable<Node>, escape: boolean, inBrackets = false, touc
 				const content = inline(children, escape, inBrackets, { start: inner, end: inner, following, wrapStart: true, wrapEnd: true }, within);
 				text = escape ? signed(content, sign, underscore, inBrackets) : aroundEachParagraph(content, sign);
 			}
-		} else if (isElement(node) && CODE.has(node.localName)) {
+		} else if (isElement(node) && CODE_ELEMENTS.has(node.localName)) {
 			// A code span is one line. Code right after code is one span: two would
 			// read as one with a run of backticks in it.
 			let code = codeText(node);
-			while (all[index + 1] && isElement(all[index + 1]) && CODE.has((all[index + 1] as Element).localName)) code += codeText(all[index += 1] as Element);
+			while (all[index + 1] && isElement(all[index + 1]) && CODE_ELEMENTS.has((all[index + 1] as Element).localName)) code += codeText(all[index += 1] as Element);
 			text = codeSpan(code.replace(/\n/g, ' '));
 		} else {
 			if (node.nodeType === Node.TEXT_NODE) {
