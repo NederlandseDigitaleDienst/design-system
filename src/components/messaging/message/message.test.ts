@@ -283,15 +283,14 @@ describe('nldd-message', () => {
 				expect(messages.every(metadataInline)).toBe(true);
 			});
 
-			it('does not measure again for an update that moves nothing, such as the pointer over it', async () => {
+			it('does not measure again for an update that moves nothing, such as the focus in it', async () => {
 				el = await fixture<NLDDMessage>('<nldd-message lang="nl" author="Anouk" datetime="2026-12-10T14:32"><p style="margin: 0">Hallo</p></nldd-message>');
 				await waitForUpdate(el);
 				await frames();
 				const measure = vi.spyOn(Message().prototype, '_measureMetadata');
-				el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+				el._focusIn = true;
 				await waitForUpdate(el);
-				expect(el._pointerIn).toBe(true);
-				el.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+				el._focusIn = false;
 				await waitForUpdate(el);
 				await frames();
 				expect(measure).not.toHaveBeenCalled();

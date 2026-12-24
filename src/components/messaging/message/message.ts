@@ -389,7 +389,7 @@ interface MetadataFit {
 /**
  * What the metadata of a bubble and the line it stands on depend on, besides the
  * text and the width, which a message watches itself. An update of anything
- * else, such as the pointer over it, measures nothing.
+ * else, such as the focus in it, measures nothing.
  */
 const MEASURED = new Set<PropertyKey>([
 	'variant', '_listVariant', 'outgoing', 'author', 'authorRole', 'ai', 'datetime', 'edited', 'deleted',
@@ -543,8 +543,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		super();
 		this.addEventListener('pointerdown', this._handlePointerDown);
 		this.addEventListener('click', this._handleClick);
-		this.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') this._pointerIn = true; });
-		this.addEventListener('pointerleave', () => { this._pointerIn = false; });
 		this.addEventListener('focusin', (event) => {
 			this._focusIn = !isPointerMode();
 			// A link in the part that is cut off is not in view. Only the text: not
@@ -607,9 +605,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		this._hiddenObserver = null;
 		clearTimeout(this._pointTimer);
 		this._pointed = false;
-		// A removed element gets no pointerleave, its menu no toggle, and in
-		// WebKit and Gecko its focus no focusout: moved, it would stay lit.
-		this._pointerIn = false;
+		// A removed element gets no toggle of its menu, and in WebKit and Gecko
+		// its focus no focusout: moved, it would stay lit.
 		this._focusIn = false;
 		this._menuOpen = false;
 		clearTimeout(this._lingerTimer);
@@ -1382,10 +1379,6 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 
 	// # Showing the actions
-
-	/** @internal Whether a mouse or a pen is over the message. */
-	@state()
-	_pointerIn = false;
 
 	/**
 	 * @internal Whether the keyboard brought the focus into the message. A
