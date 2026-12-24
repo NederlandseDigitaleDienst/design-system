@@ -819,6 +819,27 @@ describe('nldd-message-list', () => {
 		await vi.waitFor(() => expect(button().hidden).toBe(true));
 	});
 
+	it('finds the place of a reader near the newest message without measuring the whole conversation', async () => {
+		await make(Array.from({ length: 150 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const all = messages();
+		scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - 200;
+		scroller().dispatchEvent(new Event('scroll'));
+		await frame();
+		const first = (top = scroller().getBoundingClientRect().top) => all.find((child) => child.getBoundingClientRect().bottom > top)!;
+		const before = first();
+		const at = Math.round(before.getBoundingClientRect().top);
+		const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect');
+		// A message above the view grows: the view keeps the reader where they were.
+		all[10].querySelector('p')?.remove();
+		all[10].insertAdjacentHTML('beforeend', '<p style="height: 120px; margin: 0">Langer</p>');
+		await frame();
+		await frame();
+		const measured = rect.mock.contexts.filter((context) => all.includes(context as NLDDMessage)).length;
+		rect.mockRestore();
+		expect(Math.round(before.getBoundingClientRect().top)).toBe(at);
+		expect(measured).toBeLessThan(40);
+	});
+
 	it('keeps the place of a reader who scrolled back while it is hidden', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		scroller().scrollTop = 100;
@@ -1440,18 +1461,28 @@ describe('nldd-message-list', () => {
 	});
 
 	it('asks for older messages past a first child that is hidden', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		onTestFinished(() => { vi.useRealTimers(); });
 		el = await fixture<NLDDMessageList>('<nldd-message-list accessible-label="Gesprek" scrollable style="height: 300px"></nldd-message-list>');
 		const more = vi.fn();
 		el.addEventListener('load-more', more);
 		el.innerHTML = `<nldd-message author="Noor" busy hidden></nldd-message>${message('Anouk', 'Een')}`;
-		await new Promise((resolve) => setTimeout(resolve, 200));
+		await frame();
+		await frame();
+		vi.advanceTimersByTime(200);
 		expect(more).toHaveBeenCalledTimes(1);
 		// It looks for no message, and still says so in the same shape.
 		expect((more.mock.calls[0][0] as CustomEvent).detail).toEqual({ id: '' });
 	});
 
 	it('asks for older messages until they fill the list, and opens at the latest', async () => {
-		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		onTestFinished(() => { vi.useRealTimers(); });
+		const rest = async () => {
+			await frame();
+			await frame();
+			vi.advanceTimersByTime(200);
+		};
 		await make('');
 		const more = vi.fn();
 		el.addEventListener('load-more', more);
@@ -1476,7 +1507,13 @@ describe('nldd-message-list', () => {
 	});
 
 	it('asks again for another conversation the app puts in its place', async () => {
-		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		onTestFinished(() => { vi.useRealTimers(); });
+		const rest = async () => {
+			await frame();
+			await frame();
+			vi.advanceTimersByTime(200);
+		};
 		await make('');
 		const more = vi.fn();
 		el.addEventListener('load-more', more);
@@ -1503,7 +1540,13 @@ describe('nldd-message-list', () => {
 	});
 
 	it('grows with its messages without scrollable, and leaves the scrolling to the page', async () => {
-		const rest = () => new Promise((resolve) => setTimeout(resolve, 200));
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		onTestFinished(() => { vi.useRealTimers(); });
+		const rest = async () => {
+			await frame();
+			await frame();
+			vi.advanceTimersByTime(200);
+		};
 		const many = Array.from({ length: 8 }, (_, i) => message('Anouk', `Bericht ${i}`)).join('');
 		const wrap = await fixture<HTMLElement>(`<div><div style="height: 400px"></div><nldd-message-list accessible-label="Gesprek">${many}</nldd-message-list><div style="height: 2000px"></div></div>`);
 		el = wrap.querySelector('nldd-message-list')!;
@@ -1580,6 +1623,19 @@ describe('nldd-message-list', () => {
 		el.insertAdjacentHTML('afterbegin', message('Anouk', 'Ouder'));
 		await frame();
 		expect(announcer()).toBe('Bram: Hoi daar');
+	});
+
+	it('makes the same words of a second message new for VoiceOver, with a no-break space', async () => {
+		await make(message('Anouk', 'Een'));
+		const said = () => el.shadowRoot!.querySelector('.message-list__announcer')!.textContent!.replace(/^\s+|[ \n\t]+$/g, '');
+		const texts: string[] = [];
+		for (const text of ['Oké', 'Oké', 'Oké']) {
+			el.insertAdjacentHTML('beforeend', message('Bram', text));
+			await frame();
+			await frame();
+			texts.push(said());
+		}
+		expect(texts).toEqual(['Bram: Oké', 'Bram: Oké\u00a0', 'Bram: Oké']);
 	});
 
 	it('says of a new message that an AI made it, and the role of its author, as its header does', async () => {
@@ -1815,16 +1871,22 @@ describe('nldd-message-list', () => {
 
 	it('follows again after a key up when nothing scrolls and nothing comes', async () => {
 		await make(message('Anouk', 'Kort'));
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+		onTestFinished(() => { vi.useRealTimers(); });
 		scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
-		await new Promise((resolve) => setTimeout(resolve, 400));
+		vi.advanceTimersByTime(400);
+		vi.useRealTimers();
 		el.insertAdjacentHTML('beforeend', message('Anouk', 'Nog een'));
 		await vi.waitFor(() => expect(atEnd()).toBe(true));
 	});
 
 	it('follows a message that does not fit after a key up when nothing scrolled yet', async () => {
 		await make(`${message('Anouk', 'Kort')}${message('Bram', 'Ook kort')}`);
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+		onTestFinished(() => { vi.useRealTimers(); });
 		scroller().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true }));
-		await new Promise((resolve) => setTimeout(resolve, 400));
+		vi.advanceTimersByTime(400);
+		vi.useRealTimers();
 		el.insertAdjacentHTML('beforeend', `<nldd-message author="Bram"><p style="height: 1200px; margin: 0">Lang</p></nldd-message>`);
 		// To its start, as it does not fit.
 		const start = () => Math.round(messages().at(-1)!.getBoundingClientRect().top - scroller().getBoundingClientRect().top - parseFloat(getComputedStyle(scroller()).paddingTop));

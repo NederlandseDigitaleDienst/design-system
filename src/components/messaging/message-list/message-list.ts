@@ -141,7 +141,8 @@ import type { NLDDMessenger } from '../messenger/messenger.js';
 import '../message/message.js';
 import '../message-list-marker/message-list-marker.js';
 import { parseDateTime } from '../../../utilities/language-format.js';
-import { focusAsLastInput } from '../../../utilities/focus-return.js';
+import { focusAsLastInput, focusIsNowhere } from '../../../utilities/focus-return.js';
+import { isWithin } from '../../../utilities/ancestor-walk.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 
 /** A message within this time of the one before, by the same author, continues it. */
@@ -166,22 +167,11 @@ const REDRAWN_MS = 100;
 /** The attributes of a message that change how it groups, what is heard, or
  *  where the reader goes: an `unsent` message that arrives after all. */
 const WATCHED = ['author', 'ai', 'author-role', 'outgoing', 'datetime', 'variant', 'busy', 'busy-text', 'hidden', 'unsent'];
-/** How long a message of someone who is typing takes to grow in or out. */
-const RESIZE_MS = 200;
-/** What the room above a message is multiplied by: 0 to 1 as it grows in. */
-const GAP_SCALE = '--_message-list-item-gap-scale';
 
 /** The keys that scroll the list. */
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 /** The keys that scroll it up, with Shift+Space. */
 const UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
-
-// Registered once for the document, so the room can grow with the height.
-try {
-	CSS.registerProperty({ name: GAP_SCALE, syntax: '<number>', inherits: false, initialValue: '1' });
-} catch {
-	// Already registered by another copy of this module.
-}
 
 /** Where an element of the conversation stood in the scroller. */
 interface Place {
@@ -203,14 +193,24 @@ interface Going {
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
 /** Whether it is a message there is something to read of: not someone typing. */
 const isReadable = (el: Element): boolean => isMessage(el) && !el.busy && !el.hidden;
-/** Whether `node` is in `ancestor`, also in the shadow roots on the way. */
-function within(node: Node, ancestor: Element): boolean {
-	for (let at: Node | null = node; at; at = at.parentNode ?? (at instanceof ShadowRoot ? at.host : null)) if (at === ancestor) return true;
-	return false;
-}
-
 /** Whether it stands for someone who is typing, or an answer of which no text came yet. */
 const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (el.hidden || !el._hasText);
+
+
+// # Typing
+
+/** How long a message of someone who is typing takes to grow in or out. */
+const RESIZE_MS = 200;
+/** What the room above a message is multiplied by: 0 to 1 as it grows in. */
+const GAP_SCALE = '--_message-list-item-gap-scale';
+
+// Registered once for the document, so the room can grow with the height.
+try {
+	CSS.registerProperty({ name: GAP_SCALE, syntax: '<number>', inherits: false, initialValue: '1' });
+} catch {
+	// Already registered by another copy of this module.
+}
+
 
 @customElement('nldd-message-list')
 export class NLDDMessageList extends withTranslations(LitElement, nlddMessageListTranslations) {
@@ -411,16 +411,14 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._opening = false;
 		const message = this._messageById(id);
 		if (!message) {
-			this._seeking = id;
-			this._seekFrom = this.firstElementChild;
+			this._seekLater(id);
 			this._asked = true;
 			this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true, detail: { id } }));
 			return;
 		}
 		// The list itself is not there to scroll, or not in view: it goes once it is.
 		if (!this.isConnected || !this.hasUpdated || !this._isShown()) {
-			this._seeking = id;
-			this._seekFrom = this.firstElementChild;
+			this._seekLater(id);
 			return;
 		}
 		// Folded, it opens first: where it goes depends on its whole height.
@@ -429,8 +427,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		// opens at it: it has no place to scroll to until it has drawn itself, and
 		// no end to be away from until the others have.
 		if (!message.hasUpdated || message.isUpdatePending || [...this.children].some((child) => isMessage(child) && child.hasUpdated === false)) {
-			this._seeking = id;
-			this._seekFrom = this.firstElementChild;
+			this._seekLater(id);
 			this._goNextFrame(id);
 			return;
 		}
@@ -539,7 +536,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	private _handleFocusOut = (event: FocusEvent): void => {
 		if (event.relatedTarget instanceof Node) {
-			if (!within(event.relatedTarget, this)) this._focused = null;
+			if (!isWithin(event.relatedTarget, this)) this._focused = null;
 			return;
 		}
 		// A move takes the focus too. Within this task the message that had it is
@@ -561,7 +558,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			const focused = this._focused;
 			if (!focused || focused.parentNode !== this) return;
 			const active = deepActiveElement();
-			if (!active || !within(active, this)) this._focused = null;
+			if (!active || !isWithin(active, this)) this._focused = null;
 		});
 	};
 
@@ -644,16 +641,6 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	/** When the reader pressed a key to go up. */
 	private _upAt = -Infinity;
 	private _upTimer = 0;
-
-	/** The reader scrolls themselves: a message that loads late no longer moves
-	 *  the view, and neither does the way to the latest. */
-	private _handleReaderScroll = (): void => {
-		this._readerAt = performance.now();
-		this._stopSeeking();
-		this._stopGoing();
-		this._toLatest = false;
-		this._opening = false;
-	};
 
 	/** A scroll key the reader presses, unless what has focus takes it: a
 	 *  field, a menu that moves through its items, a button that Space presses,
@@ -763,6 +750,13 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return this.querySelector<NLDDMessage>(`:scope > nldd-message#${CSS.escape(id)}`);
 	}
 
+	/** Goes to the message with this id later: once older messages came, or
+	 *  once the list or the message can be scrolled to. */
+	private _seekLater(id: string): void {
+		this._seeking = id;
+		this._seekFrom = this.firstElementChild;
+	}
+
 	private _stopSeeking(): void {
 		this._seeking = null;
 		this._seekFrom = null;
@@ -790,7 +784,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		const room = scroller.clientHeight - message.getBoundingClientRect().height;
 		// At the start with the room above it that the first message has.
 		const top = start
-			? this._offsetOf(message, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop)
+			? this._startTopOf(message, scroller)
 			: this._offsetOf(message, scroller) - Math.max(0, room) / 2;
 		return Math.max(0, Math.min(top, scroller.scrollHeight - scroller.clientHeight));
 	}
@@ -958,6 +952,16 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 
 	// # Following the reader
 
+	/** The reader scrolls themselves: a message that loads late no longer moves
+	 *  the view, and neither does the way to the latest. */
+	private _handleReaderScroll = (): void => {
+		this._readerAt = performance.now();
+		this._stopSeeking();
+		this._stopGoing();
+		this._toLatest = false;
+		this._opening = false;
+	};
+
 	/** Asked for the latest before it rendered, without a scroller yet: a
 	 *  messenger it comes in through a slot may still make it scroll. */
 	private _latestAsked = false;
@@ -1039,19 +1043,49 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		return element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
 	}
 
+	/** Where `scroller` has the start of `element` at the top of the view, with
+	 *  the room above it that the first message has: the padding of the list's
+	 *  own pane, which stays around the messages in a lent one too. */
+	private _startTopOf(element: Element, scroller: Element): number {
+		return this._offsetOf(element, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop);
+	}
+
 	/** Remembers the first message in view, for a reader who scrolled back. */
 	private _rememberPlace(): void {
+		const from = this._place?.element;
 		this._place = null;
 		if (this._atEnd) return;
 		const scroller = this._active();
-		const top = scroller.getBoundingClientRect().top;
-		// One that is hidden has no place to keep.
-		const element = [...this.children].find((child) => {
-			const { height, bottom } = child.getBoundingClientRect();
-			return height > 0 && bottom > top;
-		});
+		const element = this._firstInView(scroller.getBoundingClientRect().top, from);
 		if (!element) return;
 		this._place = { scroller, scrollTop: scroller.scrollTop, element, offset: this._offsetOf(element, scroller) };
+	}
+
+	/** The first message that reaches below `top`. The search starts at `from`,
+	 *  the one found the time before, or else at the newest, where a reader mostly
+	 *  is: a long conversation is not measured from its start on every scroll. One
+	 *  that is hidden has no place to keep. */
+	private _firstInView(top: number, from?: Element): Element | undefined {
+		const children = [...this.children];
+		const rect = (index: number) => children[index].getBoundingClientRect();
+		let index = from?.parentElement === this ? children.indexOf(from) : children.length - 1;
+		while (index > 0 && rect(index).height === 0) index--;
+		if (index < 0) return undefined;
+		const start = rect(index);
+		if (start.height > 0 && start.bottom > top) {
+			for (let before = index - 1; before >= 0; before--) {
+				const { height, bottom } = rect(before);
+				if (height === 0) continue;
+				if (bottom <= top) break;
+				index = before;
+			}
+			return children[index];
+		}
+		for (let after = index + 1; after < children.length; after++) {
+			const { height, bottom } = rect(after);
+			if (height > 0 && bottom > top) return children[after];
+		}
+		return undefined;
 	}
 
 	/** Moves the view along with what the reader has at the top of it. Returns
@@ -1098,9 +1132,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._opening = false;
 		// A hidden marker is not there: shown later, it moves nothing.
 		if (!marker?.checkVisibility()) return;
-		// With the room above it that the first message has: the padding of its
-		// own pane, which stays around the messages in a lent one too.
-		const top = this._offsetOf(marker, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop);
+		const top = this._startTopOf(marker, scroller);
 		if (top >= scroller.scrollHeight - scroller.clientHeight) return;
 		scroller.scrollTop = top;
 		this._atEnd = false;
@@ -1129,8 +1161,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 	private _stopAtStart(scroller: HTMLElement): boolean {
 		const latest = this._lastShown();
 		if (!latest || latest !== this._readFrom) return false;
-		// With the room above it that the first message has.
-		const top = this._offsetOf(latest, scroller) - parseFloat(getComputedStyle(this._scroller).paddingTop);
+		const top = this._startTopOf(latest, scroller);
 		// Its start went out of view before, or the end still shows it.
 		if (top < scroller.scrollTop - 1 || top >= scroller.scrollHeight - scroller.clientHeight) return false;
 		scroller.scrollTop = top;
@@ -1268,7 +1299,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		let regroup = false;
 		// Whether the message with the focus went.
 		const active = deepActiveElement();
-		const lost = !active || active === document.body || !active.isConnected;
+		const lost = focusIsNowhere() || !active!.isConnected;
 		let gone = false;
 		// Whether it was moved, which takes the focus away too.
 		let back = false;
@@ -1283,7 +1314,7 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 				if (left && [...removedNodes].includes(left) && left.parentNode === this && lost) back = true;
 			} else if (isMessage(target as Element) && target.parentNode === this) {
 				const message = target as NLDDMessage;
-				if (attributeName === 'hidden' && message === this._focused && message.hidden && (lost || within(active!, message))) gone = true;
+				if (attributeName === 'hidden' && message === this._focused && message.hidden && (lost || isWithin(active!, message))) gone = true;
 				if (attributeName === 'unsent') {
 					if (oldValue !== null && !message.hasAttribute('unsent')) arrivedAfterAll.push(message);
 				} else if (attributeName === 'busy-text') this._announceStatus(message);
@@ -1316,10 +1347,10 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 				// What drew itself anew, as the text of an editor, gives the focus to
 				// what it is in, as that editor.
 				const to = element && !element.isConnected ? this._leftFromChild : element;
-				if (to instanceof HTMLElement && to !== message && to.isConnected && within(to, message)) to.focus({ preventScroll: true });
+				if (to instanceof HTMLElement && to !== message && to.isConnected && isWithin(to, message)) to.focus({ preventScroll: true });
 				// The message itself knows where its own focus goes.
 				const active = deepActiveElement();
-				if (!active || active === message || !within(active, to ?? message)) message.focus({ preventScroll: true });
+				if (!active || active === message || !isWithin(active, to ?? message)) message.focus({ preventScroll: true });
 			}
 		}
 		this._order = this._readable();
@@ -1372,17 +1403,32 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 			if (unseen.length && !this._newCount) this._firstNew = unseen[0];
 			this._newCount += unseen.length;
 		}
-		// Cleared first, so the same words said twice are heard twice. Read a
-		// frame later, once the elements in the message have drawn their text.
+		// Read a frame later, once the elements in the message have drawn their text.
 		this._announcements = [];
 		this._toAnnounce.push(...others);
 		if (this._toAnnounce.length > others.length) return;
 		requestAnimationFrame(() => {
-			this._announcements = this._toAnnounce
+			this._say(this._toAnnounce
 				.map((message) => [message._spokenAuthor, message._spokenText].filter(Boolean).join(': '))
-				.filter(Boolean);
+				.filter(Boolean));
 			this._toAnnounce = [];
 		});
+	}
+
+	/** What the live region said last, and whether it went with a no-break space. */
+	private _said = '';
+	private _saidAgain = false;
+
+	/** Puts `texts` in the live region. The same as the last adds or drops a
+	 *  no-break space, which is not spoken: VoiceOver skips a text that is the
+	 *  same as the one it said last, also after the region was empty, and two
+	 *  messages that say "Oké" are two messages. */
+	private _say(texts: string[]): void {
+		if (!texts.length) return;
+		const said = texts.join('\n');
+		this._saidAgain = said === this._said && !this._saidAgain;
+		this._said = said;
+		this._announcements = this._saidAgain ? [...texts.slice(0, -1), `${texts.at(-1)}\u00a0`] : texts;
 	}
 
 	/** Says what an answer of someone else does while it comes in, its
@@ -1400,11 +1446,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._statusTimer = 0;
 		if (!message?.isConnected || message.hidden || !message.busy || !message.busyText) return;
 		const said = [message._spokenAuthor, message.busyText].filter(Boolean).join(': ');
-		// Cleared first, so the same words said twice are heard twice.
 		this._announcements = [];
-		requestAnimationFrame(() => {
-			this._announcements = [said];
-		});
+		requestAnimationFrame(() => this._say([said]));
 		this._statusTimer = window.setTimeout(this._sayStatus, STATUS_EVERY_MS);
 	};
 
@@ -1443,6 +1486,8 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		if (Number.isNaN(before) || Number.isNaN(now)) return true;
 		return now - before >= 0 && now - before <= CONTINUE_WITHIN_MS;
 	}
+
+	// # Typing
 
 	/** @internal Grows a message of someone who is typing in from nothing, or
 	 *  out to nothing, with the room above it. The message asks for it; with
