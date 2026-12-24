@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -1870,6 +1870,17 @@ describe('nldd command', () => {
 		assert.match(stdout, /3× a\.vue:1, a\.vue:1, \+1/);
 		assert.match(stdout, /3 hints/);
 		assert.equal(JSON.parse(run(root, 'lint', '--format', 'json', 'a.vue').stdout).findings.length, 3);
+	});
+
+	it('does not write the baseline through a link', () => {
+		const root = project();
+		const outside = join(mkdtempSync(join(tmpdir(), 'nldd-outside-')), 'x.json');
+		writeFileSync(outside, '{}');
+		symlinkSync(outside, join(root, '.nldd-lint-baseline.json'));
+		const { status, stderr } = run(root, 'lint', '--update-baseline');
+		assert.notEqual(status, 0);
+		assert.match(stderr, /is a symbolic link/);
+		assert.equal(readFileSync(outside, 'utf8'), '{}');
 	});
 
 	it('keeps hints out of the baseline', () => {

@@ -1,7 +1,7 @@
 /** Everything about the consumer's project: its files, config and baseline. */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import { declarations, TOKEN_PREFIX } from './css.js';
 
@@ -269,6 +269,13 @@ export function looseInBaseline(results, baseline, root, ran) {
 	return loose;
 }
 
+/** Not through a link: what it points at can be outside the project. */
+function saveBaseline(root, baseline) {
+	const file = join(root, BASELINE_FILE);
+	if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`${BASELINE_FILE} is a symbolic link, and the linter does not write through one.`);
+	writeFileSync(file, `${JSON.stringify(baseline, null, '\t')}\n`);
+}
+
 /**
  * Lowers what the baseline accepts to what is still there, and never raises or adds
  * anything: a ratchet. A file that is gone takes its entry along.
@@ -309,7 +316,7 @@ export function tightenBaseline(results, root, canonical, ran) {
 		}
 		if (Object.keys(entries).length === 0) delete baseline[file];
 	}
-	writeFileSync(join(root, BASELINE_FILE), `${JSON.stringify(baseline, null, '\t')}\n`);
+	saveBaseline(root, baseline);
 	return dropped;
 }
 
@@ -329,5 +336,5 @@ export function writeBaseline(results, root, canonical, ran = () => true) {
 		}
 	}
 	const sorted = Object.fromEntries(Object.entries(baseline).sort(([a], [b]) => a.localeCompare(b)));
-	writeFileSync(join(root, BASELINE_FILE), `${JSON.stringify(sorted, null, '\t')}\n`);
+	saveBaseline(root, sorted);
 }
