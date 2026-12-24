@@ -45,8 +45,8 @@ git push --no-verify $force origin "HEAD:refs/heads/$BRANCH"
 
 # The pull requests of Dependabot and Renovate that do the same as this one, without the fixes.
 duplicates="$(gh pr list --repo "$REPOSITORY" --state open --json number,title,author --jq '[.[] | select(.author.login | test("dependabot|renovate")) | select(.title | contains("@nldd/design-system")) | .number]')"
-jq --null-input --arg version "$VERSION" --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDINGS" --argjson continued "${number:-null}" --argjson duplicates "$duplicates" \
-	'{version: $version, base: $base, merge: $merge, inFleet: ($findings == "fleet"), continued: ($continued != null), duplicates: $duplicates}' > "$TOOLS/run.json"
+jq --null-input --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDINGS" --argjson duplicates "$duplicates" \
+	'{base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
 "$NODE" "$ACTION/body.mjs" "$TOOLS" > "$TOOLS/body.md"
 
 if [ -n "$number" ]; then

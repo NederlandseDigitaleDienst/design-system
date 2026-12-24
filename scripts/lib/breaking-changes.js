@@ -7,7 +7,7 @@
  *
  * And the upcoming release is held to a promise. What a rule finds is on the
  * worklist of an upgrade, with the place; what no rule finds is only a line of
- * the changelog under "Brekende wijzigingen onderweg", and someone has to find
+ * the changelog under "Brekende wijzigingen", and someone has to find
  * each place by hand. So every breaking change says which it is. It names in
  * backticks a rule, or a token, event or translation key that is gone, which the
  * linter reports by itself. Otherwise it says `No rule:` and the reason, such as

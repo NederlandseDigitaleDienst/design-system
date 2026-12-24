@@ -1,6 +1,6 @@
 /**
- * The text of the pull request: the report as it stands, what this run did to a pull request that
- * was open already, what waits for the design system, what the bots do from now on, and the state
+ * The text of the pull request: the report as it stands, what merging the default branch
+ * gave, what waits for the design system, what the bots do from now on, and the state
  * the next run continues from.
  *
  *   node body.mjs <tools dir>    reads what the steps left there, and prints the text
@@ -8,24 +8,34 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { findingsSection } from './findings.mjs';
+import { findingsSection, isWaiting } from './findings.mjs';
 import { placesOf, stateBlock } from './state.mjs';
 
 /** What GitHub takes as the text of a pull request. */
 export const MAX_LENGTH = 65536;
 
-/** `merge` is empty, `resolved`, or the files of a conflict that kept the default branch out. */
-function continuedNote({ version, base, merge }) {
-	const lines = [`Deze pull request liep al. Deze run bracht hem naar ${version}, bovenop wat er stond. Wat hieronder staat, is de stand van nu.`];
-	if (merge === 'resolved') lines.push('', `\`${base}\` gaf een conflict in de lockfile of \`package.json\`. Die zijn van \`${base}\` genomen en daarna opnieuw geschreven.`);
-	else if (merge) {
-		lines.push(
-			'',
-			`**Deze branch loopt achter op \`${base}\`.** Die erin mergen gaf een conflict buiten de lockfiles, en dat is aan jullie. Los het op bij het mergen van deze pull request, of sluit hem, dan begint de volgende run opnieuw. Het conflict zit in:`,
-			...merge.trim().split('\n').map((file) => `- \`${file}\``),
-		);
-	}
-	return lines.map((line) => `> ${line}`.trimEnd()).join('\n');
+/** What merging the default branch gave. `merge` is empty, `resolved`, or the files of a conflict that kept it out. */
+function mergeNote({ base, merge }) {
+	if (!merge) return '';
+	const lines =
+		merge === 'resolved'
+			? [`\`${base}\` gaf een conflict in de lockfile of \`package.json\`. Die zijn van \`${base}\` genomen en daarna opnieuw geschreven.`]
+			: [
+					`**Deze branch loopt achter op \`${base}\`.** Die erin mergen gaf een conflict buiten de lockfiles, en dat is aan jullie. Los het op bij het mergen van deze pull request, of sluit hem, dan begint de volgende run opnieuw. Het conflict zit in:`,
+					...merge.trim().split('\n').map((file) => `- \`${file}\``),
+				];
+	return lines.map((line) => `> ${line}`).join('\n');
+}
+
+/**
+ * The report in two: what asks for attention, and the folded background. The sections of the action go
+ * between them. A pull request that waits for the design system, or that holds a conflict, is not ready,
+ * whatever the linter says.
+ */
+function partsOf(report, isReady) {
+	const [title, , ...rest] = report.split('\n');
+	const [attention, ...background] = rest.join('\n').split(/\n(?=## Achtergrond\n)/);
+	return { title, attention: isReady ? attention : attention.replace(/^- \*\*Klaar om te mergen\*\*.*\n?/m, '').trimStart(), background: background.join('\n') };
 }
 
 function botsSection(bots, duplicates) {
@@ -49,16 +59,16 @@ function botsSection(bots, duplicates) {
  * @param {object} given
  * @param {string} given.report - the first part of the report
  * @param {object} given.upgrade - what `nldd upgrade --format json` gave
- * @param {{ version: string, base: string, merge: string, inFleet: boolean, continued: boolean, duplicates: number[] }} given.run
+ * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
  */
 export function bodyOf({ report, upgrade, run, findings, bots, site }) {
-	const [title, , ...rest] = report.split('\n');
+	const { title, attention, background } = partsOf(report, !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge));
 	const state = stateBlock({ from: upgrade.from, places: placesOf(upgrade), ...(site && { site }), pending: findings.pending });
 	const compose = (short) =>
-		[title, run.continued ? continuedNote(run) : '', rest.join('\n').trimEnd(), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), state]
+		[title, mergeNote(run), attention, findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background, state]
 			.map((part) => part.trimEnd())
 			.filter(Boolean)
 			.join('\n\n');

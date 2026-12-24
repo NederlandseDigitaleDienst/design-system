@@ -45,13 +45,13 @@ Hij doet vier dingen, in het hele project:
 
 ### 2. Werk de lijst af
 
-Het verslag is je werklijst. Het heeft deze delen:
+Het verslag is je werklijst. Een deel dat niets te zeggen heeft, staat er niet. De brekende wijzigingen en wat er al stond, staan ingeklapt onder "Achtergrond".
 
 | Deel | Wat je ermee doet |
 |---|---|
 | Nog te doen | Elke plek is een keuze die de linter niet voor je kan maken. De melding zegt wat er veranderde. Los elke fout op, en alles wat niet meer bestaat. Een waarschuwing van een nieuwe regel die om een ontwerpkeuze vraagt, zoals wat er in een overflowmenu komt, los je op of je laat hem staan en noemt hem in de pull request |
 | Niet gelezen | Bestanden met componenten die de linter niet kan lezen. Loop ze zelf na op de oude namen uit de changelog |
-| Brekende wijzigingen onderweg | Lees ze. Niet elke wijziging heeft een lintregel: een andere maat of een ander gedrag vind je alleen hier |
+| Brekende wijzigingen | Lees ze. Niet elke wijziging heeft een lintregel: een andere maat of een ander gedrag vind je alleen hier |
 | Niet te beslissen in de bron | Plekken waar de inhoud van een element uit een variabele of een onderdeel van de app komt. Open ze en kijk wat daar rendert: tekst hoort in zijn element, een element mag blijven |
 | Workarounds | Plekken die naar een issue van het designsysteem verwijzen. Is het issue opgelost in de doelversie of eerder, dan kan de workaround weg: gebruik het component zoals het nu is, en kijk na of de oplossing dekt wat de workaround deed |
 | Stond er al | Waarschuwingen van regels die de app ook had in de versie waar hij vandaan komt. Ze horen niet bij deze upgrade. Zie [De linter in je eigen CI](#de-linter-in-je-eigen-ci) |
@@ -82,7 +82,7 @@ Een site ging elf minors omhoog met alleen `lint --fix`, en leek daarna klaar. D
 
 ## Waar de versie staat
 
-De opdracht hoogt de versie op waar hij zeker weet dat het de versie van het pakket is. Onder "De versie" in het verslag staat elke plek, en ook wat hij liet staan: een bereik als `>=0.13`, `workspace:*` of een tag is een keuze van het project.
+De opdracht hoogt de versie op waar hij zeker weet dat het de versie van het pakket is. Onder "Wat al gedaan is" in het verslag staat elke plek, en onder "De versie" wat hij liet staan: een bereik als `>=0.13`, `workspace:*` of een tag is een keuze van het project.
 
 Zoek daarna zelf nog één keer op het oude versienummer door de repository. Een versie in een Dockerfile, in een variabele van een workflow of in lopende tekst herkent de opdracht niet. Staat de versie op meer plekken, dan vergelijkt de build ze vaak en weigert hij als ze verschillen.
 

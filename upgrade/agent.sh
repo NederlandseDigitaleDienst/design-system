@@ -47,7 +47,8 @@ ls -A | sort > "$TOOLS/root.before"
 cp .git/info/exclude "$TOOLS/exclude.before" 2> /dev/null || true
 
 claude="$TOOLS/claude/node_modules/.bin/claude"
-prompt="$(sed -e "s#{VERSION}#$VERSION#g" -e "s#{WORK}#$WORK#g" -e "s#{SKILLS}#$SKILLS#g" "$ACTION/prompt.md")"
+from="$(jq --raw-output '.from // "the version before"' "$TOOLS/upgrade.json")"
+prompt="$(sed -e "s#{FROM}#$from#g" -e "s#{VERSION}#$VERSION#g" -e "s#{WORK}#$WORK#g" -e "s#{SKILLS}#$SKILLS#g" "$ACTION/prompt.md")"
 # --restricted reads no settings of the user, the project or `local`: a repository could otherwise
 # bring a hook of its own in .claude/, which runs as Claude Code itself, outside the sandbox and with
 # the key in its environment. Only the settings of the action apply, and no MCP server of the project.

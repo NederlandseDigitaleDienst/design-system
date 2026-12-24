@@ -265,8 +265,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(show(BRANCH, 'notes.md'), /Een regel van main/);
 		const [pr] = state().prs;
 		assert.equal(state().prs.length, 1);
-		assert.match(pr.body, /^# Designsysteem van 0\.20\.0 naar [^\n]*\n\n> Deze pull request liep al\./);
-		assert.match(pr.body, /- \*\*Klaar om te mergen\*\*/);
+		assert.match(pr.body, /^# Designsysteem van 0\.20\.0 naar [^\n]*\n\n- \*\*Klaar om te mergen\*\*/);
 	});
 
 	it('takes a conflict in the manifest from the default branch and raises it again', () => {

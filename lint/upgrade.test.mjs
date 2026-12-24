@@ -223,7 +223,7 @@ describe('nldd upgrade', () => {
 		assert.deepEqual([had.work.length, had.standing.map(({ rule }) => rule)], [0, ['title-needs-heading-level']]);
 		const brought = await upgraded('0.22.0');
 		assert.deepEqual([brought.work.map(({ rule }) => rule), brought.standing.length], [['title-needs-heading-level'], 0]);
-		assert.match(formatReport(had), /## Stond er al\n\n1 waarschuwing van regels die er in 0\.20\.0 ook waren/);
+		assert.match(formatReport(had), /<summary>Stond er al \(1\)<\/summary>\n\nWaarschuwingen van regels die er in 0\.20\.0 ook waren/);
 	});
 
 	it('reads the project again after the list was worked, and holds what is left against the first run', async () => {
@@ -237,9 +237,9 @@ describe('nldd upgrade', () => {
 		assert.deepEqual(result.work, []);
 		assert.deepEqual(result.earlier.work, [{ rule: 'title-color-no-effect', places: 1 }]);
 		const report = formatReport({ ...result, notes: '- De kleur volgt nu het vlak.\n' });
-		assert.match(report, /## Afgewerkt na de opdracht\n\nDe opdracht liet 1 plek over\..*Er staat niets meer open\./);
-		assert.match(report, /- `title-color-no-effect`: van 1 naar 0/);
-		assert.match(report, /## Nog te doen\n\nNiets\.[^]*## Keuzes\n\n- De kleur volgt nu het vlak\./);
+		assert.match(report, /- Daarna is de lijst afgewerkt:\n {2}- `title-color-no-effect`: van 1 naar 0/);
+		assert.match(report, /## Keuzes\n\n- De kleur volgt nu het vlak\.\n\n## Achtergrond\n/);
+		assert.doesNotMatch(report, /## Nog te doen|## De versie|Niets/, 'what has nothing to say is not there');
 	});
 
 	it('puts notes that bring a title and headings of their own under the heading of the report', async () => {
@@ -312,10 +312,32 @@ describe('nldd upgrade', () => {
 	it('says first what the reader has to do', async () => {
 		const root = project(files);
 		const { result } = await upgrade(root);
-		assert.match(formatReport(result), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*1 plek vraagt om een keuze\.\*\* Ze staan onder "Nog te doen"\.\n- \*\*1 brekende wijziging noemt een component dat jullie gebruiken\.\*\*/);
+		assert.match(formatReport(result), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*1 plek vraagt om een keuze\.\*\* Ze staan onder "Nog te doen"\.\n- 1 brekende wijziging noemt een component dat jullie gebruiken\. Ze staan onder "Achtergrond"\./);
 		writeFileSync(join(root, 'page.html'), read(root, 'page.html').replace(' color="inherit"', ''));
 		const { result: after } = await upgrade(root, { since: result });
 		assert.match(formatReport({ ...after, breaking: { total: 0, touching: [] } }), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*Klaar om te mergen\*\*/);
+	});
+
+	it('is not ready where a lockfile stayed behind or a line still names an old tag', async () => {
+		const root = project({ ...files, 'page.html': '' });
+		const { result } = await upgrade(root);
+		assert.match(formatReport(result), /- \*\*Klaar om te mergen\*\*/);
+		const behind = formatReport({ ...result, lockfiles: [{ file: 'package-lock.json', command: 'npm install', ok: false, error: 'geen netwerk' }] });
+		assert.match(behind, /- \*\*1 lockfile is niet bijgewerkt\.\*\*[^]*## De versie\n\n- `package-lock\.json`: \*\*niet bijgewerkt\*\*\. Draai `npm install` \(geen netwerk\)/);
+		const named = formatReport({ ...result, fixed: { ...result.fixed, stillNamed: ['notes.css:1'] } });
+		assert.match(named, /## Nog te doen\n\n### Noemt nog een oude tag\n\n- \[ \] `notes\.css:1`/);
+		for (const report of [behind, named]) assert.doesNotMatch(report, /Klaar om te mergen/);
+	});
+
+	it('lists the breaking changes per version, and names a component only where the text does not', async () => {
+		const { result } = await upgrade(project(files));
+		const touching = [
+			{ version: '0.22.0', text: '**`nldd-title` takes its size from its level.**', uses: ['nldd-title', 'nldd-text'] },
+			{ version: '0.22.0', text: '**Events have a plain name.**', uses: ['nldd-list'] },
+			{ version: '0.23.0', text: '**`box` is now `tile`.**', uses: ['nldd-icon'] },
+		];
+		const report = formatReport({ ...result, breaking: { total: 9, touching } });
+		assert.match(report, /\*\*\[0\.22\.0\]\([^)]*\)\*\*\n\n- `nldd-title` takes its size from its level\n- Events have a plain name \(`nldd-list`\)\n\n\*\*\[0\.23\.0\]/);
 	});
 
 	it('lists a workaround whose issue this release solved, and leaves one that waits or was not planned', async () => {

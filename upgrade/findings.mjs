@@ -123,6 +123,9 @@ function issueLink({ title, body = '', fingerprint, blocking }, short) {
 	return `https://github.com/${DESIGN}/issues/new?labels=${blocking ? 'uit-upgrade,blocking' : 'uit-upgrade'}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\n${marker(fingerprint)}\n`)}`;
 }
 
+/** Whether the pull request waits for the design system. */
+export const isWaiting = (judged) => judged.some(({ status, blocking }) => blocking && ['open', 'unfiled', 'unknown'].includes(status));
+
 /**
  * The section of the pull request about the design system.
  * @param {object[]} judged - from weigh()
@@ -130,11 +133,11 @@ function issueLink({ title, body = '', fingerprint, blocking }, short) {
  */
 export function findingsSection(judged, { inFleet, short = false }) {
 	if (judged.length === 0) return '';
-	const waits = judged.some(({ status, blocking }) => blocking && ['open', 'unfiled', 'unknown'].includes(status));
+	const waits = isWaiting(judged);
 	const line = (finding) => {
 		const { title, status, blocking } = finding;
 		const issue = `${DESIGN}#${finding.issue}`;
-		const file = inFleet && !finding.namesApp ? 'Het issue wordt na deze ronde aangemaakt' : `[Open het issue](${issueLink(finding, short)}); kijk eerst na dat er niets van de app in staat`;
+		const file = inFleet && !finding.namesApp ? 'Het issue wordt na deze ronde aangemaakt' : `[Open het issue](${issueLink(finding, short)}) als het er nog niet is, en kijk na dat er niets van de app in staat`;
 		if (!blocking) return finding.issue ? `- **Gemeld:** ${title}, in ${issue}. Blokkeert deze pull request niet.` : `- **Te melden:** ${title}. ${file}. Blokkeert deze pull request niet.`;
 		return {
 			solved: `- **Opgelost:** ${title}, in ${issue}.`,

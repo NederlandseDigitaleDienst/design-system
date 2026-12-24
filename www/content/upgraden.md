@@ -25,10 +25,11 @@ Met `--report` schrijft de opdracht het verslag naar een bestand. Dat is de teks
 npx @nldd/design-system@latest upgrade --install full --report upgrade.md
 ```
 
+Bovenaan staat of de pull request klaar is, of wat er nog moet. Een deel dat niets te zeggen heeft, staat er niet.
+
 - **Nog te doen.** Plekken waar iemand moet kiezen. Een fout breekt iets, een waarschuwing hoort bij deze upgrade.
 - **Niet te beslissen in de bron.** De inhoud van een element komt uit een variabele. Lees de draaiende app met `--url` om te zien wat er staat.
-- **Brekende wijzigingen onderweg.** De wijzigingen uit de changelog die een component noemen dat je gebruikt.
-- **Stond er al.** Waarschuwingen die je project al had. Ze horen niet bij deze upgrade.
+- **Achtergrond.** Ingeklapt: de brekende wijzigingen uit de changelog die een component noemen dat je gebruikt, wat de opdracht al deed, en waarschuwingen die je project al had.
 
 Met `--install full` installeert hij ook de afhankelijkheden, zonder hun scripts. Dan leest de linter de typen van je project. In een React-app maakt dat veel plekken op de lijst zeker.
 
@@ -94,7 +95,7 @@ Je organisatie moet een action uit een andere organisatie toestaan. Dat staat on
 
 ### Met een agent
 
-Met `agent: true` werkt een agent de lijst af voordat de pull request opengaat. Hij volgt de skill van dezelfde versie, draait de CI van je project en schrijft zijn keuzes onder het verslag. Daarna leest de opdracht je project opnieuw, zodat het verslag zegt wat de linter nog vindt.
+Met `agent: true` werkt een agent de lijst af voordat de pull request opengaat. Hij volgt de skill van dezelfde versie, draait de CI van je project en zet zijn keuzes in het verslag. Daarna leest de opdracht je project opnieuw, zodat het verslag zegt wat de linter nog vindt.
 
 ```yaml
       - uses: NederlandseDigitaleDienst/design-system/upgrade@v{{version}}

@@ -12,6 +12,9 @@ const SITE = 'https://design.digitaledienst.overheid.nl';
 /** More places than this under one rule and the list is cut: the count says the rest, and `nldd lint` lists them all. */
 const MAX_PLACES = 12;
 
+/** The heading everything folded is under. The action puts its own sections above it. */
+const BACKGROUND = '## Achtergrond';
+
 const plural = (count, one, more) => `${count} ${count === 1 ? one : more}`;
 
 const KINDS = { manifest: 'afhankelijkheid', record: 'vastgelegde versie', reference: 'verwijzing' };
@@ -25,28 +28,43 @@ const WHY_LEFT = {
 	'other-hash': 'want de hash ernaast is niet die van het pakket in het register. Zet de versie en die hash samen om',
 };
 
-function versionSection({ pinned, notRaised, lockfiles, to }) {
-	const lines = ['## De versie', ''];
-	if (pinned.length === 0) lines.push(`Geen plek gevonden die een oudere versie dan ${to} noemt.`);
-	for (const { file, kind, from, line } of pinned) lines.push(`- \`${file}:${line}\`: ${KINDS[kind]}, van ${from} naar ${to}`);
-	for (const { file, command, ok, error, skipped } of lockfiles) {
-		lines.push(ok ? `- \`${file}\`: bijgewerkt met \`${command}\`` : `- \`${file}\`: **niet bijgewerkt**. Draai \`${command}\`${error && !skipped ? ` (${error})` : ''}`);
-	}
-	if (notRaised.length > 0) {
-		lines.push('', 'Niet aangepast:', '');
-		for (const { file, line, text, reason } of notRaised) lines.push(`- \`${file}:${line}\`: \`${text}\`, ${WHY_LEFT[reason]}`);
-	}
-	return lines;
+/** What stayed at the old version, and has to be looked at. */
+function versionSection({ notRaised, lockfiles }) {
+	const stale = lockfiles.filter(({ ok }) => !ok);
+	if (stale.length === 0 && notRaised.length === 0) return [];
+	return [
+		'## De versie',
+		'',
+		...stale.map(({ file, command, error, skipped }) => `- \`${file}\`: **niet bijgewerkt**. Draai \`${command}\`${error && !skipped ? ` (${error})` : ''}`),
+		...notRaised.map(({ file, line, text, reason }) => `- \`${file}:${line}\`: \`${text}\` is niet aangepast, ${WHY_LEFT[reason]}`),
+	];
 }
 
-function fixedSection({ fixed, files }) {
-	if (fixed.total === 0 && fixed.references === 0) return ['## Automatisch aangepast', '', `Niets: in de ${files} gelezen bestanden stond niets wat alleen een andere naam kreeg.`];
-	const lines = ['## Automatisch aangepast', '', `${plural(fixed.total, 'plek', 'plekken')} in ${plural(fixed.files, 'bestand', 'bestanden')}, door \`nldd lint --fix\`. Dit is alleen wat zeker is.`, ''];
-	for (const [rule, count] of Object.entries(fixed.byRule).sort((a, b) => b[1] - a[1])) lines.push(`- \`${rule}\`: ${count}`);
-	if (fixed.inFiles?.length > 0) lines.push('', '<details>', '<summary>De bestanden, om de aanpassingen door te lopen</summary>', '', ...fixed.inFiles.map(({ file, rules }) => `- \`${file}\`: ${rules.join(', ')}`), '', '</details>');
-	if (fixed.references > 0) lines.push(`- ${plural(fixed.references, 'import, klasse of selector', 'imports, klassen en selectors')} van een hernoemde tag`);
-	for (const place of fixed.stillNamed) lines.push(`- Noemt nog een oude tag: \`${place}\``);
-	return lines;
+/** Text that is there for who wants it, behind its title. */
+const folded = (title, lines) => ['<details>', `<summary>${title}</summary>`, '', ...lines, '', '</details>'];
+
+/** What needs no one: the versions that went up, the fixes, and per rule what was worked after them. */
+function doneBlock({ to, pinned, lockfiles, fixed, earlier, work, undecided }) {
+	const lines = [
+		...pinned.map(({ file, kind, from, line }) => `- \`${file}:${line}\`: ${KINDS[kind]}, van ${from} naar ${to}`),
+		...lockfiles.filter(({ ok }) => ok).map(({ file, command }) => `- \`${file}\`: bijgewerkt met \`${command}\``),
+	];
+	if (fixed.total > 0) {
+		lines.push(`- ${plural(fixed.total, 'plek', 'plekken')} in ${plural(fixed.files, 'bestand', 'bestanden')} aangepast met \`nldd lint --fix\`:`);
+		for (const [rule, count] of Object.entries(fixed.byRule).sort((a, b) => b[1] - a[1])) lines.push(`  - \`${rule}\`: ${count}`);
+	}
+	if (fixed.references > 0) lines.push(`- ${plural(fixed.references, 'import, klasse of selector', 'imports, klassen en selectors')} van een hernoemde tag aangepast`);
+	if (fixed.inFiles?.length > 0) lines.push('- De aangepaste bestanden:', ...fixed.inFiles.map(({ file, rules }) => `  - \`${file}\`: ${rules.join(', ')}`));
+	if (earlier) {
+		const now = new Map(work.map(({ rule, places }) => [rule, places.length]));
+		const worked = [
+			...earlier.work.map(({ rule, places }) => `  - \`${rule}\`: van ${places} naar ${now.get(rule) ?? 0}`),
+			...work.filter(({ rule }) => !earlier.work.some((entry) => entry.rule === rule)).map(({ rule, places }) => `  - \`${rule}\`: nieuw, ${places.length}`),
+			...(earlier.undecided > 0 ? [`  - Niet te beslissen in de bron: van ${earlier.undecided} naar ${countPlaces(undecided)}`] : []),
+		];
+		if (worked.length > 0) lines.push('- Daarna is de lijst afgewerkt:', ...worked);
+	}
+	return lines.length > 0 ? folded('Wat al gedaan is', lines) : [];
 }
 
 /** A place says what stands there: the element, or the message where a rule words one per place, as for an event or a token. */
@@ -58,9 +76,11 @@ const placeLines = ({ rule, places }, all = false) => [
 	...(!all && places.length > MAX_PLACES ? [`- [ ] en nog ${places.length - MAX_PLACES}: \`npx nldd lint --select ${rule}\``] : []),
 ];
 
-function workSection({ work, unread }) {
-	if (work.length === 0 && unread.length === 0) return ['## Nog te doen', '', 'Niets. De linter van deze versie vindt geen fouten en niets wat niet meer bestaat.'];
-	const lines = ['## Nog te doen', '', `${plural(countPlaces(work), 'plek', 'plekken')} waar iemand moet kiezen. Ze komen van deze upgrade: iets bestaat niet meer, of een regel is nieuw sinds de versie waar de app vandaan komt.`];
+function workSection({ work, unread, fixed }) {
+	const { stillNamed } = fixed;
+	if (work.length + unread.length + stillNamed.length === 0) return [];
+	const lines = ['## Nog te doen'];
+	if (work.length > 0) lines.push('', 'Hier moet iemand kiezen: iets bestaat niet meer, of een regel is nieuw sinds de versie waar de app vandaan komt.');
 	for (const entry of work) {
 		lines.push('', `### \`${entry.rule}\` (${entry.places.length}${entry.severity === 'error' ? ', fout' : ''})`, '', ...(entry.message ? [entry.message, ''] : []), ...placeLines(entry));
 	}
@@ -68,24 +88,7 @@ function workSection({ work, unread }) {
 		lines.push('', '### Niet gelezen', '', 'In deze bestanden staan componenten op een manier die de linter niet kan lezen. Loop ze zelf na.', '');
 		for (const file of unread) lines.push(`- [ ] \`${file}\``);
 	}
-	return lines;
-}
-
-/** After a second reading: what the first run left and what is left now, per rule. The lists above are of now. */
-function sinceSection({ earlier, work, unread, undecided }) {
-	if (!earlier) return [];
-	const now = new Map(work.map(({ rule, places }) => [rule, places.length]));
-	const before = earlier.work.reduce((sum, { places }) => sum + places, 0) + earlier.unread;
-	const left = choicesIn({ work, unread }).source;
-	const lines = [
-		'## Afgewerkt na de opdracht',
-		'',
-		`De opdracht liet ${plural(before, 'plek', 'plekken')} over. Daarna is de lijst afgewerkt en heeft de linter het project opnieuw gelezen. ${left === 0 ? 'Er staat niets meer open.' : `Er ${left === 1 ? 'staat' : 'staan'} er nog ${left} open.`}`,
-		'',
-		...earlier.work.map(({ rule, places }) => `- \`${rule}\`: van ${places} naar ${now.get(rule) ?? 0}`),
-		...work.filter(({ rule }) => !earlier.work.some((entry) => entry.rule === rule)).map(({ rule, places }) => `- \`${rule}\`: nieuw, ${places.length}`),
-	];
-	if (earlier.undecided > 0) lines.push('', `Niet te beslissen in de bron: van ${earlier.undecided} naar ${countPlaces(undecided)}.`);
+	if (stillNamed.length > 0) lines.push('', '### Noemt nog een oude tag', '', ...stillNamed.map((place) => `- [ ] \`${place}\``));
 	return lines;
 }
 
@@ -118,16 +121,20 @@ function workaroundSection({ workarounds = [], to }) {
 /** The first sentence of an entry: its bold lead, or its first line. */
 const leadOf = (text) => text.split('\n')[0].replace(/^\*\*(.+?)\*\*.*$/, '$1').replace(/[.,:]$/, '');
 
-function breakingSection({ breaking, from, to }) {
-	if (!from || breaking.total === 0) return [];
+/** The breaking changes that name a component of the app, per version. A component the text names is not named again. */
+function breakingBlock({ breaking, from, to }) {
 	const { total, touching } = breaking;
-	const lines = ['## Brekende wijzigingen onderweg', '', `Tussen ${from} en ${to} staan er ${total} in de changelog. ${touching.length === 0 ? 'Geen ervan noemt een component dat deze app gebruikt.' : `${touching.length} ${touching.length === 1 ? 'noemt' : 'noemen'} een component dat deze app gebruikt. Niet elke wijziging heeft een lintregel, dus lees ze door.`}`];
-	if (touching.length > 0) {
-		lines.push('', '<details>', '<summary>De lijst</summary>', '');
-		for (const { version, text, uses } of touching) lines.push(`- [${version}](${SITE}/changelog/${version}/): ${leadOf(text)} (${uses.slice(0, 3).map((tag) => `\`${tag}\``).join(', ')})`);
-		lines.push('', '</details>');
+	if (!from || touching.length === 0) return [];
+	const lines = [`Van de ${total} tussen ${from} en ${to}. Niet elke wijziging heeft een lintregel.`];
+	let last;
+	for (const { version, text, uses } of touching) {
+		if (version !== last) lines.push('', `**[${version}](${SITE}/changelog/${version}/)**`, '');
+		last = version;
+		const lead = leadOf(text);
+		const others = uses.filter((tag) => !lead.includes(`\`${tag}\``)).slice(0, 3);
+		lines.push(`- ${lead}${others.length > 0 && !uses.some((tag) => lead.includes(`\`${tag}\``)) ? ` (${others.map((tag) => `\`${tag}\``).join(', ')})` : ''}`);
 	}
-	return lines;
+	return folded(`Brekende wijzigingen die jullie componenten noemen (${touching.length})`, lines);
 }
 
 /** Where a binding or another file decides: no finding, and still a place the upgrade can break. */
@@ -138,22 +145,22 @@ function undecidedSection({ undecided, types }) {
 	return [
 		'## Niet te beslissen in de bron',
 		'',
-		`${plural(countPlaces(undecided), 'plek', 'plekken')} waar de inhoud van een element uit een variabele of uit een onderdeel van de app komt. Of de regel daar geldt, staat niet in dit bestand, dus de linter meldt het niet als fout. Loop ze na, of lees de draaiende app met \`--url\`.`,
+		`${plural(countPlaces(undecided), 'plek', 'plekken')} waar de inhoud van een element uit een variabele of uit een onderdeel van de app komt. Of de regel daar geldt, staat niet in dit bestand, dus de linter meldt het niet als fout. Loop het na, of lees de draaiende app met \`--url\`.`,
 		...untyped,
 		...undecided.flatMap((entry) => ['', '<details>', `<summary><code>${entry.rule}</code> (${entry.places.length})</summary>`, '', entry.message, '', ...placeLines(entry, true), '', '</details>']),
 	];
 }
 
 /** Findings of rules the project had before this upgrade: named, and not part of the work. */
-function standingSection({ standing, from }) {
+function standingBlock({ standing, from }) {
 	if (standing.length === 0) return [];
-	return [
-		'## Stond er al',
-		'',
-		`${plural(countPlaces(standing), 'waarschuwing', 'waarschuwingen')} van regels die er in ${from ?? 'deze versie'} ook waren. Ze horen niet bij deze upgrade.`,
-		'',
-		...standing.map(({ rule, places }) => `- \`${rule}\`: ${places.length}`),
-	];
+	return folded(`Stond er al (${countPlaces(standing)})`, [`Waarschuwingen van regels die er in ${from ?? 'deze versie'} ook waren. Ze horen niet bij deze upgrade.`, '', ...standing.map(({ rule, places }) => `- \`${rule}\`: ${places.length}`)]);
+}
+
+/** What the reader can do without: folded, under one heading at the end, so the text above it is what asks for attention. */
+function backgroundSection(result) {
+	const blocks = [breakingBlock(result), doneBlock(result), standingBlock(result)].filter((lines) => lines.length > 0);
+	return blocks.length > 0 ? [BACKGROUND, ...blocks.flatMap((lines) => ['', ...lines])] : [];
 }
 
 /** The components of the app that rendered the most places of a rule: where one change fixes many. */
@@ -183,17 +190,20 @@ function renderedSection({ rendered }) {
  * merged as it is, and where a choice waits. The sections below say the rest.
  */
 function summaryLines(result) {
-	const { undecided, breaking, workarounds = [] } = result;
+	const { to, undecided, breaking, lockfiles, fixed, workarounds = [] } = result;
 	const choices = choicesIn(result);
 	const open = countPlaces(undecided);
 	const lines = [];
-	if (choices.source + choices.rendered + open === 0) lines.push('- **Klaar om te mergen**, als de checks van het project slagen. De linter van deze versie vindt niets meer wat deze upgrade vraagt.');
+	const stale = lockfiles.filter(({ ok }) => !ok).length;
+	if (choices.source + choices.rendered + open + stale + fixed.stillNamed.length === 0) lines.push(`- **Klaar om te mergen** als jullie checks slagen. De linter van ${to} vindt niets meer dat bij deze upgrade hoort.`);
+	if (stale > 0) lines.push(`- **${plural(stale, 'lockfile is', 'lockfiles zijn')} niet bijgewerkt.** Zie "De versie".`);
 	if (choices.source > 0) lines.push(`- **${plural(choices.source, 'plek vraagt', 'plekken vragen')} om een keuze.** Ze staan onder "Nog te doen".`);
 	if (choices.rendered > 0) lines.push(`- **${plural(choices.rendered, 'plek vraagt', 'plekken vragen')} om een keuze in de draaiende app.** Ze staan onder "Op de draaiende pagina".`);
-	if (open > 0) lines.push(`- **${plural(open, 'plek', 'plekken')} kan de linter niet beslissen in de bron.** Kijk ze na in de draaiende app.`);
+	if (open > 0) lines.push(`- **${plural(open, 'plek', 'plekken')} kan de linter niet beslissen in de bron.** Kijk dat na in de draaiende app.`);
 	const solved = workarounds.filter(({ status }) => status === 'solved').length;
 	if (solved > 0) lines.push(`- **${plural(solved, 'workaround kan', 'workarounds kunnen')} weg:** het issue waar ${solved === 1 ? 'hij' : 'ze'} op wachtte${solved === 1 ? '' : 'n'}, is opgelost.`);
-	if (breaking.touching.length > 0) lines.push(`- **${plural(breaking.touching.length, 'brekende wijziging noemt', 'brekende wijzigingen noemen')} een component dat jullie gebruiken.** Niet elke heeft een regel; lees ze door.`);
+	if (fixed.stillNamed.length > 0) lines.push(`- **${plural(fixed.stillNamed.length, 'plek noemt', 'plekken noemen')} nog een oude tag.** Ze staan onder "Nog te doen".`);
+	if (breaking.touching.length > 0) lines.push(`- ${plural(breaking.touching.length, 'brekende wijziging noemt', 'brekende wijzigingen noemen')} een component dat jullie gebruiken. Ze staan onder "Achtergrond".`);
 	return lines;
 }
 
@@ -204,20 +214,8 @@ function summaryLines(result) {
 export function formatReport(result) {
 	const title = result.from ? `# Designsysteem van ${result.from} naar ${result.to}` : `# Designsysteem naar ${result.to}`;
 	const notes = result.notes?.trim() ? ['## Keuzes', '', notesUnder(result.notes)] : [];
-	const sections = [versionSection(result), fixedSection(result), sinceSection(result), workSection(result), workaroundSection(result), notes, undecidedSection(result), renderedSection(result), breakingSection(result), standingSection(result)].filter((lines) => lines.length > 0);
-	const closing = result.rendered
-		? ['## Kijken', '', 'Leg oud en nieuw naast elkaar:', '', '```', 'npx nldd compare <oud> <nieuw> --out vergelijking', '```']
-		: [
-				'## Kijken',
-				'',
-				'De bron laat niet alles zien. Draai de app en lees de pagina zoals de browser hem bouwt, en leg oud en nieuw naast elkaar:',
-				'',
-				'```',
-				'npx nldd upgrade --url http://localhost:5173 --crawl',
-				'npx nldd compare <oud> <nieuw> --out vergelijking',
-				'```',
-			];
-	return `${[[title], summaryLines(result), ...sections, closing].filter((lines) => lines.length > 0).map((lines) => lines.join('\n')).join('\n\n')}\n`;
+	const sections = [workSection(result), versionSection(result), workaroundSection(result), notes, undecidedSection(result), renderedSection(result), backgroundSection(result)];
+	return `${[[title], summaryLines(result), ...sections].filter((lines) => lines.length > 0).map((lines) => lines.join('\n')).join('\n\n')}\n`;
 }
 
 /**

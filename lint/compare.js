@@ -128,12 +128,12 @@ const byMarks = (a, b) => b.marks - a.marks || Number(b.viewport === 'desktop') 
  * @param {object[]} results - from compareSites()
  * @param {number} [max] - how many images the text shows
  */
-export function formatComparison(results, max = 6) {
+export function formatComparison(results, max = 3) {
 	const plural = (count, one, more) => `${count} ${count === 1 ? one : more}`;
 	const failed = results.filter((result) => result.error);
 	const differing = results.filter((result) => result.file).sort(byMarks);
 	const identical = results.filter((result) => result.identical).length;
-	const lines = ['## In beeld', '', `${plural(results.length, 'vergelijking', 'vergelijkingen')} van de gebouwde site, voor en na de upgrade, op de breedte van een bureau en van een telefoon. ${identical === results.length ? 'Ze zijn alle pixel voor pixel gelijk.' : `${identical === 0 ? 'Geen' : identical} ${identical === 1 ? 'is' : identical === 0 ? 'is' : 'zijn'} pixel voor pixel gelijk, ${differing.length} ${differing.length === 1 ? 'verschilt' : 'verschillen'}.`}`];
+	const lines = ['## In beeld', '', `${plural(new Set(results.map(({ path }) => path)).size, 'pagina', "pagina's")} voor en na de upgrade, op de breedte van een bureau en van een telefoon. ${identical === results.length ? 'Alles is pixel voor pixel gelijk.' : `${differing.length} van de ${plural(results.length, 'beeld verschilt', 'beelden verschillen')}${differing.length > max ? '; hier staan de pagina\'s waar het meeste verschilt' : ''}.`}`];
 	// One image per page: the viewport that shows most. The other one is in the list below.
 	const shown = [];
 	for (const result of differing) if (shown.length < max && !shown.some(({ path }) => path === result.path)) shown.push(result);

@@ -57,10 +57,19 @@ describe('the text of the pull request', () => {
 
 	it('stays under the limit of GitHub, with the state readable', () => {
 		const judged = Array.from({ length: 12 }, (_, at) => ({ ...finding(`bevinding ${at}`, { body: `${at} é `.repeat(1500) }), status: 'unfiled' }));
-		const run = { version: '0.33.0', base: 'main', merge: 'src/a.vue\nsrc/b.vue', inFleet: false, continued: true, duplicates: [] };
+		const run = { base: 'main', merge: 'src/a.vue\nsrc/b.vue', inFleet: false, duplicates: [] };
 		const body = bodyOf({ report: `# Titel\n\n${'x'.repeat(44000)}\n`, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run, findings: { judged, pending: judged }, bots: [], site: null });
 		assert.ok(body.length < MAX_LENGTH, String(body.length));
-		assert.match(body, /^# Titel\n\n> Deze pull request liep al\.[^]*> - `src\/a\.vue`\n> - `src\/b\.vue`\n\nx/);
+		assert.match(body, /^# Titel\n\n> \*\*Deze branch loopt achter op `main`\.\*\*[^]*> - `src\/a\.vue`\n> - `src\/b\.vue`\n\nx/);
 		assert.equal(readState(body).pending.length, 12);
+	});
+
+	it('puts the sections of the action above the background, and is not ready while it waits or holds a conflict', () => {
+		const report = '# Titel\n\n- **Klaar om te mergen** als jullie checks slagen.\n- 2 brekende wijzigingen.\n\n## Keuzes\n\n- Een.\n\n## Achtergrond\n\n<details>\n</details>\n';
+		const text = (judged, merge = '') => bodyOf({ report, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge, inFleet: true, duplicates: [] }, findings: { judged, pending: [] }, bots: [], site: null });
+		assert.match(text([{ ...finding('klein', { blocking: false }), status: 'unfiled' }]), /Klaar om te mergen[^]*## Keuzes[^]*## Voor het designsysteem[^]*## Achtergrond/);
+		assert.match(text([{ ...finding('groot', { blocking: true }), status: 'unfiled' }]), /^# Titel\n\n- 2 brekende wijzigingen\.\n/);
+		assert.doesNotMatch(text([], 'src/a.vue'), /Klaar om te mergen/);
+		assert.match(text([], 'resolved'), /Klaar om te mergen/);
 	});
 });
