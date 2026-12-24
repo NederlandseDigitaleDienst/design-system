@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
+import { setTranslations } from '../../../utilities/translations.js';
 import './messenger.js';
 import '../message/message.js';
 import '../message-list/message-list.js';
@@ -666,6 +667,19 @@ describe('nldd-messenger', () => {
 			for (let i = 0; i < 3; i++) await raf();
 			stop();
 			expect([region().textContent!.trim(), changes.length]).toEqual(['Verbinding verbroken. Opnieuw verbinden…', 0]);
+		});
+
+		it('says the line again in a language set at runtime', async () => {
+			await make(markup(1, 'height="400px" reconnecting'));
+			await vi.waitFor(() => expect(region().textContent!.trim()).toBe('Verbinding verbroken. Opnieuw verbinden…'));
+			try {
+				setTranslations({ 'components.messenger.reconnecting-text': 'Connection lost. Reconnecting…' });
+				await waitForUpdate(messenger());
+				for (let i = 0; i < 3; i++) await raf();
+				expect(region().textContent!.trim()).toBe('Connection lost. Reconnecting…');
+			} finally {
+				setTranslations({});
+			}
 		});
 	});
 

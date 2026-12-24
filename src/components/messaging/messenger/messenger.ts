@@ -197,7 +197,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		if (changed.has('reconnecting')) this._countReconnecting();
 		// Back from reconnecting, not as it loads: the line says so a moment.
 		if (changed.get('reconnecting') === true && !this.reconnecting && !this.closed) this._showReconnected(true);
-		if (this.hasUpdated && ['reconnecting', '_failed', '_reconnected', 'reconnectingFailedText', 'closed', 'closedText', 'translations'].some((key) => changed.has(key))) this._say(this._statusText);
+		if (this.hasUpdated) this._updateStatus(changed);
 		if (!changed.has('closed')) return;
 		// Focus in what goes out of view goes to what takes its place: the button
 		// that takes the conversation up again, and back to the field.
@@ -212,6 +212,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 		this._watch();
 		// There as the page loads, which a screen reader does not announce.
 		this._said = this._statusText;
+		this._saidState = this._statusState;
 		this._status.show(this._said);
 	}
 
@@ -341,8 +342,27 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 	private _say(text: string, again = false): void {
 		if (text === this._said && !again) return;
 		this._said = text;
+		this._saidState = this._statusState;
 		this._status.say(text);
 	}
+
+	/** Says the line when the state changed, and when the same state has other
+	 *  words, such as after `setTranslations()`, which changes no property.
+	 *  Not when only `_unsent` went: changed text is not sent yet, and the line
+	 *  that said so was heard. */
+	private _updateStatus(changed: PropertyValues): void {
+		const text = this._statusText;
+		if (['reconnecting', '_failed', '_reconnected', 'reconnectingFailedText', 'closed', 'closedText'].some((key) => changed.has(key))) this._say(text);
+		else if (text !== this._said && this._statusState === this._saidState) this._say(text);
+	}
+
+	/** What picks the line, as `_statusText` does, without its words. */
+	private get _statusState(): string {
+		return [this.closed, this._reconnected, this.reconnecting, this._failed, this._unsent].join();
+	}
+
+	/** `_statusState` when the line was said last. */
+	private _saidState = '';
 
 	/** The user sent while it cannot: the line was heard once already, and is
 	 *  heard again. */
