@@ -37,4 +37,23 @@ describe('nldd-rich-text-editor: dragging text', () => {
 		window.dispatchEvent(new MouseEvent('mouseup', { clientX: 20, clientY: 30, bubbles: true, button: 0 }));
 		expect(el.shadowRoot!.querySelector('.cm-drag-ghost')).toBeNull();
 	});
+
+	it('shows the copy where the browser has no `popover` property, as Safari on iOS before 18.3', async () => {
+		const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'popover')!;
+		Object.defineProperty(HTMLElement.prototype, 'popover', { configurable: true, writable: true, value: null });
+		try {
+			wrap = await fixture<HTMLElement>('<div><nldd-rich-text-editor accessible-label="Bericht" value="Een woord om te slepen"></nldd-rich-text-editor></div>');
+			const el = wrap.querySelector<El>('nldd-rich-text-editor')!;
+			await waitForUpdate(el);
+			el.view.dispatch({ selection: EditorSelection.range(4, 9) });
+			const start = el.view.coordsAtPos(6)!;
+			el.view.contentDOM.dispatchEvent(new MouseEvent('mousedown', { clientX: start.left, clientY: (start.top + start.bottom) / 2, bubbles: true, cancelable: true, button: 0, detail: 1 }));
+			window.dispatchEvent(new MouseEvent('mousemove', { clientX: 20, clientY: 30, bubbles: true }));
+			expect(el.shadowRoot!.querySelector('.cm-drag-ghost')!.matches(':popover-open')).toBe(true);
+			window.dispatchEvent(new MouseEvent('mouseup', { clientX: 20, clientY: 30, bubbles: true, button: 0 }));
+			expect(el.shadowRoot!.querySelector('.cm-drag-ghost')).toBeNull();
+		} finally {
+			Object.defineProperty(HTMLElement.prototype, 'popover', own);
+		}
+	});
 });
