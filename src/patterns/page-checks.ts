@@ -1,10 +1,10 @@
 import { expect } from 'vitest';
 
-const HEADING = ':is(h1, h2, h3, h4, h5, h6)';
+const HEADING_SELECTOR = ':is(h1, h2, h3, h4, h5, h6)';
 
 /** The heading an nldd-title brings in its slot, which a page has in its HTML before any script. */
 export function slottedHeading(title: Element): HTMLHeadingElement | null {
-	return title.querySelector(`:scope > ${HEADING}`);
+	return title.querySelector(`:scope > ${HEADING_SELECTOR}`);
 }
 
 /** The text of a title, from the heading in its slot or else from `text`. */
@@ -18,8 +18,8 @@ export function titleText(title: Element): string | null {
  * ones inside an nldd-rich-text.
  */
 export function headingLevels(root: HTMLElement): number[] {
-	return [...root.querySelectorAll(`nldd-title, nldd-rich-text ${HEADING}`)]
-		.map((el) => /^H[1-6]$/.test(el.tagName) ? el : slottedHeading(el) ?? el.shadowRoot!.querySelector(HEADING))
+	return [...root.querySelectorAll(`nldd-title, nldd-rich-text ${HEADING_SELECTOR}`)]
+		.map((el) => /^H[1-6]$/.test(el.tagName) ? el : slottedHeading(el) ?? el.shadowRoot!.querySelector(HEADING_SELECTOR))
 		.filter((heading): heading is HTMLHeadingElement => heading !== null)
 		.map((heading) => Number(heading.tagName.slice(1)));
 }

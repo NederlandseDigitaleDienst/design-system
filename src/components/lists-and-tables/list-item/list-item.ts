@@ -21,7 +21,7 @@ export type ListItemSize = 'sm' | 'md';
 /** Anything in a row's light DOM that is a tab stop of its own. `[tabindex]`
  *  counts because an authored one makes any element focusable; the value itself
  *  is read per element, and put back when the row becomes the current one. */
-const OWN_TAB_STOP = 'a[href], button, input, select, textarea, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+const OWN_TAB_STOP_SELECTOR = 'a[href], button, input, select, textarea, [contenteditable]:not([contenteditable="false"]), [tabindex]';
 
 /** What a control looked like before a roving row took it out of the tab order.
  *  `noTab` is undefined for a control without that property (a native one,
@@ -82,7 +82,7 @@ function releaseTabbable(el: RovingControl): void {
 }
 
 /** What counts as a control of its own inside a row that already is one. */
-const NESTED_CONTROLS = [
+const NESTED_CONTROL_SELECTOR = [
 	'nldd-list-item-segment', 'nldd-button', 'nldd-icon-button', 'nldd-link',
 	'nldd-checkbox', 'nldd-radio-button', 'nldd-switch',
 	'a[href]', 'button', 'input', 'select', 'textarea',
@@ -498,7 +498,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 				pending.add(tag);
 				return false;
 			}
-			return 'noTab' in el || el.matches(OWN_TAB_STOP);
+			return 'noTab' in el || el.matches(OWN_TAB_STOP_SELECTOR);
 		});
 		this._rovingControlsCache = controls;
 		pending.forEach((tag) => {
@@ -775,7 +775,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		setState(this, 'nested-control', isControl && [...this.children]
 			.filter((child) => !child.slot)
 			.flatMap((child) => [child, ...child.querySelectorAll('*')])
-			.some((el) => el.matches(NESTED_CONTROLS) && !el.matches('[decorative]') && !el.closest('[aria-hidden="true"], [inert]')));
+			.some((el) => el.matches(NESTED_CONTROL_SELECTOR) && !el.matches('[decorative]') && !el.closest('[aria-hidden="true"], [inert]')));
 	}
 
 	/** True when the item is an option in a `type="listbox"` parent. */

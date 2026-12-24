@@ -35,7 +35,7 @@ export interface NLDDReorderEventDetail {
 
 /** What the browser counts as a tab stop in a shadow root: focusable, enabled,
  *  and not parked at a negative tabindex. */
-const SHADOW_TAB_STOP = ':is(a[href], button, input, select, textarea, [tabindex]):not([tabindex^="-"]):not(:disabled)';
+const SHADOW_TAB_STOP_SELECTOR = ':is(a[href], button, input, select, textarea, [tabindex]):not([tabindex^="-"]):not(:disabled)';
 
 /**
  * A container for `nldd-list-item` elements.
@@ -1066,7 +1066,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 			if (!el.tagName.includes('-') || 'noTab' in el) continue;
 			const upgraded = el as Element & { updateComplete?: Promise<unknown> };
 			if (upgraded.updateComplete) await upgraded.updateComplete;
-			if (!el.shadowRoot?.querySelector(SHADOW_TAB_STOP)) continue;
+			if (!el.shadowRoot?.querySelector(SHADOW_TAB_STOP_SELECTOR)) continue;
 			// Nothing hidden on the way from the row: a menu item in a closed
 			// menu is no tab stop of the row's, and the component that hides it
 			// runs its own focus. Computed style, not checkVisibility(): that one

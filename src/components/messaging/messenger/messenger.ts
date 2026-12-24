@@ -99,7 +99,7 @@ export type MessengerAppearance = 'simple' | 'box-base' | 'box-tinted';
 
 /** A screen this low has no room for the messages and the field apart: every phone
  *  in landscape. In rem, as the breakpoints are. */
-const LOW_SCREEN = '(max-height: 30rem)';
+const LOW_SCREEN_QUERY = '(max-height: 30rem)';
 /** The same for a messenger that is this low on a higher screen. */
 const LOW_HEIGHT_PX = 240;
 
@@ -496,7 +496,7 @@ export class NLDDMessenger extends withTranslations(LitElement, nlddMessengerTra
 
 	private _resize: ResizeObserver | null = null;
 
-	private _lowScreen = matchMedia(LOW_SCREEN);
+	private _lowScreen = matchMedia(LOW_SCREEN_QUERY);
 
 	/** The shell it keeps from bouncing the document while it fills the screen. */
 	private _overscrollHolder: ScrollModeProvider | null = null;

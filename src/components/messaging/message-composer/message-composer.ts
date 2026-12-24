@@ -211,13 +211,13 @@ export interface MessageComposerAttachDetail {
 // # Focus
 
 /** An open menu, popover or dialog: a press in one is not elsewhere. */
-const OVERLAY = ':popover-open, dialog[open]';
+const OPEN_OVERLAY_SELECTOR = ':popover-open, dialog[open]';
 
 
 // # Frame
 
 /** What a press in the formatting toolbar is for. */
-const CONTROL = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
+const CONTROL_SELECTOR = 'a[href], button, input, select, textarea, label, [role="button"], [tabindex], nldd-menu, nldd-popover';
 
 
 // # Text
@@ -851,7 +851,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		const target = event.composedPath()[0];
 		if (target instanceof Node) {
 			if (isDrawnIn(target, this)) return;
-			const overlay = closestDrawnIn(target, OVERLAY);
+			const overlay = closestDrawnIn(target, OPEN_OVERLAY_SELECTOR);
 			if (overlay && !isDrawnIn(this, overlay)) return;
 		}
 		this._collapse();
@@ -916,7 +916,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	private _isBesideToolbarControls(event: Event): boolean {
 		const path = event.composedPath();
 		const at = this._formattingToolbar ? path.indexOf(this._formattingToolbar) : -1;
-		return at >= 0 && !path.slice(0, at).some((node) => node instanceof Element && (node.matches(CONTROL) || node.shadowRoot?.delegatesFocus));
+		return at >= 0 && !path.slice(0, at).some((node) => node instanceof Element && (node.matches(CONTROL_SELECTOR) || node.shadowRoot?.delegatesFocus));
 	}
 
 	/** Whether a finger or a pen went down on the frame. That can be a swipe, so

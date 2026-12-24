@@ -1,4 +1,4 @@
-const TABBABLE = [
+const TABBABLE_SELECTOR = [
 	'a[href]',
 	'button:not([disabled])',
 	'input:not([disabled]):not([type="hidden"])',
@@ -12,7 +12,7 @@ const TABBABLE = [
 
 function isTabbable(el: Element): el is HTMLElement {
 	return el instanceof HTMLElement
-		&& el.matches(TABBABLE)
+		&& el.matches(TABBABLE_SELECTOR)
 		&& el.tabIndex >= 0
 		&& !el.closest('[inert]')
 		&& el.getClientRects().length > 0;

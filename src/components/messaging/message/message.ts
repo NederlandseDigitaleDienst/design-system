@@ -313,7 +313,7 @@ export function focusWaits(): boolean {
 
 /** What shows without text of its own: an element with a `text`, such as an
  *  nldd-text, and media. */
-const SHOWN = '[text]:not([text=""]), img, picture, svg, video, canvas';
+const SHOWN_SELECTOR = '[text]:not([text=""]), img, picture, svg, video, canvas';
 
 /**
  * Whether the text of a message has something to read or see. An element alone
@@ -322,14 +322,14 @@ const SHOWN = '[text]:not([text=""]), img, picture, svg, video, canvas';
  */
 function holdsText(nodes: readonly Node[]): boolean {
 	return nodes.some((node) => (node.textContent ?? '').trim() !== ''
-		|| (node instanceof Element && (node.matches(SHOWN) || node.querySelector(SHOWN) !== null)));
+		|| (node instanceof Element && (node.matches(SHOWN_SELECTOR) || node.querySelector(SHOWN_SELECTOR) !== null)));
 }
 
 
 // # Measuring the metadata
 
 /** What fills a box of its own, over which nothing can stand. */
-const SOLID = 'img, picture, svg, video, canvas, iframe, object, pre, table, details, nldd-code-viewer, nldd-table';
+const SOLID_SELECTOR = 'img, picture, svg, video, canvas, iframe, object, pre, table, details, nldd-code-viewer, nldd-table';
 
 /**
  * The boxes of the last line of text in these nodes, also of text an element
@@ -351,7 +351,7 @@ function lastLineRects(nodes: Node[]): DOMRect[] {
 			for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
 			return;
 		}
-		if (root instanceof Element && root.matches(SOLID)) {
+		if (root instanceof Element && root.matches(SOLID_SELECTOR)) {
 			const rect = root.getBoundingClientRect();
 			if (rect.width > 0 && rect.height > 0) solid.push(rect);
 			return;
@@ -462,7 +462,7 @@ const LINGER_MS = 3000;
 // # Showing the actions
 
 /** What a tap in the message is for itself, and not to show the actions. */
-const CONTROL = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
+const CONTROL_SELECTOR = 'a[href], button, input, select, textarea, summary, label, audio, video, [role="button"], nldd-menu, nldd-popover';
 
 
 // # nldd-message
@@ -1417,7 +1417,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (!this._byTouch || !((!this.showActions && (layout.buttons.length || layout.more)) || this._hasCornerMetadata)) return;
 		const path = event.composedPath();
 		const inside = path.slice(0, path.indexOf(this));
-		if (inside.some((node) => node instanceof Element && node.matches(CONTROL))) return;
+		if (inside.some((node) => node instanceof Element && node.matches(CONTROL_SELECTOR))) return;
 		this._setTapped(!this._tapped);
 	};
 

@@ -17,7 +17,7 @@ const BLOCK = new Set((
 	+ 'header hr li main nav ol p pre section summary table ul'
 ).split(' '));
 
-const BLOCKS = [...BLOCK].join(', ');
+const BLOCK_SELECTOR = [...BLOCK].join(', ');
 
 const SIGNS: Record<string, string> = { strong: '**', b: '**', em: '*', i: '*', s: '~~', del: '~~', mark: '==' };
 
@@ -51,12 +51,12 @@ export function toMarkdown(root: ParentNode & Node, { escape = false }: ToMarkdo
 	return blocks(copy, escape !== 'never' && (escape || hasMarkup(copy))).join('\n\n');
 }
 
-const MARKUP = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, mark, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
+const MARKUP_SELECTOR = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, s, del, mark, code, kbd, samp, pre, ul, ol, dl, blockquote, table, hr, img, a, details';
 
 /** Whether there is anything in it that plain text cannot say. An address
  *  that is its own link says nothing more: a renderer makes that link again. */
 export function hasMarkup(root: ParentNode): boolean {
-	return [...root.querySelectorAll(MARKUP)].some((element) => element.localName !== 'a' || !isBareAddress(element));
+	return [...root.querySelectorAll(MARKUP_SELECTOR)].some((element) => element.localName !== 'a' || !isBareAddress(element));
 }
 
 /** Whether an element is a line of code of its own: a block, or what says
@@ -123,7 +123,7 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 	while (comments.nextNode()) gone.push(comments.currentNode as ChildNode);
 	for (const comment of gone) comment.remove();
 	// What stays one line, with blocks in it: a space between them.
-	for (const part of copy.querySelectorAll(`:is(a[href], q, h1, h2, h3, h4, h5, h6) :is(${BLOCKS})`)) {
+	for (const part of copy.querySelectorAll(`:is(a[href], q, h1, h2, h3, h4, h5, h6) :is(${BLOCK_SELECTOR})`)) {
 		part.before(' ');
 		part.after(' ');
 	}
@@ -138,7 +138,7 @@ function unwrapped(root: ParentNode & Node): ParentNode & Node {
 		quote.append(part);
 		next.remove();
 	}
-	const aroundBlocks = (element: Element) => SIGNS[element.localName] !== undefined && element.querySelector(BLOCKS) !== null;
+	const aroundBlocks = (element: Element) => SIGNS[element.localName] !== undefined && element.querySelector(BLOCK_SELECTOR) !== null;
 	for (const element of [...copy.querySelectorAll('*')].reverse()) {
 		if (!copy.contains(element)) continue;
 		// Code is read as the browser shows it, by the elements of its lines.
@@ -180,7 +180,7 @@ function pushDown(element: Element): void {
 			run = [];
 		};
 		for (const child of [...parent.childNodes]) {
-			if (isElement(child) && (BLOCK.has(child.localName) || child.querySelector(BLOCKS))) {
+			if (isElement(child) && (BLOCK.has(child.localName) || child.querySelector(BLOCK_SELECTOR))) {
 				flush();
 				if (child.localName !== 'pre') wrapRuns(child);
 			} else run.push(child);
@@ -337,7 +337,7 @@ function bold(element: Element, escape: boolean): string {
 	const wrapper = element.ownerDocument.createElement('b');
 	wrapper.append(...[...element.childNodes].map((node) => node.cloneNode(true)));
 	// Blocks in it are lines of one line: a space between them.
-	for (const part of wrapper.querySelectorAll(BLOCKS)) {
+	for (const part of wrapper.querySelectorAll(BLOCK_SELECTOR)) {
 		part.before(' ');
 		part.after(' ');
 	}

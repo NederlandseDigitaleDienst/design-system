@@ -14,10 +14,10 @@ const KEPT: Record<string, readonly string[]> = {
 /** What is no text: a control, a drawing, a player. */
 export const SKIPPED = new Set(['style', 'script', 'template', 'button', 'input', 'select', 'textarea', 'svg', 'video', 'audio', 'iframe', 'object', 'nldd-icon']);
 
-const BLOCKS = 'h1, h2, h3, h4, h5, h6, p, hr, ul, ol, dl, blockquote, figure, details, table, pre';
+const BLOCK_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, hr, ul, ol, dl, blockquote, figure, details, table, pre';
 
 /** What stands apart from the words before and after it. */
-const APART = `${BLOCKS}, br, div, li, dt, dd, th, td, caption, figcaption, summary`;
+const APART_SELECTOR = `${BLOCK_SELECTOR}, br, div, li, dt, dd, th, td, caption, figcaption, summary`;
 
 /**
  * What these nodes say, as HTML without anything of the page: no classes,
@@ -41,7 +41,7 @@ export function toPlainText(nodes: Iterable<Node>): string {
 		if (node.nodeType === Node.TEXT_NODE) return node.textContent!;
 		if (node instanceof HTMLImageElement) return ` ${node.alt} `;
 		const text = [...node.childNodes].map(words).join('');
-		return node instanceof Element && node.matches(APART) ? ` ${text} ` : text;
+		return node instanceof Element && node.matches(APART_SELECTOR) ? ` ${text} ` : text;
 	};
 	return words(toPlainHtml(nodes)).replace(/\s+/g, ' ').trim();
 }
@@ -81,7 +81,7 @@ function convert(node: Node): Node | null {
 		const inline = node instanceof HTMLSlotElement || /^(inline|contents)/.test(getComputedStyle(node).display);
 		if (!inline) return wrap('div', content);
 		// Inline, and only drawn with boxes: a tag is a word in the sentence.
-		return content.querySelector('div') && !content.querySelector(BLOCKS) ? new Text(content.textContent!.trim()) : content;
+		return content.querySelector('div') && !content.querySelector(BLOCK_SELECTOR) ? new Text(content.textContent!.trim()) : content;
 	}
 	const kept = wrap(name, content);
 	if (!(kept instanceof Element)) return kept;
@@ -116,7 +116,7 @@ const COMPONENTS: Record<string, (element: Element) => Node> = {
 
 /** `content` in an element, except that a block does not go into a paragraph. */
 function wrap(name: string, content: DocumentFragment): Element | DocumentFragment {
-	if (name === 'p' && content.querySelector(`${BLOCKS}, div`)) return content;
+	if (name === 'p' && content.querySelector(`${BLOCK_SELECTOR}, div`)) return content;
 	const element = document.createElement(name);
 	element.append(content);
 	return element;
