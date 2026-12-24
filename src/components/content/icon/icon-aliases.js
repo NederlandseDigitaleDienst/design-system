@@ -58,12 +58,6 @@ export const aliases = {
 	'offices': 'apartment-building-2',
 	'companies': 'apartment-building-2',
 
-	// bird
-	'starling': 'bird',
-
-	// bird-light
-	'starling-light': 'bird-light',
-
 	// book
 	'guide': 'book',
 	'read': 'book',
