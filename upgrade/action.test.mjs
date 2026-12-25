@@ -81,7 +81,8 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const { run, state, editState, commit } = world();
 		run({ drafts: {} });
 		const body = () => state().prs[0].body;
-		const { read, ...rest } = readState(body());
+		const { read, text: written, ...rest } = readState(body());
+		assert.ok(written);
 		assert.equal(read, version);
 		assert.doesNotMatch(body(), /kan de linter niet vinden/);
 		commit('main', 'notes.md', (text) => `${text}Een regel.\n`, 'Iets op main');
@@ -336,7 +337,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 	});
 
 	it('leaves a version in a workflow to the team where the token may not raise it, and delivers the rest', () => {
-		const { run, state, commit, refuseWorkflows, show } = world();
+		const { run, state, commit, editState, refuseWorkflows, show } = world();
 		const pin = (at) => `on: push\njobs:\n  lint:\n    steps:\n      - run: npx @nldd/design-system@${at} lint\n`;
 		commit('main', '.github/workflows/lint.yml', () => pin('0.20.0'), 'Een workflow');
 		commit('main', 'page.html', (text) => text.replace(' color="inherit"', ''), 'Niets om te kiezen');
@@ -349,7 +350,8 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.ok(body().includes(`- [ ] \`.github/workflows/lint.yml:5\`: \`- run: npx @nldd/design-system@${version} lint\``));
 		assert.doesNotMatch(body(), /Klaar om te mergen|lint\.yml:5`: verwijzing/);
 
-		// The next run says the same, without a commit.
+		// The next run raises it again, and says the same, without a commit: what the team ticked stays.
+		editState((now) => (now.prs[0].body = now.prs[0].body.replace('- [ ] `.github', '- [x] `.github')));
 		const before = [show(BRANCH, 'page.html'), body()];
 		run();
 		assert.deepEqual([show(BRANCH, 'page.html'), body()], before);

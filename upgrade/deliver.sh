@@ -93,8 +93,8 @@ jq --null-input --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDING
 	--slurpfile added "$TOOLS/added.json" --slurpfile held "$TOOLS/held.json" \
 	'{added: $added[0], held: $held[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
 # A run that changed nothing can still have something to say: the team worked the list, or merged the default
-# branch. When it has not, the text stays as it is, with what the team ticked and wrote in it.
-if [ -n "$quiet" ] && [ "$("$NODE" "$ACTION/body.mjs" "$TOOLS" same)" = true ]; then
+# branch. When it has not, also after a push, the text stays as it is, with what the team ticked and wrote in it.
+if [ -n "$number" ] && [ "$BLOCKED" = "$was_blocked" ] && [ "$("$NODE" "$ACTION/body.mjs" "$TOOLS" same)" = true ]; then
 	echo "Nothing new for $REPOSITORY."
 	name_source "$number"
 	output number "$number"

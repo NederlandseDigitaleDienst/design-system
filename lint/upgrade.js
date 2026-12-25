@@ -89,10 +89,12 @@ function allDone({ pinned, lockfiles, fixed }, done, { root, target }) {
 	const byRule = most(done.fixed.byRule, fixed.byRule);
 	const inFiles = byFile([...done.fixed.inFiles, ...fixed.inFiles]);
 	const has = (list, { file }) => list.some((entry) => entry.file === file);
-	// The lockfile was written by an earlier run, or by the team: it says itself whether it has the version.
+	// The lockfile was written by an earlier run, or by the team: it says itself which version it has. As npm,
+	// pnpm, yarn and bun write the entry of a package, and not the range a manifest asks for.
+	const entry = new RegExp(`${PACKAGE}(?:"\\s*:\\s*\\{\\s*"version"\\s*:\\s*"|[@/]|[^\\n]*:\\r?\\n\\s+version:? "?)${target.replaceAll('.', '\\.')}(?![\\w.-])`);
 	const isRaised = ({ file, ok }) => {
 		try {
-			return file.endsWith('.lockb') ? ok : readFileSync(join(root, file), 'utf8').includes(target);
+			return file.endsWith('.lockb') ? ok : entry.test(readFileSync(join(root, file), 'utf8'));
 		} catch {
 			return ok;
 		}
