@@ -284,11 +284,4 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 
 ## Elke release een pull request
 
-Na elke release stuurt het designsysteem deze repositories een pull request: de nieuwe versie, de fixes die zeker zijn en een lijst van wat er nog te doen is. Een team meldt zich zelf aan, nadat een eigenaar van de organisatie de app [NLDD Designsysteem](https://github.com/apps/nldd-designsysteem) op de repository heeft gezet: met [het formulier](https://github.com/NederlandseDigitaleDienst/design-system/issues/new?template=fleet.yml), of met een pull request die een regel toevoegt aan [`fleet.json`](./fleet.json). Hoe dat gaat en wat elk veld betekent, staat op [Upgraden](https://design.digitaledienst.overheid.nl/handleidingen/upgraden/).
-
-<!-- fleet:start -->
-| Repository | Agent | Beelden |
-| --- | --- | --- |
-| [NederlandseDigitaleDienst/bouwmeester](https://github.com/NederlandseDigitaleDienst/bouwmeester) | ja | als de agent vindt hoe de site bouwt |
-| [NederlandseDigitaleDienst/NeRDS](https://github.com/NederlandseDigitaleDienst/NeRDS) | ja | ja |
-<!-- fleet:end -->
+Een nieuwe versie kan als pull request in je repository komen: de versie, de fixes die zeker zijn en een lijst van wat er nog te doen is. Zet de action `upgrade` in een eigen workflow, of meld je openbare repository aan bij [de vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet), dan komt hij vanzelf na een release. Beide staan op [Upgraden](https://design.digitaledienst.overheid.nl/handleidingen/upgraden/).

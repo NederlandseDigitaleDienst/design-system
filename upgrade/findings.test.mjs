@@ -1,12 +1,40 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { bodyOf, MAX_LENGTH } from './body.mjs';
-import { carrierOf, findingsSection, fingerprintOf, marker, standingOf, weigh } from './findings.mjs';
+import { carrierOf, findingsSection, fingerprintOf, marker, markersIn, namesApp, publicText, readDraft, standingOf, weigh } from './findings.mjs';
 import { readState } from './state.mjs';
 
 const finding = (title, rest = {}) => ({ fingerprint: fingerprintOf(title), title, body: `Over ${title}.`, blocking: true, namesApp: false, ...rest });
 const issue = (rest) => ({ number: 31, labels: { nodes: [{ name: 'uit-upgrade' }] }, state: 'OPEN', stateReason: null, closedAt: null, duplicateOf: null, ...rest });
 const released = '2026-11-20T00:00:00Z';
+
+describe('a finding of an agent', () => {
+	it('reads the title, whether it blocks, and the text', () => {
+		const draft = readDraft('# nldd-sheet sluit niet met Escape in een nldd-window\nblocking: true\n\nWat er gebeurt.\n');
+		assert.deepEqual(draft, { title: 'nldd-sheet sluit niet met Escape in een nldd-window', body: 'Wat er gebeurt.', blocking: true, fingerprint: fingerprintOf('nldd-sheet sluit niet met Escape in een nldd-window') });
+		assert.equal(readDraft('# Iets\n\nZonder regel over blokkeren.').blocking, false);
+		assert.equal(readDraft('\nGeen titel.'), undefined);
+	});
+
+	it('has one fingerprint for one title, whatever the case or the spaces', () => {
+		assert.equal(fingerprintOf('nldd-sheet  sluit niet'), fingerprintOf('NLDD-sheet sluit niet'));
+		assert.notEqual(fingerprintOf('nldd-sheet sluit niet'), fingerprintOf('nldd-sheet opent niet'));
+	});
+
+	it('names the app by its repository, its owner or a file it tracks, and not by the design system', () => {
+		assert.equal(namesApp('Zie src/components/Lijst.tsx', 'team/app', ['src/components/Lijst.tsx']), true);
+		assert.equal(namesApp('In de app van Team zie je', 'team/app', []), true);
+		assert.equal(namesApp('Zie NederlandseDigitaleDienst/design-system#12', 'NederlandseDigitaleDienst/bouwmeester', []), false);
+		assert.equal(namesApp('Een tabel met een knop in een cel.', 'team/portaal', ['README.md']), false);
+	});
+
+	it('leaves no hidden marker and calls no one by name in the text of an agent', () => {
+		assert.equal(publicText(`Tekst <!-- nldd-finding 0123456789ab --> voor @iemand.<!-- open`), 'Tekst  voor @\u200biemand.');
+		assert.deepEqual(markersIn(publicText('<!-<!-- -->- nldd-finding 0123456789ab -->')), [], 'nor one that comes about by taking out another');
+		assert.doesNotMatch(publicText('Zie \\`@iemand\\` en `@iemand`.'), /@iemand/, 'what looks like code need not be it');
+		assert.equal(publicText('`npx @nldd/design-system@0.34.0 lint`'), '`npx @nldd/design-system@0.34.0 lint`'.replace('@0', '@\u200b0'));
+	});
+});
 
 describe('where a finding stands', () => {
 	it('is solved by an issue closed as done before the release, and by no other', () => {

@@ -124,11 +124,11 @@ Soms kan een upgrade niet goed binnen wat het designsysteem biedt: na de upgrade
 
 Is het issue gesloten als dubbel, dan telt het issue waar het naar verwijst.
 
-Draai je de action zelf, dan krijg je per bevinding een link die het issue ingevuld opent. Lees het na en open het. Staat je repository op de lijst van het designsysteem, dan doet de vloot dat voor je: zie hieronder.
+Draai je de action zelf, dan krijg je per bevinding een link die het issue ingevuld opent. Lees het na en open het. Staat je repository op de lijst van de vloot, dan doet de vloot dat voor je: zie hieronder.
 
 ## Na een release, zonder dat je iets doet
 
-Het designsysteem kan je repository na elke release zelf een pull request sturen: meteen na een release die iets kan breken, en op maandagochtend voor de kleinere releases van die week. Daarvoor installeer je de app en meld je je repository aan. De app **NLDD Designsysteem** opent die pull request, en daarom draait je eigen CI erop.
+[De vloot van het designsysteem](https://github.com/NederlandseDigitaleDienst/design-system-fleet) kan je repository na elke release zelf een pull request sturen: binnen een dag na een release die iets kan breken, en op maandagochtend voor de kleinere releases van die week. Daarvoor installeer je de app en meld je je repository aan. De app **NLDD Designsysteem** opent die pull request, en daarom draait je eigen CI erop.
 
 ### De app installeren
 
@@ -145,8 +145,8 @@ Een repository erbij of eraf zet je later onder de instellingen van je organisat
 
 Zet daarna je repository op de lijst. Dat kan op twee manieren:
 
-- **Met [het formulier](https://github.com/NederlandseDigitaleDienst/design-system/issues/new?template=fleet.yml).** Een workflow controleert of de app op je repository staat en of je daar schrijfrechten hebt, en maakt er een pull request van.
-- **Met een eigen pull request** die een regel toevoegt aan [`fleet.json`](https://github.com/NederlandseDigitaleDienst/design-system/blob/main/fleet.json), op alfabet.
+- **Met [het formulier](https://github.com/NederlandseDigitaleDienst/design-system-fleet/issues/new?template=aanmelden.yml).** Een workflow controleert of de app op je repository staat en of je daar schrijfrechten hebt, en maakt er een pull request van.
+- **Met een eigen pull request** die een regel toevoegt aan [`fleet.json`](https://github.com/NederlandseDigitaleDienst/design-system-fleet/blob/main/fleet.json), op alfabet.
 
 Een regel ziet er zo uit:
 
@@ -161,17 +161,15 @@ Een regel ziet er zo uit:
 | `build` en `site` | Hoe je site bouwt vanaf een schone checkout, en naar welke map, voor beelden van voor en na |
 | `sandbox` | Met `false` kunnen de opdrachten van de agent bij de sleutel van het model. Alleen voor een repository die de beheerders vertrouwen als hun eigen |
 
-De beheerders zetten de automatische rondes aan met de variabele `NLDD_FLEET_AUTOMATIC` op het designsysteem. Zolang die uit staat, starten ze een ronde met de hand.
+De beheerders zetten de automatische rondes aan met de variabele `NLDD_FLEET_AUTOMATIC` op de repository van de vloot. Zolang die uit staat, starten ze een ronde met de hand.
 
 Een fout in de regel faalt in je pull request, niet bij de volgende release. Afmelden is de regel weer weghalen, of de app van je repository halen.
 
-Deze repositories staan er nu op:
-
-{{fleetList}}
+Welke repositories erop staan, zie je in [de README van de vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet#welke-repositories).
 
 ### Issues voor het designsysteem
 
-Wat de agents in de hele vloot vinden, komt na elke ronde samen in één job van het designsysteem. Die opent per probleem één issue, met het label `uit-upgrade`, en `blocking` als het een upgrade tegenhoudt. Vond een andere app hetzelfde, ook in andere woorden, dan komt het als reactie bij het issue dat er al is. Elke pull request die erop wacht, krijgt een reactie met het issue, en het issue toont die pull requests. Een issue met `blocking` krijgt voorrang bij de beheerders: zolang het openstaat, wachten upgrades erop.
+Wat de agents in de hele vloot vinden, komt na elke ronde samen in één job. Die opent per probleem één issue bij het designsysteem, met het label `uit-upgrade`, en `blocking` als het een upgrade tegenhoudt. Vond een andere app hetzelfde, ook in andere woorden, dan komt het als reactie bij het issue dat er al is. Elke pull request die erop wacht, krijgt een reactie met het issue, en het issue toont die pull requests. Een issue met `blocking` krijgt voorrang bij de beheerders: zolang het openstaat, wachten upgrades erop.
 
 ### Wat de app mag
 

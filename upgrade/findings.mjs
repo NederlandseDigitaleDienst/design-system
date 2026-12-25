@@ -86,7 +86,11 @@ export function readDrafts(dir, repository, tracked) {
 		.map((draft) => ({ ...draft, namesApp: namesApp(`${draft.title}\n${draft.body}`, repository, tracked) }));
 }
 
-/** The app of the fleet, as GitHub names the author of what it posts. */
+/**
+ * The app of the fleet, as GitHub names the author of what it posts. The fleet is a repository of its own
+ * (https://github.com/NederlandseDigitaleDienst/design-system-fleet) and imports this
+ * file and github.mjs from the commit it runs the action from: what is exported here, it may use.
+ */
 export const APP_LOGIN = 'nldd-designsysteem';
 
 /** Whether a comment on an issue may say what the issue stands for. Anyone can comment on a public repository, and a marker is public. */
