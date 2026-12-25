@@ -281,3 +281,7 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 | Wat | Live | Broncode |
 | --- | ---- | -------- |
 | Waggle, een persoonlijk overzicht van je bewaarde Mattermost-berichten | [waggle.rijksapp.nl](https://waggle.rijksapp.nl) | [robbertbos/waggle](https://code.overheid.nl/robbertbos/waggle) |
+
+## Elke release een pull request
+
+Een nieuwe versie kan als pull request in je repository komen: de versie, de fixes die zeker zijn en een lijst van wat er nog te doen is. Zet de action `upgrade` in een eigen workflow, of meld je openbare repository aan bij [de vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet), die de action voor je draait. De eerste rondes van de vloot starten we met de hand. Beide staan op [Upgraden](https://design.digitaledienst.overheid.nl/handleidingen/upgraden/).

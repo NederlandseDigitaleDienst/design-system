@@ -1,0 +1,107 @@
+# De upgrade-action
+
+Brengt een repository naar een nieuwe versie van het designsysteem en opent daar een pull request voor. Hoe een team haar gebruikt, staat op [Upgraden](https://design.digitaledienst.overheid.nl/handleidingen/upgraden/). Dit bestand is voor wie haar onderhoudt.
+
+De action staat in deze repository omdat ze code uit `lint/` deelt en bij dezelfde versie hoort als `nldd upgrade`.
+
+## De stappen
+
+`action.yml` roept per stap een script aan:
+
+| Script | Wat het doet | Token |
+|---|---|---|
+| `prepare.sh` | Kiest de versie, zoekt de open pull request, installeert het gereedschap, kloont | ja |
+| `upgrade.sh` | Draait `nldd upgrade --install full` en zet de uitzondering voor Dependabot en Renovate | nee |
+| `agent.sh` | Laat een agent de lijst afwerken, volgens `prompt.md` | alleen de sleutel van het model |
+| `report.sh` | Leest het project opnieuw met `nldd upgrade --since` | nee |
+| `weigh.sh` | Zoekt op hoe het met elke bevinding staat | ja |
+| `deliver.sh` | Commit, pusht en schrijft de pull request | ja |
+| `compare.sh` | Bouwt de site van voor en na, en maakt de beelden | nee |
+| `pictures.sh` | Zet de beelden onder de pull request | ja |
+
+Een stap heeft een token of draait code van het project, nooit allebei. `confine` in `lib.sh` sluit de code van het project op. Wat een latere stap nodig heeft, staat in een eigen bestand (`remember`) en niet in de omgeving van de job.
+
+De tekst van de pull request zegt wat de linter na de agent nog vindt, niet wat de agent zegt te hebben gedaan. De agent schrijft alleen zijn keuzes op, en die komen er met `--notes` onder. Een verslag dat te lang is voor één tekst op GitHub, knipt `splitReport` op een sectie; de delen komen als reacties onder de pull request.
+
+## Wie de pull request opent
+
+Dat volgt uit wat de aanroeper meegeeft: een GitHub App (per repository een eigen token, dus één app voor elke organisatie die hem installeert), een token van een botaccount, of niets. In dat laatste geval is het `github-actions[bot]`, en draait de CI van de app niet.
+
+## Een pull request die openstaat
+
+De volgende run gaat erop verder. Hij mergt de standaardbranch erin, doet de upgrade bovenop wat er stond en pusht zonder force. Een conflict in alleen `package.json` of lockfiles neemt hij van de standaardbranch; bij elk ander gaat hij door zonder.
+
+De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
+
+- `from`: de versie waar het project vandaan kwam
+- `places`: de plekken die op de lijst stonden
+- `to`: de versie waar de pull request heen gaat
+- `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`
+- `site`: hoe de site bouwt
+- `added`: de bestanden die een agent toevoegde
+- `text`: een hash van wat de action schreef. Verandert er niets en zegt een run hetzelfde, dan blijft de tekst staan, met wat het team erin afvinkte
+- `pending`: de bevindingen die wachten, met hun tekst en met `seen`, de datum van de versie waarin ze het laatst gevonden zijn
+
+De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet of kwam hij niet klaar, dan onthoudt de stand zijn lijst niet als gezien, en probeert de volgende run het opnieuw, ook als er verder niets veranderde. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat.
+
+Een vervolgrun vindt de versie opgehoogd en de fixes gedaan. Daarom doet `upgrade.sh` dezelfde upgrade ook op een kopie van het project van voor de pull request, en vertelt het verslag daarmee (`--done`) wat de hele pull request deed.
+
+Mag het token geen workflow wijzigen, dan weigert GitHub de push. `deliver.sh` zet de workflows dan terug, levert de rest en noemt de regels in de pull request. Het token van een workflow mag dat nooit.
+
+Sluit een team de pull request zonder te mergen, dan is dat een nee voor die minor: de patches ervan vragen het niet opnieuw.
+
+## De agent
+
+Hij draait opdrachten in andermans repository en krijgt dus zo weinig als het werk vraagt. Een token van de repository krijgt hij niet, want de push gebeurt in een latere stap. De sleutel voor het model blijft buiten elke opdracht die hij draait (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`). Voor hij begint, draait hij één opdracht die zegt waar zo'n opdracht bij kan (`nldd-reach`). Is dat iets, dan start hij niet.
+
+Claude Code draait zelf in dezelfde afscherming als code van het project (`seal` in `lib.sh`), want zijn eigen sandbox liet op een runner `/home` schrijfbaar. Die sandbox zit daarbinnen en houdt de sleutel weg. Niet elke build draait erin (esbuild niet): `sandbox: false` geeft de agent de sleutel, voor een repository die je vertrouwt als je eigen.
+
+Het model staat vast (`claude-opus-5-6`, of de input `model`) en de pull request noemt het. Wat de action installeert (Claude Code, Playwright, `yaml`), staat met een lockfile in `tools/`, en Dependabot houdt dat bij. Het model niet, want dat is geen pakket. Een nieuwe Claude Code probeer je op een echte repository voor je hem merget: de tests hebben een stand-in voor de agent.
+
+## Dependabot en Renovate
+
+In dezelfde pull request zet `bots.mjs` een uitzondering voor het pakket in hun configuratie, met de bibliotheek `yaml` zodat het commentaar blijft staan. Een JSON5-bestand van Renovate noemt hij alleen, met de regel erbij. Een open pull request van een bot voor het pakket noemt hij als dubbel.
+
+De uitzondering blijft staan als een team stopt, en dan hoogt niets het pakket nog op. De pull request en de handleiding zeggen daarom dat die regel dan weg moet.
+
+## Beelden
+
+Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare` onder de pull request. Hoe het bouwt, geeft de aanroeper mee of schrijft de agent op; de action voert het uit in een stap zonder token. Het token van een app mag geen bestand bijvoegen. De beelden staan dan in een commit op `refs/nldd/pictures`, een ref die geen branch is.
+
+## Bevindingen
+
+Wat het designsysteem zelf niet kan, schrijft de agent als bevinding (`findings.mjs`): een titel, of hij de upgrade blokkeert, en de tekst van een issue zonder de app. Een bevinding die blokkeert, zet de pull request op concept.
+
+De stand onthoudt elke bevinding tot er een issue voor is, en een blokkerende tot dat issue is opgelost. Een bevinding draagt een vingerafdruk van haar titel, en het issue dat ervoor staat een verborgen marker met die vingerafdruk, in zijn tekst of in een reactie. Zo vindt elke run het issue terug. Wie als dubbel gesloten is, telt als het issue waar hij naar verwijst.
+
+Opgelost is een bevinding als haar issue als opgelost gesloten is na `seen` en voor de release waar het project heen gaat. Vindt de agent haar in een versie van na het sluiten, dan is ze terug en blokkeert ze weer.
+
+Met `findings: link` krijgt het team elke bevinding als link die het issue ingevuld opent. Met `findings: fleet` geeft de action ze af als artifact. Een bevinding die de app noemt, gaat daar niet in mee: die komt altijd als link in de pull request.
+
+## Wat de action van de opdracht leest
+
+Een team pint de action op een release, en zij installeert de nieuwste `nldd`. De opdracht is dus vaak nieuwer dan de action. Wat zij van de opdracht gebruikt, is daarom een contract:
+
+- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--notes`, `--report` en `--format json`
+- de bestandsnamen van het verslag: `upgrade.md`, `upgrade.2.md` en verder
+- in de JSON: `format`, `from`, `pinned`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
+
+Ontbreekt een veld, dan stopt `upgrade.sh` en noemt het (`missingIn` in `state.mjs`).
+
+De action zoekt nooit in de zinnen van het verslag, dus die mag je veranderen. Een veld erbij kan ook altijd. Verdwijnt er iets uit deze lijst of gaat het iets anders betekenen, hoog dan `UPGRADE_FORMAT` op in `lint/main.js` en pas `upgrade.sh` aan. Een oudere action stopt dan met een melding die zegt dat ze omhoog moet, en dat hoort onder `### Breaking` in de changelog.
+
+`npm run check:released-action` draait de action van de laatste release tegen de opdracht van deze branch, met de `contract.test.mjs` van die release. CI doet dat bij elke pull request.
+
+## Wat de vloot van de action leest
+
+[De vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet) pint de action op een commit en leest daar ook `findings.mjs` en `github.mjs` uit. De vorm van een bevinding (`findings/<vingerafdruk>.json` met `source.json` ernaast), de marker en het label `uit-upgrade` zijn dus een afspraak tussen twee repositories. Verander je er iets aan, pas dan de vloot aan in de pull request die daar de commit ophoogt.
+
+## Testen
+
+- `action.test.mjs` draait de stappen tegen een repository op schijf, met stand-ins voor GitHub, npm en de sandbox (`test/`).
+- `lib.test.mjs` draait de afscherming met de echte bubblewrap.
+- `npm run lint:shell` draait shellcheck over de scripts.
+
+De scripts gebruiken GNU-gereedschap, dus de tests draaien op Linux. De kop van `action.test.mjs` zegt hoe het op een Mac gaat.
+
+Verander je de opdracht of de action, probeer haar dan voor de release op een echte app. Zet in een repository van jezelf een stap met `uses: NederlandseDigitaleDienst/design-system/upgrade@<je branch>` en `from-source: true`, met een token van jezelf.

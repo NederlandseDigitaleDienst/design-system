@@ -1,11 +1,11 @@
 /** Everything about the consumer's project: its files, config and baseline. */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import { declarations, TOKEN_PREFIX } from './css.js';
 
-export const IGNORED_DIRECTORIES = new Set(['node_modules', 'dist', 'build', 'coverage', '.git', '.next', '.nuxt']);
+export const IGNORED_DIRECTORIES = new Set(['node_modules', 'dist', 'build', 'coverage', '.git', '.next', '.nuxt', '.venv', 'venv', '__pycache__']);
 /** Markdown is linted on request: documentation is full of deliberately wrong examples. */
 export const DEFAULT_EXTENSIONS = ['.html', '.htm', '.j2', '.jinja', '.jinja2', '.tmpl', '.gohtml', '.vue', '.astro', '.jsx', '.tsx', '.js'];
 
@@ -15,6 +15,12 @@ export const DEFAULT_EXTENSIONS = ['.html', '.htm', '.j2', '.jinja', '.jinja2', 
  * does not read as checked and clean.
  */
 export const UNREAD_EXTENSIONS = ['.svelte', '.php', '.twig', '.erb', '.ejs', '.hbs', '.handlebars', '.mustache', '.njk', '.liquid', '.cshtml', '.razor'];
+
+/** Languages where markup stands in string literals: read there, and only where a literal holds a component. */
+export const STRING_EXTENSIONS = ['.py'];
+
+/** Markdown and MDX: read when named, and by an upgrade, which has to reach every place a component is written. */
+export const MARKDOWN_EXTENSIONS = ['.md', '.mdx'];
 
 /** An app's own stylesheets: read for the tokens they name, and in full when the group pure is on. */
 export const STYLESHEET_EXTENSIONS = ['.css', '.scss', '.sass', '.less'];
@@ -29,7 +35,7 @@ function walkDirectory(directory, found, extensions) {
 	for (const entry of readdirSync(directory, { withFileTypes: true })) {
 		if (entry.isDirectory()) {
 			if (!IGNORED_DIRECTORIES.has(entry.name)) walkDirectory(join(directory, entry.name), found, extensions);
-		} else if (extensions.includes(extname(entry.name))) {
+		} else if (!extensions || extensions.includes(extname(entry.name))) {
 			found.push(join(directory, entry.name));
 		}
 	}
@@ -39,7 +45,8 @@ function walkDirectory(directory, found, extensions) {
 /** `git ls-files` honors .gitignore without this tool parsing it. */
 function trackedFiles(root, extensions) {
 	try {
-		const output = execFileSync('git', ['ls-files', '-coz', '--exclude-standard'], {
+		// The configuration of a repository can name a command there, which git would run.
+		const output = execFileSync('git', ['-c', 'core.fsmonitor=false', 'ls-files', '-coz', '--exclude-standard'], {
 			cwd: root,
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'ignore'],
@@ -47,7 +54,7 @@ function trackedFiles(root, extensions) {
 		});
 		return output
 			.split('\0')
-			.filter((file) => extensions.includes(extname(file)))
+			.filter((file) => file && (!extensions || extensions.includes(extname(file))))
 			.map((file) => join(root, file));
 	} catch {
 		return undefined;
@@ -67,6 +74,7 @@ function matchesExclude(path, patterns) {
 	return patterns.map(normalizeEntry).some((entry) => entry !== '' && `/${path}/`.includes(`/${entry}/`));
 }
 
+/** Without `extensions`, every file. */
 function listFiles(paths, root, extensions) {
 	const files =
 		paths.length === 0
@@ -84,10 +92,37 @@ export function findFiles(paths, root, exclude = [], extensions = DEFAULT_EXTENS
 }
 
 /**
+ * The files of a project, listed once and read once. An upgrade goes through
+ * them for the pins, the linter and the workarounds. What changes a file writes
+ * through here, so the next one to read it gets what stands on disk.
+ */
+export function openProject(root, exclude = []) {
+	const sources = new Map();
+	let all;
+	return {
+		/** @param {string[]} extensions @param {string[]} [paths] - only these; none is the whole project */
+		files(extensions, paths = []) {
+			if (paths.length > 0) return findFiles(paths, root, exclude, extensions);
+			all ??= findFiles([], root, exclude, null);
+			return all.filter((file) => extensions.includes(extname(file)));
+		},
+		read(filename) {
+			if (!sources.has(filename)) sources.set(filename, readFileSync(filename, 'utf8'));
+			return sources.get(filename);
+		},
+		write(filename, source) {
+			writeFileSync(filename, source);
+			sources.set(filename, source);
+		},
+	};
+}
+
+/**
  * Entries that leave out nothing, while up to 0.27 they matched part of a name in one of
  * these files: `gen` left out `generated/a.html`. Each with the first such file.
  */
 export function partialExcludes(paths, root, exclude = [], extensions = DEFAULT_EXTENSIONS) {
+	if (exclude.length === 0) return [];
 	const files = listFiles(paths, root, extensions).map((file) => relativePath(root, file));
 	return exclude.flatMap((entry) => {
 		if (normalizeEntry(entry) === '' || files.some((file) => matchesExclude(file, [entry]))) return [];
@@ -99,14 +134,25 @@ export function partialExcludes(paths, root, exclude = [], extensions = DEFAULT_
 /** The average line length above which a script counts as minified. */
 const MINIFIED_LINE_LENGTH = 500;
 
-/** A built or minified script: not the app's own source, and no use to lint. */
-export function isBundle(filename, source) {
+/** In a directory a build writes to, such as `dist`: output, not the app's own source. */
+export const inBuildDirectory = (filename, root) => relative(root, filename).split(sep).some((part) => IGNORED_DIRECTORIES.has(part));
+
+/**
+ * A script a build wrote: it stands in a directory builds write to, or it is
+ * minified. Output, not the app's own source, so a scan skips it and a rename
+ * leaves it alone. Its chunks hold markup in strings and the styles of the
+ * components. The pages and stylesheets next to it are what a build has to
+ * show. Whether a script is the design system's own code is another question,
+ * answered from what it reads: `isComponentCode` in linter.js.
+ */
+export function isBuiltScript(filename, source, root) {
 	if (!/\.[cm]?js$/.test(filename)) return false;
-	return /\.min\.[cm]?js$/.test(filename) || source.length / source.split('\n').length > MINIFIED_LINE_LENGTH;
+	return inBuildDirectory(filename, root) || /\.min\.[cm]?js$/.test(filename) || source.length / source.split('\n').length > MINIFIED_LINE_LENGTH;
 }
 
 const isStylesheet = (filename) => STYLESHEET_EXTENSIONS.includes(extname(filename));
-const namesTokens = (source) => /var\(\s*--(primitives|semantics|components|context)-|--_[a-z]/.test(source);
+/** Reads a token, sets a variable of a component, or sets a color the design system reads from its context. */
+const namesTokens = (source) => /var\(\s*--(primitives|semantics|components|context)-|--_[a-z]|--(context|semantics-links)-[\w-]+\s*:/.test(source);
 
 /**
  * Whether a file is worth a parser when the group pure is off: most files in
@@ -224,6 +270,13 @@ export function looseInBaseline(results, baseline, root, ran) {
 	return loose;
 }
 
+/** Not through a link: what it points at can be outside the project. */
+function saveBaseline(root, baseline) {
+	const file = join(root, BASELINE_FILE);
+	if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`${BASELINE_FILE} is a symbolic link, and the linter does not write through one.`);
+	writeFileSync(file, `${JSON.stringify(baseline, null, '\t')}\n`);
+}
+
 /**
  * Lowers what the baseline accepts to what is still there, and never raises or adds
  * anything: a ratchet. A file that is gone takes its entry along.
@@ -264,7 +317,7 @@ export function tightenBaseline(results, root, canonical, ran) {
 		}
 		if (Object.keys(entries).length === 0) delete baseline[file];
 	}
-	writeFileSync(join(root, BASELINE_FILE), `${JSON.stringify(baseline, null, '\t')}\n`);
+	saveBaseline(root, baseline);
 	return dropped;
 }
 
@@ -284,5 +337,5 @@ export function writeBaseline(results, root, canonical, ran = () => true) {
 		}
 	}
 	const sorted = Object.fromEntries(Object.entries(baseline).sort(([a], [b]) => a.localeCompare(b)));
-	writeFileSync(join(root, BASELINE_FILE), `${JSON.stringify(sorted, null, '\t')}\n`);
+	saveBaseline(root, sorted);
 }
