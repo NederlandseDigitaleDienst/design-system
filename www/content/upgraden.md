@@ -27,7 +27,7 @@ Met `--report` schrijft de opdracht het verslag naar een bestand. Dat is de teks
 npx @nldd/design-system@latest upgrade --install full --report upgrade.md
 ```
 
-Bovenaan staat of de pull request klaar is, of wat er nog moet. Een deel dat niets te zeggen heeft, staat er niet. Raakt een brekende wijziging je project en vindt geen lintregel de plek, dan staat ze er met een vakje bij, en is de pull request pas klaar als iemand haar naliep.
+Bovenaan staat of de pull request klaar is, of wat er nog moet. Een deel dat niets te zeggen heeft, staat er niet. Raakt een brekende wijziging je project en vindt geen lintregel de plek, dan staat ze er met een vakje bij, en is de pull request pas klaar als iemand haar naliep. Vink de vakjes aan als dat gebeurd is: staan ze allemaal aan, dan telt de volgende run van de action ze als nagelopen.
 
 - **Nog te doen.** Plekken waar iemand moet kiezen. Een fout breekt iets, een waarschuwing hoort bij deze upgrade.
 - **Niet te beslissen in de bron.** De inhoud van een element komt uit een variabele. Lees de draaiende app met `--url` om te zien wat er staat.

@@ -44,6 +44,16 @@ describe('what a pull request of the action remembers', () => {
 		assert.equal(choicesOf('Geen keuzes.'), '');
 	});
 
+	it('counts the breaking changes as gone through when the team ticked each of them', () => {
+		const body = (state, ...boxes) => `# Titel\n\n- [ ] \`page.html:2\`\n\n## Achtergrond\n\n<details>\n\n${boxes.map((box) => `- [${box}] Iets is weg`).join('\n')}\n\n</details>\n\n${stateBlock(state)}\n`;
+		const read = (...args) => readState(body(...args)).read;
+		assert.equal(read({ to: '0.34.0', read: '0.30.0' }, 'x', 'X'), '0.34.0');
+		assert.equal(read({ to: '0.34.0', read: '0.30.0' }, 'x', ' '), '0.30.0', 'one is open');
+		assert.equal(read({ to: '0.34.0' }), undefined, 'nothing was asked');
+		assert.equal(read({ to: 'x; rm' }, 'x'), undefined);
+		assert.equal(readState(`- [x] Elders\n\n${stateBlock({ to: '0.34.0' })}`).read, undefined);
+	});
+
 	it('takes nothing over from a state someone else wrote that is not a finding', () => {
 		const written = { title: 'nldd-table: geen ruimte', body: 'Tekst.', blocking: 'ja', namesApp: false, fingerprint: '../../../bin/nldd', status: 'solved' };
 		const { pending } = readState(stateBlock({ from: '0.16.0', pending: [written, { title: 3 }, null, 'tekst'] }));

@@ -35,7 +35,8 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 
 - `from`: de versie waar het project vandaan kwam
 - `places`: de plekken die op de lijst stonden
-- `read`: tot welke versie een agent de brekende wijzigingen naliep die geen regel vindt
+- `to`: de versie waar de pull request heen gaat
+- `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`
 - `site`: hoe de site bouwt
 - `added`: de bestanden die een agent toevoegde
 - `text`: een hash van wat de action schreef. Verandert er niets en zegt een run hetzelfde, dan blijft de tekst staan, met wat het team erin afvinkte

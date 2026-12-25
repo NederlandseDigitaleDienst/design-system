@@ -1,7 +1,7 @@
 /**
  * What a pull request of the action remembers between runs. It is a block at the end of its
- * text, hidden in a comment: the version the project came from, the places that were on the
- * list, how the site builds, up to which version an agent went through the breaking changes, the files
+ * text, hidden in a comment: the version the project came from and the one it goes to, the places that were on the
+ * list, how the site builds, up to which version someone went through the breaking changes, the files
  * an agent added, the findings that wait for the design system, with their text, and a hash of what the
  * action wrote, so a run that has nothing else to say leaves the text to the team.
  * A later release continues the pull request from there. Compressed, because the text of a pull
@@ -35,6 +35,15 @@ export const MAX_ADDED = 200;
 const MAX_STATE = 4 * 1024 * 1024;
 
 /**
+ * Whether the team ticked every breaking change it was asked to go through. Those are the only boxes under
+ * the heading the report ends with; a report without that heading, or cut before it, has none ticked.
+ */
+function isGoneThrough(body) {
+	const boxes = (body.split('\n## Achtergrond\n').slice(1).at(-1) ?? '').match(/^- \[[ xX]\] /gm) ?? [];
+	return boxes.length > 0 && !boxes.includes('- [ ] ');
+}
+
+/**
  * The state in the text of a pull request. Who can edit that text can write this, so only what has
  * the form of a state gets in: a `from` that is a version, and findings by the fingerprint of their
  * title, which becomes the name of a file.
@@ -44,10 +53,11 @@ export function readState(body) {
 	const block = [...body.matchAll(BLOCK)].at(-1)?.[1];
 	if (!block) return {};
 	try {
-		const { from, read, places, site, added, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		const { from, to, read, places, site, added, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
 		return {
 			...(VERSION.test(from) && { from }),
-			...(RELEASE.test(read) && { read }),
+			...(RELEASE.test(to) && { to }),
+			...(RELEASE.test(to) && isGoneThrough(body) ? { read: to } : RELEASE.test(read) && { read }),
 			...(places && typeof places === 'object' && { places }),
 			...(typeof site?.build === 'string' && typeof site.site === 'string' && { site: { build: site.build, site: site.site } }),
 			...(Array.isArray(added) && { added: added.filter((file) => typeof file === 'string').slice(0, MAX_ADDED) }),

@@ -83,8 +83,9 @@ echo '{}' > "$TOOLS/state.json"
 if [ -n "$number" ]; then
 	jq --raw-output '.body // ""' "$TOOLS/pull.json" > "$TOOLS/previous.md"
 	"$NODE" "$ACTION/state.mjs" read "$TOOLS/previous.md" > "$TOOLS/state.json"
-	"$NODE" "$ACTION/state.mjs" choices "$TOOLS/previous.md" > "$WORK/keuzes.md"
-	[ -s "$WORK/keuzes.md" ] || rm "$WORK/keuzes.md"
+	# What an earlier run said about its own agent is no choice about the project.
+	"$NODE" "$ACTION/state.mjs" choices "$TOOLS/previous.md" | sed '/^- De agent die de lijst afwerkt is niet /d' > "$WORK/keuzes.md"
+	grep --quiet '[^[:space:]]' "$WORK/keuzes.md" || rm "$WORK/keuzes.md"
 	jq --exit-status .site "$TOOLS/state.json" > "$WORK/site.json" || rm "$WORK/site.json"
 fi
 
@@ -95,7 +96,7 @@ if [ "${FINDINGS:-}" = fleet ] && [ -s "$TOOLS/closed.json" ]; then
 	"$NODE" "$ACTION/state.mjs" carry "$TOOLS/state.json" "$TOOLS/closed.md" > "$TOOLS/carried.json"
 	mv "$TOOLS/carried.json" "$TOOLS/state.json"
 fi
-# Up to which version an agent went through the breaking changes that no rule finds.
+# Up to which version an agent or the team went through the breaking changes that no rule finds.
 jq --raw-output '.read // ""' "$TOOLS/state.json" > "$TOOLS/read"
 output carried "$(jq 'any(.pending[]?; .carried)' "$TOOLS/state.json")"
 

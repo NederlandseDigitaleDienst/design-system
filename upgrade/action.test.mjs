@@ -26,7 +26,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(pr.body, new RegExp(`^# Designsysteem van 0\\.20\\.0 naar ${version.replaceAll('.', '\\.')}\\n\\n- \\*\\*1 plek vraagt om een keuze`));
 		const { text, ...remembered } = readState(pr.body);
 		assert.ok(text);
-		assert.deepEqual(remembered, { from: '0.20.0', places: { 'title-color-no-effect|page.html|nldd-title': 1 }, pending: [] });
+		assert.deepEqual(remembered, { from: '0.20.0', to: version, places: { 'title-color-no-effect|page.html|nldd-title': 1 }, pending: [] });
 		assert.doesNotMatch(readFileSync(join(tools, 'git-config'), 'utf8'), /promisor|partialclone/i, 'the history is whole: a build that is confined cannot fetch it');
 		assert.match(show(BRANCH, 'page.html'), /size="display-2"/);
 		assert.match(show(BRANCH, 'package.json'), new RegExp(`"\\^${version}"`));
@@ -309,6 +309,14 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.equal(state().prs[0].body.match(/De kleur volgt het vlak/g).length, 2, 'the agent worked twice');
 	});
 
+	it('drops it as well in a later run without an agent', () => {
+		const { run, state } = world();
+		run({ drafts: {}, reach: '' });
+		assert.match(state().prs[0].body, /is niet gestart/);
+		run();
+		assert.doesNotMatch(state().prs[0].body, /is niet gestart|## Keuzes/);
+	});
+
 	it('takes the branch of a fork for no pull request of its own', () => {
 		const { run, state, editState } = world();
 		editState((now) => now.prs.push({ number: 90, head: BRANCH, from: 'team/app-fork', title: 'Van een fork', body: 'Tekst.', state: 'open', comments: [] }));
@@ -346,6 +354,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const body = () => state().prs[0].body;
 		assert.equal(show(BRANCH, '.github/workflows/lint.yml'), pin('0.20.0').trim());
 		assert.match(show(BRANCH, 'page.html'), /size="display-2"/);
+		assert.match(body(), /^# [^\n]*\n\n- \*\*Eén regel in een workflow moeten jullie zelf ophogen\.\*\*/);
 		assert.ok(body().includes(`## Zelf ophogen in een workflow`));
 		assert.ok(body().includes(`- [ ] \`.github/workflows/lint.yml:5\`: \`- run: npx @nldd/design-system@${version} lint\``));
 		assert.doesNotMatch(body(), /Klaar om te mergen|lint\.yml:5`: verwijzing/);
@@ -382,6 +391,20 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.equal(run().upgrade.changed, 'false');
 		assert.match(body(), /Klaar om te mergen/);
 		assert.doesNotMatch(body(), /vraagt om een keuze/);
+	});
+
+	it('calls it ready once the team solved the place and ticked every breaking change no rule finds', () => {
+		const { run, state, commit, editState } = world();
+		run();
+		const body = () => state().prs[0].body;
+		commit(BRANCH, 'page.html', (text) => text.replace(' color="inherit"', ''), 'De kleur volgt het vlak');
+		run();
+		assert.match(body(), /kan de linter niet vinden/);
+		assert.doesNotMatch(body(), /Klaar om te mergen/);
+		editState((now) => (now.prs[0].body = now.prs[0].body.replaceAll('- [ ]', '- [x]')));
+		assert.equal(run().upgrade.changed, 'false');
+		assert.match(body(), /Klaar om te mergen/);
+		assert.equal(readState(body()).read, version);
 	});
 
 	it('keeps saying what the whole pull request did when a later run continues it', () => {

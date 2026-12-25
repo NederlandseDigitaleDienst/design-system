@@ -45,6 +45,9 @@ function heldNote({ held = [] }) {
 	].join('\n');
 }
 
+/** The same at the top, where the reader sees what to do. */
+const heldLine = ({ length }) => (length === 0 ? '' : `- **${length === 1 ? 'Eén regel' : `${length} regels`} in een workflow moeten jullie zelf ophogen.** ${length === 1 ? 'Hij staat' : 'Ze staan'} onder "Zelf ophogen in een workflow".`);
+
 /** The files the agent added: easy to miss in a long diff, so they are named. */
 function addedNote({ added = [] }) {
 	if (added.length === 0) return '';
@@ -76,7 +79,7 @@ function botsSection(bots, duplicates) {
  * @param {object} given.upgrade - what `nldd upgrade --format json` gave
  * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[], held?: { file: string, line: number, text: string }[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
- * @param {string} [given.read] - up to which version an agent went through the breaking changes
+ * @param {string} [given.read] - up to which version someone went through the breaking changes
  * @param {Record<string, number> | null} [given.worked] - the places the pull request remembered, when the agent of
  *   this run did not get through the list: only those count as seen
  * @param {string[]} [given.parts] - the parts of the report that go in a comment
@@ -87,12 +90,13 @@ export function bodyOf({ text: { title, ready, attention, background }, upgrade,
 	const held = run.held ?? [];
 	// One that waits for the design system, that holds a conflict or that leaves a workflow behind is not ready, whatever the linter says.
 	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0;
-	const asks = isReady ? `${ready}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
+	const first = isReady ? ready : heldLine(held);
+	const asks = first ? `${first}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
 	const places = worked ? placesBefore(placesOf(upgrade), worked) : placesOf(upgrade);
 	// What was done says these lines were raised.
 	const raised = held.map(({ file, line }) => `- \`${file}:${line}\`:`);
 	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
-	const state = { from: upgrade.from, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), pending: findings.pending };
+	const state = { from: upgrade.from, to: upgrade.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), pending: findings.pending };
 	const compose = (short) => {
 		const sections = [title, mergeNote(run), asks, heldNote(run), addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), done].map((part) => part.trimEnd()).filter(Boolean);
 		const text = createHash('sha256').update(JSON.stringify([sections, state, parts])).digest('hex').slice(0, 16);

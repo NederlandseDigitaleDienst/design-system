@@ -28,9 +28,6 @@ if [ -z "${SKILLS:-}" ]; then
 	SKILLS="$TOOLS/source/skills"
 fi
 
-# What an earlier run said about its own agent is no choice about the project.
-[ ! -f "$WORK/keuzes.md" ] || sed --in-place '/^- De agent die de lijst afwerkt is niet /d' "$WORK/keuzes.md"
-
 sandboxed=true
 [ "$SANDBOX" != false ] || sandboxed=false
 
@@ -73,7 +70,8 @@ agent() {
 		if [ -n "$oauth" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$oauth"; else export ANTHROPIC_API_KEY="$key"; fi
 		# Claude Code asks git about the project itself, outside its sandbox.
 		export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=diff.ignoreSubmodules GIT_CONFIG_VALUE_1=all
-		# Its sandbox denies the configuration of the runner, and git stops on a file it may not read.
+		# Its sandbox denies the configuration of the runner, and git stops on a file it may not read. On a runner
+		# this did not reach the commands of the agent, so the prompt says it as well.
 		export GIT_CONFIG_GLOBAL=/dev/null
 		export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 CLAUDE_CONFIG_DIR="$RUNNER_TEMP/nldd-claude" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers"
 		[ "$sandboxed" = true ] || CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=0

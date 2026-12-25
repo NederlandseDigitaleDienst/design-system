@@ -219,7 +219,7 @@ function summaryLines(result) {
 	const solved = workarounds.filter(({ status }) => status === 'solved').length;
 	if (solved > 0) lines.push(`- **${plural(solved, 'workaround kan', 'workarounds kunnen')} weg:** het issue waar ${solved === 1 ? 'hij' : 'ze'} op wachtte${solved === 1 ? '' : 'n'}, is opgelost.`);
 	if (fixed.stillNamed.length > 0) lines.push(`- **${plural(fixed.stillNamed.length, 'plek noemt', 'plekken noemen')} nog een oude tag.** Ze staan onder "Nog te doen".`);
-	if (unread > 0) lines.push(`- **${plural(unread, 'brekende wijziging', 'brekende wijzigingen')} kan de linter niet vinden.** Zoek ${unread === 1 ? 'hem' : 'ze'} na, ook in scripts en stijlen. ${unread === 1 ? 'Hij staat' : 'Ze staan'} met een vakje onder "Achtergrond".`);
+	if (unread > 0) lines.push(`- **${plural(unread, 'brekende wijziging', 'brekende wijzigingen')} kan de linter niet vinden.** Zoek ${unread === 1 ? 'hem' : 'ze'} na, ook in scripts en stijlen. ${unread === 1 ? 'Hij staat' : 'Ze staan'} met een vakje onder "Achtergrond": vink ${unread === 1 ? 'hem' : 'ze'} daar af.`);
 	else if (breaking.touching.length > 0) lines.push(`- ${plural(breaking.touching.length, 'brekende wijziging noemt', 'brekende wijzigingen noemen')} een component dat jullie gebruiken. Ze staan onder "Achtergrond".`);
 	return lines;
 }
