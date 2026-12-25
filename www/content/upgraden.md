@@ -91,6 +91,10 @@ jobs:
       - uses: NederlandseDigitaleDienst/design-system/upgrade@v{{version}}
 ```
 
+Zet daarna onder **Settings**, **Actions**, **General** het vinkje **Allow GitHub Actions to create and approve pull requests** aan. Dat staat standaard uit, en zonder dat mag de workflow geen pull request openen. Je organisatie kan het voor alle repositories uitzetten. Met een eigen app of token is het niet nodig.
+
+Het token van een workflow mag geen bestand in `.github/workflows` wijzigen. Staat daar een versie van het designsysteem, zoals in een `npx`-regel, dan noemt de pull request welke regels je zelf ophoogt.
+
 De action kloont je repository zelf, dus een checkout is niet nodig. De tag zegt hoe de upgrade wordt afgeleverd. Naar welke versie je project gaat, is `version`: standaard de nieuwste op npm. Verhoog de tag zelf, of laat Dependabot dat doen.
 
 Zonder token van een app of een bot opent `github-actions[bot]` de pull request. Dan draait je eigen CI er niet op. Geef een token mee als je dat wel wilt, met `token`, of een app met `app-client-id` en `app-private-key`.

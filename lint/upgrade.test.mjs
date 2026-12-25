@@ -250,6 +250,29 @@ describe('nldd upgrade', () => {
 		assert.equal((await upgrade(root, { target: '0.34.0', breaking, from: '0.32.0', before: project(old) })).result.breaking.touching.length, 1);
 	});
 
+	it('says what the whole pull request did, also in a run that finds it done', async () => {
+		const old = { ...files, 'package.json': files['package.json'].replace('0.20.0', '0.32.0'), 'page.html': '<nldd-text-editor accessible-label="Notitie"></nldd-text-editor>\n', 'main.js': "import '@nldd/design-system/text-editor';\nconst tag = 'nldd-' + 'x';\ndocument.querySelector('nldd-text-editor');\n" };
+		const root = project(old);
+		const options = { target: '0.34.0', breaking: {}, from: '0.32.0' };
+		const { result: first } = await upgrade(root, options);
+		assert.ok(first.fixed.inFiles.some(({ file, references }) => file === 'main.js' && references), 'a script with a renamed tag is a changed file too');
+		writeFileSync(join(root, 'package-lock.json'), '{ "version": "0.34.0" }');
+		const { result: bare } = await upgrade(root, options);
+		assert.equal(bare.fixed.total, 0);
+		const { result: done } = await upgrade(project(old), options);
+		const { result: again } = await upgrade(root, { ...options, done });
+		assert.deepEqual([again.pinned, again.fixed.byRule, again.fixed.inFiles], [first.pinned, first.fixed.byRule, first.fixed.inFiles]);
+		assert.deepEqual(again.lockfiles.map(({ file, ok }) => [file, ok]), [['package-lock.json', true]]);
+		writeFileSync(join(root, 'package-lock.json'), '{}');
+		assert.equal((await upgrade(root, { ...options, done })).result.lockfiles[0].ok, false, 'an earlier run could not write it');
+	});
+
+	it('leaves a change of the types out for a project without TypeScript', async () => {
+		const breaking = { '0.22.0': ['**The TypeScript names of `nldd-title` changed**: search for `TitleSize`'] };
+		assert.equal((await upgrade(project(files), { breaking })).result.breaking.touching.length, 0);
+		assert.equal((await upgrade(project({ ...files, 'app.ts': 'export {};\n' }), { breaking })).result.breaking.touching.length, 1);
+	});
+
 	it('gives the report in pieces that together are the report', async () => {
 		const { result } = await upgrade(project({ ...files, 'page.html': '' }));
 		for (const one of [result, { ...result, breaking: { total: 0, touching: [] } }, { ...result, notes: '- Een keuze.' }]) {

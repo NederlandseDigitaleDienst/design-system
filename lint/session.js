@@ -66,7 +66,7 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
 	const inMarkup = project.files(DEFAULT_EXTENSIONS, paths);
 	const elsewhere = project.files(REFERENCE_EXTENSIONS, paths).filter((file) => REFERENCE_EXTENSIONS.includes(extname(file)) && !inMarkup.includes(file));
 	let fixed = 0;
-	let files = 0;
+	const files = [];
 	const remaining = [];
 	const kindOf = (file) => (/\.(css|scss|less)$/.test(file) ? 'styles' : /\.[cm]?[jt]s$/.test(file) || !inMarkup.includes(file) ? 'script' : 'markup');
 	for (const list of [inMarkup, elsewhere]) {
@@ -78,12 +78,12 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
 			if (change.fixed > 0 && !isSymlink(filename) && isUtf8(filename)) {
 				project.write(filename, change.source);
 				fixed += change.fixed;
-				files += 1;
+				files.push(filename);
 			}
 			for (const line of linesNaming(change.source, renamedTags, renamedAttributes)) remaining.push(`${relative(root, filename)}:${line}`);
 		}
 	}
-	return { fixed, files, remaining };
+	return { fixed, files: files.length, inFiles: files, remaining };
 }
 
 /**
@@ -101,7 +101,7 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
  * @param {Function} [options.types] - from createTypes(): what the project's types say an expression in JSX renders
  * @param {(rule: object) => boolean} [options.undecided] - the rules whose undecided places each result lists
  * @returns {Promise<{ results: object[], files: number, unread: number, fixed: number, fixedFiles: number, fixedByRule: Record<string, number>,
- *   notUtf8: string[], symlinks: string[], unstable: string[], partialExcludes: { entry: string, file: string }[], references?: { fixed: number, files: number, remaining: string[] } }>}
+ *   notUtf8: string[], symlinks: string[], unstable: string[], partialExcludes: { entry: string, file: string }[], references?: { fixed: number, files: number, inFiles: string[], remaining: string[] } }>}
  */
 export async function lintProject(data, { root, paths = [], config = {}, severities, input, fix = false, keep = () => false, markdown = false, undecided, types, project = openProject(root, config.exclude) }) {
 	const everything = readsEverything(data, severities);

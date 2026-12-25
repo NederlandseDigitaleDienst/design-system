@@ -57,6 +57,8 @@ const USAGE = `Usage:
                                     pull request that a later release continues, the version of main
     --before <directory>            with --from: that project, as it was. It names the components by the names
                                     they had, which the breaking changes use
+    --done <file>                   with --before: the JSON of this command on that project. The report then
+                                    says what was done since, and not only by this run
     --read <version>                someone went through the breaking changes up to this version, so the
                                     report does not ask for them
     --notes <file>                  with --since: the choices of whoever worked the list, for the
@@ -216,6 +218,7 @@ async function runUpgrade(data, paths, options) {
 		since,
 		from: options.from,
 		before: options.before && resolve(root, options.before),
+		done: options.done ? JSON.parse(readFileSync(resolve(root, options.done), 'utf8')) : undefined,
 		read: options.read,
 	});
 	if (options.notes && existsSync(resolve(root, options.notes))) upgraded.notes = readFileSync(resolve(root, options.notes), 'utf8');
@@ -358,6 +361,7 @@ async function main() {
 			since: { type: 'string' },
 			from: { type: 'string' },
 			before: { type: 'string' },
+			done: { type: 'string' },
 			read: { type: 'string' },
 			notes: { type: 'string' },
 			install: { type: 'string' },

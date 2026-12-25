@@ -24,7 +24,9 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const [pr] = state().prs;
 		assert.equal(pr.title, `chore: designsysteem naar ${version}`);
 		assert.match(pr.body, new RegExp(`^# Designsysteem van 0\\.20\\.0 naar ${version.replaceAll('.', '\\.')}\\n\\n- \\*\\*1 plek vraagt om een keuze`));
-		assert.deepEqual(readState(pr.body), { from: '0.20.0', places: { 'title-color-no-effect|page.html|nldd-title': 1 }, pending: [] });
+		const { text, ...remembered } = readState(pr.body);
+		assert.ok(text);
+		assert.deepEqual(remembered, { from: '0.20.0', places: { 'title-color-no-effect|page.html|nldd-title': 1 }, pending: [] });
 		assert.doesNotMatch(readFileSync(join(tools, 'git-config'), 'utf8'), /promisor|partialclone/i, 'the history is whole: a build that is confined cannot fetch it');
 		assert.match(show(BRANCH, 'page.html'), /size="display-2"/);
 		assert.match(show(BRANCH, 'package.json'), new RegExp(`"\\^${version}"`));
@@ -223,7 +225,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 
 	it('delivers nothing when the key for the model stands in what the agent left', () => {
 		const { run, state } = world();
-		assert.throws(() => run({ drafts: {}, script: 'echo "const x = \'sleutel\'" > lek.js', fails: 'agent.sh' }), ({ stdout }) => /The agent left the key for the model in its work/.test(stdout) && !stdout.includes('sleutel'));
+		assert.throws(() => run({ drafts: {}, script: 'echo "const x = \'proefwaarde\'" > lek.js', fails: 'agent.sh' }), ({ stdout }) => /The agent left the key for the model in its work/.test(stdout) && !stdout.includes('proefwaarde'));
 		assert.equal(state().prs.length, 0);
 	});
 
@@ -254,7 +256,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		run({ drafts: {} });
 		const read = () => JSON.parse(readFileSync(join(root, 'agent.json'), 'utf8'));
 		const { env, prompt, ...rest } = read();
-		assert.deepEqual(rest, { sandbox: [true, true, true], domains: ['registry.npmjs.org', 'pypi.org', 'files.pythonhosted.org'], scrub: '1' });
+		assert.deepEqual(rest, { sandbox: [true, true, true], domains: ['registry.npmjs.org', 'pypi.org', 'files.pythonhosted.org'], scrub: '1', git: '/dev/null' });
 		assert.ok(env.includes('CLAUDE_CODE_OAUTH_TOKEN'));
 		assert.deepEqual(env.filter((name) => /^(GH_TOKEN|OAUTH_TOKEN|API_KEY|GITHUB_(ENV|PATH|OUTPUT))$/.test(name)), []);
 		assert.equal(show(BRANCH, 'gemaakt.txt'), 'Van de agent.');
@@ -266,6 +268,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const open = world();
 		open.run({ drafts: {}, sandbox: 'false' });
 		const off = JSON.parse(readFileSync(join(open.root, 'agent.json'), 'utf8'));
+		assert.equal(off.git, '/dev/null', 'the configuration of the runner is out of reach, and git stops on one it cannot read');
 		assert.deepEqual([off.sandbox, off.scrub], [[false, false, false], '0']);
 	});
 
@@ -278,6 +281,16 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 			assert.match(body, /## Keuzes\n\n- De agent die de lijst afwerkt is niet gestart, want zijn sandbox was niet aantoonbaar dicht\./);
 			assert.doesNotMatch(body, /Afgewerkt door een agent/);
 		}
+	});
+
+	it('says it is the model, and not the sandbox, when Claude Code stops before it runs a command', () => {
+		const { root, run, state } = world();
+		run({ drafts: {}, error: 'Invalid API key' });
+		assert.equal(existsSync(join(root, 'agent.json')), false);
+		assert.match(state().prs[0].body, /is niet gestart, want Claude Code gaf een fout voor hij iets deed\. Kijk of de sleutel/);
+		assert.doesNotMatch(state().prs[0].body, /sandbox/);
+		run({ drafts: {} });
+		assert.doesNotMatch(state().prs[0].body, /niet gestart/);
 	});
 
 	it('drops what it said about an agent that did not start once one worked the list', () => {
@@ -314,6 +327,79 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.deepEqual(comments.map(({ id }) => id === 99), [true, false]);
 		assert.match(comments[1].body, /size="2"\nsize="display-2"/, 'the default branch on one side, the upgrade on the other');
 		assert.match(comments[1].body, new RegExp(`!\\[Start\\]\\(https://github\\.com/team/app/raw/${git('rev-parse', 'refs/nldd/pictures')}/start\\.png\\)`));
+	});
+
+	it('says it under the pull request when every page is the same', () => {
+		const { run, state } = world();
+		run({ site: true, noPictures: true });
+		assert.match(state().prs[0].comments.at(-1).body, /pixel voor pixel gelijk/);
+	});
+
+	it('leaves a version in a workflow to the team where the token may not raise it, and delivers the rest', () => {
+		const { run, state, commit, refuseWorkflows, show } = world();
+		const pin = (at) => `on: push\njobs:\n  lint:\n    steps:\n      - run: npx @nldd/design-system@${at} lint\n`;
+		commit('main', '.github/workflows/lint.yml', () => pin('0.20.0'), 'Een workflow');
+		commit('main', 'page.html', (text) => text.replace(' color="inherit"', ''), 'Niets om te kiezen');
+		refuseWorkflows();
+		run({ drafts: {} });
+		const body = () => state().prs[0].body;
+		assert.equal(show(BRANCH, '.github/workflows/lint.yml'), pin('0.20.0').trim());
+		assert.match(show(BRANCH, 'page.html'), /size="display-2"/);
+		assert.ok(body().includes(`## Zelf ophogen in een workflow`));
+		assert.ok(body().includes(`- [ ] \`.github/workflows/lint.yml:5\`: \`- run: npx @nldd/design-system@${version} lint\``));
+		assert.doesNotMatch(body(), /Klaar om te mergen|lint\.yml:5`: verwijzing/);
+
+		// The next run says the same, without a commit.
+		const before = [show(BRANCH, 'page.html'), body()];
+		run();
+		assert.deepEqual([show(BRANCH, 'page.html'), body()], before);
+
+		commit(BRANCH, '.github/workflows/lint.yml', () => pin(version), 'Zelf opgehoogd');
+		assert.equal(run().upgrade.changed, 'false');
+		assert.doesNotMatch(body(), /Zelf ophogen/);
+		assert.match(body(), /Klaar om te mergen/);
+	});
+
+	it('opens nothing where only a workflow is behind and the token may not raise it', () => {
+		const other = world();
+		for (const [file, text] of [['package.json', JSON.stringify({ dependencies: { '@nldd/design-system': version } })], ['page.html', 'Leeg.\n'], ['.github/dependabot.yml', 'version: 2\nupdates: []\n'], ['.github/workflows/lint.yml', 'on: push\n# npx @nldd/design-system@0.20.0 lint\n']]) other.commit('main', file, () => text, file);
+		other.refuseWorkflows();
+		assert.equal(other.run().deliver.number, undefined);
+		assert.equal(other.state().prs.length, 0);
+	});
+
+	it('writes the text again when the team solved the points itself, and otherwise leaves what they wrote', () => {
+		const { run, state, commit, editState } = world();
+		run({ drafts: {} });
+		const body = () => state().prs[0].body;
+		assert.match(body(), /1 plek vraagt om een keuze/);
+		editState((now) => (now.prs[0].body = now.prs[0].body.replace('- [ ]', '- [x]')));
+		assert.equal(run().upgrade.changed, 'false');
+		assert.match(body(), /- \[x\]/, 'nothing new, so what the team ticked stays');
+		commit(BRANCH, 'page.html', (text) => text.replace(' color="inherit"', ''), 'De kleur volgt het vlak');
+		assert.equal(run().upgrade.changed, 'false');
+		assert.match(body(), /Klaar om te mergen/);
+		assert.doesNotMatch(body(), /vraagt om een keuze/);
+	});
+
+	it('keeps saying what the whole pull request did when a later run continues it', () => {
+		const { run, state, commit } = world();
+		run({ drafts: {} });
+		commit('main', 'notes.md', (text) => `${text}Een regel van main.\n`, 'Iets op main');
+		run();
+		const { body } = state().prs[0];
+		assert.ok(body.includes(`- \`package.json:4\`: afhankelijkheid, van 0.20.0 naar ${version}`));
+		assert.match(body, /`page\.html`: title-size-renamed/);
+		assert.match(body, /- `\.github\/dependabot\.yml`: een uitzondering voor dit pakket/);
+		assert.match(body, /## Nieuwe bestanden[^]*`gemaakt\.txt`/);
+	});
+
+	it('names the setting when a workflow may not open a pull request', () => {
+		const { run, editState } = world();
+		editState((now) => (now.mayNotCreate = true));
+		assert.throws(() => run({ fails: 'deliver.sh' }), ({ stdout }) => /::error::team\/app does not let a workflow open a pull request\. Turn on 'Allow GitHub Actions to create and approve pull requests'/.test(stdout));
+		editState((now) => (now.mayNotCreate = false));
+		assert.equal(run().deliver.number, '1', 'the branch it left is no obstacle');
 	});
 
 	it('says it in the run when the site does not build, and goes on without pictures', () => {

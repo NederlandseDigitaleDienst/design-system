@@ -54,7 +54,7 @@ function doneBlock({ to, pinned, lockfiles, fixed, earlier, work, undecided }) {
 		for (const [rule, count] of Object.entries(fixed.byRule).sort((a, b) => b[1] - a[1])) lines.push(`  - \`${rule}\`: ${count}`);
 	}
 	if (fixed.references > 0) lines.push(`- ${plural(fixed.references, 'import, klasse of selector', 'imports, klassen en selectors')} van een hernoemde tag aangepast`);
-	if (fixed.inFiles?.length > 0) lines.push('- De aangepaste bestanden:', ...fixed.inFiles.map(({ file, rules }) => `  - \`${file}\`: ${rules.join(', ')}`));
+	if (fixed.inFiles?.length > 0) lines.push('- De aangepaste bestanden:', ...fixed.inFiles.map(({ file, rules, references }) => `  - \`${file}\`: ${[...rules, ...(references ? ['de naam van een hernoemde tag'] : [])].join(', ')}`));
 	if (earlier) {
 		const now = new Map(work.map(({ rule, places }) => [rule, places.length]));
 		const worked = [
@@ -62,7 +62,8 @@ function doneBlock({ to, pinned, lockfiles, fixed, earlier, work, undecided }) {
 			...work.filter(({ rule }) => !earlier.work.some((entry) => entry.rule === rule)).map(({ rule, places }) => `  - \`${rule}\`: nieuw, ${places.length}`),
 			...(earlier.undecided > 0 ? [`  - Niet te beslissen in de bron: van ${earlier.undecided} naar ${countPlaces(undecided)}`] : []),
 		];
-		if (worked.length > 0) lines.push('- Daarna is de lijst afgewerkt:', ...worked);
+		const isWorked = countPlaces(undecided) !== earlier.undecided || work.length !== earlier.work.length || earlier.work.some(({ rule, places }) => now.get(rule) !== places);
+		if (isWorked) lines.push('- Daarna is de lijst afgewerkt:', ...worked);
 	}
 	return lines.length > 0 ? folded('Wat al gedaan is', lines) : [];
 }

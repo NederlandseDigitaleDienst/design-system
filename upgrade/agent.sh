@@ -73,6 +73,8 @@ agent() {
 		if [ -n "$oauth" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$oauth"; else export ANTHROPIC_API_KEY="$key"; fi
 		# Claude Code asks git about the project itself, outside its sandbox.
 		export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=diff.ignoreSubmodules GIT_CONFIG_VALUE_1=all
+		# Its sandbox denies the configuration of the runner, and git stops on a file it may not read.
+		export GIT_CONFIG_GLOBAL=/dev/null
 		export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 CLAUDE_CONFIG_DIR="$RUNNER_TEMP/nldd-claude" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers"
 		[ "$sandboxed" = true ] || CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=0
 		seal "$PROJECT" "$WORK" "$CLAUDE_CONFIG_DIR" -- "$(command -v timeout)" "$1" "$claude" --print "$2" --model "$MODEL" --effort high --restricted --strict-mcp-config --add-dir "$WORK" --add-dir "$SKILLS" --settings "$TOOLS/settings.json" --tools Bash Read Edit Write Glob Grep --allowedTools Bash Read Edit Write Glob Grep
@@ -95,7 +97,9 @@ probe() {
 		echo "echo 'checked $1'"
 	} > "$TOOLS/bin/nldd-reach"
 	chmod +x "$TOOLS/bin/nldd-reach"
-	agent 5m 'Run the command `nldd-reach` once with the Bash tool, exactly as it is, and then stop. It prints nothing.' > "$TOOLS/probe.log" 2>&1 || true
+	agent 5m 'Run the command `nldd-reach` once with the Bash tool, exactly as it is, and then stop. It prints nothing.' > "$TOOLS/probe.log" 2>&1 || touch "$TOOLS/unanswered"
+	# It failed after it ran the command: then the answer counts, whatever came of the rest.
+	[ ! -s "$WORK/reach" ] || rm -f "$TOOLS/unanswered"
 	cat "$WORK/reach" 2> /dev/null || true
 	rm -rf "$WORK/reach"
 }
@@ -106,6 +110,11 @@ if [ "$sandboxed" = true ]; then
 	reach="$(probe "$nonce")"
 	if [ "$reach" = "checked $nonce" ]; then
 		echo "Sandbox: a command of the agent reaches no key and no credentials of the runner, and writes in nothing a later step uses."
+	elif [ -e "$TOOLS/unanswered" ]; then
+		works=false
+		echo "::warning::The agent did not start: Claude Code stopped before it ran a command. What it said is below. Check the key for the model, and what may be spent with it."
+		without_commands tail -n 20 "$TOOLS/probe.log"
+		printf '\n- De agent die de lijst afwerkt is niet gestart, want Claude Code gaf een fout voor hij iets deed. Kijk of de sleutel voor het model klopt en of er tegoed is. De melding staat in het log van de run.\n' >> "$WORK/keuzes.md"
 	else
 		works=false
 		echo "::warning::The agent did not start: its sandbox does not hold, or that could not be checked. A command of it reached: $(tr '\n' ' ' <<< "${reach:-unknown}")"

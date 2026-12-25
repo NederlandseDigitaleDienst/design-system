@@ -6,6 +6,8 @@
  *
  *   node workflows.mjs <project> <version>     prints the files whose change was undone, one per line
  *
+ *   node workflows.mjs held <project> <commit>  as JSON, the lines of a workflow that changed since a commit
+ *
  * It runs outside the sandbox, after everything that is confined, so it follows no link.
  */
 
@@ -57,4 +59,18 @@ export function restoreWorkflows(root, version) {
 	return undone;
 }
 
-if (import.meta.main) for (const path of restoreWorkflows(...process.argv.slice(2))) console.log(JSON.stringify(path));
+/** The lines the upgrade raised in a workflow since a commit: raising a version adds no line and takes none. */
+export function heldLines(root, commit) {
+	const git = (...args) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', ...args], { cwd: root, encoding: 'utf8' });
+	const files = git('diff', '--name-only', '-z', '--diff-filter=M', commit, 'HEAD', '--', '.github/workflows').split('\0').filter(Boolean);
+	return files.flatMap((file) => {
+		const before = git('show', `${commit}:${file}`).split('\n');
+		return git('show', `HEAD:${file}`).split('\n').flatMap((text, index) => (text === before[index] ? [] : [{ file, line: index + 1, text: text.trim() }]));
+	});
+}
+
+if (import.meta.main) {
+	const args = process.argv.slice(2);
+	if (args[0] === 'held') console.log(JSON.stringify(heldLines(args[1], args[2])));
+	else for (const path of restoreWorkflows(...args)) console.log(JSON.stringify(path));
+}

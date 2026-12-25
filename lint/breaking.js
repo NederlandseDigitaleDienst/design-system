@@ -34,12 +34,13 @@ export const tagsIn = (text) => text.match(TAG) ?? [];
  * @param {Set<string>} options.used - the components of the project as it was before the upgrade: a fix
  *   renames a tag, and the changelog names the old one
  * @param {Set<string>} [options.names] - from reportedNames()
+ * @param {boolean} [options.typed] - whether the project has TypeScript: an entry about types asks nothing of one without
  * @param {string} [options.read] - the version up to which someone went through them
  */
-export function breakingFor(breaking, { from, target, used, names = new Set(), read }) {
+export function breakingFor(breaking, { from, target, used, names = new Set(), typed = true, read }) {
 	const versions = Object.keys(breaking).filter((version) => compareVersions(version, from) > 0 && compareVersions(version, target) <= 0);
 	const entries = versions.sort(compareVersions).flatMap((version) => breaking[version].map((text) => ({ version, text })));
-	const touching = entries.flatMap(({ version, text }) => {
+	const touching = entries.filter(({ text }) => typed || !/^\*\*[^*]*\bTypeScript\b/.test(text)).flatMap(({ version, text }) => {
 		const uses = [...new Set([...text.matchAll(/`([^`]+)`/g)].flatMap(([, quoted]) => tagsIn(quoted)))].filter((tag) => used.has(tag));
 		return uses.length > 0 ? [{ version, text, uses, byHand: saysNoRule(text) || !namesReported(text, names) }] : [];
 	});

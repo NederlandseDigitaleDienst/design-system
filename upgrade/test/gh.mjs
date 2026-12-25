@@ -75,6 +75,10 @@ if (group === 'api') {
 		out(list.slice(0, Number(option('--limit') ?? 30)).map(view));
 	} else if (verb === 'view') out(view(pr(args[2])));
 	else if (verb === 'create') {
+		if (state.mayNotCreate) {
+			console.error('pull request create failed: GraphQL: GitHub Actions is not permitted to create or approve pull requests (createPullRequest)');
+			process.exit(1);
+		}
 		state.prs.push({ number: state.next++, head: option('--head'), base: option('--base'), title: option('--title'), body: body(), state: 'open', comments: [] });
 		save();
 		process.stdout.write(`https://github.com/test/pull/${state.next - 1}\n`);

@@ -1,7 +1,9 @@
 /**
  * What a pull request of the action remembers between runs. It is a block at the end of its
  * text, hidden in a comment: the version the project came from, the places that were on the
- * list, how the site builds, up to which version an agent went through the breaking changes, and the findings that wait for the design system, with their text.
+ * list, how the site builds, up to which version an agent went through the breaking changes, the files
+ * an agent added, the findings that wait for the design system, with their text, and a hash of what the
+ * action wrote, so a run that has nothing else to say leaves the text to the team.
  * A later release continues the pull request from there. Compressed, because the text of a pull
  * request has a limit and the list of a large project would take half of it.
  *
@@ -26,6 +28,9 @@ const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 /** One that is out: a command takes this as an option. */
 const RELEASE = /^\d+\.\d+\.\d+$/;
 
+/** The files an agent added, by name: more than this and the text only counts them. */
+export const MAX_ADDED = 200;
+
 /** More than any state takes, and little enough to unpack what someone else put there. */
 const MAX_STATE = 4 * 1024 * 1024;
 
@@ -39,12 +44,14 @@ export function readState(body) {
 	const block = [...body.matchAll(BLOCK)].at(-1)?.[1];
 	if (!block) return {};
 	try {
-		const { from, read, places, site, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		const { from, read, places, site, added, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
 		return {
 			...(VERSION.test(from) && { from }),
 			...(RELEASE.test(read) && { read }),
 			...(places && typeof places === 'object' && { places }),
 			...(typeof site?.build === 'string' && typeof site.site === 'string' && { site: { build: site.build, site: site.site } }),
+			...(Array.isArray(added) && { added: added.filter((file) => typeof file === 'string').slice(0, MAX_ADDED) }),
+			...(/^[0-9a-f]{16}$/.test(text) && { text }),
 			...(Array.isArray(pending) && { pending: pending.map(asFinding).filter(Boolean) }),
 		};
 	} catch {

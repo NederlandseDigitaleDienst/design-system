@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 /** The action these tests run: the one this file belongs to. */
 export const action = join(import.meta.dirname, '..');
@@ -80,7 +80,7 @@ export function world(extra = {}) {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, plant, reach, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'sleutel', site, released = '2026-11-20T00:00:00Z' } = {}) {
+	function run({ drafts, script, plant, reach, error, noPictures, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'proefwaarde', site, released = '2026-11-20T00:00:00Z' } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -102,14 +102,15 @@ export function world(extra = {}) {
 		// What code of the project, which runs in that step, can leave next to the report.
 		for (const [name, text] of Object.entries(plant ?? {})) writeFileSync(join(temp, 'nldd-work', name), text);
 		const calls = drafts && (upgrade.changed === 'true' || prepare.number) && upgrade['new-places'] === 'true';
-		const agent = !calls ? {} : step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: key, API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts), ...(script && { AGENT_SCRIPT: script }) });
+		const agent = !calls ? {} : step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: key, API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), ...(error && { AGENT_ERROR: error }), AGENT_DRAFTS: JSON.stringify(drafts), ...(script && { AGENT_SCRIPT: script }) });
 		if (upgrade.changed !== 'true' && !prepare.number && prepare.carried !== 'true') return { prepare, upgrade, deliver: {}, tools };
 		step('report.sh');
 		const { blocked } = step('weigh.sh', { ...token, FINDINGS: findings });
 		const deliver = step('deliver.sh', { ...token, CHANGED: String(upgrade.changed === 'true' || agent.ran === 'true'), BLOCKED: blocked, FINDINGS: findings, SITE: '' });
 		if (site) {
 			// In place of the browser: what stands on each side, and one picture.
-			stub(join(tools, 'bin'), 'nldd', '#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "![Start](./start.png)"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n');
+			const found = noPictures ? 'Alles is pixel voor pixel gelijk.' : '![Start](./start.png)';
+			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "${found}"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n`);
 			assert.equal(step('compare.sh', { BUILD: 'true', SITE: '.' }).made, 'true');
 			step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
 		}
@@ -127,12 +128,23 @@ export function world(extra = {}) {
 	function commit(branch, file, text, message) {
 		const work = mkdtempSync(join(root, 'commit-'));
 		git(root, 'clone', '--quiet', '--branch', branch, 'https://github.com/team/app', work);
+		mkdirSync(dirname(join(work, file)), { recursive: true });
 		writeFileSync(join(work, file), text(existsSync(join(work, file)) ? readFileSync(join(work, file), 'utf8') : ''));
 		git(work, 'add', '--all');
 		git(work, 'commit', '--quiet', '-m', message);
 		git(work, 'push', '--quiet', 'origin', branch);
 		return git(work, 'rev-parse', 'HEAD');
 	}
+	/** GitHub, for the token of a workflow: a commit of the action may not change one. */
+	function refuseWorkflows() {
+		stub(join(origin, 'hooks'), 'pre-receive', `#!/bin/sh
+while read -r old new ref; do
+	[ "$(git log -1 --format=%cn "$new")" = 'github-actions[bot]' ] || continue
+	file="$(git diff-tree --no-commit-id --name-only -r "$new" -- .github/workflows | head -n 1)"
+	[ -z "$file" ] || { echo "refusing to allow a GitHub App to create or update workflow \\\`$file\\\` without \\\`workflows\\\` permission"; exit 1; }
+done
+`);
+	}
 	const show = (ref, file) => git(origin, 'show', `${ref}:${file}`);
-	return { root, run, state, editState, commit, show, git: (...args) => git(origin, ...args) };
+	return { root, run, state, editState, commit, refuseWorkflows, show, git: (...args) => git(origin, ...args) };
 }

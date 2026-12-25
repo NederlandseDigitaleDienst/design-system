@@ -67,6 +67,50 @@ function stillNaming(data, root, places = []) {
 /** How many places a run left per rule: what a later reading of the project is held against. */
 const placesLeft = ({ work, unread, undecided }) => ({ work: work.map(({ rule, places }) => ({ rule, places: places.length })), unread: unread.length, undecided: countPlaces(undecided) });
 
+/** Whether a project has TypeScript of its own, in a file or in a component of Vue, Svelte or Astro. */
+const isTyped = (project) => project.files(['.ts', '.tsx', '.mts', '.cts']).length > 0 || project.files(['.vue', '.svelte', '.astro']).some((file) => /<script[^>]*\blang=["']tsx?["']|^---\n/.test(project.read(file)));
+
+const byFile = (entries) => {
+	const files = new Map();
+	for (const { file, rules, references } of entries) {
+		const known = files.get(file) ?? { file, rules: [] };
+		files.set(file, { file, rules: [...new Set([...known.rules, ...rules])], ...((known.references || references) && { references: true }) });
+	}
+	return [...files.values()];
+};
+
+/**
+ * What an upgrade did in all, for a pull request that is continued: this run finds the version raised and
+ * the fixes applied. `done` is the same upgrade of the project as it was before the pull request; this run
+ * adds what it did in what came after.
+ */
+function allDone({ pinned, lockfiles, fixed }, done, { root, target }) {
+	const most = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((rule) => [rule, Math.max(a[rule] ?? 0, b[rule] ?? 0)]));
+	const byRule = most(done.fixed.byRule, fixed.byRule);
+	const inFiles = byFile([...done.fixed.inFiles, ...fixed.inFiles]);
+	const has = (list, { file }) => list.some((entry) => entry.file === file);
+	// The lockfile was written by an earlier run, or by the team: it says itself whether it has the version.
+	const isRaised = ({ file, ok }) => {
+		try {
+			return file.endsWith('.lockb') ? ok : readFileSync(join(root, file), 'utf8').includes(target);
+		} catch {
+			return ok;
+		}
+	};
+	return {
+		pinned: [...done.pinned, ...pinned.filter((pin) => !has(done.pinned, pin))],
+		lockfiles: [...lockfiles, ...done.lockfiles.filter((lock) => !has(lockfiles, lock)).map((lock) => ({ ...lock, ok: isRaised(lock) }))],
+		fixed: {
+			total: Object.values(byRule).reduce((sum, count) => sum + count, 0),
+			files: inFiles.filter(({ rules }) => rules.length > 0).length,
+			byRule,
+			inFiles,
+			references: Math.max(done.fixed.references, fixed.references),
+			stillNamed: [...new Set([...stillNaming(done.data, root, done.fixed.stillNamed), ...fixed.stillNamed])],
+		},
+	};
+}
+
 /**
  * Tells the work of an upgrade from what the project had already. An error is
  * work, also one the project made so itself: it fails its CI. So is what this
@@ -190,10 +234,12 @@ async function workaroundsOf(project, { root, target, run, askIssue }) {
  *   pull request that is continued they hold the version of the run before
  * @param {string} [options.before] - a directory with the project as it was before the upgrade, where an
  *   earlier run already changed this one: it still names the tags a fix renamed
+ * @param {object} [options.done] - the result of this upgrade on that project, so the report says what the
+ *   pull request did and not only this run
  * @param {string} [options.read] - the version up to which someone went through the breaking changes by hand
  * @returns {Promise<object>} what was done and what is left, as the report and the worklist read it
  */
-export async function upgradeProject(data, { root, target, breaking, config, severities, canonical, install = 'lockfile', run = runQuietly, since, from: cameFrom, before, read, askIssue = issueOnGitHub }) {
+export async function upgradeProject(data, { root, target, breaking, config, severities, canonical, install = 'lockfile', run = runQuietly, since, from: cameFrom, before, done, read, askIssue = issueOnGitHub }) {
 	if (since && since.to !== target) throw new Error(`The earlier run went to ${since.to}, and this command is ${target}. Run the same version.`);
 	const project = openProject(root, config.exclude);
 
@@ -231,21 +277,22 @@ export async function upgradeProject(data, { root, target, breaking, config, sev
 
 	const fixed = since
 		? { ...since.fixed, stillNamed: stillNaming(data, root, since.fixed.stillNamed) }
-		: { total: session.fixed, files: session.fixedFiles, byRule: session.fixedByRule, inFiles: session.fixedIn.map(({ filename, rules: applied }) => ({ file: relativePath(root, filename), rules: applied })), references: session.references?.fixed ?? 0, stillNamed: session.references?.remaining ?? [] };
+		: { total: session.fixed, files: session.fixedFiles, byRule: session.fixedByRule, inFiles: byFile([...session.fixedIn.map(({ filename, rules: applied }) => ({ file: relativePath(root, filename), rules: applied })), ...(session.references?.inFiles ?? []).map((filename) => ({ file: relativePath(root, filename), rules: [], references: true }))]), references: session.references?.fixed ?? 0, stillNamed: session.references?.remaining ?? [] };
+	const all = done && !since ? allDone({ pinned: version.pinned, lockfiles, fixed }, { ...done, data }, { root, target }) : { lockfiles, fixed };
+	const earlier = since ? (since.earlier ?? placesLeft(since)) : done && placesLeft(done);
 	return {
 		package: PACKAGE,
 		from,
 		to: target,
 		...version,
-		lockfiles,
-		fixed,
-		...(since && { earlier: placesLeft(since) }),
+		...all,
+		...(earlier && { earlier }),
 		files: session.files,
 		...sorted.lists(),
 		undecided: undecided.list(),
 		unread,
 		// 4. What to read: the breaking changes on the way, and the workarounds this release may end.
-		breaking: since ? withRead(since.breaking, read) : from ? breakingFor(breaking, { from, target, used, names: reportedNames(data), read }) : { total: 0, touching: [] },
+		breaking: since ? withRead(since.breaking, read) : from ? breakingFor(breaking, { from, target, used, names: reportedNames(data), typed: isTyped(project), read }) : { total: 0, touching: [] },
 		workarounds: await workaroundsOf(project, { root, target, run, askIssue }),
 		types: { projects: types.projects(), without: types.without() },
 	};

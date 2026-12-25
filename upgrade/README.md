@@ -37,9 +37,15 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `places`: de plekken die op de lijst stonden
 - `read`: tot welke versie een agent de brekende wijzigingen naliep die geen regel vindt
 - `site`: hoe de site bouwt
+- `added`: de bestanden die een agent toevoegde
+- `text`: een hash van wat de action schreef. Verandert er niets en zegt een run hetzelfde, dan blijft de tekst staan, met wat het team erin afvinkte
 - `pending`: de bevindingen die wachten, met hun tekst en met `seen`, de datum van de versie waarin ze het laatst gevonden zijn
 
 De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet of kwam hij niet klaar, dan onthoudt de stand zijn lijst niet als gezien, en probeert de volgende run het opnieuw, ook als er verder niets veranderde. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat.
+
+Een vervolgrun vindt de versie opgehoogd en de fixes gedaan. Daarom doet `upgrade.sh` dezelfde upgrade ook op een kopie van het project van voor de pull request, en vertelt het verslag daarmee (`--done`) wat de hele pull request deed.
+
+Mag het token geen workflow wijzigen, dan weigert GitHub de push. `deliver.sh` zet de workflows dan terug, levert de rest en noemt de regels in de pull request. Het token van een workflow mag dat nooit.
 
 Sluit een team de pull request zonder te mergen, dan is dat een nee voor die minor: de patches ervan vragen het niet opnieuw.
 
@@ -75,7 +81,7 @@ Met `findings: link` krijgt het team elke bevinding als link die het issue ingev
 
 Een team pint de action op een release, en zij installeert de nieuwste `nldd`. De opdracht is dus vaak nieuwer dan de action. Wat zij van de opdracht gebruikt, is daarom een contract:
 
-- de opties `--install`, `--from`, `--before`, `--read`, `--since`, `--notes`, `--report` en `--format json`
+- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--notes`, `--report` en `--format json`
 - de bestandsnamen van het verslag: `upgrade.md`, `upgrade.2.md` en verder
 - in de JSON: `format`, `from`, `pinned`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
 

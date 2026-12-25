@@ -4,12 +4,15 @@
  * the next run continues from.
  *
  *   node body.mjs <tools dir>    reads what the steps left there, and prints the text
+ *
+ * With `same` after it, it prints whether an earlier run wrote this already.
  */
 
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findingsSection, isWaiting } from './findings.mjs';
-import { placesBefore, placesOf, stateBlock } from './state.mjs';
+import { MAX_ADDED, placesBefore, placesOf, readState, stateBlock } from './state.mjs';
 
 /** What GitHub takes as the text of a pull request. */
 export const MAX_LENGTH = 65536;
@@ -25,6 +28,21 @@ function mergeNote({ base, merge }) {
 					...merge.trim().split('\n').map((file) => `- \`${file}\``),
 				];
 	return lines.map((line) => `> ${line}`).join('\n');
+}
+
+/** The versions in a workflow that the token of the action may not raise: they stand as they were. */
+function heldNote({ held = [] }) {
+	if (held.length === 0) return '';
+	const code = (text) => `\`${text.replace(/[`\p{Cc}]/gu, '')}\``;
+	return [
+		'## Zelf ophogen in een workflow',
+		'',
+		'Het token van de action mag geen workflow wijzigen. Deze regels staan dus nog op de oude versie. Zet ze op de branch van deze pull request zo:',
+		'',
+		...held.map(({ file, line, text }) => `- [ ] ${code(`${file}:${line}`)}: ${code(text)}`),
+		'',
+		'Met een GitHub App of een token met het recht Workflows doet de action dit zelf.',
+	].join('\n');
 }
 
 /** The files the agent added: easy to miss in a long diff, so they are named. */
@@ -56,25 +74,30 @@ function botsSection(bots, duplicates) {
  * @param {{ title: string, ready: string | null, attention: string, background: string }} given.text - the first
  *   part of the report in pieces, as the command gives them. The sections of the action go between them
  * @param {object} given.upgrade - what `nldd upgrade --format json` gave
- * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[] }} given.run
+ * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[], held?: { file: string, line: number, text: string }[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
  * @param {string} [given.read] - up to which version an agent went through the breaking changes
  * @param {Record<string, number> | null} [given.worked] - the places the pull request remembered, when the agent of
  *   this run did not get through the list: only those count as seen
+ * @param {string[]} [given.parts] - the parts of the report that go in a comment
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
  */
-export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, worked, bots, site }) {
-	// One that waits for the design system, or that holds a conflict, is not ready, whatever the linter says.
-	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge);
+export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, worked, parts = [], bots, site }) {
+	const held = run.held ?? [];
+	// One that waits for the design system, that holds a conflict or that leaves a workflow behind is not ready, whatever the linter says.
+	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0;
 	const asks = isReady ? `${ready}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
 	const places = worked ? placesBefore(placesOf(upgrade), worked) : placesOf(upgrade);
-	const state = stateBlock({ from: upgrade.from, ...(read && { read }), places, ...(site && { site }), pending: findings.pending });
-	const compose = (short) =>
-		[title, mergeNote(run), asks, addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background, state]
-			.map((part) => part.trimEnd())
-			.filter(Boolean)
-			.join('\n\n');
+	// What was done says these lines were raised.
+	const raised = held.map(({ file, line }) => `- \`${file}:${line}\`:`);
+	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
+	const state = { from: upgrade.from, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), pending: findings.pending };
+	const compose = (short) => {
+		const sections = [title, mergeNote(run), asks, heldNote(run), addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), done].map((part) => part.trimEnd()).filter(Boolean);
+		const text = createHash('sha256').update(JSON.stringify([sections, state, parts])).digest('hex').slice(0, 16);
+		return [...sections, stateBlock({ ...state, text })].join('\n\n');
+	};
 	const body = compose(false);
 	return `${body.length < MAX_LENGTH ? body : compose(true)}\n`;
 }
@@ -83,5 +106,8 @@ if (import.meta.main) {
 	const tools = process.argv[2];
 	const json = (name) => JSON.parse(readFileSync(join(tools, name), 'utf8'));
 	const worked = existsSync(join(tools, 'unworked')) ? (json('state.json').places ?? {}) : null;
-	process.stdout.write(bodyOf({ worked, text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') }));
+	const parts = Array.from({ length: 19 }, (_, index) => join(tools, 'report', `upgrade.${index + 2}.md`)).filter(existsSync).map((file) => readFileSync(file, 'utf8'));
+	const body = bodyOf({ worked, parts, text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') });
+	if (process.argv[3] === 'same') console.log(readState(body).text === json('state.json').text);
+	else process.stdout.write(body);
 }

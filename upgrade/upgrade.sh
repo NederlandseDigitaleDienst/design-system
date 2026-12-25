@@ -6,10 +6,15 @@ source "${BASH_SOURCE[0]%/*}/lib.sh"
 # Where the project came from: what the state of the pull request says. One without a state, whose
 # text someone rewrote, holds the version of the run before; then it is what the default branch has.
 # Asked of a copy, because the command raises the version there too.
-from="$(jq --raw-output '.from // empty' "$TOOLS/state.json")"
-if [ -n "$NUMBER" ] && [ -z "$from" ]; then
+#
+# That copy also says what the whole pull request did. In one that is continued the version is raised and the
+# fixes are there, so this run finds nothing to do, and its report would leave out what earlier runs did.
+done=''
+if [ -n "$NUMBER" ]; then
 	cp -R "$TOOLS/before" "$TOOLS/from"
-	from="$(cd "$TOOLS/from" && confine "$TOOLS/from" -- nldd upgrade --install none --format json | jq --raw-output '.from // empty')"
+	(cd "$TOOLS/from" && confine "$TOOLS/from" -- nldd upgrade --install full ${from:+--from "$from"} --format json) > "$TOOLS/done.json"
+	from="$(jq --raw-output '.from // empty' "$TOOLS/done.json")"
+	done="$TOOLS/done.json"
 fi
 
 cd "$PROJECT"
@@ -17,7 +22,7 @@ cd "$PROJECT"
 # project, which runs here, has none. Only the parts of the report go there.
 # The project before the upgrade has the tags an earlier run renamed, which is how the changelog names them.
 read="$(< "$TOOLS/read")"
-confine "$PROJECT" "$TOOLS/made" -- nldd upgrade --install full ${from:+--from "$from"} --before "$TOOLS/before" ${read:+--read "$read"} --report "$TOOLS/made/upgrade.md" --format json > "$TOOLS/upgrade.json"
+confine "$PROJECT" "$TOOLS/made" -- nldd upgrade --install full ${from:+--from "$from"} --before "$TOOLS/before" ${done:+--done "$done"} ${read:+--read "$read"} --report "$TOOLS/made/upgrade.md" --format json > "$TOOLS/upgrade.json"
 # The action is pinned and the command is the newest: what this reads of it, they have to agree on.
 format="$(jq --raw-output '.format // "none"' "$TOOLS/upgrade.json")"
 if [ "$format" != 1 ]; then
@@ -33,6 +38,8 @@ take_report "$TOOLS/made" "$WORK"
 # Dependabot and Renovate leave this package to the action: an exception in the configuration the
 # project has, in this pull request, for the team to see. The yaml library keeps the comments.
 confine "$PROJECT" -- "$NODE" "$ACTION/bots.mjs" "$PROJECT" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.json"
+# An earlier run put the exception in: the copy says where, as it did for the rest.
+[ -z "$NUMBER" ] || confine "$TOOLS/from" -- "$NODE" "$ACTION/bots.mjs" "$TOOLS/from" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.json"
 
 # Changed: the upgrade wrote something, the default branch came in, or it can no longer come in.
 if git diff --quiet && { [ -z "$MERGE" ] || [ "$MERGE" = resolved ]; } && [ "$(git rev-parse HEAD)" = "$(git rev-parse "@{upstream}")" ]; then
