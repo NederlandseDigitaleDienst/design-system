@@ -1,11 +1,11 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { toolbarTitleStyles } from './toolbar.styles.js';
 import { toolbarTitleTemplate } from './toolbar-title.template.js';
 import { nlddToolbarTranslations } from './toolbar.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { styleState, styleValueState } from '../../../utilities/element-state.js';
 import type { Size } from './toolbar-item.js';
 

@@ -15,8 +15,14 @@ export default {
 	title: 'Components/Content/Rich Text',
 	component: 'nldd-rich-text',
 	tags: ['autodocs'],
-	args: { spacing: 'snug', centered: false, hyphens: false },
+	args: { width: 'full', spacing: 'snug', centered: false, hyphens: false },
 	argTypes: {
+		width: {
+			control: 'select',
+			options: ['full', 'fit-content'],
+			description: 'Zo breed als de ouder, of met `fit-content` zo breed als de tekst erin',
+			table: { defaultValue: { summary: 'full' } },
+		},
 		spacing: {
 			control: 'select',
 			options: ['flat', 'tight', 'snug', 'loose'],
@@ -39,6 +45,7 @@ export default {
 export const Standaard = {
 	render: (args: Record<string, any>) => html`
 		<nldd-rich-text
+			width=${args.width}
 			spacing=${args.spacing}
 			?centered=${args.centered}
 			?hyphens=${args.hyphens}

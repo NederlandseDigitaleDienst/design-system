@@ -96,16 +96,17 @@ import { LitElement, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { computePosition, flip, shift, size, autoUpdate, type Placement } from '@floating-ui/dom';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { popoverStyles } from './popover.styles.js';
 import { popoverTemplate } from './popover.template.js';
 import { nlddPopoverTranslations } from './popover.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
-import { isDismissFromTitleBar } from '../../../utilities/dismiss-from-title-bar.js';
+import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { isDismissFromTopTitleBar } from '../../../utilities/top-title-bar-dismiss.js';
 import { setState } from '../../../utilities/element-state.js';
-import { FocusReturn, focusAsLastInput } from '../../../utilities/return-focus.js';
+import { FocusReturn, focusAsLastInput } from '../../../utilities/focus-return.js';
 import { invokesNatively, OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 
 @customElement('nldd-popover')
@@ -185,6 +186,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	private _closing = false;
 	private _closingTimer: ReturnType<typeof setTimeout> | null = null;
 	private _focusReturn = new FocusReturn();
+	private _fade = new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>('.popover__scroller'));
 	/** Cleanup function from Floating UI's autoUpdate, only active while open. */
 	private _cleanupAutoUpdate: (() => void) | null = null;
 	private _smQuery: MediaQueryList | null = null;
@@ -214,10 +216,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this.addEventListener('toggle', this._handleToggle);
 		this.addEventListener('keydown', this._handleKeydown);
 		this.addEventListener('dismiss', this._handleDismiss);
-		document.addEventListener('pointerdown', this._handleDocumentPointerdown, true);
-		document.addEventListener('pointercancel', this._handlePointerCancel, true);
-		document.addEventListener('click', this._handleDocumentClickCapture, true);
-		document.addEventListener('click', this._handleDocumentClick);
+		this._syncDocumentListeners();
 		this._anchorInvoker.setOverlay(this as unknown as InvokableOverlay);
 		this._stopWatchingAnchor = watchTrigger(this._anchorInvoker, () =>
 			this.anchorElement || !this.anchor ? null : document.getElementById(this.anchor));
@@ -240,10 +239,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this.removeEventListener('toggle', this._handleToggle);
 		this.removeEventListener('keydown', this._handleKeydown);
 		this.removeEventListener('dismiss', this._handleDismiss);
-		document.removeEventListener('pointerdown', this._handleDocumentPointerdown, true);
-		document.removeEventListener('pointercancel', this._handlePointerCancel, true);
-		document.removeEventListener('click', this._handleDocumentClickCapture, true);
-		document.removeEventListener('click', this._handleDocumentClick);
+		this._syncDocumentListeners();
 		this._stopWatchingAnchor?.();
 		this._stopWatchingAnchor = null;
 		this._smQuery?.removeEventListener('change', this._handleViewportChange);
@@ -255,6 +251,12 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this._cleanupAutoUpdate = null;
 		this._triggerAria.clear(this._getAnchorEl(), this.id || undefined);
 	}
+
+	/** @internal The height can be fixed (`sm-full-height`), so the fade follows
+	 *  what is in the popover and not only the scroller. */
+	_handleSlotChange = (event: Event): void => {
+		this._fade.observeContent((event.target as HTMLSlotElement).assignedElements({ flatten: true }));
+	};
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('open')) {
@@ -331,7 +333,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	private _handleDismiss = (e: Event): void => {
 		// Only a title bar's dismiss closes the popover, not that of a token or
 		// banner inside it. See nldd-sheet.
-		if (isDismissFromTitleBar(e)) {
+		if (isDismissFromTopTitleBar(e)) {
 			e.stopPropagation();
 			this.hide();
 		}
@@ -432,12 +434,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// any inline positioning Floating UI may have set previously so the
 		// CSS rules take effect.
 		if (isSm) {
-			this.style.removeProperty('top');
-			this.style.removeProperty('left');
-			this.style.removeProperty('right');
-			this.style.removeProperty('bottom');
-			this.style.removeProperty('transform');
-			this.style.removeProperty('--_popover-max-height');
+			this._clearPosition();
 			if (crossedBreakpoint) this._restoreTransition();
 			return;
 		}
@@ -458,10 +455,12 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 			if (this.top) this.style.setProperty('top', this.top);
 			else if (yCenter) this.style.setProperty('top', '50%');
+			else this.style.removeProperty('top');
 			if (this.bottom) this.style.setProperty('bottom', this.bottom);
 
 			if (this.left) this.style.setProperty('left', this.left);
 			else if (xCenter) this.style.setProperty('left', '50%');
+			else this.style.removeProperty('left');
 			if (this.right) this.style.setProperty('right', this.right);
 
 			if (xCenter || yCenter) {
@@ -533,6 +532,10 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this._triggerAria.sync(this._getAnchorEl(), { open, popupType: 'dialog', controls: this.id || undefined });
 	}
 
+	private _clearPosition(): void {
+		for (const property of ['top', 'left', 'right', 'bottom', 'transform', '--_popover-max-height']) this.style.removeProperty(property);
+	}
+
 	// — Event handlers ————————————————————————————————————————————————————————
 
 	private _handleViewportChange = (): void => {
@@ -547,6 +550,9 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 			this.reposition();
 		} else {
 			this._wasOnSm = this._smQuery?.matches ?? false;
+			// Closed beside its anchor, opened as a sheet: the sheet would show
+			// in that old place until the toggle event repositions it.
+			if (this._wasOnSm) this._clearPosition();
 			this._syncMode();
 		}
 	};
@@ -593,25 +599,48 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		return true;
 	}
 
+	/** Whether the listeners on the document are there. */
+	private _listening = false;
+
+	/** Listens on the document while open, and after closing until the click
+	 *  of the tap that closed it is swallowed. A closed popover has nothing to
+	 *  do there, and a page can have many, as one per reaction of a message. */
+	private _syncDocumentListeners(): void {
+		const listen = this.isConnected && (this._isOpen || this._swallowNextClick);
+		if (listen === this._listening) return;
+		this._listening = listen;
+		if (listen) {
+			document.addEventListener('pointerdown', this._handleDocumentPointerdown, true);
+			document.addEventListener('pointercancel', this._handlePointerCancel, true);
+			document.addEventListener('click', this._handleDocumentClickCapture, true);
+			document.addEventListener('click', this._handleDocumentClick);
+		} else {
+			document.removeEventListener('pointerdown', this._handleDocumentPointerdown, true);
+			document.removeEventListener('pointercancel', this._handlePointerCancel, true);
+			document.removeEventListener('click', this._handleDocumentClickCapture, true);
+			document.removeEventListener('click', this._handleDocumentClick);
+		}
+	}
+
 	private _handleDocumentPointerdown = (event: PointerEvent): void => {
 		// A fresh gesture: clear a flag a previous tap set but never spent. A tap
 		// that turns into a scroll or drag ends without a click, so the flag would
 		// otherwise linger and swallow the next unrelated click anywhere on the page.
 		this._swallowNextClick = false;
-		if (!this._isOpen) return;
-		const anchorEl = this._getAnchorEl();
-		if (this._shouldAbsorbTap(event, anchorEl)) {
+		if (this._isOpen && this._shouldAbsorbTap(event, this._getAnchorEl())) {
 			event.preventDefault();
 			event.stopPropagation();
 			this._swallowNextClick = true;
 			this.hide();
 		}
+		this._syncDocumentListeners();
 	};
 
 	/** A gesture the browser canceled (a tap that became a scroll or drag) never
 	 *  produces the click that would spend the flag, so clear it here too. */
 	private _handlePointerCancel = (): void => {
 		this._swallowNextClick = false;
+		this._syncDocumentListeners();
 	};
 
 	/** Swallows the click that follows an absorbed tap, so it cannot activate
@@ -619,6 +648,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	private _handleDocumentClickCapture = (event: MouseEvent): void => {
 		if (!this._swallowNextClick) return;
 		this._swallowNextClick = false;
+		this._syncDocumentListeners();
 		event.preventDefault();
 		event.stopPropagation();
 	};
@@ -664,6 +694,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		const toggleEvent = event as ToggleEvent;
 		this._isOpen = toggleEvent.newState === 'open';
 		this.open = this._isOpen;
+		this._syncDocumentListeners();
 
 		this._updateAnchorAria(this._isOpen);
 
@@ -824,7 +855,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	}
 
 	override render() {
-		return popoverTemplate();
+		return popoverTemplate(this);
 	}
 }
 

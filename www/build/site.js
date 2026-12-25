@@ -156,7 +156,8 @@ const DOCS = 'Documentatie';
 /** The sections on a page of their own, with nothing chosen yet. */
 const DOCS_PATH = '/documentatie/';
 
-/** Where the guides were before they moved under /handleidingen/. */
+/** Where the guides were before they moved under /handleidingen/, and a
+ *  component before it got another name. */
 const MOVED = {
 	'/aan-de-slag/': '/handleidingen/aan-de-slag/',
 	'/aan-de-slag/ai-assistent/': '/handleidingen/ai-assistent/',
@@ -167,6 +168,10 @@ const MOVED = {
 	'/vertalingen/': '/handleidingen/vertalingen/',
 	'/toegankelijkheid/': '/handleidingen/toegankelijkheid/',
 	'/handleidingen/': DOCS_PATH,
+	'/componenten/text-editor/': '/componenten/rich-text-editor/',
+	'/componenten/text-editor/voorbeelden/': '/componenten/rich-text-editor/voorbeelden/',
+	'/componenten/text-editor/api/': '/componenten/rich-text-editor/api/',
+	'/componenten/text-editor/lintregels/': '/componenten/rich-text-editor/lintregels/',
 };
 
 /** The section a page belongs to: the one whose path is the longest start of it. */
@@ -301,7 +306,7 @@ function themePicker({ compact = false } = {}) {
 						<nldd-popover
 							slot="popup"
 							placement="bottom-end"
-							width="360px"
+							width="376px"
 							accessible-label="Weergave"
 						>
 							<nldd-page>
@@ -346,18 +351,18 @@ function themePicker({ compact = false } = {}) {
 									>
 										<nldd-toggle-button
 											text="Systeem"
-											icon="display"
+											icon="system-color-mode"
 											value="system"
 											selected
 										></nldd-toggle-button>
 										<nldd-toggle-button
 											text="Donker"
-											icon="moon"
+											icon="dark-mode"
 											value="dark"
 										></nldd-toggle-button>
 										<nldd-toggle-button
 											text="Licht"
-											icon="sun"
+											icon="light-mode"
 											value="light"
 										></nldd-toggle-button>
 									</nldd-toggle-button-group>
@@ -710,8 +715,9 @@ function elementApi(element) {
 		text: describe(s.description),
 	}));
 	const events = (element.events ?? []).map((e) => ({ name: inlineCode(e.name), text: describe(e.description) }));
+	const methods = (element.methods ?? []).map((m) => ({ name: inlineCode(m.name), text: describe(m.description) }));
 	const cssProperties = (element.cssProperties ?? []).map((p) => ({ name: inlineCode(p.name), text: describe(p.description) }));
-	const lists = [apiList('Attributen', attributes), apiList('Slots', slots), apiList('Events', events), apiList('CSS-variabelen', cssProperties)].filter(Boolean);
+	const lists = [apiList('Attributen', attributes), apiList('Slots', slots), apiList('Events', events), apiList('Methoden', methods), apiList('CSS-variabelen', cssProperties)].filter(Boolean);
 	// How the element works comes from the JSDoc of its class, above the tables.
 	const about = element.about ? renderMarkdown(element.about, { href: identity, literalHtml: true }).blocks : [];
 	if (!lists.length && !about.length) return '';
@@ -1629,7 +1635,12 @@ export function buildPages({ base = '/' } = {}) {
 				{ text: group.name, href: `/lintregels/${group.slug}/`, always: true },
 			);
 			// A rule had its page under the linter, and links to it are out there.
-			pages[`linter/${rule.id}/index.html`] = redirect(`${base === '/' ? '' : base.replace(/\/$/, '')}${rulePath(rule)}`);
+			const moved = redirect(`${base === '/' ? '' : base.replace(/\/$/, '')}${rulePath(rule)}`);
+			pages[`linter/${rule.id}/index.html`] = moved;
+			for (const alias of rule.aliases ?? []) {
+				pages[`linter/${alias}/index.html`] = moved;
+				pages[`lintregels/${alias}/index.html`] = moved;
+			}
 		}
 	}
 	const prefix = base === '/' ? '' : base.replace(/\/$/, '');

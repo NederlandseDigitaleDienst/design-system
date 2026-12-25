@@ -5,6 +5,9 @@ export const aliases = {
 	'building': 'apartment-building',
 	'company': 'apartment-building',
 
+	// app-window
+	'app': 'app-window',
+
 	// arrow-2-counter-clockwise
 	'sync': 'arrow-2-counter-clockwise',
 
@@ -32,6 +35,12 @@ export const aliases = {
 
 	// arrow-up-circle
 	'upgrade': 'arrow-up-circle',
+
+	// arrow-turn-up-left
+	'reply': 'arrow-turn-up-left',
+
+	// arrow-turn-up-right
+	'forward-message': 'arrow-turn-up-right',
 
 	// arrow-u-turn-backward
 	'undo': 'arrow-u-turn-backward',
@@ -212,6 +221,9 @@ export const aliases = {
 
 	// dismiss-extra-small
 	'close-extra-small': 'dismiss-extra-small',
+
+	// display
+	'system-color-mode': 'display',
 
 	// ear
 	'hearing': 'ear',
@@ -429,6 +441,9 @@ export const aliases = {
 	// languages
 	'translate': 'languages',
 
+	// laptop-mobile
+	'responsive': 'laptop-mobile',
+
 	// lightbulb
 	'idea': 'lightbulb',
 
@@ -505,8 +520,8 @@ export const aliases = {
 	// map-pin-oval
 	'current-location': 'map-pin-oval',
 
-	// microphone
-	'microphone-on': 'microphone',
+	// microphone-filled
+	'microphone-on': 'microphone-filled',
 
 	// microphone-slash
 	'microphone-off': 'microphone-slash',
@@ -597,6 +612,9 @@ export const aliases = {
 	'contact-card': 'person-text-rectangle',
 	'profile': 'person-text-rectangle',
 	'identity-card': 'person-text-rectangle',
+
+	// phone-horn
+	'phone': 'phone-horn',
 
 	// plus
 	'add': 'plus',

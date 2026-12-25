@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
-import { readDrop } from './file-field.drop.js';
+import { readDrop } from '../../../utilities/file-drop.js';
 import type { NLDDFileField } from './file-field.js';
 import './file-field.js';
 

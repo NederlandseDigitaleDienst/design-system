@@ -254,10 +254,10 @@
 	--components-progress-circle-accent-highlight-border-color: light-dark(var(--primitives-color-neutral-800), var(--primitives-color-accent-950));
 
 
-	/* ## Text editor */
+	/* ## Rich text editor */
 
-	--components-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
-	--components-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
+	--components-rich-text-editor-drop-cursor-color: light-dark(var(--primitives-color-neutral-850), var(--primitives-color-accent-600));
+	--components-rich-text-editor-link-badge-content-color: light-dark(var(--primitives-color-neutral-925), var(--primitives-color-accent-700));
 
 
 	/* ## Status bar */

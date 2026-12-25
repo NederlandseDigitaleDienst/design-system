@@ -17,6 +17,13 @@ import './components/actions/menu/menu.js';
 import './components/actions/menu/menu-item.js';
 import './components/inputs/combo-box/combo-box.js';
 import './components/inputs/token-field/token-field.js';
+import './components/messaging/message-composer/message-composer.js';
+import './components/messaging/message-list/message-list.js';
+import './components/messaging/messenger/messenger.js';
+import './components/messaging/message/message.js';
+import './components/inputs/rich-text-editor/rich-text-editor.js';
+import './components/inputs/multi-line-text-field/multi-line-text-field.js';
+import './components/actions/toolbar/toolbar.js';
 import './components/layout/container/container.js';
 import './components/layout/page/page.js';
 import './components/lists-and-tables/list/list.js';
@@ -30,6 +37,7 @@ import './components/layout/collection/collection.js';
 import './components/layout/kanban/kanban.js';
 import './components/layout/kanban/kanban-column.js';
 import './components/content/code-viewer/code-viewer.js';
+import './components/content/attachment/attachment.js';
 
 const describeNode = (node: unknown): string => {
 	if (node === window) return 'window';
@@ -119,6 +127,10 @@ const CASES: Record<string, string> = {
 	'nldd-menu-item': '<nldd-menu><nldd-menu-item text="Een"></nldd-menu-item><nldd-menu-item text="Twee"></nldd-menu-item></nldd-menu>',
 	'nldd-combo-box': '<nldd-combo-box accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-combo-box>',
 	'nldd-token-field': '<nldd-token-field accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>',
+	'nldd-message-composer': '<nldd-message-composer attachable><nldd-attachment slot="attachments" text="offerte.pdf"></nldd-attachment><nldd-rich-text-editor></nldd-rich-text-editor><nldd-toolbar slot="formatting-toolbar"></nldd-toolbar><nldd-text slot="help-text"><p>Tekst</p></nldd-text></nldd-message-composer>',
+	'nldd-message': '<nldd-message author="Anouk" actions="react reply copy edit">Hallo<nldd-menu-item slot="menu" text="Markeer"></nldd-menu-item></nldd-message>',
+	'nldd-message-list': '<nldd-message-list style="height: 200px"><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list>',
+	'nldd-messenger': '<nldd-messenger><nldd-message-list><nldd-message author="Anouk">Hallo</nldd-message></nldd-message-list></nldd-messenger>',
 	'nldd-container': '<nldd-container><div>A</div><div>B</div></nldd-container>',
 	'nldd-page': '<nldd-page><div>Inhoud</div></nldd-page>',
 	'nldd-list': '<nldd-list><nldd-list-item><span>A</span></nldd-list-item><nldd-list-item><span>B</span></nldd-list-item></nldd-list>',
@@ -129,7 +141,10 @@ const CASES: Record<string, string> = {
 	'nldd-progress-circle': '<nldd-progress-circle value="40"><nldd-progress-bar-segment-indicator value="50"></nldd-progress-bar-segment-indicator></nldd-progress-circle>',
 	'nldd-collection': '<nldd-collection lazy-load max-items="1"><div>A</div><div>B</div><div>C</div></nldd-collection>',
 	'nldd-kanban': '<nldd-kanban><nldd-kanban-column heading="Een"><div>A</div></nldd-kanban-column><nldd-kanban-column heading="Twee"></nldd-kanban-column></nldd-kanban>',
+	'nldd-attachment': '<nldd-attachment text="offerte.pdf" supporting-text="240 kB"></nldd-attachment>',
 	'nldd-code-viewer': '<nldd-code-viewer language="js">const a = 1;</nldd-code-viewer>',
+	'nldd-multi-line-text-field': '<nldd-multi-line-text-field max-rows="3"></nldd-multi-line-text-field>',
+	'nldd-rich-text-editor': '<nldd-rich-text-editor max-rows="3"></nldd-rich-text-editor>',
 };
 
 /** Every element in the subtree, through shadow roots. */

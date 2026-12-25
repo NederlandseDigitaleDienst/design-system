@@ -341,7 +341,7 @@ describe('nldd-popover', () => {
 
 			it('laat de ring staan na het toetsenbord', async () => {
 				const { trigger, focus } = await openAndClose('keyboard');
-				expect(focus).toHaveBeenCalledWith();
+				expect(focus).toHaveBeenCalledWith(undefined);
 				expect(document.activeElement).toBe(trigger);
 				expect(trigger.matches(':focus-visible')).toBe(true);
 			});
@@ -579,7 +579,7 @@ describe('nldd-popover', () => {
 			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 			popover.show();
 			await waitForUpdate(popover);
-			expect(focus).toHaveBeenLastCalledWith();
+			expect(focus).toHaveBeenLastCalledWith(undefined);
 		});
 
 		it('focust de popover-host zelf als er geen [autofocus] is', async () => {
@@ -660,6 +660,58 @@ describe('nldd-popover', () => {
 			await new Promise(r => setTimeout(r, 0));
 
 			expect(popover.style.transform).toBe('');
+		});
+
+		it('laat geen top: 50% achter als bottom erbij komt', async () => {
+			const wrapper = await fixture(`
+				<div>
+					<button id="trigger-centered-bottom">Trigger</button>
+					<nldd-popover anchor="trigger-centered-bottom" accessible-label="Test" centered></nldd-popover>
+				</div>
+			`);
+			el = wrapper;
+			const popover = wrapper.querySelector('nldd-popover') as NLDDPopover;
+			asMd(popover);
+			await waitForUpdate(popover);
+
+			popover.show();
+			await waitForUpdate(popover);
+			expect(popover.style.top).toBe('50%');
+
+			popover.bottom = '0';
+			await waitForUpdate(popover);
+			await new Promise(r => setTimeout(r, 0));
+
+			expect(popover.style.top).toBe('');
+			expect(popover.style.bottom).toBe('0px');
+		});
+
+		it('clears bottom and right when they go while it is open', async () => {
+			const wrapper = await fixture(`
+				<div>
+					<button id="trigger-lose-bottom">Trigger</button>
+					<nldd-popover anchor="trigger-lose-bottom" accessible-label="Test" centered bottom="0" right="0"></nldd-popover>
+				</div>
+			`);
+			el = wrapper;
+			const popover = wrapper.querySelector('nldd-popover') as NLDDPopover;
+			asMd(popover);
+			await waitForUpdate(popover);
+
+			popover.show();
+			await waitForUpdate(popover);
+			expect(popover.style.bottom).toBe('0px');
+			expect(popover.style.right).toBe('0px');
+
+			popover.removeAttribute('bottom');
+			popover.removeAttribute('right');
+			await waitForUpdate(popover);
+			await new Promise(r => setTimeout(r, 0));
+
+			expect(popover.style.bottom).toBe('');
+			expect(popover.style.right).toBe('');
+			expect(popover.style.top).toBe('50%');
+			expect(popover.style.left).toBe('50%');
 		});
 
 		it('centered + top="0" → horizontaal gecentreerd, top-aligned', async () => {
@@ -850,6 +902,33 @@ describe('nldd-popover slikt de eerste tik op klein scherm', () => {
 		} as unknown as MediaQueryList;
 	}
 
+	it('laat geen plek van naast de trigger achter als het scherm sm wordt terwijl hij dicht is', async () => {
+		const wrapper = await fixture(`
+			<div>
+				<button id="sm-switch-trigger">Open</button>
+				<nldd-popover anchor="sm-switch-trigger" accessible-label="Test"></nldd-popover>
+			</div>
+		`);
+		el = wrapper;
+		const popover = wrapper.querySelector('nldd-popover') as NLDDPopover;
+		const query = { matches: false, addEventListener: () => {}, removeEventListener: () => {} };
+		(popover as unknown as { _smQuery: MediaQueryList })._smQuery = query as unknown as MediaQueryList;
+		await waitForUpdate(popover);
+
+		popover.show();
+		await waitForUpdate(popover);
+		await popover.reposition();
+		expect(popover.style.top).not.toBe('');
+		popover.hide();
+		await waitForUpdate(popover);
+
+		query.matches = true;
+		(popover as unknown as { _handleViewportChange: () => void })._handleViewportChange();
+
+		expect(popover.style.top).toBe('');
+		expect(popover.style.left).toBe('');
+	});
+
 	async function openOnSm() {
 		const wrapper = await fixture(`
 			<div>
@@ -958,6 +1037,26 @@ describe('nldd-popover slikt de eerste tik op klein scherm', () => {
 
 		expect(raakt).toBe(1);
 		expect(click.defaultPrevented).toBe(false);
+	});
+
+	it('luistert alleen op het document zolang hij open is, want een pagina kan er veel hebben', async () => {
+		const added = vi.spyOn(document, 'addEventListener');
+		const removed = vi.spyOn(document, 'removeEventListener');
+		const { wrapper, popover } = await openOnSm();
+		el = wrapper;
+		const count = (spy: typeof added) => spy.mock.calls.filter(([type, handler]) =>
+			['pointerdown', 'pointercancel', 'click'].includes(type) && Object.values(popover).includes(handler)).length;
+		expect(count(added)).toBe(4);
+		popover.hide();
+		await waitForUpdate(popover);
+		expect(count(removed)).toBe(4);
+		added.mockClear();
+		const closed = await fixture<NLDDPopover>('<nldd-popover accessible-label="t"></nldd-popover>');
+		await waitForUpdate(closed);
+		expect(added.mock.calls.filter(([type, handler]) => ['pointerdown', 'click'].includes(type) && Object.values(closed).includes(handler))).toEqual([]);
+		cleanup(closed);
+		added.mockRestore();
+		removed.mockRestore();
 	});
 
 	it('negeert een inhoudsmaat als breedte en houdt de standaardbreedte', async () => {
@@ -1246,9 +1345,28 @@ describe('nldd-popover vervaagt waar hij scrollt', () => {
 		expect(fade()).toEqual(['24px', '0px']);
 	});
 
+	it.each([
+		['a height that follows the content', 'max-height: 200px', ''],
+		['a fixed height', 'max-height: 200px; height: 200px', ''],
+		['content that is too wide', 'max-height: 200px; width: 200px', 'width: 600px'],
+	])('drops the fade once the content fits again, with %s', async (_name, style, content) => {
+		el = await fixture<NLDDPopover>(`<nldd-popover accessible-label="Test" style="${style}"><div style="height: 600px; flex-shrink: 0; ${content}"></div></nldd-popover>`);
+		el.showPopover();
+		await waitForUpdate(el);
+		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.popover__scroller')!;
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		scroller.scrollTop = scroller.scrollHeight;
+		await vi.waitFor(() => expect(fade()).toBe('24px'));
+		(el.firstElementChild as HTMLElement).style.height = '50px';
+		await vi.waitFor(() => expect(fade()).toBe('0px'));
+		expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+	});
+
 	describe('title bar per breakpoint', () => {
+		// Back to the size of Vitest, which the tests after these count on.
 		afterEach(async () => {
-			await page.viewport(1280, 800);
+			await page.viewport(414, 896);
 		});
 
 		async function bars(attributes = '') {

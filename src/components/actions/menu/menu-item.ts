@@ -1,15 +1,15 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { menuItemStyles } from './menu.styles.js';
 import { menuItemTemplate, type MenuVariant } from './menu.template.js';
-import type { QueryMarkMode } from '../../../utilities/render-marked.js';
+import type { QueryMarkMode } from '../../../utilities/query-mark.js';
 import type { NLDDMenu } from './menu.js';
-import { ownerForm } from '../../../utilities/owner-form.js';
+import { ownerForm } from '../../../utilities/form-owner.js';
 import { setState } from '../../../utilities/element-state.js';
 import '../../../utilities/custom-element.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddMenuItemTranslations } from './menu-item.i18n.js';
 
 export type MenuItemType = 'button' | 'submit' | 'checkbox' | 'radio';

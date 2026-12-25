@@ -28,11 +28,11 @@ import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ReorderHandleMixin } from '../../../../utilities/reorder-handle-mixin.js';
 import { customElement } from '../../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 import { reorderHandleCellStyles } from './reorder-handle-cell.styles.js';
 import { template } from './reorder-handle-cell.template.js';
 import { nlddReorderHandleCellTranslations } from './reorder-handle-cell.i18n.js';
-import { withTranslations } from '../../../../utilities/with-translations.js';
+import { withTranslations } from '../../../../utilities/translations-mixin.js';
 
 type Size = 'sm' | 'md';
 

@@ -1,7 +1,7 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { toolbarItemStyles } from './toolbar.styles.js';
 import { toolbarItemTemplate } from './toolbar-item.template.js';

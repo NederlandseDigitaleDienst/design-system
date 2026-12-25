@@ -127,7 +127,7 @@ jobs:
       pull-requests: write
     steps:
       - id: deploy
-        uses: RijksICTGilde/zad-actions/deploy@0b604742a137d43f6fe8fceb06bdffeb0a1665db  # v4.4.1
+        uses: RijksICTGilde/zad-actions/deploy@fca76d85e8b8ba6033f5f1c3a680e99b5ace6a83  # v4.5.0
         with:
           # A Developer CI token: it may create and update deployments, but
           # not production. The production token lives only in the
@@ -157,7 +157,7 @@ jobs:
       # The images of this PR are deleted from GHCR.
       packages: write
     steps:
-      - uses: RijksICTGilde/zad-actions/cleanup@0b604742a137d43f6fe8fceb06bdffeb0a1665db  # v4.4.1
+      - uses: RijksICTGilde/zad-actions/cleanup@fca76d85e8b8ba6033f5f1c3a680e99b5ace6a83  # v4.5.0
         with:
           api-key: ${{ secrets.ZAD_PREVIEW_API_KEY }}
           project-id: ${{ env.PROJECT_ID }}

@@ -30,6 +30,7 @@ export function patternStory(markup: string, wire?: (root: HTMLElement) => void,
 				image.setAttribute('src', sampleImage('butterfly-1200.jpg'));
 				image.toggleAttribute('decorative', true);
 			}
+			for (const image of root.querySelectorAll('nldd-attachment[src=""]')) image.setAttribute('src', sampleImage('roof.svg'));
 			wire?.(root);
 			return root;
 		},

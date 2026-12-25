@@ -44,25 +44,26 @@ export default {
 			description: 'Kleur van het single-segment',
 			table: { defaultValue: { summary: 'accent' } },
 		},
-		size: {
+		thickness: {
 			control: 'select',
 			options: ['sm', 'md', 'lg'],
-			description: 'Hoogte van de bar',
+			description: 'Dikte van de bar: 4, 8 of 16px',
 			table: { defaultValue: { summary: 'md' } },
 		},
 		text: {
 			control: 'text',
-			description: 'Label boven de bar (links)',
+			description: 'Label boven de bar (links), en de naam voor een schermlezer',
 		},
-		accessibleLabel: {
-			name: 'accessible-label',
-			control: 'text',
-			description: 'Volledige override van aria-valuetext',
+		hideText: {
+			name: 'hide-text',
+			control: 'boolean',
+			description: 'Houdt het label uit beeld: `text` is dan alleen de naam voor een schermlezer',
+			table: { defaultValue: { summary: false } },
 		},
 		valueText: {
 			name: 'value-text',
 			control: 'text',
-			description: 'Volledige override van de getoonde waarde',
+			description: 'De waarde zoals hij in beeld staat en zoals een schermlezer hem hoort, in plaats van die uit `value-format`',
 		},
 		valueFormat: {
 			name: 'value-format',
@@ -96,9 +97,9 @@ export default {
 	args: {
 		variant: 'progress',
 		color: 'accent',
-		size: 'md',
+		thickness: 'md',
 		text: 'Bestanden uploaden',
-		accessibleLabel: '',
+		hideText: false,
 		valueText: '',
 		valueFormat: 'percentage',
 		valueDisplay: 'inline',
@@ -112,9 +113,9 @@ const Template = (args: Record<string, any>) => html`
 	<nldd-progress-bar
 		variant=${args.variant}
 		color=${args.color}
-		size=${args.size}
+		thickness=${args.thickness}
 		text=${args.text || nothing}
-		accessible-label=${args.accessibleLabel || nothing}
+		?hide-text=${args.hideText}
 		value-text=${args.valueText || nothing}
 		value-format=${args.valueFormat}
 		value-display=${args.valueDisplay}
@@ -128,21 +129,21 @@ export const Standaard = {
 	render: Template,
 };
 
-export const Grootten = {
+export const Diktes = {
 	render: () => html`
 		<nldd-container gap="24">
 			<nldd-progress-bar
-				size="lg"
+				thickness="lg"
 				value="80"
 				text="Groot (16px)"
 			></nldd-progress-bar>
 			<nldd-progress-bar
-				size="md"
+				thickness="md"
 				value="60"
 				text="Middel (8px)"
 			></nldd-progress-bar>
 			<nldd-progress-bar
-				size="sm"
+				thickness="sm"
 				value="40"
 				text="Klein (4px)"
 			></nldd-progress-bar>
@@ -202,7 +203,7 @@ export const VariantDistribution = {
 	render: () => html`
 		<nldd-progress-bar
 			variant="distribution"
-			size="lg"
+			thickness="lg"
 			max="500"
 			text="Opslag"
 			value-text="350 GB van 500 GB"

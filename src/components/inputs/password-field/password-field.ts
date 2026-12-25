@@ -33,12 +33,12 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { passwordFieldStyles } from './password-field.styles.js';
 import { passwordFieldTemplate } from './password-field.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddPasswordFieldTranslations } from './password-field.i18n.js';
 
 @customElement('nldd-password-field')
@@ -61,7 +61,7 @@ export class NLDDPasswordField extends DescribedBy(FormAssociated(withTranslatio
 	static isTextEntry = true;
 
 	/** Counts for the implicit-submission rule: a single-line field where Enter
-	 *  would submit the form. See utilities/implicit-submission.ts. */
+	 *  would submit the form. See utilities/form-implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
 

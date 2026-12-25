@@ -52,7 +52,7 @@ const GROUPS = (args.groups ?? 'stories').split(',');
 const SIZES = (args.sizes ?? '50,500').split(',').map(Number);
 const MODES = (args.modes ?? 'parse,insert').split(',');
 const RUNS = Number(args.runs ?? 1);
-const TIMEOUT = Number(args.timeout ?? 60) * 1000;
+const TIMEOUT_MS = Number(args.timeout ?? 60) * 1000;
 const BUNDLE = `/${args.bundle ?? 'dist/nldd.min.js'}`;
 const OUT = args.out;
 const SCENARIOS = (args.scenarios
@@ -178,8 +178,8 @@ async function webkitDriver() {
 			tab.on('pageerror', () => errors++);
 			tab.on('console', (message) => { if (message.type() === 'error') errors++; });
 			try {
-				await tab.goto(url, { timeout: TIMEOUT });
-				await tab.waitForFunction(() => window.__perf, null, { timeout: TIMEOUT, polling: 50 });
+				await tab.goto(url, { timeout: TIMEOUT_MS });
+				await tab.waitForFunction(() => window.__perf, null, { timeout: TIMEOUT_MS, polling: 50 });
 				const result = await tab.evaluate(() => window.__perf);
 				result.resizes = await resizeAll({
 					run: (script) => tab.evaluate(`new Promise((done) => { ${script} })`),
@@ -213,7 +213,7 @@ async function safariDriver() {
 	const open = async () => {
 		const { sessionId } = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
 		s = `/session/${sessionId}`;
-		await call('POST', `${s}/timeouts`, { script: TIMEOUT, pageLoad: TIMEOUT });
+		await call('POST', `${s}/timeouts`, { script: TIMEOUT_MS, pageLoad: TIMEOUT_MS });
 		await call('POST', `${s}/window/rect`, { x: 0, y: 0, ...VIEWPORT });
 	};
 	await open();

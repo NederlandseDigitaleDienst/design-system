@@ -33,8 +33,8 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { checkboxGroupStyles } from './checkbox-group.styles.js';
 import { checkboxGroupTemplate } from './checkbox-group.template.js';
 import type { NLDDCheckboxField } from '../checkbox-field/checkbox-field.js';
-import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { ChoiceGroup, announceGroupState } from '../../../utilities/choice-group.js';
 
 @customElement('nldd-checkbox-group')

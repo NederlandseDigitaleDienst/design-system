@@ -1,10 +1,10 @@
 import { property } from 'lit/decorators.js';
 import { LitElement, type ReactiveController } from 'lit';
 import { setState } from './element-state.js';
-import { setOwnedAttribute } from './owned-attribute.js';
+import { setOwnedAttribute } from './attribute-owned.js';
 import { sameItems } from './same-items.js';
 
-// Abstract, so an abstract base (nldd-code-editor and nldd-text-editor share
+// Abstract, so an abstract base (nldd-code-editor and nldd-rich-text-editor share
 // NLDDCodeMirrorElement) can be mixed in too.
 type Constructor<T = Record<string, unknown>> = abstract new (...args: any[]) => T;
 

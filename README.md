@@ -269,6 +269,7 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 | ZAD, Zelfservice Applicatie Deployment | [zad.rijksapp.nl](https://zad.rijksapp.nl) | [RijksICTGilde/RIG-Cluster](https://github.com/RijksICTGilde/RIG-Cluster) |
 | Wies, een overzicht van wie waar aan werkt | [wies.rijksorganisatieodi.nl](https://wies.rijksorganisatieodi.nl) (achter een login) | [RijksICTGilde/wies](https://github.com/RijksICTGilde/wies) |
 | Lord of the Components, dat Jinja2-templates omzet naar NLDD-componenten | een bibliotheek, geen site | [RijksICTGilde/lord-of-the-components](https://github.com/RijksICTGilde/lord-of-the-components) |
+| Invulhulpen, voor het invullen van een pre-scan, DPIA en IAMA | [invulhulpen.rijksapp.nl](https://invulhulpen.rijksapp.nl) | [MinBZK/par-dpia-form](https://github.com/MinBZK/par-dpia-form) |
 | Invulhulp voor AI-compliance-formulieren (proof of concept) | geen publieke URL | [MinFin-NL/invulhulp](https://github.com/MinFin-NL/invulhulp) |
 | Dashboard van het Innovatieteam van Financiën, met de tools van het team | geen publieke URL | [MinFin-NL/innovatieteam](https://github.com/MinFin-NL/innovatieteam) |
 | TekstOntleder, dat laat zien welke tekst in een document van een mens, van AI of uit een ander document komt | geen publieke URL | [MinFin-NL/TekstOntleder](https://github.com/MinFin-NL/TekstOntleder) |

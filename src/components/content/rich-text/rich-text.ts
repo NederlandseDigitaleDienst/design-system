@@ -45,7 +45,7 @@
  * ## Mentions
  * An element with `data-mention` reads as a mention: the name in the mention
  * color with the @ icon in front of it. Use `<a href="…" data-mention>` when the
- * person has a page to go to: it becomes the tinted token nldd-text-editor shows,
+ * person has a page to go to: it becomes the tinted token nldd-rich-text-editor shows,
  * and the tint is what says you can follow it. Use `<span data-mention>` when
  * not: it keeps the color and the icon, without the tint. Write the name without
  * the `@`: the rich text draws it. A mention in the editor's value, `[@Name](user:id)`, comes out
@@ -69,6 +69,7 @@
  * @keywords prose, markdown, typography, opgemaakte tekst, disclosure, details
  * @related nldd-text, nldd-title, nldd-accordion, nldd-admonition
  *
+ * @attr {'full'|'fit-content'} width - 'full' (default, fills the parent) | 'fit-content', as wide as the text in it and no wider than the parent, for a surface that follows its text: an nldd-message sets it in a bubble. There are no width zones then, and a definition list has each value under its name. A component that measures itself has no width to give (an nldd-table, nldd-list, nldd-container, nldd-card and the like): with one in it the width stays full.
  * @attr {'flat'|'tight'|'snug'|'loose'} spacing - Spacing between elements: 'flat' | 'tight' | 'snug' (default) | 'loose'
  * @attr {boolean} centered - Centers the main column inside the container; without it, content is left-aligned
  * @attr {boolean} hyphens - Opt-in automatic hyphenation for running text (p,
@@ -90,12 +91,13 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { nlddRichTextTranslations } from './rich-text.i18n.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 
 type Spacing = 'flat' | 'tight' | 'snug' | 'loose';
+type Width = 'full' | 'fit-content';
 
 const MANAGED_LABEL_ATTR = 'data-nldd-managed-label';
 
@@ -117,6 +119,9 @@ function hasInlineContent(nodes: NodeListOf<ChildNode>): boolean {
 
 @customElement('nldd-rich-text')
 export class NLDDRichText extends withTranslations(LitElement, nlddRichTextTranslations) {
+
+	@property({ reflect: true, converter: reflectNonDefault<Width>('full') })
+	width: Width = 'full';
 
 	@property({ reflect: true, converter: reflectNonDefault<Spacing>('snug') })
 	spacing: Spacing = 'snug';

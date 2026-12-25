@@ -1,4 +1,4 @@
-import { focusAsLastInput, focusIsFree } from './return-focus.js';
+import { focusAsLastInput, focusIsFree } from './focus-return.js';
 
 /**
  * The focus restore a field shares around its picker popover (nldd-date-field,

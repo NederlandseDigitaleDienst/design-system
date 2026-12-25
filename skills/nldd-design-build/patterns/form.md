@@ -83,7 +83,7 @@ Wat jij nog moet doen: `autocomplete` per veld, want de browser kan niet raden w
 
 - `button-submit-needs-form`: Put this button in the form, or give the nldd-form an `id` and point `form` at it. As it stands it submits nothing.
 - `combo-box-needs-name`: nldd-combo-box needs `accessible-label` or a labeled nldd-form-field around it, or it has no accessible name.
-- `editor-needs-name`: An editor needs `accessible-label`, `input-id` or a labeled nldd-form-field around it, or it has no accessible name (WCAG SC 4.1.2).
+- `editor-needs-name`: An editor needs `accessible-label`, `input-id`, a labeled nldd-form-field or a named nldd-message-composer around it, or it has no accessible name (WCAG SC 4.1.2).
 - `form-field-needs-input`: nldd-form-field holds no form input, so the label cannot name anything or move focus into it.
 - `form-field-no-optional-and-required`: Drop `required`, or `optional`: the field cannot be both.
 - `multi-line-text-field-needs-name`: nldd-multi-line-text-field needs `accessible-label`, `input-id` or a labeled nldd-form-field around it, or it has no accessible name.

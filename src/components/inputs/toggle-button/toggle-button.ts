@@ -20,6 +20,7 @@
  * @attr {'text' | 'icon' | 'icon-and-text'} variant - What renders: text, icon, or both. Unset → auto-detect from text/icon attributes.
  * @attr {'neutral-tinted' | 'neutral-base' | 'neutral-transparent' | 'accent-transparent'} appearance - Visual style, color included (default: 'neutral-tinted'). Selected is filled in each of them; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on.
  * @attr {'xs' | 'sm' | 'md' | 'lg'} size - Button size (default: 'md')
+ * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')
  * @attr {string} text - Button text
  * @attr {string} icon - Icon name for nldd-icon
  * @attr {string} selected-icon - Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface fill it when on, as without one. The transparent appearances have no surface to fill: with a selected-icon they stay quiet when on and the change of shape says it is on; without one, or with `variant="text"` where the icon does not render, they fill, so the state always shows.
@@ -49,17 +50,18 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, uncheckedValidity, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import type { RadioPosition } from '../../../utilities/radio-position.js';
-import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
+import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { toggleButtonStyles } from './toggle-button.styles.js';
+import { emojiText } from '../../../utilities/emoji-text.js';
 import { toggleButtonTemplate } from './toggle-button.template.js';
 import './../../content/icon/icon.js';
 import type { NLDDTooltip } from '../../content/tooltip/tooltip.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { ShortcutAvailabilityController, shortcutLabel } from '../../../utilities/shortcut.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { InterestInvoker } from '../../../utilities/interest-invoker.js';
 import { ChoiceGroup } from '../../../utilities/choice-group.js';
 
@@ -71,7 +73,7 @@ export type ToggleButtonVariant = 'text' | 'icon' | 'icon-and-text';
 @customElement('nldd-toggle-button')
 export class NLDDToggleButton extends DescribedBy(FormAssociated(LitElement)) {
 
-	static override styles = toggleButtonStyles;
+	static override styles = [toggleButtonStyles, emojiText];
 
 	static formProperties = ['selected'];
 
@@ -89,6 +91,10 @@ export class NLDDToggleButton extends DescribedBy(FormAssociated(LitElement)) {
 
 	@property({ reflect: true, converter: reflectNonDefault<ToggleButtonSize>('md') })
 	size: ToggleButtonSize = 'md';
+
+	/** Width mode: 'full' (stretch to container) or any CSS length. */
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
+	width = '';
 
 	/** Button text. */
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
@@ -164,6 +170,16 @@ export class NLDDToggleButton extends DescribedBy(FormAssociated(LitElement)) {
 	 * module reads it. */
 	_interest = new InterestInvoker(this);
 
+	/** `width` as a CSS length, or '' for 'full' and for a value that is none. */
+	private get _widthLength(): string {
+		return this.width !== 'full' && CSS.supports('width', this.width) ? this.width : '';
+	}
+
+	/** Whether the button fills the host, rather than taking the width of its content. */
+	get _fillsHost(): boolean {
+		return this.width === 'full' || this._widthLength !== '';
+	}
+
 	/** Whether an icon is present via attribute or slot. */
 	get _hasIcon(): boolean {
 		if (this.icon) return true;
@@ -204,6 +220,8 @@ export class NLDDToggleButton extends DescribedBy(FormAssociated(LitElement)) {
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('interestfor')) this._interest.refresh();
+		// Only once it has a width: an inline width of the app stays until then.
+		if (changed.has('width') && (this.width || changed.get('width'))) this.style.width = this._widthLength;
 		if (changed.has('selected') || changed.has('value') || changed.has('type')) {
 			this.commitFormValue();
 		}

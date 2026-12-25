@@ -25,8 +25,8 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { radioButtonGroupStyles } from './radio-button-group.styles.js';
 import { radioButtonGroupTemplate } from './radio-button-group.template.js';
 import type { NLDDRadioButtonField } from '../radio-button-field/radio-button-field.js';
-import { setOwnedAttribute } from '../../../utilities/owned-attribute.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { ChoiceGroup, announceGroupState } from '../../../utilities/choice-group.js';
 
 @customElement('nldd-radio-button-group')

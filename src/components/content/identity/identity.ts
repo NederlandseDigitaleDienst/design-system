@@ -58,7 +58,7 @@ import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { slottedNodes } from '../../../utilities/slot-content.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { identityStyles } from './identity.styles.js';
 import { identityTemplate } from './identity.template.js';
 import '../avatar/avatar.js';

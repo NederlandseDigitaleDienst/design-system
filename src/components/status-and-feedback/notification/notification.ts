@@ -87,16 +87,16 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { notificationStyles } from './notification.styles.js';
 import { notificationTemplate } from './notification.template.js';
 import { bringToFront, joinArea, leaveArea } from './notifications-area.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddNotificationTranslations } from './notification.i18n.js';
 import '../../content/icon/icon.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/button/button.js';
-import { carryContext } from '../../../utilities/carried-context.js';
+import { carryContext } from '../../../utilities/context-carry.js';
 
 /** The arrival keyframes: from the right, and from the top on a small screen. */
 const ARRIVALS = new Set(['notification-arrive', 'notification-arrive-from-top']);
@@ -111,7 +111,7 @@ const DEFAULT_ICONS: Record<NotificationVariant, string> = {
 	critical: 'exclamation-circle-filled',
 };
 
-const DEFAULT_DURATION = 10000;
+const DEFAULT_DURATION_MS = 10000;
 
 /** A button under the message of a notification raised with `show()`. */
 export interface NotificationAction {
@@ -159,8 +159,8 @@ export class NLDDNotification extends withTranslations(LitElement, nlddNotificat
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	icon = '';
 
-	@property({ reflect: true, converter: reflectNonDefault<number>(DEFAULT_DURATION) })
-	duration = DEFAULT_DURATION;
+	@property({ reflect: true, converter: reflectNonDefault<number>(DEFAULT_DURATION_MS) })
+	duration = DEFAULT_DURATION_MS;
 
 	@state()
 	_hasActions = false;
@@ -188,7 +188,7 @@ export class NLDDNotification extends withTranslations(LitElement, nlddNotificat
 	private _moving = false;
 
 	/** What is left of `duration`, so a pause resumes rather than restarts. */
-	private _remainingDuration = DEFAULT_DURATION;
+	private _remainingDuration = DEFAULT_DURATION_MS;
 
 	get _resolvedIcon(): string {
 		return this.icon || DEFAULT_ICONS[this.variant];

@@ -2,7 +2,8 @@ import { html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDButton } from './button.js';
 import { linkRel } from '../../../utilities/link-rel.js';
-import { sanitizeUrl } from '../../../utilities/sanitize-url.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
+import { withEmoji } from '../../../utilities/emoji-text.js';
 import { downloadLinkHintKey, markDownloadTarget } from '../../../utilities/link-hint.js';
 import { hasShortcut, shortcutLabel } from '../../../utilities/shortcut.js';
 import '../../content/keyboard-shortcut/keyboard-shortcut.js';
@@ -22,7 +23,7 @@ function renderContent(component: NLDDButton) {
 				</span>
 			` : nothing}</slot>
 			<span class="button__text-area">
-				<span class="button__text"><slot name="text">${component.text}</slot></span>
+				<span class="button__text"><slot name="text">${withEmoji(component.text)}</slot></span>
 				${component.supportingText ? html`<span class="button__supporting-text">${component.supportingText}</span>` : nothing}
 			</span>
 			${hasShortcut(component) ? html`

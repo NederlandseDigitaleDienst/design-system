@@ -13,7 +13,7 @@ import '../components/inputs/segmented-control/segmented-control.js';
 import '../components/inputs/stepper/stepper.js';
 import '../components/inputs/switch/switch.js';
 import '../components/inputs/switch-field/switch-field.js';
-import '../components/inputs/text-editor/text-editor.js';
+import '../components/inputs/rich-text-editor/rich-text-editor.js';
 import '../components/inputs/time-picker/time-picker.js';
 import '../components/inputs/toggle-button/toggle-button.js';
 import '../components/inputs/toggle-button-group/toggle-button-group.js';
@@ -42,7 +42,7 @@ const cases: [string, string][] = [
 	['nldd-stepper', '<nldd-stepper invalid accessible-label="Aantal"></nldd-stepper>'],
 	['nldd-switch', '<nldd-switch invalid accessible-label="Aan"></nldd-switch>'],
 	['nldd-switch-field', '<nldd-switch-field invalid label="Aan"></nldd-switch-field>'],
-	['nldd-text-editor', '<nldd-text-editor invalid accessible-label="Tekst"></nldd-text-editor>'],
+	['nldd-rich-text-editor', '<nldd-rich-text-editor invalid accessible-label="Tekst"></nldd-rich-text-editor>'],
 	['nldd-time-picker', '<nldd-time-picker invalid accessible-label="Tijd"></nldd-time-picker>'],
 	['nldd-toggle-button', '<nldd-toggle-button invalid value="1" text="Vet"></nldd-toggle-button>'],
 	['nldd-toggle-button-group', '<nldd-toggle-button-group invalid type="radio" name="choice" accessible-label="Weergave"><nldd-toggle-button value="1" text="Vet"></nldd-toggle-button></nldd-toggle-button-group>'],

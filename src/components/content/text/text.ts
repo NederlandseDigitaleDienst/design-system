@@ -57,7 +57,8 @@
  * @attr {string} lg-custom-size - The same, at lg
  * @attr {'regular'|'medium'|'bold'} weight - Font weight: 'regular' | 'medium' | 'bold' (default: 'regular'). With 'bold' a slotted `<strong>` no longer stands out: there is nothing bolder in the scale.
  * @attr {'flat'|'tight'|'snug'|'loose'} line-height - Line height: 'flat' | 'tight' | 'snug' | 'loose' (default: 'snug')
- * @attr {'left'|'center'|'right'} horizontal-alignment - Alignment of the text within the block: 'left' | 'center' | 'right' (default: 'left'). Aligns the words; `horizontal-alignment` on nldd-container moves the box.
+ * @attr {'left'|'center'|'right'} horizontal-alignment - Where the text stands in the width it gets: 'left' | 'center' | 'right' (default: 'left'). Moves the block, which is no wider than 40em, and aligns the lines in it the same way unless `text-align` says otherwise.
+ * @attr {'left'|'center'|'right'} text-align - How the lines stand in the block: 'left' | 'center' | 'right'. Unset it follows `horizontal-alignment`. Set `left` on a block in the center with more than two or three lines: they read better from one edge.
  *
  * @attr {string} text - The text, when it is plain text. The component draws it as a `<p>`. Content in the slot wins.
  * @attr {boolean} hyphens - Breaks a word of at least 6 letters by syllable, with a hyphen, as `hyphens` on nldd-rich-text does. Needs a `lang` on the page (`lang="nl"` on `<html>`): without one the browser does not hyphenate, and a long word still breaks between two letters. A display size hyphenates regardless of this attribute.
@@ -70,7 +71,7 @@ import { property } from 'lit/decorators.js';
 import { SlotContent } from '../../../utilities/slot-content.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { applyCustomFontSizes, checkCustomFontSizeFloor, DISPLAY_1_FONT_SIZE, type Breakpoint } from '../../../utilities/custom-font-size.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { textStyles } from './text.styles.js';
 import { template } from './text.template.js';
 
@@ -79,6 +80,7 @@ type Weight = 'regular' | 'medium' | 'bold';
 type LineHeight = 'flat' | 'tight' | 'snug' | 'loose';
 type Color = 'content' | 'secondary' | 'accent' | 'success' | 'warning' | 'critical';
 type HorizontalAlignment = 'left' | 'center' | 'right';
+type TextAlign = 'left' | 'center' | 'right';
 
 @customElement('nldd-text')
 export class NLDDText extends LitElement {
@@ -118,6 +120,9 @@ export class NLDDText extends LitElement {
 		converter: reflectNonDefault<HorizontalAlignment>('left'),
 	})
 	horizontalAlignment: HorizontalAlignment = 'left';
+
+	@property({ type: String, reflect: true, attribute: 'text-align' })
+	textAlign?: TextAlign;
 
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	text = '';

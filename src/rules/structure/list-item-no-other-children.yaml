@@ -1,6 +1,6 @@
 severity: warn
 context: 'nldd-list-item'
-report: ':has(> :not([slot], :cell, nldd-list-item-segment, input[type=hidden]))'
+report: ':has(> :not([slot], :cell, nldd-list-item-segment, input[type=hidden], template))'
 message: 'A row takes cells and segments. Anything else sits outside its layout.'
 see: patronen/list
 examples:

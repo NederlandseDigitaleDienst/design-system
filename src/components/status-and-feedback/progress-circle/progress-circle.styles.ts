@@ -12,6 +12,7 @@ export const progressCircleStyles = css`
 
 	:host {
 		--_progress-circle-size: var(--primitives-space-28);
+		--_progress-circle-shape-scale: 1;
 		/* SVG viewBox is 100×100 user units. To get a visual {N}px stroke at any
 		   rendered size, the user-unit stroke-width must scale up by 100/size.
 		   Per-size overrides below set the appropriate value. Stroke width
@@ -50,21 +51,28 @@ export const progressCircleStyles = css`
 	:host([size="64"]) { --_progress-circle-size: var(--primitives-space-64); --_progress-circle-stroke-width: calc(7px * 100 / 64); }
 	:host([size="80"]) { --_progress-circle-size: var(--primitives-space-80); --_progress-circle-stroke-width: calc(8px * 100 / 80); }
 	:host([size="96"]) { --_progress-circle-size: var(--primitives-space-96); --_progress-circle-stroke-width: calc(8px * 100 / 96); }
+	:host([thickness="sm"]) { --_progress-circle-stroke-width: calc(100px / 12); }
+
+	:host([icon-aligned]) {
+		--_progress-circle-shape-scale: calc(5 / 6);
+	}
 
 
 	/* # SVG wrapper */
 
 	.progress-circle__circle {
-		display: block;
+		display: flex;
 		position: relative;
 		width: var(--_progress-circle-size);
 		height: var(--_progress-circle-size);
+		align-items: center;
+		justify-content: center;
 	}
 
 	.progress-circle__svg {
 		display: block;
-		width: 100%;
-		height: 100%;
+		width: calc(100% * var(--_progress-circle-shape-scale));
+		height: calc(100% * var(--_progress-circle-shape-scale));
 		/* Start segments at 12 o'clock instead of the default 3 o'clock. */
 		transform: rotate(-90deg);
 	}
@@ -77,7 +85,7 @@ export const progressCircleStyles = css`
 
 	.progress-circle__track {
 		stroke: var(--_progress-circle-track-background-color);
-		stroke-width: var(--_progress-circle-stroke-width);
+		stroke-width: calc(var(--_progress-circle-stroke-width) / var(--_progress-circle-shape-scale));
 	}
 
 
@@ -86,7 +94,7 @@ export const progressCircleStyles = css`
 	   Crossfade with the indeterminate indicator uses opacity on the SVG group. */
 
 	.progress-circle__segment-indicator {
-		stroke-width: var(--_progress-circle-stroke-width);
+		stroke-width: calc(var(--_progress-circle-stroke-width) / var(--_progress-circle-shape-scale));
 		opacity: 1;
 		transition: stroke-dasharray var(--primitives-transition-duration-slow) ease-out, stroke-dashoffset var(--primitives-transition-duration-slow) ease-out, opacity var(--primitives-transition-duration-slow) ease-out;
 	}
@@ -159,7 +167,7 @@ export const progressCircleStyles = css`
 	   at every size. transform-origin centers the rotation. */
 
 	.progress-circle__indeterminate-indicator {
-		stroke-width: var(--_progress-circle-stroke-width);
+		stroke-width: calc(var(--_progress-circle-stroke-width) / var(--_progress-circle-shape-scale));
 		stroke-dasharray: 25 100;
 		stroke-dashoffset: 0;
 		stroke: var(--_progress-circle-indeterminate-background-color);

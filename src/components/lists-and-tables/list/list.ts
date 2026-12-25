@@ -1,7 +1,7 @@
 import { LitElement } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { listStyles } from './list.styles.js';
 import { template } from './list.template.js';
 import type { NLDDListItem } from '../list-item/list-item.js';
@@ -11,9 +11,9 @@ import { nlddListTranslations } from './list.i18n.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
 import '../../content/icon/icon.js';
 import '../../actions/icon-button/icon-button.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
-import { deepActiveElement } from '../../../utilities/deep-active-element.js';
+import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { ListRoving } from './list.roving.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 
@@ -35,7 +35,7 @@ export interface NLDDReorderEventDetail {
 
 /** What the browser counts as a tab stop in a shadow root: focusable, enabled,
  *  and not parked at a negative tabindex. */
-const SHADOW_TAB_STOP = ':is(a[href], button, input, select, textarea, [tabindex]):not([tabindex^="-"]):not(:disabled)';
+const SHADOW_TAB_STOP_SELECTOR = ':is(a[href], button, input, select, textarea, [tabindex]):not([tabindex^="-"]):not(:disabled)';
 
 /**
  * A container for `nldd-list-item` elements.
@@ -1066,7 +1066,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 			if (!el.tagName.includes('-') || 'noTab' in el) continue;
 			const upgraded = el as Element & { updateComplete?: Promise<unknown> };
 			if (upgraded.updateComplete) await upgraded.updateComplete;
-			if (!el.shadowRoot?.querySelector(SHADOW_TAB_STOP)) continue;
+			if (!el.shadowRoot?.querySelector(SHADOW_TAB_STOP_SELECTOR)) continue;
 			// Nothing hidden on the way from the row: a menu item in a closed
 			// menu is no tab stop of the row's, and the component that hides it
 			// runs its own focus. Computed style, not checkVisibility(): that one

@@ -24,8 +24,8 @@ export default {
 		labelAlignment: 'top',
 		label: 'Label',
 		supportingLabel: '',
-		helpText: '',
 		optional: false,
+		helpText: '',
 	},
 	argTypes: {
 		labelAlignment: {
@@ -44,26 +44,26 @@ export default {
 			control: 'text',
 			description: 'Korte ondersteunende tekst onder het label. Een schermlezer leest hem voor als beschrijving van de invoer.',
 		},
-		helpText: {
-			name: 'help-text',
-			control: 'text',
-			description: 'Hulptekst onder de invoer, als platte tekst. Een hulptekst met een link zet je in een `nldd-text` in het slot `help-text`.',
-		},
 		optional: {
 			control: 'boolean',
 			description: 'Markeert het veld als optioneel. Markeer de optionele velden, niet de verplichte.',
 			table: { defaultValue: { summary: false } },
 		},
+		helpText: {
+			name: 'help-text',
+			control: 'text',
+			description: 'Hulptekst onder de invoer, als platte tekst. Een hulptekst met een link zet je in een `nldd-text` in het slot `help-text`.',
+		},
 	},
 };
 
-const Template = ({ labelAlignment, label, supportingLabel, helpText, optional }: Record<string, any>) => html`
+const Template = ({ labelAlignment, label, supportingLabel, optional, helpText }: Record<string, any>) => html`
 	<nldd-form-field
 		label-alignment=${labelAlignment}
 		label=${label}
 		supporting-label=${supportingLabel}
-		help-text=${helpText}
 		?optional=${optional}
+		help-text=${helpText}
 	>
 		<nldd-text-field></nldd-text-field>
 	</nldd-form-field>

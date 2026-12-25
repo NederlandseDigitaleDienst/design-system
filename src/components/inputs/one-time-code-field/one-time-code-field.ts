@@ -54,9 +54,9 @@ import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { submitOnEnter } from '../../../utilities/implicit-submission.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
-import { deferFocus } from '../../../utilities/defer-focus.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { oneTimeCodeFieldStyles } from './one-time-code-field.styles.js';
 import { oneTimeCodeFieldTemplate } from './one-time-code-field.template.js';
@@ -169,7 +169,7 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 	static isTextEntry = true;
 
 	/** Counts for the implicit-submission rule: a single-line field where Enter
-	 *  would submit the form. See utilities/implicit-submission.ts. */
+	 *  would submit the form. See utilities/form-implicit-submission.ts. */
 	static blocksImplicitSubmission = true;
 
 	@property({ reflect: true, converter: reflectNonDefault<number>(DEFAULT_LENGTH) })

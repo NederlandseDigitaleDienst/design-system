@@ -14,8 +14,12 @@
  *
  * On macOS the modifiers show as their symbols, in the order of a macOS menu:
  * `Cmd+Shift+Z` becomes ⇧⌘Z. Write them as Cmd (or Command, Meta), Option (or
- * Alt, Opt), Shift and Ctrl (or Control), or as the symbols. A screen reader
- * reads the name (Command), not the symbol.
+ * Alt, Opt), Shift and Ctrl (or Control), or as the symbols. So do the other
+ * keys a macOS menu writes as a symbol: Enter (or Return) ↩, Tab ⇥, Escape (or
+ * Esc) ⎋, Backspace ⌫, Delete ⌦ and the arrows (ArrowUp or Up) ↑ ↓ ← →. Those
+ * are the names of `event.key`: Backspace is the key a Mac calls Delete, and
+ * Delete the one it calls Forward Delete. A screen reader reads the name
+ * (Command, Return, Delete), not the symbol.
  *
  * @element nldd-keyboard-shortcut
  * @keywords kbd, hotkey, sneltoets
@@ -48,7 +52,7 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { keyboardShortcutStyles } from './keyboard-shortcut.styles.js';
 import { template } from './keyboard-shortcut.template.js';
 import { detectOS, type OS } from '../../../utilities/os.js';

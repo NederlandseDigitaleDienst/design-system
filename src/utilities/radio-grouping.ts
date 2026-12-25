@@ -41,7 +41,7 @@ interface RadioGroupKey {
  * element. A button and a field that share a name are one group to the browser,
  * and two lists would have them counting different sets.
  */
-const RADIO_TAGS = 'nldd-radio-button, nldd-radio-button-field';
+const RADIO_SELECTOR = 'nldd-radio-button, nldd-radio-button-field';
 
 const ARROW_STEPS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
@@ -178,7 +178,7 @@ export class RadioGrouping implements ReactiveController {
 	/** Every grouped radio in a tree, by name and form, in document order. */
 	private static _groupsIn(root: Node): Map<string, Map<HTMLFormElement | null, GroupedRadio[]>> {
 		const groups = new Map<string, Map<HTMLFormElement | null, GroupedRadio[]>>();
-		for (const radio of (root as ParentNode).querySelectorAll?.(RADIO_TAGS) ?? []) {
+		for (const radio of (root as ParentNode).querySelectorAll?.(RADIO_SELECTOR) ?? []) {
 			if (!groupings.has(radio) || !radio.isConnected || !isMember(radio)) continue;
 			const { name, internals } = radio as GroupedRadio;
 			const byForm = groups.get(name) ?? new Map<HTMLFormElement | null, GroupedRadio[]>();

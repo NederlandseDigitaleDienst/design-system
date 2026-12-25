@@ -12,7 +12,7 @@ export const COMPONENT_ORDER = {
 	],
 	Content: [
 		['title', 'text', 'rich-text', 'blockquote', 'code-viewer'],
-		['icon', 'image', 'avatar', 'avatar-group', 'identity'],
+		['icon', 'image', 'attachment', 'avatar', 'avatar-group', 'identity'],
 		['tag', 'token', 'term', 'keyboard-shortcut', 'tooltip'],
 		['accordion', 'admonition'],
 		['visually-hidden'],
@@ -24,7 +24,7 @@ export const COMPONENT_ORDER = {
 		['checkbox', 'checkbox-field', 'checkbox-group', 'radio-button', 'radio-button-field', 'radio-button-group', 'switch', 'switch-field'],
 		['segmented-control', 'toggle-button', 'toggle-button-group', 'swatch-picker', 'slider'],
 		['date-field', 'date-picker', 'time-field', 'time-picker'],
-		['text-editor', 'code-editor'],
+		['rich-text-editor', 'code-editor'],
 	],
 	Layout: [
 		['shell', 'page'],
@@ -40,6 +40,7 @@ export const COMPONENT_ORDER = {
 		['list', 'list-item', 'list-item-segment', 'table'],
 		['cell', 'text-cell', 'title-cell', 'description-cell', 'icon-cell', 'step-cell', 'reorder-handle-cell', 'spacer-cell'],
 	],
+	Messaging: [['messenger', 'message-composer', 'message-list', 'message-list-marker', 'message', 'message-quote']],
 	Navigation: [
 		['top-navigation-bar', 'top-title-bar', 'menu-bar', 'menu-bar-item'],
 		['tab-bar', 'document-tab-bar'],

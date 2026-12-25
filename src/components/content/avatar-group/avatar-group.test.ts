@@ -88,7 +88,7 @@ describe('nldd-avatar-group', () => {
 
 		// And the rule that hides the rest counts from the first one that no longer fits.
 		const regels = generatedRules(el);
-		expect(regels).toMatch(/:nth-child\(n ?\+ ?3\)/);
+		expect(regels).toMatch(/:nth-child\(n ?\+ ?3 of nldd-avatar\)/);
 	});
 
 	it('heeft zijn rijen getekend voordat de popover zich plaatst', async () => {
@@ -127,6 +127,21 @@ describe('nldd-avatar-group', () => {
 		// Only the avatars that show are stacked.
 		expect(avatars.map((avatar) => getComputedStyle(avatar).zIndex)).toEqual(['3', '2', 'auto']);
 		expect(getComputedStyle(avatars[2]).display).toBe('none');
+	});
+
+	it('counts only its avatars, not a template among them as Alpine leaves one', async () => {
+		el = await fixture(`
+			<nldd-avatar-group max="2">
+				<template></template>
+				<nldd-avatar name="Jan Jansen" decorative></nldd-avatar>
+				<nldd-avatar name="Piet Pietersen" decorative></nldd-avatar>
+				<nldd-avatar name="Fatima Ahmadi" decorative></nldd-avatar>
+			</nldd-avatar-group>
+		`);
+		await waitForUpdate(el);
+		const avatars = Array.from(el.querySelectorAll('nldd-avatar'));
+		expect(avatars.map((avatar) => getComputedStyle(avatar).display)).toEqual(['flex', 'flex', 'none']);
+		expect(avatars.map((avatar) => getComputedStyle(avatar).zIndex)).toEqual(['3', '2', 'auto']);
 	});
 
 	it('zet zijn regels terug als de lijst met stylesheets is vervangen', async () => {

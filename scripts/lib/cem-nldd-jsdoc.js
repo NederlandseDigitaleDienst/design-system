@@ -99,6 +99,10 @@ export function nlddFileLevelJsdoc() {
 					if (doc.keywords.length > 0) element.keywords = doc.keywords;
 					if (doc.related.length > 0) element.related = doc.related;
 
+					// Not part of the schema either: the members say which methods a
+					// class has, not which a consumer calls, and with what.
+					if (doc.methods.length > 0) element.methods = doc.methods.map((m) => ({ name: m.name, description: m.description }));
+
 					if (doc.slots.length > 0) {
 						element.slots = doc.slots.map((s) => ({ name: s.name, description: s.description }));
 					}

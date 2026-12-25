@@ -86,9 +86,10 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 import { PageSectionMixin, pageSectionBackgroundStyles } from '../../../../utilities/page-section-mixin.js';
 import { breakpointPx } from '../../../../assets/styles/breakpoints.js';
+import { ScrollFadeController } from '../../../../assets/styles/scroll-fade.js';
 import { sidebarSectionStyles } from './sidebar-section.styles.js';
 import { sidebarSectionTemplate } from './sidebar-section.template.js';
 import { nlddSidebarSectionTranslations } from './sidebar-section.i18n.js';
@@ -96,10 +97,9 @@ import '../../sheet/sheet.js';
 import '../../page/page.js';
 import '../../../navigation/top-title-bar/top-title-bar.js';
 import type { NLDDSheet } from '../../sheet/sheet.js';
-import { withTranslations } from '../../../../utilities/with-translations.js';
+import { withTranslations } from '../../../../utilities/translations-mixin.js';
 import { focusTemporarily, hashTarget, samePageHash } from '../../../../utilities/focus-target.js';
-import { LayoutPass, sharedResizeObserver } from '../../../../utilities/layout-pass.js';
-import { FramePass } from '../../../../utilities/frame-pass.js';
+import { LayoutPass, sharedResizeObserver, FramePass } from '../../../../utilities/layout-pass.js';
 
 /**
  * Every section reads its width, then every section applies it: one layout for
@@ -182,6 +182,8 @@ export class NLDDSidebarSection extends PageSectionMixin(withTranslations(LitEle
 	/** @internal Whether the observer reported since it connected. */
 	_hasMeasured = false;
 	private _sheetOpen = false;
+	/** The scroller is as high as what is in it, so its size says when that fits. */
+	private _fade = new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>('.sidebar-section__sidebar-scroller'));
 
 	get _resolvedSidebarLabel(): string {
 		return this.sidebarLabel || this._t('components.sidebar-section.sidebar-label');

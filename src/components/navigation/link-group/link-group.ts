@@ -25,7 +25,7 @@
 import { LitElement } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { linkGroupStyles } from './link-group.styles.js';
 import { template } from './link-group.template.js';

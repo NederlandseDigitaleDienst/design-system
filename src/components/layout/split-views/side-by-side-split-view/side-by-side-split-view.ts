@@ -28,7 +28,7 @@ import { ScrollModeController } from '../../../../utilities/scroll-mode-controll
 import type { SingleColumnChangeDetail } from '../../../../utilities/scroll-mode-controller.js';
 import { sideBySideSplitViewStyles } from './side-by-side-split-view.styles.js';
 import { sideBySideSplitViewTemplate } from './side-by-side-split-view.template.js';
-import { reflectNonDefault } from '../../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 
 /** Every view that changed size measures, then they all apply: one layout for
  *  all of them, where an observer each lays out once per view. */

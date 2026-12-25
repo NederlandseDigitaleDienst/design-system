@@ -6,7 +6,7 @@ import '../components/navigation/document-tab-bar/document-tab-bar.js';
 import '../components/actions/toolbar/toolbar.js';
 import '../components/actions/button/button.js';
 import '../components/layout/sheet/sheet.js';
-import { deepActiveElement } from './deep-active-element.js';
+import { deepActiveElement } from './focus-deep-active-element.js';
 
 const frames = async (n = 3): Promise<void> => {
 	for (let i = 0; i < n; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -48,6 +48,13 @@ describe('OverflowMenu', () => {
 		expect(menu.isConnected).toBe(false);
 		container.append(host);
 		expect(host.overflow.menu?.parentNode).toBe(host.shadowRoot);
+	});
+
+	it('asks its host for an update when it comes back after a move, so the new menu gets its button', async () => {
+		const host = await mountHost();
+		host.remove();
+		container.append(host);
+		expect(host.isUpdatePending).toBe(true);
 	});
 
 	it('opens from its button and reports each toggle', async () => {

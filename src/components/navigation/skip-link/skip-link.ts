@@ -36,10 +36,10 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { reflectNonDefault } from '../../../utilities/reflect-non-default.js';
+import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { skipLinkStyles } from './skip-link.styles.js';
 import { template } from './skip-link.template.js';
-import { withTranslations } from '../../../utilities/with-translations.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddSkipLinkTranslations } from './skip-link.i18n.js';
 import { focusTemporarily, hashTarget, samePageHash } from '../../../utilities/focus-target.js';
 import { setState } from '../../../utilities/element-state.js';

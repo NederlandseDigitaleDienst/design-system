@@ -1,0 +1,8 @@
+severity: warn
+aliases: ['text-editor-command-renamed']
+context: '[rich-text-editor-command="highlight"]'
+fix: { value: { rich-text-editor-command: { highlight: textHighlight } } }
+message: 'The `highlight` command is now `textHighlight`, and the old name does nothing. Rename it here and on every other control.'
+examples:
+  passed: ['<nldd-rich-text-editor><nldd-toggle-button slot="toolbar" rich-text-editor-command="textHighlight" text="Markeren"></nldd-toggle-button></nldd-rich-text-editor>']
+  failed: ['<nldd-rich-text-editor><nldd-toggle-button slot="toolbar" rich-text-editor-command="highlight" text="Markeren"></nldd-toggle-button></nldd-rich-text-editor>']

@@ -1,6 +1,6 @@
 severity: warn
 context: 'nldd-bar-split-view'
-report: ':has(> :not([slot]))'
+report: ':has(> :not([slot], template))'
 message: 'Every child of nldd-bar-split-view needs a `slot`, or it does not render.'
 see: patronen/application
 examples:
