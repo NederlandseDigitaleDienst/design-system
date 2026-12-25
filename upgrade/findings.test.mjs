@@ -64,6 +64,13 @@ describe('where a finding stands', () => {
 		assert.deepEqual(standingOf(issue({ state: 'CLOSED', stateReason: 'DUPLICATE', closedAt: done.closedAt, duplicateOf: { number: 12, ...done } }), released, released), { status: 'open', issue: 12, isBack: true });
 	});
 
+	it('asks to open the issue again, and says what waits for that', () => {
+		const back = { ...finding('Een tabel'), status: 'open', issue: 31, isBack: true };
+		assert.match(findingsSection([{ ...back, blocking: true }], { inFleet: false }), /Heropen het, of vraag dat in een reactie eronder\. Zolang het gesloten blijft, blijft deze pull request op concept\./);
+		assert.doesNotMatch(findingsSection([{ ...back, blocking: false }], { inFleet: false }), /Zolang het gesloten/);
+		assert.match(findingsSection([{ ...back, blocking: true, namesApp: false }], { inFleet: true }), /gaat na deze ronde weer open/);
+	});
+
 	it('follows a duplicate to the issue it repeats', () => {
 		const duplicate = (duplicateOf) => issue({ state: 'CLOSED', stateReason: 'DUPLICATE', closedAt: '2026-11-01T00:00:00Z', duplicateOf });
 		assert.deepEqual(standingOf(duplicate({ number: 12, state: 'OPEN' }), released), { status: 'open', issue: 12 });

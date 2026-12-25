@@ -210,7 +210,7 @@ export function findingsSection(judged, { inFleet, short = false }) {
 		const title = publicText(finding.title);
 		const issue = `${DESIGN}#${finding.issue}`;
 		const file = inFleet && !finding.namesApp ? 'Het issue wordt na deze ronde aangemaakt' : `[Open het issue](${issueLink(finding, short)}) als het er nog niet is, en kijk na dat er niets van de app in staat`;
-		const back = !finding.isBack ? '' : inFleet && !finding.namesApp ? ' Dat issue was gesloten en gaat na deze ronde weer open.' : ' Dat issue is gesloten, en het probleem is er nog. Zet dat in een reactie eronder.';
+		const back = !finding.isBack ? '' : inFleet && !finding.namesApp ? ' Dat issue was gesloten en gaat na deze ronde weer open.' : ` Dat issue is gesloten, en het probleem is er nog. Heropen het, of vraag dat in een reactie eronder.${blocking ? ' Zolang het gesloten blijft, blijft deze pull request op concept.' : ''}`;
 		if (!blocking) return finding.issue ? `- **Gemeld:** ${title}, in ${issue}.${back} Blokkeert deze pull request niet.` : `- **Te melden:** ${title}. ${file}. Blokkeert deze pull request niet.`;
 		return {
 			solved: `- **Opgelost:** ${title}, in ${issue}.`,

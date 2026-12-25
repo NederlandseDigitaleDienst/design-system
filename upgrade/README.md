@@ -39,7 +39,7 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `site`: hoe de site bouwt
 - `pending`: de bevindingen die wachten, met hun tekst en met `seen`, de datum van de versie waarin ze het laatst gevonden zijn
 
-De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat.
+De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet of kwam hij niet klaar, dan onthoudt de stand zijn lijst niet als gezien, en probeert de volgende run het opnieuw, ook als er verder niets veranderde. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat.
 
 Sluit een team de pull request zonder te mergen, dan is dat een nee voor die minor: de patches ervan vragen het niet opnieuw.
 
@@ -78,6 +78,8 @@ Een team pint de action op een release, en zij installeert de nieuwste `nldd`. D
 - de opties `--install`, `--from`, `--before`, `--read`, `--since`, `--notes`, `--report` en `--format json`
 - de bestandsnamen van het verslag: `upgrade.md`, `upgrade.2.md` en verder
 - in de JSON: `format`, `from`, `pinned`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
+
+Ontbreekt een veld, dan stopt `upgrade.sh` en noemt het (`missingIn` in `state.mjs`).
 
 De action zoekt nooit in de zinnen van het verslag, dus die mag je veranderen. Een veld erbij kan ook altijd. Verdwijnt er iets uit deze lijst of gaat het iets anders betekenen, hoog dan `UPGRADE_FORMAT` op in `lint/main.js` en pas `upgrade.sh` aan. Een oudere action stopt dan met een melding die zegt dat ze omhoog moet, en dat hoort onder `### Breaking` in de changelog.
 

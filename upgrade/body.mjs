@@ -6,10 +6,10 @@
  *   node body.mjs <tools dir>    reads what the steps left there, and prints the text
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findingsSection, isWaiting } from './findings.mjs';
-import { placesOf, stateBlock } from './state.mjs';
+import { placesBefore, placesOf, stateBlock } from './state.mjs';
 
 /** What GitHub takes as the text of a pull request. */
 export const MAX_LENGTH = 65536;
@@ -59,14 +59,17 @@ function botsSection(bots, duplicates) {
  * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
  * @param {string} [given.read] - up to which version an agent went through the breaking changes
+ * @param {Record<string, number> | null} [given.worked] - the places the pull request remembered, when the agent of
+ *   this run did not get through the list: only those count as seen
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
  */
-export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, bots, site }) {
+export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, worked, bots, site }) {
 	// One that waits for the design system, or that holds a conflict, is not ready, whatever the linter says.
 	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge);
 	const asks = isReady ? `${ready}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
-	const state = stateBlock({ from: upgrade.from, ...(read && { read }), places: placesOf(upgrade), ...(site && { site }), pending: findings.pending });
+	const places = worked ? placesBefore(placesOf(upgrade), worked) : placesOf(upgrade);
+	const state = stateBlock({ from: upgrade.from, ...(read && { read }), places, ...(site && { site }), pending: findings.pending });
 	const compose = (short) =>
 		[title, mergeNote(run), asks, addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background, state]
 			.map((part) => part.trimEnd())
@@ -79,5 +82,6 @@ export function bodyOf({ text: { title, ready, attention, background }, upgrade,
 if (import.meta.main) {
 	const tools = process.argv[2];
 	const json = (name) => JSON.parse(readFileSync(join(tools, name), 'utf8'));
-	process.stdout.write(bodyOf({ text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') }));
+	const worked = existsSync(join(tools, 'unworked')) ? (json('state.json').places ?? {}) : null;
+	process.stdout.write(bodyOf({ worked, text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') }));
 }

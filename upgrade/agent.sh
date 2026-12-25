@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lets an agent work the list of what is left. report.sh reads the project again after it, so the
 # report says what the linter still finds and not what the agent says it did.
-# In: MODEL, OAUTH_TOKEN or API_KEY, SANDBOX.
+# In: MODEL, OAUTH_TOKEN or API_KEY, SANDBOX. Out: ran, when it worked in the project.
 #
 # The agent may write in the project and in WORK, where it finds the report and leaves its
 # choices, its findings and how the site builds. What the later steps run and read, it cannot reach:
@@ -11,6 +11,8 @@ source "${BASH_SOURCE[0]%/*}/lib.sh"
 # Caches of its own. Code of the project ran before this and could write in the others, and ~/.local/bin
 # is on the PATH: a command it left there would run next to the key.
 CACHES="$TOOLS/agent-home"
+# Until it is through the list, the pull request does not remember the list as seen: the next run tries again.
+touch "$TOOLS/unworked"
 
 if [ -z "${OAUTH_TOKEN:-}${API_KEY:-}" ]; then
 	echo "::warning::The agent was asked for, and there is no claude-code-oauth-token or anthropic-api-key. The pull request holds what the command did."
@@ -120,7 +122,10 @@ if [ "$works" = true ] && ! agent 60m "$prompt"; then
 fi
 
 # It read the breaking changes, so the report does not ask the team to, and a later run asks only for newer ones.
-if [ "$works" = true ] && [ "$finished" = true ]; then echo "$VERSION" > "$TOOLS/read"; fi
+if [ "$works" = true ] && [ "$finished" = true ]; then
+	echo "$VERSION" > "$TOOLS/read"
+	rm "$TOOLS/unworked"
+fi
 
 # The key in what it left would be in the pull request. This finds it as it is, not written in another way.
 for key in "${OAUTH_TOKEN:-}" "${API_KEY:-}"; do
@@ -138,6 +143,7 @@ if [ -f "$TOOLS/exclude.before" ]; then cp --remove-destination "$TOOLS/exclude.
 
 # Who worked the list, for whoever reviews it. Once, also when an earlier run said it.
 if [ "$works" = true ]; then
+	output ran true
 	touch "$WORK/keuzes.md"
 	sed --in-place '/^_Afgewerkt door een agent: /d' "$WORK/keuzes.md"
 	printf '\n_Afgewerkt door een agent: %s, met Claude Code %s._\n' "$MODEL" "$(env -u OAUTH_TOKEN -u API_KEY "$claude" --version | cut -d' ' -f1)" >> "$WORK/keuzes.md"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Commits what changed on the branch and opens the pull request, or adds to the one that is open.
 # A pull request that holds nothing beyond the default branch any more is closed.
-# In: CHANGED, BLOCKED, FINDINGS, SITE, GH_TOKEN. Out: number, findings.
+# In: CHANGED (by the upgrade or the agent), BLOCKED, FINDINGS, SITE, GH_TOKEN. Out: number, findings.
 #
 # This step holds the token, after an agent and the project's own code have run: see lib.sh.
 source "${BASH_SOURCE[0]%/*}/lib.sh"

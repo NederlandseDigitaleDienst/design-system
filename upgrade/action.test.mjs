@@ -91,12 +91,21 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.equal(readState(body()).read, version);
 	});
 
-	it('leaves the breaking changes to the next run when the agent did not start or did not finish', () => {
-		for (const options of [{ reach: '' }, { script: 'exit 1' }]) {
-			const { run, state } = world();
+	it('works the list in the next run on the same version when the agent did not start or did not finish', () => {
+		for (const options of [{ reach: '' }, { key: '' }, { script: 'exit 1' }]) {
+			const { run, state, show } = world();
 			run({ drafts: {}, ...options });
 			assert.equal(readState(state().prs[0].body).read, undefined);
 			assert.match(state().prs[0].body, /kan de linter niet vinden/);
+			assert.deepEqual(readState(state().prs[0].body).places, {}, 'no place counts as seen');
+
+			const again = run({ drafts: {}, script: "echo 'Nagelopen.' >> notes.md" });
+			assert.deepEqual([again.upgrade.changed, again.upgrade['new-places'], again.agent.ran], ['false', 'true', 'true']);
+			assert.equal(readState(state().prs[0].body).read, version);
+			assert.notDeepEqual(readState(state().prs[0].body).places, {});
+			assert.doesNotMatch(state().prs[0].body, /kan de linter niet vinden|niet gestart|niet klaar gekomen/);
+			assert.match(show(BRANCH, 'notes.md'), /Nagelopen/);
+			assert.deepEqual(run({ drafts: {} }).agent, {}, 'and not once more');
 		}
 	});
 
@@ -117,6 +126,17 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		const { run, state } = world({ TEST_PACKAGE: other });
 		assert.throws(() => run({ fails: 'upgrade.sh' }), ({ stdout }) => /writes its result in format 2, and this action reads format 1/.test(stdout));
 		assert.equal(state().prs.length, 0);
+	});
+
+	it('stops on a result that lacks a field it reads', () => {
+		const other = mkdtempSync(join(tmpdir(), 'nldd-other-'));
+		const { bin } = JSON.parse(readFileSync(join(action, '..', 'package.json'), 'utf8'));
+		mkdirSync(join(other, 'lint'));
+		writeFileSync(join(other, 'package.json'), JSON.stringify({ version, type: 'module', bin }));
+		const result = { format: 1, pinned: [], work: [], undecided: [], unread: [], breaking: { touching: [{ opened: true }] }, text: { title: '# T', ready: null, attention: '', background: '' } };
+		writeFileSync(join(other, bin.nldd), `console.log(${JSON.stringify(JSON.stringify(result))});\n`);
+		const { run } = world({ TEST_PACKAGE: other });
+		assert.throws(() => run({ fails: 'upgrade.sh' }), ({ stdout }) => /cannot read breaking\.touching\[\]\.open in the result/.test(stdout));
 	});
 
 	it('hands a finding to the fleet in every run until an issue stands for it', () => {

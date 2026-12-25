@@ -19,7 +19,7 @@ Voor een applicatie die al op `@nldd/design-system` draait. Een nieuwe app bouw 
 npx @nldd/design-system@<doelversie> upgrade --install full --report upgrade.md
 ```
 
-De opdracht upgradet naar zijn eigen versie. Zoek de nieuwste op met `npm view @nldd/design-system version`, kies er één, en gebruik die in elke stap. Hij hoogt de versie op, herschrijft de lockfile, past elke fix toe die zeker is en schrijft de rest in `upgrade.md`. Nog een keer draaien mag altijd.
+De opdracht upgradet naar zijn eigen versie. Zoek de nieuwste op met `npm view @nldd/design-system version`, kies er één, en gebruik die in elke stap. Hij hoogt de versie op, herschrijft de lockfile, past elke fix toe die zeker is en schrijft de rest in `upgrade.md`. Nog een keer draaien mag altijd. Geef dan `--from <oude versie>` mee: het project staat al op de nieuwe, en zonder die optie mist het verslag de brekende wijzigingen.
 
 Met `--install full` installeert hij ook, zonder scripts van afhankelijkheden. In een app met React en TypeScript levert dat meer op: met de typen van het project weet de linter dat `{rij.label}` tekst is.
 

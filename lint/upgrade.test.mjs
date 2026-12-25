@@ -365,6 +365,17 @@ describe('nldd upgrade', () => {
 		assert.match(formatReport({ ...after, breaking: { total: 0, touching: [] } }), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*Klaar om te mergen\*\*/);
 	});
 
+	it('does not call a project ready that was there already, because no one knows what it passed', async () => {
+		const root = project(files);
+		await upgrade(root);
+		writeFileSync(join(root, 'page.html'), read(root, 'page.html').replace(' color="inherit"', ''));
+		const { result } = await upgrade(root);
+		assert.equal(result.from, undefined);
+		assert.match(formatReport(result), /stond al op 0\.27\.1[^]*--from/);
+		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
+		assert.equal(piecesOf(result, formatReport(result)).ready, null);
+	});
+
 	it('is not ready where a lockfile stayed behind or a line still names an old tag', async () => {
 		const root = project({ ...files, 'page.html': '' });
 		const { result } = await upgrade(root);

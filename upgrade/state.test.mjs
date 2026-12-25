@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { fingerprintOf } from './findings.mjs';
-import { carry, choicesOf, hasNew, hasUnread, placesOf, readState, stateBlock } from './state.mjs';
+import { carry, choicesOf, hasNew, hasUnread, placesBefore, placesOf, readState, stateBlock } from './state.mjs';
 
 const result = {
 	from: '0.16.0',
@@ -12,6 +12,11 @@ const result = {
 };
 
 describe('what a pull request of the action remembers', () => {
+	it('remembers only what was there before when an agent did not get through the list', () => {
+		assert.deepEqual(placesBefore({ a: 3, b: 1, c: 1 }, { a: 2, b: 4 }), { a: 2, b: 1 });
+		assert.deepEqual(placesBefore({ a: 1 }), {});
+	});
+
 	it('counts the places without their line, which moves', () => {
 		assert.deepEqual(placesOf(result), { 'slot-needs-element|a.html|nldd-title': 2, 'text-needs-element|b.html|nldd-text': 1, 'file-not-read|c.php|': 1 });
 	});

@@ -80,7 +80,7 @@ export function world(extra = {}) {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, plant, reach, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', site, released = '2026-11-20T00:00:00Z' } = {}) {
+	function run({ drafts, script, plant, reach, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'sleutel', site, released = '2026-11-20T00:00:00Z' } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -101,11 +101,12 @@ export function world(extra = {}) {
 		const upgrade = step('upgrade.sh');
 		// What code of the project, which runs in that step, can leave next to the report.
 		for (const [name, text] of Object.entries(plant ?? {})) writeFileSync(join(temp, 'nldd-work', name), text);
-		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts), ...(script && { AGENT_SCRIPT: script }) });
+		const calls = drafts && (upgrade.changed === 'true' || prepare.number) && upgrade['new-places'] === 'true';
+		const agent = !calls ? {} : step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: key, API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts), ...(script && { AGENT_SCRIPT: script }) });
 		if (upgrade.changed !== 'true' && !prepare.number && prepare.carried !== 'true') return { prepare, upgrade, deliver: {}, tools };
 		step('report.sh');
 		const { blocked } = step('weigh.sh', { ...token, FINDINGS: findings });
-		const deliver = step('deliver.sh', { ...token, CHANGED: upgrade.changed, BLOCKED: blocked, FINDINGS: findings, SITE: '' });
+		const deliver = step('deliver.sh', { ...token, CHANGED: String(upgrade.changed === 'true' || agent.ran === 'true'), BLOCKED: blocked, FINDINGS: findings, SITE: '' });
 		if (site) {
 			// In place of the browser: what stands on each side, and one picture.
 			stub(join(tools, 'bin'), 'nldd', '#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "![Start](./start.png)"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n');
@@ -113,7 +114,7 @@ export function world(extra = {}) {
 			step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
 		}
 		const exported = existsSync(join(tools, 'findings')) ? readdirSync(join(tools, 'findings')).sort() : [];
-		return { prepare, upgrade, deliver, tools, exported };
+		return { prepare, upgrade, agent, deliver, tools, exported };
 	}
 
 	const state = () => (existsSync(env.GH_STATE) ? JSON.parse(readFileSync(env.GH_STATE, 'utf8')) : { prs: [], next: 1, comment: 1 });
@@ -126,8 +127,9 @@ export function world(extra = {}) {
 	function commit(branch, file, text, message) {
 		const work = mkdtempSync(join(root, 'commit-'));
 		git(root, 'clone', '--quiet', '--branch', branch, 'https://github.com/team/app', work);
-		writeFileSync(join(work, file), text(readFileSync(join(work, file), 'utf8')));
-		git(work, 'commit', '--quiet', '-am', message);
+		writeFileSync(join(work, file), text(existsSync(join(work, file)) ? readFileSync(join(work, file), 'utf8') : ''));
+		git(work, 'add', '--all');
+		git(work, 'commit', '--quiet', '-m', message);
 		git(work, 'push', '--quiet', 'origin', branch);
 		return git(work, 'rev-parse', 'HEAD');
 	}

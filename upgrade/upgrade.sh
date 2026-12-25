@@ -24,6 +24,11 @@ if [ "$format" != 1 ]; then
 	echo "::error::nldd $VERSION writes its result in format $format, and this action reads format 1. Raise the action to the release of $VERSION."
 	exit 1
 fi
+missing="$("$NODE" "$ACTION/state.mjs" check "$TOOLS/upgrade.json")"
+if [ -n "$missing" ]; then
+	echo "::error::This action cannot read ${missing//$'\n'/, } in the result of nldd $VERSION. Raise the action to the release of $VERSION."
+	exit 1
+fi
 take_report "$TOOLS/made" "$WORK"
 # Dependabot and Renovate leave this package to the action: an exception in the configuration the
 # project has, in this pull request, for the team to see. The yaml library keeps the comments.

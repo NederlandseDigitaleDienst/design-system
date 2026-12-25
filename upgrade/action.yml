@@ -140,9 +140,11 @@ runs:
       run: bash "$GITHUB_ACTION_PATH/upgrade.sh"
 
     # What is certain is done. What is left asks for a choice, and that is what the skill is for.
-    # In a pull request that is continued, only a place that is new calls the agent again.
+    # In a pull request that is continued, only a place that is new calls the agent again, or a list that
+    # an earlier agent did not get through, also when nothing else changed.
     - name: Work the list
-      if: steps.upgrade.outputs.changed == 'true' && steps.upgrade.outputs.new-places == 'true' && inputs.agent == 'true'
+      id: agent
+      if: (steps.upgrade.outputs.changed == 'true' || steps.prepare.outputs.number != '') && steps.upgrade.outputs.new-places == 'true' && inputs.agent == 'true'
       shell: bash
       env:
         MODEL: ${{ inputs.model }}
@@ -177,7 +179,7 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ steps.app.outputs.token || inputs.token }}
-        CHANGED: ${{ steps.upgrade.outputs.changed }}
+        CHANGED: ${{ steps.upgrade.outputs.changed == 'true' || steps.agent.outputs.ran == 'true' }}
         BLOCKED: ${{ steps.findings.outputs.blocked }}
         SITE: ${{ inputs.site }}
         FINDINGS: ${{ inputs.findings }}
@@ -195,7 +197,7 @@ runs:
     # The pictures are an extra: a site that does not build here still gets its pull request.
     - name: Photograph the site before and after
       id: compare
-      if: steps.upgrade.outputs.changed == 'true' && steps.deliver.outputs.number != ''
+      if: (steps.upgrade.outputs.changed == 'true' || steps.agent.outputs.ran == 'true') && steps.deliver.outputs.number != ''
       continue-on-error: true
       shell: bash
       env:

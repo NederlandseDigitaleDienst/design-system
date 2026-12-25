@@ -9,6 +9,7 @@
  *   node state.mjs choices <body>             the section "Keuzes" of the text, without its heading
  *   node state.mjs carry <state> <body>      the state, with the findings of an earlier pull request that still wait
  *   node state.mjs new <upgrade.json> <state> "true" when there is work the state had not
+ *   node state.mjs check <upgrade.json>       the fields the action reads and does not find, one per line
  */
 
 import { readFileSync } from 'node:fs';
@@ -60,11 +61,35 @@ export function placesOf(result) {
 	return counts;
 }
 
+/**
+ * The places to remember after a run whose agent was called and did not get through them: only what was
+ * there before, so the next run calls the agent for the rest.
+ */
+export const placesBefore = (counts, before = {}) => Object.fromEntries(Object.entries(counts).flatMap(([key, count]) => (before[key] > 0 ? [[key, Math.min(count, before[key])]] : [])));
+
 /** Whether the list holds more of a place than the state did. */
 export const hasNew = (counts, before = {}) => Object.entries(counts).some(([key, count]) => count > (before[key] ?? 0));
 
 /** Whether a breaking change waits that no rule finds and no one went through: the command holds it against `read`. */
 export const hasUnread = ({ breaking }) => breaking.touching.some(({ open }) => open);
+
+const isText = (value) => typeof value === 'string';
+const isPlaces = (value) => Array.isArray(value) && value.every(({ rule, places }) => isText(rule) && Array.isArray(places) && places.every(({ file }) => isText(file)));
+
+/** What the action reads of the result of the command, next to `format`. Without one of these it would go on and be wrong. */
+const FIELDS = {
+	from: ({ from }) => from === undefined || from === null || isText(from),
+	pinned: ({ pinned }) => Array.isArray(pinned),
+	work: ({ work }) => isPlaces(work),
+	undecided: ({ undecided }) => isPlaces(undecided),
+	unread: ({ unread }) => Array.isArray(unread) && unread.every(isText),
+	'breaking.touching[].open': ({ breaking }) => Array.isArray(breaking?.touching) && breaking.touching.every(({ open }) => typeof open === 'boolean'),
+	'text.title': ({ text }) => isText(text?.title),
+	'text.ready': ({ text }) => text?.ready === null || isText(text?.ready),
+	'text.attention': ({ text }) => isText(text?.attention),
+	'text.background': ({ text }) => isText(text?.background),
+};
+export const missingIn = (result) => Object.keys(FIELDS).filter((name) => !FIELDS[name](result));
 
 /** What an earlier pull request still had to report, next to the findings of this one. It holds nothing back here. */
 export function carry(state, earlier) {
@@ -83,6 +108,7 @@ if (import.meta.main) {
 	const text = (path) => readFileSync(path, 'utf8');
 	if (command === 'read') console.log(JSON.stringify(readState(text(first))));
 	else if (command === 'carry') console.log(JSON.stringify(carry(JSON.parse(text(first)), readState(text(second)))));
+	else if (command === 'check') console.log(missingIn(JSON.parse(text(first))).join('\n'));
 	else if (command === 'choices') process.stdout.write(choicesOf(text(first)));
 	else if (command === 'new') {
 		const result = JSON.parse(text(first));
