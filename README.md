@@ -284,4 +284,4 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 
 ## Elke release een pull request
 
-Een nieuwe versie kan als pull request in je repository komen: de versie, de fixes die zeker zijn en een lijst van wat er nog te doen is. Zet de action `upgrade` in een eigen workflow, of meld je openbare repository aan bij [de vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet), dan komt hij vanzelf na een release. Beide staan op [Upgraden](https://design.digitaledienst.overheid.nl/handleidingen/upgraden/).
+Een nieuwe versie kan als pull request in je repository komen: de versie, de fixes die zeker zijn en een lijst van wat er nog te doen is. Zet de action `upgrade` in een eigen workflow, of meld je openbare repository aan bij [de vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet), die de action voor je draait. De eerste rondes van de vloot starten we met de hand. Beide staan op [Upgraden](https://design.digitaledienst.overheid.nl/handleidingen/upgraden/).
