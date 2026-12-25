@@ -1,0 +1,4 @@
+# Each script starts with lib.sh, which turns on `set -e`: a cd that fails stops it. And lib.sh sets names the others read.
+external-sources=true
+source-path=SCRIPTDIR
+disable=SC2164,SC2034

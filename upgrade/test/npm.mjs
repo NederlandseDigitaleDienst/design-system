@@ -5,14 +5,16 @@ import { chmodSync, cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync 
 import { dirname, join } from 'node:path';
 
 const repository = join(import.meta.dirname, '..', '..');
+/** The package that is installed: that of this repository, unless a test has another. */
+const design = process.env.TEST_PACKAGE ?? repository;
 const [command, ...args] = process.argv.slice(2);
-if (command === 'view') console.log(args[1] === 'time' ? JSON.stringify({ [process.env.TEST_VERSION]: '2026-11-20T00:00:00Z' }) : process.env.TEST_VERSION);
+if (command === 'view') console.log(args[1] === 'time' ? JSON.stringify({ [process.env.TEST_VERSION]: process.env.TEST_RELEASED }) : process.env.TEST_VERSION);
 /** A directory with a link in its node_modules. */
 const link = (prefix, name, target) => {
 	mkdirSync(dirname(join(prefix, 'node_modules', name)), { recursive: true });
 	symlinkSync(target, join(prefix, 'node_modules', name));
 };
-if (command === 'install' && args.some((arg) => arg.startsWith('@nldd/design-system@'))) link(args[1], '@nldd/design-system', repository);
+if (command === 'install' && args.some((arg) => arg.startsWith('@nldd/design-system@'))) link(args[1], '@nldd/design-system', design);
 // The tools of the action, as its lockfile says; without the agent there is no program of Claude Code.
 if (command === 'ci') {
 	const wanted = JSON.parse(readFileSync(join(args[1], 'package.json'), 'utf8')).dependencies;

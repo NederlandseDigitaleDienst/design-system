@@ -95,6 +95,8 @@ if [ "${FINDINGS:-}" = fleet ] && [ -s "$TOOLS/closed.json" ]; then
 	"$NODE" "$ACTION/state.mjs" carry "$TOOLS/state.json" "$TOOLS/closed.md" > "$TOOLS/carried.json"
 	mv "$TOOLS/carried.json" "$TOOLS/state.json"
 fi
+# Up to which version an agent went through the breaking changes that no rule finds.
+jq --raw-output '.read // ""' "$TOOLS/state.json" > "$TOOLS/read"
 output carried "$(jq 'any(.pending[]?; .carried)' "$TOOLS/state.json")"
 
 # The tools, each in a directory only the action writes. `nldd` is the command of the version the

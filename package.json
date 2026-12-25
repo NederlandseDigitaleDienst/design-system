@@ -676,6 +676,8 @@
     "test:run": "vitest run",
     "pretest:a11y": "npm run build:icons",
     "test:a11y": "node scripts/check-site-a11y.js",
+    "check:released-action": "node scripts/check-released-action.js",
+    "lint:shell": "shellcheck --severity=warning upgrade/*.sh",
     "test:scripts": "node --test scripts/*.test.mjs scripts/lib/*.test.mjs lint/*.test.mjs upgrade/*.test.mjs www/build/*.test.mjs",
     "test:lint-browser": "node --test lint/e2e/*.test.mjs",
     "pretypecheck": "npm run build:icons",

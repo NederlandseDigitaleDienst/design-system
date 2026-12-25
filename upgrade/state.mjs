@@ -1,14 +1,14 @@
 /**
  * What a pull request of the action remembers between runs. It is a block at the end of its
  * text, hidden in a comment: the version the project came from, the places that were on the
- * list, how the site builds, and the findings that wait for the design system, with their text.
+ * list, how the site builds, up to which version an agent went through the breaking changes, and the findings that wait for the design system, with their text.
  * A later release continues the pull request from there. Compressed, because the text of a pull
  * request has a limit and the list of a large project would take half of it.
  *
  *   node state.mjs read <body>                the state, as JSON ({} without one)
  *   node state.mjs choices <body>             the section "Keuzes" of the text, without its heading
  *   node state.mjs carry <state> <body>      the state, with the findings of an earlier pull request that still wait
- *   node state.mjs new <upgrade.json> <state> "true" when the list has a place the state had not
+ *   node state.mjs new <upgrade.json> <state> "true" when there is work the state had not
  */
 
 import { readFileSync } from 'node:fs';
@@ -21,6 +21,9 @@ const BLOCK = new RegExp(`<!-- ${MARK} ([A-Za-z0-9+/=]+) -->`, 'g');
 export const stateBlock = (state) => `<!-- ${MARK} ${gzipSync(JSON.stringify(state)).toString('base64')} -->`;
 
 const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+/** One that is out: a command takes this as an option. */
+const RELEASE = /^\d+\.\d+\.\d+$/;
 
 /** More than any state takes, and little enough to unpack what someone else put there. */
 const MAX_STATE = 4 * 1024 * 1024;
@@ -35,9 +38,10 @@ export function readState(body) {
 	const block = [...body.matchAll(BLOCK)].at(-1)?.[1];
 	if (!block) return {};
 	try {
-		const { from, places, site, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		const { from, read, places, site, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
 		return {
 			...(VERSION.test(from) && { from }),
+			...(RELEASE.test(read) && { read }),
 			...(places && typeof places === 'object' && { places }),
 			...(typeof site?.build === 'string' && typeof site.site === 'string' && { site: { build: site.build, site: site.site } }),
 			...(Array.isArray(pending) && { pending: pending.map(asFinding).filter(Boolean) }),
@@ -59,6 +63,9 @@ export function placesOf(result) {
 /** Whether the list holds more of a place than the state did. */
 export const hasNew = (counts, before = {}) => Object.entries(counts).some(([key, count]) => count > (before[key] ?? 0));
 
+/** Whether a breaking change waits that no rule finds and no one went through: the command holds it against `read`. */
+export const hasUnread = ({ breaking }) => breaking.touching.some(({ open }) => open);
+
 /** What an earlier pull request still had to report, next to the findings of this one. It holds nothing back here. */
 export function carry(state, earlier) {
 	const own = state.pending ?? [];
@@ -77,5 +84,8 @@ if (import.meta.main) {
 	if (command === 'read') console.log(JSON.stringify(readState(text(first))));
 	else if (command === 'carry') console.log(JSON.stringify(carry(JSON.parse(text(first)), readState(text(second)))));
 	else if (command === 'choices') process.stdout.write(choicesOf(text(first)));
-	else if (command === 'new') console.log(hasNew(placesOf(JSON.parse(text(first))), JSON.parse(text(second)).places));
+	else if (command === 'new') {
+		const result = JSON.parse(text(first));
+		console.log(hasNew(placesOf(result), JSON.parse(text(second)).places) || hasUnread(result));
+	}
 }

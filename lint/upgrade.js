@@ -13,32 +13,27 @@
 
 import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { breakingFor, reportedNames, tagsIn, withRead } from './breaking.js';
 import { lockfileCommand, runQuietly } from './lockfiles.js';
 import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, raisePins } from './pins.js';
 import { countPlaces, placesPerRule } from './places.js';
 import { BUILT_IN_RULES } from './rule-data.js';
-import { applyBaseline, openProject, readBaseline, relativePath } from './project.js';
+import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, SCRIPT_EXTENSIONS, STRING_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS, applyBaseline, isBuiltScript, openProject, readBaseline, relativePath } from './project.js';
 import { lintProject } from './session.js';
 import { createTypes } from './types.js';
 import { WORKAROUND_EXTENSIONS, issueOnGitHub, judgeWorkarounds, workaroundsIn } from './workarounds.js';
 
-/**
- * The breaking changes after `from`, up to `target`, that name a component the
- * project uses: what to read, also where no rule can find the place. `uses` are
- * those components.
- * @param {Record<string, string[]>} breaking - entries per version, from breaking.generated.json
- * @param {string} text - the project's files that hold a component, as one text
- */
-export function breakingFor(breaking, from, target, text) {
-	const used = new Set(text.match(/nldd-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []);
-	const versions = Object.keys(breaking).filter((version) => compareVersions(version, from) > 0 && compareVersions(version, target) <= 0);
-	const entries = versions.sort(compareVersions).flatMap((version) => breaking[version].map((entry) => ({ version, text: entry })));
-	const touching = entries.flatMap((entry) => {
-		const quoted = [...entry.text.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
-		const uses = [...new Set(quoted.flatMap((piece) => piece.match(/nldd-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []))].filter((tag) => used.has(tag));
-		return uses.length > 0 ? [{ ...entry, uses }] : [];
-	});
-	return { total: entries.length, touching };
+/** What a scan reads: where a project can name a component. */
+const COMPONENT_EXTENSIONS = [...new Set([...DEFAULT_EXTENSIONS, ...STYLESHEET_EXTENSIONS, ...UNREAD_EXTENSIONS, ...SCRIPT_EXTENSIONS, ...STRING_EXTENSIONS, ...MARKDOWN_EXTENSIONS])];
+
+/** Every component a project names, leaving out what a build wrote. */
+function componentsOf(project, root) {
+	const used = new Set();
+	for (const filename of project.files(COMPONENT_EXTENSIONS)) {
+		const source = project.read(filename);
+		if (!isBuiltScript(filename, source, root)) for (const tag of tagsIn(source)) used.add(tag);
+	}
+	return used;
 }
 
 /**
@@ -193,11 +188,17 @@ async function workaroundsOf(project, { root, target, run, askIssue }) {
  * @param {(number: number) => Promise<object | undefined>} [options.askIssue] - what GitHub says about an issue of the design system
  * @param {string} [options.from] - the version the project came from, where its pins say less: in a
  *   pull request that is continued they hold the version of the run before
+ * @param {string} [options.before] - a directory with the project as it was before the upgrade, where an
+ *   earlier run already changed this one: it still names the tags a fix renamed
+ * @param {string} [options.read] - the version up to which someone went through the breaking changes by hand
  * @returns {Promise<object>} what was done and what is left, as the report and the worklist read it
  */
-export async function upgradeProject(data, { root, target, breaking, config, severities, canonical, install = 'lockfile', run = runQuietly, since, from: cameFrom, askIssue = issueOnGitHub }) {
+export async function upgradeProject(data, { root, target, breaking, config, severities, canonical, install = 'lockfile', run = runQuietly, since, from: cameFrom, before, read, askIssue = issueOnGitHub }) {
 	if (since && since.to !== target) throw new Error(`The earlier run went to ${since.to}, and this command is ${target}. Run the same version.`);
 	const project = openProject(root, config.exclude);
+
+	// Before anything is fixed: the changelog names a component as it was called then.
+	const used = since ? undefined : new Set([...componentsOf(project, root), ...(before ? componentsOf(openProject(before, config.exclude), before) : [])]);
 
 	// 1. The version and the lockfiles. A second reading takes what the first run did there.
 	const { directories, ...version } = since ? { pinned: since.pinned, notRaised: since.notRaised } : raiseVersion(project, { root, target, run });
@@ -244,7 +245,7 @@ export async function upgradeProject(data, { root, target, breaking, config, sev
 		undecided: undecided.list(),
 		unread,
 		// 4. What to read: the breaking changes on the way, and the workarounds this release may end.
-		breaking: from ? breakingFor(breaking, from, target, session.results.map(({ source }) => source).join('\n')) : { total: 0, touching: [] },
+		breaking: since ? withRead(since.breaking, read) : from ? breakingFor(breaking, { from, target, used, names: reportedNames(data), read }) : { total: 0, touching: [] },
 		workarounds: await workaroundsOf(project, { root, target, run, askIssue }),
 		types: { projects: types.projects(), without: types.without() },
 	};

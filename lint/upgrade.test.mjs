@@ -10,8 +10,9 @@ import { loadData, resolveSeverities } from './rule-data.js';
 import { lintProject } from './session.js';
 import { lockfileCommand } from './lockfiles.js';
 import { compareVersions, raisePins } from './pins.js';
-import { breakingFor, upgradeProject, withRendered } from './upgrade.js';
-import { formatReport, formatSummary, splitReport } from './upgrade-report.js';
+import { breakingFor, reportedNames, withRead } from './breaking.js';
+import { upgradeProject, withRendered } from './upgrade.js';
+import { formatReport, formatSummary, piecesOf, splitReport } from './upgrade-report.js';
 
 const DATA = loadData();
 const severities = resolveSeverities(DATA, {});
@@ -166,13 +167,21 @@ describe('the breaking changes on the way', () => {
 	};
 
 	it('keeps those after the version a project has, up to the target, that name a component it uses', () => {
-		const { total, touching } = breakingFor(breaking, '0.13.0', '0.15.0', '<nldd-title></nldd-title><nldd-text></nldd-text>');
+		const { total, touching } = breakingFor(breaking, { from: '0.13.0', target: '0.15.0', used: new Set(['nldd-title', 'nldd-text']) });
 		assert.equal(total, 3);
 		assert.deepEqual(touching.map(({ version, uses }) => [version, uses]), [['0.14.0', ['nldd-title']], ['0.15.0', ['nldd-text']]]);
 	});
 
 	it('does not take a longer tag for a shorter one', () => {
-		assert.deepEqual(breakingFor(breaking, '0.13.0', '0.15.0', '<nldd-title-cell></nldd-title-cell>').touching, []);
+		assert.deepEqual(breakingFor(breaking, { from: '0.13.0', target: '0.15.0', used: new Set(['nldd-title-cell']) }).touching, []);
+	});
+
+	it('leaves to a person what no rule finds, until someone went through that version', () => {
+		const names = reportedNames({ rules: [{ id: 'title-size-renamed', aliases: ['title-size'] }], removedTokens: { '--semantics-oud': {} } });
+		const entries = ['`nldd-title` has another size: `title-size-renamed`', '`nldd-title`, under the old name `title-size`', '`--semantics-oud` is gone from `nldd-title`', '`nldd-title` is taller', '`nldd-title`: `title-size-renamed` finds the attribute. No rule: a script that sets it'];
+		const changes = breakingFor({ '0.14.0': entries, '0.15.0': ['`nldd-title` is lower'] }, { from: '0.13.0', target: '0.15.0', used: new Set(['nldd-title']), names });
+		assert.deepEqual(changes.touching.map(({ open }) => open), [false, false, false, true, true, true]);
+		assert.deepEqual(withRead(changes, '0.14.0').touching.map(({ open }) => open), [false, false, false, false, false, true]);
 	});
 });
 
@@ -190,7 +199,7 @@ describe('nldd upgrade', () => {
 			ran.push([command, ...args].join(' '));
 			return { ok: true, output: '' };
 		};
-		return upgradeProject(DATA, { root, target: '0.27.1', breaking: { '0.22.0': ['`size` on `nldd-title` takes `display-1` to `display-6`'] }, config: {}, severities, run, ...options }).then((result) => ({ result, ran }));
+		return upgradeProject(DATA, { root, target: '0.27.1', breaking: { '0.22.0': ['`size` on `nldd-title` takes `display-1` to `display-6`: `title-size-renamed`'] }, config: {}, severities, run, ...options }).then((result) => ({ result, ran }));
 	};
 
 	it('does not write through a link: what it points at is raised where it stands, or is not of this project', async () => {
@@ -223,6 +232,34 @@ describe('nldd upgrade', () => {
 		assert.deepEqual(result.work.map(({ rule, places }) => [rule, places]), [['title-color-no-effect', [{ file: 'page.html', line: 2, tag: 'nldd-title' }]]]);
 		assert.match(read(root, 'page.html'), /color="inherit"/);
 		assert.deepEqual(result.breaking.touching.map(({ version }) => version), ['0.22.0']);
+	});
+
+	it('finds a breaking change by the tag the project had, also after a fix or an earlier run renamed it', async () => {
+		const breaking = { '0.33.0': ['`toggleHighlight()` on `nldd-text-editor` is now `toggleTextHighlight()`. No rule: the linter reads markup'] };
+		const old = { ...files, 'package.json': files['package.json'].replace('0.20.0', '0.32.0'), 'page.html': '<nldd-text-editor accessible-label="Notitie"></nldd-text-editor>\n<script>editor.toggleHighlight();</script>\n' };
+		const root = project(old);
+		const { result } = await upgrade(root, { target: '0.34.0', breaking });
+		assert.match(read(root, 'page.html'), /<nldd-rich-text-editor/);
+		assert.equal(result.breaking.touching.length, 1);
+		assert.match(formatReport(result), /- \*\*1 brekende wijziging kan de linter niet vinden\.\*\*[^]*- \[ \] `toggleHighlight/);
+		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
+		const { result: worked } = await upgrade(root, { target: '0.34.0', breaking, since: result, read: '0.34.0' });
+		assert.match(formatReport(worked), /Klaar om te mergen[^]*Brekende wijzigingen die jullie componenten noemen \(1\)/);
+		// The next run starts from the renamed tag.
+		assert.equal((await upgrade(root, { target: '0.34.0', breaking, from: '0.32.0' })).result.breaking.touching.length, 0);
+		assert.equal((await upgrade(root, { target: '0.34.0', breaking, from: '0.32.0', before: project(old) })).result.breaking.touching.length, 1);
+	});
+
+	it('gives the report in pieces that together are the report', async () => {
+		const { result } = await upgrade(project({ ...files, 'page.html': '' }));
+		for (const one of [result, { ...result, breaking: { total: 0, touching: [] } }, { ...result, notes: '- Een keuze.' }]) {
+			const report = formatReport(one);
+			const { title, ready, attention, background } = piecesOf(one, splitReport(report)[0]);
+			assert.equal([ready, title, attention, background].filter(Boolean).every((piece) => report.includes(piece)), true);
+			assert.equal(Boolean(ready), /Klaar om te mergen/.test(report));
+			assert.doesNotMatch(attention, /Klaar om te mergen|## Achtergrond/);
+			assert.match(background, /^## Achtergrond\n/);
+		}
 	});
 
 	it('keeps apart what a rule the project had already finds', async () => {

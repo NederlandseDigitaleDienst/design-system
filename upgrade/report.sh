@@ -14,13 +14,15 @@ if [ -n "$undone" ]; then
 	printf '\n- Een wijziging in `.github/workflows` of `.github/actions` door de agent of door code van het project is teruggezet. Een workflow krijgt de geheimen van de repository, dus zo een wijziging is aan jullie.\n' >> "$WORK/keuzes.md"
 fi
 reports="$WORK"
+read="$(< "$TOOLS/read")"
+cp "$TOOLS/upgrade.json" "$TOOLS/report.json"
 if [ -f "$WORK/keuzes.md" ]; then
 	# The linter loads the TypeScript of the project, which the agent could have changed, so it runs
 	# confined, and writes to a directory of its own.
 	reports="$TOOLS/since"
 	mkdir "$reports"
 	cp "$WORK/keuzes.md" "$TOOLS/keuzes.md"
-	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" --report "$reports/upgrade.md")
+	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" ${read:+--read "$read"} --report "$reports/upgrade.md" --format json) > "$TOOLS/report.json"
 fi
 take_report "$reports" "$TOOLS/report"
 

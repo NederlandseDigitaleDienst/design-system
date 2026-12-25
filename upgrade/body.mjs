@@ -27,17 +27,6 @@ function mergeNote({ base, merge }) {
 	return lines.map((line) => `> ${line}`).join('\n');
 }
 
-/**
- * The report in two: what asks for attention, and the folded background. The sections of the action go
- * between them. A pull request that waits for the design system, or that holds a conflict, is not ready,
- * whatever the linter says.
- */
-function partsOf(report, isReady) {
-	const [title, , ...rest] = report.split('\n');
-	const [attention, ...background] = rest.join('\n').split(/\n(?=## Achtergrond\n)/);
-	return { title, attention: isReady ? attention : attention.replace(/^- \*\*Klaar om te mergen\*\*.*\n?/m, '').trimStart(), background: background.join('\n') };
-}
-
 /** The files the agent added: easy to miss in a long diff, so they are named. */
 function addedNote({ added = [] }) {
 	if (added.length === 0) return '';
@@ -50,7 +39,7 @@ function botsSection(bots, duplicates) {
 	return [
 		'## Dependabot en Renovate',
 		'',
-		'Deze pull requests nemen `@nldd/design-system` over, met de fixes erbij. De andere afhankelijkheden houden Dependabot en Renovate gewoon bij.',
+		'Deze pull requests nemen `@nldd/design-system` over, met de fixes erbij. De andere afhankelijkheden houden Dependabot en Renovate gewoon bij. Stoppen jullie met deze pull requests, haal de uitzondering dan weer weg: anders hoogt niets het pakket nog op.',
 		'',
 		...bots.map(({ file, bot, written }) =>
 			written
@@ -64,18 +53,22 @@ function botsSection(bots, duplicates) {
 
 /**
  * @param {object} given
- * @param {string} given.report - the first part of the report
+ * @param {{ title: string, ready: string | null, attention: string, background: string }} given.text - the first
+ *   part of the report in pieces, as the command gives them. The sections of the action go between them
  * @param {object} given.upgrade - what `nldd upgrade --format json` gave
  * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
+ * @param {string} [given.read] - up to which version an agent went through the breaking changes
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
  */
-export function bodyOf({ report, upgrade, run, findings, bots, site }) {
-	const { title, attention, background } = partsOf(report, !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge));
-	const state = stateBlock({ from: upgrade.from, places: placesOf(upgrade), ...(site && { site }), pending: findings.pending });
+export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, bots, site }) {
+	// One that waits for the design system, or that holds a conflict, is not ready, whatever the linter says.
+	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge);
+	const asks = isReady ? `${ready}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
+	const state = stateBlock({ from: upgrade.from, ...(read && { read }), places: placesOf(upgrade), ...(site && { site }), pending: findings.pending });
 	const compose = (short) =>
-		[title, mergeNote(run), attention, addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background, state]
+		[title, mergeNote(run), asks, addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background, state]
 			.map((part) => part.trimEnd())
 			.filter(Boolean)
 			.join('\n\n');
@@ -86,5 +79,5 @@ export function bodyOf({ report, upgrade, run, findings, bots, site }) {
 if (import.meta.main) {
 	const tools = process.argv[2];
 	const json = (name) => JSON.parse(readFileSync(join(tools, name), 'utf8'));
-	process.stdout.write(bodyOf({ report: readFileSync(join(tools, 'report', 'upgrade.md'), 'utf8'), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') }));
+	process.stdout.write(bodyOf({ text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') }));
 }

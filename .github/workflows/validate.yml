@@ -62,6 +62,21 @@ jobs:
           upgrade/tools/node_modules/.bin/claude --version
           upgrade/tools/node_modules/.bin/playwright --version
 
+      # The runner has shellcheck. actionlint also runs it on the scripts inside a workflow.
+      - name: Lint the scripts of the upgrade action and the workflows
+        env:
+          SHELLCHECK_OPTS: --severity=warning
+        run: |
+          npm run lint:shell
+          curl --silent --show-error --fail --location --output "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint"
+
+      # Teams pin the action and get the newest command: the last released action has to work with this one.
+      - name: Run the released upgrade action against this version
+        run: npm run check:released-action
+
       - name: Test reference generator
         run: npm run test:scripts
 

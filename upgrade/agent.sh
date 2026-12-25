@@ -98,6 +98,7 @@ probe() {
 	rm -rf "$WORK/reach"
 }
 works=true
+finished=true
 if [ "$sandboxed" = true ]; then
 	nonce="$(random)"
 	reach="$(probe "$nonce")"
@@ -113,9 +114,13 @@ else
 	echo "::notice::The commands of the agent run without a sandbox of their own, as asked: they can read the key for the model."
 fi
 if [ "$works" = true ] && ! agent 60m "$prompt"; then
+	finished=false
 	echo "::warning::The agent stopped before it was done. The pull request holds what it did until then."
 	printf '\n- De agent die de lijst afwerkt is niet klaar gekomen. Wat hij tot dan deed, staat in deze pull request.\n' >> "$WORK/keuzes.md"
 fi
+
+# It read the breaking changes, so the report does not ask the team to, and a later run asks only for newer ones.
+if [ "$works" = true ] && [ "$finished" = true ]; then echo "$VERSION" > "$TOOLS/read"; fi
 
 # The key in what it left would be in the pull request. This finds it as it is, not written in another way.
 for key in "${OAUTH_TOKEN:-}" "${API_KEY:-}"; do

@@ -127,12 +127,12 @@ function breakingBlock({ breaking, from, to }) {
 	if (!from || touching.length === 0) return [];
 	const lines = [`Van de ${total} tussen ${from} en ${to}. Niet elke wijziging heeft een lintregel.`];
 	let last;
-	for (const { version, text, uses } of touching) {
+	for (const { version, text, uses, open } of touching) {
 		if (version !== last) lines.push('', `**[${version}](${SITE}/changelog/${version}/)**`, '');
 		last = version;
 		const lead = leadOf(text);
 		const others = uses.filter((tag) => !lead.includes(`\`${tag}\``)).slice(0, 3);
-		lines.push(`- ${lead}${others.length > 0 && !uses.some((tag) => lead.includes(`\`${tag}\``)) ? ` (${others.map((tag) => `\`${tag}\``).join(', ')})` : ''}`);
+		lines.push(`- ${open ? '[ ] ' : ''}${lead}${others.length > 0 && !uses.some((tag) => lead.includes(`\`${tag}\``)) ? ` (${others.map((tag) => `\`${tag}\``).join(', ')})` : ''}`);
 	}
 	return folded(`Brekende wijzigingen die jullie componenten noemen (${touching.length})`, lines);
 }
@@ -185,17 +185,31 @@ function renderedSection({ rendered }) {
 	return lines;
 }
 
+const staleOf = ({ lockfiles }) => lockfiles.filter(({ ok }) => !ok).length;
+
+/** The breaking changes no rule finds and no one went through yet. */
+const unreadChanges = ({ breaking }) => breaking.touching.filter(({ open }) => open).length;
+
+/** That this can be merged as it is, or nothing. */
+function readyLine(result) {
+	const { source, rendered } = choicesIn(result);
+	const left = source + rendered + countPlaces(result.undecided) + staleOf(result) + result.fixed.stillNamed.length + unreadChanges(result);
+	return left === 0 ? `- **Klaar om te mergen** als jullie checks slagen. De linter van ${result.to} vindt niets meer dat bij deze upgrade hoort.` : undefined;
+}
+
 /**
  * What the reader has to do, before anything about how the upgrade went: whether this can be
  * merged as it is, and where a choice waits. The sections below say the rest.
  */
 function summaryLines(result) {
-	const { to, undecided, breaking, lockfiles, fixed, workarounds = [] } = result;
+	const { undecided, breaking, fixed, workarounds = [] } = result;
 	const choices = choicesIn(result);
 	const open = countPlaces(undecided);
 	const lines = [];
-	const stale = lockfiles.filter(({ ok }) => !ok).length;
-	if (choices.source + choices.rendered + open + stale + fixed.stillNamed.length === 0) lines.push(`- **Klaar om te mergen** als jullie checks slagen. De linter van ${to} vindt niets meer dat bij deze upgrade hoort.`);
+	const stale = staleOf(result);
+	const unread = unreadChanges(result);
+	const ready = readyLine(result);
+	if (ready) lines.push(ready);
 	if (stale > 0) lines.push(`- **${plural(stale, 'lockfile is', 'lockfiles zijn')} niet bijgewerkt.** Zie "De versie".`);
 	if (choices.source > 0) lines.push(`- **${plural(choices.source, 'plek vraagt', 'plekken vragen')} om een keuze.** Ze staan onder "Nog te doen".`);
 	if (choices.rendered > 0) lines.push(`- **${plural(choices.rendered, 'plek vraagt', 'plekken vragen')} om een keuze in de draaiende app.** Ze staan onder "Op de draaiende pagina".`);
@@ -203,7 +217,8 @@ function summaryLines(result) {
 	const solved = workarounds.filter(({ status }) => status === 'solved').length;
 	if (solved > 0) lines.push(`- **${plural(solved, 'workaround kan', 'workarounds kunnen')} weg:** het issue waar ${solved === 1 ? 'hij' : 'ze'} op wachtte${solved === 1 ? '' : 'n'}, is opgelost.`);
 	if (fixed.stillNamed.length > 0) lines.push(`- **${plural(fixed.stillNamed.length, 'plek noemt', 'plekken noemen')} nog een oude tag.** Ze staan onder "Nog te doen".`);
-	if (breaking.touching.length > 0) lines.push(`- ${plural(breaking.touching.length, 'brekende wijziging noemt', 'brekende wijzigingen noemen')} een component dat jullie gebruiken. Ze staan onder "Achtergrond".`);
+	if (unread > 0) lines.push(`- **${plural(unread, 'brekende wijziging', 'brekende wijzigingen')} kan de linter niet vinden.** Zoek ${unread === 1 ? 'hem' : 'ze'} na, ook in scripts en stijlen. ${unread === 1 ? 'Hij staat' : 'Ze staan'} met een vakje onder "Achtergrond".`);
+	else if (breaking.touching.length > 0) lines.push(`- ${plural(breaking.touching.length, 'brekende wijziging noemt', 'brekende wijzigingen noemen')} een component dat jullie gebruiken. Ze staan onder "Achtergrond".`);
 	return lines;
 }
 
@@ -258,6 +273,21 @@ export function splitReport(text, limit = PART_LIMIT) {
 		const tail = index < parts.length - 1 ? `\n\nHet verslag gaat verder in ${index === 0 ? 'de reacties hieronder' : 'de volgende reactie'}.` : '';
 		return `${head}${part.trimEnd()}${tail}\n`;
 	});
+}
+
+/**
+ * The first part of the report in pieces, for whoever puts sections of its own between them: the title,
+ * the line that says it is ready (or null), what asks for attention, and the background. The action
+ * reads these and never searches the text, so a sentence here can change.
+ * @param {string} part - the first of splitReport()
+ */
+export function piecesOf(result, part) {
+	const ready = readyLine(result) ?? null;
+	const [title, ...rest] = part.trimEnd().split('\n');
+	const text = rest.join('\n').trim();
+	const at = text.startsWith(`${BACKGROUND}\n`) ? 0 : text.indexOf(`\n${BACKGROUND}\n`);
+	const attention = at < 0 ? text : text.slice(0, at);
+	return { title, ready, attention: (ready ? attention.replace(ready, '') : attention).trim(), background: at < 0 ? '' : text.slice(at).trim() };
 }
 
 /** One line for the terminal, when the report goes to a file. */

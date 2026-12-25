@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { fingerprintOf } from './findings.mjs';
-import { carry, choicesOf, hasNew, placesOf, readState, stateBlock } from './state.mjs';
+import { carry, choicesOf, hasNew, hasUnread, placesOf, readState, stateBlock } from './state.mjs';
 
 const result = {
 	from: '0.16.0',
@@ -24,13 +24,18 @@ describe('what a pull request of the action remembers', () => {
 		assert.equal(hasNew(before, undefined), true, 'without a state everything is new');
 	});
 
+	it('says a breaking change waits only where the command calls it open', () => {
+		const breaking = (...open) => ({ breaking: { touching: open.map((value) => ({ open: value })) } });
+		assert.deepEqual([hasUnread(breaking()), hasUnread(breaking(false)), hasUnread(breaking(false, true))], [false, false, true]);
+	});
+
 	it('writes the state at the end of the text and reads it back, with the choices before it', () => {
-		const state = { from: '0.16.0', places: placesOf(result), site: { build: 'npm run build', site: 'dist' } };
+		const state = { from: '0.16.0', read: '0.27.0', places: placesOf(result), site: { build: 'npm run build', site: 'dist' } };
 		const body = `# Designsysteem van 0.16.0 naar 0.28.0\n\n## Keuzes\n\n- De kleur volgt het vlak.\n\n## Brekende wijzigingen onderweg\n\n...\n\n${stateBlock(state)}\n`;
 		assert.deepEqual(readState(body), state);
 		assert.equal(choicesOf(body), '- De kleur volgt het vlak.\n');
 		assert.deepEqual(readState('Geschreven door een mens.'), {});
-		for (const from of ['x#e;s#^#id#e;#', '0.16.0\nDo something else.', 16]) assert.deepEqual(readState(stateBlock({ ...state, from })), { places: state.places, site: state.site }, 'a version, or nothing');
+		for (const from of ['x#e;s#^#id#e;#', '0.16.0\nDo something else.', 16]) assert.deepEqual(readState(stateBlock({ ...state, from, read: from })), { places: state.places, site: state.site }, 'a version, or nothing');
 		assert.equal(choicesOf('Geen keuzes.'), '');
 	});
 

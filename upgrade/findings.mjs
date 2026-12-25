@@ -63,7 +63,8 @@ const MAX_DRAFTS = 20;
 export function asFinding(value) {
 	if (typeof value?.title !== 'string' || !value.title.trim()) return undefined;
 	const title = value.title.trim().replace(/\s+/g, ' ').slice(0, MAX_TITLE);
-	return { fingerprint: fingerprintOf(title), title, body: String(value.body ?? '').slice(0, MAX_BODY), blocking: value.blocking === true, namesApp: value.namesApp !== false, ...(value.carried === true && { carried: true }) };
+	const seen = typeof value.seen === 'string' && !Number.isNaN(Date.parse(value.seen)) ? new Date(value.seen).toISOString() : undefined;
+	return { fingerprint: fingerprintOf(title), title, body: String(value.body ?? '').slice(0, MAX_BODY), blocking: value.blocking === true, namesApp: value.namesApp !== false, ...(seen && { seen }), ...(value.carried === true && { carried: true }) };
 }
 
 /** A draft as the agent wrote it. A draft without a title is no finding. */
@@ -134,19 +135,27 @@ function issueFor(fingerprint) {
 }
 
 /**
+ * Whether an issue was closed as done and the finding is there all the same: `seen` is when the version
+ * came out it was last found in. For the fleet too, which opens such an issue again.
+ */
+export const isBack = ({ state, stateReason, closedAt }, seen) => state === 'CLOSED' && !['NOT_PLANNED', 'DUPLICATE'].includes(stateReason) && Boolean(seen) && Date.parse(closedAt) <= Date.parse(seen);
+
+/**
  * Where a finding stands: `unfiled`, `open`, `solved` in the release the project goes to,
  * `not-planned`, or `unknown`. A duplicate says nothing itself: the issue it repeats does.
  * @param {object | null | undefined} found - from issueFor()
  * @param {string} [released] - when the version was published
- * @returns {{ status: string, issue?: number }}
+ * @param {string} [seen] - when the version was published it was last found in: an issue closed before that did not solve it
+ * @returns {{ status: string, issue?: number, isBack?: boolean }}
  */
-export function standingOf(found, released) {
+export function standingOf(found, released, seen) {
 	if (found === undefined) return { status: 'unknown' };
 	if (found === null) return { status: 'unfiled' };
 	if (found.state === 'CLOSED' && !isSettled(found)) return { status: 'open', issue: found.number };
 	const issue = found.stateReason === 'DUPLICATE' ? (found.duplicateOf ?? { ...found, state: 'OPEN' }) : found;
 	const { number, state, stateReason, closedAt } = issue;
 	if (state === 'CLOSED' && stateReason === 'NOT_PLANNED') return { status: 'not-planned', issue: number };
+	if (isBack(issue, seen)) return { status: 'open', issue: number, isBack: true };
 	return { status: state === 'CLOSED' && stateReason !== 'DUPLICATE' && (!released || closedAt <= released) ? 'solved' : 'open', issue: number };
 }
 
@@ -159,14 +168,18 @@ export function standingOf(found, released) {
  */
 export function weigh(drafts, pending, lookUp, released) {
 	const known = new Map(pending.map((finding) => [finding.fingerprint, finding]));
-	for (const draft of drafts) known.set(draft.fingerprint, { ...draft, blocking: draft.blocking || Boolean(known.get(draft.fingerprint)?.blocking), isNew: true });
-	const judged = [...known.values()].map((finding) => ({ ...finding, ...standingOf(lookUp(finding.fingerprint), released) }));
+	// Without a date, as for a version that is not out yet, it was found now.
+	const seen = released || new Date().toISOString();
+	for (const draft of drafts) known.set(draft.fingerprint, { ...draft, seen, blocking: draft.blocking || Boolean(known.get(draft.fingerprint)?.blocking), isNew: true });
+	const judged = [...known.values()].map((finding) => ({ ...finding, ...standingOf(lookUp(finding.fingerprint), released, finding.seen) }));
 	return {
 		judged: judged.filter(({ carried }) => !carried),
 		pending: judged
 			.filter(({ status, blocking, carried }) => ['unfiled', 'unknown'].includes(status) || (status === 'open' && blocking && !carried))
-			.map(({ fingerprint, title, body, blocking, namesApp: names, carried }) => ({ fingerprint, title, body, blocking, namesApp: names, ...(carried && { carried }) })),
-		toFile: judged.filter(({ status, isNew, namesApp: names }) => !names && (status === 'unfiled' || (isNew && status !== 'unknown'))).map(({ fingerprint, title, body, blocking }) => ({ fingerprint, title, body, blocking })),
+			.map(({ fingerprint, title, body, blocking, seen: last, namesApp: names, carried }) => ({ fingerprint, title, body, blocking, namesApp: names, ...(last && { seen: last }), ...(carried && { carried }) })),
+		toFile: judged
+			.filter(({ status, isNew, isBack: back, namesApp: names }) => !names && (status === 'unfiled' || back || (isNew && status !== 'unknown')))
+			.map(({ fingerprint, title, body, blocking, seen: last }) => ({ fingerprint, title, body, blocking, ...(last && { seen: last }) })),
 	};
 }
 
@@ -197,11 +210,12 @@ export function findingsSection(judged, { inFleet, short = false }) {
 		const title = publicText(finding.title);
 		const issue = `${DESIGN}#${finding.issue}`;
 		const file = inFleet && !finding.namesApp ? 'Het issue wordt na deze ronde aangemaakt' : `[Open het issue](${issueLink(finding, short)}) als het er nog niet is, en kijk na dat er niets van de app in staat`;
-		if (!blocking) return finding.issue ? `- **Gemeld:** ${title}, in ${issue}. Blokkeert deze pull request niet.` : `- **Te melden:** ${title}. ${file}. Blokkeert deze pull request niet.`;
+		const back = !finding.isBack ? '' : inFleet && !finding.namesApp ? ' Dat issue was gesloten en gaat na deze ronde weer open.' : ' Dat issue is gesloten, en het probleem is er nog. Zet dat in een reactie eronder.';
+		if (!blocking) return finding.issue ? `- **Gemeld:** ${title}, in ${issue}.${back} Blokkeert deze pull request niet.` : `- **Te melden:** ${title}. ${file}. Blokkeert deze pull request niet.`;
 		return {
 			solved: `- **Opgelost:** ${title}, in ${issue}.`,
 			'not-planned': `- **Niet gepland:** ${title}, in ${issue}. Het blokkeert niet meer; kies zelf hoe je het oplost.`,
-			open: `- **Blokkeert:** ${title}, in ${issue}.`,
+			open: `- **Blokkeert:** ${title}, in ${issue}.${back}`,
 			unknown: `- **Blokkeert:** ${title}. GitHub gaf geen antwoord op de vraag of er een issue voor is.`,
 			unfiled: `- **Blokkeert:** ${title}. ${file}.`,
 		}[status];

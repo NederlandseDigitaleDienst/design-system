@@ -55,6 +55,10 @@ const USAGE = `Usage:
                                     of that run. Changes nothing in the project
     --from <version>                the version the project came from, where its pins hold another: in a
                                     pull request that a later release continues, the version of main
+    --before <directory>            with --from: that project, as it was. It names the components by the names
+                                    they had, which the breaking changes use
+    --read <version>                someone went through the breaking changes up to this version, so the
+                                    report does not ask for them
     --notes <file>                  with --since: the choices of whoever worked the list, for the
                                     report, under the heading Keuzes
     --install <mode>                what the package manager does. lockfile (default) rewrites the lockfile,
@@ -178,6 +182,13 @@ async function runCompare([before, after, ...paths], options) {
 }
 
 /**
+ * The form of `nldd upgrade --format json`. The upgrade action is pinned to a release and runs the newest
+ * command, so it reads this of a version it does not know. Adding a field changes nothing for it; a field
+ * or an option it uses that goes, or means something else, takes the next number. upgrade/README.md lists them.
+ */
+const UPGRADE_FORMAT = 1;
+
+/**
  * The whole project, to the version of this package. Always the whole project:
  * an upgrade that leaves a directory behind is not one.
  */
@@ -186,10 +197,11 @@ async function runUpgrade(data, paths, options) {
 	if (options.format && options.format !== 'json') throw new Error('nldd upgrade writes Markdown, or JSON with --format json.');
 	const root = process.cwd();
 	const { upgradeProject, withRendered } = await import('./upgrade.js');
-	const { formatReport, formatSummary, splitReport } = await import('./upgrade-report.js');
+	const { formatReport, formatSummary, piecesOf, splitReport } = await import('./upgrade-report.js');
 	if (options.notes && !options.since) throw new Error('--notes goes with --since: it is the text of whoever worked the list.');
 	const since = options.since ? JSON.parse(readFileSync(resolve(root, options.since), 'utf8')) : undefined;
 	if (options.from !== undefined && !/^\d+\.\d+\.\d+$/.test(options.from)) throw new Error('--from takes a version, such as 0.16.0.');
+	if (options.read !== undefined && !/^\d+\.\d+\.\d+$/.test(options.read)) throw new Error('--read takes a version, such as 0.16.0.');
 	if (options.install !== undefined && !INSTALL_MODES.includes(options.install)) throw new Error(`--install takes ${INSTALL_MODES.join(', ')}.`);
 	const config = readConfig(root, knownKeys(data));
 	const severities = resolveSeverities(data, config.rules, {});
@@ -203,20 +215,22 @@ async function runUpgrade(data, paths, options) {
 		install: options.install,
 		since,
 		from: options.from,
+		before: options.before && resolve(root, options.before),
+		read: options.read,
 	});
 	if (options.notes && existsSync(resolve(root, options.notes))) upgraded.notes = readFileSync(resolve(root, options.notes), 'utf8');
 	// The running app, where the project has one up: the places the source left undecided.
 	const result = options.url ? withRendered(data, upgraded, await lintPages(data, [], options, { root, config, severities }), root) : upgraded;
+	const parts = splitReport(formatReport(result));
 	if (options.report) {
 		// One file per part. A part of an earlier run that this one does not have would be posted again.
 		const file = resolve(root, options.report);
 		const partFile = (number) => (number === 1 ? file : `${file.replace(/\.md$/, '')}.${number}.md`);
-		const parts = splitReport(formatReport(result));
 		parts.forEach((part, index) => writeFileSync(partFile(index + 1), part));
 		for (let number = parts.length + 1; existsSync(partFile(number)); number++) rmSync(partFile(number));
 		console.error(formatSummary(result));
 	}
-	if (options.format === 'json') console.log(JSON.stringify(result, null, 2));
+	if (options.format === 'json') console.log(JSON.stringify({ format: UPGRADE_FORMAT, ...result, text: piecesOf(result, parts[0]) }, null, 2));
 	else if (!options.report) console.log(formatReport(result));
 	return 0;
 }
@@ -343,6 +357,8 @@ async function main() {
 			report: { type: 'string' },
 			since: { type: 'string' },
 			from: { type: 'string' },
+			before: { type: 'string' },
+			read: { type: 'string' },
 			notes: { type: 'string' },
 			install: { type: 'string' },
 			types: { type: 'boolean' },

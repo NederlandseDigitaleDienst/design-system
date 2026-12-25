@@ -56,6 +56,14 @@ describe('where a finding stands', () => {
 		assert.equal(closed({ authorAssociation: 'MEMBER' }), 'not-planned');
 	});
 
+	it('is open again when it is found in a version that came out after its issue was closed', () => {
+		const done = { state: 'CLOSED', stateReason: 'COMPLETED', closedAt: '2026-11-19T00:00:00Z' };
+		assert.deepEqual(standingOf(issue(done), released, released), { status: 'open', issue: 31, isBack: true });
+		assert.equal(standingOf(issue(done), released, '2026-11-18T00:00:00Z').status, 'solved', 'found before that, and solved since');
+		assert.equal(standingOf(issue({ ...done, stateReason: 'NOT_PLANNED' }), released, released).status, 'not-planned', 'what the design system decided stands');
+		assert.deepEqual(standingOf(issue({ state: 'CLOSED', stateReason: 'DUPLICATE', closedAt: done.closedAt, duplicateOf: { number: 12, ...done } }), released, released), { status: 'open', issue: 12, isBack: true });
+	});
+
 	it('follows a duplicate to the issue it repeats', () => {
 		const duplicate = (duplicateOf) => issue({ state: 'CLOSED', stateReason: 'DUPLICATE', closedAt: '2026-11-01T00:00:00Z', duplicateOf });
 		assert.deepEqual(standingOf(duplicate({ number: 12, state: 'OPEN' }), released), { status: 'open', issue: 12 });
@@ -98,6 +106,17 @@ describe('what a pull request remembers of its findings', () => {
 		assert.equal(weigh([], [finding('a')], standing, released).toFile.length, 0);
 	});
 
+	it('remembers in which version a finding was last there, and hands it on until its issue is open again', () => {
+		const closed = () => issue({ state: 'CLOSED', stateReason: 'COMPLETED', closedAt: '2026-11-19T00:00:00Z' });
+		const first = weigh([finding('a')], [], closed, released);
+		assert.deepEqual(first.pending.map(({ seen }) => seen), [released]);
+		const second = weigh([], first.pending, closed, released);
+		assert.deepEqual([second.judged[0].status, second.toFile.length], ['open', 1]);
+		assert.equal(weigh([], first.pending, () => issue(), released).toFile.length, 0);
+		const found = weigh([finding('a')], [], () => null, '').pending[0].seen;
+		assert.ok(Math.abs(Date.now() - Date.parse(found)) < 60000, 'without a date of the version it was found now');
+	});
+
 	it('keeps blocking where GitHub gives no answer, and files nothing then', () => {
 		const { pending, toFile } = weigh([finding('a')], [], () => undefined, released);
 		assert.deepEqual([pending.length, toFile.length], [1, 0]);
@@ -127,18 +146,18 @@ describe('the text of the pull request', () => {
 	it('stays under the limit of GitHub, with the state readable', () => {
 		const judged = Array.from({ length: 12 }, (_, at) => ({ ...finding(`bevinding ${at}`, { body: `${at} é `.repeat(1500) }), status: 'unfiled' }));
 		const run = { base: 'main', merge: 'src/a.vue\nsrc/b.vue', inFleet: false, duplicates: [] };
-		const body = bodyOf({ report: `# Titel\n\n${'x'.repeat(44000)}\n`, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run, findings: { judged, pending: judged }, bots: [], site: null });
+		const body = bodyOf({ text: { title: '# Titel', ready: null, attention: 'x'.repeat(44000), background: '' }, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run, findings: { judged, pending: judged }, bots: [], site: null });
 		assert.ok(body.length < MAX_LENGTH, String(body.length));
 		assert.match(body, /^# Titel\n\n> \*\*Deze branch loopt achter op `main`\.\*\*[^]*> - `src\/a\.vue`\n> - `src\/b\.vue`\n\nx/);
 		assert.equal(readState(body).pending.length, 12);
 	});
 
 	it('puts the sections of the action above the background, and is not ready while it waits or holds a conflict', () => {
-		const report = '# Titel\n\n- **Klaar om te mergen** als jullie checks slagen.\n- 2 brekende wijzigingen.\n\n## Keuzes\n\n- Een.\n\n## Achtergrond\n\n<details>\n</details>\n';
-		const text = (judged, merge = '') => bodyOf({ report, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge, inFleet: true, duplicates: [] }, findings: { judged, pending: [] }, bots: [], site: null });
-		assert.match(text([{ ...finding('klein', { blocking: false }), status: 'unfiled' }]), /Klaar om te mergen[^]*## Keuzes[^]*## Voor het designsysteem[^]*## Achtergrond/);
+		const pieces = { title: '# Titel', ready: '- **Mag erin.**', attention: '- 2 brekende wijzigingen.\n\n## Keuzes\n\n- Een.', background: '## Achtergrond\n\n<details>\n</details>' };
+		const text = (judged, merge = '') => bodyOf({ text: pieces, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge, inFleet: true, duplicates: [] }, findings: { judged, pending: [] }, bots: [], site: null });
+		assert.match(text([{ ...finding('klein', { blocking: false }), status: 'unfiled' }]), /^# Titel\n\n- \*\*Mag erin\.\*\*\n- 2 brekende[^]*## Keuzes[^]*## Voor het designsysteem[^]*## Achtergrond/);
 		assert.match(text([{ ...finding('groot', { blocking: true }), status: 'unfiled' }]), /^# Titel\n\n- 2 brekende wijzigingen\.\n/);
-		assert.doesNotMatch(text([], 'src/a.vue'), /Klaar om te mergen/);
-		assert.match(text([], 'resolved'), /Klaar om te mergen/);
+		assert.doesNotMatch(text([], 'src/a.vue'), /Mag erin/);
+		assert.match(text([], 'resolved'), /Mag erin/);
 	});
 });

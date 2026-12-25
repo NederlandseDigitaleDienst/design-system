@@ -14,6 +14,8 @@
  * a change in spacing no source shows.
  */
 
+import { namesReported, saysNoRule } from '../../lint/breaking.js';
+
 /** The version the entries stand under that no release has yet. */
 const UPCOMING = 'upcoming';
 
@@ -56,6 +58,5 @@ const leadOf = (entry) => (/^\*\*(.+?)\*\*/.exec(entry)?.[1] ?? entry.slice(0, 7
  */
 export function uncoveredBreaking(changelog, known) {
 	const names = new Set(known);
-	const isCovered = (entry) => /\bNo rule: \S/.test(entry) || [...entry.matchAll(/`([^`]+)`/g)].some(([, quoted]) => names.has(quoted));
-	return (entriesPerVersion(changelog)[UPCOMING] ?? []).filter((entry) => !isCovered(entry)).map(leadOf);
+	return (entriesPerVersion(changelog)[UPCOMING] ?? []).filter((entry) => !saysNoRule(entry) && !namesReported(entry, names)).map(leadOf);
 }

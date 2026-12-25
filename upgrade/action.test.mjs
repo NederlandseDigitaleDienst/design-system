@@ -8,135 +8,13 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { readState } from './state.mjs';
-
-const action = dirname(fileURLToPath(import.meta.url));
-const version = JSON.parse(readFileSync(join(action, '..', 'package.json'), 'utf8')).version;
-const BRANCH = 'nldd/design-system-upgrade';
-
-/** A command in a directory of stand-ins. */
-function stub(dir, name, script) {
-	writeFileSync(join(dir, name), script);
-	chmodSync(join(dir, name), 0o755);
-}
-
-/** The outputs of a step. */
-const readOutputs = (file) => Object.fromEntries(readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
-
-/** A GitHub on disk with one repository, and the runner around the steps. */
-function world(extra = {}) {
-	const root = mkdtempSync(join(tmpdir(), 'nldd-action-'));
-	const github = join(root, 'github');
-	const origin = join(github, 'team', 'app');
-	const stubs = join(root, 'stubs');
-	mkdirSync(stubs);
-	writeFileSync(join(root, 'gitconfig'), `[url "file://${github}/"]\n\tinsteadOf = https://github.com/\n[init]\n\tdefaultBranch = main\n[user]\n\tname = Team\n\temail = team@example.org\n`);
-	stub(stubs, 'gh', `#!/bin/sh\nexec node ${join(action, 'test', 'gh.mjs')} "$@"\n`);
-	stub(stubs, 'npm', `#!/bin/sh\nexec node ${join(action, 'test', 'npm.mjs')} "$@"\n`);
-	// GitHub refuses an attachment of an app.
-	stub(stubs, 'curl', '#!/bin/sh\nprintf 404\n');
-	// The sandbox stands back: what it keeps out is not what these tests are about. Each command in it starts with
-	// what code of the project does.
-	stub(stubs, 'bwrap', '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\n[ -z "$PROJECT_CODE" ] || sh -c "$PROJECT_CODE"\nexec "$@"\n');
-	stub(stubs, 'sudo', '#!/bin/sh\nexit 0\n');
-	const env = {
-		...process.env,
-		HOME: root,
-		GIT_CONFIG_GLOBAL: join(root, 'gitconfig'),
-		PATH: `${stubs}:${process.env.PATH}`,
-		NLDD_SYSTEM_PATH: `${stubs}:${process.env.PATH}`,
-		GH_STATE: join(root, 'gh.json'),
-		TEST_VERSION: version,
-		AGENT_LOG: join(root, 'agent.json'),
-		...extra,
-	};
-	const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
-
-	// The design system, with the skill of this version.
-	const design = join(root, 'design');
-	mkdirSync(join(github, 'NederlandseDigitaleDienst'), { recursive: true });
-	git(root, 'init', '--quiet', design);
-	mkdirSync(join(design, 'skills'));
-	writeFileSync(join(design, 'skills', 'SKILL.md'), 'Een skill.\n');
-	git(design, 'add', '.');
-	git(design, 'commit', '--quiet', '-m', 'skill');
-	git(design, 'tag', `v${version}`);
-	git(root, 'clone', '--quiet', '--bare', design, join(github, 'NederlandseDigitaleDienst', 'design-system'));
-
-	// The project: on an old version, with one thing a fix takes care of and one that asks for a choice.
-	mkdirSync(origin, { recursive: true });
-	git(origin, 'init', '--quiet', '--bare');
-	const seed = join(root, 'seed');
-	git(root, 'clone', '--quiet', 'https://github.com/team/app', seed);
-	writeFileSync(join(seed, 'package.json'), `${JSON.stringify({ name: 'app', dependencies: { '@nldd/design-system': '^0.20.0' } }, null, 2)}\n`);
-	writeFileSync(join(seed, 'page.html'), '<nldd-title size="2" heading-level="2" text="Aanvraag A-1042"></nldd-title>\n<nldd-title color="inherit" heading-level="2" text="Dossier D-318"></nldd-title>\n');
-	writeFileSync(join(seed, 'notes.md'), 'Aantekeningen.\n');
-	mkdirSync(join(seed, '.github'));
-	writeFileSync(join(seed, '.github', 'dependabot.yml'), 'version: 2\nupdates:\n  # The app.\n  - package-ecosystem: npm\n    directory: /\n    schedule:\n      interval: weekly\n');
-	git(seed, 'add', '.');
-	git(seed, 'commit', '--quiet', '-m', 'start');
-	git(seed, 'push', '--quiet', 'origin', 'main');
-
-	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, plant, reach, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', site } = {}) {
-		const temp = mkdtempSync(join(root, 'run-'));
-		const tools = join(temp, 'nldd');
-		const step = (name, extra = {}) => {
-			const files = { GITHUB_OUTPUT: join(temp, 'output'), GITHUB_STEP_SUMMARY: join(temp, 'summary'), GITHUB_ENV: join(temp, 'env'), GITHUB_PATH: join(temp, 'path') };
-			for (const file of Object.values(files)) writeFileSync(file, '');
-			const result = spawnSync('bash', [join(action, name)], { env: { ...env, ...files, RUNNER_TEMP: temp, ...extra }, encoding: 'utf8' });
-			if (name === fails) {
-				assert.equal(result.status, 1, `${name} goes on:\n${result.stdout}`);
-				throw Object.assign(new Error('stopped'), { stdout: result.stdout });
-			}
-			assert.equal(result.status, 0, `${name}:\n${result.stdout}\n${result.stderr}`);
-			assert.equal(readFileSync(files.GITHUB_ENV, 'utf8') + readFileSync(files.GITHUB_PATH, 'utf8'), '', 'nothing goes to the environment of the job');
-			return readOutputs(files.GITHUB_OUTPUT);
-		};
-		const token = { GH_TOKEN: 'token' };
-		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '', FINDINGS: findings, RUN_IS_PRIVATE: runIsPrivate });
-		if (prepare.go !== 'true') return { prepare, upgrade: {}, deliver: {}, tools };
-		const upgrade = step('upgrade.sh');
-		// What code of the project, which runs in that step, can leave next to the report.
-		for (const [name, text] of Object.entries(plant ?? {})) writeFileSync(join(temp, 'nldd-work', name), text);
-		if (drafts && upgrade.changed === 'true' && upgrade['new-places'] === 'true') step('agent.sh', { MODEL: 'een-model', OAUTH_TOKEN: 'sleutel', API_KEY: '', SANDBOX: sandbox, ...(reach !== undefined && { AGENT_REACH: reach }), AGENT_DRAFTS: JSON.stringify(drafts), ...(script && { AGENT_SCRIPT: script }) });
-		if (upgrade.changed !== 'true' && !prepare.number && prepare.carried !== 'true') return { prepare, upgrade, deliver: {}, tools };
-		step('report.sh');
-		const { blocked } = step('weigh.sh', { ...token, FINDINGS: findings });
-		const deliver = step('deliver.sh', { ...token, CHANGED: upgrade.changed, BLOCKED: blocked, FINDINGS: findings, SITE: '' });
-		if (site) {
-			// In place of the browser: what stands on each side, and one picture.
-			stub(join(tools, 'bin'), 'nldd', '#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "![Start](./start.png)"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n');
-			assert.equal(step('compare.sh', { BUILD: 'true', SITE: '.' }).made, 'true');
-			step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
-		}
-		const exported = existsSync(join(tools, 'findings')) ? readdirSync(join(tools, 'findings')).sort() : [];
-		return { prepare, upgrade, deliver, tools, exported };
-	}
-
-	const state = () => (existsSync(env.GH_STATE) ? JSON.parse(readFileSync(env.GH_STATE, 'utf8')) : { prs: [], next: 1, comment: 1 });
-	const editState = (change) => {
-		const now = state();
-		change(now);
-		writeFileSync(env.GH_STATE, JSON.stringify(now));
-	};
-	/** A commit on a branch of the origin, as a team or the default branch moves on. */
-	function commit(branch, file, text, message) {
-		const work = mkdtempSync(join(root, 'commit-'));
-		git(root, 'clone', '--quiet', '--branch', branch, 'https://github.com/team/app', work);
-		writeFileSync(join(work, file), text(readFileSync(join(work, file), 'utf8')));
-		git(work, 'commit', '--quiet', '-am', message);
-		git(work, 'push', '--quiet', 'origin', branch);
-		return git(work, 'rev-parse', 'HEAD');
-	}
-	const show = (ref, file) => git(origin, 'show', `${ref}:${file}`);
-	return { root, run, state, editState, commit, show, git: (...args) => git(origin, ...args) };
-}
+import { fingerprintOf } from './findings.mjs';
+import { readState, stateBlock } from './state.mjs';
+import { BRANCH, action, stub, version, world } from './test/world.mjs';
 
 describe('the action, step by step', { skip: process.platform !== 'linux' && 'the scripts use GNU tools: run this on Linux' }, () => {
 	it('opens a pull request with the version, the fixes, what is left and its state', () => {
@@ -169,16 +47,76 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.equal(pr.draft, true);
 		assert.match(pr.body, /## Voor het designsysteem\n\n\*\*Deze pull request wacht op het designsysteem\.\*\*[^]*- \*\*Blokkeert:\*\* nldd-table: een cel met een knop krijgt geen ruimte\. \[Open het issue\]\(https:\/\/github\.com\/NederlandseDigitaleDienst\/design-system\/issues\/new\?labels=uit-upgrade,blocking&title=/);
 		const [{ fingerprint, ...finding }] = readState(pr.body).pending;
-		assert.deepEqual(finding, { title, body: 'In een smalle kolom valt de knop over de rand.', blocking: true, namesApp: false });
+		assert.deepEqual(finding, { seen: '2026-11-20T00:00:00.000Z', title, body: 'In een smalle kolom valt de knop over de rand.', blocking: true, namesApp: false });
 
-		// The issue is filed with the marker, and closed as done before the release.
-		editState((now) => (now.issues = [{ number: 31, state: 'CLOSED', labels: { nodes: [{ name: 'uit-upgrade' }] }, stateReason: 'COMPLETED', closedAt: '2026-11-19T00:00:00Z', body: `Tekst.\n<!-- nldd-finding ${fingerprint} -->` }]));
-		// Nothing changed in the project; that the release solved it is enough.
+		// The issue is filed with the marker, and closed as done after the version it was found in.
+		editState((now) => (now.issues = [{ number: 31, state: 'CLOSED', labels: { nodes: [{ name: 'uit-upgrade' }] }, stateReason: 'COMPLETED', closedAt: '2026-11-21T00:00:00Z', body: `Tekst.\n<!-- nldd-finding ${fingerprint} -->` }]));
 		assert.equal(run().upgrade.changed, 'false');
+		assert.equal(state().prs[0].draft, true, 'no release has it yet');
+		// Nothing changed in the project; that the release solved it is enough.
+		assert.equal(run({ released: '2026-11-22T00:00:00Z' }).upgrade.changed, 'false');
 		pr = state().prs.find(({ head }) => head === BRANCH);
 		assert.equal(pr.draft, false);
 		assert.match(pr.body, /- \*\*Opgelost:\*\* nldd-table: een cel met een knop krijgt geen ruimte, in NederlandseDigitaleDienst\/design-system#31\./);
 		assert.deepEqual(readState(pr.body).pending, []);
+	});
+
+	it('keeps a finding that is back after its issue was closed, and does not call it solved', () => {
+		const { run, state, editState } = world();
+		const drafts = { 'tabel.md': '# nldd-table: geen ruimte\nblocking: true\n\nTekst.\n' };
+		editState((now) => (now.issues = [{ number: 31, state: 'CLOSED', labels: { nodes: [{ name: 'uit-upgrade' }] }, stateReason: 'COMPLETED', closedAt: '2026-11-19T00:00:00Z', body: `<!-- nldd-finding ${fingerprintOf('nldd-table: geen ruimte')} -->` }]));
+		const { exported, tools } = run({ drafts, findings: 'fleet' });
+		assert.equal(state().prs[0].draft, true);
+		assert.match(state().prs[0].body, /- \*\*Blokkeert:\*\* nldd-table: geen ruimte, in NederlandseDigitaleDienst\/design-system#31\. Dat issue was gesloten/);
+		assert.equal(JSON.parse(readFileSync(join(tools, 'findings', exported[0]), 'utf8')).seen, '2026-11-20T00:00:00Z');
+		// No one opened it again, and nothing changed since.
+		run({ findings: 'fleet' });
+		assert.equal(state().prs[0].draft, true);
+		assert.doesNotMatch(state().prs[0].body, /Opgelost/);
+	});
+
+	it('starts the agent for a breaking change no rule finds and no one went through, and not twice', () => {
+		const { run, state, editState, commit } = world();
+		run({ drafts: {} });
+		const body = () => state().prs[0].body;
+		const { read, ...rest } = readState(body());
+		assert.equal(read, version);
+		assert.doesNotMatch(body(), /kan de linter niet vinden/);
+		commit('main', 'notes.md', (text) => `${text}Een regel.\n`, 'Iets op main');
+		assert.equal(run({ drafts: {} }).upgrade['new-places'], 'false');
+		// As a pull request stands that an agent worked for an earlier release.
+		editState((now) => (now.prs[0].body = `# Titel\n\n${stateBlock({ ...rest, read: '0.21.0' })}\n`));
+		commit('main', 'notes.md', (text) => `${text}Nog een regel.\n`, 'Nog iets op main');
+		assert.equal(run({ drafts: {} }).upgrade['new-places'], 'true');
+		assert.equal(readState(body()).read, version);
+	});
+
+	it('leaves the breaking changes to the next run when the agent did not start or did not finish', () => {
+		for (const options of [{ reach: '' }, { script: 'exit 1' }]) {
+			const { run, state } = world();
+			run({ drafts: {}, ...options });
+			assert.equal(readState(state().prs[0].body).read, undefined);
+			assert.match(state().prs[0].body, /kan de linter niet vinden/);
+		}
+	});
+
+	it('starts no agent for a project that is there already with nothing open', () => {
+		const { run, commit } = world();
+		commit('main', 'package.json', (text) => text.replace('^0.20.0', `^${version}`), 'Al bij');
+		commit('main', 'page.html', () => '<nldd-title size="2" heading-level="2" text="Aanvraag A-1042"></nldd-title>\n', 'Een plek die de fix doet');
+		const { upgrade } = run({ drafts: {} });
+		assert.deepEqual([upgrade.changed, upgrade['new-places']], ['true', 'false']);
+	});
+
+	it('refuses a command that writes a form it does not know', () => {
+		const other = mkdtempSync(join(tmpdir(), 'nldd-other-'));
+		mkdirSync(join(other, 'lint'));
+		const { bin } = JSON.parse(readFileSync(join(action, '..', 'package.json'), 'utf8'));
+		writeFileSync(join(other, 'package.json'), JSON.stringify({ version, type: 'module', bin }));
+		writeFileSync(join(other, bin.nldd), 'console.log(JSON.stringify({ format: 2 }));\n');
+		const { run, state } = world({ TEST_PACKAGE: other });
+		assert.throws(() => run({ fails: 'upgrade.sh' }), ({ stdout }) => /writes its result in format 2, and this action reads format 1/.test(stdout));
+		assert.equal(state().prs.length, 0);
 	});
 
 	it('hands a finding to the fleet in every run until an issue stands for it', () => {
@@ -371,7 +309,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 
 	it('continues an open pull request: the team\'s commit stays, the default branch comes in, nothing is forced', () => {
 		const { run, state, commit, show, git } = world();
-		run();
+		run({ drafts: {} });
 		const team = commit(BRANCH, 'page.html', (text) => text.replace(' color="inherit"', ''), 'De kleur volgt het vlak');
 		commit('main', 'notes.md', (text) => `${text}Een regel van main.\n`, 'Iets op main');
 		const { upgrade } = run();
