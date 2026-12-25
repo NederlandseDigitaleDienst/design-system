@@ -6,7 +6,7 @@
 npx @nldd/design-system@latest upgrade
 ```
 
-De opdracht upgradet naar zijn eigen versie. Wil je naar een bepaalde versie, noem die dan: `npx @nldd/design-system@0.27.1 upgrade`.
+De opdracht upgradet naar zijn eigen versie. Wil je naar een bepaalde versie, noem die dan: `npx @nldd/design-system@{{version}} upgrade`.
 
 ## Wat hij doet
 
@@ -27,7 +27,7 @@ Met `--report` schrijft de opdracht het verslag naar een bestand. Dat is de teks
 npx @nldd/design-system@latest upgrade --install full --report upgrade.md
 ```
 
-Bovenaan staat of de pull request klaar is, of wat er nog moet. Een deel dat niets te zeggen heeft, staat er niet.
+Bovenaan staat of de pull request klaar is, of wat er nog moet. Een deel dat niets te zeggen heeft, staat er niet. Raakt een brekende wijziging je project en vindt geen lintregel de plek, dan staat ze er met een vakje bij, en is de pull request pas klaar als iemand haar naliep.
 
 - **Nog te doen.** Plekken waar iemand moet kiezen. Een fout breekt iets, een waarschuwing hoort bij deze upgrade.
 - **Niet te beslissen in de bron.** De inhoud van een element komt uit een variabele. Lees de draaiende app met `--url` om te zien wat er staat.
@@ -42,10 +42,10 @@ Dat doe je zelf, of met de skill `nldd-design-upgrade` in Claude Code of Cursor.
 ```bash
 npx @nldd/design-system@latest upgrade --install full --format json > upgrade.json
 # de lijst afwerken
-npx @nldd/design-system@latest upgrade --since upgrade.json --report upgrade.md
+npx @nldd/design-system@latest upgrade --since upgrade.json --read {{version}} --report upgrade.md
 ```
 
-De tweede run verandert niets aan je project. Hij leest het opnieuw en zegt per regel hoeveel plekken er waren en hoeveel er nu zijn.
+Met `--read` zeg je tot welke versie je de brekende wijzigingen zelf hebt nagelopen. Laat het weg zolang dat niet zo is. De tweede run verandert niets aan je project. Hij leest het opnieuw en zegt per regel hoeveel plekken er waren en hoeveel er nu zijn.
 
 ## Workarounds die weg kunnen
 
@@ -71,7 +71,9 @@ Een versie is een map met een gebouwde site, of het adres van een draaiende app.
 
 De action `upgrade` draait de opdracht in je repository en opent een pull request met het verslag als tekst. Staat die pull request nog open bij een nieuwere release, dan gaat de action erop verder: `main` gaat erin, de nieuwe versie komt erbovenop, en wat jij of de agent er al deed blijft staan. Botst `main` met de branch buiten de lockfiles, dan gaat hij verder zonder `main` en zegt hij waar het conflict zit. Staat je project er al zonder deze pull request, dan sluit hij hem. Sluit je hem zelf zonder te mergen, dan vraagt hij het pas weer bij de volgende minor.
 
-Gebruik je Dependabot of Renovate, dan zet de eerste pull request in hun configuratie een uitzondering voor `@nldd/design-system`. Zij zouden alleen de versie ophogen, zonder de fixes, en een release die iets breekt zou je build breken. De andere afhankelijkheden houden ze gewoon bij. Zet dit in `.github/workflows/nldd-upgrade.yml`:
+Gebruik je Dependabot of Renovate, dan zet de eerste pull request in hun configuratie een uitzondering voor `@nldd/design-system`. Zij zouden alleen de versie ophogen, zonder de fixes, en een release die iets breekt zou je build breken. De andere afhankelijkheden houden ze gewoon bij. Stop je met de action, haal die uitzondering dan weer weg: anders hoogt niets het pakket nog op.
+
+Zet dit in `.github/workflows/nldd-upgrade.yml`:
 
 ```yaml
 on:
@@ -114,78 +116,6 @@ Wat de agent in je code verandert, draait daarna in je eigen CI, nog voordat iem
 
 Bouwt je project naar een statische site, dan komen er ook beelden van voor en na onder de pull request. De agent zoekt uit hoe je site bouwt, of je geeft het mee met `build` en `site`.
 
-### Als het designsysteem in de weg staat
-
-Soms kan een upgrade niet goed binnen wat het designsysteem biedt: na de upgrade ziet iets er slechter uit of werkt het minder, en dat is alleen met een workaround te verhelpen. Dan schrijft de agent een bevinding voor een issue op het designsysteem, zonder je app te noemen, en zegt hij of die de upgrade blokkeert.
-
-- **Een blokkerende bevinding zet de pull request op concept**, met bovenaan dat hij wacht op het designsysteem. Merge hem niet eerder.
-- **De eerste run na de release die het oplost**, zet hem weer op klaar. Tot dan staat de bevinding in de tekst van de pull request, met het issue erbij.
-- **Een bevinding die niet blokkeert**, wordt alleen gemeld.
-
-Is het issue gesloten als dubbel, dan telt het issue waar het naar verwijst.
-
-Draai je de action zelf, dan krijg je per bevinding een link die het issue ingevuld opent. Lees het na en open het. Staat je repository op de lijst van de vloot, dan doet de vloot dat voor je: zie hieronder.
-
-## Na een release, zonder dat je iets doet
-
-[De vloot van het designsysteem](https://github.com/NederlandseDigitaleDienst/design-system-fleet) kan je repository na elke release zelf een pull request sturen: binnen een dag na een release die iets kan breken, en op maandagochtend voor de kleinere releases van die week. Daarvoor installeer je de app en meld je je repository aan. De app **NLDD Designsysteem** opent die pull request, en daarom draait je eigen CI erop.
-
-### De app installeren
-
-Dit doet een eigenaar van je organisatie, één keer.
-
-1. Open [github.com/apps/nldd-designsysteem](https://github.com/apps/nldd-designsysteem) en kies **Install**.
-2. Kies je organisatie.
-3. Kies **Only select repositories** en vink de repositories aan die het designsysteem gebruiken.
-4. Kies **Install**.
-
-Een repository erbij of eraf zet je later onder de instellingen van je organisatie, bij **GitHub Apps**.
-
-### Aanmelden
-
-Zet daarna je repository op de lijst. Dat kan op twee manieren:
-
-- **Met [het formulier](https://github.com/NederlandseDigitaleDienst/design-system-fleet/issues/new?template=aanmelden.yml).** Een workflow controleert of de app op je repository staat en of je daar schrijfrechten hebt, en maakt er een pull request van.
-- **Met een eigen pull request** die een regel toevoegt aan [`fleet.json`](https://github.com/NederlandseDigitaleDienst/design-system-fleet/blob/main/fleet.json), op alfabet.
-
-Een regel ziet er zo uit:
-
-```json
-{ "repository": "jouw-organisatie/jouw-app", "agent": true }
-```
-
-| Veld | Betekenis |
-|---|---|
-| `repository` | De repository, als eigenaar/naam |
-| `agent` | Een agent werkt de lijst af voordat de pull request opengaat. Standaard niet |
-| `build` en `site` | Hoe je site bouwt vanaf een schone checkout, en naar welke map, voor beelden van voor en na |
-| `sandbox` | Met `false` kunnen de opdrachten van de agent bij de sleutel van het model. Alleen voor een repository die de beheerders vertrouwen als hun eigen |
-
-De beheerders zetten de automatische rondes aan met de variabele `NLDD_FLEET_AUTOMATIC` op de repository van de vloot. Zolang die uit staat, starten ze een ronde met de hand.
-
-Een fout in de regel faalt in je pull request, niet bij de volgende release. Afmelden is de regel weer weghalen, of de app van je repository halen.
-
-Welke repositories erop staan, zie je in [de README van de vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet#welke-repositories).
-
-### Issues voor het designsysteem
-
-Wat de agents in de hele vloot vinden, komt na elke ronde samen in één job. Die opent per probleem één issue bij het designsysteem, met het label `uit-upgrade`, en `blocking` als het een upgrade tegenhoudt. Vond een andere app hetzelfde, ook in andere woorden, dan komt het als reactie bij het issue dat er al is. Elke pull request die erop wacht, krijgt een reactie met het issue, en het issue toont die pull requests. Een issue met `blocking` krijgt voorrang bij de beheerders: zolang het openstaat, wachten upgrades erop.
-
-### Wat de app mag
-
-| Recht | Waarvoor |
-|---|---|
-| Inhoud, schrijven | De branch `nldd/design-system-upgrade` pushen, en de beelden van voor en na op `refs/nldd/pictures` |
-| Pull requests, schrijven | De pull request openen, bijwerken of sluiten, op concept zetten, en de reacties eronder |
-| Workflows, schrijven | Een versie bijwerken die in een workflow staat, zoals de versie in een `npx`-regel |
-| Metadata, lezen | Dit vraagt elke app |
-
-De app heeft geen webhook en luistert naar niets in je repository. Hij doet alleen iets na een release van het designsysteem, of als de beheerders van het designsysteem hem met de hand starten. Hij schrijft alleen op die ene branch, en je main raakt hij niet aan.
-
-De vloot is alleen voor openbare repositories, want de logs en de beelden van een ronde zijn openbaar. Een besloten repository gebruikt de action in een eigen workflow.
-
-Staat de agent aan voor je repository, dan krijgt die het token van de app niet. Hij werkt in een kloon zonder token, en de push gebeurt in een stap na hem.
-
 ### Met een eigen app
 
 Wil je liever je eigen app, gebruik dan de action in je eigen repository en geef die app mee:
@@ -197,4 +127,20 @@ Wil je liever je eigen app, gebruik dan de action in je eigen repository en geef
           app-private-key: ${{ secrets.UPGRADE_APP_KEY }}
 ```
 
-Je app vraagt dezelfde rechten als in de tabel hierboven.
+Je app vraagt schrijfrechten op **Contents**, **Pull requests** en **Workflows**. Dat laatste is voor een versie die in een workflow staat, zoals in een `npx`-regel.
+
+### Als het designsysteem in de weg staat
+
+Soms kan een upgrade niet goed binnen wat het designsysteem biedt: na de upgrade ziet iets er slechter uit of werkt het minder, en dat is alleen met een workaround te verhelpen. Dan schrijft de agent een bevinding voor een issue op het designsysteem, zonder je app te noemen, en zegt hij of die de upgrade blokkeert.
+
+- **Een blokkerende bevinding zet de pull request op concept**, met bovenaan dat hij wacht op het designsysteem. Merge hem niet eerder.
+- **De eerste run na de release die het oplost**, zet hem weer op klaar. Tot dan staat de bevinding in de tekst van de pull request, met het issue erbij.
+- **Een bevinding die niet blokkeert**, wordt alleen gemeld.
+
+Komt het probleem terug in een versie van na het sluiten, dan blokkeert de bevinding weer. Is het issue gesloten als dubbel, dan telt het issue waar het naar verwijst.
+
+Per bevinding krijg je een link die het issue ingevuld opent. Lees het na en open het.
+
+## Na een release, zonder eigen workflow
+
+Is je repository openbaar, dan kan [de vloot van het designsysteem](https://github.com/NederlandseDigitaleDienst/design-system-fleet#aanmelden) de action voor je draaien: na een release krijg je de pull request vanzelf. Een eigenaar van je organisatie installeert daarvoor de app **NLDD Designsysteem**, en je meldt de repository aan met een formulier. Wat de app mag, welke repositories meedoen en hoe je je afmeldt, staat in de README van de vloot. Een besloten repository gebruikt de action in een eigen workflow, want de logs van de vloot zijn openbaar.

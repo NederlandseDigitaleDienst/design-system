@@ -47,11 +47,11 @@ Een eventnaam die via een eigen functie loopt, zoals een hook `useEvent(ref, naa
 
 Draait je project `nldd lint` van de vastgepinde versie, dan krijg je met de upgrade ook de regels van elke versie ertussen. Dat zijn bevindingen over markup die al zo stond, naast wat de upgrade breekt. Los ze op, of neem ze bewust op in de baseline met `--update-baseline`. Een fout (`error`) los je op: die zegt dat iets niet werkt.
 
-De linter herkent de gebundelde scripts van het designsysteem, waar een build ze ook neerzet. Tot en met 0.27.1 deed hij dat alleen in een map die `dist` of `build` heet. Lint je project met zo'n versie in de buildmap zelf, of heet die map anders, dan meldt hij de stijlen van de componenten als overschrijvingen van jou. Een `"exclude"` in `.nldd-lint.json` voor de map met de bundel was daar het antwoord op, en kan na deze upgrade weg.
+De linter herkent de gebundelde scripts van het designsysteem, waar een build ze ook neerzet. Tot en met 0.34.0 deed hij dat alleen in een map die `dist` of `build` heet. Lint je project met zo'n versie in de buildmap zelf, of heet die map anders, dan meldt hij de stijlen van de componenten als overschrijvingen van jou. Een `"exclude"` in `.nldd-lint.json` voor de map met de bundel was daar het antwoord op, en kan na deze upgrade weg.
 
 ## Voor en na vergelijken
 
-`nldd compare` opent elke pagina van beide versies op 1280 en op 390 pixels breed. Per pagina die verschilt schrijft hij één beeld, met voor en na naast elkaar. Met `--label-before 0.22.0 --label-after 0.27.1` staan de versies erboven. Bij twee draaiende servers geef je ook de paden die je wilt zien.
+`nldd compare` opent elke pagina van beide versies op 1280 en op 390 pixels breed. Per pagina die verschilt schrijft hij één beeld, met voor en na naast elkaar. Met `--label-before <oude versie> --label-after <nieuwe versie>` staan de versies erboven. Bij twee draaiende servers geef je ook de paden die je wilt zien.
 
 Inhoud die alleen lager op de pagina kwam te staan, telt niet. Een pagina is pas gelijk als de twee schermafdrukken pixel voor pixel gelijk zijn.
 

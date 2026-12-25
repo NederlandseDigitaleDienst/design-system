@@ -19,7 +19,7 @@ Voor een applicatie die al op `@nldd/design-system` draait. Een nieuwe app bouw 
 npx @nldd/design-system@<doelversie> upgrade --install full --report upgrade.md
 ```
 
-De opdracht upgradet naar zijn eigen versie. Kies die één keer, bijvoorbeeld `0.27.1`, en gebruik hem in elke stap. Hij hoogt de versie op, herschrijft de lockfile, past elke fix toe die zeker is en schrijft de rest in `upgrade.md`. Nog een keer draaien mag altijd.
+De opdracht upgradet naar zijn eigen versie. Zoek de nieuwste op met `npm view @nldd/design-system version`, kies er één, en gebruik die in elke stap. Hij hoogt de versie op, herschrijft de lockfile, past elke fix toe die zeker is en schrijft de rest in `upgrade.md`. Nog een keer draaien mag altijd.
 
 Met `--install full` installeert hij ook, zonder scripts van afhankelijkheden. In een app met React en TypeScript levert dat meer op: met de typen van het project weet de linter dat `{rij.label}` tekst is.
 
@@ -39,7 +39,7 @@ Loop ook na wat de opdracht zelf aanpaste. Een fix zet losse tekst in een `<p>`;
 
 ### 3. Zoek wat de linter niet ziet
 
-Lees elke brekende wijziging in het verslag, onder "Achtergrond". Zoek bij elke wijziging die je app raakt op de oude naam, in het hele project:
+Lees elke brekende wijziging in het verslag, onder "Achtergrond". Een wijziging met een vakje vindt geen enkele regel, dus die plek vind je alleen door te zoeken. Zoek bij elke wijziging die je app raakt op de oude naam, in het hele project:
 
 - scripts die een attribuut, property of slot zetten of weghalen (`setAttribute`, `removeAttribute`, `querySelector`);
 - je eigen CSS, met selectors op een component of een token dat weg is;
@@ -89,7 +89,7 @@ Een site ging elf minors omhoog met alleen `lint --fix`, en leek klaar. De koppe
 
 ## Klaar
 
-- Het verslag heeft niets meer onder "Nog te doen" en "Niet gelezen". `nldd upgrade --since <json van de eerste run>` leest het project opnieuw zonder iets te veranderen; bewaar de eerste run daarvoor met `--format json`.
+- Het verslag heeft niets meer onder "Nog te doen" en "Niet gelezen". `nldd upgrade --since <json van de eerste run> --read <doelversie>` leest het project opnieuw zonder iets te veranderen; bewaar de eerste run daarvoor met `--format json`. `--read` zegt dat je de brekende wijzigingen hebt nagelopen, dus geef het pas als dat zo is.
 - Elke brekende wijziging die de app raakt, is verwerkt.
 - De versie is op elke plek gelijk, en `npm ls @nldd/design-system` noemt hem.
 - `nldd lint` van de doelversie vindt niets nieuws, ook niet in de gebouwde site.
