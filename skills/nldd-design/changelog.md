@@ -15,6 +15,10 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **A new icon: `brain`.** `icon="brain"` now shows this icon instead of `head-profile-with-brain`, which it was an alias of. For the head with a brain in it, use `head-profile-with-brain`, `mind` or `cognition`.
+
 ### Breaking
 
 - **`coolgray` is gone: use `neutral`.** Coolgray was the gray of the default theme only, so CSS that read it kept that gray under every other theme. `--primitives-color-neutral-*` has the same values in the default theme and follows the theme in the others. `nldd lint` reports each of these as `token-not-found` and `--fix` renames it: `--primitives-color-coolgray-0`, `--primitives-color-coolgray-25`, `--primitives-color-coolgray-50`, `--primitives-color-coolgray-75`, `--primitives-color-coolgray-100`, `--primitives-color-coolgray-150`, `--primitives-color-coolgray-200`, `--primitives-color-coolgray-250`, `--primitives-color-coolgray-300`, `--primitives-color-coolgray-350`, `--primitives-color-coolgray-400`, `--primitives-color-coolgray-450`, `--primitives-color-coolgray-500`, `--primitives-color-coolgray-550`, `--primitives-color-coolgray-600`, `--primitives-color-coolgray-650`, `--primitives-color-coolgray-700`, `--primitives-color-coolgray-750`, `--primitives-color-coolgray-800`, `--primitives-color-coolgray-850`, `--primitives-color-coolgray-900`, `--primitives-color-coolgray-925`, `--primitives-color-coolgray-950`, `--primitives-color-coolgray-975`, `--primitives-color-coolgray-1000`. A name in a script, such as `getPropertyValue('--primitives-color-coolgray-400')`, is not found: search for `coolgray` there.

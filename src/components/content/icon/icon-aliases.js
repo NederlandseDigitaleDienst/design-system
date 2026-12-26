@@ -414,7 +414,6 @@ export const aliases = {
 	'dislike': 'hand-thumbs-down',
 
 	// head-profile-with-brain
-	'brain': 'head-profile-with-brain',
 	'cognition': 'head-profile-with-brain',
 	'mind': 'head-profile-with-brain',
 
