@@ -4,7 +4,7 @@ import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import type { NLDDIconButton } from './icon-button.js';
 import './icon-button.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import '../menu/menu.js';
 import '../../layout/popover/popover.js';
 

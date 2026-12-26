@@ -1,6 +1,7 @@
 import { css } from 'lit';
-import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
-import { wrapFileName, wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
+import { wrapFileName, wrapUiText } from '../../../utilities/text-wrap.js';
 
 export const fileFieldStyles = css`
 	:host {

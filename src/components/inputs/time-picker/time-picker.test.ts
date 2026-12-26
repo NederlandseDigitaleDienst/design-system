@@ -601,7 +601,7 @@ describe('nldd-time-picker – wiel', () => {
 	});
 
 	it('kiest de waarde die in het midden tot stilstand komt', async () => {
-		// variables.css is not loaded here, so without this token the column would
+		// theme-base.css is not loaded here, so without this token the column would
 		// have no fixed height and would not scroll at all.
 		el = await fixture<NLDDTimePicker>(
 			'<nldd-time-picker value="09:30" style="--semantics-controls-md-min-size: 44px; --semantics-controls-sm-min-size: 44px"></nldd-time-picker>',

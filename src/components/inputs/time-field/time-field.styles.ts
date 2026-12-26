@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 

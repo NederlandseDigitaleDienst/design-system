@@ -4,7 +4,7 @@ import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../tes
 import type { NLDDSegmentedControl, NLDDSegmentedControlItem, SegmentedControlVariant } from './segmented-control.js';
 import type { NLDDTooltip } from '../../content/tooltip/tooltip.js';
 import './segmented-control.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 
 function radioFixture(selectedValue = 'a'): string {
 	return `

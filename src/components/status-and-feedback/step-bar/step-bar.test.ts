@@ -3,8 +3,8 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDStepBar, NLDDStepBarItem } from './step-bar.js';
 import './step-bar.js';
 import { loadTokens } from '../../../test-tokens.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 const THREE_STEPS = `
 	<nldd-step-bar>

@@ -1,6 +1,8 @@
 import { css, unsafeCSS } from 'lit';
-import { inheritedTextReset, slottedText, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
-import { scrollFade } from '../../../assets/styles/scroll-fade.js';
+import { inheritedTextReset, slottedText } from '../../../utilities/shadow-resets.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
+import { scrollFade } from '../../../utilities/scroll-fade.js';
 import { MAX_ROWS } from '../../../utilities/embedded-editor.js';
 
 export const messageComposerStyles = css`

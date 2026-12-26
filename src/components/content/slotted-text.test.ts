@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import '../../assets/styles/variables.css';
+import '../../assets/styles/theme-base.css';
 import { fixture, cleanup } from '../../test-utils.js';
 import '../lists-and-tables/cells/text-cell/text-cell.js';
 import '../lists-and-tables/cells/title-cell/title-cell.js';

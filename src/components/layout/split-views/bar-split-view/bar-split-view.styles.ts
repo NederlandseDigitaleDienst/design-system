@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { surfaceContent } from '../../../../assets/styles/shadow-resets.js';
+import { surfaceContent } from '../../../../utilities/surface-content.js';
 
 export const barSplitViewStyles = css`
 	:host {

@@ -1,6 +1,7 @@
 import { css } from 'lit';
-import { inheritedTextReset, surfaceContent } from '../../../assets/styles/shadow-resets.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
 
 export const admonitionStyles = css`
 	:host {

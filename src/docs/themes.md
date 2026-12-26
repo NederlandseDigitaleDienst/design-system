@@ -7,14 +7,14 @@ Een thema bepaalt de accentkleur van je dienst. Je kiest die uit de kleuren van 
 Importeer het gewenste thema en voeg het bijbehorende attribuut toe aan het `<html>`-element:
 
 ```js
-import '@nldd/design-system/themes/geel.css';
+import '@nldd/design-system/styles/themes/geel';
 ```
 
 ```html
 <html lang="nl" data-nldd-theme="geel">
 ```
 
-Wil je bezoekers tijdens het gebruik van thema laten wisselen? Importeer dan `@nldd/design-system/themes`. Dat bestand bevat alle thema's. Met een ander attribuut wissel je het thema van de hele pagina, zonder de pagina opnieuw te laden.
+Wil je bezoekers tijdens het gebruik van thema laten wisselen? Importeer dan `@nldd/design-system/styles/themes/all`. Dat bestand bevat alle thema's. Met een ander attribuut wissel je het thema van de hele pagina, zonder de pagina opnieuw te laden.
 
 Zet het attribuut op `<html>`, niet op `nldd-shell`. Een sheet, popover of dialoog hangt aan `<body>` en valt daardoor buiten de shell. Die onderdelen zouden het thema anders missen. Een thema geldt dus voor de hele website, niet voor een deel van de pagina.
 
@@ -84,6 +84,17 @@ Banners zijn bij deze drie thema's neutraal. Een tag met `color="accent"` heeft 
 Elk thema heeft een eigen grijsschaal. Bij koele kleuren (blauw, paars, violet, roze en groen) krijgt het grijs een subtiele tint van de themakleur. De verzadiging daarvan is de helft van die van het standaardgrijs.
 
 Bij warme kleuren, van rood tot mosgroen, blijft het grijs neutraal. Een warme grijstint kan namelijk bruin lijken. De helderheid van elke stap blijft gelijk aan die van het standaardgrijs. Daardoor blijven ook de contrasten gelijk.
+
+Gebruik in je eigen CSS altijd `--primitives-color-neutral-*`. Die naam geeft in elk thema het juiste grijs.
+
+## Gebruik de kleurschalen in je eigen build
+
+Genereer je zelf tokens, bijvoorbeeld voor een statische website? Dan staan de kleurschalen van alle thema's in twee bestanden:
+
+1. **`@nldd/design-system/styles/colors/accent`**: de accentkleur van elk thema, zoals `--primitives-color-geel-500`.
+2. **`@nldd/design-system/styles/colors/neutral`**: het grijs van elk thema, zoals `--primitives-color-geel-neutral-500`. Het grijs van het standaardthema heet `lintblauw-neutral`.
+
+In een app die de componenten gebruikt, heb je deze bestanden niet nodig.
 
 ## Deze kleuren veranderen niet mee
 

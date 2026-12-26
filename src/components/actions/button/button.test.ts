@@ -5,9 +5,9 @@ import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../tes
 import type { NLDDButton } from './button.js';
 import './button.js';
 import '../button-group/button-group.js';
-import '../../../assets/styles/variables.css';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import '../../../assets/styles/theme-base.css';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 import '../menu/menu.js';
 import '../../forms/form/form.js';
 import '../../layout/popover/popover.js';

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../test-utils.js';
-import './variables.css';
+import './theme-base.css';
 import '../../components/actions/button/button.js';
 import '../../components/inputs/text-field/text-field.js';
 import '../../components/content/icon/icon.js';

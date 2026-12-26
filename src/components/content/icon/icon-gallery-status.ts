@@ -14,7 +14,7 @@
 // days old, which is what the label is for. A date rather than a rolling window
 // so the sets only move when someone recomputes them.
 //
-//   git log --since=2026-11-11T00:00 --reverse --find-renames --name-status --format= \
+//   git log --since=2026-12-01T00:00 --reverse --find-renames --name-status --format= \
 //     -- src/components/content/icon/icons
 //
 // A commit that rewrites every file without changing a drawing would make the
@@ -44,34 +44,18 @@ export const NEW_ICONS = new Set([
 	'arrow-turn-up-right',
 	'bird',
 	'bird-light',
-	'business-suitcase-light',
-	'component',
-	'cookie',
-	'file-csv',
-	'foundation-light',
-	'languages',
-	'laptop',
-	'laptop-mobile',
-	'lightbulb-circle',
-	'lightbulb-circle-filled',
+	'brain',
 	'microphone-filled',
 	'mobile',
 	'phone-horn',
-	'seal',
-	'seal-filled',
-	'wi-fi',
 ]);
 
 export const UPDATED_ICONS = new Set([
-	'business-suitcase',
 	'calendar-event',
-	'color-chart',
 	'desk-with-screen',
 	'lightbulb',
+	'lightbulb-circle',
+	'lightbulb-circle-filled',
 	'radar',
-	'screwdriver-wrench',
-	'seal-check-mark',
-	'seal-star',
 	'slider-horizontal-3',
-	'wrench',
 ]);

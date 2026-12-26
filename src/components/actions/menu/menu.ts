@@ -12,8 +12,8 @@ import { isKeyboardMode, isTouchMode } from '../../../utilities/input-modality.j
 import { FocusReturn } from '../../../utilities/focus-return.js';
 import { ancestorsAcross } from '../../../utilities/ancestor-walk.js';
 import { OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
+import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { NLDDMenuItem } from './menu-item.js';
 import { MenuPointerController, menuElementFromPoint } from './menu.pointer.js';

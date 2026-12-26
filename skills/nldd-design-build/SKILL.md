@@ -92,7 +92,7 @@ Gebruikt de site een thema, neem dan de favicon en het touch icon van dat thema:
 
 Het logo, het lint en de huisstijlkleuren vallen onder dezelfde voorwaarden als RijksSans: uitsluitend voor de Rijksoverheid en partijen die in haar opdracht werken. Het rijkswapen mag alleen samen met het lint worden gebruikt. Zie [`NOTICES.md`](https://github.com/NederlandseDigitaleDienst/design-system/blob/main/NOTICES.md).
 
-RijksSans is uitsluitend bestemd voor publicaties van de Rijksoverheid en voor partijen die in opdracht van het Rijk werken. De voorwaarden staan in [`NOTICES.md`](https://github.com/NederlandseDigitaleDienst/design-system/blob/main/NOTICES.md). Bouw je iets daarbuiten, importeer dan **`@nldd/design-system/styles/open-font`** in plaats van `/styles`. Dat is dezelfde stylesheet met Inter in plaats van RijksSans. Inter is afgesteld op de x-hoogte van RijksSans, dus de typeschaal en de componenten kloppen ermee. `/styles/system-font` is een verouderde naam voor dezelfde stylesheet en verdwijnt na 1 maart 2027.
+RijksSans is uitsluitend bestemd voor publicaties van de Rijksoverheid en voor partijen die in opdracht van het Rijk werken. De voorwaarden staan in [`NOTICES.md`](https://github.com/NederlandseDigitaleDienst/design-system/blob/main/NOTICES.md). Bouw je iets daarbuiten, importeer dan **`@nldd/design-system/styles/open-font`** in plaats van `/styles`. Dat is dezelfde stylesheet met Inter in plaats van RijksSans. Inter is afgesteld op de x-hoogte van RijksSans, dus de typeschaal en de componenten kloppen ermee.
 
 Wil je toch een eigen letter, overschrijf dan de 2 familievariabelen. Een `@font-face` waar niets naar verwijst, wordt niet gedownload, dus Inter komt de pagina dan niet binnen. De componenten zijn afgestemd op RijksSans en Inter, dus of een andere letter past, moet je zelf beoordelen.
 
@@ -131,7 +131,7 @@ Een key is taal, geen inhoud. Moet één knop iets anders zeggen dan een andere 
 Een thema kiest de accentkleur, uit de kleuren van de Rijkshuisstijl. Lintblauw is de standaard en heeft geen thema nodig. Importeer het thema en zet het attribuut op `<html>`, niet op `nldd-shell`, want overlays hangen aan `<body>`:
 
 ```js
-import '@nldd/design-system/themes/geel.css';   // of '@nldd/design-system/themes' voor alle thema's
+import '@nldd/design-system/styles/themes/geel';   // of '@nldd/design-system/styles/themes/all' voor alle thema's
 ```
 
 ```html

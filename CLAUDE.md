@@ -45,6 +45,10 @@ src/components/{categorie}/{naam}/
 
 Wat meer componenten delen, staat in `src/utilities/`, elk in één bestand en zonder submappen. De naam begint met het onderwerp, zodat bestanden over hetzelfde bij elkaar staan: `focus-defer.ts` en `focus-return.ts`, `form-owner.ts`, `markdown-from-html.ts` en `markdown-escape.ts`, `codemirror-input.ts`. De functie erin houdt de naam die in code het best leest (`deferFocus`, `sanitizeUrl`). De importregel toont ze allebei.
 
+Ook CSS die componenten in hun eigen stijlen opnemen staat hier, op onderwerp: `shadow-resets.ts`, `surface-content.ts`, `visually-hidden.ts`, `text-wrap.ts`, `scroll-fade.ts`. Een utility mag naast CSS ook code leveren, zoals de controller in `scroll-fade.ts`.
+
+In `src/assets/styles/` staan alleen de stylesheets die het pakket meelevert: de tokens in `theme-base.css`, de kleurschalen in `colors/`, de fonts in `fonts/`, de thema's in `themes/` en wat over de hele pagina gaat (de reset en de FOUC-guard) in `document/`.
+
 ## CSS Variabelen
 
 ### Structuur
@@ -53,15 +57,15 @@ Wat meer componenten delen, staat in `src/utilities/`, elk in één bestand en z
 |------|--------|--------------|
 | **Primitives** | `--primitives-*` | Basiswaarden (kleuren, spacing, typografie) |
 | **Semantics** | `--semantics-*` | Betekenisvolle variabelen (buttons, controls, surfaces) |
-| **Context** | `--context-*` | Wat een oppervlak doorgeeft aan wat erop staat. Tien ervan zijn API en hebben een default op `:root` in `variables.css` (achtergrond, tekst, secondary, vier statuskleuren en drie linkkleuren); de rest is bedrading tussen componenten |
+| **Context** | `--context-*` | Wat een oppervlak doorgeeft aan wat erop staat. Tien ervan zijn API en hebben een default op `:root` in `theme-base.css` (achtergrond, tekst, secondary, vier statuskleuren en drie linkkleuren); de rest is bedrading tussen componenten |
 | **Component** | `--components-*` | Waarden van één component die een thema moet kunnen zetten (`--components-badge-accent-background-color`). Alleen gelezen door dat component |
 | **Lokaal** | `--_{component}-*` | Interne variabelen van één component (`--_button-background-color`). Niet voor extern gebruik |
 
 Wat één component nodig heeft, staat als lokale variabele in zijn eigen `:host`; wat meer componenten delen, is een semantics-token. Een lokale variabele mag naar een semantics- of een primitives-token wijzen, verderop in de stijlen gebruik je alleen de lokale variabele. Wil iemand een component anders, dan is dat een issue en geen override.
 
-De enige uitzondering is een waarde van één component die een thema moet kunnen zetten. Een thema bereikt alleen `:root`, niet de stijlen van een component. Zo'n waarde wordt een `--components-{component}-*`-token in `variables.css`, onder `# Components`. Alleen dat component leest hem. Het is geen terugkeer van de oude componentlaag: die was er om componenten van buitenaf te overschrijven, deze laag is er alleen voor thema's.
+De enige uitzondering is een waarde van één component die een thema moet kunnen zetten. Een thema bereikt alleen `:root`, niet de stijlen van een component. Zo'n waarde wordt een `--components-{component}-*`-token in `theme-base.css`, onder `# Components`. Alleen dat component leest hem. Het is geen terugkeer van de oude componentlaag: die was er om componenten van buitenaf te overschrijven, deze laag is er alleen voor thema's.
 
-Een component dat een eigen achtergrond schildert, zet `--context-background-color` en daarnaast de tekstkleuren met `${surfaceContent}` uit `shadow-resets.ts`, of met eigen waarden als de tekst op dat vlak anders is (de hero, de tooltip). Elke regel die `color` zet (een knop, een tag, een geselecteerde rij, een label), zet `--context-content-color` in dezelfde regel, met dezelfde waarde; `validate:styles` faalt als dat ontbreekt. Uitgezonderd zijn `inherit`, `currentColor` en de systeemkleuren van forced colors. Geeft een regel bewust niets door, dan zegt hij dat met `/* No context: <reden> */` (het icoon, dat de context zelf leest). Wat erin staat leest de context: tekst (`nldd-text`, `nldd-title`, `nldd-rich-text`, de cells), de spinner, `color="content"` op badge, avatar en de controls, en de functionele kleuren van `nldd-icon`. Zo dwingt het designsysteem zijn tekstkleur af, en begint elk vlak weer bij de standaard. De tien hebben een default, dus een fallback is niet nodig.
+Een component dat een eigen achtergrond schildert, zet `--context-background-color` en daarnaast de tekstkleuren met `${surfaceContent}` uit `surface-content.ts`, of met eigen waarden als de tekst op dat vlak anders is (de hero, de tooltip). Elke regel die `color` zet (een knop, een tag, een geselecteerde rij, een label), zet `--context-content-color` in dezelfde regel, met dezelfde waarde; `validate:styles` faalt als dat ontbreekt. Uitgezonderd zijn `inherit`, `currentColor` en de systeemkleuren van forced colors. Geeft een regel bewust niets door, dan zegt hij dat met `/* No context: <reden> */` (het icoon, dat de context zelf leest). Wat erin staat leest de context: tekst (`nldd-text`, `nldd-title`, `nldd-rich-text`, de cells), de spinner, `color="content"` op badge, avatar en de controls, en de functionele kleuren van `nldd-icon`. Zo dwingt het designsysteem zijn tekstkleur af, en begint elk vlak weer bij de standaard. De tien hebben een default, dus een fallback is niet nodig.
 
 Links lezen `--context-link-color` en zijn hover- en active-kleur. Een vlak waarop het linkblauw niet leest (de accent-hero, de tooltip, een highlighted rij), zet ze met `${linksFollowContent}` in dezelfde regel als `--context-content-color`: de link krijgt dan in elke toestand de tekstkleur. Een variant die weer een gewoon vlak is, zet ze terug met `${defaultLinks}`, dat ook in `${surfaceContent}` zit. Zet altijd alle drie: wie er één zet, krijgt bij hover het blauw van `:root` terug, en `nldd lint` meldt dat in de CSS van een app als `link-context-needs-states`.
 
@@ -71,17 +75,17 @@ Een custom property erft door shadow boundaries heen, naar alles wat in de flat 
 
 CSS variabelen worden gevalideerd tijdens de build (`npm run validate:styles`):
 
-- `--context-*` — Niet gevalideerd. De tien met een default in variables.css en die een component documenteert met `@cssprop` (`--context-inset-top` op `nldd-page`) zijn tokens voor `nldd lint`; elke andere in `src/` is bedrading.
+- `--context-*` — Niet gevalideerd. De tien met een default in theme-base.css en die een component documenteert met `@cssprop` (`--context-inset-top` op `nldd-page`) zijn tokens voor `nldd lint`; elke andere in `src/` is bedrading.
   - Een app die bedrading leest of zet, krijgt `internal-context-no-use`. Een nieuwe context-variabele die apps mogen lezen of zetten, krijgt dus een `@cssprop` bij het component dat hem leest of zet, en een regel in de changelog
 - `--_*` — Gevalideerd binnen dezelfde componentmap, en het voorvoegsel moet van een component in die map zijn
-- `--components-*` — Gevalideerd tegen variables.css, en het voorvoegsel moet van een component in die map zijn
-- `--primitives-*`, `--semantics-*` — Gevalideerd tegen variables.css
+- `--components-*` — Gevalideerd tegen theme-base.css, en het voorvoegsel moet van een component in die map zijn
+- `--primitives-*`, `--semantics-*` — Gevalideerd tegen theme-base.css
 
 Geen fallbacks. CI faalt als variabelen ontbreken.
 
 ### Een token weghalen
 
-Een token dat uit `variables.css` verdwijnt, breekt elke stylesheet van een app die hem noemt, en de browser zegt niets: de declaratie valt weg. `npm run generate:lint-data` (onderdeel van `generate:cem`) zet elk verdwenen token in `src/assets/styles/removed-tokens.json`, met de laatste versie die hem had. Heeft hij een opvolger, voeg dan `"use"` toe; `nldd lint` noemt die dan in zijn melding en `--fix` hernoemt hem. Een `use` is dus alleen een token met dezelfde betekenis, en hij moet zelf nog bestaan (een test in `lint/lint.test.mjs` bewaakt dat). `validate:changelog` faalt zolang de komende release een verdwenen token niet noemt; zet hem onder `### Breaking`.
+Een token dat uit `theme-base.css` verdwijnt, breekt elke stylesheet van een app die hem noemt, en de browser zegt niets: de declaratie valt weg. `npm run generate:lint-data` (onderdeel van `generate:cem`) zet elk verdwenen token in `src/assets/styles/removed-tokens.json`, met de laatste versie die hem had. Heeft hij een opvolger, voeg dan `"use"` toe; `nldd lint` noemt die dan in zijn melding en `--fix` hernoemt hem. Een `use` is dus alleen een token met dezelfde betekenis, en hij moet zelf nog bestaan (een test in `lint/lint.test.mjs` bewaakt dat). `validate:changelog` faalt zolang de komende release een verdwenen token niet noemt; zet hem onder `### Breaking`.
 
 Een vertaalkey gaat net zo: verdwijnt hij uit een `.i18n.ts`, dan zet `generate:lint-data` hem in `src/translations/removed-keys.json`. Voeg `"use"` toe als hij een nieuwe naam heeft, dan noemt `nldd lint` die bij een `translations`-attribuut met de oude key.
 

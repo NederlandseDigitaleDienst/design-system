@@ -48,7 +48,7 @@ import { multiLineTextFieldTemplate } from './multi-line-text-field.template.js'
 import type { Keyboard, EnterKey } from '../text-field/text-field.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
-import { ScrollFadeController } from '../../../assets/styles/scroll-fade.js';
+import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';

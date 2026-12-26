@@ -40,7 +40,7 @@ import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../../utilities/custom-element.js';
 import { barSplitViewStyles } from './bar-split-view.styles.js';
 import { barSplitViewTemplate } from './bar-split-view.template.js';
-import { breakpointPx, rootFontSize } from '../../../../assets/styles/breakpoints.js';
+import { breakpointPx, rootFontSize } from '../../../../utilities/breakpoints.js';
 import { ScrollModeController } from '../../../../utilities/scroll-mode-controller.js';
 import { reflectNonDefault } from '../../../../utilities/attribute-reflect.js';
 import { LayoutPass, sharedResizeObserver } from '../../../../utilities/layout-pass.js';

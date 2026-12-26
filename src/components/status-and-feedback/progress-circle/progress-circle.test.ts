@@ -4,11 +4,11 @@ import type { NLDDProgressCircle } from './progress-circle.js';
 import { INDETERMINATE_TRANSITION_MS } from './progress-circle.js';
 import { getStrokeWidthPx, getBorderErodeRadius } from './progress-circle.template.js';
 import { progressCircleStyles } from './progress-circle.styles.js';
-import variablesCss from '../../../assets/styles/variables.css?raw';
+import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import './progress-circle.js';
 import { loadTokens } from '../../../test-tokens.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 describe('nldd-progress-circle', () => {
 	let el: HTMLElement;
@@ -345,7 +345,7 @@ describe('nldd-progress-circle-segment-indicator', () => {
 		// token from the raw CSS source so we don't depend on the global
 		// stylesheet being loaded).
 		const match = /--primitives-transition-duration-slow\s*:\s*(\d+)ms/.exec(variablesCss);
-		expect(match, 'token declaration not found in variables.css').not.toBeNull();
+		expect(match, 'token declaration not found in theme-base.css').not.toBeNull();
 		const tokenMs = Number(match![1]);
 		expect(tokenMs).toBe(INDETERMINATE_TRANSITION_MS);
 	});

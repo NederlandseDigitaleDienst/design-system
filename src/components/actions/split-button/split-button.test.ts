@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import './split-button.js';
 import '../../actions/menu/menu.js';
 

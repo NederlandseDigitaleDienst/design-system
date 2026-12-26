@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import type { NLDDButtonBar } from './button-bar.js';
 import './button-bar.js';
 import '../button/button.js';

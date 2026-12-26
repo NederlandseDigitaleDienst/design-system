@@ -123,7 +123,7 @@ describe('nldd-button-group – gestapeld', () => {
 		const knop = el.querySelector('nldd-button')! as HTMLElement;
 		const icoonknop = el.querySelector('nldd-icon-button')! as HTMLElement;
 		await waitForUpdate(icoonknop);
-		// Het contract, niet de pixels: zonder variables.css heeft een icoonknop
+		// Het contract, niet de pixels: zonder theme-base.css heeft een icoonknop
 		// in deze omgeving geen eigen maat, dus meten zegt hier niets.
 		expect(getComputedStyle(knop).width).toBe('320px');
 		// Een kolom rekt zijn items vanzelf over de volle breedte; dit houdt de
