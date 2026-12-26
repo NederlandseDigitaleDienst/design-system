@@ -41,7 +41,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 // Configuration
 const STYLES_FILES = [
   path.join(ROOT_DIR, 'src/assets/styles/variables.css'),
-  path.join(ROOT_DIR, 'src/assets/styles/colors.generated.css'),
+  path.join(ROOT_DIR, 'src/assets/styles/colors/accent.generated.css'),
 ];
 const COMPONENTS_DIR = path.join(ROOT_DIR, 'src/components');
 

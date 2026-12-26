@@ -1,6 +1,6 @@
 [
-	{ "name": "coolgray",      "hex": "#64748B", "neutral": true },
 	{ "name": "lintblauw",     "hex": "#154273" },
+	{ "name": "lintblauw-neutral", "hex": "#64748B", "neutral": true },
 	{ "name": "donkerblauw",   "hex": "#01689B" },
 	{ "name": "hemelblauw",    "hex": "#007BC7" },
 	{ "name": "lichtblauw",    "hex": "#8FCAE7" },

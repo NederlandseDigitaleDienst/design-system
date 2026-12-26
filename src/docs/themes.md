@@ -85,6 +85,17 @@ Elk thema heeft een eigen grijsschaal. Bij koele kleuren (blauw, paars, violet, 
 
 Bij warme kleuren, van rood tot mosgroen, blijft het grijs neutraal. Een warme grijstint kan namelijk bruin lijken. De helderheid van elke stap blijft gelijk aan die van het standaardgrijs. Daardoor blijven ook de contrasten gelijk.
 
+Gebruik in je eigen CSS altijd `--primitives-color-neutral-*`. Die naam geeft in elk thema het juiste grijs.
+
+## Gebruik de kleurschalen in je eigen build
+
+Genereer je zelf tokens, bijvoorbeeld voor een statische website? Dan staan de kleurschalen van alle thema's in twee bestanden:
+
+1. **`@nldd/design-system/styles/colors/accent`**: de accentkleur van elk thema, zoals `--primitives-color-geel-500`.
+2. **`@nldd/design-system/styles/colors/neutral`**: het grijs van elk thema, zoals `--primitives-color-geel-neutral-500`. Het grijs van het standaardthema heet `lintblauw-neutral`.
+
+In een app die de componenten gebruikt, heb je deze bestanden niet nodig.
+
 ## Deze kleuren veranderen niet mee
 
 - Het lint en het logo.

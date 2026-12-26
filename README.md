@@ -184,7 +184,7 @@ CSS variabelen zijn georganiseerd in vijf lagen:
 --_button-group-sm-gap: var(--primitives-space-6);
 ```
 
-De kleurpaletten staan in `src/assets/styles/colors.generated.css` en worden gegenereerd; de accent-laag wijst naar een van die paletten, zodat één regel de huisstijlkleur van het hele systeem bepaalt.
+De kleurschalen worden gegenereerd en staan in `src/assets/styles/colors/`: `accent.generated.css` met de accentkleur van elk thema, en `neutral.generated.css` met het grijs van elk thema. De accent-laag wijst naar een van die accentkleuren, zodat één regel de huisstijlkleur van het hele systeem bepaalt. Gebruik in een app altijd `--primitives-color-neutral-*` voor grijs, want dat volgt het thema. Genereer je zelf tokens uit de schalen, importeer dan `@nldd/design-system/styles/colors/accent` en `@nldd/design-system/styles/colors/neutral`.
 
 ## Feedback en verzoeken
 

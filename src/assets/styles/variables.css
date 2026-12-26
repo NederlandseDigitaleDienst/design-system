@@ -2,7 +2,7 @@
  * NLDD Designsysteem — CSS custom properties
  */
 
-@import "./colors.generated.css";
+@import "./colors/accent.generated.css";
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-scheme="light"]) {
@@ -23,37 +23,38 @@
 
 	/* ## Functional Colors */
 
-	/* Descriptive palettes live in colors.generated.css.
-	 * Each functional role points at a descriptive palette; override these
-	 * aliases at :root level to theme the whole system. */
+	/* The accent scales live in colors/accent.generated.css, and each functional
+	 * role but neutral points at one. A theme sets accent and neutral. */
 
 	/* ### Neutral */
 
-	--primitives-color-neutral-0: var(--primitives-color-coolgray-0);
-	--primitives-color-neutral-25: var(--primitives-color-coolgray-25);
-	--primitives-color-neutral-50: var(--primitives-color-coolgray-50);
-	--primitives-color-neutral-75: var(--primitives-color-coolgray-75);
-	--primitives-color-neutral-100: var(--primitives-color-coolgray-100);
-	--primitives-color-neutral-150: var(--primitives-color-coolgray-150);
-	--primitives-color-neutral-200: var(--primitives-color-coolgray-200);
-	--primitives-color-neutral-250: var(--primitives-color-coolgray-250);
-	--primitives-color-neutral-300: var(--primitives-color-coolgray-300);
-	--primitives-color-neutral-350: var(--primitives-color-coolgray-350);
-	--primitives-color-neutral-400: var(--primitives-color-coolgray-400);
-	--primitives-color-neutral-450: var(--primitives-color-coolgray-450);
-	--primitives-color-neutral-500: var(--primitives-color-coolgray-500);
-	--primitives-color-neutral-550: var(--primitives-color-coolgray-550);
-	--primitives-color-neutral-600: var(--primitives-color-coolgray-600);
-	--primitives-color-neutral-650: var(--primitives-color-coolgray-650);
-	--primitives-color-neutral-700: var(--primitives-color-coolgray-700);
-	--primitives-color-neutral-750: var(--primitives-color-coolgray-750);
-	--primitives-color-neutral-800: var(--primitives-color-coolgray-800);
-	--primitives-color-neutral-850: var(--primitives-color-coolgray-850);
-	--primitives-color-neutral-900: var(--primitives-color-coolgray-900);
-	--primitives-color-neutral-925: var(--primitives-color-coolgray-925);
-	--primitives-color-neutral-950: var(--primitives-color-coolgray-950);
-	--primitives-color-neutral-975: var(--primitives-color-coolgray-975);
-	--primitives-color-neutral-1000: var(--primitives-color-coolgray-1000);
+	/* The values of lintblauw-neutral in colors/neutral.generated.css; themes.test.mjs holds them equal. */
+
+	--primitives-color-neutral-0: light-dark(oklch(1.000 0.000 0.0), oklch(0.000 0.000 0.0)); /* light: #FFFFFF | dark: #000000 */
+	--primitives-color-neutral-25: light-dark(oklch(0.974 0.004 257.4), oklch(0.158 0.009 257.4)); /* light: #F5F6F9 | dark: #0B0D10 */
+	--primitives-color-neutral-50: light-dark(oklch(0.947 0.007 257.4), oklch(0.201 0.011 257.4)); /* light: #EBEEF2 | dark: #13171B */
+	--primitives-color-neutral-75: light-dark(oklch(0.923 0.009 257.4), oklch(0.234 0.013 257.4)); /* light: #E2E6EB | dark: #1A1E24 */
+	--primitives-color-neutral-100: light-dark(oklch(0.898 0.011 257.4), oklch(0.261 0.015 257.4)); /* light: #D9DEE5 | dark: #20252B */
+	--primitives-color-neutral-150: light-dark(oklch(0.850 0.015 257.4), oklch(0.307 0.018 257.4)); /* light: #C8CED8 | dark: #2A3038 */
+	--primitives-color-neutral-200: light-dark(oklch(0.804 0.019 257.4), oklch(0.348 0.020 257.4)); /* light: #B7C0CC | dark: #333A45 */
+	--primitives-color-neutral-250: light-dark(oklch(0.762 0.023 257.4), oklch(0.385 0.023 257.4)); /* light: #A9B2C0 | dark: #3C4450 */
+	--primitives-color-neutral-300: light-dark(oklch(0.719 0.026 257.4), oklch(0.421 0.026 257.4)); /* light: #9AA5B5 | dark: #454E5B */
+	--primitives-color-neutral-350: light-dark(oklch(0.678 0.030 257.4), oklch(0.457 0.029 257.4)); /* light: #8C99AA | dark: #4D5867 */
+	--primitives-color-neutral-400: light-dark(oklch(0.639 0.033 257.4), oklch(0.491 0.032 257.4)); /* light: #7F8DA0 | dark: #556273 */
+	--primitives-color-neutral-450: light-dark(oklch(0.600 0.037 257.4), oklch(0.529 0.036 257.4)); /* light: #738197 | dark: #5E6C81 */
+	--primitives-color-neutral-500: light-dark(oklch(0.563 0.040 257.4), oklch(0.563 0.040 257.4)); /* light: #67778D | dark: #67778D */
+	--primitives-color-neutral-550: light-dark(oklch(0.529 0.036 257.4), oklch(0.600 0.037 257.4)); /* light: #5E6C81 | dark: #738197 */
+	--primitives-color-neutral-600: light-dark(oklch(0.491 0.032 257.4), oklch(0.639 0.033 257.4)); /* light: #556273 | dark: #7F8DA0 */
+	--primitives-color-neutral-650: light-dark(oklch(0.457 0.029 257.4), oklch(0.678 0.030 257.4)); /* light: #4D5867 | dark: #8C99AA */
+	--primitives-color-neutral-700: light-dark(oklch(0.421 0.026 257.4), oklch(0.719 0.026 257.4)); /* light: #454E5B | dark: #9AA5B5 */
+	--primitives-color-neutral-750: light-dark(oklch(0.385 0.023 257.4), oklch(0.762 0.023 257.4)); /* light: #3C4450 | dark: #A9B2C0 */
+	--primitives-color-neutral-800: light-dark(oklch(0.348 0.020 257.4), oklch(0.804 0.019 257.4)); /* light: #333A45 | dark: #B7C0CC */
+	--primitives-color-neutral-850: light-dark(oklch(0.307 0.018 257.4), oklch(0.850 0.015 257.4)); /* light: #2A3038 | dark: #C8CED8 */
+	--primitives-color-neutral-900: light-dark(oklch(0.261 0.015 257.4), oklch(0.898 0.011 257.4)); /* light: #20252B | dark: #D9DEE5 */
+	--primitives-color-neutral-925: light-dark(oklch(0.234 0.013 257.4), oklch(0.923 0.009 257.4)); /* light: #1A1E24 | dark: #E2E6EB */
+	--primitives-color-neutral-950: light-dark(oklch(0.201 0.011 257.4), oklch(0.947 0.007 257.4)); /* light: #13171B | dark: #EBEEF2 */
+	--primitives-color-neutral-975: light-dark(oklch(0.158 0.009 257.4), oklch(0.974 0.004 257.4)); /* light: #0B0D10 | dark: #F5F6F9 */
+	--primitives-color-neutral-1000: light-dark(oklch(0.000 0.000 0.0), oklch(1.000 0.000 0.0)); /* light: #000000 | dark: #FFFFFF */
 
 	/* ### Accent */
 
@@ -195,7 +196,6 @@
 	--primitives-color-mark-975: var(--primitives-color-donkergeel-975);
 	--primitives-color-mark-1000: var(--primitives-color-donkergeel-1000);
 
-	--primitives-color-reference-coolgray: #64748b;
 	--primitives-color-reference-lintblauw: #154273;
 	--primitives-color-reference-paars: #42145f;
 	--primitives-color-reference-violet: #a90061;

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import variablesCss from './variables.css?raw';
-import colorsCss from './colors.generated.css?raw';
+import colorsCss from './colors/accent.generated.css?raw';
 import resetCss from './document-reset.css?raw';
 import '../../components/layout/shell/shell.js';
 

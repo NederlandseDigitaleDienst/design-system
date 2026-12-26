@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import variablesCss from '../../../assets/styles/variables.css?raw';
-import colorsCss from '../../../assets/styles/colors.generated.css?raw';
+import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import { fixture, cleanup, waitForUpdate, until } from '../../../test-utils.js';
 import { groupForOverflow } from './toolbar.js';
 import { spacerZeros } from './toolbar.layout.js';

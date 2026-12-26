@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
 import variablesCss from '../../../assets/styles/variables.css?raw';
-import colorsCss from '../../../assets/styles/colors.generated.css?raw';
+import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import dropdownCss from './dropdown.css?raw';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import { NLDDDropdown } from './dropdown.js';

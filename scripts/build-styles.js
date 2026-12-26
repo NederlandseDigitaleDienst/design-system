@@ -27,7 +27,8 @@ const GLOBAL = [
 
 /** Shipped to dist/css on their own, without an entry that imports them. */
 const STANDALONE = [
-	`${styles}/colors.generated.css`,
+	`${styles}/colors/accent.generated.css`,
+	`${styles}/colors/neutral.generated.css`,
 	`${styles}/themes.css`,
 ];
 

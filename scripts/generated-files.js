@@ -17,7 +17,7 @@
 export const GENERATED = [
 	{
 		script: 'generate:colors',
-		files: ['src/assets/styles/colors.generated.css'],
+		files: ['src/assets/styles/colors'],
 		check: 'pr',
 	},
 	{

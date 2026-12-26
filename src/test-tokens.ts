@@ -1,5 +1,5 @@
 import variablesCss from './assets/styles/variables.css?raw';
-import colorsCss from './assets/styles/colors.generated.css?raw';
+import colorsCss from './assets/styles/colors/accent.generated.css?raw';
 
 /**
  * Loads the design tokens into the test document, which does not have them:
