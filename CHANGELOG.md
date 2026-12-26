@@ -21,6 +21,7 @@ here; consult the commit history if you need that level of detail.
 - **`@nldd/design-system/styles/tokens` is gone.** It was the tokens with RijksSans and JetBrains Mono. Import `@nldd/design-system/styles`, or `styles/theme-base`, `styles/fonts/rijksoverheid` and `styles/fonts/jetbrains-mono`. No rule: the linter does not read your imports. A build stops on the old path; search for `styles/tokens`.
 - **`@nldd/design-system/styles/system-font` is gone**, earlier than the 1 March 2027 it was announced for. `@nldd/design-system/styles/open-font` is the same stylesheet. No rule: the linter does not read your imports. A build stops on the old path; search for `styles/system-font`.
 - **The themes are now under `/styles`, as every other stylesheet**: `@nldd/design-system/themes/geel.css` is `@nldd/design-system/styles/themes/geel`, without `.css`, and `@nldd/design-system/themes` is `@nldd/design-system/styles/themes/all`. No rule: the linter does not read your imports. A build stops on the old path; search for `design-system/themes`.
+- **The files in `dist/css` moved**, for a template or a Dockerfile that reads them by path. `variables.css` is `theme-base.css`, `tokens.css` is gone, `themes.css` is `themes/all.css`, `colors.generated.css` is `colors/accent.generated.css`, `document-reset.css` and `fouc.css` are `document/reset.css` and `document/fouc.css`, and `rijksoverheid-fonts.css`, `inter-font.css` and `jetbrains-mono-font.css` are `fonts/rijksoverheid.css`, `fonts/inter.css` and `fonts/jetbrains-mono.css`. `global.css`, `global-open-font.css` and `themes/geel.css` stay where they are. No rule: the linter does not read paths in a template or a Dockerfile. Search for `dist/css`, or for the folder you copy it to.
 
 ### Added
 
@@ -29,10 +30,6 @@ here; consult the commit history if you need that level of detail.
 - **`@nldd/design-system/styles/form`** is the stylesheet of `nldd-form`, the space between its fields, for a site that picks stylesheets one by one. `@nldd/design-system/styles` already includes it.
 - **`@nldd/design-system/styles/reset`** is the starting point of the page itself, for a site that picks stylesheets one by one: no margin around an `nldd-shell`, the body font for text of your own in it, and no enlarged text in Safari on a phone in landscape. It is not a normalizer: headings, lists and controls stay as the browser has them. It is in `@layer reset`, so CSS of your own that is in no layer wins. `@nldd/design-system/styles` already includes it.
 - **Every stylesheet has a type**, so TypeScript knows `import '@nldd/design-system/styles'` when it checks side-effect imports (`noUncheckedSideEffectImports`). A `declare module '@nldd/design-system/styles'` of your own can go.
-
-### Changed
-
-- **The files in `dist/css` moved**, which matters only to a script that reads them by path. `variables.css` is `theme-base.css`, `tokens.css` is gone, `themes.css` is `themes/all.css`, `colors.generated.css` is `colors/accent.generated.css`, `fouc.css` is in `document/` and the fonts are in `fonts/`. An import through `@nldd/design-system/styles` works as before.
 
 ## [0.34.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.33.0...v0.34.0) (2026-12-24)
 

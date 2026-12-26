@@ -32,6 +32,8 @@ import { NLDDButton, NLDDCheckbox, NLDDSwitch } from '@nldd/design-system';
 <nldd-switch-field label="Meldingen inschakelen"></nldd-switch-field>
 ```
 
+Kun je geen package-exports gebruiken, zoals in een Hugo-template of een Dockerfile? Lees dan rechtstreeks de bestanden in `dist/` waar de `exports` in `package.json` naar wijzen. Verandert zo'n pad, dan is dat een brekende wijziging en staat het in de changelog onder Breaking.
+
 ## Documentatie
 
 Bekijk de componenten met live voorbeelden: **https://design.digitaledienst.overheid.nl/componenten/**
