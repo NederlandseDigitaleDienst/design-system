@@ -561,7 +561,7 @@ export function focusRingTokens(steps, color = 'accent') {
 	return [['--semantics-focus-ring-outline', `var(--primitives-border-width-regular) solid ${pair(value('light'), value('dark'))}`]];
 }
 
-// Each selected token, with its light step in variables.css and its offset
+// Each selected token, with its light step in theme-base.css and its offset
 // from the fill.
 const SELECTED_TOKENS = [
 	['--semantics-controls-is-selected-indicator-color', 750, 0],
@@ -767,7 +767,7 @@ const DATE_RANGE_TOKENS = [
 ];
 
 // The sections of a theme stylesheet, in the order and with the headings of
-// variables.css, so the two can be read side by side.
+// theme-base.css, so the two can be read side by side.
 const SECTIONS = [
 	['# Primitives', null],
 	['### Neutral', '--primitives-color-neutral-'],
@@ -802,8 +802,8 @@ const SECTIONS = [
 ];
 
 /**
- * Group declarations under the headings of variables.css. `order` maps a
- * property to its position in variables.css; within a section that order
+ * Group declarations under the headings of theme-base.css. `order` maps a
+ * property to its position in theme-base.css; within a section that order
  * wins, so a theme lines up with the file it overrides.
  */
 function groupBySection(lines, order) {
@@ -827,7 +827,7 @@ function groupBySection(lines, order) {
 	return blocks.join('\n\n\n');
 }
 
-/** The semantics and components tokens of variables.css with their default value. */
+/** The semantics and components tokens of theme-base.css with their default value. */
 export function tokenDefaults(css) {
 	const defaults = new Map();
 	for (const [, token, value] of css.matchAll(/^\t(--(?:semantics|components)-[\w-]+):\s*(.+);$/gm)) {
@@ -836,7 +836,7 @@ export function tokenDefaults(css) {
 	return defaults;
 }
 
-/** The position of each custom property in variables.css. */
+/** The position of each custom property in theme-base.css. */
 export function propertyOrder(css) {
 	const order = new Map();
 	for (const [, prop] of css.matchAll(/^\t(--[\w-]+):/gm)) if (!order.has(prop)) order.set(prop, order.size);
@@ -846,7 +846,7 @@ export function propertyOrder(css) {
 /**
  * The full rule for one theme. `grounds` comes from selectionGrounds;
  * `neutral` is the theme's gray, a scale of parsePalettes, or omitted
- * to keep the default gray; `defaults` are the tokens of variables.css.
+ * to keep the default gray; `defaults` are the tokens of theme-base.css.
  */
 export function themeCss(name, palette, ref, { grounds, neutral, order, defaults = new Map() } = {}) {
 	const theme = themeOf(name);

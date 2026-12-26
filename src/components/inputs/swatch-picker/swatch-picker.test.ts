@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './swatch-picker.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import type { NLDDSwatchPicker, NLDDSwatchPickerItem } from './swatch-picker.js';
 
 describe('nldd-swatch-picker', () => {

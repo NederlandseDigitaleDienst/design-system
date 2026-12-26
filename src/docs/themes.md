@@ -7,14 +7,14 @@ Een thema bepaalt de accentkleur van je dienst. Je kiest die uit de kleuren van 
 Importeer het gewenste thema en voeg het bijbehorende attribuut toe aan het `<html>`-element:
 
 ```js
-import '@nldd/design-system/themes/geel.css';
+import '@nldd/design-system/styles/themes/geel';
 ```
 
 ```html
 <html lang="nl" data-nldd-theme="geel">
 ```
 
-Wil je bezoekers tijdens het gebruik van thema laten wisselen? Importeer dan `@nldd/design-system/themes`. Dat bestand bevat alle thema's. Met een ander attribuut wissel je het thema van de hele pagina, zonder de pagina opnieuw te laden.
+Wil je bezoekers tijdens het gebruik van thema laten wisselen? Importeer dan `@nldd/design-system/styles/themes/all`. Dat bestand bevat alle thema's. Met een ander attribuut wissel je het thema van de hele pagina, zonder de pagina opnieuw te laden.
 
 Zet het attribuut op `<html>`, niet op `nldd-shell`. Een sheet, popover of dialoog hangt aan `<body>` en valt daardoor buiten de shell. Die onderdelen zouden het thema anders missen. Een thema geldt dus voor de hele website, niet voor een deel van de pagina.
 

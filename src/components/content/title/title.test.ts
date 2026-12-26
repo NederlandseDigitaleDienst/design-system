@@ -82,7 +82,7 @@ describe('nldd-title', () => {
 	});
 
 	it('follows the context, not the CSS color around it', async () => {
-		// The vitest page does not load variables.css, so define the token the
+		// The vitest page does not load theme-base.css, so define the token the
 		// default path resolves against — otherwise both paths would inherit.
 		el = await fixture(`
 			<div>

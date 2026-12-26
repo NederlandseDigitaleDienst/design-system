@@ -17,7 +17,7 @@ describe('nldd-status-bar', () => {
 
 	/* WCAG 1.4.4: text up to 200% without losing content. The bar is 24px and the
 	   text follows the reader's own size, so a fixed height cut the line off. The
-	   height is a token, and a test document has no variables.css, so it comes
+	   height is a token, and a test document has no theme-base.css, so it comes
 	   along here. */
 	it('kapt zijn tekst niet af als de tekstgrootte omhoog gaat', async () => {
 		const root = document.documentElement;

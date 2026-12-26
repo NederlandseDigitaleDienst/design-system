@@ -15,9 +15,26 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Breaking
+
+- **`coolgray` is gone: use `neutral`.** Coolgray was the gray of the default theme only, so CSS that read it kept that gray under every other theme. `--primitives-color-neutral-*` has the same values in the default theme and follows the theme in the others. `nldd lint` reports each of these as `token-not-found` and `--fix` renames it: `--primitives-color-coolgray-0`, `--primitives-color-coolgray-25`, `--primitives-color-coolgray-50`, `--primitives-color-coolgray-75`, `--primitives-color-coolgray-100`, `--primitives-color-coolgray-150`, `--primitives-color-coolgray-200`, `--primitives-color-coolgray-250`, `--primitives-color-coolgray-300`, `--primitives-color-coolgray-350`, `--primitives-color-coolgray-400`, `--primitives-color-coolgray-450`, `--primitives-color-coolgray-500`, `--primitives-color-coolgray-550`, `--primitives-color-coolgray-600`, `--primitives-color-coolgray-650`, `--primitives-color-coolgray-700`, `--primitives-color-coolgray-750`, `--primitives-color-coolgray-800`, `--primitives-color-coolgray-850`, `--primitives-color-coolgray-900`, `--primitives-color-coolgray-925`, `--primitives-color-coolgray-950`, `--primitives-color-coolgray-975`, `--primitives-color-coolgray-1000`. A name in a script, such as `getPropertyValue('--primitives-color-coolgray-400')`, is not found: search for `coolgray` there.
+- **`--primitives-color-reference-coolgray` is gone**, without a successor. For a gray, use a step of `--primitives-color-neutral-*`.
+- **`@nldd/design-system/styles/variables` is now `@nldd/design-system/styles/theme-base`**: every token, with lintblauw as the default theme. The variables in it keep their names. No rule: the linter reads the use of a component, not your imports. A build stops on the old path; search for `styles/variables`.
+- **`@nldd/design-system/styles/tokens` is gone.** It was the tokens with RijksSans and JetBrains Mono. Import `@nldd/design-system/styles`, or `styles/theme-base`, `styles/fonts/rijksoverheid` and `styles/fonts/jetbrains-mono`. No rule: the linter does not read your imports. A build stops on the old path; search for `styles/tokens`.
+- **`@nldd/design-system/styles/system-font` is gone**, earlier than the 1 March 2027 it was announced for. `@nldd/design-system/styles/open-font` is the same stylesheet. No rule: the linter does not read your imports. A build stops on the old path; search for `styles/system-font`.
+- **The themes are now under `/styles`, as every other stylesheet**: `@nldd/design-system/themes/geel.css` is `@nldd/design-system/styles/themes/geel`, without `.css`, and `@nldd/design-system/themes` is `@nldd/design-system/styles/themes/all`. No rule: the linter does not read your imports. A build stops on the old path; search for `design-system/themes`.
+
 ### Added
 
-- **`@nldd/design-system/styles/colors`** exports the color scales on their own, for a build that generates its own tokens from them, such as a static site. `@nldd/design-system/styles/variables` still includes them, so an app that imports that one changes nothing.
+- **The color scales have exports of their own**, for a build that generates its own tokens from them, such as a static site. `@nldd/design-system/styles/colors/accent` has the accent scale of every theme, and `@nldd/design-system/styles/colors/neutral` the gray of every theme, as `--primitives-color-geel-neutral-*`. An app needs neither: `@nldd/design-system/styles/theme-base` includes the accent scales, and `--primitives-color-neutral-*` is the gray of the theme that is active.
+- **Each font has an export of its own**: `@nldd/design-system/styles/fonts/rijksoverheid`, `/inter` and `/jetbrains-mono`. A site that picks stylesheets one by one can load `@nldd/design-system/styles/theme-base` with the fonts it may use. RijksSans is only for publications of the Rijksoverheid; Inter is for everything else.
+- **`@nldd/design-system/styles/form`** is the stylesheet of `nldd-form`, the space between its fields, for a site that picks stylesheets one by one. `@nldd/design-system/styles` already includes it.
+- **`@nldd/design-system/styles/reset`** is the starting point of the page itself, for a site that picks stylesheets one by one: no margin around an `nldd-shell`, the body font for text of your own in it, and no enlarged text in Safari on a phone in landscape. It is not a normalizer: headings, lists and controls stay as the browser has them. It is in `@layer reset`, so CSS of your own that is in no layer wins. `@nldd/design-system/styles` already includes it.
+- **Every stylesheet has a type**, so TypeScript knows `import '@nldd/design-system/styles'` when it checks side-effect imports (`noUncheckedSideEffectImports`). A `declare module '@nldd/design-system/styles'` of your own can go.
+
+### Changed
+
+- **The files in `dist/css` moved**, which matters only to a script that reads them by path. `variables.css` is `theme-base.css`, `tokens.css` is gone, `themes.css` is `themes/all.css`, `colors.generated.css` is `colors/accent.generated.css`, `fouc.css` is in `document/` and the fonts are in `fonts/`. An import through `@nldd/design-system/styles` works as before.
 
 ## [0.34.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.33.0...v0.34.0) (2026-12-24)
 

@@ -4,7 +4,7 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDCard } from './card.js';
 import './card.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import '../../lists-and-tables/cells/cell/cell.js';
 import '../../content/image/image.js';
 

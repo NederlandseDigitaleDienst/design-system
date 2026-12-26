@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import './tag.js';
 import { wrapUiText } from '../../../utilities/text-wrap.js';
 import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';

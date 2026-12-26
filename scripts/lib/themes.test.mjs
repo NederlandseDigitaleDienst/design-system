@@ -34,7 +34,7 @@ import {
 
 const css = readFileSync(new URL('../../src/assets/styles/colors/accent.generated.css', import.meta.url), 'utf8');
 const references = JSON.parse(readFileSync(new URL('../reference-colors.json', import.meta.url), 'utf8'));
-const defaults = tokenDefaults(readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8'));
+const defaults = tokenDefaults(readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8'));
 const palettes = parsePalettes(css);
 const neutrals = parsePalettes(readFileSync(new URL('../../src/assets/styles/colors/neutral.generated.css', import.meta.url), 'utf8'));
 const themes = themeColors(references);
@@ -46,7 +46,7 @@ const surfaces = {
 };
 const onSurfaces = (hex, mode) => Math.min(contrast(hex, surfaces[mode].base), contrast(hex, surfaces[mode].tinted));
 
-// The interaction accent: the steps variables.css uses for links and accent
+// The interaction accent: the steps theme-base.css uses for links and accent
 // text. A theme only swaps the scale, so these must hold for every theme color.
 const interaction = [
 	{ role: 'link', light: 600, dark: 650, min: 4.5 },
@@ -85,8 +85,8 @@ const assertSelection = (palette, steps) => {
 	}
 };
 
-test('the default selection in variables.css follows the same rule as a theme', () => {
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+test('the default selection in theme-base.css follows the same rule as a theme', () => {
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	const steps = selectionSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw');
 	assertSelection(palettes.get('lintblauw'), steps);
 	for (const [prop, value] of selectionTokens(steps)) assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
@@ -118,7 +118,7 @@ test('every theme has an accent and a neutral scale, and nothing else is in the 
 
 test('the neutral a theme sets is its scale in neutral.generated.css', () => {
 	const scale = readFileSync(new URL('../../src/assets/styles/colors/neutral.generated.css', import.meta.url), 'utf8');
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	const declarations = (text, prefix) => [...text.matchAll(new RegExp(`^\\t--primitives-color-${prefix}(\\d+: .+)$`, 'gm'))].map((m) => m[1]);
 	assert.deepEqual(declarations(variables, 'neutral-'), declarations(scale, 'lintblauw-neutral-'));
 	for (const { name } of themes) assert.deepEqual(themeNeutral(name), neutrals.get(`${name}-neutral`), name);
@@ -346,43 +346,43 @@ for (const { name, hex } of themes) {
 	});
 }
 
-test('the default button in variables.css follows the same rule as a theme', () => {
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+test('the default button in theme-base.css follows the same rule as a theme', () => {
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	for (const [prop, value] of buttonTokens(buttonSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw'))) {
 		assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
 	}
 });
 
-test('the default focus ring in variables.css follows the same rule as a theme', () => {
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+test('the default focus ring in theme-base.css follows the same rule as a theme', () => {
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	for (const [prop, value] of focusRingTokens(focusRingSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw'))) {
 		assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
 	}
 });
 
-test('the default accent area in variables.css follows the same rule as a theme', () => {
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+test('the default accent area in theme-base.css follows the same rule as a theme', () => {
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	for (const [prop, value] of areaTokens(areaSteps(palettes.get('lintblauw'), '#154273'))) {
 		assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
 	}
 });
 
-test('the default accent badge in variables.css follows the same rule as a theme', () => {
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+test('the default accent badge in theme-base.css follows the same rule as a theme', () => {
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	for (const [prop, value] of badgeTokens(buttonSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw'))) {
 		assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
 	}
 });
 
-test('the default current tab in variables.css follows the same rule as a theme', () => {
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+test('the default current tab in theme-base.css follows the same rule as a theme', () => {
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	for (const [prop, value] of tabBarTokens(tabSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw'))) {
 		assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
 	}
 });
 
-test('the default accent status bar in variables.css follows the same rule as a theme', () => {
-	const variables = readFileSync(new URL('../../src/assets/styles/variables.css', import.meta.url), 'utf8');
+test('the default accent status bar in theme-base.css follows the same rule as a theme', () => {
+	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
 	for (const [prop, value] of statusBarTokens(buttonSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw'))) {
 		assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
 	}

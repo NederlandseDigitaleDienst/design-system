@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import './avatar-group.js';
 
 /** The text of the rules the group generates, the last sheet it adopted. */

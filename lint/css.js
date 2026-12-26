@@ -5,8 +5,8 @@
  */
 
 /**
- * The prefixes of the tokens the design system ships, in variables.css. A context variable
- * is one only where variables.css gives it a default.
+ * The prefixes of the tokens the design system ships, in theme-base.css. A context variable
+ * is one only where theme-base.css gives it a default.
  */
 export const TOKEN_PREFIX = /^--(primitives|semantics|components|context)-/;
 

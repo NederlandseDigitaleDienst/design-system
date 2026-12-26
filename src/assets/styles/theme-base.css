@@ -1,5 +1,7 @@
 /**
- * NLDD Designsysteem — CSS custom properties
+ * NLDD Designsysteem — every token, with lintblauw as the default theme.
+ * Every app needs this file; a theme from themes/ comes on top of it.
+ * The fonts are loaded separately, from fonts/.
  */
 
 @import "./colors/accent.generated.css";

@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, beforeEach } from 'vitest';
 // The token the measure comes from lives there, not in the test environment.
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './text.js';

@@ -4,7 +4,7 @@
  *
  * Reads scripts/reference-colors.json and the scales in
  * src/assets/styles/colors/, and writes
- * src/assets/styles/themes/<name>.css and src/assets/styles/themes.css, plus a
+ * src/assets/styles/themes/<name>.css and src/assets/styles/themes/all.css, plus a
  * favicon per theme in src/assets/favicon/<name>/favicon.svg.
  * The rules live in scripts/lib/themes.js.
  *
@@ -42,7 +42,7 @@ rmSync(OUTPUT_DIR, { recursive: true, force: true });
 mkdirSync(OUTPUT_DIR, { recursive: true });
 
 const grounds = selectionGrounds(neutrals.get(`${DEFAULT_THEME}-neutral`));
-const variablesCss = readFileSync(join(STYLES, 'variables.css'), 'utf8');
+const variablesCss = readFileSync(join(STYLES, 'theme-base.css'), 'utf8');
 const order = propertyOrder(variablesCss);
 const defaults = tokenDefaults(variablesCss);
 
@@ -59,6 +59,6 @@ for (const { name, hex } of themeColors(references)) {
 	writeFileSync(join(FAVICON_DIR, name, 'favicon.svg'), favicon.replace(FAVICON_FIELD, FAVICON_FIELD.replace('#fff', hex)));
 }
 
-writeFileSync(join(STYLES, 'themes.css'), header('All NLDD themes: set data-nldd-theme on <html> to pick one.') + rules.join('\n'));
+writeFileSync(join(OUTPUT_DIR, 'all.css'), header('All NLDD themes: set data-nldd-theme on <html> to pick one.') + rules.join('\n'));
 
-console.log(`Generated ${rules.length} themes → src/assets/styles/themes/, themes.css and src/assets/favicon/<name>/`);
+console.log(`Generated ${rules.length} themes → src/assets/styles/themes/ and src/assets/favicon/<name>/`);

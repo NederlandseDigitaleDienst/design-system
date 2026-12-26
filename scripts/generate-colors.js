@@ -4,11 +4,11 @@
  *
  * Reads scripts/reference-colors.json, calls scripts/generate-palette.py per
  * scale, and writes two files to src/assets/styles/colors/:
- * - accent.generated.css: the scale of every reference color. variables.css
+ * - accent.generated.css: the scale of every reference color. theme-base.css
  *   imports it, because a tag, a status or a theme reads any of them by name.
  * - neutral.generated.css: the gray of every theme, as `<theme>-neutral`. No
  *   stylesheet imports it: in an app the gray is `--primitives-color-neutral-*`,
- *   which variables.css and each theme set to the values here.
+ *   which theme-base.css and each theme set to the values here.
  *
  * Run manually after changing the reference colors:
  *   npm run generate:colors

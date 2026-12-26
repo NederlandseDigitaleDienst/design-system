@@ -13,7 +13,7 @@ import '../../inputs/combo-box/combo-box.js';
 import '../../inputs/token-field/token-field.js';
 import { pointInPolygon, wedge, apexAt, STALL_DISMISS_MS, SafeTriangleController } from './menu.safe-triangle.js';
 import { menuItemFromPoint } from './menu.pointer.js';
-import variablesCss from '../../../assets/styles/variables.css?inline';
+import variablesCss from '../../../assets/styles/theme-base.css?inline';
 
 function getButton(el: Element): HTMLElement {
 	return el.shadowRoot?.querySelector('button') as HTMLElement;

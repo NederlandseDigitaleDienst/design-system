@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, beforeAll, afterAll } from 'vitest';
 import { fixture, cleanup } from '../../../test-utils.js';
 // Raw CSS injected for the width-zone grid-column tests below: rich-text is a
 // document-level stylesheet and needs the settings tokens to resolve its grid.
-import variablesCss from '../../../assets/styles/variables.css?raw';
+import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import richTextCss from './rich-text.css?raw';
 import { hyphenateBodyText, wrapBodyText, wrapCodeText, wrapDisplayText, wrapUiText } from '../../../utilities/text-wrap.js';
@@ -225,7 +225,7 @@ describe('nldd-rich-text color', () => {
 	const SURFACE_COLOR = 'rgb(255, 0, 255)';
 
 	beforeAll(() => {
-		// variables.css @imports the generated palette, and raw-injecting it as
+		// theme-base.css @imports the generated palette, and raw-injecting it as
 		// text neither resolves that import nor applies the rest of the sheet
 		// while the unresolvable @import sits at the top — so the light-dark()
 		// tokens never resolve. Inject the palette explicitly and drop the

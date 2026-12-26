@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 // The tokens themselves, because `tile` leans on two of them: the spacer that a
 // fixed size resolves to, and the contrast color the glyph flips to.
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './icon.js';
 import type { NLDDIcon } from './icon.js';

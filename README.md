@@ -198,6 +198,8 @@ Het designsysteem gebruikt drie lettertypes, met verschillende licenties:
 - **Inter** — vrij te gebruiken onder de [SIL Open Font License 1.1](https://openfontlicense.org), afgesteld op de x-hoogte van RijksSans. Voor alles wat RijksSans niet mag gebruiken: importeer `@nldd/design-system/styles/open-font` in plaats van `/styles`.
 - **JetBrains Mono** (monospace) — vrij te gebruiken onder de [SIL Open Font License 1.1](https://openfontlicense.org). Geladen door allebei.
 
+Kies je de stylesheets zelf, dan importeer je een lettertype los: `@nldd/design-system/styles/fonts/rijksoverheid`, `/inter` of `/jetbrains-mono`, naast `@nldd/design-system/styles/theme-base`. Dat bestand heeft elke app nodig: alle tokens, met lintblauw als standaardthema. Een ander thema laad je erbij.
+
 Volledige licentie-informatie staat in [`NOTICES.md`](./NOTICES.md). Door de fontbestanden mee te leveren in deze repository wordt geen licentie verleend buiten het hierboven beschreven kader.
 
 ## Licentie (License)

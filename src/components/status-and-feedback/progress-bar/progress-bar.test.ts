@@ -5,7 +5,7 @@ import { INDETERMINATE_TRANSITION_MS } from './progress-bar.js';
 // Raw CSS source for the token cross-check at the bottom of this file. Vite
 // transforms ?raw imports into string literals at build time, so no HTTP
 // request is needed at runtime.
-import variablesCss from '../../../assets/styles/variables.css?raw';
+import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import './progress-bar.js';
 import { loadTokens } from '../../../test-tokens.js';
 import { wrapUiText } from '../../../utilities/text-wrap.js';
@@ -581,7 +581,7 @@ describe('nldd-progress-bar-segment-indicator', () => {
 		// CSS source so the test doesn't depend on the global stylesheet
 		// being loaded into the document.
 		const match = /--primitives-transition-duration-slow\s*:\s*(\d+)ms/.exec(variablesCss);
-		expect(match, 'token declaration not found in variables.css').not.toBeNull();
+		expect(match, 'token declaration not found in theme-base.css').not.toBeNull();
 		const tokenMs = Number(match![1]);
 		expect(tokenMs).toBe(INDETERMINATE_TRANSITION_MS);
 	});

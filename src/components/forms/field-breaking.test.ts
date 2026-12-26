@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import '../../assets/styles/variables.css';
+import '../../assets/styles/theme-base.css';
 import { fixture, cleanup, waitForUpdate } from '../../test-utils.js';
 import './form-field/form-field.js';
 import './validation-list/validation-list.js';

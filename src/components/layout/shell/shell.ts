@@ -9,7 +9,7 @@
  * (`@nldd/design-system/styles`), not from this component: it gives `body` the
  * body font and content color as soon as a shell is on the page, inside
  * `@layer reset` so any rule of your own wins. Import only the tokens
- * (`/styles/tokens`) and text you write in the light DOM keeps the browser
+ * (`/styles/theme-base`) and text you write in the light DOM keeps the browser
  * default.
  *
  * ## Background color
