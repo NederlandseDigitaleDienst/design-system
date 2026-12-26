@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.35.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.34.0...v0.35.0) (2026-12-26)
+
 ### Highlights
 
 - **Themes and colors have clearer names, all in one place.** Every stylesheet is under `@nldd/design-system/styles`, with a name that says what is in it: `theme-base` for the tokens, `themes/geel` for a theme, `colors/accent` and `colors/neutral` for the color scales. Gray has one name in an app, `neutral`, and it follows the theme. `@nldd/design-system/styles` and `/styles/open-font` stay the same, so an app that imports only those has nothing to change there. What does change, with the details under Breaking:
