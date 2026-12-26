@@ -8,8 +8,8 @@ import '../title/title.js';
 import '../rich-text/rich-text.js';
 import richTextCss from '../rich-text/rich-text.css?raw';
 import textCss from './text.css?raw';
-import { wrapCodeText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapCodeText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 const withTextCss = (): (() => void) => {
 	const style = document.createElement('style');

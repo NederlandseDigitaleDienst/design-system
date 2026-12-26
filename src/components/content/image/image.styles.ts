@@ -1,6 +1,7 @@
 import { css } from 'lit';
-import { inheritedTextReset, slottedReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
-import { wrapBodyText } from '../../../assets/styles/text-wrap.js';
+import { inheritedTextReset, slottedReset } from '../../../utilities/shadow-resets.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
+import { wrapBodyText } from '../../../utilities/text-wrap.js';
 
 export const imageStyles = css`
 	:host {

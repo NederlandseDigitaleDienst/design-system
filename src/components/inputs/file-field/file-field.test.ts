@@ -3,8 +3,8 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDFileField } from './file-field.js';
 import './file-field.js';
-import { wrapFileName, wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapFileName, wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 import axe from 'axe-core';
 import { userEvent } from 'vitest/browser';
 

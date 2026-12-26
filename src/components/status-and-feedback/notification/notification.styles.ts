@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { wrapBodyText, wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { surfaceContent } from '../../../assets/styles/shadow-resets.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
+import { wrapBodyText, wrapUiText } from '../../../utilities/text-wrap.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 

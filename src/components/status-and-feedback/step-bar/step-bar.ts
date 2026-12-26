@@ -70,7 +70,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddStepBarTranslations, type NLDDStepBarTranslations } from './step-bar.i18n.js';
 import { stepBarStyles, stepBarItemStyles, COMPACT_COUNTS, STEP_MIN_WIDTH_REM } from './step-bar.styles.js';
 import { stepBarTemplate, stepBarItemTemplate } from './step-bar.template.js';
-import { breakpointPx, rootFontSize } from '../../../assets/styles/breakpoints.js';
+import { breakpointPx, rootFontSize } from '../../../utilities/breakpoints.js';
 import '../../content/icon/icon.js';
 
 /** The same three names as nldd-step-cell, so one flow reads in a

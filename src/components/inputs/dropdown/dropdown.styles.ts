@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { slottedReset, inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
+import { slottedReset, inheritedTextReset } from '../../../utilities/shadow-resets.js';
 
 export const dropdownStyles = css`
 	:host {

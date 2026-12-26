@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { inheritedTextReset, surfaceContent } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
 
 export const windowStyles = css`
 	:host {

@@ -140,8 +140,8 @@ const exports = {
 	// same source as CSS. Replaced the ./tokens aggregator, which only ever
 	// re-exported this one module.
 	'./breakpoints': {
-		types: './dist/assets/styles/breakpoints.d.ts',
-		default: './dist/assets/styles/breakpoints.js',
+		types: './dist/utilities/breakpoints.d.ts',
+		default: './dist/utilities/breakpoints.js',
 	},
 	// One layer of texts for the whole package: setTranslations() and the two
 	// complete sets, the Dutch defaults as a template and the shipped US English.

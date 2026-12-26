@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
-import { queryBreakpoints } from '../../../../assets/styles/breakpoints.js';
-import { scrollFade } from '../../../../assets/styles/scroll-fade.js';
+import { queryBreakpoints } from '../../../../utilities/breakpoints.js';
+import { scrollFade } from '../../../../utilities/scroll-fade.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);

@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { wrapBodyText } from '../../../assets/styles/text-wrap.js';
+import { wrapBodyText } from '../../../utilities/text-wrap.js';
 
 
 export const validationListStyles = css`

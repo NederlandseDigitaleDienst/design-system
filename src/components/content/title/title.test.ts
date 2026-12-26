@@ -3,8 +3,8 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './title.js';
 import titleCss from './title.css?raw';
-import { wrapBodyText, wrapCodeText, wrapDisplayText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapBodyText, wrapCodeText, wrapDisplayText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 describe('nldd-title', () => {
 	let el: HTMLElement;

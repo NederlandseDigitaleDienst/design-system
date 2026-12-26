@@ -1,12 +1,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { fixture, cleanup } from '../../test-utils.js';
+import { fixture, cleanup } from '../test-utils.js';
 import { hostileHostCss } from './shadow-resets.fixtures.js';
-import '../../components/content/title/title.js';
-import '../../components/inputs/dropdown/dropdown.js';
-import '../../components/forms/form-field/form-field.js';
-import '../../components/content/image/image.js';
-import '../../components/content/blockquote/blockquote.js';
-import '../../components/lists-and-tables/cells/description-cell/description-cell.js';
+import '../components/content/title/title.js';
+import '../components/inputs/dropdown/dropdown.js';
+import '../components/forms/form-field/form-field.js';
+import '../components/content/image/image.js';
+import '../components/content/blockquote/blockquote.js';
+import '../components/lists-and-tables/cells/description-cell/description-cell.js';
 
 /**
  * Regression coverage for the shadow-resets (./shadow-resets.ts).

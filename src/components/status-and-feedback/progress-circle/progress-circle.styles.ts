@@ -1,6 +1,6 @@
 import { css } from 'lit';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
 
 export const progressCircleStyles = css`
 	:host {

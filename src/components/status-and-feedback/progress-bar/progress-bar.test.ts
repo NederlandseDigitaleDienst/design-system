@@ -8,8 +8,8 @@ import { INDETERMINATE_TRANSITION_MS } from './progress-bar.js';
 import variablesCss from '../../../assets/styles/variables.css?raw';
 import './progress-bar.js';
 import { loadTokens } from '../../../test-tokens.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 describe('nldd-progress-bar', () => {
 	let el: HTMLElement;

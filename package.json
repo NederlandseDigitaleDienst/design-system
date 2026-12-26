@@ -574,8 +574,8 @@
     "./touch-icon.png": "./dist/touch-icon.png",
     "./favicon/*": "./dist/favicon/*",
     "./breakpoints": {
-      "types": "./dist/assets/styles/breakpoints.d.ts",
-      "default": "./dist/assets/styles/breakpoints.js"
+      "types": "./dist/utilities/breakpoints.d.ts",
+      "default": "./dist/utilities/breakpoints.js"
     },
     "./translations": {
       "types": "./dist/utilities/translations.d.ts",

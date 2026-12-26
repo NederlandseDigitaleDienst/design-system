@@ -1,6 +1,6 @@
 import { isKeyboardMode } from '../../../utilities/input-modality.js';
 import type { NLDDNotification } from './notification.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
 /**
  * The one place every notification ends up, wherever a consumer wrote it.

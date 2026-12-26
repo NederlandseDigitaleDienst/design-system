@@ -1,6 +1,7 @@
 import { css } from 'lit';
-import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
-import { scrollFade } from '../../../assets/styles/scroll-fade.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
+import { scrollFade } from '../../../utilities/scroll-fade.js';
 
 export const messageListStyles = css`
 

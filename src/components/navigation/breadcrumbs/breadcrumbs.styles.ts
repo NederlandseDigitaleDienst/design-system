@@ -1,6 +1,6 @@
 import { css } from 'lit';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
 
 /* The chevron separator rendered after each breadcrumb item; the item host
    defines --_breadcrumbs-item-separator-vertical-offset. */

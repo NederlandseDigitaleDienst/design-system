@@ -7,8 +7,8 @@ import '../inputs/text-field/text-field.js';
 import '../inputs/checkbox-field/checkbox-field.js';
 import '../inputs/radio-button-field/radio-button-field.js';
 import '../inputs/switch-field/switch-field.js';
-import { wrapBodyText, wrapUiText } from '../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../assets/styles/text-wrap.fixtures.js';
+import { wrapBodyText, wrapUiText } from '../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../utilities/text-wrap.fixtures.js';
 
 const WORD = 'Arbeidsongeschiktheidsverzekering';
 
