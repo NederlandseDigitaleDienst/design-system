@@ -31,10 +31,13 @@
  * On md and up the popover closes with Escape or a click outside it, and that
  * click goes on to what it lands on, as with any native popover: the page has
  * no backdrop and stays in use, so a click on another control does what it
- * says in one go. It needs no close button of its own. Content that does, because
- * a stray click must not close it (a form, a few steps, work you would lose),
- * is more than a popover holds: use an nldd-sheet. nldd-just-in-time-education
- * is the exception, a manual popover that stays until it is dismissed.
+ * says in one go. It needs no close button of its own. Tab goes round in the
+ * popover, as in an nldd-sheet: past its last control it goes on at the first.
+ * With nothing to focus in it, Tab closes it. nldd-just-in-time-education is the
+ * exception, a manual popover that stays until it is dismissed.
+ *
+ * Put a form in an nldd-sheet: a form often grows, with its validation messages
+ * for instance, and a sheet has the room for that.
  *
  * In the `interest` slot of an nldd-button or nldd-icon-button, or named by
  * `interestfor` on those or on an nldd-link, the popover describes that control
@@ -106,6 +109,7 @@ import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { isDismissFromTopTitleBar } from '../../../utilities/top-title-bar-dismiss.js';
 import { setState } from '../../../utilities/element-state.js';
+import { tabbablesIn } from '../../../utilities/tab-order.js';
 import { FocusReturn, focusAsLastInput } from '../../../utilities/focus-return.js';
 import { invokesNatively, OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 
@@ -741,39 +745,30 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 			this.hide();
 			return;
 		}
-		if (event.key !== 'Tab') return;
-		const focusables = this._getFocusables();
-		// document.activeElement only returns the shadow host (nldd-button, say),
-		// not the inner <button>. Our focusables list holds that inner element,
-		// found by walking shadow roots. composedPath()[0] gives the element that
-		// actually has focus, which matches what _getFocusables returns.
-		const focused = (event.composedPath()[0] as HTMLElement | null)
-			?? (document.activeElement as HTMLElement | null);
-		const idx = focused ? focusables.indexOf(focused) : -1;
-		// idx === -1 means the container itself holds focus, which is where it
-		// lands on open. Forward from there, and backward out of the popover.
-		const atStart = event.shiftKey && idx <= 0;
-		const atEnd = !event.shiftKey && idx === focusables.length - 1;
-		if (focusables.length === 0 || atStart || atEnd) {
+		// Ctrl+Tab switches browser tabs. Alt stays: Option+Tab is how Safari
+		// reaches buttons and links.
+		if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.metaKey) return;
+		// An overlay open inside this one (the picker of an nldd-date-field, a menu)
+		// has its own Tab, and its key press bubbles through here.
+		const path = event.composedPath();
+		const inner = path.slice(0, path.indexOf(this));
+		if (inner.some((node) => node instanceof Element && node.matches(':popover-open, :modal'))) return;
+
+		const tabbables = this._getTabbables();
+		if (tabbables.length === 0) {
 			event.preventDefault();
 			this.hide();
 			return;
 		}
-
-		// The container itself holds focus: where it lands on open, and where a
-		// click on the popover's dead chrome puts it (tabindex="-1" makes the
-		// host mouse-focusable). This is the one hop we move ourselves, because
-		// Safari does not tab into the contents of a top-layer element — with the
-		// container focused it skips the whole popover and lands on whatever
-		// follows it in the document, while the popover stays open. Entering at
-		// the first focusable also serves the chrome-click case: after clicking
-		// somewhere in the popover you expect Tab to start at its top, not to
-		// resume from wherever focus happened to be.
-		if (idx === -1) {
+		// composedPath()[0] and not document.activeElement, which is only the
+		// shadow host (nldd-button) and not the <button> in it. -1 means the
+		// container holds focus: where it lands on open, and where a click on the
+		// popover's dead chrome puts it. That hop is ours too, because Safari does
+		// not tab into a top-layer element whose container has focus.
+		const index = tabbables.indexOf(path[0] as HTMLElement);
+		if (index === -1 || index === (event.shiftKey ? 0 : tabbables.length - 1)) {
 			event.preventDefault();
-			// focusVisible is advisory (ignored where unsupported), but where it
-			// works it gives this scripted hop the ring a keyboard hop deserves.
-			focusables[0]?.focus({ focusVisible: true } as FocusOptions);
+			this._focusEdge(tabbables, event.shiftKey);
 			return;
 		}
 		// Between elements the browser moves focus itself. A focus the browser
@@ -781,7 +776,23 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		// move only inherits the ring state of the element we left. Intercepting
 		// every Tab therefore meant one mouse click anywhere started a chain in
 		// which no Tab stop ever showed a focus ring again.
+		//
+		// The browser can still pass over the last ones: Safari skips buttons on
+		// Tab, and a group of native radios is a single stop. Then focus has left
+		// the popover, and it goes on at the other end after all.
+		const backwards = event.shiftKey;
+		setTimeout(() => {
+			if (!this.matches(':popover-open') || this.matches(':focus-within')) return;
+			this._focusEdge(this._getTabbables(), backwards);
+		});
 	};
+
+	/** The first element Tab reaches in the popover, or the last going backwards. */
+	private _focusEdge(tabbables: HTMLElement[], backwards: boolean): void {
+		// focusVisible is advisory (ignored where unsupported), but where it
+		// works it gives this scripted hop the ring a keyboard hop deserves.
+		tabbables.at(backwards ? -1 : 0)?.focus({ focusVisible: true } as FocusOptions);
+	}
 
 	// — Focus ————————————————————————————————————————————————————————————————
 
@@ -797,61 +808,11 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this.focus();
 	}
 
-	private _getFocusables(): HTMLElement[] {
-		const selector = [
-			'a[href]',
-			'button:not([disabled])',
-			'input:not([disabled])',
-			'select:not([disabled])',
-			'textarea:not([disabled])',
-			'[tabindex]:not([tabindex="-1"])',
-			'[contenteditable=""]',
-			'[contenteditable="true"]',
-			'details > summary:first-of-type',
-		].join(',');
-
-		// Walk in document order, descending into shadow roots inline so a
-		// custom element's internal <button> appears in the right place among the
-		// surrounding light-DOM focusables (shadow content first, then light
-		// children, which matches the tab order for most use cases).
-		// Edge case: a shadow tree with markup before a <slot> is not mirrored
-		// perfectly, but that is rare in popover content.
-		//
-		// Performance: getClientRects() forces layout per element. For rich popover
-		// content with many focusables that is an O(n) layout flush. It only runs
-		// on a Tab keydown (rare, not a hot path), and caching could let the
-		// visibility snapshot go stale. A deliberate trade of micro-performance
-		// for correctness.
-		const result: HTMLElement[] = [];
-		const visit = (root: ParentNode): void => {
-			for (const child of Array.from(root.children)) {
-				const el = child as HTMLElement;
-				// tabIndex < 0 excludes elements that are focusable but not tabbable: a
-				// roving-tabindex widget (grid, toolbar, tree) puts all of its items on
-				// -1 except one. Without this check the list counts dozens the browser
-				// skips, tab-out never believes it is at the end, and the user tabs out
-				// of the popover while it stays open.
-				if (el.matches?.(selector) && !el.hasAttribute('disabled') && el.tabIndex >= 0) {
-					// getClientRects().length === 0 catches display:none and
-					// visibility:hidden on the element or an ancestor (including the
-					// shadow host), which is sturdier than offsetParent inside shadow.
-					if (el.getClientRects().length > 0) result.push(el);
-				}
-				if (el.shadowRoot) visit(el.shadowRoot);
-				visit(el);
-			}
-		};
-		visit(this);
-		// The DOM-order walk above is the tab order only when every focusable sits
-		// at tabindex 0. A positive tabindex jumps the queue: 1 comes before 2
-		// before any 0, and equal values keep document order. We move focus
-		// ourselves now (Safari never tabbed into the top layer), so we owe that
-		// ordering rather than leaving it to the browser. A stable sort keeps
-		// document order within each tabindex bucket.
-		return result
-			.map((el, i) => ({ el, i, order: el.tabIndex > 0 ? el.tabIndex : Infinity }))
-			.sort((a, b) => a.order - b.order || a.i - b.i)
-			.map((entry) => entry.el);
+	/** What Tab reaches in the popover, in order. A positive tabindex jumps the
+	 *  queue: 1 comes before 2 before any 0, and equal values keep their order. */
+	private _getTabbables(): HTMLElement[] {
+		const order = (el: HTMLElement): number => el.tabIndex || Infinity;
+		return tabbablesIn(this).sort((a, b) => (order(a) === order(b) ? 0 : order(a) - order(b)));
 	}
 
 	override render() {

@@ -14,8 +14,8 @@ import '../../content/text/text.js';
 /**
  * `nldd-popover` is een zwevend paneel dat niet modaal is, verankerd aan een
  * trigger-element. Gebruik hem voor korte informatie of een paar keuzes bij een
- * knop. Inhoud die niet mag sluiten bij een klik ernaast, zoals een formulier,
- * hoort in een `nldd-sheet`.
+ * knop. Zet een formulier in een `nldd-sheet`: dat groeit vaak, bijvoorbeeld door
+ * validatiemeldingen.
  *
  * ## Gebruik
  * ```html
