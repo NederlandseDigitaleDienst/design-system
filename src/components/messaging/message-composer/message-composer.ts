@@ -172,7 +172,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { releaseScrollFade } from '../../../assets/styles/scroll-fade.js';
+import { releaseScrollFade } from '../../../utilities/scroll-fade.js';
 import { shortcutsAvailable } from '../../../utilities/shortcut.js';
 import { EmbeddedEditorController, MAX_ROWS, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { isTouchMode } from '../../../utilities/input-modality.js';

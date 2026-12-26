@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
-import { scrollFade } from '../../../assets/styles/scroll-fade.js';
-import { surfaceContent } from '../../../assets/styles/shadow-resets.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);

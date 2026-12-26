@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, beforeEach } from 'vitest';
 // The token the measure comes from lives there, not in the test environment.
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './text.js';
@@ -8,8 +8,8 @@ import '../title/title.js';
 import '../rich-text/rich-text.js';
 import richTextCss from '../rich-text/rich-text.css?raw';
 import textCss from './text.css?raw';
-import { wrapCodeText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapCodeText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 const withTextCss = (): (() => void) => {
 	const style = document.createElement('style');

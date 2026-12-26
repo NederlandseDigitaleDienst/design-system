@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { inheritedTextReset } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 
 export const topTitleBarStyles = css`
 	:host {

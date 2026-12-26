@@ -1,6 +1,6 @@
 import { it } from 'vitest';
 import { commands } from 'vitest/browser';
-import '../../src/assets/styles/variables.css';
+import '../../src/assets/styles/theme-base.css';
 import { loadStory, mapArgs, mount, sourceOf, storyFiles, storyNames } from '../../www/client/stories.js';
 import { withContext, type StoryContext } from '../../www/client/runtime.js';
 

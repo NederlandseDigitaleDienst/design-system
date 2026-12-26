@@ -71,7 +71,7 @@ import '../../layout/spacer/spacer.js';
 import '../../layout/page/page.js';
 import '../../navigation/top-title-bar/top-title-bar.js';
 import '../title/title.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
 @customElement('nldd-term')
 export class NLDDTerm extends withTranslations(LitElement, nlddTermTranslations) {

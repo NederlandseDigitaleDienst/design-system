@@ -43,7 +43,7 @@ describe('nldd-sheet', () => {
 	 * against the viewport then measures against the sheet. */
 	it('keeps no transform once it has opened', async () => {
 		// The duration and the easing are tokens, and a test document has no
-		// variables.css: without them the `animation` shorthand is invalid and
+		// theme-base.css: without them the `animation` shorthand is invalid and
 		// nothing animates at all.
 		el = await fixture('<nldd-sheet style="--semantics-sheets-side-animation-duration: 20ms; --semantics-sheets-bottom-animation-duration: 20ms; --primitives-transition-easing-default: linear"></nldd-sheet>');
 		await waitForUpdate(el);

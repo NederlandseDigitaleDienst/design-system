@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
-import variablesCss from '../../../assets/styles/variables.css?raw';
-import colorsCss from '../../../assets/styles/colors.generated.css?raw';
+import variablesCss from '../../../assets/styles/theme-base.css?raw';
+import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import { fixture, cleanup, waitForUpdate, until } from '../../../test-utils.js';
 import { groupForOverflow } from './toolbar.js';
 import { spacerZeros } from './toolbar.layout.js';
@@ -746,7 +746,7 @@ describe('nldd-toolbar title width', () => {
 	let styles: HTMLStyleElement[] = [];
 
 	// Real widths need the tokens: without them the overflow button alone is
-	// wider than the row. variables.css imports the palettes, which an @import
+	// wider than the row. theme-base.css imports the palettes, which an @import
 	// in a <style> tag cannot resolve, so those go in separately.
 	beforeAll(() => {
 		styles = [colorsCss, variablesCss.replace(/@import[^;]+;/g, '')].map((css) => {

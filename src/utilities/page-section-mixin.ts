@@ -1,5 +1,5 @@
 import { property } from 'lit/decorators.js';
-import { surfaceContent } from '../assets/styles/shadow-resets.js';
+import { surfaceContent } from './surface-content.js';
 import { css, LitElement, type PropertyValues } from 'lit';
 import { reflectNonDefault } from './attribute-reflect.js';
 

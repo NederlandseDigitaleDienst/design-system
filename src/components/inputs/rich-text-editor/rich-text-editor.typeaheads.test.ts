@@ -95,7 +95,7 @@ describe('nldd-rich-text-editor typeaheads', () => {
 	it('opens its list in the top layer, out of reach of a container that clips', async () => {
 		const wrap = document.createElement('div');
 		// Narrower than the test window, so the list has somewhere to stick out to.
-		// Its minimum width is a token, and a test document has no variables.css,
+		// Its minimum width is a token, and a test document has no theme-base.css,
 		// so that comes along here.
 		wrap.style.cssText = 'overflow: hidden; width: 300px; padding: 8px; --primitives-area-280: 280px';
 		document.body.appendChild(wrap);

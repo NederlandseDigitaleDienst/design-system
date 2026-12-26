@@ -99,27 +99,35 @@ const exports = {
 	// Same stylesheet with Inter in place of RijksSans, for consumers that may not
 	// use the Rijksoverheid house typeface (see NOTICES.md).
 	'./styles/open-font': './dist/css/global-open-font.css',
-	// Deprecated alias of ./styles/open-font. It used to load no fonts at all, but
-	// the components are not tuned to a system typeface; remove after 1 March 2027.
-	'./styles/system-font': './dist/css/global-open-font.css',
-	'./styles/variables': './dist/css/variables.css',
-	// Deprecated alias of ./styles/variables. Kept pointing at a wrapper that
-	// also imports the fonts, because that is what this entry used to ship.
-	'./styles/tokens': './dist/css/tokens.css',
-	// Opt-in FOUC guard — hides the page until custom elements upgrade. Kept out
-	// of ./styles because hiding the body is opinionated; import it explicitly.
-	'./styles/fouc': './dist/css/fouc.css',
+	// Every token, with lintblauw as the default theme. A theme comes on top of it.
+	'./styles/theme-base': './dist/css/theme-base.css',
+	// The color scales, for a build that generates its own tokens from them: the
+	// accent of every theme, which ./styles/theme-base imports too, and the
+	// neutral of every theme, which no other entry loads.
+	'./styles/colors/accent': './dist/css/colors/accent.generated.css',
+	'./styles/colors/neutral': './dist/css/colors/neutral.generated.css',
+	// The fonts, each on its own, for a site that picks stylesheets one by one.
+	// RijksSans is only for the Rijksoverheid (see NOTICES.md); Inter replaces it.
+	'./styles/fonts/rijksoverheid': './dist/css/fonts/rijksoverheid.css',
+	'./styles/fonts/inter': './dist/css/fonts/inter.css',
+	'./styles/fonts/jetbrains-mono': './dist/css/fonts/jetbrains-mono.css',
+	// The starting point of the document itself (html and body), in @layer reset.
+	// Not a normalizer. Part of ./styles, and here for a site that picks stylesheets.
+	'./styles/reset': './dist/css/document/reset.css',
+	// The FOUC guard, which hides the page until custom elements upgrade. Part of
+	// ./styles, and here for a site that picks stylesheets one by one.
+	'./styles/fouc': './dist/css/document/fouc.css',
 	// The global sheets of the components that style plain HTML in light DOM,
 	// all part of ./styles, for a site that picks stylesheets one by one.
 	'./styles/text': './dist/css/text.css',
 	'./styles/title': './dist/css/title.css',
 	'./styles/link': './dist/css/link.css',
 	'./styles/dropdown': './dist/css/dropdown.css',
+	'./styles/form': './dist/css/form.css',
 	'./styles/rich-text': './dist/css/rich-text.css',
-	// The themes: one stylesheet per accent color, or all of them for a site that
-	// switches at runtime. Each one only applies under data-nldd-theme on <html>.
-	'./themes': './dist/css/themes.css',
-	'./themes/*': './dist/css/themes/*',
+	// The themes: one stylesheet per accent color (themes/geel), or themes/all for a
+	// site that switches at runtime. Each one only applies under data-nldd-theme on <html>.
+	'./styles/themes/*': './dist/css/themes/*.css',
 	// The font files themselves, for a site that serves them without a bundler
 	// (a static site that only publishes its own folder): a build step copies
 	// them from here instead of a copy living in every repository. Their terms
@@ -137,8 +145,8 @@ const exports = {
 	// same source as CSS. Replaced the ./tokens aggregator, which only ever
 	// re-exported this one module.
 	'./breakpoints': {
-		types: './dist/assets/styles/breakpoints.d.ts',
-		default: './dist/assets/styles/breakpoints.js',
+		types: './dist/utilities/breakpoints.d.ts',
+		default: './dist/utilities/breakpoints.js',
 	},
 	// One layer of texts for the whole package: setTranslations() and the two
 	// complete sets, the Dutch defaults as a template and the shipped US English.
@@ -178,6 +186,12 @@ const exports = {
 		types: './dist/types/react.d.ts',
 	},
 };
+
+// A stylesheet carries a type as well, so TypeScript knows the import when it
+// checks side-effect imports (noUncheckedSideEffectImports).
+for (const [key, target] of Object.entries(exports)) {
+	if (typeof target === 'string' && target.endsWith('.css')) exports[key] = { types: './dist/css/stylesheet.d.ts', default: target };
+}
 
 pkg.exports = exports;
 writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + '\n', 'utf-8');

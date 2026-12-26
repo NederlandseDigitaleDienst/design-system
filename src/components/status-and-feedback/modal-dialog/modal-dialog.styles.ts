@@ -1,6 +1,7 @@
 import { css, unsafeCSS } from 'lit';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { inheritedTextReset, surfaceContent } from '../../../assets/styles/shadow-resets.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
 
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 

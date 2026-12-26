@@ -82,7 +82,7 @@ import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { tableStyles, tableRowStyles } from './table.styles.js';
 import { tableTemplate, tableRowTemplate } from './table.template.js';
 import { nlddTableTranslations } from './table.i18n.js';
-import { breakpointPx, rootFontSize } from '../../../assets/styles/breakpoints.js';
+import { breakpointPx, rootFontSize } from '../../../utilities/breakpoints.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';

@@ -1,5 +1,7 @@
 import { css } from 'lit';
-import { inheritedTextReset, surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
 export const messageQuoteStyles = css`
 

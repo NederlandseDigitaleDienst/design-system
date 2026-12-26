@@ -22,7 +22,7 @@ Usage:
 Examples:
     python generate-palette.py "#154273" lintblauw
     python generate-palette.py "#d52b1e" rood
-    python generate-palette.py "#64748B" coolgray --neutral
+    python generate-palette.py "#64748B" lintblauw-neutral --neutral
 
 Output:
     CSS custom properties with OKLCH values and HEX comments

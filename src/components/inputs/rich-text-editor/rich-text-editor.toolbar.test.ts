@@ -12,7 +12,7 @@ import '../../actions/menu/menu.js';
 import '../../actions/menu/menu-item.js';
 import type { NLDDRichTextEditor } from './rich-text-editor.js';
 import { parseCommand } from './rich-text-editor.toolbar.js';
-import variablesCss from '../../../assets/styles/variables.css?inline';
+import variablesCss from '../../../assets/styles/theme-base.css?inline';
 
 type El = NLDDRichTextEditor & { view: EditorView };
 

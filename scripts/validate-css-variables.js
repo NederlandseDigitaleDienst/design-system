@@ -14,10 +14,10 @@
  *   a variable. A folder with nldd-menu and nldd-menu-item accepts --_menu-item-*
  *   from either, which the item needs, since it reads the menu's variables. That
  *   those resolve is what src/components/subcomponent-variables.test.ts checks.
- * - --semantics-*, --primitives-* : CSS variables (validated against variables.css)
+ * - --semantics-*, --primitives-* : CSS variables (validated against theme-base.css)
  * - --components-* : tokens of one component that a theme sets, so they live
- *   in variables.css rather than in the component's :host. Validated against
- *   variables.css, and named after a component in the folder that reads them,
+ *   in theme-base.css rather than in the component's :host. Validated against
+ *   theme-base.css, and named after a component in the folder that reads them,
  *   so the layer cannot grow back into overrides shared between components.
  *
  * It fails on a rule that sets the text color from a content color without
@@ -40,8 +40,8 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 // Configuration
 const STYLES_FILES = [
-  path.join(ROOT_DIR, 'src/assets/styles/variables.css'),
-  path.join(ROOT_DIR, 'src/assets/styles/colors.generated.css'),
+  path.join(ROOT_DIR, 'src/assets/styles/theme-base.css'),
+  path.join(ROOT_DIR, 'src/assets/styles/colors/accent.generated.css'),
 ];
 const COMPONENTS_DIR = path.join(ROOT_DIR, 'src/components');
 
@@ -50,7 +50,7 @@ const VAR_USAGE_PATTERN = /var\(\s*(--[\w-]+)/g;
 const VAR_DEFINITION_PATTERN = /(--[\w-]+)\s*:/g;
 
 /**
- * Parse variables.css to extract all defined CSS variables
+ * Parse theme-base.css to extract all defined CSS variables
  */
 function parseStylesFile(filePath) {
   if (!fs.existsSync(filePath)) {
@@ -251,13 +251,13 @@ function validate() {
           break;
 
         case 'style':
-          // CSS variables must exist in variables.css
+          // CSS variables must exist in theme-base.css
           stats.styleVars++;
           if (!variables.has(varName)) {
             errors.push({
               file: relativePath,
               variable: varName,
-              message: `Variable "${varName}" is not defined in variables.css`,
+              message: `Variable "${varName}" is not defined in theme-base.css`,
             });
           }
           break;
@@ -280,7 +280,7 @@ function validate() {
             errors.push({
               file: relativePath,
               variable: varName,
-              message: `Variable "${varName}" is not defined in variables.css`,
+              message: `Variable "${varName}" is not defined in theme-base.css`,
             });
           }
           break;

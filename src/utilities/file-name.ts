@@ -1,5 +1,5 @@
 import { html, type TemplateResult } from 'lit';
-import { wrapFileName } from '../assets/styles/text-wrap.js';
+import { wrapFileName } from './text-wrap.js';
 
 /** What stands after the last dot reads as an extension when it is one short
  *  word: "Besluit nr. 12 over de aanvraag" has none. */

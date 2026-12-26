@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
 export const listStyles = css`
 	:host {

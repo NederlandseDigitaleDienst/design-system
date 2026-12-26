@@ -10,7 +10,7 @@
  *    reaches N:1 against its ground";
  * 4. applies the choices in THEMES, where a rule's step is not the nicer one;
  * 5. gives `--primitives-color-neutral-*` a gray in the theme's hue. Every step
- *    keeps the luminance of coolgray, so every contrast stays the same.
+ *    keeps the luminance of the default gray, so every contrast stays the same.
  *
  * Two kinds of theme bend the accent where a default reads it (see grayAccent).
  * Yellow has no dark version that still reads as yellow: dark enough for
@@ -27,12 +27,12 @@ const BLACK = '#000000';
 const MIN_TEXT_CONTRAST = 4.5;
 
 /**
- * Parse the light and dark hex of every step from colors.generated.css.
+ * Parse the light and dark hex of every step from a file in src/assets/styles/colors/.
  * @returns {Map<string, Map<number, {light: string, dark: string}>>}
  */
 export function parsePalettes(css) {
 	const palettes = new Map();
-	const pattern = /--primitives-color-([a-z]+)-(\d+): .*?\/\* light: (#[0-9A-F]{6}) \| dark: (#[0-9A-F]{6})/g;
+	const pattern = /--primitives-color-([a-z-]+)-(\d+): .*?\/\* light: (#[0-9A-F]{6}) \| dark: (#[0-9A-F]{6})/g;
 	for (const [, name, step, light, dark] of css.matchAll(pattern)) {
 		if (!palettes.has(name)) palettes.set(name, new Map());
 		palettes.get(name).set(Number(step), { light, dark });
@@ -96,7 +96,7 @@ function oklchToHex({ L, C, H }) {
 export const hue = (hex) => toOklch(hex).H;
 
 /**
- * How much of coolgray's chroma a theme's gray keeps. Half for the cool hues;
+ * How much of the default gray's chroma a theme's gray keeps. Half for the cool hues;
  * none for the warm ones, red through yellow and olive, where a tinted gray
  * reads as brown.
  */
@@ -104,7 +104,7 @@ export const NEUTRAL_CHROMA = { default: 0.5, warm: 0 };
 const isWarm = (hue) => hue < 120;
 
 /**
- * The reference for a theme's gray: coolgray's lightness and (reduced)
+ * The reference for a theme's gray: the default gray's lightness and (reduced)
  * chroma in the theme color's hue. generate-palette.py turns it into a scale.
  */
 export function neutralReference(neutralHex, themeHex) {
@@ -561,7 +561,7 @@ export function focusRingTokens(steps, color = 'accent') {
 	return [['--semantics-focus-ring-outline', `var(--primitives-border-width-regular) solid ${pair(value('light'), value('dark'))}`]];
 }
 
-// Each selected token, with its light step in variables.css and its offset
+// Each selected token, with its light step in theme-base.css and its offset
 // from the fill.
 const SELECTED_TOKENS = [
 	['--semantics-controls-is-selected-indicator-color', 750, 0],
@@ -767,7 +767,7 @@ const DATE_RANGE_TOKENS = [
 ];
 
 // The sections of a theme stylesheet, in the order and with the headings of
-// variables.css, so the two can be read side by side.
+// theme-base.css, so the two can be read side by side.
 const SECTIONS = [
 	['# Primitives', null],
 	['### Neutral', '--primitives-color-neutral-'],
@@ -802,8 +802,8 @@ const SECTIONS = [
 ];
 
 /**
- * Group declarations under the headings of variables.css. `order` maps a
- * property to its position in variables.css; within a section that order
+ * Group declarations under the headings of theme-base.css. `order` maps a
+ * property to its position in theme-base.css; within a section that order
  * wins, so a theme lines up with the file it overrides.
  */
 function groupBySection(lines, order) {
@@ -827,7 +827,7 @@ function groupBySection(lines, order) {
 	return blocks.join('\n\n\n');
 }
 
-/** The semantics and components tokens of variables.css with their default value. */
+/** The semantics and components tokens of theme-base.css with their default value. */
 export function tokenDefaults(css) {
 	const defaults = new Map();
 	for (const [, token, value] of css.matchAll(/^\t(--(?:semantics|components)-[\w-]+):\s*(.+);$/gm)) {
@@ -836,7 +836,7 @@ export function tokenDefaults(css) {
 	return defaults;
 }
 
-/** The position of each custom property in variables.css. */
+/** The position of each custom property in theme-base.css. */
 export function propertyOrder(css) {
 	const order = new Map();
 	for (const [, prop] of css.matchAll(/^\t(--[\w-]+):/gm)) if (!order.has(prop)) order.set(prop, order.size);
@@ -845,8 +845,8 @@ export function propertyOrder(css) {
 
 /**
  * The full rule for one theme. `grounds` comes from selectionGrounds;
- * `neutral` is the theme's gray as generate-palette.py prints it, or omitted
- * to keep coolgray; `defaults` are the tokens of variables.css.
+ * `neutral` is the theme's gray, a scale of parsePalettes, or omitted
+ * to keep the default gray; `defaults` are the tokens of theme-base.css.
  */
 export function themeCss(name, palette, ref, { grounds, neutral, order, defaults = new Map() } = {}) {
 	const theme = themeOf(name);
@@ -956,9 +956,8 @@ export function themeCss(name, palette, ref, { grounds, neutral, order, defaults
 
 	if (neutral) {
 		// The hex, not the rounded oklch: it is the value generate-palette.py
-		// matched to the step's luminance, so contrasts stay those of coolgray.
-		const pattern = /--primitives-color-[a-z-]+-(\d+): .*?\/\* light: (#[0-9A-F]{6}) \| dark: (#[0-9A-F]{6})/g;
-		for (const [, step, light, darkHex] of neutral.matchAll(pattern)) lines.push([`--primitives-color-neutral-${step}`, pair(light, darkHex)]);
+		// matched to the step's luminance, so contrasts stay those of the default gray.
+		for (const [step, { light, dark: darkHex }] of neutral) lines.push([`--primitives-color-neutral-${step}`, pair(light, darkHex)]);
 	}
 	return `:root[data-nldd-theme="${name}"] {\n${groupBySection(lines, order)}\n}\n`;
 }

@@ -1,3 +1,5 @@
+/* The starting point of the document itself: html and body only, always inside
+   @layer reset. Not a normalizer: headings, lists and controls stay as they are. */
 @layer reset {
 	/* iOS Safari inflates small text in landscape while this is auto. On the
 	   root it covers the whole page, light DOM and shadow roots alike. */

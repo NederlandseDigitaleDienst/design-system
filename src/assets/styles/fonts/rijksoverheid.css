@@ -1,14 +1,14 @@
 /**
  * NLDD Designsysteem — Rijksoverheid house typeface
  *
- * Split from variables.css so a build can leave it out: RijksSans is
+ * Split from theme-base.css so a build can leave it out: RijksSans is
  * restricted to Dutch government publications (see NOTICES.md). Anything else
- * imports ./styles/open-font, which loads inter-font.css instead.
+ * imports ./styles/open-font, which loads inter.css instead.
  */
 
 @font-face {
 	font-family: 'RijksSans';
-	src: url('../fonts/RijksSansWeb-Regular.woff2') format('woff2-variations');
+	src: url('../../fonts/RijksSansWeb-Regular.woff2') format('woff2-variations');
 	font-weight: 100 900;
 	font-style: normal;
 	font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
 	font-family: 'RijksSans';
-	src: url('../fonts/RijksSansWeb-Italic.woff2') format('woff2-variations');
+	src: url('../../fonts/RijksSansWeb-Italic.woff2') format('woff2-variations');
 	font-weight: 100 900;
 	font-style: italic;
 	font-display: swap;

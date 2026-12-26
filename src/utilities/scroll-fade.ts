@@ -1,5 +1,5 @@
 import { css, unsafeCSS, type ReactiveController, type ReactiveControllerHost } from 'lit';
-import { sharedResizeObserver } from '../../utilities/layout-pass.js';
+import { sharedResizeObserver } from './layout-pass.js';
 
 // Registered once for the document, so the mask stops can animate; a
 // registration in a shadow root's stylesheet would not count. The names carry

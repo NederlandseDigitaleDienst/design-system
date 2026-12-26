@@ -1,5 +1,5 @@
 /**
- * A token that leaves variables.css breaks every stylesheet that names it, without
+ * A token that leaves theme-base.css breaks every stylesheet that names it, without
  * a sound: the browser drops the declaration. So the changelog of the release that
  * removes it names it. The generator of the lint data records each removal in
  * src/assets/styles/removed-tokens.json with the last version that had it, which

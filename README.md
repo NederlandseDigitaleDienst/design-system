@@ -32,6 +32,8 @@ import { NLDDButton, NLDDCheckbox, NLDDSwitch } from '@nldd/design-system';
 <nldd-switch-field label="Meldingen inschakelen"></nldd-switch-field>
 ```
 
+Kun je geen package-exports gebruiken, zoals in een Hugo-template of een Dockerfile? Lees dan rechtstreeks de bestanden in `dist/` waar de `exports` in `package.json` naar wijzen. Verandert zo'n pad, dan is dat een brekende wijziging en staat het in de changelog onder Breaking.
+
 ## Documentatie
 
 Bekijk de componenten met live voorbeelden: **https://design.digitaledienst.overheid.nl/componenten/**
@@ -184,7 +186,7 @@ CSS variabelen zijn georganiseerd in vijf lagen:
 --_button-group-sm-gap: var(--primitives-space-6);
 ```
 
-De kleurpaletten staan in `src/assets/styles/colors.generated.css` en worden gegenereerd; de accent-laag wijst naar een van die paletten, zodat één regel de huisstijlkleur van het hele systeem bepaalt.
+De kleurschalen worden gegenereerd en staan in `src/assets/styles/colors/`: `accent.generated.css` met de accentkleur van elk thema, en `neutral.generated.css` met het grijs van elk thema. De accent-laag wijst naar een van die accentkleuren, zodat één regel de huisstijlkleur van het hele systeem bepaalt. Gebruik in een app altijd `--primitives-color-neutral-*` voor grijs, want dat volgt het thema. Genereer je zelf tokens uit de schalen, importeer dan `@nldd/design-system/styles/colors/accent` en `@nldd/design-system/styles/colors/neutral`.
 
 ## Feedback en verzoeken
 
@@ -197,6 +199,8 @@ Het designsysteem gebruikt drie lettertypes, met verschillende licenties:
 - **Rijksoverheid Sans** (`RijksSansWeb`) — auteursrechtelijk beschermd door de Staat der Nederlanden. **Uitsluitend bedoeld voor publicaties van de Rijksoverheid** of partijen die in opdracht van de Rijksoverheid werken. Voor ander gebruik is voorafgaande schriftelijke toestemming vereist; neem contact op met de Rijksvoorlichtingsdienst. Geladen door `@nldd/design-system/styles`.
 - **Inter** — vrij te gebruiken onder de [SIL Open Font License 1.1](https://openfontlicense.org), afgesteld op de x-hoogte van RijksSans. Voor alles wat RijksSans niet mag gebruiken: importeer `@nldd/design-system/styles/open-font` in plaats van `/styles`.
 - **JetBrains Mono** (monospace) — vrij te gebruiken onder de [SIL Open Font License 1.1](https://openfontlicense.org). Geladen door allebei.
+
+Kies je de stylesheets zelf, dan importeer je een lettertype los: `@nldd/design-system/styles/fonts/rijksoverheid`, `/inter` of `/jetbrains-mono`, naast `@nldd/design-system/styles/theme-base`. Dat bestand heeft elke app nodig: alle tokens, met lintblauw als standaardthema. Een ander thema laad je erbij.
 
 Volledige licentie-informatie staat in [`NOTICES.md`](./NOTICES.md). Door de fontbestanden mee te leveren in deze repository wordt geen licentie verleend buiten het hierboven beschreven kader.
 

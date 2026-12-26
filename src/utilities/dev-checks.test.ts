@@ -6,9 +6,9 @@ import { checkElementTranslationKeys, createFoucCheck, createGlobalSheetCheck, c
 import textCss from '../components/content/text/text.css?inline';
 import titleCss from '../components/content/title/title.css?inline';
 import linkCss from '../components/navigation/link/link.css?inline';
-import variablesCss from '../assets/styles/variables.css?inline';
+import variablesCss from '../assets/styles/theme-base.css?inline';
 import { loadingTags } from './loading-tags.js';
-import foucCss from '../assets/styles/fouc.css?inline';
+import foucCss from '../assets/styles/document/fouc.css?inline';
 
 const patterns = import.meta.glob('../patterns/**/*.html', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 

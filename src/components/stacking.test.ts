@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../test-utils.js';
 import './index.js';
-import '../assets/styles/variables.css';
+import '../assets/styles/theme-base.css';
 
 /**
  * A layer inside a component, such as a focused button or an input on top of

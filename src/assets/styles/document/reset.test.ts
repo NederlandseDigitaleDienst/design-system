@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
-import variablesCss from './variables.css?raw';
-import colorsCss from './colors.generated.css?raw';
-import resetCss from './document-reset.css?raw';
-import '../../components/layout/shell/shell.js';
+import variablesCss from '../theme-base.css?raw';
+import colorsCss from '../colors/accent.generated.css?raw';
+import resetCss from './reset.css?raw';
+import '../../../components/layout/shell/shell.js';
 
 /**
  * The skill promises a shell sets the document typography. A component
@@ -10,12 +10,12 @@ import '../../components/layout/shell/shell.js';
  * scoped to `html:has(nldd-shell)` so a page without one is untouched.
  * These tests guard both the promise and the scoping.
  */
-describe('document-reset.css documenttypografie', () => {
+describe('reset.css documenttypografie', () => {
 	let styles: HTMLStyleElement[] = [];
 	let shell: HTMLElement | null = null;
 
 	beforeAll(() => {
-		// variables.css imports the palettes; inject those separately, since an
+		// theme-base.css imports the palettes; inject those separately, since an
 		// @import with a relative path does not resolve from a <style> tag.
 		styles = [colorsCss, variablesCss.replace(/@import[^;]+;/g, ''), resetCss].map((css) => {
 			const style = document.createElement('style');

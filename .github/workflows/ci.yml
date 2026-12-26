@@ -66,6 +66,8 @@ jobs:
         run: npm run test:a11y
       - name: Build styles
         run: npm run build:styles
+      - name: Build favicons
+        run: npm run build:assets
       - name: Build components
         run: npm run build:components
       # The DEV checks have to reach the package. The `?.` matters: a project
@@ -79,6 +81,9 @@ jobs:
       # second copy, and its customElements.define would throw.
       - name: Verify the main entry shares the modules of the subpaths
         run: grep -qF "from './actions/button/button.js'" dist/components/index.js
+      # A stylesheet or font that moved without its export fails only in an app.
+      - name: Verify every export leads to a file
+        run: npm run check:exports
       # A framework that renders on the server imports the package in Node, where
       # matchMedia and HTMLElement do not exist.
       - name: Verify every export imports on a server

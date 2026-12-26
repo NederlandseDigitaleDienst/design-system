@@ -266,7 +266,7 @@ import { tasks } from './rich-text-editor.tasks.js';
 import { codeCopy } from './rich-text-editor.code-copy.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
 import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
-import { ScrollFadeController, scrollFadeSize } from '../../../assets/styles/scroll-fade.js';
+import { ScrollFadeController, scrollFadeSize } from '../../../utilities/scroll-fade.js';
 import { ToolbarBinding, StuckToolbar } from './rich-text-editor.toolbar.js';
 
 /** One change for `applyChanges()`: the text from `from` to `to` becomes

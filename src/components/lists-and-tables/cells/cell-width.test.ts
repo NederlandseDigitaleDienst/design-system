@@ -1,12 +1,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import { fixture, cleanup } from '../../../test-utils.js';
 import './text-cell/text-cell.js';
 import './title-cell/title-cell.js';
 import './description-cell/description-cell.js';
 import '../table/table.js';
-import { hyphenateBodyText, wrapBodyText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { hyphenateBodyText, wrapBodyText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 const URL_TEXT = 'https://mijndienst.example.nl/aanvragen/A-1042/documenten/besluit';
 

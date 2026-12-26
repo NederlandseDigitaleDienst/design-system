@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate, installUniversalReset, until, reduceMotion } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './menu.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 import '../button/button.js';
 import '../../layout/sheet/sheet.js';
 import { userEvent } from 'vitest/browser';
@@ -13,7 +13,7 @@ import '../../inputs/combo-box/combo-box.js';
 import '../../inputs/token-field/token-field.js';
 import { pointInPolygon, wedge, apexAt, STALL_DISMISS_MS, SafeTriangleController } from './menu.safe-triangle.js';
 import { menuItemFromPoint } from './menu.pointer.js';
-import variablesCss from '../../../assets/styles/variables.css?inline';
+import variablesCss from '../../../assets/styles/theme-base.css?inline';
 
 function getButton(el: Element): HTMLElement {
 	return el.shadowRoot?.querySelector('button') as HTMLElement;

@@ -9,7 +9,7 @@ import '../components/navigation/menu-bar/menu-bar.js';
 import '../components/content/code-viewer/code-viewer.js';
 import '../components/content/rich-text/rich-text.js';
 import '../components/content/rich-text/rich-text.css';
-import '../assets/styles/variables.css';
+import '../assets/styles/theme-base.css';
 
 /* setTranslations() at runtime re-renders every component. These are the
  * texts a component puts on the page outside its own template; each has to
