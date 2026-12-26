@@ -119,12 +119,12 @@ export const BUILT_IN_RULES = {
 		description: 'A surface that gives links a color sets all three link colors, or a link on it turns back to the default blue on hover or press.',
 	},
 	'style-color-needs-context': {
-		after: '0.28.0',
+		after: '0.35.0',
 		severity: 'warn',
 		description: 'Text and icons of the design system take their color from `--context-content-color`, not from the CSS `color` around them. An element of your own that sets `color` for what stands in it sets that variable too, with the same value.',
 	},
 	'link-color-no-effect': {
-		after: '0.28.0',
+		after: '0.35.0',
 		severity: 'warn',
 		description: 'A link reads `--context-link-color` and its two states. `--semantics-links-color` gives those their value on `:root` only, so setting it on an element colors no link.',
 	},
