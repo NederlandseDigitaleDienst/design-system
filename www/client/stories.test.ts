@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import '../../src/assets/styles/variables.css';
+import '../../src/assets/styles/theme-base.css';
 import { loadStory, mapArgs, mount, sourceOf, storyFiles, storyNames } from './stories.js';
 import { withContext, type StoryContext } from './runtime.js';
 

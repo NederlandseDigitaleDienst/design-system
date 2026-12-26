@@ -6,8 +6,8 @@ import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDTooltip } from './tooltip.js';
 import { focusAsLastInput } from '../../../utilities/focus-return.js';
 import './tooltip.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 function isTooltipVisible(el: NLDDTooltip): boolean {
 	const tooltip = el.shadowRoot!.querySelector<HTMLElement>('.tooltip');

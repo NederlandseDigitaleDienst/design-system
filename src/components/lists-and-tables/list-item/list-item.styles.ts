@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { linksFollowContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { linksFollowContent } from '../../../utilities/surface-content.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
 export const listItemStyles = css`
 	:host {

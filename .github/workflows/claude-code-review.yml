@@ -46,7 +46,7 @@ jobs:
 
             **Key architecture:**
             - `src/components/` — Lit + TypeScript web components using Shadow DOM
-            - `src/assets/styles/variables.css` — the CSS variables (primitives, semantics, components)
+            - `src/assets/styles/theme-base.css` — the CSS variables (primitives, semantics, components)
             - Components follow BEM naming, use CSS variables (never hardcoded values)
             - Must be DigiToegankelijk (WCAG 2.1 AA) compliant
             - Uses RijksSansVF font with system-ui fallback
@@ -82,7 +82,7 @@ jobs:
             - Are semantic variables preferred over primitives? The order is
               components → semantics → primitives.
             - No fallback values on `--primitives-*`, `--semantics-*` or `--components-*`:
-              those are validated against variables.css and a fallback hides a missing one.
+              those are validated against theme-base.css and a fallback hides a missing one.
               `--context-*` is the exception and takes a fallback by design, because the
               component it comes from may not be there.
             - Context hooks use `--context-*` prefix?

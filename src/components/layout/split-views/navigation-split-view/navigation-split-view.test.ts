@@ -183,7 +183,7 @@ describe('nldd-navigation-split-view – sheet height at sm', () => {
 		await page.viewport(1280, 800);
 	});
 
-	// variables.css is not loaded in the test environment, so the sheet's
+	// theme-base.css is not loaded in the test environment, so the sheet's
 	// max-height calc() would be invalid and resolve to none. Supply just the
 	// one token it needs, so the cap is real here too.
 	const INSET = 'style="--semantics-sheets-bottom-top-inset: 48px"';

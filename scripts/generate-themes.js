@@ -2,9 +2,9 @@
 /**
  * Generate one stylesheet per theme, plus one with all of them.
  *
- * Reads scripts/reference-colors.json and the palettes in
- * src/assets/styles/colors.generated.css, and writes
- * src/assets/styles/themes/<name>.css and src/assets/styles/themes.css, plus a
+ * Reads scripts/reference-colors.json and the scales in
+ * src/assets/styles/colors/, and writes
+ * src/assets/styles/themes/<name>.css and src/assets/styles/themes/all.css, plus a
  * favicon per theme in src/assets/favicon/<name>/favicon.svg.
  * The rules live in scripts/lib/themes.js.
  *
@@ -12,11 +12,10 @@
  *   npm run generate:themes
  */
 
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { neutralReference, parsePalettes, propertyOrder, selectionGrounds, themeColors, themeCss, tokenDefaults } from './lib/themes.js';
+import { DEFAULT_THEME, parsePalettes, propertyOrder, selectionGrounds, themeColors, themeCss, tokenDefaults } from './lib/themes.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STYLES = join(ROOT, 'src/assets/styles');
@@ -27,7 +26,8 @@ const FAVICON_DIR = join(ROOT, 'src/assets/favicon');
 const FAVICON_FIELD = '<path fill="#fff" d="M0 0h1024v1024H0z"/>';
 
 const references = JSON.parse(readFileSync(join(ROOT, 'scripts/reference-colors.json'), 'utf8'));
-const palettes = parsePalettes(readFileSync(join(STYLES, 'colors.generated.css'), 'utf8'));
+const palettes = parsePalettes(readFileSync(join(STYLES, 'colors/accent.generated.css'), 'utf8'));
+const neutrals = parsePalettes(readFileSync(join(STYLES, 'colors/neutral.generated.css'), 'utf8'));
 
 const header = (what) => `/**
  * ${what}
@@ -41,16 +41,13 @@ const header = (what) => `/**
 rmSync(OUTPUT_DIR, { recursive: true, force: true });
 mkdirSync(OUTPUT_DIR, { recursive: true });
 
-const coolgray = references.find((c) => c.neutral).hex;
-const grounds = selectionGrounds(palettes.get('coolgray'));
-const variablesCss = readFileSync(join(STYLES, 'variables.css'), 'utf8');
+const grounds = selectionGrounds(neutrals.get(`${DEFAULT_THEME}-neutral`));
+const variablesCss = readFileSync(join(STYLES, 'theme-base.css'), 'utf8');
 const order = propertyOrder(variablesCss);
 const defaults = tokenDefaults(variablesCss);
-const neutralScale = (hex) =>
-	execFileSync('python3', [join(ROOT, 'scripts/generate-palette.py'), neutralReference(coolgray, hex), 'neutral', '--neutral'], { encoding: 'utf8' });
 
 const rules = themeColors(references).map(({ name, hex }) => {
-	const css = themeCss(name, palettes.get(name), hex, { grounds, neutral: neutralScale(hex), order, defaults });
+	const css = themeCss(name, palettes.get(name), hex, { grounds, neutral: neutrals.get(`${name}-neutral`), order, defaults });
 	writeFileSync(join(OUTPUT_DIR, `${name}.css`), header(`NLDD theme "${name}": set data-nldd-theme="${name}" on <html>.`) + css);
 	return css;
 });
@@ -62,6 +59,6 @@ for (const { name, hex } of themeColors(references)) {
 	writeFileSync(join(FAVICON_DIR, name, 'favicon.svg'), favicon.replace(FAVICON_FIELD, FAVICON_FIELD.replace('#fff', hex)));
 }
 
-writeFileSync(join(STYLES, 'themes.css'), header('All NLDD themes: set data-nldd-theme on <html> to pick one.') + rules.join('\n'));
+writeFileSync(join(OUTPUT_DIR, 'all.css'), header('All NLDD themes: set data-nldd-theme on <html> to pick one.') + rules.join('\n'));
 
-console.log(`Generated ${rules.length} themes → src/assets/styles/themes/, themes.css and src/assets/favicon/<name>/`);
+console.log(`Generated ${rules.length} themes → src/assets/styles/themes/ and src/assets/favicon/<name>/`);

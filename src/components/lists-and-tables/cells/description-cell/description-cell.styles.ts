@@ -1,6 +1,6 @@
 import { css } from 'lit';
-import { hyphenateBodyText, wrapBodyText } from '../../../../assets/styles/text-wrap.js';
-import { slottedReset, inheritedTextReset } from '../../../../assets/styles/shadow-resets.js';
+import { hyphenateBodyText, wrapBodyText } from '../../../../utilities/text-wrap.js';
+import { slottedReset, inheritedTextReset } from '../../../../utilities/shadow-resets.js';
 
 export const descriptionCellStyles = css`
 	:host {

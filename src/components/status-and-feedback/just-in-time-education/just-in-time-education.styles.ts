@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
 export const justInTimeEducationStyles = css`
 	:host {

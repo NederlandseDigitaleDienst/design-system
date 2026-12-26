@@ -4,7 +4,7 @@ import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../tes
 import type { NLDDToggleButton } from './toggle-button.js';
 import type { NLDDTooltip } from '../../content/tooltip/tooltip.js';
 import './toggle-button.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 
 
 /* ============================================================

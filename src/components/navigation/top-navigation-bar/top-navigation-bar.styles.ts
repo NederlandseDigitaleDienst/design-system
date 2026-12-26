@@ -1,7 +1,8 @@
 import { css, unsafeCSS } from 'lit';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
-import { inheritedTextReset, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);

@@ -199,7 +199,7 @@ describe('nldd-badge color="content"', () => {
 		// A row hands its content color down through the context channel while its
 		// own text color stays what it was. The two used to disagree, and a white
 		// channel over dark text painted white on white.
-		// The contrast token lives in variables.css, which the test environment does
+		// The contrast token lives in theme-base.css, which the test environment does
 		// not load, so the fixture carries the same formula.
 		el = await fixture(`
 			<div style="color: rgb(0, 0, 0); --context-content-color: rgb(255, 255, 255); --semantics-content-contrast-color: color(from currentColor xyz clamp(0, (0.1791 / y - 1) * infinity, 1) clamp(0, (0.1791 / y - 1) * infinity, 1) clamp(0, (0.1791 / y - 1) * infinity, 1) / 1);">
@@ -215,7 +215,7 @@ describe('nldd-badge color="content"', () => {
 	});
 
 	it('paints custom-color and puts a contrasting text on it', async () => {
-		// The contrast token lives in variables.css, which the test environment does
+		// The contrast token lives in theme-base.css, which the test environment does
 		// not load, so the fixture carries the same formula.
 		el = await fixture(`
 			<div style="--semantics-content-contrast-color: color(from currentColor xyz clamp(0, (0.1791 / y - 1) * infinity, 1) clamp(0, (0.1791 / y - 1) * infinity, 1) clamp(0, (0.1791 / y - 1) * infinity, 1) / 1);">

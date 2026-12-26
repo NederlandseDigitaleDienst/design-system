@@ -53,7 +53,7 @@ import { NLDDMenuBarItem } from '../menu-bar-item/menu-bar-item.js';
 import '../menu-bar/menu-bar.js';
 import { NLDDMenuBar } from '../menu-bar/menu-bar.js';
 import '../../content/icon/icon.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 import { TopNavigationMenuSheet } from './top-navigation-bar.menu-sheet.js';
 import { setState } from '../../../utilities/element-state.js';
 import { LayoutPass } from '../../../utilities/layout-pass.js';

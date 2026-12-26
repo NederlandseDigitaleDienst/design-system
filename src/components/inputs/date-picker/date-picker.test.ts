@@ -996,7 +996,7 @@ describe('nldd-date-picker', () => {
 		expect(dayFor(el, '2026-08-15').classList.contains('is-pointer-focus')).toBe(true);
 	});
 
-	// Against the stylesheet text, by way of exception: variables.css is not loaded
+	// Against the stylesheet text, by way of exception: theme-base.css is not loaded
 	// in the tests, so the real ring cannot be measured (the token is empty and the
 	// outline stays none). Without this check, a return to :focus-visible, the bug
 	// that caused this, would slip through every test.

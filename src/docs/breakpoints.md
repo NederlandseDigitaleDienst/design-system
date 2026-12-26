@@ -21,7 +21,7 @@ In `@media` of `@container` query conditions moeten altijd **letterlijke waardes
 @container (min-width: 63rem) { … }  /* lgMin */
 ```
 
-Daarom staan de breakpoints niet als CSS custom properties in `variables.css`: `var(--…)` zou hier toch niet werken en zou alleen drift uitlokken met de canonieke definitie in `breakpoints.ts`.
+Daarom staan de breakpoints niet als CSS custom properties in `theme-base.css`: `var(--…)` zou hier toch niet werken en zou alleen drift uitlokken met de canonieke definitie in `breakpoints.ts`.
 
 ## Gebruik in JavaScript / TypeScript
 

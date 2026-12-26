@@ -80,9 +80,9 @@ const translations = translationKeys();
 
 const pkg = read('package.json');
 const stylesheets = shippedStylesheets().map((file) => readFileSync(file, 'utf8'));
-// A context variable is API where variables.css gives it a default, or where a component documents it
+// A context variable is API where theme-base.css gives it a default, or where a component documents it
 // with @cssprop; the rest is wiring between components.
-const contextDefaults = new Set(declarations(readFileSync(resolve(repoRoot, 'src/assets/styles/variables.css'), 'utf8')).map(({ name }) => name).filter((name) => name.startsWith('--context-')));
+const contextDefaults = new Set(declarations(readFileSync(resolve(repoRoot, 'src/assets/styles/theme-base.css'), 'utf8')).map(({ name }) => name).filter((name) => name.startsWith('--context-')));
 const isToken = (name) => TOKEN_PREFIX.test(name) && (!name.startsWith('--context-') || contextDefaults.has(name));
 const stylesheetNames = new Set(stylesheets.flatMap((css) => declarations(css).map(({ name }) => name)));
 

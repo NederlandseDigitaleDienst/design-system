@@ -171,7 +171,7 @@ Zet een witregel tussen elk `@media`/`@container` blok binnen dezelfde selector 
 
 ## Wanneer welke breakpoint-bereiken
 
-Gebruik altijd de bestaande waardes uit `src/assets/styles/breakpoints.ts`:
+Gebruik altijd de bestaande waardes uit `src/utilities/breakpoints.ts`:
 
 - `smMax` (640px) — kleinste viewport
 - `mdMin` (641px) — vanaf medium

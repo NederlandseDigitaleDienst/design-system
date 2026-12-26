@@ -1,5 +1,5 @@
 import { css, unsafeCSS } from 'lit';
-import { queryBreakpoints } from '../../../../assets/styles/breakpoints.js';
+import { queryBreakpoints } from '../../../../utilities/breakpoints.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);

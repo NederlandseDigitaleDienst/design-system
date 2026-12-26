@@ -7,7 +7,7 @@ import './popover.js';
 import '../../navigation/top-title-bar/top-title-bar.js';
 import type { NLDDPopover } from './popover.js';
 import { isKeyboardMode } from '../../../utilities/input-modality.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 import { loadTokens } from '../../../test-tokens.js';
 
 // Closing a bottom sheet slides it down first; these tests are about what

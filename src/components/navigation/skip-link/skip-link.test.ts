@@ -3,8 +3,8 @@ import { page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './skip-link.js';
 import { loadTokens } from '../../../test-tokens.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 describe('nldd-skip-link', () => {
 	let el: HTMLElement;

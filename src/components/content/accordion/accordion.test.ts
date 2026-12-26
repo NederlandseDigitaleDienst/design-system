@@ -5,8 +5,8 @@ import type { NLDDAccordion } from './accordion.js';
 import type { NLDDAccordionItem } from './accordion-item.js';
 import './accordion.js';
 import './accordion-item.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 const items = (count: number, open: number[] = []) => Array.from({ length: count }, (_, index) => `
 	<nldd-accordion-item text="Vraag ${index + 1}"${open.includes(index) ? ' open' : ''}><p>Antwoord</p></nldd-accordion-item>

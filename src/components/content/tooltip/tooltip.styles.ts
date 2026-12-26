@@ -1,6 +1,7 @@
 import { css } from 'lit';
-import { inheritedTextReset, linksFollowContent } from '../../../assets/styles/shadow-resets.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
+import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { linksFollowContent } from '../../../utilities/surface-content.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
 
 export const tooltipStyles = css`
 	:host {

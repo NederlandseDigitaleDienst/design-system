@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
-import variablesCss from '../../../assets/styles/variables.css?raw';
-import colorsCss from '../../../assets/styles/colors.generated.css?raw';
+import variablesCss from '../../../assets/styles/theme-base.css?raw';
+import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import dropdownCss from './dropdown.css?raw';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import { NLDDDropdown } from './dropdown.js';
@@ -433,7 +433,7 @@ describe('dropdown.css: the options of the open list', () => {
 	let root: HTMLElement | null = null;
 
 	beforeAll(() => {
-		// variables.css imports the palettes; inject those separately, since an
+		// theme-base.css imports the palettes; inject those separately, since an
 		// @import with a relative path does not resolve from a <style> tag.
 		styles = [colorsCss, variablesCss.replace(/@import[^;]+;/g, ''), dropdownCss].map((css) => {
 			const style = document.createElement('style');

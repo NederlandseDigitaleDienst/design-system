@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { surfaceContent, visuallyHidden } from '../../../assets/styles/shadow-resets.js';
+import { surfaceContent } from '../../../utilities/surface-content.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
 export const messengerStyles = css`
 

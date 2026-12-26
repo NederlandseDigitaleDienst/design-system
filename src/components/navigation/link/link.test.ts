@@ -4,7 +4,7 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDLink } from './link.js';
 import './link.js';
 import '../../layout/popover/popover.js';
-import '../../../assets/styles/variables.css';
+import '../../../assets/styles/theme-base.css';
 import './link.css';
 
 describe('nldd-link', () => {

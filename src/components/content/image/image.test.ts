@@ -3,8 +3,8 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDImage } from './image.js';
 import './image.js';
 import { loadTokens } from '../../../test-tokens.js';
-import { wrapBodyText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapBodyText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 describe('nldd-image', () => {
 	let el: HTMLElement;

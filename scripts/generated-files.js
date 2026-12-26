@@ -17,13 +17,13 @@
 export const GENERATED = [
 	{
 		script: 'generate:colors',
-		files: ['src/assets/styles/colors.generated.css'],
+		files: ['src/assets/styles/colors'],
 		check: 'pr',
 	},
 	{
 		script: 'generate:themes',
 		after: ['generate:colors'],
-		files: ['src/assets/styles/themes', 'src/assets/styles/themes.css', 'src/assets/favicon'],
+		files: ['src/assets/styles/themes', 'src/assets/favicon'],
 		check: 'pr',
 	},
 	{

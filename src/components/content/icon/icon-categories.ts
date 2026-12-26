@@ -127,6 +127,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 	],
 	'Mensen': [
 		'accessibility',
+		'brain',
 		'ear',
 		'ear-slash',
 		'eye',

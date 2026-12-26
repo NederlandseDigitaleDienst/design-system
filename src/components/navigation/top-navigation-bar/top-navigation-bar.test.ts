@@ -5,8 +5,8 @@ import { loadTokens } from '../../../test-tokens.js';
 import type { NLDDTopNavigationBar } from './top-navigation-bar.js';
 import './top-navigation-bar.js';
 import '../../status-and-feedback/status-bar/status-bar.js';
-import { wrapUiText } from '../../../assets/styles/text-wrap.js';
-import { wrapOf, wrapOfSets } from '../../../assets/styles/text-wrap.fixtures.js';
+import { wrapUiText } from '../../../utilities/text-wrap.js';
+import { wrapOf, wrapOfSets } from '../../../utilities/text-wrap.fixtures.js';
 
 function navWithGlobalItems(): string {
 	return `
@@ -66,8 +66,8 @@ describe('nldd-top-navigation-bar', () => {
 	it('caps each bar to the content width and never overflows (page-section layout)', async () => {
 		el = await fixture(navWithGlobalItems());
 		await waitForUpdate(el);
-		// variables.css tokens are not loaded in the unit-test page; inject the few
-		// this layout reads (values mirror variables.css) so the var() lengths resolve.
+		// theme-base.css tokens are not loaded in the unit-test page; inject the few
+		// this layout reads (values mirror theme-base.css) so the var() lengths resolve.
 		el.style.setProperty('--semantics-page-sections-sm-margin-inline', '16px');
 		el.style.setProperty('--semantics-page-sections-md-margin-inline', '40px');
 		el.style.setProperty('--semantics-page-sections-lg-margin-inline', '56px');

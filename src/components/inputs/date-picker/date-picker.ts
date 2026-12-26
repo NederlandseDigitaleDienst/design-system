@@ -41,7 +41,7 @@
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { queryBreakpoints } from '../../../assets/styles/breakpoints.js';
+import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { resolveDateBound, toIso } from '../../../utilities/date-bound.js';
