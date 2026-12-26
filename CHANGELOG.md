@@ -11,7 +11,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Highlights
 
-- **Themes and colors are easier to find and to name.** Every stylesheet is under `@nldd/design-system/styles`, with a name that says what is in it: `theme-base` for the tokens, `themes/geel` for a theme, `colors/accent` and `colors/neutral` for the color scales. Gray has one name in an app, `neutral`, and it follows the theme. `@nldd/design-system/styles` and `/styles/open-font` stay the same, so an app that imports only those has nothing to change there. What does change, with the details under Breaking:
+- **Themes and colors have clearer names, all in one place.** Every stylesheet is under `@nldd/design-system/styles`, with a name that says what is in it: `theme-base` for the tokens, `themes/geel` for a theme, `colors/accent` and `colors/neutral` for the color scales. Gray has one name in an app, `neutral`, and it follows the theme. `@nldd/design-system/styles` and `/styles/open-font` stay the same, so an app that imports only those has nothing to change there. What does change, with the details under Breaking:
   - A theme you import: `themes/geel.css` becomes `styles/themes/geel`.
   - The tokens on their own: `styles/variables` becomes `styles/theme-base`.
   - `--primitives-color-coolgray-*` in your CSS becomes `--primitives-color-neutral-*`. `nldd lint --fix` does this for you.
