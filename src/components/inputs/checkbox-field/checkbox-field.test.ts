@@ -274,3 +274,24 @@ describe('nldd-checkbox-field – color="content"', () => {
 		expect(getComputedStyle(field.shadowRoot!.querySelector('.checkbox-field__label')!).color).toBe('rgb(255, 255, 255)');
 	});
 });
+
+// The checkbox inside fires a composed `change` of its own, which would reach
+// a listener on the field as a second one.
+describe('nldd-checkbox-field: one change per click', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	it('sends one change, from the field itself', async () => {
+		el = await fixture('<nldd-checkbox-field label="Meldingen" value="aan"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		const sources: EventTarget[] = [];
+		el.addEventListener('change', (e) => sources.push(e.composedPath()[0]));
+		const inner = el.shadowRoot!.querySelector('nldd-checkbox')!;
+		inner.shadowRoot!.querySelector<HTMLElement>('input')!.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el]);
+		el.shadowRoot!.querySelector<HTMLElement>('.checkbox-field__label')!.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el, el]);
+	});
+});

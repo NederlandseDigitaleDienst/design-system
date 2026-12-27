@@ -223,6 +223,8 @@ export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {
 	}
 
 	public _handleChange(e: Event): void {
+		// The checkbox inside fires a composed `change`; the field sends its own.
+		e.stopPropagation();
 		let { checked } = (e as CustomEvent<{ checked: boolean }>).detail;
 		// Partial because of an option it cannot change: checking would do
 		// nothing, so the click clears what it can.

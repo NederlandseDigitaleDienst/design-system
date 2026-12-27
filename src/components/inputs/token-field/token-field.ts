@@ -507,6 +507,8 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	// — Input handlers ———————————————————————————————————————————————————————
 
 	public _handleInput(e: Event): void {
+		// The native `input` is composed; the field sends its own, with a value.
+		e.stopPropagation();
 		this._text = (e.target as HTMLInputElement).value;
 		// A comma commits the text before it as a token (typed or pasted) — the
 		// Enter-equivalent for free text. Only meaningful with custom values.

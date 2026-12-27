@@ -547,6 +547,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	};
 
 	public _handleInput(e: Event): void {
+		// The native `input` is composed; the field sends its own, with a value.
+		e.stopPropagation();
 		const input = e.target as HTMLInputElement;
 		this.text = input.value;
 		this._typedText = input.value;

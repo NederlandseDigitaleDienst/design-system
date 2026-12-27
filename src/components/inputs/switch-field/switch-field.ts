@@ -92,6 +92,8 @@ export class NLDDSwitchField extends DescribedBy(FormAssociated(LitElement)) {
 	}
 
 	public _handleChange(e: Event): void {
+		// The switch inside fires a composed `change`; the field sends its own.
+		e.stopPropagation();
 		this.checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
 		this.emitFormEvent('change', { checked: this.checked, value: this.value });
 	}

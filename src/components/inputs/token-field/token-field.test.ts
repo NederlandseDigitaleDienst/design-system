@@ -923,3 +923,27 @@ describe('nldd-token-field in a narrow column', () => {
 		});
 	}
 });
+
+// The native `input` is composed, and would reach a listener on the field as a
+// second one without a value.
+describe('nldd-token-field: one input per keystroke', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	it('sends one input, with the value', async () => {
+		el = await fixture('<nldd-token-field accessible-label="Naam" allow-custom><nldd-menu></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const details: unknown[] = [];
+		el.addEventListener('input', (e) => details.push((e as CustomEvent).detail));
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
+		const type = async (value: string) => {
+			input.value = value;
+			input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+			await waitForUpdate(el);
+		};
+		await type('t');
+		expect(details).toEqual([{ value: 't' }]);
+		await type('tim,');
+		expect(details).toEqual([{ value: 't' }, { value: '' }]);
+	});
+});

@@ -236,3 +236,24 @@ describe('nldd-switch-field – color="content"', () => {
 		expect(form.checkValidity()).toBe(true);
 	});
 });
+
+// The switch inside fires a composed `change` of its own, which would reach
+// a listener on the field as a second one.
+describe('nldd-switch-field: one change per click', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	it('sends one change, from the field itself', async () => {
+		el = await fixture('<nldd-switch-field label="Meldingen" value="aan"></nldd-switch-field>');
+		await waitForUpdate(el);
+		const sources: EventTarget[] = [];
+		el.addEventListener('change', (e) => sources.push(e.composedPath()[0]));
+		const inner = el.shadowRoot!.querySelector('nldd-switch')!;
+		inner.shadowRoot!.querySelector<HTMLElement>('input')!.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el]);
+		el.shadowRoot!.querySelector<HTMLElement>('.switch-field__label')!.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el, el]);
+	});
+});
