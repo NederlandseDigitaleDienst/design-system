@@ -30,6 +30,32 @@ describe('nldd-link', () => {
 		expect(getComputedStyle(label).textDecorationLine).toBe('underline');
 	});
 
+	it('takes focus from script, on the link it draws', async () => {
+		el = await fixture('<nldd-link href="#" text="Toegankelijkheid"></nldd-link>');
+		await waitForUpdate(el);
+		el.focus();
+		expect(document.activeElement).toBe(el);
+		expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('.link'));
+	});
+
+	it('takes focus from script on an <a> of the app', async () => {
+		el = await fixture('<nldd-link><a href="#">Toegankelijkheid</a></nldd-link>');
+		await waitForUpdate(el);
+		el.focus();
+		expect(document.activeElement).toBe(el.querySelector('a'));
+	});
+
+	it('holds on to a focus() from before it has rendered', async () => {
+		const link = document.createElement('nldd-link');
+		link.href = '#';
+		link.text = 'Toegankelijkheid';
+		el = await fixture('<div></div>');
+		el.append(link);
+		link.focus();
+		await waitForUpdate(link);
+		expect(link.shadowRoot!.activeElement).toBe(link.shadowRoot!.querySelector('.link'));
+	});
+
 	it('defaults size to inherit, and leaves the attribute off', async () => {
 		el = await fixture('<nldd-link href="#" text="Go home"></nldd-link>');
 		await waitForUpdate(el);

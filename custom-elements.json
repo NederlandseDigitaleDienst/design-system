@@ -56497,6 +56497,25 @@
             },
             {
               "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the link itself: the `<a>` of the app, or else the one this\ncomponent renders. The host takes no focus of its own."
+            },
+            {
+              "kind": "method",
               "name": "describedTarget",
               "return": {
                 "type": {
