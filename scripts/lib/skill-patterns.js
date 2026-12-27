@@ -41,6 +41,7 @@ export const PATTERNS = {
 	'Patronen/Formulieren/Formulier met step-bar': 'form-with-step-bar',
 	'Patronen/Formulieren/Formulier met step-list': 'form-with-step-list',
 	"Patronen/Formulieren/Formulier met subpagina's": 'form-with-subpages',
+	'Patronen/Formulieren/Uitleg bij een vraag': 'form-explanation',
 	'Patronen/Formulieren/Adres': 'form-address',
 	'Patronen/Formulieren/Samenvatting': 'form-summary',
 	'Patronen/Formulieren/Bevestiging': 'form-confirmation',

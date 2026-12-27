@@ -15,6 +15,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
+- **A pattern for explaining a question in a form, "Uitleg bij een vraag"**: an `nldd-term` in the help text for one term, and a link there that opens an `nldd-sheet` for more. The sheet has an address of its own, so the back button of the browser closes it. The pattern also shows how to ask someone to agree to terms and conditions.
 - **`**bold**` in the `label` of `nldd-radio-button-field`, `nldd-checkbox-field` and `nldd-switch-field`**, as in `nldd-form-field`, for the word that tells the options apart, such as the name of a channel. A screen reader hears the label without the asterisks.
 - **A token `--semantics-input-fields-inline-fade-size`**, the width over which a value that does not fit fades out at the end of an input field. It is 12px, and a theme can set it.
 - **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.

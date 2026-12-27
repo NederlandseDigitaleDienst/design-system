@@ -45,6 +45,8 @@ nldd-form                              name, method, label-alignment
 
 **Elk formulier begint met wat iemand nodig heeft, en met wat je al weet.** Bovenaan de eerste pagina, boven de eerste vraag, ook in een formulier met stappen. Hoe, staat bij [start](form-start.md).
 
+**Leg een moeilijk begrip uit in de hulptekst, niet in het label.** Bij één begrip in een popover, bij meer begrippen in een sheet, zie [uitleg bij een vraag](form-explanation.md).
+
 **Een adres vraag je met de postcode en het huisnummer.** Zoek de straat en de plaats erbij op, en laat zien wat je vond. Hoe, en wat er gebeurt als de opzoeking niets vindt, staat bij [adres](form-address.md).
 
 **Zet `label-alignment` op het formulier, niet per veld.** Het [`nldd-form`](../../nldd-design/reference.md#nldd-form) geeft die door aan elk veld en aan de acties, zodat de knoppen onder de velden uitkomen en niet onder de labels. Daarom staan de acties in een [`nldd-form-actions`](../../nldd-design/reference.md#nldd-form-actions) en niet los onder het formulier.
