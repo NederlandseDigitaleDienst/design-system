@@ -239,8 +239,8 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 						// menu-item). The overflow menu holds a clone, so re-sync it —
 						// otherwise the clone freezes at its state when it was made.
 						needsMenuResync = true;
-					} else if (m.attributeName === 'text' && el.closest?.('nldd-toolbar-item')) {
-						// A longer text inside an item (a count on a tab) needs more room,
+					} else if ((m.attributeName === 'text' || tag === 'nldd-badge') && el.closest?.('nldd-toolbar-item')) {
+						// A longer text inside an item (a name, or the badge on a tab) needs more room,
 						// but the item shrinks along in its row, so its size does not
 						// change and the resize observer never hears of it.
 						needsRebuild = true;
@@ -833,7 +833,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 		this._prioritizedItemsCache = null;
 		this._syncHosts();
 
-		const itemAttributeFilter = ['priority', 'min-width', 'max-width', 'width', 'text', 'disabled', 'selected', 'type', 'hidden'];
+		const itemAttributeFilter = ['priority', 'min-width', 'max-width', 'width', 'text', 'disabled', 'selected', 'type', 'hidden', 'number', 'max'];
 		this._observer?.observe(this, { childList: true, attributes: true, subtree: true, attributeFilter: itemAttributeFilter });
 		this._watchChildSizes();
 

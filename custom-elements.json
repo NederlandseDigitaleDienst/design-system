@@ -2039,6 +2039,16 @@
             },
             {
               "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "accessible-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "icon",
               "type": {
                 "text": "string"
@@ -2291,6 +2301,15 @@
               "name": "details",
               "default": "''",
               "fieldName": "details"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "What a screen reader hears instead of the item's text, `details` and `shortcut` together, for when `details` says too little on its own: 'Start, 10 taken' for `text=\"Start\"` with `details=\"10\"`. Start it with the visible text, so voice control finds the item by what is on screen.",
+              "name": "accessible-label",
+              "default": "''",
+              "fieldName": "accessibleLabel"
             },
             {
               "type": {
@@ -57610,6 +57629,16 @@
             },
             {
               "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name of the tab, instead of its text and its badge.",
+              "attribute": "accessible-label"
+            },
+            {
+              "kind": "field",
               "name": "icon",
               "type": {
                 "text": "string"
@@ -57704,7 +57733,16 @@
               },
               "default": "''",
               "fieldName": "text",
-              "description": "Tab text; also used as accessible name for icon-only items"
+              "description": "Tab text; also the accessible name of an icon-only item"
+            },
+            {
+              "name": "accessible-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called \"Start 10 taken\".",
+              "fieldName": "accessibleLabel"
             },
             {
               "name": "icon",
@@ -57760,6 +57798,10 @@
             {
               "name": "icon",
               "description": "Icon content, such as an `<img>`. Wins over `icon`. The overflow menu shows a copy, made again each time the menu opens, so a new `src` shows there too."
+            },
+            {
+              "name": "badge",
+              "description": "An `nldd-badge` for a count or a dot, and nothing else. The tab puts it on the corner of the icon when only the icon shows or the text is below it, and after the text otherwise. It is part of the name of the tab: with `number=\"10\"` and `accessible-label=\"10 taken\"` on the badge, a screen reader hears \"Start 10 taken\". In the overflow menu its text or number stands at the end of the item; a dot does not show there, but is still in the name. Leave the badge out when there is nothing to count, since it shows a 0."
             }
           ]
         },
@@ -59039,7 +59081,7 @@
               },
               "default": "''",
               "fieldName": "accessibleLabel",
-              "description": "Accessible label for screen readers. Falls back to text/number; otherwise to the i18n default (\"Notificatie\")."
+              "description": "What a screen reader hears instead of the text or number, such as '10 taken' for `number=\"10\"`. Without it a screen reader hears what the badge shows, and a dot or a lone icon is the i18n default (\"Notificatie\")."
             },
             {
               "name": "decorative",

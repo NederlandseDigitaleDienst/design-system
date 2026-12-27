@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import '../../status-and-feedback/badge/badge.js';
 import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import { fixture, cleanup, waitForUpdate, until } from '../../../test-utils.js';
@@ -1085,6 +1086,21 @@ describe('nldd-toolbar – met een tab-bar', () => {
 		const { tabs, overflowed } = state();
 		expect(tabs.getBoundingClientRect().width).toBeGreaterThan(before + 40);
 		expect(overflowed).toBe(0);
+	});
+
+	// #525
+	it('meet opnieuw als een tab een badge krijgt en als die langer wordt', async () => {
+		await mount(900);
+		const width = () => state().tabs.getBoundingClientRect().width;
+		const before = width();
+		el.querySelector('nldd-tab-bar-item')!.insertAdjacentHTML('beforeend', '<nldd-badge slot="badge" number="1"></nldd-badge>');
+		await frames(14);
+		const withBadge = width();
+		expect(withBadge).toBeGreaterThan(before + 15);
+		el.querySelector('nldd-badge')!.setAttribute('number', '150');
+		await frames(14);
+		expect(width()).toBeGreaterThan(withBadge + 5);
+		expect(state().overflowed).toBe(0);
 	});
 
 	it('haalt alles terug als er weer ruimte is', async () => {

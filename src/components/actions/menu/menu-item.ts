@@ -30,6 +30,7 @@ export function syncListItemRole(host: HTMLElement, variant: MenuVariant | null)
  * @attr {boolean} destructive - Marks the item as destructive (red text; red highlight bg). Use for irreversible actions like "Delete". Color is the only built-in signal, so per WCAG 1.4.1 the item's own label must convey the destructive nature (e.g. "Verwijder"). Don't rely on the red alone. Confirming the action (e.g. a follow-up dialog) is the consumer's responsibility.
  * @attr {string} text - Display text. Supports **bold** markdown syntax.
  * @attr {string} details - Secondary label shown on the right side.
+ * @attr {string} accessible-label - What a screen reader hears instead of the item's text, `details` and `shortcut` together, for when `details` says too little on its own: 'Start, 10 taken' for `text="Start"` with `details="10"`. Start it with the visible text, so voice control finds the item by what is on screen.
  * @attr {string} icon - Icon name rendered before the text. An icon in the `icon` slot takes its place.
  * @attr {string} shortcut - Keyboard shortcut hint shown on the right, e.g. 'Cmd+E'. Display only (rendered via nldd-keyboard-shortcut). It does not bind the key, so wire up the handling in your app. Hidden on touch-only devices, where it isn't invokable.
  * @attr {string} shortcut-mac / shortcut-windows / shortcut-linux - Per-OS overrides for `shortcut`, picked by detected OS (falls back to `shortcut`).
@@ -61,6 +62,9 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	details = '';
+
+	@property({ reflect: true, attribute: 'accessible-label', converter: reflectNonDefault<string>('') })
+	accessibleLabel = '';
 
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	icon = '';

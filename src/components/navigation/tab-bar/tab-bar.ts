@@ -37,7 +37,8 @@
  * @element nldd-tab-bar-item
  * @attr {'icon-and-text'|'text'|'icon'} variant - Forces this presentation on this item, over the one from nldd-tab-bar
  * @attr {'md'|'lg'} size - Size: 'md' (default) | 'lg'. Set by nldd-tab-bar from its own size; 'lg' enlarges the touch target while keeping the variant layout.
- * @attr {string} text - Tab text; also used as accessible name for icon-only items
+ * @attr {string} text - Tab text; also the accessible name of an icon-only item
+ * @attr {string} accessible-label - Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called "Start 10 taken".
  * @attr {string} icon - Icon name for nldd-icon; an icon in the icon slot wins. The icon and icon-and-text variants fall back to a placeholder icon when neither is provided.
  * @attr {string} controls - Id of the element this tab shows, looked up in the tab's own tree. The tab announces it as the content it controls (`aria-controls`). Give that element `role="tabpanel"` and an `aria-labelledby` with the id of this item, which names it after the tab. No effect in a `navigation` bar.
  * @attr {boolean} current - The item you are on. A tab bar switching content manages it itself and renders it as `aria-selected`; a `navigation` bar leaves it to the consumer, since it follows the route, and renders it as `aria-current="page"`. Unlike a list row, which separates `current` from `selected` because it can be both at once, a tab bar has exactly one active item.
@@ -45,6 +46,7 @@
  * @prop {Element | null} controlsElement - The element this tab shows, for where an id does not reach: content in another shadow root, or content a framework renders after the tab (`controls` is looked up when the page loads and on every update of the tab, such as when it becomes current). Wins over `controls`. Browsers without element references (`ariaControlsElements`) get no relation.
  *
  * @slot icon - Icon content, such as an `<img>`. Wins over `icon`. The overflow menu shows a copy, made again each time the menu opens, so a new `src` shows there too.
+ * @slot badge - An `nldd-badge` for a count or a dot, and nothing else. The tab puts it on the corner of the icon when only the icon shows or the text is below it, and after the text otherwise. It is part of the name of the tab: with `number="10"` and `accessible-label="10 taken"` on the badge, a screen reader hears "Start 10 taken". In the overflow menu its text or number stands at the end of the item; a dot does not show there, but is still in the name. Leave the badge out when there is nothing to count, since it shows a 0.
  *
  * @fires select - When the item is activated; detail: { item: NLDDTabBarItem }
  */
@@ -64,6 +66,7 @@ import { afterParse } from '../../../utilities/after-parse.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/menu/menu.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
+import type { NLDDBadge } from '../../status-and-feedback/badge/badge.js';
 
 
 // # nldd-tab-bar-item
@@ -78,6 +81,10 @@ export class NLDDTabBarItem extends LitElement {
 
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	text = '';
+
+	/** Accessible name of the tab, instead of its text and its badge. */
+	@property({ type: String, attribute: 'accessible-label' })
+	accessibleLabel = '';
 
 	/** Set by nldd-tab-bar. Not part of the public API, so no attribute. */
 	@property({ attribute: false })
@@ -196,6 +203,28 @@ export class NLDDTabBarItem extends LitElement {
 		return this.querySelector(':scope > [slot="icon"]');
 	}
 
+	_onBadgeSlotChange(): void {
+		const bar = this.closest('nldd-tab-bar');
+		bar?._badgeChanged();
+		// The badge may load after the tab, and has no width until then.
+		if (this.querySelector(':scope > nldd-badge:not(:defined)')) {
+			customElements.whenDefined('nldd-badge').then(() => bar?._badgeChanged());
+		}
+	}
+
+	/** @internal The badge in the slot, which the overflow menu reads. */
+	get _badge(): NLDDBadge | null {
+		return this.querySelector<NLDDBadge>(':scope > nldd-badge[slot="badge"]:not([hidden]):defined');
+	}
+
+	/** @internal The name in the overflow menu, where it says more than the text. */
+	get _menuLabel(): string {
+		if (this.accessibleLabel) return this.accessibleLabel;
+		const badge = this._badge;
+		if (!badge) return '';
+		return badge.decorative ? this.text : `${this.text} ${badge._ariaLabel}`.trim();
+	}
+
 	_handleClick(event: Event): void {
 		// A disabled bar is inert: swallow the activation and fire no `select`, so a
 		// clicked link never navigates and no tab becomes the current one.
@@ -220,6 +249,9 @@ export class NLDDTabBarItem extends LitElement {
 
 
 // # nldd-tab-bar
+
+/** What of a badge changes the width of its tab, or its entry in the menu. */
+const BADGE_ATTRIBUTES = ['number', 'max', 'hidden', 'decorative', 'accessible-label'];
 
 /** What a tab bar measures before it decides; see NLDDTabBar._measure. */
 interface TabBarMeasurement {
@@ -346,7 +378,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		this._sized = this.parentElement ? [this, this.parentElement] : [this];
 		this._sized.forEach(target => observeSize(target, this));
 		this._itemObserver = new MutationObserver(this._onItemsMutated);
-		this._itemObserver.observe(this, { subtree: true, attributes: true, attributeFilter: ['text', 'icon', 'current', 'variant', 'size'] });
+		this._itemObserver.observe(this, { subtree: true, attributes: true, attributeFilter: ['text', 'icon', 'current', 'variant', 'size', ...BADGE_ATTRIBUTES] });
 		document.fonts?.ready.then(() => this._scheduleOverflow());
 	}
 
@@ -372,10 +404,18 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		overflowFrame.schedule(this);
 	};
 
+	/** @internal A badge came, went or loaded: the tab has another width, and
+	 *  the overflow menu lists it differently. */
+	_badgeChanged(): void {
+		this.requestUpdate();
+		this._scheduleOverflow();
+	}
+
 	private _onItemsMutated = (records: MutationRecord[]): void => {
 		// A current set after the first render moves the keyboard entry point.
 		if (records.some(record => record.attributeName === 'current')) this._syncItems();
 		if (records.some(record => record.attributeName === 'variant')) this._syncStacked();
+		if (records.some(record => (record.target as Element).localName === 'nldd-badge')) this.requestUpdate();
 		this._scheduleOverflow(records.some(record => record.attributeName !== 'current'));
 	};
 

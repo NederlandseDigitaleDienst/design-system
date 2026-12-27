@@ -21,6 +21,8 @@ here; consult the commit history if you need that level of detail.
 - **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.
 - **`width` on `nldd-file-field`**, as on `nldd-text-field`: a CSS length such as `360px`, for a field that matters less than what is around it. It works in both variants, and the field shrinks along where there is less room. Without it the field still fills its container.
 - **`decorative` and `accessible-label` on `nldd-step-cell`** decide what a screen reader hears in front of the row. `decorative` leaves the status out and keeps the dot and the track, for a timeline of events that are not steps, or a row that shows its status as text. `accessible-label` replaces it, such as "Afgewezen" for a step that did not end as `past` says.
+- **A `badge` slot on `nldd-tab-bar-item`** for an `nldd-badge` with a count or a dot, such as the number of open tasks. The tab puts it on the corner of the icon or after the text, whichever it shows, and it is part of the name of the tab: a screen reader hears "Start 10 taken". In the overflow menu the count stands at the end of the item. The count no longer has to go in `text`.
+- **`accessible-label` on `nldd-tab-bar-item` and `nldd-menu-item`**, for a name that says more than the visible text.
 
 ### Changed
 
@@ -37,6 +39,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`accessible-label` on `nldd-badge` also counts when the badge shows a number or text**, as its documentation said. A screen reader heard only "10" for a badge with `number="10"` and `accessible-label="10 taken"`.
 - **The buttons in the `actions` slot of `nldd-modal-dialog`, `nldd-inline-dialog` and `nldd-banner` stay in view with more content before them.** With three elements in front of them they all disappeared, so a dialog could only be closed with Escape. The three buttons an `nldd-button-group` shows at most are now counted without the content. If you put the buttons first in the dialog to get around this, you can move them back.
 - **An `nldd-dropdown` in an `nldd-form-field-row` is as wide as its longest option**, instead of only its arrow. The same goes for any place that gives it no width to fill, such as a flex row, where it can be wider than it was. With `width` it still takes that width, and in a form it still fills the field. No field in the row gets wider than the row.
 - **A field with `autofocus` gets focus in an `nldd-sheet`, `nldd-window`, `nldd-modal-dialog` or `nldd-popover` that opens before the field has loaded**, as with the autoloader and a fragment from htmx or Turbo. The overlay holds focus until then. When the user has moved focus or closed the overlay by that time, focus stays where it is.

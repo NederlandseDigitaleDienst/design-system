@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDTabBar, NLDDTabBarItem } from './tab-bar.js';
 import './tab-bar.js';
+import '../../status-and-feedback/badge/badge.js';
 import { loadTokens } from '../../../test-tokens.js';
 
 function threeTabBar(): string {
@@ -208,7 +209,7 @@ describe('nldd-tab-bar-item – content variant detection', () => {
 		await waitForUpdate(el);
 		const iconEl = el.shadowRoot!.querySelector('.tab-bar__item-icon')!;
 		const textEl = el.shadowRoot!.querySelector('.tab-bar__item-text')!;
-		expect(getComputedStyle(textEl).display).toBe('none');
+		expect(textEl.getBoundingClientRect().width).toBe(1);
 		expect(getComputedStyle(iconEl).display).not.toBe('none');
 	});
 
@@ -258,14 +259,16 @@ describe('nldd-tab-bar-item – icon variant accessibility', () => {
 		if (el) cleanup(el);
 	});
 
-	it('sets aria-label from text attribute when variant is icon', async () => {
+	it('keeps the text as the name when variant is icon', async () => {
 		el = await fixture<NLDDTabBarItem>(`
 			<nldd-tab-bar-item variant="icon" text="Home">
 				<svg slot="icon"></svg>
 			</nldd-tab-bar-item>
 		`);
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('[role="tab"]')!.getAttribute('aria-label')).toBe('Home');
+		const tab = el.shadowRoot!.querySelector('[role="tab"]')!;
+		expect(tab.hasAttribute('aria-label')).toBe(false);
+		expect(tab.textContent!.trim()).toBe('Home');
 	});
 
 	it('wraps in nldd-tooltip when variant is icon', async () => {
@@ -307,7 +310,7 @@ describe('nldd-tab-bar-item – icon variant accessibility', () => {
 			</nldd-tab-bar-item>
 		`);
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('[role="tab"]')!.getAttribute('aria-label')).toBe('Home');
+		expect(el.shadowRoot!.querySelector('[role="tab"]')!.textContent!.trim()).toBe('Home');
 		expect(el.shadowRoot!.querySelector('nldd-tooltip')!.getAttribute('text')).toBe('Home');
 	});
 });
@@ -1170,6 +1173,139 @@ describe('nldd-tab-bar – overloop', () => {
 		bar._updateOverflow();
 		await bar.updateComplete;
 		expect(hidden(items)).toEqual([false, false, false, false]);
+	});
+});
+
+// #525
+describe('nldd-tab-bar-item – badge', () => {
+	let host: HTMLDivElement;
+	let unloadTokens: () => void;
+
+	beforeEach(() => { unloadTokens = loadTokens(); });
+
+	afterEach(() => {
+		unloadTokens();
+		host?.remove();
+	});
+
+	const badge = '<nldd-badge slot="badge" size="sm" number="10" accessible-label="10 taken"></nldd-badge>';
+
+	const mount = async (attrs: string, items: string, width = 900) => {
+		host = document.createElement('div');
+		host.style.width = `${width}px`;
+		host.innerHTML = `<nldd-tab-bar ${attrs} accessible-label="Mijn Dienst">${items}</nldd-tab-bar>`;
+		document.body.append(host);
+		const bar = host.querySelector('nldd-tab-bar') as NLDDTabBar;
+		await waitForUpdate(bar);
+		bar._updateOverflow();
+		await waitForUpdate(bar);
+		return bar;
+	};
+	const boxes = (bar: NLDDTabBar) => {
+		const item = getItems(bar)[0];
+		return {
+			tab: item.getBoundingClientRect(),
+			icon: item.shadowRoot!.querySelector('.tab-bar__item-icon')!.getBoundingClientRect(),
+			text: item.shadowRoot!.querySelector('.tab-bar__item-text')!.getBoundingClientRect(),
+			badge: item.querySelector('nldd-badge')!.getBoundingClientRect(),
+		};
+	};
+	const entries = (bar: NLDDTabBar) => [...bar.shadowRoot!.querySelectorAll('nldd-menu-item')];
+
+	it.each(['size="md"', 'size="lg"'])('puts the badge after the text, inside the tab (%s)', async (size) => {
+		const { tab, text, badge: box } = boxes(await mount(`variant="text" ${size}`, `<nldd-tab-bar-item text="Start">${badge}</nldd-tab-bar-item>`));
+		expect(box.left - text.right).toBeCloseTo(4, 0);
+		expect(box.right).toBeLessThan(tab.right);
+		expect(Math.abs((box.top + box.bottom) / 2 - (tab.top + tab.bottom) / 2)).toBeLessThan(1);
+	});
+
+	it.each(['variant="icon"', 'variant="icon" size="lg"', 'variant="icon-and-text" size="lg"'])('puts the badge on the corner of the icon and leaves the tab its size (%s)', async (attrs) => {
+		const bar = await mount(attrs, `<nldd-tab-bar-item text="Start" icon="home">${badge}</nldd-tab-bar-item>`);
+		const { tab, icon, badge: box } = boxes(bar);
+		expect(box.left).toBeLessThan(icon.right);
+		expect(box.right).toBeGreaterThan(icon.right);
+		expect(Math.abs((box.top + box.bottom) / 2 - icon.top)).toBeLessThan(5);
+		// The right edge stays put, inside the tab: a longer count grows over the icon.
+		for (const number of ['1', '10', '150']) {
+			host.querySelector('nldd-badge')!.setAttribute('number', number);
+			await waitForUpdate(bar);
+			const longer = boxes(bar);
+			expect(longer.badge.right).toBeCloseTo(box.right, 0);
+			expect(longer.badge.right).toBeLessThan(longer.tab.right);
+			expect(longer.badge.left).toBeGreaterThan(longer.tab.left);
+		}
+		host.querySelector('nldd-badge')!.remove();
+		await waitForUpdate(bar);
+		const after = getItems(bar)[0].getBoundingClientRect();
+		expect([after.width, after.height]).toEqual([tab.width, tab.height]);
+	});
+
+	it('lays the badge over the icon by as much in every presentation', async () => {
+		const overlaps: string[] = [];
+		for (const attrs of ['variant="icon"', 'variant="icon" size="lg"', 'variant="icon-and-text" size="lg"']) {
+			const { icon, badge: box } = boxes(await mount(attrs, '<nldd-tab-bar-item text="Aanvragen" icon="tray"><nldd-badge slot="badge" size="sm" number="3"></nldd-badge></nldd-tab-bar-item>'));
+			overlaps.push(`${Math.round(icon.right - box.left)} ${Math.round(box.bottom - icon.top)}`);
+			host.remove();
+		}
+		expect(new Set(overlaps)).toEqual(new Set(['10 10']));
+	});
+
+	it.each([
+		['variant="icon"', 'sm'], ['variant="icon"', 'md'],
+		['variant="icon" size="lg"', 'sm'], ['variant="icon-and-text" size="lg"', 'sm'], ['variant="icon-and-text" size="lg"', 'md'],
+	])('lays a dot over the corner of the icon (%s, %s)', async (attrs, size) => {
+		const { tab, icon, badge: box } = boxes(await mount(attrs, `<nldd-tab-bar-item text="Dossiers" icon="folder"><nldd-badge slot="badge" size="${size}"></nldd-badge></nldd-tab-bar-item>`));
+		expect(icon.right - box.left).toBeGreaterThan(4);
+		expect(box.bottom - icon.top).toBeGreaterThan(4);
+		expect(box.right).toBeGreaterThan(icon.right);
+		expect(box.top).toBeLessThan(icon.top);
+		expect(box.right).toBeLessThan(tab.right);
+	});
+
+	it('takes accessible-label over the text and the badge', async () => {
+		const bar = await mount('variant="icon"', `<nldd-tab-bar-item text="Start" icon="home" accessible-label="Start, 10 taken open">${badge}</nldd-tab-bar-item>`);
+		expect(getItems(bar)[0].shadowRoot!.querySelector('[role="tab"]')!.getAttribute('aria-label')).toBe('Start, 10 taken open');
+	});
+
+	const many = (extra: string) => `
+		<nldd-tab-bar-item text="Aanvraag A-1042" current></nldd-tab-bar-item>
+		<nldd-tab-bar-item text="Aanvraag A-1043"></nldd-tab-bar-item>
+		<nldd-tab-bar-item text="Dossier D-318">${extra}</nldd-tab-bar-item>`;
+
+	it.each([
+		[badge, '10', 'Dossier D-318 10 taken'],
+		['<nldd-badge slot="badge" number="150"></nldd-badge>', '99+', 'Dossier D-318 99+'],
+		['<nldd-badge slot="badge" accessible-label="gewijzigd"></nldd-badge>', null, 'Dossier D-318 gewijzigd'],
+		['<nldd-badge slot="badge" number="10" decorative></nldd-badge>', '10', 'Dossier D-318'],
+		['<nldd-badge slot="badge" number="10" hidden></nldd-badge>', null, null],
+		['', null, null],
+	])('takes the badge to the overflow menu: %s', async (extra, details, label) => {
+		const entry = entries(await mount('variant="text"', many(extra), 260)).at(-1)!;
+		expect(entry.getAttribute('text')).toBe('Dossier D-318');
+		expect(entry.getAttribute('details')).toBe(details);
+		expect(entry.getAttribute('accessible-label')).toBe(label);
+	});
+
+	it('follows a badge that changes while its tab is in the menu', async () => {
+		const bar = await mount('variant="text"', many(badge), 260);
+		host.querySelector('nldd-badge')!.setAttribute('number', '11');
+		await expect.poll(() => entries(bar).at(-1)!.getAttribute('details')).toBe('11');
+	});
+
+	it('measures again when a badge arrives or grows', async () => {
+		const bar = await mount('variant="text"', many(''));
+		const items = getItems(bar);
+		const overflowed = () => items.filter(item => item.hasAttribute('data-overflow')).length;
+		host.style.width = `${Math.ceil(bar.getBoundingClientRect().width) + 30}px`;
+		await new Promise(resolve => setTimeout(resolve, 100));
+		expect(overflowed()).toBe(0);
+		items[0].insertAdjacentHTML('beforeend', '<nldd-badge slot="badge" size="sm" number="1"></nldd-badge>');
+		await new Promise(resolve => setTimeout(resolve, 100));
+		expect(overflowed()).toBe(0);
+		items[0].querySelector('nldd-badge')!.setAttribute('number', '150');
+		await expect.poll(overflowed).toBeGreaterThan(0);
+		items[0].querySelector('nldd-badge')!.remove();
+		await expect.poll(overflowed).toBe(0);
 	});
 });
 

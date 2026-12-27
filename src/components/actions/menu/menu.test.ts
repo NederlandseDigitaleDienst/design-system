@@ -5007,3 +5007,26 @@ describe('nldd-menu Tab out of a submenu', () => {
 		expect([root.matches(':popover-open'), sub.matches(':popover-open')]).toEqual([false, false]);
 	});
 });
+
+// #525
+describe('nldd-menu-item – accessible-label', () => {
+	let el: HTMLElement;
+
+	afterEach(() => { if (el) cleanup(el); });
+
+	it('names a button and a link, and keeps the hint of the link', async () => {
+		el = await fixture(`
+			<nldd-menu>
+				<nldd-menu-item text="Start" details="10" accessible-label="Start 10 taken"></nldd-menu-item>
+				<nldd-menu-item text="Start" details="10" accessible-label="Start 10 taken" href="/start"></nldd-menu-item>
+				<nldd-menu-item text="Start" details="10" accessible-label="Start 10 taken" href="/start" target="_blank"></nldd-menu-item>
+				<nldd-menu-item text="Start" details="10"></nldd-menu-item>
+			</nldd-menu>`);
+		await waitForUpdate(el);
+		const labels = [...el.querySelectorAll('nldd-menu-item')].map(item => item.shadowRoot!.querySelector('.menu__item')!.getAttribute('aria-label'));
+		expect(labels[0]).toBe('Start 10 taken');
+		expect(labels[1]).toBe('Start 10 taken');
+		expect(labels[2]).toMatch(/^Start 10 taken, .*nieuw tabblad/);
+		expect(labels[3]).toBeNull();
+	});
+});

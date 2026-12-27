@@ -42,6 +42,8 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 						${component._menuItems.map(item => html`
 							<nldd-menu-item
 								text=${item.text}
+								details=${item._badge?._displayValue || nothing}
+								accessible-label=${item._menuLabel || nothing}
 								icon=${item.icon || nothing}
 								href=${sanitizeUrl(item.href) || nothing}
 								@select=${() => component._selectFromOverflow(item)}
@@ -81,7 +83,7 @@ export function tabBarItemTemplate(component: NLDDTabBarItem): TemplateResult {
 		? '-1'
 		: component.current || component._isFallbackFocusable ? '0' : '-1';
 	const isIconVariant = component._effectiveVariant === 'icon';
-	const iconLabel = isIconVariant ? component.text || nothing : nothing;
+	const label = component.accessibleLabel || nothing;
 	/* The icon and icon-and-text variants reserve an icon area; fill it with a
 	 * placeholder whenever the consumer provided no icon. */
 	const showPlaceholder = isIconVariant || component._effectiveVariant === 'icon-and-text';
@@ -97,6 +99,7 @@ export function tabBarItemTemplate(component: NLDDTabBarItem): TemplateResult {
 		<span class="tab-bar__item-text">
 			${component.text}
 		</span>
+		<span class="tab-bar__item-badge"><slot name="badge" @slotchange=${component._onBadgeSlotChange}></slot></span>
 	`;
 
 	let result: TemplateResult;
@@ -109,7 +112,7 @@ export function tabBarItemTemplate(component: NLDDTabBarItem): TemplateResult {
 				aria-current=${isNavigation && component.current ? 'page' : nothing}
 				aria-selected=${!isNavigation ? (component.current ? 'true' : 'false') : nothing}
 				aria-disabled=${isDisabled ? 'true' : nothing}
-				aria-label=${iconLabel}
+				aria-label=${label}
 				tabindex=${tabindex}
 				@click=${component._handleClick}
 			>${content}</a>
@@ -121,7 +124,7 @@ export function tabBarItemTemplate(component: NLDDTabBarItem): TemplateResult {
 				role="tab"
 				aria-selected=${component.current ? 'true' : 'false'}
 				aria-disabled=${isDisabled ? 'true' : nothing}
-				aria-label=${iconLabel}
+				aria-label=${label}
 				tabindex=${tabindex}
 				@click=${component._handleClick}
 			>${content}</button>
