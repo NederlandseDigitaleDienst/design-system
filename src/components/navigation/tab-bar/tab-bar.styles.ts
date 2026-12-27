@@ -172,6 +172,9 @@ export const tabBarItemStyles = css`
 		--_tab-bar-item-icon-size: var(--semantics-buttons-md-icon-size);
 		--_tab-bar-item-highlight-border-color: transparent;
 		--_tab-bar-item-content-z-index: 1;
+		--_tab-bar-item-badge-top: var(--primitives-space-2);
+		--_tab-bar-item-badge-right: calc(-1 * var(--primitives-space-6));
+		--_tab-bar-item-badge-margin-left: calc(var(--primitives-space-4) - var(--_tab-bar-item-gap));
 		--_tab-bar-item-natural-width: 0;
 
 		${inheritedTextReset}
@@ -372,7 +375,7 @@ export const tabBarItemStyles = css`
 	::slotted([slot="badge"]) {
 		position: relative;
 		z-index: var(--_tab-bar-item-content-z-index);
-		margin-left: calc(var(--primitives-space-4) - var(--_tab-bar-item-gap));
+		margin-left: var(--_tab-bar-item-badge-margin-left);
 		flex-shrink: 0;
 	}
 
@@ -396,15 +399,15 @@ export const tabBarItemStyles = css`
 	:host([variant="icon"]) ::slotted([slot="badge"]),
 	:host([variant="icon-and-text"][size="lg"]) ::slotted([slot="badge"]) {
 		position: absolute;
-		top: var(--primitives-space-2);
-		right: calc(-1 * var(--primitives-space-6));
+		top: var(--_tab-bar-item-badge-top);
+		right: var(--_tab-bar-item-badge-right);
 		translate: 0 -50%;
 	}
 
 	/* A dot is smaller, so it stands further in to touch the icon. */
 	:host([variant="icon"]) ::slotted([slot="badge"]:not([number], [text], [icon])),
 	:host([variant="icon-and-text"][size="lg"]) ::slotted([slot="badge"]:not([number], [text], [icon])) {
-		top: var(--primitives-space-3);
-		right: calc(-1 * var(--primitives-space-2));
+		--_tab-bar-item-badge-top: var(--primitives-space-3);
+		--_tab-bar-item-badge-right: calc(-1 * var(--primitives-space-2));
 	}
 `;

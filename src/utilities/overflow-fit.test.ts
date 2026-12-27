@@ -19,6 +19,11 @@ describe('itemsThatStay', () => {
 		expect(stay({ budget: 40 })).toEqual([]);
 	});
 
+	it('takes a fraction of a pixel too much for rounding', () => {
+		expect(stay({ budget: 149.6 })).toEqual([0, 1, 2]);
+		expect(stay({ budget: 149 })).toEqual([0, 1]);
+	});
+
 	it('keeps the current item, also when it does not fit', () => {
 		expect(stay({ current: 3 })).toEqual([0, 1, 3]);
 		expect(stay({ current: 3, budget: 40 })).toEqual([3]);

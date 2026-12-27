@@ -15,6 +15,20 @@ export interface OverflowFit {
 	previous?: Set<number>;
 }
 
+/** The indexes of the items that are in the bar now, for `previous`. */
+export function shownIndexes(items: Element[]): Set<number> {
+	return new Set(items.flatMap((item, i) => (item.hasAttribute('data-overflow') ? [] : [i])));
+}
+
+/**
+ * Whether a row of this width fits. Half a pixel of slack: a bar as wide as its
+ * content measures a fraction less than its items together, and would move one
+ * that fits to the menu.
+ */
+export function rowFits(width: number, room: number): boolean {
+	return width <= room + 0.5;
+}
+
 /** The width of a row of items. */
 export function rowWidth(widths: number[], gap = 0): number {
 	return widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(widths.length - 1, 0);
@@ -46,7 +60,7 @@ export function itemsThatStay({ widths, budget, gap = 0, current, previous }: Ov
 			shown.add(current);
 		}
 		// A wider item swapped in can push the row past the room it has.
-		while (shown.size > 1 && width(shown) > budget && dropLast());
+		while (shown.size > 1 && !rowFits(width(shown), budget) && dropLast());
 		return shown;
 	}
 
@@ -54,7 +68,7 @@ export function itemsThatStay({ widths, budget, gap = 0, current, previous }: Ov
 	for (let i = 0; i < widths.length; i++) {
 		if (i === current) continue;
 		shown.add(i);
-		if (width(shown) > budget) {
+		if (!rowFits(width(shown), budget)) {
 			shown.delete(i);
 			break;
 		}

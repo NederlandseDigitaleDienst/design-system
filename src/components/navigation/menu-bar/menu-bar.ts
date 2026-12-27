@@ -30,7 +30,7 @@ import { nlddMenuBarTranslations } from './menu-bar.i18n.js';
 import '../menu-bar-item/menu-bar-item.js';
 import { NLDDMenuBarItem } from '../menu-bar-item/menu-bar-item.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
-import { itemsThatStay, rowWidth } from '../../../utilities/overflow-fit.js';
+import { itemsThatStay, rowFits, rowWidth, shownIndexes } from '../../../utilities/overflow-fit.js';
 import '../../actions/menu/menu.js';
 import { OverlayInvoker, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { setState } from '../../../utilities/element-state.js';
@@ -65,7 +65,7 @@ function updateOverflows(bars: NLDDMenuBar[]): void {
 	let measured: MenuBarMeasurement[];
 	for (;;) {
 		measured = shown.map(bar => bar._measureItems());
-		const more = shown.filter((bar, i) => !overflowing.has(bar) && rowWidth(measured[i].itemWidths) > measured[i].containerWidth);
+		const more = shown.filter((bar, i) => !overflowing.has(bar) && !rowFits(rowWidth(measured[i].itemWidths), measured[i].containerWidth));
 		if (!more.length) break;
 		more.forEach(bar => {
 			overflowing.add(bar);
@@ -295,7 +295,7 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 			return false;
 		}
 
-		this._previous = new Set(items.flatMap((item, i) => (item.hasAttribute('data-overflow') ? [] : [i])));
+		this._previous = shownIndexes(items);
 
 		// Reset all items to visible
 		items.forEach(item => {
@@ -317,14 +317,15 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 		return slottedElements.filter(el => el.tagName === 'NLDD-MENU-BAR-ITEM') as HTMLElement[];
 	}
 
-	/** @internal The second step, which reads only. */
+	/** @internal The second step, which reads only. In fractions of a pixel: the
+	 *  rounding of `offsetWidth` adds up over the items. */
 	_measureItems(): MenuBarMeasurement {
 		const items = this._overflowCandidates();
 		return {
 			items,
-			containerWidth: this.clientWidth,
-			itemWidths: items.map(item => item.offsetWidth),
-			overflowButtonWidth: this._overflowButton.offsetWidth,
+			containerWidth: this.getBoundingClientRect().width,
+			itemWidths: items.map(item => item.getBoundingClientRect().width),
+			overflowButtonWidth: this._overflowButton.getBoundingClientRect().width,
 		};
 	}
 

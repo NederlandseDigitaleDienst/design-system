@@ -4,6 +4,11 @@ import type { NLDDMenuBar } from './menu-bar.js';
 import type { NLDDMenuBarItem } from '../menu-bar-item/menu-bar-item.js';
 import './menu-bar.js';
 
+/** Gives an element a width without layout: the tokens are not loaded here. */
+function mockWidth(target: Element, width: number): void {
+	vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 40));
+}
+
 describe('nldd-menu-bar', () => {
 	let el: HTMLElement;
 
@@ -347,13 +352,13 @@ describe('nldd-menu-bar – overflow detection', () => {
 		await waitForUpdate(el);
 
 		// Mock layout: container 200px, each item 100px, overflow button 44px
-		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(200);
+		mockWidth(el, 200);
 		const items = el.querySelectorAll('nldd-menu-bar-item');
 		items.forEach(item => {
-			vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100);
+			mockWidth(item, 100);
 		});
 		const overflowButton = el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement;
-		vi.spyOn(overflowButton, 'offsetWidth', 'get').mockReturnValue(44);
+		mockWidth(overflowButton, 44);
 
 		// Call _updateOverflow directly to bypass RAF timing
 		(el as any)._updateOverflow();
@@ -378,11 +383,11 @@ describe('nldd-menu-bar – overflow detection', () => {
 		await waitForUpdate(el);
 
 		// 300px for four items of 100px and a button of 44px: two fit.
-		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(300);
+		mockWidth(el, 300);
 		const items = el.querySelectorAll('nldd-menu-bar-item');
-		items.forEach(item => vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100));
+		items.forEach(item => mockWidth(item, 100));
 		const overflowButton = el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement;
-		vi.spyOn(overflowButton, 'offsetWidth', 'get').mockReturnValue(44);
+		mockWidth(overflowButton, 44);
 
 		(el as any)._updateOverflow();
 
@@ -399,10 +404,10 @@ describe('nldd-menu-bar – overflow detection', () => {
 			</nldd-menu-bar>
 		`);
 		await waitForUpdate(el);
-		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(120);
+		mockWidth(el, 120);
 		const items = el.querySelectorAll('nldd-menu-bar-item');
-		items.forEach(item => vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100));
-		vi.spyOn(el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement, 'offsetWidth', 'get').mockReturnValue(44);
+		items.forEach(item => mockWidth(item, 100));
+		mockWidth(el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement, 44);
 
 		(el as any)._updateOverflow();
 
@@ -419,10 +424,10 @@ describe('nldd-menu-bar – overflow detection', () => {
 			</nldd-menu-bar>
 		`);
 		await waitForUpdate(el);
-		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(200);
+		mockWidth(el, 200);
 		const items = el.querySelectorAll('nldd-menu-bar-item');
-		items.forEach(item => vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100));
-		vi.spyOn(el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement, 'offsetWidth', 'get').mockReturnValue(44);
+		items.forEach(item => mockWidth(item, 100));
+		mockWidth(el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement, 44);
 
 		(el as any)._updateOverflow();
 
@@ -497,13 +502,13 @@ describe('nldd-menu-bar – overflow detection', () => {
 
 		// Mock layout: container 80px, each item 100px, overflow button 44px
 		// Available: 80 - 44 = 36px, first item (100px) doesn't fit
-		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(80);
+		mockWidth(el, 80);
 		const items = el.querySelectorAll('nldd-menu-bar-item');
 		items.forEach(item => {
-			vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100);
+			mockWidth(item, 100);
 		});
 		const overflowButton = el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement;
-		vi.spyOn(overflowButton, 'offsetWidth', 'get').mockReturnValue(44);
+		mockWidth(overflowButton, 44);
 
 		(el as any)._updateOverflow();
 
@@ -522,13 +527,13 @@ describe('nldd-menu-bar – overflow detection', () => {
 		await waitForUpdate(el);
 
 		// Mock layout: container 500px, each item 100px, overflow button 44px
-		vi.spyOn(el, 'clientWidth', 'get').mockReturnValue(500);
+		mockWidth(el, 500);
 		const items = el.querySelectorAll('nldd-menu-bar-item');
 		items.forEach(item => {
-			vi.spyOn(item, 'offsetWidth', 'get').mockReturnValue(100);
+			mockWidth(item, 100);
 		});
 		const overflowButton = el.shadowRoot!.querySelector('.menu-bar__overflow-button') as HTMLElement;
-		vi.spyOn(overflowButton, 'offsetWidth', 'get').mockReturnValue(44);
+		mockWidth(overflowButton, 44);
 
 		(el as any)._updateOverflow();
 
@@ -540,7 +545,7 @@ describe('nldd-menu-bar – overflow detection', () => {
 
 
 describe('nldd-menu-bar – overflow detection with real layout', () => {
-	// The block above mocks clientWidth and offsetWidth and calls _updateOverflow
+	// The block above mocks the widths and calls _updateOverflow
 	// directly, so it covers the arithmetic. These run the whole path instead —
 	// the ResizeObserver, the frame it schedules and real measurements — and
 	// assert the contract rather than pixel values, so the item's padding or
@@ -586,6 +591,16 @@ describe('nldd-menu-bar – overflow detection with real layout', () => {
 		expect(overflowed()).toEqual([false, false, false, false]);
 		expect(itemsOf().every(item => item.style.display !== 'none')).toBe(true);
 		expect(buttonOf().style.display).toBe('none');
+	});
+
+	it('keeps every item in a bar as wide as its items, at any fraction of a pixel', async () => {
+		el = await fixture(markup(2000));
+		for (const fraction of [0.1, 0.3, 0.4, 0.5, 0.6, 0.7, 0.9]) {
+			itemsOf().forEach((item) => { item.style.width = `${80 + fraction}px`; item.style.flexShrink = '0'; });
+			el.style.width = `${4 * (80 + fraction)}px`;
+			(el as unknown as { _updateOverflow(): void })._updateOverflow();
+			expect(overflowed(), String(fraction)).toEqual([false, false, false, false]);
+		}
 	});
 
 	it('hides the items that no longer fit once the container narrows', async () => {

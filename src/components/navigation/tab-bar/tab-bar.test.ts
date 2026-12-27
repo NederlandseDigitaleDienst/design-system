@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { fixture, cleanup, waitForUpdate, nextFrames, until } from '../../../test-utils.js';
 import type { NLDDTabBar, NLDDTabBarItem } from './tab-bar.js';
 import './tab-bar.js';
 import '../../status-and-feedback/badge/badge.js';
@@ -1085,6 +1085,17 @@ describe('nldd-tab-bar – overloop', () => {
 		const entry = menuItems(bar).find(item => item.getAttribute('text') === last.getAttribute('text'))!;
 		expect(entry.querySelector<HTMLImageElement>(':scope > img[slot="icon"]')!.src).toBe(img.src);
 		menu.hidePopover();
+	});
+
+	it('sluit het menu als de balk een andere breedte krijgt', async () => {
+		const { bar } = await make(320);
+		const menu = bar.shadowRoot!.querySelector('.tab-bar__overflow-button nldd-menu') as HTMLElement;
+		await nextFrames();
+		menu.showPopover();
+		await until(() => menu.matches(':popover-open'));
+		host.style.width = '420px';
+		await until(() => !menu.matches(':popover-open'));
+		expect(menu.matches(':popover-open')).toBe(false);
 	});
 
 	it('verplaatst geen tabs in de DOM', async () => {

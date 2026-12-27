@@ -54,7 +54,7 @@ import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { sharedResizeObserver, type SharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
-import { itemsThatStay, rowWidth } from '../../../utilities/overflow-fit.js';
+import { itemsThatStay, rowFits, rowWidth, shownIndexes } from '../../../utilities/overflow-fit.js';
 import { setState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { tabBarStyles, tabBarItemStyles } from './tab-bar.styles.js';
@@ -292,6 +292,8 @@ function observeSize(target: Element, bar: NLDDTabBar): void {
 		// Which targets actually changed width, deduped once per batch: a shared
 		// parent that two bars watch is weighed a single time here.
 		const changed = new Set<Element>();
+		// The first report of a target is no change: it closes no menu.
+		const resized = new Set<Element>();
 		const seen = new Set<Element>();
 		for (const bar of bars) {
 			for (const entry of entriesOf(bar)) {
@@ -299,12 +301,14 @@ function observeSize(target: Element, bar: NLDDTabBar): void {
 				seen.add(entry.target);
 				const width = entry.contentRect.width;
 				if (lastWidth.get(entry.target) === width) continue;
+				if (lastWidth.has(entry.target)) resized.add(entry.target);
 				lastWidth.set(entry.target, width);
 				changed.add(entry.target);
 			}
 		}
 		// Every bar watching a target whose width changed reschedules.
 		for (const bar of bars) {
+			if (entriesOf(bar).some(entry => resized.has(entry.target))) bar._closeOverflowMenu();
 			if (entriesOf(bar).some(entry => changed.has(entry.target))) bar._scheduleOverflow();
 		}
 	});
@@ -404,6 +408,14 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		overflowFrame.schedule(this);
 	};
 
+	/** @internal The bar or its parent has another width. What fits changes, so
+	 *  an open menu would list tabs that are back in the bar. */
+	_closeOverflowMenu(): void {
+		// Asked of the menu itself: `toggle`, which sets `_menuOpen`, comes later.
+		const menu = this.shadowRoot?.querySelector('nldd-menu');
+		if (menu?.matches(':popover-open')) menu.hidePopover();
+	}
+
 	/** @internal A badge came, went or loaded: the tab has another width, and
 	 *  the overflow menu lists it differently. */
 	_badgeChanged(): void {
@@ -498,7 +510,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 			return;
 		}
 		const { items, available, widths, gap, budget } = measured;
-		if (rowWidth(widths, gap) <= available) {
+		if (rowFits(rowWidth(widths, gap), available)) {
 			this._applyOverflow(items, new Set(), widths);
 			return;
 		}
@@ -508,7 +520,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 			budget,
 			gap,
 			current: items.findIndex(item => item.current),
-			previous: swapOnly ? new Set(items.flatMap((item, i) => (item.hasAttribute('data-overflow') ? [] : [i]))) : undefined,
+			previous: swapOnly ? shownIndexes(items) : undefined,
 		});
 		// Not even one tab fits beside the button: keep the first one, cut off,
 		// rather than an empty bar.
