@@ -18,11 +18,12 @@
  * also says it in words, as hidden text in front of the row: "Afgerond",
  * "Huidige stap" or "Nog te doen", the same words as `nldd-step-bar`. A screen
  * reader then hears "Afgerond, Je woning" for a link row, and the row needs no
- * visible status of its own. Set `accessible-label` for a row where another word
- * fits, such as "Afgewezen", and `decorative` where the word adds nothing: the
- * row shows the status as text, or the rows are events and not steps. What stands in the dot, `text`, `icon` or what is
- * slotted, is hidden from assistive tech: the list already says where a row is. A
- * `level="none"` row is not a step and says nothing.
+ * visible status of its own. Set `accessible-label` for a row where another
+ * word fits, such as "Afgewezen", and `decorative` where the word adds
+ * nothing: the row shows the status as text, or the rows are events and not
+ * steps. What stands in the dot, `text`, `icon` or what is slotted, is hidden
+ * from assistive tech: the list already says where a row is. A `level="none"`
+ * row is not a step and says nothing.
  *
  * @element nldd-step-cell
  * @related nldd-step-bar

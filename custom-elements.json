@@ -13677,7 +13677,7 @@
               },
               "default": "false",
               "fieldName": "decorative",
-              "description": "Renders the box without the input: no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; putting a real input in there would nest a control inside a control."
+              "description": "Renders the box only: no role, no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; a second checkbox in there would nest a control inside a control."
             },
             {
               "name": "no-tab",
@@ -22946,6 +22946,25 @@
             },
             {
               "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focus before the first render waits: this is not focusable until then."
+            },
+            {
+              "kind": "method",
               "name": "select",
               "privacy": "public",
               "return": {
@@ -23891,6 +23910,25 @@
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focus before the first render waits: this is not focusable until then."
             },
             {
               "kind": "method",
@@ -25907,7 +25945,7 @@
               }
             }
           ],
-          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new line that continues a list or\na quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from\na code block or a typeahead. With `modOnly()` it is the only one that does,\nand Enter does what it does without this. Held down it sends no more than once: the repeats do nothing."
+          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An\nopen typeahead keeps Enter for its choice, a composition for its candidate,\nand a code block for a new line. Shift+Enter is a new line that continues a\nlist or a quote, as Enter does without this. Cmd/Ctrl+Enter sends as well,\nalso from a code block or a typeahead. With `modOnly()` it is the only one\nthat does, and Enter does what it does without this. Held down it sends no\nmore than once: the repeats do nothing."
         }
       ],
       "exports": [
@@ -62364,7 +62402,7 @@
             },
             {
               "kind": "method",
-              "name": "_flag",
+              "name": "_write",
               "privacy": "private",
               "return": {
                 "type": {
@@ -62379,9 +62417,9 @@
                   }
                 },
                 {
-                  "name": "on",
+                  "name": "value",
                   "type": {
-                    "text": "boolean"
+                    "text": "true | number | undefined"
                   }
                 }
               ]
@@ -65061,7 +65099,7 @@
         },
         {
           "kind": "class",
-          "description": "An nldd-rich-text-editor of the app that a component takes in a slot in\nplace of its plain field, as nldd-message-composer and nldd-message do: the\neditor gets `enter-sends` and the send key of the host, one row to start from and ten at most (unless the\napp set `rows` or `max-rows`), and its toolbar the size `sm`, also a toolbar\nput in later. Its `send` goes no further than the host, which gets\n`onSend` instead.",
+          "description": "An nldd-rich-text-editor of the app that a component takes in a slot in\nplace of its plain field, as nldd-message-composer and nldd-message do: the\neditor gets `enter-sends` and the send key of the host, one row to start\nfrom and ten at most (unless the app set `rows` or `max-rows`), and its\ntoolbar the size `sm`, also a toolbar put in later. Its `send` goes no\nfurther than the host, which gets `onSend` instead.",
           "name": "EmbeddedEditorController",
           "members": [
             {
@@ -68840,6 +68878,48 @@
       "declarations": [
         {
           "kind": "function",
+          "name": "shownIndexes",
+          "return": {
+            "type": {
+              "text": "Set<number>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "Element[]"
+              }
+            }
+          ],
+          "description": "The indexes of the items that are in the bar now, for `previous`."
+        },
+        {
+          "kind": "function",
+          "name": "rowFits",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "width",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "room",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Whether a row of this width fits. Half a pixel of slack: a bar as wide as its\ncontent measures a fraction less than its items together, and would move one\nthat fits to the menu."
+        },
+        {
+          "kind": "function",
           "name": "rowWidth",
           "return": {
             "type": {
@@ -68880,6 +68960,22 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "shownIndexes",
+          "declaration": {
+            "name": "shownIndexes",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "rowFits",
+          "declaration": {
+            "name": "rowFits",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "rowWidth",
@@ -68943,6 +69039,32 @@
             },
             {
               "kind": "field",
+              "name": "_copiedAttributes",
+              "privacy": "private",
+              "default": "new Map<string, Set<string>>()"
+            },
+            {
+              "kind": "field",
+              "name": "_pending",
+              "type": {
+                "text": "(() => void) | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The refill that waits for the menu to close."
+            },
+            {
+              "kind": "field",
+              "name": "_width",
+              "type": {
+                "text": "number | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The width of the bar at its last report."
+            },
+            {
+              "kind": "field",
               "name": "menu",
               "type": {
                 "text": "NLDDMenu | null"
@@ -68967,16 +69089,6 @@
                   "text": "void"
                 }
               }
-            },
-            {
-              "kind": "field",
-              "name": "_width",
-              "type": {
-                "text": "number | null"
-              },
-              "privacy": "private",
-              "default": "null",
-              "description": "The width of the bar at its last report."
             },
             {
               "kind": "method",
@@ -69098,21 +69210,6 @@
                 }
               },
               "description": "Carry what changed on the originals over to their copies, in place: a\nchoice that checks an item shows its check mark while it blinks. Only the\nattributes the original has or had: the menu writes its own on an entry.\nThe text of an element without children of its own, such as a label."
-            },
-            {
-              "kind": "field",
-              "name": "_copiedAttributes",
-              "privacy": "private",
-              "default": "new Map<string, Set<string>>()"
-            },
-            {
-              "kind": "field",
-              "name": "_pending",
-              "type": {
-                "text": "(() => void) | null"
-              },
-              "privacy": "private",
-              "default": "null"
             },
             {
               "kind": "method",
@@ -70440,7 +70537,7 @@
             {
               "name": "text",
               "type": {
-                "text": "string"
+                "text": "string | null"
               }
             }
           ],
@@ -70458,7 +70555,7 @@
             {
               "name": "text",
               "type": {
-                "text": "string"
+                "text": "string | null"
               }
             }
           ],

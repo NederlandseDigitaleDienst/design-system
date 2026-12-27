@@ -5,38 +5,40 @@
  * room for what goes with a message. Plain text by default, in a textarea of
  * its own that grows with the text and scrolls past ten lines, or past 40% of
  * the nldd-messenger it is in (without one, of the nearest container with a
- * size of its own, or the screen), so the messages stay in view. One line stands
- * between the controls; text that does not fit there gets the full width, with
- * the controls in a row under it, until it fits on one line again. Where the
- * text has 20rem (320px) or more beside the controls, about 45 characters, or
- * with only the send button, without controls in `start` and `end` or
- * `attachable`, the text stays beside them, with the controls at the last line,
- * until it would scroll there: then it gets the full width too, with the controls under it, so the
- * scrollbar stands at the edge. It goes back beside them as soon as it would
- * not scroll there. Formatted text pasted in it, from a page, a mail
- * or a document, comes in as Markdown, which reads as plain text: a list stays
- * a list, and a link keeps its address. Nothing gets a backslash, as the field
- * shows its text as it is. Text without formatting comes in as it is.
+ * size of its own, or the screen), so the messages stay in view. One line
+ * stands between the controls; text that does not fit there gets the full
+ * width, with the controls in a row under it, until it fits on one line again.
+ * Where the text has 20rem (320px) or more beside the controls, about 45
+ * characters, or with only the send button, without controls in `start` and
+ * `end` or `attachable`, the text stays beside them, with the controls at the
+ * last line, until it would scroll there: then it gets the full width too,
+ * with the controls under it, so the scrollbar stands at the edge. It goes
+ * back beside them as soon as it would not scroll there. Formatted text pasted
+ * in it, from a page, a mail or a document, comes in as Markdown, which reads
+ * as plain text: a list stays a list, and a link keeps its address. Nothing
+ * gets a backslash, as the field shows its text as it is. Text without
+ * formatting comes in as it is.
  *
  * Put an nldd-rich-text-editor in it for formatting and mentions: the composer
- * makes it `embedded`, gives it `enter-sends`, one row to start from and ten at
- * most (`rows` and `max-rows`, unless you set them), and its own
+ * makes it `embedded`, gives it `enter-sends`, one row to start from and ten
+ * at most (`rows` and `max-rows`, unless you set them), and its own
  * `accessible-label` and `placeholder`, and the editor takes the place of the
  * textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in
  * the `toolbar` of the editor: the composer hands them to its editor, sets the
  * `size` of the toolbar to `sm`, the size of the other controls, and puts it
- * above the text at the full width. It shows while there is text, and from when
- * the focus comes in the text or the toolbar until it leaves the composer and a
- * menu, popover or dialog it went into: empty and without focus, the composer
- * is one row, as without an editor. A control such as the paperclip opens
- * nothing. Tab goes from `start` to the text, which shows the toolbar, then to
- * the toolbar and then to `end`. With only the send button the text stays
- * beside it until it would scroll there, as in the plain field. With controls
- * in `start` or `end`, the text gets the full width once the toolbar shows, and
- * the controls go in a row under it, as in the chat apps with formatting;
- * without a toolbar, the text goes above them when it does in the plain field. Past ten rows, or 40% of the messenger, the text scrolls
- * inside the editor. The ring goes round the composer while the text has focus;
- * a control in the toolbar has its own.
+ * above the text at the full width. It shows while there is text, and from
+ * when the focus comes in the text or the toolbar until it leaves the composer
+ * and a menu, popover or dialog it went into: empty and without focus, the
+ * composer is one row, as without an editor. A control such as the paperclip
+ * opens nothing. Tab goes from `start` to the text, which shows the toolbar,
+ * then to the toolbar and then to `end`. With only the send button the text
+ * stays beside it until it would scroll there, as in the plain field. With
+ * controls in `start` or `end`, the text gets the full width once the toolbar
+ * shows, and the controls go in a row under it, as in the chat apps with
+ * formatting; without a toolbar, the text goes above them when it does in the
+ * plain field. Past ten rows, or 40% of the messenger, the text scrolls inside
+ * the editor. The ring goes round the composer while the text has focus; a
+ * control in the toolbar has its own.
  *
  * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. With
  * `send-key="mod-enter"` only Cmd/Ctrl+Enter sends; set it on the messages

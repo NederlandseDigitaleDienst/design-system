@@ -19,12 +19,13 @@ function caretInCodeBlock(state: EditorState): boolean {
 /**
  * Enter sends, for an editor that is a message field. Off while `enabled()`
  * says so, and on a touch screen (where `shortcutsAvailable()` says no): the
- * keyboard there has no Shift for a new line, so the send button sends. An open
- * typeahead keeps Enter for its choice, a composition for its candidate, and a
- * code block for a new line. Shift+Enter is a new line that continues a list or
- * a quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from
- * a code block or a typeahead. With `modOnly()` it is the only one that does,
- * and Enter does what it does without this. Held down it sends no more than once: the repeats do nothing.
+ * keyboard there has no Shift for a new line, so the send button sends. An
+ * open typeahead keeps Enter for its choice, a composition for its candidate,
+ * and a code block for a new line. Shift+Enter is a new line that continues a
+ * list or a quote, as Enter does without this. Cmd/Ctrl+Enter sends as well,
+ * also from a code block or a typeahead. With `modOnly()` it is the only one
+ * that does, and Enter does what it does without this. Held down it sends no
+ * more than once: the repeats do nothing.
  */
 export function sendOnEnter(enabled: () => boolean, modOnly: () => boolean, send: () => void): Extension {
 	// A composition keeps Enter for its candidate: CodeMirror drops the key then.

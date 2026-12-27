@@ -101,14 +101,9 @@ export const stepCellStyles = css`
 		width: var(--_step-cell-line-width);
 	}
 
-	/* The lines that run on downward also bridge the row boundary: an
-	   nldd-list-item reserves a divider's worth of space below itself, and
-	   without this the track breaks at every row. The top line needs nothing —
-	   the row above already covers the band. */
-	/* The ring stops where the row does: in the divider band below it, it
-	   would paint the fill of a highlighted row one pixel past its edge. The
-	   line itself gets a pixel of room above and below: the browser snaps its
-	   fill to whole pixels but not the clip, which left a light seam. */
+	/* Bridges the divider band to the next row, without the ring, which would
+	   show past a highlighted row. The pixel of room covers a light seam: the
+	   browser snaps the fill to whole pixels, but not the clip. */
 	.step-cell__full-line,
 	.step-cell__bottom-line {
 		clip-path: polygon(

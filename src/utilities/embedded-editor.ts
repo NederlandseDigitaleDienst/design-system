@@ -36,10 +36,10 @@ export function sendsOnEnter(event: KeyboardEvent, sendKey: SendKey = 'enter'): 
 /**
  * An nldd-rich-text-editor of the app that a component takes in a slot in
  * place of its plain field, as nldd-message-composer and nldd-message do: the
- * editor gets `enter-sends` and the send key of the host, one row to start from and ten at most (unless the
- * app set `rows` or `max-rows`), and its toolbar the size `sm`, also a toolbar
- * put in later. Its `send` goes no further than the host, which gets
- * `onSend` instead.
+ * editor gets `enter-sends` and the send key of the host, one row to start
+ * from and ten at most (unless the app set `rows` or `max-rows`), and its
+ * toolbar the size `sm`, also a toolbar put in later. Its `send` goes no
+ * further than the host, which gets `onSend` instead.
  */
 export class EmbeddedEditorController implements ReactiveController {
 	private _editor: NLDDRichTextEditor | null = null;

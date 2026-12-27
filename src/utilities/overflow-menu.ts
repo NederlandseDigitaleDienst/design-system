@@ -64,6 +64,11 @@ export class OverflowMenu implements ReactiveController {
 
 	private _menu: NLDDMenu | null = null;
 	private _originals = new Map<string, Element>();
+	private _copiedAttributes = new Map<string, Set<string>>();
+	/** The refill that waits for the menu to close. */
+	private _pending: (() => void) | null = null;
+	/** The width of the bar at its last report. */
+	private _width: number | null = null;
 
 	constructor(
 		private readonly _host: OverflowMenuHost,
@@ -106,9 +111,6 @@ export class OverflowMenu implements ReactiveController {
 		this._originals.clear();
 		this._copiedAttributes.clear();
 	}
-
-	/** The width of the bar at its last report. */
-	private _width: number | null = null;
 
 	/**
 	 * Close the menu when the bar has another width: what fits changes then, and
@@ -179,11 +181,7 @@ export class OverflowMenu implements ReactiveController {
 			this._updateCopies();
 			return;
 		}
-		this._fill(() => {
-			this._originals.clear();
-			this._copiedAttributes.clear();
-			this._menu?.replaceChildren(...items.map((item) => this._clone(item)));
-		});
+		this.replace((copy) => items.map(copy));
 	}
 
 	/** Whether the menu holds a copy of each of `items`, in this order. */
@@ -218,9 +216,6 @@ export class OverflowMenu implements ReactiveController {
 			}
 		}
 	}
-
-	private _copiedAttributes = new Map<string, Set<string>>();
-	private _pending: (() => void) | null = null;
 
 	/**
 	 * Refill now, or once the menu has closed. New entries while it is open

@@ -1443,7 +1443,7 @@ The element itself is the checkbox. A `<label>` names it and switches it, with `
 | --- | --- | --- |
 | `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
 | `accessible-label` | `string` | Accessible label, set as aria-label on this element: it is the checkbox. Not needed when a `<label>` points at it. |
-| `decorative` | `boolean` | Renders the box without the input: no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; putting a real input in there would nest a control inside a control. |
+| `decorative` | `boolean` | Renders the box only: no role, no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; a second checkbox in there would nest a control inside a control. |
 | `no-tab` | `boolean` | Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable. |
 | `checked` | `boolean` | Checked state |
 | `indeterminate` | `boolean` | Indeterminate state (takes precedence over checked visually) |
