@@ -597,6 +597,20 @@ describe('nldd-menu items that change while it is open', () => {
 		expect(isEmpty()).toBe(true);
 	});
 
+	it('does its work once for a filter, and still takes in an item added with it', async () => {
+		await open('<nldd-menu-item text="Tim"></nldd-menu-item><nldd-menu-item text="Eva"></nldd-menu-item>');
+		const menu = el as HTMLElement & { filter(query: string): void; _updateEmptyState(): void };
+		const work = vi.spyOn(menu, '_updateEmptyState');
+		menu.filter('t');
+		await settle();
+		expect(work).toHaveBeenCalledTimes(1);
+		const added = item('Tom');
+		menu.append(added);
+		menu.filter('to');
+		await settle();
+		expect(added.shadowRoot!.querySelector('[role="menuitem"]') ?? added.getAttribute('role')).toBeTruthy();
+	});
+
 	it('follows an item that is hidden or shown', async () => {
 		await open('<nldd-menu-item text="Tim" hidden></nldd-menu-item>');
 		expect(isEmpty()).toBe(true);

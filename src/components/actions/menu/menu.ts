@@ -1394,6 +1394,9 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		this._updateEmptyState();
 		this._updateDividerVisibility();
 		if (this._isOpen) this.reposition();
+		// This did for what it hid and showed what the observer does, so only
+		// items that came or went are left to it.
+		this._handleItemsChange(this._itemsObserver.takeRecords().filter(({ type }) => type === 'childList'));
 	}
 
 	/**
@@ -1896,9 +1899,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 *
 	 * An item carries no menu role until this has run, so it has to run wherever
 	 * the set of items can change: when the variant changes, when the menu
-	 * opens, and for items that arrive while it is already open.
-	 * That last one is not hypothetical: `nldd-toolbar` appends its overflow
-	 * clones on a resize, which can happen with the menu open.
+	 * opens, and for items that arrive while it is already open, such as with
+	 * an answer of the server.
 	 *
 	 * Items that arrive in an `nldd-menu-group` cause no slotchange here, since
 	 * they are assigned to the group's slot. The items observer covers those.
