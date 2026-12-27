@@ -754,7 +754,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// then it has nothing to work with, and the plain field stands in for it.
 		if (editor && !('addController' in editor)) {
 			void customElements.whenDefined('nldd-rich-text-editor').then(() => {
-				if (this.isConnected) this._takeEditor();
+				if (!this.isConnected) return;
+				// The tag can be defined and this editor still wait for its class:
+				// Safari runs this between the two when the markup did not come from
+				// a script. Looking again without the class would go on forever.
+				customElements.upgrade(editor);
+				if ('addController' in editor) this._takeEditor();
 			});
 			return;
 		}

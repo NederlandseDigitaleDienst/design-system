@@ -14,6 +14,7 @@ import '../../layout/container/container.ts';
 import '../../layout/sheet/sheet.ts';
 import '../messenger/messenger.ts';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.ts';
+import { EmbeddedEditorController } from '../../../utilities/embedded-editor.js';
 import type { NLDDMessageComposer } from './message-composer.ts';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.ts';
 import type { EditorView } from '@codemirror/view';
@@ -1429,6 +1430,26 @@ describe('nldd-message-composer', () => {
 			expect(textarea(el)).toBeNull();
 			editor.value = 'Concept';
 			await vi.waitFor(() => expect(el.value).toBe('Concept'));
+		});
+
+		it('does not go on looking for an editor that never gets its class', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = document.implementation.createHTMLDocument().createElement('nldd-rich-text-editor') as NLDDRichTextEditor;
+			const find = vi.spyOn(EmbeddedEditorController, 'find').mockReturnValue(editor);
+			const whenDefined = customElements.whenDefined.bind(customElements);
+			let waits = 0;
+			// Capped: without an end it would hang the page.
+			const waiting = vi.spyOn(customElements, 'whenDefined').mockImplementation((tag) => (++waits > 20 ? new Promise(() => {}) : whenDefined(tag)));
+			try {
+				el._takeEditor();
+				await new Promise((resolve) => setTimeout(resolve, 20));
+				expect(waits).toBe(1);
+				expect([el._editor, textarea(el) !== null]).toEqual([null, true]);
+			} finally {
+				find.mockRestore();
+				waiting.mockRestore();
+			}
 		});
 
 		it('takes a focus() from before the first render, with and without an editor', async () => {

@@ -32,6 +32,7 @@ here; consult the commit history if you need that level of detail.
 - **The empty text of an open `nldd-menu` goes away as soon as there is an item to show**, and comes back when the last one leaves. The menu looked only when it opened and when it filtered, so "Geen opties beschikbaar" stayed under options that a server sent after the keystroke, in `nldd-combo-box` for instance. A group without items to show is hidden, and comes back when an item arrives in it.
 - **One click on an `nldd-checkbox-field` or `nldd-switch-field` sends one `change`, and one keystroke in an `nldd-combo-box` or `nldd-token-field` one `input`.** A listener got a second one from the control inside the field, so a handler that saves or searches ran twice.
 - **The overflow menu of `nldd-menu-bar` and `nldd-document-tab-bar` closes when the bar gets another width**, as that of `nldd-toolbar` does. It closed when the window was resized, but not when only the bar was, such as by dragging the edge of a pane, and then listed items that fit in the bar again.
+- **An `nldd-form-field` or `nldd-message-composer` no longer hangs Safari when it is there before the field in it has its class.** It kept looking for the field without letting the browser finish it. This happened with markup that a tool outside the page puts in, such as a browser test.
 
 ## [0.35.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.34.0...v0.35.0) (2026-12-26)
 

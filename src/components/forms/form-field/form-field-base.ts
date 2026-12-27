@@ -244,7 +244,12 @@ export abstract class NLDDFormFieldBase extends withTranslations(LitElement, nld
 			customElements.whenDefined(tag).then(() => {
 				const self = field.deref();
 				if (!self) return;
-				self._pendingTags.delete(tag);
+				// The tag can be defined and a child still wait for its class: Safari
+				// runs this between the two when the markup did not come from a
+				// script. One that never gets it stays pending, or the field would go
+				// on looking forever.
+				customElements.upgrade(self);
+				if (![...self.querySelectorAll(':not(:defined)')].some((el) => el.localName === tag)) self._pendingTags.delete(tag);
 				if (self.isConnected) self._onSlotChange();
 			});
 		}
