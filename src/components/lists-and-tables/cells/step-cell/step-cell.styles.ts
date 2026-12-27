@@ -106,16 +106,22 @@ export const stepCellStyles = css`
 	   without this the track breaks at every row. The top line needs nothing —
 	   the row above already covers the band. */
 	/* The ring stops where the row does: in the divider band below it, it
-	   would paint the fill of a highlighted row one pixel past its edge. */
+	   would paint the fill of a highlighted row one pixel past its edge. The
+	   line itself gets a pixel of room above and below: the browser snaps its
+	   fill to whole pixels but not the clip, which left a light seam. */
 	.step-cell__full-line,
 	.step-cell__bottom-line {
 		clip-path: polygon(
 			calc(-1 * var(--_step-cell-ring-thickness)) 0,
+			0 0,
+			0 -1px,
+			100% -1px,
+			100% 0,
 			calc(100% + var(--_step-cell-ring-thickness)) 0,
 			calc(100% + var(--_step-cell-ring-thickness)) calc(100% - var(--semantics-dividers-thickness)),
 			100% calc(100% - var(--semantics-dividers-thickness)),
-			100% 100%,
-			0 100%,
+			100% calc(100% + 1px),
+			0 calc(100% + 1px),
 			0 calc(100% - var(--semantics-dividers-thickness)),
 			calc(-1 * var(--_step-cell-ring-thickness)) calc(100% - var(--semantics-dividers-thickness))
 		);

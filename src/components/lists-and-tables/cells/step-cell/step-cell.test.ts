@@ -359,6 +359,16 @@ describe('nldd-step-cell – where the dot stands', () => {
 		expect(getComputedStyle(line).clipPath).toMatch(/^polygon\(/);
 	});
 
+	it('clips the line itself a pixel wider than its box, so no seam shows where a row ends between pixels', async () => {
+		for (const [attrs, line] of [['status="past"', 'bottom-line'], ['level="none"', 'full-line']]) {
+			const { cell } = await row(attrs);
+			const points = getComputedStyle(cell.shadowRoot!.querySelector(`.step-cell__${line}`)!).clipPath;
+			expect(points, line).toContain('100% -1px');
+			expect(points, line).toContain('100% calc(100% + 1px)');
+			cleanup(root);
+		}
+	});
+
 	it('stands in the middle of the row by default', async () => {
 		const { cell } = await row('');
 		const box = lane(cell);
