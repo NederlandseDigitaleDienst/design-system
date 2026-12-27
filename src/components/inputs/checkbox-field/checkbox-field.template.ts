@@ -1,6 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import type { NLDDCheckboxField } from './checkbox-field.js';
+import { renderBold, stripBold } from '../../../utilities/query-mark.js';
 import '../checkbox/checkbox.js';
 
 // The `<label>` names the control in every browser. The name is on it as well,
@@ -20,14 +21,14 @@ export function checkboxFieldTemplate(component: NLDDCheckboxField): TemplateRes
 					?disabled=${component.disabled}
 					name=${component.name || nothing}
 					value=${component.value}
-					accessible-label=${component.label || nothing}
+					accessible-label=${stripBold(component.label) || nothing}
 					@change=${component._handleChange}
 				></nldd-checkbox>
 			</span>
 			<span class="checkbox-field__label"
 				id="label"
 			>
-				${component.label}
+				${renderBold(component.label)}
 			</span>
 		</label>
 		<div class="checkbox-field__children"

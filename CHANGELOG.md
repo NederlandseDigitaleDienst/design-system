@@ -15,6 +15,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
+- **`**bold**` in the `label` of `nldd-radio-button-field`, `nldd-checkbox-field` and `nldd-switch-field`**, as in `nldd-form-field`, for the word that tells the options apart, such as the name of a channel. A screen reader hears the label without the asterisks.
 - **A token `--semantics-input-fields-inline-fade-size`**, the width over which a value that does not fit fades out at the end of an input field. It is 12px, and a theme can set it.
 - **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.
 - **`width` on `nldd-file-field`**, as on `nldd-text-field`: a CSS length such as `360px`, for a field that matters less than what is around it. It works in both variants, and the field shrinks along where there is less room. Without it the field still fills its container.

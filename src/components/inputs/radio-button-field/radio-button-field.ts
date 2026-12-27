@@ -21,7 +21,7 @@
  * @element nldd-radio-button-field
  * @keywords keuzerondje, toggle, toggles
  * @attr {'content'} color - 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.
- * @attr {string} label - Label text for the radio button
+ * @attr {string} label - Label text for the radio button. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it.
  * @attr {boolean} checked - Checked state
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Radio group name for form submission; ties the fields of one group together. Set automatically by nldd-radio-button-group.
@@ -38,6 +38,7 @@ import { FormAssociated, type FormValue } from '../../../utilities/form-associat
 import { radioButtonFieldStyles } from './radio-button-field.styles.js';
 import { radioButtonFieldTemplate } from './radio-button-field.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
+import { stripBold } from '../../../utilities/query-mark.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import type { RadioPosition } from '../../../utilities/radio-position.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';
@@ -125,7 +126,7 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 	 *  it is announced by, and the whole group is in one tree. */
 	private _control = new CheckableHost(this, {
 		role: 'radio',
-		label: () => this.label,
+		label: () => stripBold(this.label),
 		activate: () => this.select(),
 		tabbable: () => this._position?.tabbable !== false,
 	});

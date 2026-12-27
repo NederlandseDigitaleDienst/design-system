@@ -23,6 +23,23 @@ describe('nldd-switch-field', () => {
 		expect(el.shadowRoot!.querySelector('.switch-field__label')).not.toBeNull();
 	});
 
+	it('shows **bold** in the label, and leaves the markers out of the name', async () => {
+		el = await fixture('<nldd-switch-field label="In kanaal **Uitvoering**"></nldd-switch-field>');
+		await waitForUpdate(el);
+		const label = el.shadowRoot!.querySelector('.switch-field__label')!;
+		expect(label.textContent!.trim()).toBe('In kanaal Uitvoering');
+		expect(label.querySelector('b')!.textContent).toBe('Uitvoering');
+		expect(el.shadowRoot!.querySelector('nldd-switch')!.getAttribute('accessible-label')).toBe('In kanaal Uitvoering');
+	});
+
+	it('takes a label that is removed', async () => {
+		el = await fixture('<nldd-switch-field label="Optie 1"></nldd-switch-field>');
+		await waitForUpdate(el);
+		el.removeAttribute('label');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.switch-field__label')!.textContent!.trim()).toBe('');
+	});
+
 	it('renders label text from attribute', async () => {
 		el = await fixture('<nldd-switch-field label="Optie 1"></nldd-switch-field>');
 		await waitForUpdate(el);

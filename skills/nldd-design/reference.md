@@ -1481,7 +1481,7 @@ A checkbox with an inline label for use in forms. Options that belong under this
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside. |
-| `label` | `string` | Label text for the checkbox |
+| `label` | `string` | Label text for the checkbox. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it. |
 | `checked` | `boolean` | Checked state |
 | `indeterminate` | `boolean` | Indeterminate state |
 | `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
@@ -2056,7 +2056,7 @@ A radio button with an inline label. Use inside nldd-radio-button-group, which s
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside. |
-| `label` | `string` | Label text for the radio button |
+| `label` | `string` | Label text for the radio button. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it. |
 | `checked` | `boolean` | Checked state |
 | `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
 | `name` | `string` | Radio group name for form submission; ties the fields of one group together. Set automatically by nldd-radio-button-group. |
@@ -2507,7 +2507,7 @@ A switch toggle with an inline label for use in forms.
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `color` | `'content'` | 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside. |
-| `label` | `string` | Label text for the switch |
+| `label` | `string` | Label text for the switch. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it. |
 | `checked` | `boolean` | Checked state |
 | `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
 | `name` | `string` | Name for form submission |

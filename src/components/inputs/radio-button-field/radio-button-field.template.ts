@@ -1,5 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDRadioButtonField } from './radio-button-field.js';
+import { renderBold } from '../../../utilities/query-mark.js';
 import '../radio-button/radio-button.js';
 
 export function radioButtonFieldTemplate(component: NLDDRadioButtonField): TemplateResult {
@@ -30,7 +31,7 @@ export function radioButtonFieldTemplate(component: NLDDRadioButtonField): Templ
 				></nldd-radio-button>
 			</div>
 			<span class="radio-button-field__label">
-				${component.label}
+				${renderBold(component.label)}
 			</span>
 		</div>
 	`;

@@ -1,5 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDSwitchField } from './switch-field.js';
+import { renderBold, stripBold } from '../../../utilities/query-mark.js';
 import '../switch/switch.js';
 
 // The `<label>` names the control in every browser. The name is on it as well,
@@ -19,11 +20,11 @@ export function switchFieldTemplate(component: NLDDSwitchField): TemplateResult 
 					value=${component.value}
 					?checked=${component.checked}
 					?disabled=${component.disabled}
-					accessible-label=${component.label || nothing}
+					accessible-label=${stripBold(component.label) || nothing}
 					@change=${component._handleChange}
 				></nldd-switch>
 			</span>
-			<span class="switch-field__label">${component.label}</span>
+			<span class="switch-field__label">${renderBold(component.label)}</span>
 		</label>
 	`;
 }

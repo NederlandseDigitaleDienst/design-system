@@ -1,5 +1,7 @@
 import { html, nothing } from 'lit';
 import './radio-button-field.js';
+import '../radio-button-group/radio-button-group.js';
+import '../../forms/form-field/form-field.js';
 import '../../layout/container/container.js';
 
 /**
@@ -119,6 +121,26 @@ export const KleurContent = {
 			></nldd-radio-button-field>
 		</nldd-container>
 	`,
+};
+
+export const VetInLabel = {
+	name: 'Vet in het label',
+	render: () => html`
+	<nldd-form-field label="Waar stuur je het bericht heen?">
+		<nldd-radio-button-group name="plek">
+			<nldd-radio-button-field
+				label="In de thread"
+				value="thread"
+				checked
+			></nldd-radio-button-field>
+			<nldd-radio-button-field
+				label="In kanaal **Uitvoering**"
+				value="kanaal"
+			></nldd-radio-button-field>
+		</nldd-radio-button-group>
+	</nldd-form-field>
+`,
+	parameters: { controls: { disable: true } },
 };
 
 export const AlleToestanden = {

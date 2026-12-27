@@ -12684,7 +12684,7 @@
               },
               "default": "''",
               "fieldName": "label",
-              "description": "Label text for the checkbox"
+              "description": "Label text for the checkbox. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it."
             },
             {
               "name": "checked",
@@ -23374,7 +23374,7 @@
               },
               "default": "''",
               "fieldName": "label",
-              "description": "Label text for the radio button"
+              "description": "Label text for the radio button. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it."
             },
             {
               "name": "checked",
@@ -34774,7 +34774,7 @@
               },
               "default": "''",
               "fieldName": "label",
-              "description": "Label text for the switch"
+              "description": "Label text for the switch. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it."
             },
             {
               "name": "checked",

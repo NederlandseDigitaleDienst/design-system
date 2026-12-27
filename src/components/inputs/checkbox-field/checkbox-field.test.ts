@@ -23,6 +23,23 @@ describe('nldd-checkbox-field', () => {
 		expect(el.shadowRoot!.querySelector<HTMLElement>('.checkbox-field__label')).not.toBeNull();
 	});
 
+	it('shows **bold** in the label, and leaves the markers out of the name', async () => {
+		el = await fixture('<nldd-checkbox-field label="In kanaal **Uitvoering**"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		const label = el.shadowRoot!.querySelector('.checkbox-field__label')!;
+		expect(label.textContent!.trim()).toBe('In kanaal Uitvoering');
+		expect(label.querySelector('b')!.textContent).toBe('Uitvoering');
+		expect(el.shadowRoot!.querySelector('nldd-checkbox')!.getAttribute('accessible-label')).toBe('In kanaal Uitvoering');
+	});
+
+	it('takes a label that is removed', async () => {
+		el = await fixture('<nldd-checkbox-field label="Optie 1"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		el.removeAttribute('label');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.checkbox-field__label')!.textContent!.trim()).toBe('');
+	});
+
 	it('renders label text from attribute', async () => {
 		el = await fixture('<nldd-checkbox-field label="Optie 1"></nldd-checkbox-field>');
 		await waitForUpdate(el);
