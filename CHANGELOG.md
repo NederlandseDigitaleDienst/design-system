@@ -24,6 +24,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **The text in a wide `nldd-message-composer` stays beside the controls until it scrolls.** With 320px or more for the text there, about 45 characters, a second line no longer moves the text above the paperclip and the other controls, as it already did with only the send button. In a narrower field it still does, and an `nldd-rich-text-editor` with a formatting toolbar keeps its controls in a row under the text.
 - **A value that does not fit fades out over the same 12px in every input field.** It was 24px in `nldd-dropdown` and `nldd-combo-box`, and 8px in the other fields and while typing in an `nldd-combo-box`. In an empty `nldd-combo-box` the text now runs on to the button, without 6px of empty space before it.
 - **An item of `nldd-menu-bar` that becomes current from the overflow menu swaps with the last item in the bar**, as in `nldd-tab-bar`. One that is in the bar already changes nothing about what is shown; it used to bring back the items in their first order.
 - **Text in `nldd-file-field` that wraps has its lines closer together**, with a line height of 1.125 instead of the 1.5 of the other input fields. A field of two lines is 60px high instead of 70px, with a little more room above and below the text.

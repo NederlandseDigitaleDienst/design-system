@@ -159,6 +159,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 			</div>
 			<div class="message-composer__main">
 				<div class="message-composer__total-room-measure">
+					<span class="message-composer__enough-room-measure"></span>
 					<span class="message-composer__single-line-text-measure">${component._editor || !component._mightFitOneLine ? '' : component.value.trimEnd()}</span>
 					<span class="message-composer__beside-controls-text-measure">${component._editor || !component._stacksOnScroll || !component._scrolled || !component._mightFitBeside ? '' : `${component.value}\u200b`}</span>
 				</div>

@@ -7,12 +7,13 @@
  * the nldd-messenger it is in (without one, of the nearest container with a
  * size of its own, or the screen), so the messages stay in view. One line stands
  * between the controls; text that does not fit there gets the full width, with
- * the controls in a row under it, until it fits on one line again. With only
- * the send button, without controls in `start` and `end` or `attachable`, the
- * text stays beside it, with the button at the last line, until it would
- * scroll there: then it gets the full width too, with the button under it, so
- * the scrollbar stands at the edge. It goes back beside the button as soon as
- * it would not scroll there. Formatted text pasted in it, from a page, a mail
+ * the controls in a row under it, until it fits on one line again. Where the
+ * text has 20rem (320px) or more beside the controls, about 45 characters, or
+ * with only the send button, without controls in `start` and `end` or
+ * `attachable`, the text stays beside them, with the controls at the last line,
+ * until it would scroll there: then it gets the full width too, with the controls under it, so the
+ * scrollbar stands at the edge. It goes back beside them as soon as it would
+ * not scroll there. Formatted text pasted in it, from a page, a mail
  * or a document, comes in as Markdown, which reads as plain text: a list stays
  * a list, and a link keeps its address. Nothing gets a backslash, as the field
  * shows its text as it is. Text without formatting comes in as it is.
@@ -33,8 +34,7 @@
  * beside it until it would scroll there, as in the plain field. With controls
  * in `start` or `end`, the text gets the full width once the toolbar shows, and
  * the controls go in a row under it, as in the chat apps with formatting;
- * without a toolbar, once the text does not fit on one line beside them, as in
- * the plain field. Past ten rows, or 40% of the messenger, the text scrolls
+ * without a toolbar, the text goes above them when it does in the plain field. Past ten rows, or 40% of the messenger, the text scrolls
  * inside the editor. The ring goes round the composer while the text has focus;
  * a control in the toolbar has its own.
  *
@@ -298,6 +298,7 @@ let growsWithText: boolean | undefined;
 /* Read for all of them before any writes: a page can have more than one. */
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	growsWithText ??= CSS.supports('field-sizing', 'content');
+	for (const composer of composers) composer._roomy = composer._hasRoomBeside();
 	// An editor with only the send button beside it, and text in it.
 	const editors = composers.map((composer) => composer._editor !== null && composer._stacksOnScroll && composer.value !== '');
 	const wraps = composers.map((composer) => composer._textWraps());
@@ -558,6 +559,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			}
 			this._valueFromInput = false;
 		}
+		if (changed.has('_roomy')) measurePass.schedule(this);
 		if (changed.has('disabled') && !this.disabled && this._focusedBeforeDisabled) this._restoreFocus();
 		// What the app finds wrong as the user sends or types, a screen reader hears
 		// at once. Without the focus here, the field says it when it gets it.
@@ -1371,11 +1373,18 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_scrolled = false;
 
-	/** @internal With only the send button, the text stays beside it until it
-	 *  would scroll there, so the scrollbar stands at the edge. With other
-	 *  controls it goes above them at its second line. */
+	/** @internal Whether the text has room beside the controls for lines that
+	 *  read well. */
+	@state()
+	_roomy = false;
+
+	/** @internal With only the send button, or with enough room, the text stays
+	 *  beside the controls until it would scroll there, so the scrollbar stands
+	 *  at the edge. In a narrow field with other controls it goes above them at
+	 *  its second line. An editor with a toolbar keeps its row of controls. */
 	get _stacksOnScroll(): boolean {
-		return !this._hasStart && !this.attachable && !this._hasEnd;
+		if (!this._hasStart && !this.attachable && !this._hasEnd) return true;
+		return this._roomy && !(this._editor && this._hasToolbar);
 	}
 
 	/** @internal Whether the text stands above the controls, at the full width.
@@ -1392,7 +1401,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  controls beside it, and the text itself, which a font that loads changes.
 	 *  And the height the text gets, which a keyboard that opens changes. */
 	private _watchSize(): void {
-		for (const part of ['total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+		for (const part of ['total-room-measure', 'enough-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
 	}
 
 	/** @internal Whether the text does not fit on the line between the controls.
@@ -1430,6 +1439,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this._widthOf('total-room-measure') - this._widthOf('start') - this._widthOf('end');
 	}
 
+	/** @internal Whether that width is enough for lines that read well. The same
+	 *  answer above the controls and beside them. */
+	_hasRoomBeside(): boolean {
+		const enough = this._widthOf('enough-room-measure');
+		return enough > 0 && this._roomBeside() >= enough;
+	}
+
 	/** The width of the part of the composer with the class `message-composer__${part}`. */
 	private _widthOf(part: string): number {
 		return this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
@@ -1447,7 +1463,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal Whether the text, beside the controls, would show whole. Only
 	 *  without an editor, so with the textarea. */
 	_textFitsBeside(): boolean {
-		if (!this._mightFitBeside) return false;
+		// The copy comes with the update after the room for it.
+		if (!this._mightFitBeside || !this._besideControlsTextMeasure.textContent) return false;
 		return this._besideControlsTextMeasure.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
 	}
 

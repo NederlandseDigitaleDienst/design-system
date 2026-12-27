@@ -893,6 +893,52 @@ describe('nldd-message-composer', () => {
 			expect(stacked()).toBe(true);
 		});
 
+		it('keeps the text beside the controls with 20rem for the text, until it would scroll', async () => {
+			for (const inner of ['', '<nldd-rich-text-editor></nldd-rich-text-editor>']) {
+				const pane = await fixture<HTMLElement>(`<div style="width: 700px; --context-messenger-text-max-height: 120px"><nldd-message-composer attachable>${inner}<nldd-icon-button slot="end" icon="microphone" text="Dicteren"></nldd-icon-button></nldd-message-composer></div>`);
+				el = pane.querySelector('nldd-message-composer')!;
+				const write = async (text: string) => {
+					el.value = text;
+					for (let i = 0; i < 5; i++) await settle();
+				};
+				await write('Hallo '.repeat(30));
+				expect(stacked()).toBe(false);
+				expect(part('input-area').height).toBeGreaterThan(part('end').height);
+				expect(part('end').bottom).toBeCloseTo(part('input-area').bottom, 0);
+				await write('Hallo '.repeat(300));
+				expect(stacked()).toBe(true);
+				expect(part('input-area').width).toBeCloseTo(part('main').width, 0);
+				await write('Hallo '.repeat(30));
+				expect(stacked()).toBe(false);
+				cleanup(pane);
+			}
+			el = undefined as unknown as NLDDMessageComposer;
+		});
+
+		it('draws the line at 20rem for the text, whatever width came before', async () => {
+			await make(700);
+			el.value = 'Hallo '.repeat(30);
+			const settled = async (width: number) => {
+				el.parentElement!.style.width = `${width}px`;
+				for (let i = 0; i < 5; i++) await settle();
+				return stacked();
+			};
+			await settled(700);
+			const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(textarea(el));
+			const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+			const around = 700 - part('input-area').width + parseFloat(paddingInlineStart) + parseFloat(paddingInlineEnd);
+			const edge = 20 * rem + around;
+			expect(await settled(edge - 3)).toBe(true);
+			expect(await settled(edge + 3)).toBe(false);
+			expect(await settled(edge - 3)).toBe(true);
+			// Scrolling in the narrow one, the text is measured once there is room.
+			el.value = 'Hallo '.repeat(400);
+			expect(await settled(edge - 3)).toBe(true);
+			expect(await settled(edge + 3)).toBe(true);
+			el.value = 'Hallo '.repeat(30);
+			expect(await settled(edge + 3)).toBe(false);
+		});
+
 		it('follows the width it gets', async () => {
 			await make(600);
 			type(el, 'Hallo '.repeat(8));
