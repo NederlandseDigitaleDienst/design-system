@@ -883,6 +883,22 @@ describe('nldd-popover verplaatst focus zelf met Tab', () => {
 	const tab = (init: KeyboardEventInit = {}) =>
 		new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, composed: true, cancelable: true, ...init });
 
+	// Option+Tab is how Safari reaches buttons and links.
+	it('gaat met Option+Tab rond, en laat Ctrl+Tab aan de browser', async () => {
+		const { wrapper, popover } = await metTweeKnoppen();
+		el = wrapper;
+		const twee = wrapper.querySelector('#twee') as HTMLElement;
+		twee.focus();
+		const browser = tab({ ctrlKey: true });
+		twee.dispatchEvent(browser);
+		await waitForUpdate(popover);
+		expect(browser.defaultPrevented).toBe(false);
+		expect(document.activeElement?.id).toBe('twee');
+		twee.dispatchEvent(tab({ altKey: true }));
+		await waitForUpdate(popover);
+		expect(document.activeElement?.id).toBe('een');
+	});
+
 	it('gaat met Shift+Tab vanaf de container naar de laatste knop', async () => {
 		const { wrapper, popover } = await metTweeKnoppen();
 		el = wrapper;

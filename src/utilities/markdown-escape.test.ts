@@ -7,7 +7,7 @@ describe('escapeMarkdown', () => {
 	});
 
 	// The time is compared with itself, so a slow machine slows both.
-	it('takes four times as long for four times the addresses, not sixteen, as a pasted list of links', () => {
+	it('takes eight times as long for eight times the addresses, not 64, as a pasted list of links', () => {
 		const text = (count: number) => Array.from({ length: count }, (_, at) => `zie https://voorbeeld.nl/${at}`).join(' en ');
 		// The fastest of several runs, after one to warm up: a pause of the machine only slows a run down.
 		const time = (input: string) => {
@@ -19,8 +19,9 @@ describe('escapeMarkdown', () => {
 			}));
 		};
 		const once = time(text(1000));
-		const four = time(text(4000));
-		expect(four / once).toBeLessThan(8);
+		const eight = time(text(8000));
+		// Halfway between the two on a log scale: a busy machine measures up to twice too much.
+		expect(eight / once).toBeLessThan(24);
 	});
 
 	it('keeps a long list of links, one call deep', () => {
