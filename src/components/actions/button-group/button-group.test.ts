@@ -1,5 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import '../../status-and-feedback/banner/banner.js';
+import '../../status-and-feedback/inline-dialog/inline-dialog.js';
+import '../../status-and-feedback/modal-dialog/modal-dialog.js';
 import './button-group.js';
 import '../button/button.js';
 import '../icon-button/icon-button.js';
@@ -376,6 +379,27 @@ describe('nldd-button-group – labels, extra knoppen, maat en richting', () => 
 		await frames();
 		expect(getComputedStyle(fourth).display).not.toBe('none');
 	});
+
+	// Slotted buttons stay children of the component they were written in, next
+	// to its content, and only the buttons may count towards the three.
+	for (const tag of ['nldd-inline-dialog', 'nldd-modal-dialog', 'nldd-banner']) {
+		it(`${tag}: telt alleen de knoppen, waar de inhoud ook staat`, async () => {
+			const button = (name: string) => `<nldd-button slot="actions" text="${name}"></nldd-button>`;
+			el = await fixture(`
+				<${tag} text="Aanvraag verwijderen">
+					<p>Een</p><p>Twee</p><p>Drie</p>${button('A')}<p>Vier</p>${button('B')}
+				</${tag}>
+			`);
+			(el as HTMLElement & { show?: () => void }).show?.();
+			await frames();
+			const shown = () => [...el.querySelectorAll('nldd-button')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.getAttribute('text'));
+			expect(shown()).toEqual(['A', 'B']);
+			el.insertAdjacentHTML('beforeend', button('C') + button('D'));
+			await frames();
+			expect(shown()).toEqual(['A', 'B', 'C']);
+			(el as HTMLElement & { hide?: () => void }).hide?.();
+		});
+	}
 
 	it('ziet het als een knop een eigen maat meekrijgt, en zet toch die van de groep', async () => {
 		el = await fixture(`

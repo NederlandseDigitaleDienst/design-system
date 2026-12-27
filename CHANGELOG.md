@@ -36,6 +36,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **The buttons in the `actions` slot of `nldd-modal-dialog`, `nldd-inline-dialog` and `nldd-banner` stay in view with more content before them.** With three elements in front of them they all disappeared, so a dialog could only be closed with Escape. The three buttons an `nldd-button-group` shows at most are now counted without the content. If you put the buttons first in the dialog to get around this, you can move them back.
 - **An `nldd-dropdown` in an `nldd-form-field-row` is as wide as its longest option**, instead of only its arrow. The same goes for any place that gives it no width to fill, such as a flex row, where it can be wider than it was. With `width` it still takes that width, and in a form it still fills the field. No field in the row gets wider than the row.
 - **A field with `autofocus` gets focus in an `nldd-sheet`, `nldd-window`, `nldd-modal-dialog` or `nldd-popover` that opens before the field has loaded**, as with the autoloader and a fragment from htmx or Turbo. The overlay holds focus until then. When the user has moved focus or closed the overlay by that time, focus stays where it is.
 - **A `submit` item in the overflow menu of an `nldd-toolbar`, or in the menu of an `nldd-message`, submits its form.** The menu shows a copy of the item, and the copy did not find the form. Choosing it now chooses the item you wrote.
