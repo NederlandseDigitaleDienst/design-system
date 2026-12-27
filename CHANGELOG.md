@@ -15,12 +15,14 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
+- **A token `--semantics-input-fields-inline-fade-size`**, the width over which a value that does not fit fades out at the end of an input field. It is 12px, and a theme can set it.
 - **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.
 - **`width` on `nldd-file-field`**, as on `nldd-text-field`: a CSS length such as `360px`, for a field that matters less than what is around it. It works in both variants, and the field shrinks along where there is less room. Without it the field still fills its container.
 - **`decorative` and `accessible-label` on `nldd-step-cell`** decide what a screen reader hears in front of the row. `decorative` leaves the status out and keeps the dot and the track, for a timeline of events that are not steps, or a row that shows its status as text. `accessible-label` replaces it, such as "Afgewezen" for a step that did not end as `past` says.
 
 ### Changed
 
+- **A value that does not fit fades out over the same 12px in every input field.** It was 24px in `nldd-dropdown` and `nldd-combo-box`, and 8px in the other fields and while typing in an `nldd-combo-box`. In an empty `nldd-combo-box` the text now runs on to the button, without 6px of empty space before it.
 - **An item of `nldd-menu-bar` that becomes current from the overflow menu swaps with the last item in the bar**, as in `nldd-tab-bar`. One that is in the bar already changes nothing about what is shown; it used to bring back the items in their first order.
 - **Text in `nldd-file-field` that wraps has its lines closer together**, with a line height of 1.125 instead of the 1.5 of the other input fields. A field of two lines is 60px high instead of 70px, with a little more room above and below the text.
 - **Tab stays in an open `nldd-popover`**, as in an `nldd-sheet`: past the last control it goes on at the first, and Shift+Tab goes the other way. It used to close the popover, so going back to the first field meant opening it again. Escape and a click outside it still close it, and a popover with nothing to focus still closes on Tab. The same goes for the pickers of `nldd-date-field` and `nldd-time-field`. Handling Tab on the first and last control yourself is no longer needed.

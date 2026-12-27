@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { loadTokens } from '../../../test-tokens.js';
 import { fixture, cleanup, waitForUpdate, deepActiveElement, nextFrames } from '../../../test-utils.js';
 import type { NLDDComboBox } from './combo-box.js';
 import './combo-box.js';
@@ -1328,5 +1329,28 @@ describe('nldd-combo-box: one input per keystroke', () => {
 		};
 		await type('t');
 		expect(details).toEqual([{ value: 't' }]);
+	});
+});
+
+describe('nldd-combo-box room before the button', () => {
+	let unloadTokens: () => void;
+	let el: NLDDComboBox;
+
+	beforeEach(() => { unloadTokens = loadTokens(); });
+	afterEach(() => {
+		cleanup(el);
+		unloadTokens();
+	});
+
+	it.each([
+		['nothing', '', 0],
+		['the clear button', 'allow-custom text="Nederland"', 6],
+		['the validation icon', 'invalid', 6],
+	])('with %s in front of it', async (_, attributes, room) => {
+		el = await fixture<NLDDComboBox>(`<nldd-combo-box accessible-label="Land" ${attributes}></nldd-combo-box>`);
+		await waitForUpdate(el);
+		const button = el.shadowRoot!.querySelector('.combo-box__picker-button')!;
+		const before = button.previousElementSibling ?? el.shadowRoot!.querySelector('.combo-box__input')!;
+		expect(button.getBoundingClientRect().left - before.getBoundingClientRect().right).toBeCloseTo(room, 1);
 	});
 });

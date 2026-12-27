@@ -20,7 +20,7 @@ export const dropdownStyles = css`
 		--_dropdown-picker-icon-size: var(--primitives-space-24);
 		--_dropdown-picker-area: calc((var(--_dropdown-min-size) + var(--_dropdown-picker-icon-size)) / 2);
 		--_dropdown-end-inset: var(--_dropdown-picker-area);
-		--_dropdown-fade-size: var(--primitives-space-12);
+		--_dropdown-fade-size: var(--semantics-input-fields-inline-fade-size);
 		--_dropdown-background-color: var(--semantics-buttons-neutral-tinted-background-color);
 		--_dropdown-content-color: var(--semantics-buttons-neutral-tinted-content-color);
 		--_dropdown-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-hovered-background-color);
