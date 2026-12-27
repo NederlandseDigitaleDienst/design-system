@@ -494,6 +494,34 @@ describe('nldd-step-cell status text', () => {
 		expect(status(el)).toBe('Done,');
 	});
 
+	it('says the accessible label instead of the status', async () => {
+		el = await fixture('<nldd-step-cell status="past" accessible-label="Afgewezen"></nldd-step-cell>');
+		await waitForUpdate(el);
+		expect(status(el)).toBe('Afgewezen,');
+		el.setAttribute('accessible-label', ' ');
+		await waitForUpdate(el);
+		expect(status(el)).toBe('Afgerond,');
+	});
+
+	it('says nothing when decorative, also with an accessible label, and keeps the dot and the track', async () => {
+		el = await fixture('<nldd-step-cell status="past" decorative accessible-label="Afgewezen"></nldd-step-cell>');
+		await waitForUpdate(el);
+		expect(status(el)).toBeNull();
+		expect(el.shadowRoot!.textContent!.trim()).toBe('');
+		for (const part of ['marker', 'top-line', 'bottom-line']) {
+			expect(el.shadowRoot!.querySelector(`.step-cell__${part}`)).not.toBeNull();
+		}
+		el.removeAttribute('decorative');
+		await waitForUpdate(el);
+		expect(status(el)).toBe('Afgewezen,');
+	});
+
+	it('leaves out the comma too with an empty translation', async () => {
+		el = await fixture(`<nldd-step-cell status="past" translations='{"components.step-cell.status-past-label":""}'></nldd-step-cell>`);
+		await waitForUpdate(el);
+		expect(status(el)).toBeNull();
+	});
+
 	it('says nothing on a row that is not a step', async () => {
 		el = await fixture('<nldd-step-cell level="none" status="past"></nldd-step-cell>');
 		await waitForUpdate(el);

@@ -2211,14 +2211,14 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
 	},
 	{
-		"id": "invalid-value-message-rating",
-		"message": "`rating` on nldd-message takes: bad, good.",
-		"context": "nldd-message[rating]:not([rating=\"\"], [rating=\"bad\"], [rating=\"good\"])"
-	},
-	{
 		"id": "invalid-value-message-send-key",
 		"message": "`send-key` on nldd-message takes: enter, mod-enter.",
 		"context": "nldd-message[send-key]:not([send-key=\"enter\"], [send-key=\"mod-enter\"])"
+	},
+	{
+		"id": "invalid-value-message-rating",
+		"message": "`rating` on nldd-message takes: bad, good.",
+		"context": "nldd-message[rating]:not([rating=\"\"], [rating=\"bad\"], [rating=\"good\"])"
 	},
 	{
 		"id": "invalid-value-message-composer-send-key",

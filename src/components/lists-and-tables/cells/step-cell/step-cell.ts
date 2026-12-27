@@ -18,7 +18,9 @@
  * also says it in words, as hidden text in front of the row: "Afgerond",
  * "Huidige stap" or "Nog te doen", the same words as `nldd-step-bar`. A screen
  * reader then hears "Afgerond, Je woning" for a link row, and the row needs no
- * visible status of its own. What stands in the dot, `text`, `icon` or what is
+ * visible status of its own. Set `accessible-label` for a row where another word
+ * fits, such as "Afgewezen", and `decorative` where the word adds nothing: the
+ * row shows the status as text, or the rows are events and not steps. What stands in the dot, `text`, `icon` or what is
  * slotted, is hidden from assistive tech: the list already says where a row is. A
  * `level="none"` row is not a step and says nothing.
  *
@@ -34,6 +36,8 @@
  * @attr {'first' | 'between' | 'last' | 'only'} position - Place of the row in the list as it stands on screen (default 'between'): decides whether the line continues above the dot, below it, or on both sides. `first` is the top row and only has a line below, `last` the bottom row and only has a line above, also with `direction="up"`: position is about where the row stands, `direction` about which way time runs. `only` is the single row in the series and gets a line on neither side: a track of one dot leads nowhere. On a `level="none"` row, which is nothing but line, `only` leaves it out altogether: the track ends above it
  * @attr {string} text - Number or short text in the dot
  * @attr {string} icon - Icon name in the dot; wins over `text`
+ * @attr {string} accessible-label - What assistive tech hears in front of the row instead of the status, such as "Afgewezen" for a step that ended another way than its `status` says
+ * @attr {boolean} decorative - Leaves out the words in front of the row; the dot and the track stay. For a timeline of events such as news, which are not steps, and for a row that shows its status as text. Not for steps without such a text: then only the color says how far along they are
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch. Sets the status that assistive tech hears
  *
  * @slot - Custom content in the dot (an alternative to `text` and `icon`)
@@ -128,15 +132,23 @@ export class NLDDStepCell extends ReorderHandleMixin(VisibilityMixin(withTransla
 	@property({ type: String })
 	icon = '';
 
+	@property({ type: String, attribute: 'accessible-label' })
+	accessibleLabel = '';
+
+	@property({ type: Boolean, reflect: true })
+	decorative = false;
+
 	/** Only a whole dot in a wide lane has room to read a number in: a minor one is
 	 *  smaller still, and would claim to be a step of its own. */
 	get showsContent(): boolean {
 		return this.level === 'major' && this.size === 'md';
 	}
 
-	/** The status in words, for anyone who does not see the dot. */
+	/** The status in words, for anyone who does not see the dot; empty when
+	 *  there is nothing to say. */
 	get statusText(): string {
-		return this._t(`components.step-cell.status-${this.status}-label`);
+		if (this.decorative) return '';
+		return this.accessibleLabel?.trim() || this._t(`components.step-cell.status-${this.status}-label`).trim();
 	}
 
 	override updated(changed: PropertyValues): void {

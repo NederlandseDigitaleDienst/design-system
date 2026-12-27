@@ -16,6 +16,7 @@ here; consult the commit history if you need that level of detail.
 ### Added
 
 - **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.
+- **`decorative` and `accessible-label` on `nldd-step-cell`** decide what a screen reader hears in front of the row. `decorative` leaves the status out and keeps the dot and the track, for a timeline of events that are not steps, or a row that shows its status as text. `accessible-label` replaces it, such as "Afgewezen" for a step that did not end as `past` says.
 
 ### Changed
 
@@ -35,6 +36,7 @@ here; consult the commit history if you need that level of detail.
 - **The overflow menu of `nldd-menu-bar` and `nldd-document-tab-bar` closes when the bar gets another width**, as that of `nldd-toolbar` does. It closed when the window was resized, but not when only the bar was, such as by dragging the edge of a pane, and then listed items that fit in the bar again.
 - **An `nldd-form-field` or `nldd-message-composer` no longer hangs Safari when it is there before the field in it has its class.** It kept looking for the field without letting the browser finish it. This happened with markup that a tool outside the page puts in, such as a browser test.
 - **A `<label>` now switches and names an `nldd-checkbox` and an `nldd-switch`**, with `for` or around it. A click on it did nothing, and a screen reader did not hear its text. `nldd lint` accepts such a label as the name of a switch.
+- **An empty translation for the status of `nldd-step-cell` leaves out the comma after it too**, so a screen reader hears only the row.
 
 ## [0.35.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.34.0...v0.35.0) (2026-12-26)
 
