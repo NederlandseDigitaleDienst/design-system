@@ -1,5 +1,34 @@
 /**
- * Focus the `[autofocus]` element inside an overlay, if there is one.
+ * The first element with `autofocus` in an overlay that is on screen, in the
+ * order the user meets them, or null.
+ *
+ * - What a `<slot>` in the overlay shows counts too: the calendar an app puts in
+ *   an nldd-date-field stands in the popover of that field through a slot.
+ * - What is not on screen does not: that same calendar has `autofocus` for when
+ *   its own popover opens, and focusing it before then does nothing.
+ */
+export function findAutofocusTarget(overlay: Element): HTMLElement | null {
+	for (const el of overlay.querySelectorAll<HTMLElement>('[autofocus], slot')) {
+		if (!(el instanceof HTMLSlotElement)) {
+			if (isOnScreen(el)) return el;
+			continue;
+		}
+		for (const assigned of el.assignedElements({ flatten: true })) {
+			if (assigned.matches('[autofocus]') && isOnScreen(assigned)) return assigned as HTMLElement;
+			const found = findAutofocusTarget(assigned);
+			if (found) return found;
+		}
+	}
+	return null;
+}
+
+/** No box means `display: none`, on itself or around it, as in a closed popover. */
+function isOnScreen(el: Element): boolean {
+	return el.getClientRects().length > 0;
+}
+
+/**
+ * Focus the `[autofocus]` element inside an overlay, if there is one on screen.
  *
  * The browser's own autofocus only reaches natively focusable elements. A
  * design-system field is a custom element whose input sits in its shadow root,
@@ -16,7 +45,7 @@
  *          own fallback focus.
  */
 export function focusAutofocusTarget(host: Element): boolean {
-	const target = host.querySelector<HTMLElement>('[autofocus]');
+	const target = findAutofocusTarget(host);
 	if (!target) return false;
 
 	target.focus();

@@ -11,12 +11,17 @@ here; consult the commit history if you need that level of detail.
 
 ### Highlights
 
-- **An accessibility change:** Tab goes round in an open `nldd-popover` instead of closing it. See Changed.
+- **3 accessibility changes:** Tab goes round in an open `nldd-popover` instead of closing it, and focus goes where it should with a calendar or time picker of your own in `nldd-date-field` or `nldd-time-field`, also in a popover. See Changed and Fixed.
 
 ### Changed
 
 - **Tab stays in an open `nldd-popover`**, as in an `nldd-sheet`: past the last control it goes on at the first, and Shift+Tab goes the other way. It used to close the popover, so going back to the first field meant opening it again. Escape and a click outside it still close it, and a popover with nothing to focus still closes on Tab. The same goes for the pickers of `nldd-date-field` and `nldd-time-field`. Handling Tab on the first and last control yourself is no longer needed.
 - **The documentation of `nldd-popover` advises an `nldd-sheet` for a form for another reason**: a form often grows, with its validation messages for instance. It said that a click outside closes a popover, but that closes a sheet too.
+
+### Fixed
+
+- **A calendar or time picker of your own in the `picker` slot of `nldd-date-field` or `nldd-time-field` gets focus when it opens**, as the built-in one does. Focus went to the popover around it, so the arrow keys chose no day or time.
+- **An `nldd-popover` takes focus when it opens with such a field in it.** It picked the calendar that was still closed, so focus stayed on the button and Tab went on behind the popover. A popover, `nldd-sheet`, `nldd-window` and `nldd-modal-dialog` now pass over an element with `autofocus` that is not on screen.
 
 ## [0.35.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.34.0...v0.35.0) (2026-12-26)
 

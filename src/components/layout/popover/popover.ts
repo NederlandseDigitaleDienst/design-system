@@ -22,7 +22,8 @@
  * its anchor. It needs that anchor to open against.
  *
  * For a custom focus target inside the popover, put `autofocus` on the child you
- * want. Without it the popover host itself takes focus.
+ * want. Without it, or while that child is hidden, the popover host itself
+ * takes focus.
  *
  * Content taller than the room the window leaves scrolls in the popover, with
  * a fade at the edge where more content waits: at the bottom while you can
@@ -111,6 +112,7 @@ import { isDismissFromTopTitleBar } from '../../../utilities/top-title-bar-dismi
 import { setState } from '../../../utilities/element-state.js';
 import { tabbablesIn } from '../../../utilities/tab-order.js';
 import { FocusReturn, focusAsLastInput } from '../../../utilities/focus-return.js';
+import { findAutofocusTarget } from '../../../utilities/focus-autofocus.js';
 import { invokesNatively, OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 
 @customElement('nldd-popover')
@@ -798,7 +800,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 	private _manageFocus(): void {
 		this.classList.toggle('is-pointer-focus', isPointerMode());
-		const autofocusEl = this.querySelector<HTMLElement>('[autofocus]');
+		const autofocusEl = findAutofocusTarget(this);
 		if (autofocusEl) {
 			// With its ring after the keyboard only: WebKit draws one for a script
 			// focus, also when the popover was opened with a mouse or a finger.
