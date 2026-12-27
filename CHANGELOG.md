@@ -31,6 +31,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **A `submit` item in the overflow menu of an `nldd-toolbar`, or in the menu of an `nldd-message`, submits its form.** The menu shows a copy of the item, and the copy did not find the form. Choosing it now chooses the item you wrote.
 - **A calendar or time picker of your own in the `picker` slot of `nldd-date-field` or `nldd-time-field` gets focus when it opens**, as the built-in one does. Focus went to the popover around it, so the arrow keys chose no day or time.
 - **An `nldd-popover` takes focus when it opens with such a field in it.** It picked the calendar that was still closed, so focus stayed on the button and Tab went on behind the popover. A popover, `nldd-sheet`, `nldd-window` and `nldd-modal-dialog` now pass over an element with `autofocus` that is not on screen.
 - **The empty text of an open `nldd-menu` goes away as soon as there is an item to show**, and comes back when the last one leaves. The menu looked only when it opened and when it filtered, so "Geen opties beschikbaar" stayed under options that a server sent after the keystroke, in `nldd-combo-box` for instance. A group without items to show is hidden, and comes back when an item arrives in it.

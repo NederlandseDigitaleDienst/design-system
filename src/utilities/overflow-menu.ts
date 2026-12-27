@@ -1,6 +1,23 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import type { NLDDMenu } from '../components/actions/menu/menu.js';
+import type { NLDDMenuItem } from '../components/actions/menu/menu-item.js';
 import { focusAsLastInput } from './focus-return.js';
+
+/** By name, not with `instanceof`: that would load nldd-menu with every bar. */
+function isMenuItem(element: Element): element is NLDDMenuItem {
+	return element.localName === 'nldd-menu-item';
+}
+
+/** The attributes a copy takes over from its original. */
+function copiedNames(original: Element): string[] {
+	return original.getAttributeNames().filter((name) => name !== 'slot');
+}
+
+/** The copy of a menu item does not submit: its original does (see `_handleSelect`). */
+function copiedValue(original: Element, name: string): string {
+	const value = original.getAttribute(name)!;
+	return isMenuItem(original) && name === 'type' && value === 'submit' ? 'button' : value;
+}
 
 /** What the overflow menu needs from the bar it belongs to. */
 export interface OverflowMenuHost extends ReactiveControllerHost, HTMLElement {
@@ -30,6 +47,10 @@ export interface OverflowMenuOptions {
  * A `select` in the menu stays in the menu: what the bar wants the app to hear
  * it sends on itself, from the original the entry stands for. Leaving it would
  * reach the bar's own listeners as if one of its items had been chosen.
+ *
+ * A copy only shows an item; the item the app wrote does the work. That one
+ * stands where the app put it, so its listeners hear the `select`, and a
+ * `submit` item finds its form, which a copy in a shadow root cannot.
  *
  * Before an entry's action runs, focus goes to the bar's button (`handOff`).
  * Whatever the action opens, a sheet or a dialog, remembers where focus was,
@@ -150,8 +171,7 @@ export class OverflowMenu implements ReactiveController {
 
 	/**
 	 * Fill the menu with copies of `items`, in this order. The originals stay
-	 * where the app put them, so a copy's `select`, which never reaches
-	 * listeners on its original, is dispatched again on the original: every
+	 * where the app put them, so choosing a copy chooses its original: every
 	 * original is stamped with an id that its copy carries.
 	 */
 	mirror(items: Element[]): void {
@@ -184,12 +204,12 @@ export class OverflowMenu implements ReactiveController {
 			const oid = copy.getAttribute('data-overflow-oid')!;
 			const original = this._originals.get(oid);
 			if (!original) continue;
-			const names = new Set(original.getAttributeNames().filter((name) => name !== 'slot'));
+			const names = new Set(copiedNames(original));
 			for (const name of this._copiedAttributes.get(oid) ?? []) {
 				if (!names.has(name)) copy.removeAttribute(name);
 			}
 			for (const name of names) {
-				const value = original.getAttribute(name)!;
+				const value = copiedValue(original, name);
 				if (copy.getAttribute(name) !== value) copy.setAttribute(name, value);
 			}
 			this._copiedAttributes.set(oid, names);
@@ -233,10 +253,13 @@ export class OverflowMenu implements ReactiveController {
 				node.setAttribute('data-overflow-oid', oid);
 			}
 			this._originals.set(oid, node);
-			this._copiedAttributes.set(oid, new Set(node.getAttributeNames().filter((name) => name !== 'slot')));
+			this._copiedAttributes.set(oid, new Set(copiedNames(node)));
 		}
 		const clone = original.cloneNode(true) as Element;
 		clone.removeAttribute('slot');
+		for (const node of [clone, ...clone.querySelectorAll('*')]) {
+			if (node.hasAttribute('type')) node.setAttribute('type', copiedValue(node, 'type'));
+		}
 		return clone;
 	}
 
@@ -249,6 +272,10 @@ export class OverflowMenu implements ReactiveController {
 		const original = stamped && this._originals.get(stamped.getAttribute('data-overflow-oid')!);
 		if (!original) return;
 		this.handOff();
+		if (isMenuItem(original)) {
+			original.select();
+			return;
+		}
 		original.dispatchEvent(new CustomEvent('select', {
 			bubbles: true,
 			composed: true,
