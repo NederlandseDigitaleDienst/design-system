@@ -56,7 +56,10 @@ function updateOverflows(bars: NLDDMenuBar[]): void {
 }
 
 /** One ResizeObserver for every menu bar: one callback, one frame pass. */
-const sizeObserver = sharedResizeObserver<NLDDMenuBar>(bars => bars.forEach(bar => bar._scheduleOverflowUpdate()));
+const sizeObserver = sharedResizeObserver<NLDDMenuBar>(bars => {
+	const widths = bars.map(bar => bar.clientWidth);
+	bars.forEach((bar, i) => bar._resized(widths[i]));
+});
 
 @customElement('nldd-menu-bar')
 export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTranslations) {
@@ -204,6 +207,12 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 		}
 	}
 
+	/** @internal */
+	_resized(width: number): void {
+		this._overflowMenu.closeOnResize(width);
+		this._scheduleOverflowUpdate();
+	}
+
 	/** @internal At the next frame, with the other menu bars. */
 	_scheduleOverflowUpdate = (): void => {
 		overflowFrame.schedule(this);
@@ -236,7 +245,7 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 		// overflow trigger inside .menu-bar__overflow-button and would
 		// reposition the open menu against that mid-reflow / 0-rect anchor
 		// → the menu jumps off-screen. Defer the recalc until the popover
-		// closes (a genuine window resize closes nldd-menu itself first).
+		// closes (a bar that gets another width closes it first, see _resized).
 		if (this._menuOpen) {
 			this._overflowUpdatePending = true;
 			return false;

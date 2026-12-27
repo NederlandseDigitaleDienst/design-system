@@ -73,6 +73,19 @@ describe('OverflowMenu', () => {
 		expect(host.toggles).toEqual([true, false]);
 	});
 
+	it('closes when its host gets another width, and not for the same one or the first', async () => {
+		const host = await mountHost();
+		host.overflow.replace([Object.assign(document.createElement('nldd-menu-item'), { text: 'Dakisolatie' })]);
+		const open = () => host.overflow.menu!.matches(':popover-open');
+		host.overflow.menu!.showPopover();
+		await frames();
+		host.overflow.closeOnResize(400);
+		host.overflow.closeOnResize(400);
+		expect(open()).toBe(true);
+		host.overflow.closeOnResize(300);
+		expect(open()).toBe(false);
+	});
+
 	it('refills once it has closed, so a chosen entry keeps its blink', async () => {
 		const host = await mountHost();
 		const entry = (text: string): HTMLElement => Object.assign(document.createElement('nldd-menu-item'), { text });

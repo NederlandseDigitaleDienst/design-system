@@ -79,10 +79,25 @@ export class OverflowMenu implements ReactiveController {
 		this._menu?.remove();
 		this._menu = null;
 		this.open = false;
+		this._width = null;
 		// The bar fills a new menu when it connects again; these point into the old one.
 		this._pending = null;
 		this._originals.clear();
 		this._copiedAttributes.clear();
+	}
+
+	/** The width of the bar at its last report. */
+	private _width: number | null = null;
+
+	/**
+	 * Close the menu when the bar has another width: what fits changes then, and
+	 * the menu would list what stands in the bar again. The bar reports its
+	 * width from its own observer. The menu itself closes when the window is
+	 * resized; this is for a bar that is resized without it, as in a pane.
+	 */
+	closeOnResize(width: number): void {
+		if (this._width !== null && width !== this._width) this.hide();
+		this._width = width;
 	}
 
 	hide(): void {

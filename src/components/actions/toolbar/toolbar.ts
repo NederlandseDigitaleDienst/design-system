@@ -316,7 +316,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 			const width = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
 			if (width === this._lastWidth) return false;
 			this._lastWidth = width;
-			this._overflowMenu.hide();
+			this._overflowMenu.closeOnResize(width);
 			return true;
 		}
 		if (this._isBuilding) return false;

@@ -620,17 +620,34 @@ describe('nldd-menu-bar – overflow detection with real layout', () => {
 		const menu = el.shadowRoot!.querySelector('nldd-menu') as HTMLElement;
 		await until(() => menu.matches(':popover-open'));
 
-		// Widening would normally put the items back. While the menu is open it
+		// Items that got shorter would normally come back. While the menu is open it
 		// must not: nldd-menu is anchored to the trigger inside the overflow
 		// button, and relaying out underneath it sends the menu off-screen.
 		const before = itemsOf().map(item => item.style.display);
-		el.style.width = '2000px';
+		itemsOf().forEach(item => { item.style.maxWidth = '10px'; });
+		(el as unknown as { _scheduleOverflowUpdate(): void })._scheduleOverflowUpdate();
 		await nextFrames();
 		await nextFrames();
+		expect(menu.matches(':popover-open')).toBe(true);
 		expect(itemsOf().map(item => item.style.display)).toEqual(before);
 
 		menu.hidePopover();
 		await until(() => !overflowed().some(Boolean));
 		expect(itemsOf().every(item => item.style.display !== 'none')).toBe(true);
+	});
+
+	it('closes the overflow menu when the bar gets another width, and puts back what fits', async () => {
+		await narrowUntilOverflow();
+		await nextFrames();
+		(el as unknown as { _toggleOverflowMenu(): void })._toggleOverflowMenu();
+		const menu = el.shadowRoot!.querySelector('nldd-menu') as HTMLElement;
+		await until(() => menu.matches(':popover-open'));
+		await nextFrames();
+		await nextFrames();
+		expect(menu.matches(':popover-open')).toBe(true);
+
+		el.style.width = '2000px';
+		await until(() => !menu.matches(':popover-open'));
+		await until(() => !overflowed().some(Boolean));
 	});
 });
