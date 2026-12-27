@@ -32,6 +32,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **An `nldd-dropdown` in an `nldd-form-field-row` is as wide as its longest option**, instead of only its arrow. The same goes for any place that gives it no width to fill, such as a flex row, where it can be wider than it was. With `width` it still takes that width, and in a form it still fills the field. No field in the row gets wider than the row.
 - **A field with `autofocus` gets focus in an `nldd-sheet`, `nldd-window`, `nldd-modal-dialog` or `nldd-popover` that opens before the field has loaded**, as with the autoloader and a fragment from htmx or Turbo. The overlay holds focus until then. When the user has moved focus or closed the overlay by that time, focus stays where it is.
 - **A `submit` item in the overflow menu of an `nldd-toolbar`, or in the menu of an `nldd-message`, submits its form.** The menu shows a copy of the item, and the copy did not find the form. Choosing it now chooses the item you wrote.
 - **An `nldd-menu-bar` that shares its row with another shows every item that fits as soon as it loads**, as in the `global` and `utility` slots of `nldd-top-navigation-bar`. It moved an item too many to its menu, until the window was resized.

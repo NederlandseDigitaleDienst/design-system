@@ -17978,7 +17978,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Optional fixed width (any CSS length, e.g. \"240px\"). Default: stretches to fill container.",
+              "description": "Optional fixed width (any CSS length, e.g. \"240px\"). Default: stretches to fill container. Where nothing gives it a width to fill, as in an nldd-form-field-row, it is as wide as its longest option.",
               "fieldName": "width"
             },
             {

@@ -1747,7 +1747,7 @@ A visual wrapper around a native `<select>` element. The consumer provides a nat
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `size` | `'xs'\|'sm'\|'md'` | Size: 'xs' \| 'sm' \| 'md' (default: 'md') |
-| `width` | `string` | Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container. |
+| `width` | `string` | Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container. Where nothing gives it a width to fill, as in an nldd-form-field-row, it is as wide as its longest option. |
 | `accessible-label` | `string` | Accessible name, forwarded as aria-label to the slotted select |
 | `valid` | `boolean` | Marks the field as valid |
 | `invalid` | `boolean` | Marks the field as invalid |

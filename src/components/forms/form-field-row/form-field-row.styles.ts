@@ -192,6 +192,7 @@ export const formFieldRowStyles = css`
 	   measure it as empty, so a row takes that away. */
 	::slotted(nldd-form-field) {
 		width: auto;
+		max-width: 100%;
 		container-type: normal;
 		flex-grow: 0;
 		flex-shrink: 0;
