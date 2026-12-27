@@ -8943,7 +8943,7 @@
             },
             {
               "name": "end",
-              "description": "One thing at the end of the title line: a button, a menu, a status badge, a version. Named for the position, not for a kind of content, because anything can sit there. More than one action goes in an nldd-toolbar below the title, not in this slot: the line has no room for a row of buttons on a narrow screen, and a toolbar moves what does not fit to its overflow menu."
+              "description": "One small thing at the end of the title line: a status badge, a version, or a small button, meant for a narrow place such as a pane. For a button take an nldd-icon-button (a plus, or a chevron that expands and collapses) or an nldd-button with `size=\"sm\"` and a short text (\"Bewerk\", \"Nieuw\"), with a title that says what it is about. It keeps its width, and the title gets what is left. On a wide screen it ends up far from the title, so a button there, or one that needs more text, goes below the title, on its own or in an nldd-toolbar. More than one action always goes in an nldd-toolbar below the title: the line has no room for a row of buttons on a narrow screen, and a toolbar moves what does not fit to its overflow menu."
             }
           ]
         }

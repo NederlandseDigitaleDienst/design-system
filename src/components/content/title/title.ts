@@ -59,7 +59,7 @@
  * @slot - A heading (`h1`–`h6`) of your own for a title that is more than text, such as a link, or a `<p>` for a title that is no heading. Takes the place of text.
  * @accepts h1, h2, h3, h4, h5, h6, p, a, strong, b, em, i, code, mark, q
  * @slot supporting-text - Supporting text that is more than text, in a `<p>` of its own as the attribute draws it. Takes the place of the supporting-text attribute.
- * @slot end - One thing at the end of the title line: a button, a menu, a status badge, a version. Named for the position, not for a kind of content, because anything can sit there. More than one action goes in an nldd-toolbar below the title, not in this slot: the line has no room for a row of buttons on a narrow screen, and a toolbar moves what does not fit to its overflow menu.
+ * @slot end - One small thing at the end of the title line: a status badge, a version, or a small button, meant for a narrow place such as a pane. For a button take an nldd-icon-button (a plus, or a chevron that expands and collapses) or an nldd-button with `size="sm"` and a short text ("Bewerk", "Nieuw"), with a title that says what it is about. It keeps its width, and the title gets what is left. On a wide screen it ends up far from the title, so a button there, or one that needs more text, goes below the title, on its own or in an nldd-toolbar. More than one action always goes in an nldd-toolbar below the title: the line has no room for a row of buttons on a narrow screen, and a toolbar moves what does not fit to its overflow menu.
  */
 import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
