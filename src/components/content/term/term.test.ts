@@ -41,6 +41,20 @@ describe('nldd-term with definition', () => {
 		expect(trigger.textContent).toBe('verwerkings\u00ADverantwoordelijke');
 	});
 
+	it('leaves no gap between the term and the punctuation around it', async () => {
+		el = await fixture<NLDDTerm>('<p>(<nldd-term definition="Een folie.">laag</nldd-term>)?</p>');
+		const term = el.querySelector('nldd-term')!;
+		await waitForUpdate(term);
+		const inner = triggerOf(term).getBoundingClientRect();
+		const edge = (node: Node, side: 'left' | 'right') => {
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			return range.getBoundingClientRect()[side];
+		};
+		expect(inner.left).toBeCloseTo(edge(term.previousSibling!, 'right'), 0);
+		expect(edge(term.nextSibling!, 'left')).toBeCloseTo(inner.right, 0);
+	});
+
 	it('follows its text when it changes in place', async () => {
 		await setup('<nldd-term definition="Degene die het doel vaststelt.">verwerker</nldd-term>');
 		// As a framework patches a text node, without a slotchange.

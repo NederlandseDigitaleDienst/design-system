@@ -47,6 +47,7 @@ here; consult the commit history if you need that level of detail.
 - **The overflow menu of `nldd-menu-bar` and `nldd-document-tab-bar` closes when the bar gets another width**, as that of `nldd-toolbar` does. It closed when the window was resized, but not when only the bar was, such as by dragging the edge of a pane, and then listed items that fit in the bar again.
 - **An `nldd-form-field` or `nldd-message-composer` no longer hangs Safari when it is there before the field in it has its class.** It kept looking for the field without letting the browser finish it. This happened with markup that a tool outside the page puts in, such as a browser test.
 - **A `<label>` now switches and names an `nldd-checkbox` and an `nldd-switch`**, with `for` or around it. A click on it did nothing, and a screen reader did not hear its text. `nldd lint` accepts such a label as the name of a switch.
+- **An `nldd-term` leaves no gap before the punctuation after it.** A space showed there, as in "laag ?".
 - **The track of `nldd-step-cell` runs on between rows that do not end on a whole pixel.** Chromium drew a light seam there, also at a `level="none"` row.
 - **An empty translation for the status of `nldd-step-cell` leaves out the comma after it too**, so a screen reader hears only the row.
 
