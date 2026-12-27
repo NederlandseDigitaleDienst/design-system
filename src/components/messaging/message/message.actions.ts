@@ -50,7 +50,7 @@ export interface MessageActionDetail {
 
 export type TranslationKey = keyof NLDDMessageTranslations;
 
-/** Every action, in the order they stand, with its icon and its text. */
+/** Every action, with its icon and its text. */
 export const MESSAGE_ACTIONS: Record<MessageAction, { icon: string; text: TranslationKey }> = {
 	react: { icon: 'add-emoji', text: 'components.message.to-add-emoji-action' },
 	reply: { icon: 'reply', text: 'components.message.to-reply-action' },
@@ -63,8 +63,6 @@ export const MESSAGE_ACTIONS: Record<MessageAction, { icon: string; text: Transl
 	edit: { icon: 'edit', text: 'components.message.to-edit-action' },
 	delete: { icon: 'delete', text: 'components.message.to-delete-action' },
 };
-
-export const ACTION_ORDER = Object.keys(MESSAGE_ACTIONS) as MessageAction[];
 
 /** What may stand as a button: the rest always goes in the menu. */
 export const BUTTON_ACTIONS = new Set<MessageAction>(['react', 'reply', 'copy', 'rate', 'retry']);
@@ -85,8 +83,10 @@ export const REACTION_EMOJI: { emoji: string; text: TranslationKey }[] = [
 	{ emoji: '🙏', text: 'components.message.emoji-folded-hands-label' },
 ];
 
-/** Places in the row under the message, the menu button included. */
-export const PLACES_IN_ROW = 5;
+/** Places for buttons, the menu button included: in the row under the message,
+ *  in the corner of a plain message, and beside a bubble, which gives up width
+ *  for them. */
+export const PLACES = { row: 5, plain: 4, bubble: 2 };
 
 /** What stands as a button, and what goes in the menu. */
 export interface MessageActionLayout {

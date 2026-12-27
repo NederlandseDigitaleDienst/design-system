@@ -95,9 +95,11 @@
  * up its surface, so the field has the width it can get. Focus goes back to the
  * message afterwards, so Tab goes on from there.
  *
- * What you can do with a message is a fixed set, so it looks and reads the
- * same in every app. List the ones that apply in `actions`, in any order: the
- * message draws them in its own order, each with its icon and its text.
+ * What you can do with a message is a fixed set, each with its icon and its
+ * text, so it looks and reads the same in every app. List the ones that apply
+ * in `actions`, the most important first: the message draws them in that
+ * order, and the first ones stay in view as buttons. `react` always does, as
+ * people react most.
  * `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was
  * good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`.
  * Unset it is `copy`; empty there are none. Each fires `action` with its name
@@ -106,10 +108,12 @@
  * the browser, in the language of the message, one message at a time; the
  * item then stops it. Cancel `action` to read with a voice of your own.
  *
- * Beside a bubble, or in the top corner of a `plain` message, `react` stands
- * as a button, as people react most, and the rest goes in a menu. A menu of
- * one is no choice, so one other action that can be a button (`reply`,
- * `copy` or `retry`) stands beside it instead. They show while the pointer is
+ * Beside a bubble there are two places, and in the top corner of a `plain`
+ * message four. `react`, `reply`, `copy` and `retry` can be a button there.
+ * What does not fit goes in a menu, which takes the last place: with
+ * `reply copy edit` a bubble shows `reply` and the menu. `react` keeps a place
+ * for itself wherever it is listed, so beside a bubble it leaves room for the
+ * menu alone. They show while the pointer is
  * over the message or focus is in it, while the menu or popover of one is
  * open, and on a touch screen after a tap on the message, until a tap on it
  * again or beside it. A screen reader finds them at any time. Beside a bubble
@@ -186,9 +190,9 @@
  * @attr {string} markdown - The text of the message as the app keeps it, in Markdown. Editing starts from it, and copying writes it. Without it the message makes Markdown of the text in its slot, which can lose what Markdown cannot say, such as italic that starts inside a word.
  * @attr {object} reactions - The reactions to the message, in the order they were first given: a list of `{ emoji, count, mine, names }`, as JSON in the attribute. `mine` marks one the user gave: its button is on. `names` lists the others who gave it, shown on interest in that button, with how many more there are than it names; leave it out to show only how many. Set by the message when the user reacts.
  * @attr {string} error-text - What the line under an `unsent` message says, such as why it did not arrive (default: "Niet verstuurd")
- * @attr {string} actions - What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`.
+ * @attr {string} actions - What you can do with the message, separated by spaces, the most important first: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). The first ones stand as buttons, `react` always; the rest goes in a menu, in the same order, with `delete` last. Empty for none. Hidden while `busy`.
  * @attr {string} reaction-popover - Id of an nldd-popover of your own that the buttons to react open, beside the message and at the end of its reactions, instead of the six emoji of the message. Looked up in the tree of the message, and opened at the button that was pressed.
- * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more.
+ * @attr {boolean} show-actions - Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places beside a bubble and four in a `plain` message, the last a menu when there are more.
  * @attr {string} busy-text - While `busy`, what the answer is doing, beside the three dots, such as "Leest je vraag…" or the source it consults. In an nldd-message-list a screen reader hears it, at most once every few seconds. Reflected, so the list sees it also when the property is set
  * @attr {boolean} no-collapse - Shows a long text whole, without "Toon meer": for a message that should be read in full, such as an answer to a question the user just asked
  * @attr {'good'|'bad'} rating - How the answer was rated with `rate`. Set by the message when one of the two is pressed, and pressed again to clear it.
@@ -237,7 +241,7 @@ import { hasMarkup, toMarkdown } from '../../../utilities/markdown-from-html.js'
 import { toPlainHtml, toPlainText } from '../../../utilities/plain-html-from-nodes.js';
 import { attachmentName, slottedAttachments } from '../../../utilities/attachment-slot.js';
 import { nlddMessageTranslations } from './message.i18n.js';
-import { ACTION_ORDER, BUTTON_ACTIONS, MESSAGE_ACTIONS, PLACES_IN_ROW, RATINGS, REACTION_EMOJI, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, type TranslationKey, reactionsConverter, toggleReaction } from './message.actions.js';
+import { BUTTON_ACTIONS, MESSAGE_ACTIONS, PLACES, RATINGS, REACTION_EMOJI, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, type TranslationKey, reactionsConverter, toggleReaction } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
@@ -1429,45 +1433,37 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		return this.renderRoot.querySelector<HTMLElement>('.message__react-button nldd-icon-button');
 	}
 
-	/** @internal The actions it has, each once, in the order they stand. */
+	/** @internal The actions it has, each once, in the order of `actions`. */
 	get _actionList(): MessageAction[] {
 		if (this._isUnsent || this.deleted) return [];
-		const named = new Set((this.actions ?? '').split(/\s+/));
-		return ACTION_ORDER.filter((action) => named.has(action) && (action !== 'copy' || this._canCopy));
+		const named = [...new Set((this.actions ?? '').split(/\s+/))] as MessageAction[];
+		return named.filter((action) => Object.hasOwn(MESSAGE_ACTIONS, action) && (action !== 'copy' || this._canCopy));
 	}
 
 	/**
-	 * @internal What stands as a button, and what goes in the menu. Beside the
-	 * message one action stands as a button on its own; of more, `react` does,
-	 * as people react most, and the rest goes in the menu. A menu of one is no
-	 * choice: that one stands as a button too. In the row, when the buttons do
-	 * not fit, the last place is the menu, and the buttons that no longer fit go
-	 * in it first: copy before reply, reply before react. `react` comes first,
-	 * so it always stands beside the message or in the row, never in the menu.
+	 * @internal What stands as a button, and what goes in the menu. The first
+	 * ones that can be a button take the places there are. When something is
+	 * left, the last place is the menu. `react` has a place of its own wherever
+	 * it is listed, so it never goes in the menu. `rate` is two buttons in the
+	 * row, and two choices in the menu elsewhere.
 	 */
 	get _actionLayout(): MessageActionLayout {
 		const list = this._actionList;
-		if (!this.showActions) {
-			const button = (action: MessageAction) => BUTTON_ACTIONS.has(action) && action !== 'rate';
-			const beside: MessageAction[] = list.filter((action) => action === 'react');
-			const rest = list.filter((action) => action !== 'react');
-			if (rest.length === 1 && !this._appMenuItems.length && button(rest[0])) beside.push(rest[0]);
-			const menu = list.filter((action) => !beside.includes(action));
-			return { buttons: beside, menu, more: menu.length > 0 || this._appMenuItems.length > 0 };
-		}
+		const places = this.showActions ? PLACES.row : PLACES[this._shownVariant];
 		const width = (action: MessageAction) => (action === 'rate' ? 2 : 1);
-		let buttons = list.filter((action) => BUTTON_ACTIONS.has(action));
+		let buttons = list.filter((action) => BUTTON_ACTIONS.has(action) && (this.showActions || action !== 'rate'));
 		const needsMenu = () => list.length > buttons.length || this._appMenuItems.length > 0;
 		const taken = buttons.reduce((sum, action) => sum + width(action), 0);
-		if (taken + (needsMenu() ? 1 : 0) > PLACES_IN_ROW) {
-			const kept: MessageAction[] = [];
-			let used = 0;
+		if (taken + (needsMenu() ? 1 : 0) > places) {
+			const kept = new Set<MessageAction>(list.includes('react') ? ['react'] : []);
+			let used = kept.size;
 			for (const action of buttons) {
-				if (used + width(action) > PLACES_IN_ROW - 1) break;
-				kept.push(action);
+				if (action === 'react') continue;
+				if (used + width(action) > places - 1) break;
+				kept.add(action);
 				used += width(action);
 			}
-			buttons = kept;
+			buttons = buttons.filter((action) => kept.has(action));
 		}
 		return { buttons, menu: list.filter((action) => !buttons.includes(action)), more: needsMenu() };
 	}

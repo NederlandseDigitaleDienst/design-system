@@ -18,6 +18,7 @@ here; consult the commit history if you need that level of detail.
 - **Tab stays in an open `nldd-popover`**, as in an `nldd-sheet`: past the last control it goes on at the first, and Shift+Tab goes the other way. It used to close the popover, so going back to the first field meant opening it again. Escape and a click outside it still close it, and a popover with nothing to focus still closes on Tab. The same goes for the pickers of `nldd-date-field` and `nldd-time-field`. Handling Tab on the first and last control yourself is no longer needed.
 - **The documentation of `nldd-popover` advises an `nldd-sheet` for a form for another reason**: a form often grows, with its validation messages for instance. It said that a click outside closes a popover, but that closes a sheet too.
 - **The documentation of `nldd-title` says what the `end` slot is for**: a status badge, a version, or a small button in a narrow place such as a pane. On a wide screen a button there ends up far from the title, so put it below the title, on its own or in an `nldd-toolbar`.
+- **The order in `actions` of `nldd-message` is the order of its buttons and its menu**, so your app says which ones stay in view: with `reply copy edit` a bubble shows `reply` and a menu. The message had an order of its own. `react` still always stands as a button. A `plain` message has four places instead of two, so `react reply copy` are three buttons there, with a menu beside them for items of your own. Put the most important action first in your `actions`.
 
 ### Fixed
 

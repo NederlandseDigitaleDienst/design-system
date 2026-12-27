@@ -772,7 +772,7 @@ describe('nldd-message', () => {
 
 	it('leaves less room beside a bubble with two actions than with one, and is no wider than a line reads well', async () => {
 		const text = 'Tekst '.repeat(80);
-		for (const [width, actions, expected] of [[400, 'copy', 352], [400, 'react copy', 320], [400, 'react reply copy', 320], [400, 'reply copy', 352], [1000, 'copy', 640], [1000, 'react copy', 640]] as const) {
+		for (const [width, actions, expected] of [[400, 'copy', 352], [400, 'react copy', 320], [400, 'react reply copy', 320], [400, 'reply copy', 320], [1000, 'copy', 640], [1000, 'react copy', 640]] as const) {
 			const pane = await fixture<HTMLElement>(`<div style="width: ${width}px"><nldd-message outgoing actions="${actions}">${text}</nldd-message></div>`);
 			el = pane.querySelector('nldd-message')!;
 			await waitForUpdate(el);
@@ -1212,13 +1212,18 @@ describe('nldd-message', () => {
 			return fired;
 		}
 
-		it('puts react beside the message and a menu with the rest, or the one other action', async () => {
+		it('puts the first actions beside a bubble, two in all, with a menu for what is left', async () => {
 			for (const [list, expected] of [
 				['copy', ['copy']],
 				['react', ['add-emoji']],
-				['copy react', ['add-emoji', 'copy']],
+				['copy react', ['copy', 'add-emoji']],
+				['react reply copy', ['add-emoji', 'more']],
+				['reply react copy', ['add-emoji', 'more']],
+				['reply copy edit', ['reply', 'more']],
+				['reply onbekend reply', ['reply']],
 				['delete copy react', ['add-emoji', 'more']],
-				['reply copy', ['more']],
+				['reply copy', ['reply', 'copy']],
+				['rate reply', ['reply', 'more']],
 				['edit delete', ['more']],
 				['', []],
 			] as const) {
@@ -1227,6 +1232,32 @@ describe('nldd-message', () => {
 				expect(icons()).toEqual(expected);
 				cleanup(el);
 			}
+		});
+
+		it('has four places in a plain message, and keeps the first ones in view beside the items of the app', async () => {
+			const own = '<nldd-menu-item slot="menu" text="Markeer voor later"></nldd-menu-item>';
+			for (const [list, items, expected] of [
+				['react reply', '', ['add-emoji', 'reply']],
+				['react reply copy', '', ['add-emoji', 'reply', 'copy']],
+				['react reply copy', own, ['add-emoji', 'reply', 'copy', 'more']],
+				['react reply copy retry', '', ['add-emoji', 'reply', 'copy', 'refresh']],
+				['reply copy retry react', own, ['reply', 'copy', 'add-emoji', 'more']],
+				['copy reply react', own, ['copy', 'reply', 'add-emoji', 'more']],
+				['copy reply', own, ['copy', 'reply', 'more']],
+				['reply edit', '', ['reply', 'more']],
+			] as const) {
+				el = await fixture<NLDDMessage>(`<nldd-message variant="plain" author="Anouk" actions="${list}">${items}Hallo</nldd-message>`);
+				await waitForUpdate(el);
+				expect(icons(), list).toEqual(expected);
+				cleanup(el);
+			}
+		});
+
+		it('follows the order of actions in the row too, where a long list pushes the last ones but react into the menu', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Assistent" actions="retry copy reply rate react" show-actions>Antwoord</nldd-message>');
+			await waitForUpdate(el);
+			expect(icons()).toEqual(['refresh', 'copy', 'reply', 'add-emoji', 'more']);
+			expect(menu()).toEqual(['Goed antwoord', 'Slecht antwoord']);
 		});
 
 		it('lines the row up with a bubble that runs under the avatar', async () => {
@@ -1283,7 +1314,8 @@ describe('nldd-message', () => {
 		it('ends the menu with the items of the app, and delete below everything', async () => {
 			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="delete edit copy reply react"><nldd-menu-item slot="menu" text="Markeer voor later"></nldd-menu-item>Hallo</nldd-message>');
 			await waitForUpdate(el);
-			expect(menu()).toEqual(['Beantwoorden', 'Kopieer', 'Bewerken', '—', 'Markeer voor later', '—', 'Verwijderen (destructive)']);
+			expect(icons()).toEqual(['add-emoji', 'more']);
+			expect(menu()).toEqual(['Bewerken', 'Kopieer', 'Beantwoorden', '—', 'Markeer voor later', '—', 'Verwijderen (destructive)']);
 			// Without a rating beside it, the rating goes in the menu as two choices.
 			el.actions = 'rate';
 			el.rating = 'bad';
@@ -1294,7 +1326,7 @@ describe('nldd-message', () => {
 		});
 
 		it('says on the button of the menu that copying from it worked, until the focus leaves or the tooltip goes', async () => {
-			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply copy">Hallo</nldd-message>');
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" actions="reply edit copy">Hallo</nldd-message>');
 			await waitForUpdate(el);
 			const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
 			const more = () => el.shadowRoot!.querySelector('.message__more-button nldd-icon-button')!;
@@ -1723,7 +1755,7 @@ describe('nldd-message', () => {
 			it('offers no items of the app once it is unsent or deleted, and closes the menu on delete', async () => {
 				el = await fixture<NLDDMessage>('<nldd-message author="Jij" outgoing actions="reply"><nldd-menu-item slot="menu" text="Markeer voor later"></nldd-menu-item>Hallo</nldd-message>');
 				await waitForUpdate(el);
-				expect(icons()).toEqual(['more']);
+				expect(icons()).toEqual(['reply', 'more']);
 				el.unsent = true;
 				await waitForUpdate(el);
 				expect(buttons()).toEqual([]);
