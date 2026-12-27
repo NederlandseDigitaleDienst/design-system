@@ -65729,13 +65729,19 @@
           },
           "parameters": [
             {
-              "name": "host",
+              "name": "overlay",
               "type": {
                 "text": "Element"
               }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "AutofocusOptions"
+              }
             }
           ],
-          "description": "Focus the `[autofocus]` element inside an overlay, if there is one on screen.\n\nThe browser's own autofocus only reaches natively focusable elements. A\ndesign-system field is a custom element whose input sits in its shadow root,\nso `<nldd-text-field autofocus>` would be skipped entirely and the overlay\nwould open with focus on the dialog. Calling `focus()` on the host covers\nboth: our components forward it inward, and for a native element the browser\nhas already done it, which makes the second call a no-op.\n\nCustom elements may not have rendered yet when an overlay opens right after\nan htmx swap, so a component that exposes `updateComplete` gets a second\nattempt once it has."
+          "description": "Focus the `[autofocus]` element inside an overlay, if there is one on screen.\n\nThe browser's own autofocus only reaches natively focusable elements. A\ndesign-system field is a custom element whose input sits in its shadow root,\nso `<nldd-text-field autofocus>` would be skipped entirely and the overlay\nwould open with focus on the dialog. Calling `focus()` on the host covers\nboth: our components forward it inward, and for a native element the browser\nhas already done it, which makes the second call a no-op.\n\nAn overlay that opens right after an htmx swap can hold a component that has\nnot rendered yet, or whose module the autoloader is still fetching. That one\ngets focus as soon as it can take it, however long that takes, unless the\noverlay has closed or the user has moved focus by then."
         }
       ],
       "exports": [

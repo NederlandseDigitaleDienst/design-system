@@ -112,7 +112,7 @@ import { isDismissFromTopTitleBar } from '../../../utilities/top-title-bar-dismi
 import { setState } from '../../../utilities/element-state.js';
 import { tabbablesIn } from '../../../utilities/tab-order.js';
 import { FocusReturn, focusAsLastInput } from '../../../utilities/focus-return.js';
-import { findAutofocusTarget } from '../../../utilities/focus-autofocus.js';
+import { focusAutofocusTarget } from '../../../utilities/focus-autofocus.js';
 import { invokesNatively, OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 
 @customElement('nldd-popover')
@@ -800,14 +800,13 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 
 	private _manageFocus(): void {
 		this.classList.toggle('is-pointer-focus', isPointerMode());
-		const autofocusEl = findAutofocusTarget(this);
-		if (autofocusEl) {
+		const focused = focusAutofocusTarget(this, {
+			isOpen: () => this.matches(':popover-open'),
 			// With its ring after the keyboard only: WebKit draws one for a script
 			// focus, also when the popover was opened with a mouse or a finger.
-			focusAsLastInput(autofocusEl);
-			return;
-		}
-		this.focus();
+			focus: focusAsLastInput,
+		});
+		if (!focused) this.focus();
 	}
 
 	/** What Tab reaches in the popover, in order. A positive tabindex jumps the

@@ -32,6 +32,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **A field with `autofocus` gets focus in an `nldd-sheet`, `nldd-window`, `nldd-modal-dialog` or `nldd-popover` that opens before the field has loaded**, as with the autoloader and a fragment from htmx or Turbo. The overlay holds focus until then. When the user has moved focus or closed the overlay by that time, focus stays where it is.
 - **A `submit` item in the overflow menu of an `nldd-toolbar`, or in the menu of an `nldd-message`, submits its form.** The menu shows a copy of the item, and the copy did not find the form. Choosing it now chooses the item you wrote.
 - **An `nldd-menu-bar` that shares its row with another shows every item that fits as soon as it loads**, as in the `global` and `utility` slots of `nldd-top-navigation-bar`. It moved an item too many to its menu, until the window was resized.
 - **A calendar or time picker of your own in the `picker` slot of `nldd-date-field` or `nldd-time-field` gets focus when it opens**, as the built-in one does. Focus went to the popover around it, so the arrow keys chose no day or time.

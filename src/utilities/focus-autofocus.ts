@@ -1,3 +1,5 @@
+import { deepActiveElement } from './focus-deep-active-element.js';
+
 /**
  * The first element with `autofocus` in an overlay that is on screen, in the
  * order the user meets them, or null.
@@ -27,6 +29,13 @@ function isOnScreen(el: Element): boolean {
 	return el.getClientRects().length > 0;
 }
 
+export interface AutofocusOptions {
+	/** Whether the overlay is still open, asked when a late target is ready. */
+	isOpen: () => boolean;
+	/** How to focus the target, `target.focus()` by default. */
+	focus?: (target: HTMLElement) => void;
+}
+
 /**
  * Focus the `[autofocus]` element inside an overlay, if there is one on screen.
  *
@@ -37,28 +46,46 @@ function isOnScreen(el: Element): boolean {
  * both: our components forward it inward, and for a native element the browser
  * has already done it, which makes the second call a no-op.
  *
- * Custom elements may not have rendered yet when an overlay opens right after
- * an htmx swap, so a component that exposes `updateComplete` gets a second
- * attempt once it has.
+ * An overlay that opens right after an htmx swap can hold a component that has
+ * not rendered yet, or whose module the autoloader is still fetching. That one
+ * gets focus as soon as it can take it, however long that takes, unless the
+ * overlay has closed or the user has moved focus by then.
  *
- * @returns true when an autofocus target was found, so the caller can skip its
- *          own fallback focus.
+ * @returns true when the target has focus. On false the caller puts focus on
+ *          the overlay itself, where it waits for a late target.
  */
-export function focusAutofocusTarget(host: Element): boolean {
-	const target = findAutofocusTarget(host);
-	if (!target) return false;
+export function focusAutofocusTarget(overlay: Element, options: AutofocusOptions): boolean {
+	const target = findAutofocusTarget(overlay);
+	if (target) return focusOnceReady(target, overlay, options);
 
-	target.focus();
+	// What is put in the overlay as it opens can come on screen after the
+	// component around it has updated: nldd-inline-dialog in an nldd-modal-dialog
+	// shows its content area once there is content. By the next frame it has.
+	requestAnimationFrame(() => {
+		if (!options.isOpen() || !isFocusOnOverlay(overlay)) return;
+		const late = findAutofocusTarget(overlay);
+		if (late) focusOnceReady(late, overlay, options);
+	});
+	return false;
+}
 
-	const pending = (target as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;
-	if (pending && typeof pending.then === 'function') {
-		pending.then(() => {
-			// Only if focus is still sitting where the overlay left it: a user who
-			// clicked elsewhere in the meantime should not be yanked back.
-			if (!host.contains(document.activeElement) || document.activeElement === host) {
-				target.focus();
-			}
-		});
+function focusOnceReady(target: HTMLElement, overlay: Element, { isOpen, focus = (el) => el.focus() }: AutofocusOptions): boolean {
+	focus(target);
+	if (target.matches(':focus-within')) return true;
+
+	if (target.localName.includes('-')) {
+		void customElements.whenDefined(target.localName)
+			.then(() => (target as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete)
+			.then(() => {
+				if (isOpen() && isOnScreen(target) && isFocusOnOverlay(overlay)) focus(target);
+			});
 	}
-	return true;
+	return false;
+}
+
+/** On the overlay or the `<dialog>` in its shadow root, or nowhere, as after a
+ *  click on an empty part. */
+function isFocusOnOverlay(overlay: Element): boolean {
+	const active = deepActiveElement();
+	return !active || active === document.body || active === overlay || active.getRootNode() === overlay.shadowRoot;
 }
