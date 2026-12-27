@@ -2039,22 +2039,22 @@
             },
             {
               "kind": "field",
-              "name": "accessibleLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "accessible-label",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "icon",
               "type": {
                 "text": "string"
               },
               "default": "''",
               "attribute": "icon",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "accessible-label",
               "reflects": true
             },
             {
@@ -2306,19 +2306,19 @@
               "type": {
                 "text": "string"
               },
-              "description": "What a screen reader hears instead of the item's text, `details` and `shortcut` together, for when `details` says too little on its own: 'Start, 10 taken' for `text=\"Start\"` with `details=\"10\"`. Start it with the visible text, so voice control finds the item by what is on screen.",
-              "name": "accessible-label",
+              "description": "Icon name rendered before the text. An icon in the `icon` slot takes its place.",
+              "name": "icon",
               "default": "''",
-              "fieldName": "accessibleLabel"
+              "fieldName": "icon"
             },
             {
               "type": {
                 "text": "string"
               },
-              "description": "Icon name rendered before the text. An icon in the `icon` slot takes its place.",
-              "name": "icon",
+              "description": "What a screen reader hears instead of the item's text, `details` and `shortcut` together, for when `details` says too little on its own: 'Start, 10 taken' for `text=\"Start\"` with `details=\"10\"`. Start it with the visible text, so voice control finds the item by what is on screen.",
+              "name": "accessible-label",
               "default": "''",
-              "fieldName": "icon"
+              "fieldName": "accessibleLabel"
             },
             {
               "type": {
@@ -57667,16 +57667,6 @@
             },
             {
               "kind": "field",
-              "name": "accessibleLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Accessible name of the tab, instead of its text and its badge.",
-              "attribute": "accessible-label"
-            },
-            {
-              "kind": "field",
               "name": "icon",
               "type": {
                 "text": "string"
@@ -57696,6 +57686,16 @@
               "description": "Id of the element this tab shows, looked up in the tab's own tree.",
               "attribute": "controls",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name of the tab, instead of its text and its badge.",
+              "attribute": "accessible-label"
             },
             {
               "kind": "field",
@@ -57774,15 +57774,6 @@
               "description": "Tab text; also the accessible name of an icon-only item"
             },
             {
-              "name": "accessible-label",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called \"Start 10 taken\".",
-              "fieldName": "accessibleLabel"
-            },
-            {
               "name": "icon",
               "type": {
                 "text": "string"
@@ -57799,6 +57790,15 @@
               "default": "''",
               "description": "Id of the element this tab shows, looked up in the tab's own tree. The tab announces it as the content it controls (`aria-controls`). Give that element `role=\"tabpanel\"` and an `aria-labelledby` with the id of this item, which names it after the tab. No effect in a `navigation` bar.",
               "fieldName": "controls"
+            },
+            {
+              "name": "accessible-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called \"Start 10 taken\".",
+              "fieldName": "accessibleLabel"
             },
             {
               "name": "current",

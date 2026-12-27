@@ -38,9 +38,9 @@
  * @attr {'icon-and-text'|'text'|'icon'} variant - Forces this presentation on this item, over the one from nldd-tab-bar
  * @attr {'md'|'lg'} size - Size: 'md' (default) | 'lg'. Set by nldd-tab-bar from its own size; 'lg' enlarges the touch target while keeping the variant layout.
  * @attr {string} text - Tab text; also the accessible name of an icon-only item
- * @attr {string} accessible-label - Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called "Start 10 taken".
  * @attr {string} icon - Icon name for nldd-icon; an icon in the icon slot wins. The icon and icon-and-text variants fall back to a placeholder icon when neither is provided.
  * @attr {string} controls - Id of the element this tab shows, looked up in the tab's own tree. The tab announces it as the content it controls (`aria-controls`). Give that element `role="tabpanel"` and an `aria-labelledby` with the id of this item, which names it after the tab. No effect in a `navigation` bar.
+ * @attr {string} accessible-label - Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called "Start 10 taken".
  * @attr {boolean} current - The item you are on. A tab bar switching content manages it itself and renders it as `aria-selected`; a `navigation` bar leaves it to the consumer, since it follows the route, and renders it as `aria-current="page"`. Unlike a list row, which separates `current` from `selected` because it can be both at once, a tab bar has exactly one active item.
  * @attr {string} href - Optional link URL; renders an anchor instead of a button
  * @prop {Element | null} controlsElement - The element this tab shows, for where an id does not reach: content in another shadow root, or content a framework renders after the tab (`controls` is looked up when the page loads and on every update of the tab, such as when it becomes current). Wins over `controls`. Browsers without element references (`ariaControlsElements`) get no relation.
@@ -82,10 +82,6 @@ export class NLDDTabBarItem extends LitElement {
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	text = '';
 
-	/** Accessible name of the tab, instead of its text and its badge. */
-	@property({ type: String, attribute: 'accessible-label' })
-	accessibleLabel = '';
-
 	/** Set by nldd-tab-bar. Not part of the public API, so no attribute. */
 	@property({ attribute: false })
 	_groupVariant: 'icon-and-text' | 'text' | 'icon' | '' = '';
@@ -103,6 +99,10 @@ export class NLDDTabBarItem extends LitElement {
 	/** Id of the element this tab shows, looked up in the tab's own tree. */
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	controls = '';
+
+	/** Accessible name of the tab, instead of its text and its badge. */
+	@property({ type: String, attribute: 'accessible-label' })
+	accessibleLabel = '';
 
 	/** The item you are on. `aria-selected` in a tab bar that switches content,
 	 *  `aria-current="page"` in a `navigation` bar. */

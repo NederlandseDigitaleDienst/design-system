@@ -63,6 +63,7 @@ function updateOverflows(bars: NLDDMenuBar[]): void {
 	const shown = bars.filter(bar => bar._showAllItems());
 	const overflowing = new Set<NLDDMenuBar>();
 	let measured: MenuBarMeasurement[];
+	// Ends: every round adds a bar to `overflowing`, or stops.
 	for (;;) {
 		measured = shown.map(bar => bar._measureItems());
 		const more = shown.filter((bar, i) => !overflowing.has(bar) && !rowFits(rowWidth(measured[i].itemWidths), measured[i].containerWidth));

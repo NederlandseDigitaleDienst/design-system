@@ -338,8 +338,8 @@ A single item within an nldd-menu.
 | `destructive` | `boolean` | Marks the item as destructive (red text; red highlight bg). Use for irreversible actions like "Delete". Color is the only built-in signal, so per WCAG 1.4.1 the item's own label must convey the destructive nature (e.g. "Verwijder"). Don't rely on the red alone. Confirming the action (e.g. a follow-up dialog) is the consumer's responsibility. |
 | `text` | `string` | Display text. Supports **bold** markdown syntax. |
 | `details` | `string` | Secondary label shown on the right side. |
-| `accessible-label` | `string` | What a screen reader hears instead of the item's text, `details` and `shortcut` together, for when `details` says too little on its own: 'Start, 10 taken' for `text="Start"` with `details="10"`. Start it with the visible text, so voice control finds the item by what is on screen. |
 | `icon` | `string` | Icon name rendered before the text. An icon in the `icon` slot takes its place. |
+| `accessible-label` | `string` | What a screen reader hears instead of the item's text, `details` and `shortcut` together, for when `details` says too little on its own: 'Start, 10 taken' for `text="Start"` with `details="10"`. Start it with the visible text, so voice control finds the item by what is on screen. |
 | `shortcut` | `string` | Keyboard shortcut hint shown on the right, e.g. 'Cmd+E'. Display only (rendered via nldd-keyboard-shortcut). It does not bind the key, so wire up the handling in your app. Hidden on touch-only devices, where it isn't invokable. |
 | `shortcut-mac` | `string` | / shortcut-windows / shortcut-linux - Per-OS overrides for `shortcut`, picked by detected OS (falls back to `shortcut`). |
 | `query` | `string` | Query substring to bold-highlight in text. Set by menu's filter(); also settable by consumers. |
@@ -5040,9 +5040,9 @@ A horizontal navigation bar with mutually exclusive tabs. Exports both NLDDTabBa
 | `variant` | `'icon-and-text'\|'text'\|'icon'` | Forces this presentation on this item, over the one from nldd-tab-bar |
 | `size` | `'md'\|'lg'` | Size: 'md' (default) \| 'lg'. Set by nldd-tab-bar from its own size; 'lg' enlarges the touch target while keeping the variant layout. |
 | `text` | `string` | Tab text; also the accessible name of an icon-only item |
-| `accessible-label` | `string` | Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called "Start 10 taken". |
 | `icon` | `string` | Icon name for nldd-icon; an icon in the icon slot wins. The icon and icon-and-text variants fall back to a placeholder icon when neither is provided. |
 | `controls` | `string` | Id of the element this tab shows, looked up in the tab's own tree. The tab announces it as the content it controls (`aria-controls`). Give that element `role="tabpanel"` and an `aria-labelledby` with the id of this item, which names it after the tab. No effect in a `navigation` bar. |
+| `accessible-label` | `string` | Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called "Start 10 taken". |
 | `current` | `boolean` | The item you are on. A tab bar switching content manages it itself and renders it as `aria-selected`; a `navigation` bar leaves it to the consumer, since it follows the route, and renders it as `aria-current="page"`. Unlike a list row, which separates `current` from `selected` because it can be both at once, a tab bar has exactly one active item. |
 | `href` | `string` | Optional link URL; renders an anchor instead of a button |
 
