@@ -284,7 +284,7 @@ A floating menu component using the Popover API. Positioned relative to an ancho
 | _(default)_ | nldd-menu-item and nldd-menu-divider elements; with `variant="popover"` content of your own. |
 | `header` | Free content shown above the items, outside `role="menu"` (so it may hold non-menuitem content such as an avatar + name, buttons or links, reached with Tab and skipped by arrow navigation). The region is unpadded; control spacing with your own content (e.g. an `nldd-container`). Root-only: never rendered in a submenu. Example: an account identity header (nldd-identity). |
 | `footer` | Free content shown below the items, outside `role="menu"` (same rules as `header`; also unpadded and root-only). Example: a short note or a link. |
-| `empty` | Shown when no items are visible. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely. |
+| `empty` | Shown while no items are visible, also when items come or go in an open menu. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely. |
 
 ### `<nldd-menu-divider>`
 

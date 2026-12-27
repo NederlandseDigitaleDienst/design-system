@@ -114,7 +114,7 @@ function menuAround(node: Node): NLDDMenu | null {
  * @slot - nldd-menu-item and nldd-menu-divider elements; with `variant="popover"` content of your own.
  * @slot header - Free content shown above the items, outside `role="menu"` (so it may hold non-menuitem content such as an avatar + name, buttons or links, reached with Tab and skipped by arrow navigation). The region is unpadded; control spacing with your own content (e.g. an `nldd-container`). Root-only: never rendered in a submenu. Example: an account identity header (nldd-identity).
  * @slot footer - Free content shown below the items, outside `role="menu"` (same rules as `header`; also unpadded and root-only). Example: a short note or a link.
- * @slot empty - Shown when no items are visible. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely.
+ * @slot empty - Shown while no items are visible, also when items come or go in an open menu. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely.
  */
 export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations) {
 	static override styles = menuStyles;
@@ -249,6 +249,13 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	_parentItem: NLDDMenuItem | null = null;
 
 	private _isOpen = false;
+
+	/** Watches the items while the menu is open. A closed one looks when it opens. */
+	private _itemsObserver = new MutationObserver((records) => this._handleItemsChange(records));
+
+	/** Groups the menu hid because nothing in them is shown, so that a group the
+	 *  page hid itself stays hidden. */
+	private _emptyGroups = new WeakSet<Element>();
 
 	private _focusReturn = new FocusReturn();
 	/** Filtered to a few items while scrolled, the menu would keep its fade. The
@@ -1150,6 +1157,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		this._finishBlink = null;
 		clearTimeout(this._announceResultsTimer);
 		this._announceResultsTimer = 0;
+		this._itemsObserver.disconnect();
 		// Close any open child submenu before tearing down — the submenu is a
 		// document-anchored popover and would otherwise outlive its parent.
 		// The toggle listener wired in _handleSubmenuOpen still fires from
@@ -1231,10 +1239,26 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		resolved?.setAttribute('highlighted', '');
 	}
 
+	/**
+	 * Items that come, go, hide or show while the menu is open, such as a
+	 * server's answer to a keystroke. Only its own: a submenu watches its items
+	 * itself, and the `hidden` on groups and dividers is written by the menu.
+	 */
+	private _handleItemsChange(records: MutationRecord[]): void {
+		const own = records.filter(({ type, target }) => (target as Element).closest('nldd-menu') === this
+			&& (type === 'childList' || (target as Element).localName === 'nldd-menu-item'));
+		if (own.length === 0) return;
+		if (own.some((record) => record.type === 'childList')) this._claimItems();
+		this._updateGroupVisibility();
+		this._updateEmptyState();
+		this._updateDividerVisibility();
+		void this.reposition();
+	}
+
 	private _updateEmptyState(): void {
 		// "Empty" means nothing is shown, not nothing is navigable. Disabled items
 		// still render (grayed out), so a menu whose items are all disabled is not
-		// empty. Only filtering, which hides non-matching items, empties a menu.
+		// empty.
 		// _getVisibleItems() drops [disabled] for keyboard nav, so it must not
 		// decide the empty state, or a fully-disabled menu wrongly shows it.
 		const shown = Array.from(
@@ -1365,7 +1389,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			item.toggleAttribute('hidden', !matches);
 			item.query = (matches && query) ? query : '';
 		});
-		this._updateGroupVisibility();
+		this._updateGroupVisibility({ showAll: true });
 		this._setHighlight(null);
 		this._updateEmptyState();
 		this._updateDividerVisibility();
@@ -1407,15 +1431,19 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	}
 
 	/**
-	 * Hide each nldd-menu-group whose items are all filtered out: a labeled
-	 * heading above an empty section reads as broken. Runs after filter() has
-	 * updated individual item visibility.
+	 * Hide each nldd-menu-group that shows no items: a labeled heading above an
+	 * empty section reads as broken. A group that shows items again comes back
+	 * when the menu hid it, and with `showAll`, for filter(), in any case.
 	 */
-	private _updateGroupVisibility(): void {
-		const groups = this.querySelectorAll('nldd-menu-group');
-		groups.forEach(group => {
-			const visibleItems = group.querySelectorAll('nldd-menu-item:not([hidden])');
-			group.toggleAttribute('hidden', visibleItems.length === 0);
+	private _updateGroupVisibility({ showAll = false }: { showAll?: boolean } = {}): void {
+		this.querySelectorAll('nldd-menu-group').forEach(group => {
+			if (!group.querySelector('nldd-menu-item:not([hidden])')) {
+				if (!group.hasAttribute('hidden')) this._emptyGroups.add(group);
+				group.setAttribute('hidden', '');
+			} else if (showAll || this._emptyGroups.has(group)) {
+				this._emptyGroups.delete(group);
+				group.removeAttribute('hidden');
+			}
 		});
 	}
 
@@ -1868,13 +1896,12 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 *
 	 * An item carries no menu role until this has run, so it has to run wherever
 	 * the set of items can change: when the variant changes, when the menu
-	 * opens, and on slotchange for items that arrive while it is already open.
+	 * opens, and for items that arrive while it is already open.
 	 * That last one is not hypothetical: `nldd-toolbar` appends its overflow
 	 * clones on a resize, which can happen with the menu open.
 	 *
-	 * Items nested in an `nldd-menu-group` are reached by the query but not by
-	 * that slotchange, since they are assigned to the group's slot. They are
-	 * claimed on the next open.
+	 * Items that arrive in an `nldd-menu-group` cause no slotchange here, since
+	 * they are assigned to the group's slot. The items observer covers those.
 	 *
 	 * The same pass gives the menu's own items one check-mark column when any of
 	 * them is a checkbox or radio, so the text of every group starts at the same
@@ -1913,6 +1940,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		// The offset belongs to the anchor that opened the menu, which sets
 		// it again on every open; another anchor starts from 0.
 		this.anchorOffset = 0;
+		this._itemsObserver.disconnect();
 		this._cleanupAutoUpdate?.();
 		this._cleanupAutoUpdate = null;
 		window.removeEventListener('resize', this._handleWindowResize);
@@ -1941,10 +1969,12 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			return;
 		}
 
+		this._updateGroupVisibility();
 		this._updateDividerVisibility();
 		this._clearHighlight();
 		this._updateEmptyState();
 		this._claimItems();
+		this._itemsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 
 		// Flip measures the menu as it stands: the height left over from the last
 		// open would make it fit on a side it does not fit on now.

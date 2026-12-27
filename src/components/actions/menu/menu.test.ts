@@ -570,6 +570,92 @@ describe('nldd-menu filter', () => {
 	});
 });
 
+describe('nldd-menu items that change while it is open', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	const item = (text: string) => Object.assign(document.createElement('nldd-menu-item'), { text });
+	const settle = async () => {
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		await waitForUpdate(el);
+	};
+	const open = async (content: string) => {
+		el = await fixture<HTMLElement>(`<nldd-menu>${content}</nldd-menu>`);
+		el.showPopover();
+		await settle();
+	};
+	const isEmpty = () => el.shadowRoot!.querySelector('.menu__empty') !== null;
+
+	it('drops the empty state when an item arrives, and shows it when the last one leaves', async () => {
+		await open('');
+		expect(isEmpty()).toBe(true);
+		el.append(item('Tim'));
+		await settle();
+		expect(isEmpty()).toBe(false);
+		el.replaceChildren();
+		await settle();
+		expect(isEmpty()).toBe(true);
+	});
+
+	it('follows an item that is hidden or shown', async () => {
+		await open('<nldd-menu-item text="Tim" hidden></nldd-menu-item>');
+		expect(isEmpty()).toBe(true);
+		el.firstElementChild!.removeAttribute('hidden');
+		await settle();
+		expect(isEmpty()).toBe(false);
+		el.firstElementChild!.setAttribute('hidden', '');
+		await settle();
+		expect(isEmpty()).toBe(true);
+	});
+
+	it('shows a group it had filtered away once an item arrives in it', async () => {
+		await open('<nldd-menu-group text="Team"><nldd-menu-item text="Anna"></nldd-menu-item></nldd-menu-group>');
+		(el as unknown as { filter(q: string): void }).filter('tim');
+		await settle();
+		const group = el.querySelector('nldd-menu-group')!;
+		expect(group.hasAttribute('hidden')).toBe(true);
+		const tim = item('Tim');
+		group.append(tim);
+		await settle();
+		expect(group.hasAttribute('hidden')).toBe(false);
+		expect(isEmpty()).toBe(false);
+		expect(tim.shadowRoot!.querySelector('.menu__item')!.getAttribute('role')).toBe('menuitem');
+	});
+
+	it('shows a filtered group that was filled while the menu was closed', async () => {
+		await open('<nldd-menu-group text="Team"></nldd-menu-group>');
+		const group = el.querySelector('nldd-menu-group')!;
+		expect(group.hasAttribute('hidden')).toBe(true);
+		el.hidePopover();
+		await settle();
+		group.append(item('Tim'));
+		el.showPopover();
+		await settle();
+		expect(group.hasAttribute('hidden')).toBe(false);
+		expect(isEmpty()).toBe(false);
+	});
+
+	it('leaves a group hidden that the page hid', async () => {
+		await open('<nldd-menu-item text="Anna"></nldd-menu-item><nldd-menu-group text="Team" hidden><nldd-menu-item text="Tim"></nldd-menu-item></nldd-menu-group>');
+		el.append(item('Bas'));
+		await settle();
+		expect(el.querySelector('nldd-menu-group')!.hasAttribute('hidden')).toBe(true);
+	});
+
+	it('comes to rest: its own writes cause no new round', async () => {
+		await open('<nldd-menu-item text="A"></nldd-menu-item><nldd-menu-divider></nldd-menu-divider>');
+		el.prepend(item('B'));
+		await settle();
+		let writes = 0;
+		const observer = new MutationObserver((records) => { writes += records.length; });
+		observer.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+		await settle();
+		observer.disconnect();
+		expect(writes).toBe(0);
+		expect(el.querySelector('nldd-menu-divider')!.hasAttribute('hidden')).toBe(true);
+	});
+});
+
 describe('nldd-menu empty state', () => {
 	let el: HTMLElement;
 
@@ -3220,10 +3306,9 @@ describe('nldd-menu check-mark column', () => {
 		expect(checkCell(edit)).not.toBeNull();
 	});
 
-	// A known limit: items in an nldd-menu-group are not reached by the menu's
-	// slotchange, so a checkable item added there to an open menu takes effect
-	// on the next open. See _claimItems.
-	it('reserves the column for a checkbox added to a group of an open menu on the next open', async () => {
+	// Items in an nldd-menu-group cause no slotchange on the menu, so this one
+	// comes in through the items observer.
+	it('reserves the column for a checkbox added to a group of an open menu', async () => {
 		el = await fixture(`
 			<nldd-menu>
 				<nldd-menu-item text="Bewerk"></nldd-menu-item>
@@ -3237,10 +3322,6 @@ describe('nldd-menu check-mark column', () => {
 		added.text = 'Toon zijbalk';
 		el.querySelector('nldd-menu-group')!.append(added);
 		await waitForUpdate(el);
-		expect(checkCell(edit)).toBeNull();
-
-		(el as HTMLElement & { hidePopover(): void }).hidePopover();
-		await open(el);
 		expect(checkCell(edit)).not.toBeNull();
 	});
 

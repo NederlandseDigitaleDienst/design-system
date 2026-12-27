@@ -1112,6 +1112,16 @@ describe('nldd-combo-box options replaced while open', () => {
 		expect(menu.querySelector('[highlighted]')?.getAttribute('value')).toBe('x');
 	});
 
+	it('drops the empty text when the answer comes in', async () => {
+		const { menu } = await openWithText();
+		menu.replaceChildren();
+		await settle();
+		expect(menu.shadowRoot!.querySelector('.menu__empty')).not.toBeNull();
+		menu.replaceChildren(option('x', 'Xenon'));
+		await settle();
+		expect(menu.shadowRoot!.querySelector('.menu__empty')).toBeNull();
+	});
+
 	it('keeps the highlight where it was when options are only added', async () => {
 		const { input, menu } = await openWithText();
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));

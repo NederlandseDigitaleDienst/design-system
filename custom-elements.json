@@ -3200,7 +3200,7 @@
             },
             {
               "name": "empty",
-              "description": "Shown when no items are visible. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely."
+              "description": "Shown while no items are visible, also when items come or go in an open menu. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely."
             }
           ],
           "members": [
