@@ -10,18 +10,25 @@ export const MAX_ROWS = 10;
 const DEFAULT_ROWS = 6;
 const DEFAULT_MAX_ROWS = 0;
 
+/** The key that sends: Enter, with Cmd/Ctrl+Enter, or only the latter. */
+export type SendKey = 'enter' | 'mod-enter';
+
 interface EmbeddedEditorOptions {
 	/** The editor asks to send, with Enter or Cmd/Ctrl+Enter. */
 	onSend: () => void;
+	/** The `send-key` of the host, read at each of its updates. */
+	sendKey?: () => SendKey;
 }
 
 /**
  * Whether a key press in a plain field sends, as Enter does in the editor:
  * Enter without Shift or Alt, not while an input method composes, and not on
- * a touch screen, where Enter starts a new line.
+ * a touch screen, where Enter starts a new line. With `mod-enter` only
+ * together with Cmd or Ctrl.
  */
-export function sendsOnEnter(event: KeyboardEvent): boolean {
+export function sendsOnEnter(event: KeyboardEvent, sendKey: SendKey = 'enter'): boolean {
 	if (event.key !== 'Enter' || event.shiftKey || event.altKey) return false;
+	if (sendKey === 'mod-enter' && !event.metaKey && !event.ctrlKey) return false;
 	if (event.isComposing || event.keyCode === 229) return false;
 	return shortcutsAvailable();
 }
@@ -29,7 +36,7 @@ export function sendsOnEnter(event: KeyboardEvent): boolean {
 /**
  * An nldd-rich-text-editor of the app that a component takes in a slot in
  * place of its plain field, as nldd-message-composer and nldd-message do: the
- * editor gets `enter-sends`, one row to start from and ten at most (unless the
+ * editor gets `enter-sends` and the send key of the host, one row to start from and ten at most (unless the
  * app set `rows` or `max-rows`), and its toolbar the size `sm`, also a toolbar
  * put in later. Its `send` goes no further than the host, which gets
  * `onSend` instead.
@@ -70,11 +77,15 @@ export class EmbeddedEditorController implements ReactiveController {
 
 	/** Uses `editor`, or stops using the one there was with null. */
 	adopt(editor: NLDDRichTextEditor | null): void {
-		if (this._editor && this._editor !== editor) this._editor._senderTidies = false;
+		if (this._editor && this._editor !== editor) {
+			this._editor._senderTidies = false;
+			this._editor._sendKey = 'enter';
+		}
 		this._editor = editor;
 		this._watch();
 		if (!editor) return;
 		editor.enterSends = true;
+		this.hostUpdated();
 		// The host tidies the text when it sends, after its own checks: settle().
 		editor._senderTidies = true;
 		if (!editor.hasAttribute('rows') && (editor.rows ?? DEFAULT_ROWS) === DEFAULT_ROWS) editor.rows = 1;
@@ -84,6 +95,10 @@ export class EmbeddedEditorController implements ReactiveController {
 	hostConnected(): void {
 		// Moved in the DOM: the slot keeps its editor, and no slotchange comes again.
 		this._watch();
+	}
+
+	hostUpdated(): void {
+		if (this._editor) this._editor._sendKey = this.options.sendKey?.() ?? 'enter';
 	}
 
 	hostDisconnected(): void {

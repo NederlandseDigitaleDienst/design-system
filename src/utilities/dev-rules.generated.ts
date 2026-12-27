@@ -2216,6 +2216,16 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message[rating]:not([rating=\"\"], [rating=\"bad\"], [rating=\"good\"])"
 	},
 	{
+		"id": "invalid-value-message-send-key",
+		"message": "`send-key` on nldd-message takes: enter, mod-enter.",
+		"context": "nldd-message[send-key]:not([send-key=\"enter\"], [send-key=\"mod-enter\"])"
+	},
+	{
+		"id": "invalid-value-message-composer-send-key",
+		"message": "`send-key` on nldd-message-composer takes: enter, mod-enter.",
+		"context": "nldd-message-composer[send-key]:not([send-key=\"enter\"], [send-key=\"mod-enter\"])"
+	},
+	{
 		"id": "invalid-value-message-list-variant",
 		"message": "`variant` on nldd-message-list takes: bubble, plain.",
 		"context": "nldd-message-list[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"

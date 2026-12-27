@@ -105,6 +105,51 @@ describe('nldd-message-composer', () => {
 		expect(enter.defaultPrevented).toBe(false);
 	});
 
+	describe('with send-key="mod-enter"', () => {
+		const sendButton = () => el.shadowRoot!.querySelector('.message-composer__primary-button nldd-icon-button')!;
+
+		it('sends on Cmd/Ctrl+Enter alone, and says so at the button', async () => {
+			el = await fixture('<nldd-message-composer send-key="mod-enter"></nldd-message-composer>');
+			const sent = vi.fn();
+			el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+			type(el, 'Hallo');
+			await el.updateComplete;
+			expect(pressEnter(textarea(el)).defaultPrevented).toBe(false);
+			expect(sent).not.toHaveBeenCalled();
+			expect([sendButton().getAttribute('shortcut'), sendButton().getAttribute('shortcut-mac')]).toEqual(['Ctrl+Enter', 'Cmd+Enter']);
+			expect(textarea(el).hasAttribute('enterkeyhint')).toBe(false);
+			expect(pressEnter(textarea(el), { ctrlKey: true }).defaultPrevented).toBe(true);
+			expect(sent.mock.calls).toEqual([['Hallo']]);
+		});
+
+		it('does the same in an editor, also when it changes, and leaves the editor as it was when it goes', async () => {
+			el = await fixture('<nldd-message-composer send-key="mod-enter"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView };
+			const mod = { metaKey: navigator.platform.includes('Mac'), ctrlKey: !navigator.platform.includes('Mac') };
+			const sent = vi.fn();
+			el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+			const write = () => editor.view.dispatch({ changes: { from: 0, to: editor.view.state.doc.length, insert: '- Een' }, selection: { anchor: 5 }, userEvent: 'input.type' });
+			write();
+			pressEnter(editor.view.contentDOM);
+			expect(sent).not.toHaveBeenCalled();
+			expect(editor.view.state.doc.toString()).toBe('- Een\n- ');
+			write();
+			pressEnter(editor.view.contentDOM, mod);
+			expect(sent.mock.calls).toEqual([['- Een']]);
+			el.sendKey = 'enter';
+			await waitForUpdate(el);
+			write();
+			pressEnter(editor.view.contentDOM);
+			expect(sent).toHaveBeenCalledTimes(2);
+			el.sendKey = 'mod-enter';
+			await waitForUpdate(el);
+			editor.remove();
+			await waitForUpdate(el);
+			expect(editor._sendKey).toBe('enter');
+		});
+	});
+
 	it('says the field is empty with input after a send, so a binding of value does not bring the text back', async () => {
 		el = await fixture('<nldd-message-composer></nldd-message-composer>');
 		// As v-model in Vue: the model follows input, and a render writes it back.

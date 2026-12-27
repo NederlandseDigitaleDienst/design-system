@@ -132,6 +132,13 @@ describe('sendsOnEnter', () => {
 		expect(sendsOnEnter(key({ ctrlKey: true }))).toBe(true);
 	});
 
+	it('sends with mod-enter on Cmd/Ctrl+Enter alone', () => {
+		expect(sendsOnEnter(key({}), 'mod-enter')).toBe(false);
+		expect(sendsOnEnter(key({ ctrlKey: true }), 'mod-enter')).toBe(true);
+		expect(sendsOnEnter(key({ metaKey: true }), 'mod-enter')).toBe(true);
+		expect(sendsOnEnter(key({ metaKey: true, shiftKey: true }), 'mod-enter')).toBe(false);
+	});
+
 	it('does not send on Shift+Enter, Alt+Enter, another key or while composing', () => {
 		expect(sendsOnEnter(key({ shiftKey: true }))).toBe(false);
 		expect(sendsOnEnter(key({ altKey: true }))).toBe(false);

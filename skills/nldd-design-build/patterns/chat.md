@@ -399,7 +399,7 @@ Is de tekst Markdown, uit een [`nldd-rich-text-editor`](../../nldd-design/refere
 
 **Waar je op antwoordt, staat boven het veld.** Zet een [`nldd-message-quote`](../../nldd-design/reference.md#nldd-message-quote) in `slot="top"` van de composer. Zo zie je bij het typen waar het over gaat, ook als je verder scrolt. Na het versturen staat hetzelfde citaat boven je antwoord, met een link naar het bericht waar het op reageert.
 
-**Bewerk een bericht op zijn eigen plek.** Met `editing` wordt het bericht een veld, tussen wat eromheen gezegd is, en blijft wat je in de composer aan het schrijven was daar staan. Schrijf je met opmaak, bewerk dan met dezelfde editor. Zet daarna `edited` op het bericht, zodat wie het al las, weet dat het veranderd is.
+**Bewerk een bericht op zijn eigen plek.** Met `editing` wordt het bericht een veld, tussen wat eromheen gezegd is, en blijft wat je in de composer aan het schrijven was daar staan. Schrijf je met opmaak, bewerk dan met dezelfde editor. Heeft je composer een `send-key`, geef je berichten dan dezelfde, zodat Enter op beide plekken hetzelfde doet. Zet daarna `edited` op het bericht, zodat wie het al las, weet dat het veranderd is.
 
 **Vraag of je een bericht echt wilt verwijderen.** Wie het al las, mist het daarna, en het kan niet terug. Volg [onomkeerbare actie](irreversible-action.md). Het bericht blijft daarna staan als "Dit bericht is verwijderd", met `deleted`: zo klopt een antwoord dat ernaar verwijst nog. Haal wel de tekst eruit, want wat in het bericht staat, blijft in de pagina.
 

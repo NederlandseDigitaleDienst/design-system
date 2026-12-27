@@ -181,12 +181,15 @@ describe('nldd-rich-text-editor – enter-sends', () => {
 		expect(el.value).toBe('```\nconst a = 1;');
 	});
 
-	it('checks a task on Cmd/Ctrl+Enter rather than sending', async () => {
+	it('sends on Cmd/Ctrl+Enter from a task line too, and checks the task with Shift', async () => {
 		el = await editor('- [ ] Bellen');
 		const sent = vi.fn();
 		el.addEventListener('send', sent);
-		press(el, mod);
+		press(el, { ...mod, shiftKey: true });
 		expect(sent).not.toHaveBeenCalled();
+		expect(el.view.state.doc.toString()).toBe('- [x] Bellen');
+		press(el, mod);
+		expect(sent).toHaveBeenCalledOnce();
 		expect(el.view.state.doc.toString()).toBe('- [x] Bellen');
 	});
 

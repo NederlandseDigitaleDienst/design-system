@@ -75,8 +75,8 @@
  * in Slack and Mattermost: you see what you edit among what was said around it,
  * and what you were writing in the composer stays there. Set it on `edit`. The
  * field grows with the text up to ten lines, with "Bewaar" and "Annuleer" under
- * it. Enter saves and Shift+Enter starts a new line, as in the composer, and
- * Escape cancels. Saving fires `edit-save` with the text in `detail.value`, as
+ * it. Enter saves and Shift+Enter starts a new line, as in the composer, with
+ * the same `send-key`, and Escape cancels. Saving fires `edit-save` with the text in `detail.value`, as
  * the user typed it: put the new text in the message there. The message then
  * takes `editing` away itself, unless you cancel the event, for instance when
  * saving failed. Canceling fires `edit-cancel`, as does saving the same text.
@@ -201,6 +201,7 @@
  * @attr {boolean} editing - The message is a field with its text, with "Bewaar" and "Annuleer" under it. Turning it on moves the focus into the field; a message that loads with it takes none, so the page does not jump to it. Saving fires `edit-save`, canceling `edit-cancel`; both take it away.
  * @attr {boolean} edited - The message was changed after it was sent. Shows "Bewerkt" before the time, where the time stands: in a bubble at its bottom, in a `plain` message in the header, or over its top corner when it is `continued`. A screen reader hears it with the author and the time.
  * @attr {boolean} deleted - The message was deleted. It says "Dit bericht is verwijderd" in place of its text, keeps its author and time, and shows nothing else: no actions, reactions, quote, attachments, footer or "Bewerkt", and it is not `unsent` or `editing`. Take the text out as well: what is in its slots stays in the DOM, where anyone can read it.
+ * @attr {'enter'|'mod-enter'} send-key - The key that sends the text while `editing`: `enter` (the default) for Enter and Cmd/Ctrl+Enter, or `mod-enter` for Cmd/Ctrl+Enter alone, and Enter starts a new line. For an app where people write long messages. Set what your nldd-message-composer has.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot - The text of the message: an nldd-rich-text with `spacing="tight"`, or an nldd-text for a fixed line of the app itself
@@ -533,6 +534,9 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	@property({ type: Boolean, reflect: true })
 	editing = false;
+
+	@property({ reflect: true, attribute: 'send-key', converter: reflectNonDefault<'enter' | 'mod-enter'>('enter') })
+	sendKey: 'enter' | 'mod-enter' = 'enter';
 
 	@property({ type: Boolean, reflect: true })
 	edited = false;
@@ -1206,7 +1210,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** The editor of the app while editing: the toolbar gets the size it has in
 	 *  the composer, and its `send` saves, and goes no further. */
-	private _embedded = new EmbeddedEditorController(this, { onSend: () => this._saveEdit() });
+	private _embedded = new EmbeddedEditorController(this, { onSend: () => this._saveEdit(), sendKey: () => this.sendKey });
 
 	private get _editField(): NLDDRichTextEditor | NLDDMultiLineTextField | null {
 		return this._editor ?? this.renderRoot.querySelector('.message__editor-field nldd-multi-line-text-field');
@@ -1242,7 +1246,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	 * what the message makes of its text. The editor of the app reads it as
 	 * Markdown too, so there a text without markup gets its backslashes, and
 	 * `2 * 3 * 4` keeps its stars; the plain field shows it as it is. Lets
-	 * Enter save in the editor.
+	 * the key of `send-key` save in the editor.
 	 */
 	private _startEditor(): void {
 		this._original = '';
@@ -1303,7 +1307,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		}
 		// An editor of the app knows when Enter sends, and says so with `send`. On
 		// a button Enter presses it.
-		if (this._editor || !event.composedPath().includes(this._editField!) || !sendsOnEnter(event)) return;
+		if (this._editor || !event.composedPath().includes(this._editField!) || !sendsOnEnter(event, this.sendKey)) return;
 		event.preventDefault();
 		// Held down on the item that started the edit, it saves nothing.
 		if (!event.repeat) this._saveEdit();

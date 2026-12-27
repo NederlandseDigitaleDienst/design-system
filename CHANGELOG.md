@@ -13,12 +13,17 @@ here; consult the commit history if you need that level of detail.
 
 - **3 accessibility changes:** Tab goes round in an open `nldd-popover` instead of closing it, and focus goes where it should with a calendar or time picker of your own in `nldd-date-field` or `nldd-time-field`, also in a popover. See Changed and Fixed.
 
+### Added
+
+- **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.
+
 ### Changed
 
 - **Tab stays in an open `nldd-popover`**, as in an `nldd-sheet`: past the last control it goes on at the first, and Shift+Tab goes the other way. It used to close the popover, so going back to the first field meant opening it again. Escape and a click outside it still close it, and a popover with nothing to focus still closes on Tab. The same goes for the pickers of `nldd-date-field` and `nldd-time-field`. Handling Tab on the first and last control yourself is no longer needed.
 - **The documentation of `nldd-popover` advises an `nldd-sheet` for a form for another reason**: a form often grows, with its validation messages for instance. It said that a click outside closes a popover, but that closes a sheet too.
 - **The documentation of `nldd-title` says what the `end` slot is for**: a status badge, a version, or a small button in a narrow place such as a pane. On a wide screen a button there ends up far from the title, so put it below the title, on its own or in an `nldd-toolbar`.
 - **The order in `actions` of `nldd-message` is the order of its buttons and its menu**, so your app says which ones stay in view: with `reply copy edit` a bubble shows `reply` and a menu. The message had an order of its own. `react` still always stands as a button. A `plain` message has four places instead of two, so `react reply copy` are three buttons there, with a menu beside them for items of your own. Put the most important action first in your `actions`.
+- **Cmd/Ctrl+Shift+Enter checks a task in `nldd-rich-text-editor`**, instead of Cmd/Ctrl+Enter. That key sends a message, and on a task line it checked the task instead. It now always sends in an `nldd-message-composer` and an `nldd-message`. A click on the box still checks it.
 
 ### Fixed
 

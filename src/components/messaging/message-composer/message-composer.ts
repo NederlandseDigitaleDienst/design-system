@@ -38,12 +38,13 @@
  * inside the editor. The ring goes round the composer while the text has focus;
  * a control in the toolbar has its own.
  *
- * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a
+ * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. With
+ * `send-key="mod-enter"` only Cmd/Ctrl+Enter sends; set it on the messages
+ * too, where the same key sends an edit. On a
  * touch screen Enter starts a new line and the button sends, as in the
  * messaging apps there: the keyboard has no Shift. In the editor Enter stays a
  * new line in a code block, and chooses in an open typeahead list;
- * Cmd/Ctrl+Enter sends from a code block and an open typeahead list too, and
- * checks a task on a task line.
+ * Cmd/Ctrl+Enter sends from there too.
  *
  * Sending fires `send` with the text. The composer then empties the field, with
  * an `input` for a binding of `value`, and puts focus in it, so the next
@@ -138,6 +139,7 @@
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
  * @attr {boolean} no-collapse - With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom of an nldd-messenger, such as on its own under the messages of a page: collapsed, it grows downward on focus and moves what stands under it.
+ * @attr {'enter'|'mod-enter'} send-key - The key that sends: `enter` (the default) for Enter and Cmd/Ctrl+Enter, or `mod-enter` for Cmd/Ctrl+Enter alone, and Enter starts a new line. For an app where people write long messages. Set the same on your nldd-messages. On a touch screen the button sends either way.
  * @attr {boolean} waiting - An answer is coming in: with an empty field the send button becomes a stop button that fires `stop`. Text written meanwhile can be sent.
  * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
@@ -384,6 +386,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: Boolean, reflect: true, attribute: 'no-collapse' })
 	noCollapse = false;
 
+	@property({ reflect: true, attribute: 'send-key', converter: reflectNonDefault<'enter' | 'mod-enter'>('enter') })
+	sendKey: 'enter' | 'mod-enter' = 'enter';
+
 	@property({ type: Boolean, reflect: true })
 	waiting = false;
 
@@ -421,6 +426,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  and its `send`, which the composer's takes the place of. */
 	private _embedded = new EmbeddedEditorController(this, {
 		onSend: () => this._send(),
+		sendKey: () => this.sendKey,
 	});
 
 	/** @internal The count under the field, with `maxlength`. */
@@ -1081,9 +1087,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.emitFormEvent('input', { value: this.value });
 	};
 
-	/** @internal Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
+	/** @internal The key of `send-key` sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
 	_handleKeydown = (event: KeyboardEvent): void => {
-		if (!sendsOnEnter(event)) return;
+		if (!sendsOnEnter(event, this.sendKey)) return;
 		event.preventDefault();
 		// Held down, it sends no more than once, and nothing after a press that
 		// brought the focus here, such as on the stop button.

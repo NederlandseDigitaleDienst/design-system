@@ -2186,6 +2186,21 @@ describe('nldd-message', () => {
 			expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('.message'));
 		});
 
+		it('saves on Cmd/Ctrl+Enter alone with send-key="mod-enter"', async () => {
+			el = await fixture<NLDDMessage>(html());
+			el.sendKey = 'mod-enter';
+			await open();
+			const saved: string[] = [];
+			el.addEventListener('edit-save', (event) => saved.push((event as CustomEvent<{ value: string }>).detail.value));
+			textarea().value = 'Die doe ik vandaag.';
+			textarea().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			const enter = (init: KeyboardEventInit = {}) => textarea().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true, ...init }));
+			expect(enter()).toBe(true);
+			expect([saved, el.editing]).toEqual([[], true]);
+			enter({ ctrlKey: true });
+			expect(saved).toEqual(['Die doe ik vandaag.']);
+		});
+
 		it('stays editing when edit-save is canceled, and saves no empty text', async () => {
 			el = await fixture<NLDDMessage>(html());
 			await open();
@@ -2251,6 +2266,13 @@ describe('nldd-message', () => {
 				expect(editor().value).toBe('Die doe ik **morgen**.');
 				expect(editor().enterSends).toBe(true);
 				expect(editor().accessibleLabel).toBe('Bericht bewerken');
+			});
+
+			it('gives the editor the send-key of the message', async () => {
+				el = await fixture<NLDDMessage>(withEditor);
+				el.sendKey = 'mod-enter';
+				await begin();
+				expect(editor()._sendKey).toBe('mod-enter');
 			});
 
 			it('starts from the markdown of the app when it gives one', async () => {

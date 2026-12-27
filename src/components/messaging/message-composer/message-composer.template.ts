@@ -27,7 +27,8 @@ function renderPrimaryButton(component: NLDDMessageComposer): TemplateResult {
 			width="full"
 			icon="send"
 			text=${component._t('components.message-composer.send-action')}
-			shortcut="Enter"
+			shortcut=${component.sendKey === 'mod-enter' ? 'Ctrl+Enter' : 'Enter'}
+			shortcut-mac=${component.sendKey === 'mod-enter' ? 'Cmd+Enter' : nothing}
 			?disabled=${component.disabled}
 			@click=${component._handleSendClick}
 		></nldd-icon-button>
@@ -175,7 +176,7 @@ export function messageComposerTemplate(component: NLDDMessageComposer): Templat
 							<textarea class="message-composer__input"
 								rows="1"
 								placeholder=${component.placeholder || nothing}
-								enterkeyhint=${shortcutsAvailable() ? 'send' : nothing}
+								enterkeyhint=${shortcutsAvailable() && component.sendKey !== 'mod-enter' ? 'send' : nothing}
 								aria-label=${component.accessibleLabel || nothing}
 								aria-invalid=${component._showsInvalid ? 'true' : nothing}
 								aria-describedby=${component._describedBy || nothing}

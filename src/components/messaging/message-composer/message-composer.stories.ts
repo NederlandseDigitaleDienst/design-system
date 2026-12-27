@@ -463,6 +463,26 @@ export const MetEenEditor = {
 	},
 };
 
+export const MetSendKey = {
+	name: 'Met send-key',
+	render: () => html`
+		<nldd-message-composer
+			send-key="mod-enter"
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			@send=${log}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `send-key="mod-enter"` verstuurt alleen Cmd+Enter of Ctrl+Enter, en begint Enter een nieuwe regel. Voor een app waarin mensen langere berichten schrijven, met alinea\'s en lijsten. Zet hem ook op je `nldd-message`, zodat bewerken met dezelfde toets gaat.',
+			},
+		},
+	},
+};
+
 export const MetSuggesties = {
 	render: () => html`
 		<nldd-message-composer
