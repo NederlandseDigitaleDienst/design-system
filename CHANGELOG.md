@@ -16,6 +16,7 @@ here; consult the commit history if you need that level of detail.
 ### Added
 
 - **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.
+- **`width` on `nldd-file-field`**, as on `nldd-text-field`: a CSS length such as `360px`, for a field that matters less than what is around it. It works in both variants, and the field shrinks along where there is less room. Without it the field still fills its container.
 - **`decorative` and `accessible-label` on `nldd-step-cell`** decide what a screen reader hears in front of the row. `decorative` leaves the status out and keeps the dot and the track, for a timeline of events that are not steps, or a row that shows its status as text. `accessible-label` replaces it, such as "Afgewezen" for a step that did not end as `past` says.
 
 ### Changed

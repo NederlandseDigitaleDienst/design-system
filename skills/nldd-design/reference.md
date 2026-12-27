@@ -1788,6 +1788,7 @@ A file picker that reads as one control. Empty, the whole tinted surface is one 
 | --- | --- | --- |
 | `variant` | `string` | 'control' (default): a row the height of a field. 'area': a tall surface with the upload icon and the accepted types when empty, and the file icon, name and buttons stacked once chosen; both states keep the same height |
 | `size` | `'md'\|'sm'` | Field size: 'md' (default) \| 'sm'. Set automatically by nldd-form-field. |
+| `width` | `string` | Optional fixed width (a CSS length, e.g. "360px"), for a field that matters less than what is around it, such as the attachments of a message. Never wider than its container. Default: stretches to fill the container. |
 | `accessible-label` | `string` | Accessible label forwarded to the inner input. Set automatically by nldd-form-field. |
 | `valid` | `boolean` | Marks the field as valid; shows a check icon on the right, like nldd-dropdown |
 | `invalid` | `boolean` | Marks the field as invalid; shows an alert icon on the right, like nldd-dropdown |

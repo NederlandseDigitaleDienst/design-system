@@ -358,6 +358,27 @@ describe('nldd-file-field', () => {
 		expect(await reserved('directory')).toContain('Bestanden of map kiezen of sleep ze hierheen');
 	});
 
+	for (const variant of ['control', 'area']) {
+		it(`takes a width of its own as ${variant}, and never more than there is room for`, async () => {
+			const box = await fixture<HTMLElement>(`<div style="width: 500px"><nldd-file-field accessible-label="Bijlage" variant="${variant}" width="360px"></nldd-file-field></div>`);
+			const field = box.querySelector('nldd-file-field') as NLDDFileField;
+			await waitForUpdate(field);
+			expect(field.offsetWidth).toBe(360);
+			box.style.width = '240px';
+			expect(field.offsetWidth).toBe(240);
+			box.style.width = '500px';
+			// `full`, a keyword and nothing at all fill the container.
+			for (const value of ['full', 'fit-content', 'breed', '']) {
+				field.width = '360px';
+				await waitForUpdate(field);
+				field.width = value;
+				await waitForUpdate(field);
+				expect(field.offsetWidth, value).toBe(500);
+			}
+			cleanup(box);
+		});
+	}
+
 	it('puts its buttons in a menu in a narrow field first, then gives up the file icon', async () => {
 		el = await fixture<NLDDFileField>('<nldd-file-field accessible-label="Bijlage" style="width: 400px"></nldd-file-field>');
 		await waitForUpdate(el);

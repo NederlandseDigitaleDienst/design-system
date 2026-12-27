@@ -31,6 +31,7 @@ export default {
 	args: {
 		variant: 'control',
 		size: 'md',
+		width: '',
 		accessibleLabel: 'Bijlage',
 		accessibleDescription: '',
 		accessibleDescribedBy: '',
@@ -55,6 +56,10 @@ export default {
 			options: ['md', 'sm'],
 			description: 'Veldmaat',
 			table: { defaultValue: { summary: 'md' } },
+		},
+		width: {
+			control: 'text',
+			description: 'Vaste breedte als CSS-lengte, zoals `360px`. Leeg vult het veld de ruimte, en breder dan de ruimte wordt het nooit',
 		},
 		accessibleLabel: {
 			name: 'accessible-label',
@@ -116,6 +121,7 @@ export default {
 export const Standaard = ({
 	variant,
 	size,
+	width,
 	accessibleLabel,
 	accessibleDescription,
 	valid,
@@ -130,6 +136,7 @@ export const Standaard = ({
 	<nldd-file-field
 		variant=${variant === 'control' ? nothing : variant}
 		size=${size || nothing}
+		width=${width || nothing}
 		accessible-label=${accessibleLabel || nothing}
 		accessible-description=${accessibleDescription || nothing}
 		?valid=${valid}
@@ -158,6 +165,23 @@ export const VariantArea = {
 			variant="area"
 			accept=".pdf,.jpg"
 			accessible-label="Bewijsstuk"
+		></nldd-file-field>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Zijn bestanden bijzaak, zoals de bijlagen bij een bericht, geef het veld dan
+ * een `width`. Zo oogt het niet even zwaar als het veld waar het om gaat. Op een
+ * smal scherm krimpt het mee.
+ */
+export const MetWidth = {
+	name: 'Met width',
+	render: () => html`
+		<nldd-file-field
+			width="360px"
+			multiple
+			accessible-label="Bijlagen"
 		></nldd-file-field>
 	`,
 	parameters: { controls: { disable: true } },

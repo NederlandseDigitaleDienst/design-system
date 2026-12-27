@@ -18154,6 +18154,17 @@
             },
             {
               "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional fixed width (a CSS length). When unset, the field stretches to fill its container.",
+              "attribute": "width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "accessibleLabel",
               "type": {
                 "text": "string"
@@ -18766,6 +18777,15 @@
                 "text": "'md' | 'sm'"
               },
               "description": "Field size: 'md' (default) | 'sm'. Set automatically by nldd-form-field."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional fixed width (a CSS length, e.g. \"360px\"), for a field that matters less than what is around it, such as the attachments of a message. Never wider than its container. Default: stretches to fill the container.",
+              "fieldName": "width"
             },
             {
               "name": "accessible-label",
