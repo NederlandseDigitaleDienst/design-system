@@ -437,7 +437,7 @@ describe('nldd-menu-bar – overflow detection', () => {
 			</nldd-menu-bar>
 		`);
 		await waitForUpdate(el);
-		const spy = vi.spyOn(el as any, 'requestOverflowUpdate');
+		const spy = vi.spyOn(el as any, '_currentChanged');
 		const items = el.querySelectorAll<HTMLElement & { current: boolean; updateComplete: Promise<boolean> }>('nldd-menu-bar-item');
 		items[0].current = false;
 		items[1].current = true;
@@ -649,5 +649,46 @@ describe('nldd-menu-bar – overflow detection with real layout', () => {
 		el.style.width = '2000px';
 		await until(() => !menu.matches(':popover-open'));
 		await until(() => !overflowed().some(Boolean));
+	});
+
+	it('swaps a current item from the menu with the last one in the bar, and moves nothing for one that is there', async () => {
+		await narrowUntilOverflow();
+		const items = itemsOf() as (HTMLElement & { current: boolean })[];
+		const setCurrent = async (index: number): Promise<boolean[]> => {
+			items.forEach((item, i) => { item.current = i === index; });
+			await nextFrames();
+			await nextFrames();
+			return overflowed();
+		};
+		const swapped = await setCurrent(3);
+		expect(swapped[3]).toBe(false);
+		expect(await setCurrent(0)).toEqual(swapped);
+	});
+
+	it('gives two bars in one row the same items after loading as after a resize', async () => {
+		// One bar much wider than the other: it gives way the most to the other's button.
+		const long = markup(0).replace('style="width: 0px;"', '');
+		const row = (width: number) => `<div style="display: flex; width: ${width}px">${long}<nldd-menu-bar><nldd-menu-bar-item text="Log"></nldd-menu-bar-item></nldd-menu-bar></div>`;
+		el = await fixture(row(2000));
+		await until(() => el.querySelector('nldd-menu-bar')!.shadowRoot!.querySelector<HTMLElement>('.menu-bar__overflow-button')!.style.display === 'none');
+		const needed = Math.ceil(itemsOf().reduce((sum, item) => sum + item.getBoundingClientRect().width, 0)) + 2;
+		cleanup(el);
+
+		// Room for every item, but not for two overflow buttons beside them.
+		el = await fixture(row(needed));
+		await nextFrames();
+		await nextFrames();
+		expect(overflowed().some(Boolean)).toBe(false);
+	});
+
+	it('keeps focus on its overflow button while it measures', async () => {
+		await narrowUntilOverflow();
+		const button = buttonOf().querySelector('nldd-menu-bar-item') as HTMLElement;
+		button.focus();
+		expect(el.shadowRoot!.activeElement).toBe(button);
+		(el as unknown as { _scheduleOverflowUpdate(): void })._scheduleOverflowUpdate();
+		await nextFrames();
+		await nextFrames();
+		expect(el.shadowRoot!.activeElement).toBe(button);
 	});
 });

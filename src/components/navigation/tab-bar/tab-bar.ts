@@ -52,6 +52,7 @@ import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { sharedResizeObserver, type SharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
+import { itemsThatStay, rowWidth } from '../../../utilities/overflow-fit.js';
 import { setState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { tabBarStyles, tabBarItemStyles } from './tab-bar.styles.js';
@@ -420,7 +421,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		const measured = this._measure();
 		if (!measured) return null;
 		const { items, available, widths, gap, budget } = measured;
-		const preferred = widths.reduce((sum, w) => sum + w, 0) + gap * (items.length - 1);
+		const preferred = rowWidth(widths, gap);
 		if (items.length < 2) return { preferred, minimum: preferred };
 		const current = Math.max(items.findIndex(item => item.current), 0);
 		const buttonWidth = available - budget - gap;
@@ -457,44 +458,21 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 			return;
 		}
 		const { items, available, widths, gap, budget } = measured;
-		const width = (shown: Set<number>) => [...shown].reduce((sum, i) => sum + widths[i], 0) + gap * Math.max(shown.size - 1, 0);
-
-		const total = widths.reduce((sum, w) => sum + w, 0) + gap * (items.length - 1);
-		if (total <= available) {
+		if (rowWidth(widths, gap) <= available) {
 			this._applyOverflow(items, new Set(), widths);
 			return;
 		}
 
-		const current = items.findIndex(item => item.current);
-		const previous = new Set(items.map((item, i) => (item.hasAttribute('data-overflow') ? -1 : i)).filter(i => i >= 0));
-		let shown: Set<number>;
-
-		if (swapOnly && this._overflowItems.length > 0 && previous.size > 0) {
-			shown = new Set(previous);
-			if (current >= 0 && !shown.has(current)) {
-				const last = [...shown].filter(i => i !== current).pop();
-				if (last !== undefined) shown.delete(last);
-				shown.add(current);
-			}
-			// A wider tab swapped in can push the row past the room it has.
-			while (shown.size > 1 && width(shown) > budget) {
-				const last = [...shown].sort((x, y) => x - y).filter(i => i !== current).pop();
-				if (last === undefined) break;
-				shown.delete(last);
-			}
-		} else {
-			shown = new Set();
-			if (current >= 0) shown.add(current);
-			for (let i = 0; i < items.length; i++) {
-				if (i === current) continue;
-				const next = new Set(shown).add(i);
-				if (width(next) > budget) break;
-				shown = next;
-			}
-			// Not even one tab fits beside the button: keep the first (or the
-			// current) one, cut off, rather than an empty bar.
-			if (shown.size === 0) shown.add(0);
-		}
+		const shown = itemsThatStay({
+			widths,
+			budget,
+			gap,
+			current: items.findIndex(item => item.current),
+			previous: swapOnly ? new Set(items.flatMap((item, i) => (item.hasAttribute('data-overflow') ? [] : [i]))) : undefined,
+		});
+		// Not even one tab fits beside the button: keep the first one, cut off,
+		// rather than an empty bar.
+		if (shown.size === 0) shown.add(0);
 		this._applyOverflow(items, new Set(items.map((_, i) => i).filter(i => !shown.has(i))), widths);
 	}
 

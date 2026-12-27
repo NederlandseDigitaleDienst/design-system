@@ -57124,7 +57124,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu. The `current` item always stays in the bar: if it would fall in the part that does not fit, the items before it go to the menu instead, all of them if the current item alone is wider than the bar.",
+          "description": "Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu. The `current` item always stays in the bar: if it would fall in the part that does not fit, the items before it go to the menu instead, all of them if the current item alone is wider than the bar. When an item in the menu becomes current, it swaps with the last item in the bar, as in nldd-tab-bar; one that is in the bar changes nothing about what is shown.",
           "name": "NLDDMenuBar",
           "members": [
             {
@@ -68769,11 +68769,75 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/overflow-fit.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "rowWidth",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "widths",
+              "type": {
+                "text": "number[]"
+              }
+            },
+            {
+              "name": "gap",
+              "default": "0"
+            }
+          ],
+          "description": "The width of a row of items."
+        },
+        {
+          "kind": "function",
+          "name": "itemsThatStay",
+          "return": {
+            "type": {
+              "text": "Set<number>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "{ widths, budget, gap = 0, current, previous }",
+              "type": {
+                "text": "OverflowFit"
+              }
+            }
+          ],
+          "description": "Which items stay in a bar that is too narrow for all of them; the rest go to\nits overflow menu. Shared by nldd-tab-bar and nldd-menu-bar, so both keep the\nsame items. What they measure, and how, is up to each.\n\nThe current item stays, then the others in order for as long as they fit. A\nchange of current item alone moves as little as it can: one that is in the\nbar already changes nothing, and one from the menu takes the place of the\nlast item in the bar.\n\nCan be empty, when there is no current item and the first one does not fit."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "rowWidth",
+          "declaration": {
+            "name": "rowWidth",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "itemsThatStay",
+          "declaration": {
+            "name": "itemsThatStay",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/overflow-menu.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "The \"more\" menu of a bar that hides what does not fit: nldd-toolbar,\nnldd-menu-bar and nldd-document-tab-bar. Each bar decides for itself what\nfits; this is the menu that lists the rest. The bar imports nldd-menu\nitself, so one that seldom has a menu, such as nldd-message, can load it later.\n\nIt lives in the bar's shadow root, not in document.body. It is a popover,\nso the top layer gets it past any clipping anyway, and a menu in the body\ngoes inert (visible but untouchable) when the bar sits in a modal dialog:\neverything outside the dialog is inert then. In the shadow root it also\ninherits the bar's color scheme, language and context, with nothing to carry.\n\nA `select` in the menu stays in the menu: what the bar wants the app to hear\nit sends on itself, from the original the entry stands for. Leaving it would\nreach the bar's own listeners as if one of its items had been chosen.\n\nBefore an entry's action runs, focus goes to the bar's button (`handOff`).\nWhatever the action opens, a sheet or a dialog, remembers where focus was,\nand the entry is gone from view once the menu closes.",
+          "description": "The \"more\" menu of a bar that hides what does not fit: nldd-toolbar,\nnldd-menu-bar and nldd-document-tab-bar. Each bar decides for itself what\nfits; this is the menu that lists the rest. The bar imports nldd-menu\nitself, so one that seldom has a menu, such as nldd-message, can load it later.\n\nIt lives in the bar's shadow root, not in document.body. It is a popover,\nso the top layer gets it past any clipping anyway, and a menu in the body\ngoes inert (visible but untouchable) when the bar sits in a modal dialog:\neverything outside the dialog is inert then. In the shadow root it also\ninherits the bar's color scheme, language and context, with nothing to carry.\n\nA `select` in the menu stays in the menu: what the bar wants the app to hear\nit sends on itself, from the original the entry stands for. Leaving it would\nreach the bar's own listeners as if one of its items had been chosen.\n\nA copy only shows an item; the item the app wrote does the work. That one\nstands where the app put it, so its listeners hear the `select`, and a\n`submit` item finds its form, which a copy in a shadow root cannot.\n\nBefore an entry's action runs, focus goes to the bar's button (`handOff`).\nWhatever the action opens, a sheet or a dialog, remembers where focus was,\nand the entry is gone from view once the menu closes.",
           "name": "OverflowMenu",
           "members": [
             {
@@ -68936,7 +69000,7 @@
                   }
                 }
               ],
-              "description": "Fill the menu with copies of `items`, in this order. The originals stay\nwhere the app put them, so a copy's `select`, which never reaches\nlisteners on its original, is dispatched again on the original: every\noriginal is stamped with an id that its copy carries."
+              "description": "Fill the menu with copies of `items`, in this order. The originals stay\nwhere the app put them, so choosing a copy chooses its original: every\noriginal is stamped with an id that its copy carries."
             },
             {
               "kind": "method",

@@ -4859,7 +4859,7 @@ A set of related `nldd-link` elements, such as the links under the name of a ser
 
 ### `<nldd-menu-bar>`
 
-Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu. The `current` item always stays in the bar: if it would fall in the part that does not fit, the items before it go to the menu instead, all of them if the current item alone is wider than the bar.
+Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu. The `current` item always stays in the bar: if it would fall in the part that does not fit, the items before it go to the menu instead, all of them if the current item alone is wider than the bar. When an item in the menu becomes current, it swaps with the last item in the bar, as in nldd-tab-bar; one that is in the bar changes nothing about what is shown.
 
 **Keywords:** menubalk.
 

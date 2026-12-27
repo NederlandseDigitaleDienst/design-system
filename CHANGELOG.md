@@ -21,6 +21,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **An item of `nldd-menu-bar` that becomes current from the overflow menu swaps with the last item in the bar**, as in `nldd-tab-bar`. One that is in the bar already changes nothing about what is shown; it used to bring back the items in their first order.
 - **Text in `nldd-file-field` that wraps has its lines closer together**, with a line height of 1.125 instead of the 1.5 of the other input fields. A field of two lines is 60px high instead of 70px, with a little more room above and below the text.
 - **Tab stays in an open `nldd-popover`**, as in an `nldd-sheet`: past the last control it goes on at the first, and Shift+Tab goes the other way. It used to close the popover, so going back to the first field meant opening it again. Escape and a click outside it still close it, and a popover with nothing to focus still closes on Tab. The same goes for the pickers of `nldd-date-field` and `nldd-time-field`. Handling Tab on the first and last control yourself is no longer needed.
 - **The documentation of `nldd-popover` advises an `nldd-sheet` for a form for another reason**: a form often grows, with its validation messages for instance. It said that a click outside closes a popover, but that closes a sheet too.
@@ -32,6 +33,7 @@ here; consult the commit history if you need that level of detail.
 ### Fixed
 
 - **A `submit` item in the overflow menu of an `nldd-toolbar`, or in the menu of an `nldd-message`, submits its form.** The menu shows a copy of the item, and the copy did not find the form. Choosing it now chooses the item you wrote.
+- **An `nldd-menu-bar` that shares its row with another shows every item that fits as soon as it loads**, as in the `global` and `utility` slots of `nldd-top-navigation-bar`. It moved an item too many to its menu, until the window was resized.
 - **A calendar or time picker of your own in the `picker` slot of `nldd-date-field` or `nldd-time-field` gets focus when it opens**, as the built-in one does. Focus went to the popover around it, so the arrow keys chose no day or time.
 - **An `nldd-popover` takes focus when it opens with such a field in it.** It picked the calendar that was still closed, so focus stayed on the button and Tab went on behind the popover. A popover, `nldd-sheet`, `nldd-window` and `nldd-modal-dialog` now pass over an element with `autofocus` that is not on screen.
 - **The empty text of an open `nldd-menu` goes away as soon as there is an item to show**, and comes back when the last one leaves. The menu looked only when it opened and when it filtered, so "Geen opties beschikbaar" stayed under options that a server sent after the keystroke, in `nldd-combo-box` for instance. A group without items to show is hidden, and comes back when an item arrives in it.
