@@ -89,7 +89,7 @@ Wat jij nog moet doen: `autocomplete` per veld, want de browser kan niet raden w
 - `multi-line-text-field-needs-name`: nldd-multi-line-text-field needs `accessible-label`, `input-id` or a labeled nldd-form-field around it, or it has no accessible name.
 - `number-field-needs-name`: nldd-number-field needs `accessible-label` or a labeled nldd-form-field around it, or a screen reader cannot announce its purpose.
 - `radio-button-group-needs-name`: nldd-radio-button-group needs `accessible-label`, `accessible-labeled-by` or a labeled nldd-form-field around it, or it has no accessible name.
-- `switch-needs-name`: nldd-switch needs `accessible-label` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.
+- `switch-needs-name`: nldd-switch needs `accessible-label`, a `<label>` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.
 
 Hints: zo is het bedoeld. Die laten niets falen.
 

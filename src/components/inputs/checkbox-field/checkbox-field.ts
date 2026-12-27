@@ -46,6 +46,7 @@ import type { NLDDCheckbox } from '../checkbox/checkbox.js';
 import { ChoiceGroup } from '../../../utilities/choice-group.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 @customElement('nldd-checkbox-field')
@@ -215,11 +216,10 @@ export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {
 	}
 
 
-	public _handleLabelClick(e: Event): void {
-		if (this.disabled) return;
-		if ((e.target as HTMLElement).closest?.('nldd-checkbox')) return;
-		const checkbox = this.shadowRoot?.querySelector('nldd-checkbox') as NLDDCheckbox | null;
-		checkbox?.toggle();
+	/** Enter submits the form, as from a native one. The control inside is in this
+	 *  shadow root, out of reach of the form. */
+	public _handleKeyDown(e: KeyboardEvent): void {
+		submitOnEnter(this, e);
 	}
 
 	public _handleChange(e: Event): void {
@@ -239,8 +239,7 @@ export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {
 	}
 
 	/**
-	 * Delegates focus to the inner `<nldd-checkbox>`, which in turn focuses its
-	 * native input. Lets consumers call `checkboxFieldEl.focus()` without
+	 * Delegates focus to the inner `<nldd-checkbox>`. Lets consumers call `checkboxFieldEl.focus()` without
 	 * reaching into shadow DOM.
 	 */
 	override focus(options?: FocusOptions): void {

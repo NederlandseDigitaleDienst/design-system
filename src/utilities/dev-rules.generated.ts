@@ -1137,9 +1137,9 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "switch-needs-name",
-		"message": "nldd-switch needs `accessible-label` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.",
+		"message": "nldd-switch needs `accessible-label`, a `<label>` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.",
 		"context": "nldd-switch",
-		"assert": "[accessible-label]:not([accessible-label=\"\"])",
+		"assert": "[accessible-label]:not([accessible-label=\"\"]), :state(labeled)",
 		"properties": [
 			"accessibleLabel"
 		]

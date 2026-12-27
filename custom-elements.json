@@ -12271,7 +12271,7 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner `<nldd-checkbox>`, which in turn focuses its\nnative input. Lets consumers call `checkboxFieldEl.focus()` without\nreaching into shadow DOM."
+              "description": "Delegates focus to the inner `<nldd-checkbox>`. Lets consumers call `checkboxFieldEl.focus()` without\nreaching into shadow DOM."
             },
             {
               "kind": "method",
@@ -13036,7 +13036,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "",
+          "description": "The element itself is the checkbox. A `<label>` names it and switches it, with `for` or around it, as with a native one. A checkbox with its label beside it is nldd-checkbox-field. <nldd-checkbox id=\"theme\"></nldd-checkbox> <label for=\"theme\">Thema</label>",
           "name": "NLDDCheckbox",
           "members": [
             {
@@ -13215,7 +13215,21 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner native checkbox `<input>`, so consumers can\ncall `checkboxEl.focus()` without reaching into shadow DOM."
+              "description": "Focus before the first render waits: this is not focusable until then."
+            },
+            {
+              "kind": "method",
+              "name": "describedTarget",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              },
+              "description": "The element assistive software meets is this one, so the description and\nthe invalid state belong here rather than on something inside.",
+              "inheritedFrom": {
+                "name": "DescribedBy",
+                "module": "src/utilities/described-by-mixin.ts"
+              }
             },
             {
               "kind": "field",
@@ -13255,20 +13269,6 @@
               "description": "IDs of elements whose text describes this control, separated by spaces,\nas `aria-describedby` takes them. Looked up in the tree of this element\nand handed to the control inside, where an `aria-describedby` on the\nhost would not reach. Read after the name, role and state, after the\nhelp and error text of an nldd-form-field. Looked up again on each render\nand when focus comes in, so an element added later counts from then on.",
               "attribute": "accessible-described-by",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "describedTarget",
-              "return": {
-                "type": {
-                  "text": "Element | null"
-                }
-              },
-              "description": "The element the description belongs to. Override where it differs.\n\nPublic rather than protected because TypeScript refuses to emit a\ndeclaration for an anonymous class with protected members, and a mixin\nreturns exactly that. Same reason `formValue()` is public in\nFormAssociated.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -13649,7 +13649,7 @@
               },
               "default": "''",
               "fieldName": "accessibleLabel",
-              "description": "Accessible label forwarded as aria-label to the native input."
+              "description": "Accessible label, set as aria-label on this element: it is the checkbox. Not needed when a `<label>` points at it."
             },
             {
               "name": "decorative",
@@ -13693,7 +13693,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries.",
+              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.",
               "fieldName": "invalid"
             },
             {
@@ -24323,7 +24323,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries.",
+              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.",
               "fieldName": "invalid"
             },
             {
@@ -34334,7 +34334,7 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner `<nldd-switch>`, which in turn focuses its\nnative checkbox input. Lets consumers call `switchFieldEl.focus()` without\nreaching into shadow DOM."
+              "description": "Delegates focus to the inner `<nldd-switch>`. Lets consumers call `switchFieldEl.focus()` without\nreaching into shadow DOM."
             },
             {
               "kind": "method",
@@ -34894,7 +34894,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage. It combines the switch with a visible label. Direct use of nldd-switch requires an accessible-label attribute for screen reader accessibility.",
+          "description": "A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage. It combines the switch with a visible label. The element itself is the switch. A `<label>` names it and switches it, with `for` or around it, as with a native control. Without one, set accessible-label.",
           "name": "NLDDSwitch",
           "members": [
             {
@@ -35063,7 +35063,21 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner native checkbox `<input>`, so consumers can\ncall `switchEl.focus()` without reaching into shadow DOM."
+              "description": "Focus before the first render waits: this is not focusable until then."
+            },
+            {
+              "kind": "method",
+              "name": "describedTarget",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              },
+              "description": "The element assistive software meets is this one, so the description and\nthe invalid state belong here rather than on something inside.",
+              "inheritedFrom": {
+                "name": "DescribedBy",
+                "module": "src/utilities/described-by-mixin.ts"
+              }
             },
             {
               "kind": "field",
@@ -35103,20 +35117,6 @@
               "description": "IDs of elements whose text describes this control, separated by spaces,\nas `aria-describedby` takes them. Looked up in the tree of this element\nand handed to the control inside, where an `aria-describedby` on the\nhost would not reach. Read after the name, role and state, after the\nhelp and error text of an nldd-form-field. Looked up again on each render\nand when focus comes in, so an element added later counts from then on.",
               "attribute": "accessible-described-by",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "describedTarget",
-              "return": {
-                "type": {
-                  "text": "Element | null"
-                }
-              },
-              "description": "The element the description belongs to. Override where it differs.\n\nPublic rather than protected because TypeScript refuses to emit a\ndeclaration for an anonymous class with protected members, and a mixin\nreturns exactly that. Same reason `formValue()` is public in\nFormAssociated.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -35509,7 +35509,7 @@
               },
               "default": "''",
               "fieldName": "accessibleLabel",
-              "description": "Accessible label forwarded as aria-label to the native input. Required when using nldd-switch without nldd-switch-field."
+              "description": "Accessible label, set as aria-label on this element: it is the switch. Required unless a `<label>` points at it."
             },
             {
               "name": "no-tab",
@@ -62212,6 +62212,92 @@
           "declaration": {
             "name": "CharacterCountController",
             "module": "src/utilities/character-count.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/checkable-host.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "CheckableHost",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_appliedLabel",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The aria-label written here, so only that one is taken back."
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_flag",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "on",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "_inert",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_onClick",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_onKeyDown",
+              "privacy": "private",
+              "description": "The keys a native one answers to: space, and Enter for the form."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CheckableHost",
+          "declaration": {
+            "name": "CheckableHost",
+            "module": "src/utilities/checkable-host.ts"
           }
         }
       ]

@@ -26,6 +26,7 @@ import { switchFieldTemplate } from './switch-field.template.js';
 import type { NLDDSwitch } from '../switch/switch.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FormAssociated, uncheckedValidity, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 @customElement('nldd-switch-field')
@@ -84,11 +85,10 @@ export class NLDDSwitchField extends DescribedBy(FormAssociated(LitElement)) {
 		return uncheckedValidity(this);
 	}
 
-	public _handleLabelClick(e: Event): void {
-		if (this.disabled) return;
-		if ((e.target as HTMLElement).closest?.('nldd-switch')) return;
-		const switchEl = this.shadowRoot?.querySelector('nldd-switch') as NLDDSwitch | null;
-		switchEl?.toggle();
+	/** Enter submits the form, as from a native one. The control inside is in this
+	 *  shadow root, out of reach of the form. */
+	public _handleKeyDown(e: KeyboardEvent): void {
+		submitOnEnter(this, e);
 	}
 
 	public _handleChange(e: Event): void {
@@ -99,8 +99,7 @@ export class NLDDSwitchField extends DescribedBy(FormAssociated(LitElement)) {
 	}
 
 	/**
-	 * Delegates focus to the inner `<nldd-switch>`, which in turn focuses its
-	 * native checkbox input. Lets consumers call `switchFieldEl.focus()` without
+	 * Delegates focus to the inner `<nldd-switch>`. Lets consumers call `switchFieldEl.focus()` without
 	 * reaching into shadow DOM.
 	 */
 	override focus(options?: FocusOptions): void {

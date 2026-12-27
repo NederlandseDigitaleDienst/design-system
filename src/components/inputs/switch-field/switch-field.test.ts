@@ -36,11 +36,13 @@ describe('nldd-switch-field', () => {
 		expect(el.shadowRoot!.querySelector('nldd-switch')).not.toBeNull();
 	});
 
-	it('forwards label as accessible-label to nldd-switch', async () => {
+	it('names the nldd-switch with a label around it, and on itself for axe', async () => {
 		el = await fixture('<nldd-switch-field label="Meldingen"></nldd-switch-field>');
 		await waitForUpdate(el);
 		const switchEl = el.shadowRoot!.querySelector('nldd-switch')!;
 		expect(switchEl.getAttribute('accessible-label')).toBe('Meldingen');
+		expect(switchEl.labels).toHaveLength(1);
+		expect(switchEl.labels[0].textContent!.trim()).toBe('Meldingen');
 	});
 });
 
@@ -160,13 +162,13 @@ describe('nldd-switch-field – label click', () => {
 		expect(el.checked).toBe(false);
 	});
 
-	it('focus() delegates through to the inner switch input', async () => {
+	it('focus() lands on the switch inside', async () => {
 		el = await fixture<NLDDSwitchField>('<nldd-switch-field label="Optie 1"></nldd-switch-field>');
 		await waitForUpdate(el);
 		const inner = el.shadowRoot!.querySelector('nldd-switch')!;
 		await waitForUpdate(inner as HTMLElement);
 		el.focus();
-		expect(deepActiveElement()).toBe(inner.shadowRoot!.querySelector('.switch__input'));
+		expect(deepActiveElement()).toBe(inner);
 	});
 });
 

@@ -37,10 +37,9 @@ describe('deferFocus', () => {
 		const el = addAndFocus(markup);
 		expect(el.hasUpdated).toBe(false);
 		await el.updateComplete;
-		// The dropdown hands focus to its slotted <select>, the others to their
-		// own shadow root.
-		const inside = el.shadowRoot!.activeElement ?? el.querySelector(':focus');
-		expect(inside).not.toBeNull();
+		// The checkbox takes focus itself, the dropdown hands it to its slotted
+		// <select>, the others to their own shadow root.
+		expect(el.matches(':focus-within')).toBe(true);
 	});
 
 	it('puts the caret after a value that was set just before focusAtEnd()', async () => {

@@ -1425,6 +1425,8 @@ Nederlandse Digitale Dienst Validation List (Lit + TypeScript) Everything a valu
 
 ### `<nldd-checkbox>`
 
+The element itself is the checkbox. A `<label>` names it and switches it, with `for` or around it, as with a native one. A checkbox with its label beside it is nldd-checkbox-field. <nldd-checkbox id="theme"></nldd-checkbox> <label for="theme">Thema</label>
+
 **Keywords:** selectievakje, vinkje, toggle, toggles.
 
 **Related:** `<nldd-switch>`.
@@ -1439,12 +1441,12 @@ Nederlandse Digitale Dienst Validation List (Lit + TypeScript) Everything a valu
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
-| `accessible-label` | `string` | Accessible label forwarded as aria-label to the native input. |
+| `accessible-label` | `string` | Accessible label, set as aria-label on this element: it is the checkbox. Not needed when a `<label>` points at it. |
 | `decorative` | `boolean` | Renders the box without the input: no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; putting a real input in there would nest a control inside a control. |
 | `no-tab` | `boolean` | Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable. |
 | `checked` | `boolean` | Checked state |
 | `indeterminate` | `boolean` | Indeterminate state (takes precedence over checked visually) |
-| `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries. |
+| `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
 | `name` | `string` | Name for form submission |
 | `value` | `string` | Value for form submission |
 | `required` | `boolean` | Required state |
@@ -2023,7 +2025,7 @@ WAI-ARIA: put the buttons of one group in a container with role="radiogroup" and
 | `decorative` | `boolean` | Renders the shape only: no role, no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row or an nldd-radio-button-field that is itself the radio; putting a second radio in there would nest a control inside a control. |
 | `no-tab` | `boolean` | Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable. |
 | `checked` | `boolean` | Checked state |
-| `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries. |
+| `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |
 | `name` | `string` | Radio group name for form submission; ties the buttons of one group together |
 | `value` | `string` | Value submitted with the form when this radio button is checked |
 | `required` | `boolean` | Required state. What it asks is whether anything in the group is checked, as a native radio does. |
@@ -2452,7 +2454,7 @@ A row of swatches to choose one from: a color, or an image of a pattern or a mat
 
 ### `<nldd-switch>`
 
-A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage. It combines the switch with a visible label. Direct use of nldd-switch requires an accessible-label attribute for screen reader accessibility.
+A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage. It combines the switch with a visible label. The element itself is the switch. A `<label>` names it and switches it, with `for` or around it, as with a native control. Without one, set accessible-label.
 
 **Keywords:** toggle, toggles, schakelaar.
 
@@ -2461,7 +2463,7 @@ A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage
 **Rules** (`nldd lint`)
 
 - `switch-color-renamed`: `color="inherit"` is now `color="content"`, and the old value does nothing. Rename it here and on every other nldd-switch.
-- `switch-needs-name`: nldd-switch needs `accessible-label` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.
+- `switch-needs-name`: nldd-switch needs `accessible-label`, a `<label>` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.
 
 **Attributes**
 
@@ -2469,7 +2471,7 @@ A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage
 | --- | --- | --- |
 | `color` | `'content'` | 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent. |
 | `size` | `'xs'\|'sm'` | Switch size: 'xs' \| 'sm' (default: 'sm') |
-| `accessible-label` | `string` | Accessible label forwarded as aria-label to the native input. Required when using nldd-switch without nldd-switch-field. |
+| `accessible-label` | `string` | Accessible label, set as aria-label on this element: it is the switch. Required unless a `<label>` points at it. |
 | `no-tab` | `boolean` | Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable. |
 | `checked` | `boolean` | Whether the switch is on/off |
 | `invalid` | `boolean` | Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. |

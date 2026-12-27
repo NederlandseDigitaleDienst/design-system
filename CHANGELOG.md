@@ -11,7 +11,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Highlights
 
-- **3 accessibility changes:** Tab goes round in an open `nldd-popover` instead of closing it, and focus goes where it should with a calendar or time picker of your own in `nldd-date-field` or `nldd-time-field`, also in a popover. See Changed and Fixed.
+- **4 accessibility changes:** a `<label>` switches and names an `nldd-checkbox` and an `nldd-switch`, Tab goes round in an open `nldd-popover` instead of closing it, and focus goes where it should with a calendar or time picker of your own in `nldd-date-field` or `nldd-time-field`, also in a popover. See Changed and Fixed.
 
 ### Added
 
@@ -24,6 +24,7 @@ here; consult the commit history if you need that level of detail.
 - **The documentation of `nldd-title` says what the `end` slot is for**: a status badge, a version, or a small button in a narrow place such as a pane. On a wide screen a button there ends up far from the title, so put it below the title, on its own or in an `nldd-toolbar`.
 - **The order in `actions` of `nldd-message` is the order of its buttons and its menu**, so your app says which ones stay in view: with `reply copy edit` a bubble shows `reply` and a menu. The message had an order of its own. `react` still always stands as a button. A `plain` message has four places instead of two, so `react reply copy` are three buttons there, with a menu beside them for items of your own. Put the most important action first in your `actions`.
 - **Cmd/Ctrl+Shift+Enter checks a task in `nldd-rich-text-editor`**, instead of Cmd/Ctrl+Enter. That key sends a message, and on a task line it checked the task instead. It now always sends in an `nldd-message-composer` and an `nldd-message`. A click on the box still checks it.
+- **`nldd-checkbox` and `nldd-switch` are themselves the control, as `nldd-radio-button` already was.** The role, the state, the name and the focus are on the element, and no longer on an `<input>` inside it. A test that looks for that input now finds the element: `getByRole('checkbox', { name })` keeps working. Enter in one of them, or in an `nldd-checkbox-field` or `nldd-switch-field`, submits the form, as from a native checkbox. Two things change for a `click` listener: `preventDefault()` no longer stops the switch, and a click on the label of a field arrives twice, as with a native `<label>`. Listen to `change`, which fires once.
 
 ### Fixed
 
@@ -33,6 +34,7 @@ here; consult the commit history if you need that level of detail.
 - **One click on an `nldd-checkbox-field` or `nldd-switch-field` sends one `change`, and one keystroke in an `nldd-combo-box` or `nldd-token-field` one `input`.** A listener got a second one from the control inside the field, so a handler that saves or searches ran twice.
 - **The overflow menu of `nldd-menu-bar` and `nldd-document-tab-bar` closes when the bar gets another width**, as that of `nldd-toolbar` does. It closed when the window was resized, but not when only the bar was, such as by dragging the edge of a pane, and then listed items that fit in the bar again.
 - **An `nldd-form-field` or `nldd-message-composer` no longer hangs Safari when it is there before the field in it has its class.** It kept looking for the field without letting the browser finish it. This happened with markup that a tool outside the page puts in, such as a browser test.
+- **A `<label>` now switches and names an `nldd-checkbox` and an `nldd-switch`**, with `for` or around it. A click on it did nothing, and a screen reader did not hear its text. `nldd lint` accepts such a label as the name of a switch.
 
 ## [0.35.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.34.0...v0.35.0) (2026-12-26)
 

@@ -3,13 +3,14 @@ import { live } from 'lit/directives/live.js';
 import type { NLDDCheckboxField } from './checkbox-field.js';
 import '../checkbox/checkbox.js';
 
-/* eslint-disable lit-a11y/click-events-have-key-events -- label wrapper delegates to inner checkbox */
+// The `<label>` names the control in every browser. The name is on it as well,
+// because axe does not follow a label to an element that is no native control.
 export function checkboxFieldTemplate(component: NLDDCheckboxField): TemplateResult {
 	return html`
-		<div class="checkbox-field"
-			@click=${component._handleLabelClick}
+		<label class="checkbox-field"
+			@keydown=${component._handleKeyDown}
 		>
-			<div class="checkbox-field__control">
+			<span class="checkbox-field__control">
 				<nldd-checkbox
 					color=${component.color || nothing}
 					?invalid=${component.invalid}
@@ -22,13 +23,13 @@ export function checkboxFieldTemplate(component: NLDDCheckboxField): TemplateRes
 					accessible-label=${component.label || nothing}
 					@change=${component._handleChange}
 				></nldd-checkbox>
-			</div>
+			</span>
 			<span class="checkbox-field__label"
 				id="label"
 			>
 				${component.label}
 			</span>
-		</div>
+		</label>
 		<div class="checkbox-field__children"
 			role=${component._childFields.length > 0 ? 'group' : nothing}
 			aria-labelledby=${component._childFields.length > 0 ? 'label' : nothing}

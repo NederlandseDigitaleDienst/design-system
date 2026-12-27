@@ -36,11 +36,13 @@ describe('nldd-checkbox-field', () => {
 		expect(el.shadowRoot!.querySelector('nldd-checkbox')).not.toBeNull();
 	});
 
-	it('forwards label as accessible-label to nldd-checkbox', async () => {
+	it('names the nldd-checkbox with a label around it, and on itself for axe', async () => {
 		el = await fixture('<nldd-checkbox-field label="Akkoord"></nldd-checkbox-field>');
 		await waitForUpdate(el);
 		const checkbox = el.shadowRoot!.querySelector('nldd-checkbox')!;
 		expect(checkbox.getAttribute('accessible-label')).toBe('Akkoord');
+		expect(checkbox.labels).toHaveLength(1);
+		expect(checkbox.labels[0].textContent!.trim()).toBe('Akkoord');
 	});
 });
 
@@ -249,13 +251,13 @@ describe('nldd-checkbox-field – label click', () => {
 		expect(form.checkValidity()).toBe(true);
 	});
 
-	it('focus() delegates through to the inner checkbox input', async () => {
+	it('focus() lands on the checkbox inside', async () => {
 		el = await fixture<NLDDCheckboxField>('<nldd-checkbox-field label="Optie"></nldd-checkbox-field>');
 		await waitForUpdate(el);
 		const inner = el.shadowRoot!.querySelector('nldd-checkbox')!;
 		await waitForUpdate(inner as HTMLElement);
 		el.focus();
-		expect(deepActiveElement()).toBe(inner.shadowRoot!.querySelector('.checkbox__input'));
+		expect(deepActiveElement()).toBe(inner);
 	});
 });
 

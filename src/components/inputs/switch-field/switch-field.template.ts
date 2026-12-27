@@ -2,13 +2,14 @@ import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDSwitchField } from './switch-field.js';
 import '../switch/switch.js';
 
-/* eslint-disable lit-a11y/click-events-have-key-events -- label wrapper delegates to inner switch */
+// The `<label>` names the control in every browser. The name is on it as well,
+// because axe does not follow a label to an element that is no native control.
 export function switchFieldTemplate(component: NLDDSwitchField): TemplateResult {
 	return html`
-		<div class="switch-field"
-			@click=${component._handleLabelClick}
+		<label class="switch-field"
+			@keydown=${component._handleKeyDown}
 		>
-			<div class="switch-field__control">
+			<span class="switch-field__control">
 				<nldd-switch
 					color=${component.color || nothing}
 					?invalid=${component.invalid}
@@ -21,8 +22,8 @@ export function switchFieldTemplate(component: NLDDSwitchField): TemplateResult 
 					accessible-label=${component.label || nothing}
 					@change=${component._handleChange}
 				></nldd-switch>
-			</div>
+			</span>
 			<span class="switch-field__label">${component.label}</span>
-		</div>
+		</label>
 	`;
 }

@@ -1,11 +1,19 @@
 /**
  * Nederlandse Digitale Dienst Checkbox Component (Lit + TypeScript)
  *
+ * The element itself is the checkbox. A `<label>` names it and switches it, with
+ * `for` or around it, as with a native one. A checkbox with its label beside it
+ * is nldd-checkbox-field.
+ *
+ * @example
+ * <nldd-checkbox id="theme"></nldd-checkbox>
+ * <label for="theme">Thema</label>
+ *
  * @element nldd-checkbox
  * @keywords selectievakje, vinkje, toggle, toggles
  * @related nldd-switch
  * @attr {'content'} color - 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent.
- * @attr {string} accessible-label - Accessible label forwarded as aria-label to the native input.
+ * @attr {string} accessible-label - Accessible label, set as aria-label on this element: it is the checkbox. Not needed when a `<label>` points at it.
  * @attr {boolean} decorative - Renders the box without the input: no focus, no
  *   name/value, nothing announced. For a control that owns the state elsewhere,
  *   such as a list row that is itself the checkbox; putting a real input in
@@ -14,7 +22,6 @@
  * @attr {boolean} checked - Checked state
  * @attr {boolean} indeterminate - Indeterminate state (takes precedence over checked visually)
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
- *   Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries.
  * @attr {string} name - Name for form submission
  * @attr {string} value - Value for form submission
  * @attr {boolean} required - Required state
@@ -30,6 +37,7 @@ import { checkboxStyles } from './checkbox.styles.js';
 import { checkboxTemplate } from './checkbox.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { CheckableHost } from '../../../utilities/checkable-host.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 @customElement('nldd-checkbox')
@@ -89,6 +97,13 @@ export class NLDDCheckbox extends DescribedBy(FormAssociated(LitElement)) {
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
+	private _control = new CheckableHost(this, {
+		role: 'checkbox',
+		label: () => this.accessibleLabel,
+		activate: () => this.toggle(),
+		checked: () => (this.indeterminate ? 'mixed' : String(this.checked)),
+	});
+
 	override formValue(): FormValue {
 		return this.checked ? this.value : null;
 	}
@@ -97,23 +112,21 @@ export class NLDDCheckbox extends DescribedBy(FormAssociated(LitElement)) {
 		if (this.disabled) return;
 		this.checked = !this.checked;
 		this.indeterminate = false;
+		// Both, as a native checkbox does.
+		this.emitFormEvent('input');
 		this.emitFormEvent('change', { checked: this.checked, value: this.value });
 	}
 
-	public _handleChange(e: Event): void {
-		const input = e.target as HTMLInputElement;
-		this.checked = input.checked;
-		this.indeterminate = input.indeterminate;
-		this.emitFormEvent('change', { checked: this.checked, value: this.value });
-	}
-
-	/**
-	 * Delegates focus to the inner native checkbox `<input>`, so consumers can
-	 * call `checkboxEl.focus()` without reaching into shadow DOM.
-	 */
+	/** Focus before the first render waits: this is not focusable until then. */
 	override focus(options?: FocusOptions): void {
 		if (deferFocus(this, options)) return;
-		this.shadowRoot?.querySelector<HTMLInputElement>('.checkbox__input')?.focus(options);
+		super.focus(options);
+	}
+
+	/** The element assistive software meets is this one, so the description and
+	 *  the invalid state belong here rather than on something inside. */
+	override describedTarget(): Element | null {
+		return this;
 	}
 
 	override render() {
