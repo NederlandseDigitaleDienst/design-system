@@ -15,6 +15,38 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **4 accessibility changes:** a `<label>` switches and names an `nldd-checkbox` and an `nldd-switch`, Tab goes round in an open `nldd-popover` instead of closing it, and focus goes where it should with a calendar or time picker of your own in `nldd-date-field` or `nldd-time-field`, also in a popover. See Changed and Fixed.
+
+### Added
+
+- **`send-key` on `nldd-message-composer` and `nldd-message` says which key sends**: `enter`, the default, or `mod-enter`. With `mod-enter` only Cmd/Ctrl+Enter sends and Enter starts a new line, for an app where people write longer messages with paragraphs and lists. It works with the plain field and with an `nldd-rich-text-editor`, and the send button shows the key. Set the same on both, so an edit is sent the way a message is.
+- **`width` on `nldd-file-field`**, as on `nldd-text-field`: a CSS length such as `360px`, for a field that matters less than what is around it. It works in both variants, and the field shrinks along where there is less room. Without it the field still fills its container.
+- **`decorative` and `accessible-label` on `nldd-step-cell`** decide what a screen reader hears in front of the row. `decorative` leaves the status out and keeps the dot and the track, for a timeline of events that are not steps, or a row that shows its status as text. `accessible-label` replaces it, such as "Afgewezen" for a step that did not end as `past` says.
+
+### Changed
+
+- **Text in `nldd-file-field` that wraps has its lines closer together**, with a line height of 1.125 instead of the 1.5 of the other input fields. A field of two lines is 60px high instead of 70px, with a little more room above and below the text.
+- **Tab stays in an open `nldd-popover`**, as in an `nldd-sheet`: past the last control it goes on at the first, and Shift+Tab goes the other way. It used to close the popover, so going back to the first field meant opening it again. Escape and a click outside it still close it, and a popover with nothing to focus still closes on Tab. The same goes for the pickers of `nldd-date-field` and `nldd-time-field`. Handling Tab on the first and last control yourself is no longer needed.
+- **The documentation of `nldd-popover` advises an `nldd-sheet` for a form for another reason**: a form often grows, with its validation messages for instance. It said that a click outside closes a popover, but that closes a sheet too.
+- **The documentation of `nldd-title` says what the `end` slot is for**: a status badge, a version, or a small button in a narrow place such as a pane. On a wide screen a button there ends up far from the title, so put it below the title, on its own or in an `nldd-toolbar`.
+- **The order in `actions` of `nldd-message` is the order of its buttons and its menu**, so your app says which ones stay in view: with `reply copy edit` a bubble shows `reply` and a menu. The message had an order of its own. `react` still always stands as a button. A `plain` message has four places instead of two, so `react reply copy` are three buttons there, with a menu beside them for items of your own. Put the most important action first in your `actions`.
+- **Cmd/Ctrl+Shift+Enter checks a task in `nldd-rich-text-editor`**, instead of Cmd/Ctrl+Enter. That key sends a message, and on a task line it checked the task instead. It now always sends in an `nldd-message-composer` and an `nldd-message`. A click on the box still checks it.
+- **`nldd-checkbox` and `nldd-switch` are themselves the control, as `nldd-radio-button` already was.** The role, the state, the name and the focus are on the element, and no longer on an `<input>` inside it. A test that looks for that input now finds the element: `getByRole('checkbox', { name })` keeps working. Enter in one of them, or in an `nldd-checkbox-field` or `nldd-switch-field`, submits the form, as from a native checkbox. Two things change for a `click` listener: `preventDefault()` no longer stops the switch, and a click on the label of a field arrives twice, as with a native `<label>`. Listen to `change`, which fires once.
+
+### Fixed
+
+- **A calendar or time picker of your own in the `picker` slot of `nldd-date-field` or `nldd-time-field` gets focus when it opens**, as the built-in one does. Focus went to the popover around it, so the arrow keys chose no day or time.
+- **An `nldd-popover` takes focus when it opens with such a field in it.** It picked the calendar that was still closed, so focus stayed on the button and Tab went on behind the popover. A popover, `nldd-sheet`, `nldd-window` and `nldd-modal-dialog` now pass over an element with `autofocus` that is not on screen.
+- **The empty text of an open `nldd-menu` goes away as soon as there is an item to show**, and comes back when the last one leaves. The menu looked only when it opened and when it filtered, so "Geen opties beschikbaar" stayed under options that a server sent after the keystroke, in `nldd-combo-box` for instance. A group without items to show is hidden, and comes back when an item arrives in it.
+- **One click on an `nldd-checkbox-field` or `nldd-switch-field` sends one `change`, and one keystroke in an `nldd-combo-box` or `nldd-token-field` one `input`.** A listener got a second one from the control inside the field, so a handler that saves or searches ran twice.
+- **The overflow menu of `nldd-menu-bar` and `nldd-document-tab-bar` closes when the bar gets another width**, as that of `nldd-toolbar` does. It closed when the window was resized, but not when only the bar was, such as by dragging the edge of a pane, and then listed items that fit in the bar again.
+- **An `nldd-form-field` or `nldd-message-composer` no longer hangs Safari when it is there before the field in it has its class.** It kept looking for the field without letting the browser finish it. This happened with markup that a tool outside the page puts in, such as a browser test.
+- **A `<label>` now switches and names an `nldd-checkbox` and an `nldd-switch`**, with `for` or around it. A click on it did nothing, and a screen reader did not hear its text. `nldd lint` accepts such a label as the name of a switch.
+- **The track of `nldd-step-cell` runs on between rows that do not end on a whole pixel.** Chromium drew a light seam there, also at a `level="none"` row.
+- **An empty translation for the status of `nldd-step-cell` leaves out the comma after it too**, so a screen reader hears only the row.
+
 ## [0.35.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.34.0...v0.35.0) (2026-12-26)
 
 ### Highlights

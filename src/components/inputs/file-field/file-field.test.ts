@@ -333,6 +333,17 @@ describe('nldd-file-field', () => {
 		expect(heights).toEqual([44, 34]);
 	});
 
+	it('keeps the lines of a text that wraps close together', async () => {
+		const unloadTokens = loadTokens();
+		const field = await fixture<NLDDFileField>('<nldd-file-field accessible-label="Bijlage" width="240px"></nldd-file-field>');
+		await waitForUpdate(field);
+		const height = field.getBoundingClientRect().height;
+		cleanup(field);
+		unloadTokens();
+		// Two lines of 20.25px, and 10px above and below.
+		expect(height).toBe(60.5);
+	});
+
 	it('makes an area with directory a step taller once its buttons stack', async () => {
 		const unloadTokens = loadTokens();
 		const height = async (attributes: string, width: number) => {
