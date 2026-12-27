@@ -47,6 +47,7 @@ export default {
 		showActions: false,
 		busyText: '',
 		noCollapse: false,
+		sendKey: 'enter',
 		rating: undefined,
 		busy: false,
 		unsent: false,
@@ -81,6 +82,12 @@ export default {
 			name: 'busy-text',
 			description: 'Zolang het bericht `busy` is: wat de assistent doet, naast de drie puntjes',
 		},
+		sendKey: {
+			name: 'send-key',
+			options: ['enter', 'mod-enter'],
+			table: { defaultValue: { summary: 'enter' } },
+			description: 'Welke toets verstuurt tijdens het bewerken (`editing`): `enter`, of `mod-enter` voor alleen Cmd/Ctrl+Enter. Zet hem gelijk aan die van je `nldd-message-composer`',
+		},
 		rating: {
 			options: ['(geen)', 'good', 'bad'],
 			mapping: { '(geen)': undefined },
@@ -108,6 +115,7 @@ const Template = ({
 	showActions,
 	busyText,
 	noCollapse,
+	sendKey,
 	rating,
 	busy,
 	unsent,
@@ -129,6 +137,7 @@ const Template = ({
 		?show-actions=${showActions}
 		busy-text=${busyText || nothing}
 		?no-collapse=${noCollapse}
+		send-key=${sendKey === 'enter' ? nothing : sendKey}
 		rating=${rating || nothing}
 		?busy=${busy}
 		?unsent=${unsent}

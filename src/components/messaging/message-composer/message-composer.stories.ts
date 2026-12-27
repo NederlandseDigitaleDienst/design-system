@@ -37,6 +37,7 @@ export default {
 		errorText: '',
 		attachable: false,
 		accessibleLabel: 'Bericht',
+		sendKey: 'enter',
 		waiting: false,
 		invalid: false,
 		name: '',
@@ -63,6 +64,12 @@ export default {
 		accessibleLabel: {
 			name: 'accessible-label',
 			description: 'Naam van het veld, ook voor een `nldd-rich-text-editor` erin. Nodig: een berichtveld heeft zelden een zichtbaar label',
+		},
+		sendKey: {
+			name: 'send-key',
+			options: ['enter', 'mod-enter'],
+			table: { defaultValue: { summary: 'enter' } },
+			description: 'Welke toets verstuurt: `enter`, of `mod-enter` voor alleen Cmd/Ctrl+Enter, zodat Enter een nieuwe regel begint. Zet hem ook op je `nldd-message`. Op een touchscreen verstuurt altijd de knop',
 		},
 		waiting: {
 			description: 'Er komt een antwoord binnen: met een leeg veld wordt de verstuurknop een stopknop die `stop` vuurt. Wat je intussen schrijft, kun je versturen',
@@ -120,6 +127,7 @@ const Template = ({
 	errorText,
 	attachable,
 	accessibleLabel,
+	sendKey,
 	waiting,
 	invalid,
 	name,
@@ -134,6 +142,7 @@ const Template = ({
 		error-text=${errorText || nothing}
 		?attachable=${attachable}
 		accessible-label=${accessibleLabel || nothing}
+		send-key=${sendKey === 'enter' ? nothing : sendKey}
 		?waiting=${waiting}
 		?invalid=${invalid}
 		name=${name || nothing}
@@ -149,6 +158,26 @@ const Template = ({
 
 export const Standaard = {
 	render: Template,
+};
+
+export const MetSendKey = {
+	name: 'Met send-key',
+	render: () => html`
+		<nldd-message-composer
+			send-key="mod-enter"
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			@send=${log}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `send-key="mod-enter"` verstuurt alleen Cmd+Enter of Ctrl+Enter, en begint Enter een nieuwe regel. Voor een app waarin mensen langere berichten schrijven, met alinea\'s en lijsten. Zet hem ook op je `nldd-message`, zodat bewerken met dezelfde toets gaat.',
+			},
+		},
+	},
 };
 
 export const MetAttachable = {
@@ -458,26 +487,6 @@ export const MetEenEditor = {
 		docs: {
 			description: {
 				story: 'Met een `nldd-rich-text-editor` erin krijg je opmaak, een werkbalk en `@`-mentions. De composer maakt de editor `embedded`, zet `enter-sends` aan en geeft hem zijn label en placeholder. De werkbalk staat in `formatting-toolbar` van de composer, op maat sm boven de tekst, en de composer koppelt hem aan de editor. Met tekst, of zodra de focus in de tekst komt, krijgt de tekst de volle breedte en staan de knoppen in een rij eronder; de plus en de microfoon klappen hem niet open. Vet en Cursief staan samen in een segmented control. Met `neutral-base` vallen de knoppen van de werkbalk minder op dan de verstuurknop. Leeg en zonder focus laat de composer de werkbalk weg en is hij één rij, zoals zonder editor. De tweede heeft alleen een verstuurknop: de tekst staat dan naast de knop tot hij daar zou scrollen. De onderste twee hebben `no-collapse` en blijven open, ook leeg en zonder focus: voor een composer die niet onderaan staat. Enter verstuurt; in een codeblok of een open lijst met suggesties doet Enter wat het daar altijd doet, en Shift+Enter zet een lijst voort.',
-			},
-		},
-	},
-};
-
-export const MetSendKey = {
-	name: 'Met send-key',
-	render: () => html`
-		<nldd-message-composer
-			send-key="mod-enter"
-			placeholder="Schrijf een bericht"
-			accessible-label="Bericht"
-			@send=${log}
-		></nldd-message-composer>
-	`,
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Met `send-key="mod-enter"` verstuurt alleen Cmd+Enter of Ctrl+Enter, en begint Enter een nieuwe regel. Voor een app waarin mensen langere berichten schrijven, met alinea\'s en lijsten. Zet hem ook op je `nldd-message`, zodat bewerken met dezelfde toets gaat.',
 			},
 		},
 	},
