@@ -44,6 +44,7 @@ import type { RadioPosition } from '../../../utilities/radio-position.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';
 import { ChoiceGroup } from '../../../utilities/choice-group.js';
 import { CheckableHost } from '../../../utilities/checkable-host.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { isKeyboardMode } from '../../../utilities/input-modality.js';
 
 @customElement('nldd-radio-button-field')
@@ -128,7 +129,7 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 		role: 'radio',
 		label: () => stripBold(this.label),
 		activate: () => this.select(),
-		tabbable: () => this._position?.tabbable !== false,
+		position: () => this._position,
 	});
 
 	/** The field holds the focus, the shape inside shows it. Only for the
@@ -167,28 +168,17 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 		}
 	}
 
-	override updated(changed: PropertyValues<this>): void {
-		super.updated(changed);
-		this._syncPosition();
-	}
-
-	/** Its place in the group, which a screen reader reads out. */
-	private _syncPosition(): void {
-		const position = this._position;
-		if (position) {
-			this.setAttribute('aria-posinset', String(position.posInSet));
-			this.setAttribute('aria-setsize', String(position.setSize));
-		} else {
-			this.removeAttribute('aria-posinset');
-			this.removeAttribute('aria-setsize');
-		}
-	}
-
 	/** An unchecked radio contributes nothing to the form. The group calls
 	 *  `commitFormValue()` on the siblings it unchecks, so a listener that reads
 	 *  the form while `change` is still propagating never sees two values. */
 	override formValue(): FormValue {
 		return this.checked ? this.value : null;
+	}
+
+	/** Focus before the first render waits: this is not focusable until then. */
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		super.focus(options);
 	}
 
 	/** Checks this field, the way a click or the space bar does. The group hears

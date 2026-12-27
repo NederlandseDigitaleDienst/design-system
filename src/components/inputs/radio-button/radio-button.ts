@@ -50,6 +50,7 @@ import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';
 import { CheckableHost } from '../../../utilities/checkable-host.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { styleState } from '../../../utilities/element-state.js';
 
 @customElement('nldd-radio-button')
@@ -125,7 +126,7 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 		role: 'radio',
 		label: () => this.accessibleLabel,
 		activate: () => this.select(),
-		tabbable: () => this._grouping.position?.tabbable !== false,
+		position: () => this._grouping.position,
 	});
 
 	/** Whether anything in its group is checked, which is what `required` asks
@@ -159,19 +160,6 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 	override updated(changed: PropertyValues<this>): void {
 		super.updated(changed);
 		if (changed.has('focusRing')) styleState(this, 'focus-ring', this.focusRing);
-		this._syncPosition();
-	}
-
-	/** Its place in the group, which a screen reader reads out. */
-	private _syncPosition(): void {
-		const position = this.decorative ? null : this._grouping.position;
-		if (position) {
-			this.setAttribute('aria-posinset', String(position.posInSet));
-			this.setAttribute('aria-setsize', String(position.setSize));
-		} else {
-			this.removeAttribute('aria-posinset');
-			this.removeAttribute('aria-setsize');
-		}
 	}
 
 	/** The element assistive software meets is this one, so the description and
@@ -183,6 +171,12 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 
 	override formValue(): FormValue {
 		return this.checked ? this.value : null;
+	}
+
+	/** Focus before the first render waits: this is not focusable until then. */
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		super.focus(options);
 	}
 
 	/** Checks this radio, the way a click or the space bar does. */

@@ -306,11 +306,25 @@ describe('nldd-checkbox-field: one change per click', () => {
 		const sources: EventTarget[] = [];
 		el.addEventListener('change', (e) => sources.push(e.composedPath()[0]));
 		const inner = el.shadowRoot!.querySelector('nldd-checkbox')!;
-		inner.shadowRoot!.querySelector<HTMLElement>('input')!.click();
+		inner.click();
 		await waitForUpdate(el);
 		expect(sources).toEqual([el]);
 		el.shadowRoot!.querySelector<HTMLElement>('.checkbox-field__label')!.click();
 		await waitForUpdate(el);
 		expect(sources).toEqual([el, el]);
+	});
+
+	it('sends input before change, both with the new state', async () => {
+		el = await fixture('<nldd-checkbox-field label="Meldingen" name="m" value="aan"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		const form = document.createElement('form');
+		el.replaceWith(form);
+		form.append(el);
+		const seen: unknown[] = [];
+		const log = (e: Event) => seen.push([e.type, (e.target as HTMLInputElement).checked, new FormData(form).get('m')]);
+		form.addEventListener('input', log);
+		form.addEventListener('change', log);
+		el.shadowRoot!.querySelector<HTMLElement>('nldd-checkbox')!.click();
+		expect(seen).toEqual([['input', true, 'aan'], ['change', true, 'aan']]);
 	});
 });

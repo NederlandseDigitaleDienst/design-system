@@ -223,7 +223,8 @@ export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {
 	}
 
 	public _handleChange(e: Event): void {
-		// The checkbox inside fires a composed `change`; the field sends its own.
+		// The checkbox inside fires a composed `input` and `change`; the field
+		// sends its own, once it has the new state.
 		e.stopPropagation();
 		let { checked } = (e as CustomEvent<{ checked: boolean }>).detail;
 		// Partial because of an option it cannot change: checking would do
@@ -234,7 +235,7 @@ export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {
 		this._setChildren(checked);
 		// The box toggled itself; render even when this field ends where it was.
 		this.requestUpdate();
-		this.commitFormValue();
+		this.emitFormEvent('input');
 		this._dispatchChange();
 	}
 

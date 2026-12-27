@@ -21,6 +21,7 @@ export function switchFieldTemplate(component: NLDDSwitchField): TemplateResult 
 					?checked=${component.checked}
 					?disabled=${component.disabled}
 					accessible-label=${stripBold(component.label) || nothing}
+					@input=${(e: Event) => e.stopPropagation()}
 					@change=${component._handleChange}
 				></nldd-switch>
 			</span>

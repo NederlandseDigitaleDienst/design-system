@@ -204,6 +204,15 @@ describe('nldd-radio-button grouped by name', () => {
 		<nldd-radio-button name="kleur" value="blauw" accessible-label="Blauw"></nldd-radio-button>
 	`;
 
+	it('takes a focus() from before its first render', async () => {
+		el = await fixture('<div></div>');
+		const radio = document.createElement('nldd-radio-button') as NLDDRadioButton;
+		el.append(radio);
+		radio.focus();
+		await waitForUpdate(radio);
+		expect(document.activeElement).toBe(radio);
+	});
+
 	it('checks one radio at a time', async () => {
 		const [rood, groen, blauw] = await radios(three);
 

@@ -2,6 +2,7 @@ import type { LitElement, ReactiveController } from 'lit';
 import { setOwnedAttribute } from './attribute-owned.js';
 import { setState } from './element-state.js';
 import { submitOnEnter } from './form-implicit-submission.js';
+import type { RadioPosition } from './radio-position.js';
 
 /**
  * Makes an element itself the checkbox, the switch or the radio.
@@ -33,8 +34,9 @@ interface CheckableOptions {
 	activate: (e: Event) => void;
 	/** What `aria-checked` says, where that is more than on or off. */
 	checked?: () => string;
-	/** Whether Tab stops here, where a group decides. */
-	tabbable?: () => boolean;
+	/** Its place in the group, which a screen reader reads out and which decides
+	 *  whether Tab stops here. Null for a radio outside a group. */
+	position?: () => RadioPosition | null;
 }
 
 export class CheckableHost implements ReactiveController {
@@ -52,24 +54,29 @@ export class CheckableHost implements ReactiveController {
 		const { host, options } = this;
 		if (import.meta.env?.DEV) setState(host, 'labeled', host.internals.labels.length > 0);
 		if (host.decorative) {
-			for (const name of ['role', 'aria-checked', 'aria-disabled', 'aria-required', 'tabindex']) host.removeAttribute(name);
+			for (const name of ['role', 'aria-checked', 'aria-disabled', 'aria-required', 'aria-posinset', 'aria-setsize', 'tabindex']) host.removeAttribute(name);
 			this._appliedLabel = setOwnedAttribute(host, 'aria-label', '', this._appliedLabel);
 			return;
 		}
 		host.setAttribute('role', options.role);
 		host.setAttribute('aria-checked', options.checked?.() ?? String(host.checked));
 		this._appliedLabel = setOwnedAttribute(host, 'aria-label', options.label(), this._appliedLabel);
-		this._flag('aria-disabled', host.disabled);
+		this._write('aria-disabled', host.disabled || undefined);
 		// Of a radio it is the group that is required, not the option.
-		this._flag('aria-required', host.required && options.role !== 'radio');
+		this._write('aria-required', (host.required && options.role !== 'radio') || undefined);
+		const position = options.position?.();
+		if (options.position) {
+			this._write('aria-posinset', position?.posInSet);
+			this._write('aria-setsize', position?.setSize);
+		}
 		// A disabled control is not in the tab order, as a native one is not.
-		const tabbable = !host.disabled && !host.noTab && options.tabbable?.() !== false;
+		const tabbable = !host.disabled && !host.noTab && position?.tabbable !== false;
 		host.setAttribute('tabindex', tabbable ? '0' : '-1');
 	}
 
-	private _flag(name: string, on: boolean): void {
-		if (on) this.host.setAttribute(name, 'true');
-		else this.host.removeAttribute(name);
+	private _write(name: string, value: true | number | undefined): void {
+		if (value === undefined) this.host.removeAttribute(name);
+		else this.host.setAttribute(name, String(value));
 	}
 
 	private get _inert(): boolean {

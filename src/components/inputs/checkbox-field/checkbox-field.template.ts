@@ -22,6 +22,7 @@ export function checkboxFieldTemplate(component: NLDDCheckboxField): TemplateRes
 					name=${component.name || nothing}
 					value=${component.value}
 					accessible-label=${stripBold(component.label) || nothing}
+					@input=${(e: Event) => e.stopPropagation()}
 					@change=${component._handleChange}
 				></nldd-checkbox>
 			</span>
