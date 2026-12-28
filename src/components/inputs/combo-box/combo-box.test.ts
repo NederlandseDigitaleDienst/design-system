@@ -750,6 +750,15 @@ describe('nldd-combo-box – allow-custom', () => {
 		expect(el.value).toBe('');
 	});
 
+	it('does not choose a disabled option typed in full with allow-custom', async () => {
+		el = await withOption();
+		el.allowCustom = true;
+		el.querySelector<HTMLElement & { disabled: boolean }>('nldd-menu-item')!.disabled = true;
+		await waitForUpdate(el);
+		await typeAndEnter(el, 'Nederland');
+		expect(el.value).toBe('Nederland');
+	});
+
 	it('commits a non-matching typed value on Enter with allow-custom', async () => {
 		el = await withOption();
 		el.allowCustom = true;
