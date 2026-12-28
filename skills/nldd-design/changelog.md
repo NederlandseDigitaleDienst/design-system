@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.35.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.1...v0.35.2) (2026-12-28)
+
 ### Highlights
 
 - **A long number in readable groups.** `format` on `nldd-text-field` shows an IBAN as `NL91 ABNA 0417 1643 00` and submits it without the spaces. See Added.
