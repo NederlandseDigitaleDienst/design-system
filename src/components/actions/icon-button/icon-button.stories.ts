@@ -170,6 +170,14 @@ export default {
 				defaultValue: { summary: false },
 			},
 		},
+		name: {
+			control: 'text',
+			description: 'Naam die de knop meestuurt als hij het formulier verstuurt (alleen met type="submit")',
+		},
+		value: {
+			control: 'text',
+			description: 'Waarde die onder name wordt meegestuurd; zonder name gebeurt er niets',
+		},
 		type: {
 			control: 'select',
 			options: ['button', 'submit', 'reset'],
@@ -225,6 +233,8 @@ export default {
 		tooltipTiming: 'delay',
 		expanded: false,
 		loading: false,
+		name: '',
+		value: '',
 		type: 'button',
 		href: '',
 		target: '',
@@ -233,7 +243,7 @@ export default {
 	},
 };
 
-const Template = ({ appearance, size, width, text, icon, expandable, popupType, accessibleLabel, accessibleDescription, hideLgText, loadingText, shortcut, shortcutMac, shortcutWindows, shortcutLinux, tooltipTiming, expanded, loading, type, href, target, download, disabled }: Record<string, any>) => html`
+const Template = ({ appearance, size, width, text, icon, expandable, popupType, accessibleLabel, accessibleDescription, hideLgText, loadingText, shortcut, shortcutMac, shortcutWindows, shortcutLinux, tooltipTiming, expanded, loading, name, value, type, href, target, download, disabled }: Record<string, any>) => html`
 	<nldd-icon-button
 		appearance=${appearance}
 		size=${size}
@@ -253,6 +263,8 @@ const Template = ({ appearance, size, width, text, icon, expandable, popupType, 
 		tooltip-timing=${tooltipTiming || nothing}
 		?expanded=${expanded}
 		?loading=${loading}
+		name=${name || nothing}
+		value=${value || nothing}
 		type=${type}
 		href=${href || nothing}
 		target=${target || nothing}
