@@ -416,6 +416,27 @@ describe('nldd-text-field – format', () => {
 		expect(el.value).toBe('NL 91');
 	});
 
+	it('says that a format has a letter or a digit, and nothing about one it can use', async () => {
+		const { el } = await field('format="NL## ####"');
+		expect(el.matches(':state(format-with-letter-or-digit)')).toBe(true);
+		el.format = '#### ####';
+		await waitForUpdate(el);
+		expect(el.matches(':state(format-with-letter-or-digit)')).toBe(false);
+	});
+
+	it('keeps a # that someone types', async () => {
+		const { el, input } = await field('format="##-##"');
+		type(input, '1#-23');
+		expect(el.value).toBe('1#23');
+	});
+
+	it('names the length that is wrong, over the pattern', async () => {
+		const { el } = await field('format="#### ##" minlength="6" maxlength="6" pattern="[0-9]{4}[A-Z]{2}" value="1234"');
+		expect(el.validationMessage).toBe('Gebruik minimaal 6 tekens');
+		el.value = '1234ABC';
+		expect(el.validationMessage).toBe('Gebruik maximaal 6 tekens');
+	});
+
 	it('changes nothing without a format', async () => {
 		const { el, input } = await field('pattern="[a-z ]+" maxlength="8"');
 		expect(input.getAttribute('maxlength')).toBe('8');

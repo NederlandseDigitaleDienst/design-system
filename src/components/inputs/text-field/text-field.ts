@@ -40,7 +40,9 @@ import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { textFieldStyles } from './text-field.styles.js';
 import { textFieldTemplate } from './text-field.template.js';
+import { nlddTextFieldTranslations } from './text-field.i18n.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
+import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
@@ -77,7 +79,7 @@ function nativeMessage(value: string, pattern: string): string {
 }
 
 @customElement('nldd-text-field')
-export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
+export class NLDDTextField extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddTextFieldTranslations))) {
 
 	static override shadowRootOptions = {
 		...LitElement.shadowRootOptions,
@@ -194,6 +196,7 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('keyboard') || changed.has('type')) this._syncKeyboardConflict();
+		if (changed.has('format')) setState(this, 'format-with-letter-or-digit', !!this.format?.includes('#') && !this._hasFormat);
 		if (changed.has('width')) {
 			const w = this.width;
 			if (w && w !== 'full' && CSS.supports('width', w)) {
@@ -227,7 +230,8 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 		return !this._hasFormat;
 	}
 
-	/** The value in a text: without spaces and without the separators of the format. */
+	/** The value in a text: without spaces and without the separators of the format.
+	 *  A typed `#` stays: in a format it stands for a character, so it is no separator. */
 	private _clean(text: string): string {
 		return [...text].filter((char) => !/\s/.test(char) && (char === '#' || !this.format.includes(char))).join('');
 	}
@@ -287,13 +291,18 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 			return this.required ? { flags: { valueMissing: true }, message: nativeMessage('', '') } : null;
 		}
 		const flags: ValidityStateFlags = {};
-		if (this.pattern && nativeMessage(value, this.pattern)) flags.patternMismatch = true;
-		if (typeof this.minlength === 'number' && value.length < this.minlength) flags.tooShort = true;
-		if (typeof this.maxlength === 'number' && value.length > this.maxlength) flags.tooLong = true;
-		if (!Object.keys(flags).length) return null;
-		// The browser words a length only after typing in a native input, so all
-		// three take the message of a pattern, here one that no value matches.
-		return { flags, message: nativeMessage(value, '(?!)') };
+		let message = this.pattern ? nativeMessage(value, this.pattern) : '';
+		if (message) flags.patternMismatch = true;
+		// A length says more than the pattern it breaks, so its message wins.
+		if (typeof this.minlength === 'number' && value.length < this.minlength) {
+			flags.tooShort = true;
+			message = this._t('components.text-field.too-short-error-text', { min: this.minlength });
+		}
+		if (typeof this.maxlength === 'number' && value.length > this.maxlength) {
+			flags.tooLong = true;
+			message = this._t('components.text-field.too-long-error-text', { max: this.maxlength });
+		}
+		return message ? { flags, message } : null;
 	}
 
 	/** Enter submits the form this field belongs to, the way the browser would

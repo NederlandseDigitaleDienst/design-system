@@ -36823,6 +36823,19 @@
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
               }
+            },
+            {
+              "kind": "field",
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "attribute": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/translations-mixin.ts"
+              }
             }
           ],
           "attributes": [
@@ -37048,6 +37061,18 @@
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
               }
+            },
+            {
+              "name": "translations",
+              "type": {
+                "text": "Partial<T>"
+              },
+              "default": "{}",
+              "fieldName": "translations",
+              "inheritedFrom": {
+                "name": "withTranslations",
+                "module": "src/utilities/translations-mixin.ts"
+              }
             }
           ],
           "mixins": [
@@ -37058,6 +37083,10 @@
             {
               "name": "FormAssociated",
               "module": "/src/utilities/form-associated-mixin.js"
+            },
+            {
+              "name": "withTranslations",
+              "module": "/src/utilities/translations-mixin.js"
             }
           ],
           "superclass": {

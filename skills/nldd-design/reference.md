@@ -2545,6 +2545,7 @@ A switch toggle with an inline label for use in forms.
 
 - `text-field-button-size-no-effect`: The button in the `button` slot has a size of its own, but the field sets it: `sm` in a field of `md`, `xs` in one of `sm`. Leave the size off the button.
 - `text-field-format-invalid`: `format` needs a `#` for each character, such as `#### ##`; without one the field ignores it.
+- `text-field-format-separator-invalid`: `format` has a letter or a digit, which could be part of the value, so the field ignores it. Write a `#` for each character of the value, also for one that is always the same.
 - `text-field-needs-type` (hint): Set the `type` that fits, `email` or `tel`, which brings the right keyboard and validation.
 - `text-field-no-keyboard-with-type`: `keyboard` contradicts `type`, which already raises a keyboard of its own. Drop one of the two.
 
@@ -2575,6 +2576,7 @@ A switch toggle with an inline label for use in forms.
 | `disabled` | `boolean` | Disabled state |
 | `accessible-description` | `string` | A description in words, read after the name, role and state, as `aria-description` would. Extra information, never the name: a button with only an icon still needs its `accessible-label`. Not shown; prefer `accessible-described-by` to text that is on the page. That one wins when it finds an element, as `aria-describedby` wins from `aria-description`. |
 | `accessible-described-by` | `string` | IDs of elements whose text describes this control, separated by spaces, as `aria-describedby` takes them. Looked up in the tree of this element and handed to the control inside, where an `aria-describedby` on the host would not reach. Read after the name, role and state, after the help and error text of an nldd-form-field. Looked up again on each render and when focus comes in, so an element added later counts from then on. |
+| `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
 
 **Slots**
 

@@ -29,6 +29,7 @@ import { nlddSearchFieldTranslations } from '../components/inputs/search-field/s
 import { nlddSliderTranslations } from '../components/inputs/slider/slider.i18n.js';
 import { nlddStepperTranslations } from '../components/inputs/stepper/stepper.i18n.js';
 import { nlddSwatchPickerItemTranslations } from '../components/inputs/swatch-picker/swatch-picker.i18n.js';
+import { nlddTextFieldTranslations } from '../components/inputs/text-field/text-field.i18n.js';
 import { nlddTimeFieldTranslations } from '../components/inputs/time-field/time-field.i18n.js';
 import { nlddTimePickerTranslations } from '../components/inputs/time-picker/time-picker.i18n.js';
 import { nlddTokenFieldTranslations } from '../components/inputs/token-field/token-field.i18n.js';
@@ -98,6 +99,7 @@ export const nl = {
 	...nlddSliderTranslations,
 	...nlddStepperTranslations,
 	...nlddSwatchPickerItemTranslations,
+	...nlddTextFieldTranslations,
 	...nlddTimeFieldTranslations,
 	...nlddTimePickerTranslations,
 	...nlddTokenFieldTranslations,
