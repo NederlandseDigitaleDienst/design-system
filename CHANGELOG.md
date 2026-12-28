@@ -29,6 +29,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **The icon `brain` is redrawn.**
 - **The pattern "Contentpagina" is now "Artikelpagina"**, because it is about a page to read, and almost every page has content. On the website `/patronen/content-page/` sends you on to `/patronen/article-page/`, and in the skill `patterns/content-page.md` is `patterns/article-page.md`.
 - **The 26 patterns are about 40% shorter.** They now lead with the choice to make and why it helps the user. What a component does by itself is on the page of that component, and code your app has to write is together under "Gedrag dat je zelf schrijft".
 - **`nldd-combo-box` and `nldd-token-field` put the best match first while you type**, and Enter picks it: the option itself, then the ones that start with the text, then the rest. "guinee" and Enter chose "Equatoriaal-Guinee" when that came before "Guinee". Groups and dividers keep their place, and with `no-filter` the order is still yours. The same goes for `filter()` on an `nldd-menu`.
