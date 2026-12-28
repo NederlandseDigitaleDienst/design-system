@@ -208,7 +208,7 @@ export const tabBarItemStyles = css`
 	:host([variant="icon-and-text"][size="lg"]) {
 		--_tab-bar-item-block-padding: var(--primitives-space-8);
 		--_tab-bar-item-inline-padding: var(--primitives-space-8);
-		--_tab-bar-item-gap: var(--primitives-space-2);
+		--_tab-bar-item-gap: var(--semantics-buttons-lg-is-stacked-gap);
 		--_tab-bar-item-font: var(--primitives-font-body-xxs-medium-flat);
 		--_tab-bar-item-icon-size: var(--semantics-buttons-md-is-icon-only-icon-size);
 	}

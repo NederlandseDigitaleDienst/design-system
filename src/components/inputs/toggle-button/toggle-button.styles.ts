@@ -99,6 +99,7 @@ export const toggleButtonStyles = css`
 		--_toggle-button-font: var(--semantics-buttons-lg-primary-text-font);
 		--_toggle-button-icon-size: var(--semantics-buttons-lg-icon-size);
 		--_toggle-button-icon-only-icon-size: var(--primitives-space-28);
+		--_toggle-button-stacked-gap: var(--semantics-buttons-lg-is-stacked-gap);
 		--_toggle-button-stacked-text-font: var(--primitives-font-body-xxs-medium-flat);
 	}
 
@@ -309,7 +310,7 @@ export const toggleButtonStyles = css`
 	:host([size="lg"]:not([variant])) .toggle-button.has-icon:has(.toggle-button__text) {
 		width: auto;
 		padding: var(--primitives-space-8);
-		gap: var(--primitives-space-2);
+		gap: var(--_toggle-button-stacked-gap);
 		flex-direction: column;
 	}
 

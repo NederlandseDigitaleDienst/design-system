@@ -1357,6 +1357,7 @@
 	--semantics-buttons-sm-gap: var(--primitives-space-4);
 	--semantics-buttons-md-gap: var(--primitives-space-6);
 	--semantics-buttons-lg-gap: var(--primitives-space-6);
+	--semantics-buttons-lg-is-stacked-gap: var(--primitives-space-0);
 
 	--semantics-buttons-xs-icon-size: var(--primitives-space-16);
 	--semantics-buttons-sm-icon-size: var(--primitives-space-18);
