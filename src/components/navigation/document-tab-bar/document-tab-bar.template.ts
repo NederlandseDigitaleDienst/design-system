@@ -8,7 +8,7 @@ import './../../content/tooltip/tooltip.js';
 
 export function documentTabBarTemplate(component: NLDDDocumentTabBar): TemplateResult {
 	const hasOverflow = component._overflowCount > 0;
-	const label = component.accessibleLabel || 'Tabbladen';
+	const ariaLabel = component.accessibleLabel || 'Tabbladen';
 	const isNavigation = component.navigation;
 
 	// Overflow button: aria-controls is intentionally omitted. The menu sits
@@ -19,7 +19,7 @@ export function documentTabBarTemplate(component: NLDDDocumentTabBar): TemplateR
 	const inner = html`
 		<div class="document-tab-bar__items"
 			role=${isNavigation ? nothing : 'tablist'}
-			aria-label=${isNavigation ? nothing : label}
+			aria-label=${isNavigation ? nothing : ariaLabel}
 		>
 			<slot @slotchange=${component._onSlotChange}></slot>
 		</div>
@@ -46,7 +46,7 @@ export function documentTabBarTemplate(component: NLDDDocumentTabBar): TemplateR
 	return html`
 		${isNavigation
 			? html`<nav class="document-tab-bar"
-					aria-label=${label}
+					aria-label=${ariaLabel}
 				>${inner}</nav>`
 			: html`<div class="document-tab-bar">${inner}</div>`}
 		<div class="document-tab-bar__polite-announcer"
@@ -75,7 +75,7 @@ export function documentTabBarItemTemplate(component: NLDDDocumentTabBarItem): T
 		: component.text;
 	// A short tab takes its name from the text it shows (WCAG 2.5.3), and the
 	// full text, hidden from view, describes it.
-	const name = component._isShort ? nothing : tooltipText;
+	const ariaLabel = component._isShort ? nothing : tooltipText;
 	const description = component._isShort ? 'full-text' : nothing;
 
 	const tabContent = html`
@@ -102,7 +102,7 @@ export function documentTabBarItemTemplate(component: NLDDDocumentTabBarItem): T
 				role=${isNavigation ? nothing : 'tab'}
 				aria-current=${isNavigation && component.selected ? 'page' : nothing}
 				aria-selected=${!isNavigation ? (component.selected ? 'true' : 'false') : nothing}
-				aria-label=${name}
+				aria-label=${ariaLabel}
 				aria-describedby=${description}
 				tabindex=${tabindex}
 				@click=${component._handleClick}
@@ -111,7 +111,7 @@ export function documentTabBarItemTemplate(component: NLDDDocumentTabBarItem): T
 				type="button"
 				role="tab"
 				aria-selected=${component.selected ? 'true' : 'false'}
-				aria-label=${name}
+				aria-label=${ariaLabel}
 				aria-describedby=${description}
 				tabindex=${tabindex}
 				@click=${component._handleClick}

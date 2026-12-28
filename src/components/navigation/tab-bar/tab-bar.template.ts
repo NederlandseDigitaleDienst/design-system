@@ -5,7 +5,7 @@ import '../../content/icon/icon.js';
 import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 
 export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
-	const label = component.accessibleLabel || 'Tabs';
+	const ariaLabel = component.accessibleLabel || 'Tabs';
 	const isNavigation = component.navigation;
 
 	// The overflow button sits beside the tablist and not in it: a tablist may
@@ -14,7 +14,7 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 		<div class="tab-bar__box">
 			<div class="tab-bar__items"
 				role=${isNavigation ? nothing : 'tablist'}
-				aria-label=${isNavigation ? nothing : label}
+				aria-label=${isNavigation ? nothing : ariaLabel}
 			>
 				<slot @slotchange=${component._onSlotChange}></slot>
 			</div>
@@ -58,7 +58,7 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 	if (isNavigation) {
 		return html`
 			<nav class="tab-bar"
-				aria-label=${label}
+				aria-label=${ariaLabel}
 			>
 				${itemsContainer}
 			</nav>
@@ -83,7 +83,7 @@ export function tabBarItemTemplate(component: NLDDTabBarItem): TemplateResult {
 		? '-1'
 		: component.current || component._isFallbackFocusable ? '0' : '-1';
 	const isIconVariant = component._effectiveVariant === 'icon';
-	const label = component.accessibleLabel || nothing;
+	const ariaLabel = component.accessibleLabel || nothing;
 	/* The icon and icon-and-text variants reserve an icon area; fill it with a
 	 * placeholder whenever the consumer provided no icon. */
 	const showPlaceholder = isIconVariant || component._effectiveVariant === 'icon-and-text';
@@ -112,7 +112,7 @@ export function tabBarItemTemplate(component: NLDDTabBarItem): TemplateResult {
 				aria-current=${isNavigation && component.current ? 'page' : nothing}
 				aria-selected=${!isNavigation ? (component.current ? 'true' : 'false') : nothing}
 				aria-disabled=${isDisabled ? 'true' : nothing}
-				aria-label=${label}
+				aria-label=${ariaLabel}
 				tabindex=${tabindex}
 				@click=${component._handleClick}
 			>${content}</a>
@@ -124,7 +124,7 @@ export function tabBarItemTemplate(component: NLDDTabBarItem): TemplateResult {
 				role="tab"
 				aria-selected=${component.current ? 'true' : 'false'}
 				aria-disabled=${isDisabled ? 'true' : nothing}
-				aria-label=${label}
+				aria-label=${ariaLabel}
 				tabindex=${tabindex}
 				@click=${component._handleClick}
 			>${content}</button>

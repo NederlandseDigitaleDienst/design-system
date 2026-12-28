@@ -38,7 +38,7 @@ export function template(this: NLDDIconButton) {
 	// The shortcut joins the name the way nldd-menu-item announces it
 	// ("Presentatiemodus Alt P"); the tooltip only shows it.
 	const baseLabel = [this.accessibleLabel || this.text, shortcutLabel(this)].filter(Boolean).join(' ');
-	const label = [baseLabel, linkHint].filter(Boolean).join(', ') || nothing;
+	const ariaLabel = [baseLabel, linkHint].filter(Boolean).join(', ') || nothing;
 	const content = renderContent(this);
 
 	// Tooltip text: accessible-label always, or text when not visible (non-lg).
@@ -90,7 +90,7 @@ export function template(this: NLDDIconButton) {
 					rel=${resolvedRel || nothing}
 					download=${this.download ?? nothing}
 					aria-disabled=${this.disabled ? 'true' : nothing}
-					aria-label=${label}
+					aria-label=${ariaLabel}
 					aria-haspopup=${this.popupType || nothing}
 					aria-expanded=${ariaExpanded}
 					aria-busy=${ariaBusy}
@@ -113,7 +113,7 @@ export function template(this: NLDDIconButton) {
 				type=${this.type}
 				?disabled=${this.disabled}
 				aria-disabled=${this.disabled ? 'true' : nothing}
-				aria-label=${label}
+				aria-label=${ariaLabel}
 				aria-haspopup=${this.popupType || nothing}
 				aria-expanded=${ariaExpanded}
 				aria-busy=${ariaBusy}

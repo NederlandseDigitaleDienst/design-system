@@ -109,7 +109,7 @@ function renderPicker(component: NLDDDateField): TemplateResult | typeof nothing
  * go on setting one label and one id without knowing about periods.
  */
 function renderInput(component: NLDDDateField, text: string, index: number): TemplateResult {
-	const label = component.range
+	const ariaLabel = component.range
 		? [component._fieldLabel, component._t(index > 0
 			? 'components.date-field.range-to-lowercase-label'
 			: 'components.date-field.range-from-lowercase-label')].join(', ')
@@ -125,7 +125,7 @@ function renderInput(component: NLDDDateField, text: string, index: number): Tem
 			?readonly=${component.readonly}
 			?required=${component.required}
 			autocomplete=${index === 0 ? (component.autocomplete || nothing) : nothing}
-			aria-label=${label || nothing}
+			aria-label=${ariaLabel || nothing}
 			aria-invalid=${component.invalid ? 'true' : nothing}
 			@keydown=${(e: KeyboardEvent) => component._handleInputKeydown(e, index)}
 			@input=${(e: Event) => component._handleInput(e, index)}

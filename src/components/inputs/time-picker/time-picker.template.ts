@@ -62,14 +62,14 @@ function renderSelectionValue(
 	component: NLDDTimePicker,
 	column: 'hours' | 'minutes',
 	value: number | null,
-	label: string,
+	ariaLabel: string,
 ): TemplateResult {
 	const numbers = column === 'hours' ? component._hours : component._minutes;
 	return html`
 		<span class="time-picker__value"
 			role="spinbutton"
 			tabindex="0"
-			aria-label=${label}
+			aria-label=${ariaLabel}
 			aria-valuenow=${value ?? nothing}
 			aria-valuemin=${numbers[0] ?? nothing}
 			aria-valuemax=${numbers[numbers.length - 1] ?? nothing}

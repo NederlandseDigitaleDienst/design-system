@@ -28,7 +28,7 @@ export function template(
 		? (popupType ? 'false' : nothing)
 		: String(expanded);
 	const ariaCurrent = current ?? nothing;
-	const label = accessibleLabel || nothing;
+	const ariaLabel = accessibleLabel || nothing;
 	// accessible-label replaces the content as the link's name, so the link hint
 	// goes into it; otherwise the hint follows the content in a hidden span.
 	const linkLabel = accessibleLabel ? [accessibleLabel, linkHint].filter(Boolean).join(', ') : nothing;
@@ -57,7 +57,7 @@ export function template(
 			aria-checked=${control === 'checkbox' ? String(checked) : nothing}
 			aria-expanded=${ariaExpanded}
 			aria-current=${ariaCurrent}
-			aria-label=${label}
+			aria-label=${ariaLabel}
 			?disabled=${disabled}
 			tabindex=${actionTabindex ?? nothing}
 		>${content}</button>`;
