@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, onTestFinished, vi } from 'vitest';
 import '../../status-and-feedback/badge/badge.js';
 import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
@@ -948,10 +948,15 @@ describe('nldd-toolbar – re-measures on a width change', () => {
 	// before the font, a tab bar in the toolbar-with-actions pattern took 310px
 	// and went into the menu; with the font it is 292px and fits.
 	it('measures again once the fonts have loaded, for an item that went into the menu', async () => {
+		// From outside the item: a font changes no attribute the item could see.
+		const font = document.createElement('style');
+		font.textContent = '#wide { width: 400px }';
+		document.head.append(font);
+		onTestFinished(() => font.remove());
 		el = await fixture(`
 			<nldd-toolbar accessible-label="Balk" style="width: 300px">
 				<nldd-toolbar-item slot="start" priority="1">
-					<span id="wide" style="display: inline-block; width: 400px">Weergave</span>
+					<span id="wide" style="display: inline-block">Weergave</span>
 					<nldd-menu-item slot="overflow" text="Weergave"></nldd-menu-item>
 				</nldd-toolbar-item>
 				<nldd-toolbar-item slot="end" priority="2">
@@ -966,7 +971,7 @@ describe('nldd-toolbar – re-measures on a width change', () => {
 		expect(wide.hidden).toBe(true);
 
 		// What the font does: the hidden item would be narrow enough now.
-		(el.querySelector('#wide') as HTMLElement).style.width = '120px';
+		font.textContent = '#wide { width: 120px }';
 		await frames(10);
 		expect(wide.hidden).toBe(true);
 
@@ -1111,20 +1116,60 @@ describe('nldd-toolbar – met een tab-bar', () => {
 		expect(state().tabs.hidden).toBe(false);
 	});
 
-	// An ordinary control does not narrow along: its own width tells. In the
-	// menu it has none, so there only the text can.
-	it('measures again when the text of a button changes, in the bar and in the menu', async () => {
+	// An ordinary control does not narrow along: its own width tells. Hidden it
+	// has none, so the item says that something in it changed.
+	it.each([
+		['text', (button: Element) => button.setAttribute('text', 'Zoeken')],
+		['icon', (button: Element) => button.removeAttribute('start-icon')],
+	])('shows a button again when a shorter %s makes it fit', async (what, shorten) => {
 		const toolbar = await mount(900);
 		const { action } = state();
 		const button = action.querySelector('nldd-button')!;
-		const word = 'Zoeken in alle aanvragen en dossiers van alle teams en alle jaren van de dienst';
-		button.setAttribute('text', word.repeat(2));
+		if (what === 'icon') button.setAttribute('start-icon', 'search');
+		else button.setAttribute('text', 'Zoeken in alle aanvragen');
 		await frames(14);
-		expect(action.hidden).toBe(true);
-		button.setAttribute('text', 'Zoeken');
+		const room = [...el.querySelectorAll('nldd-toolbar-item')].reduce((sum, item) => sum + item.getBoundingClientRect().width, 0);
+		// Just too narrow for both.
+		for (let width = Math.ceil(room) + 40; !action.hidden; width -= 4) {
+			toolbar.style.width = `${width}px`;
+			await frames(3);
+		}
+		shorten(button);
 		await frames(14);
 		expect(action.hidden).toBe(false);
-		expect(toolbar.isConnected).toBe(true);
+	});
+
+	it('shows an element of the app again when its text gets shorter', async () => {
+		const toolbar = await mount(900);
+		const { action } = state();
+		const own = document.createElement('span');
+		own.textContent = 'Zoeken in alle aanvragen en dossiers';
+		action.querySelector('nldd-button')!.replaceWith(own);
+		await frames(14);
+		toolbar.style.width = `${state().tabs.getBoundingClientRect().width + 120}px`;
+		await frames(14);
+		expect(action.hidden).toBe(true);
+		own.firstChild!.nodeValue = 'Zoek';
+		await frames(14);
+		expect(action.hidden).toBe(false);
+	});
+
+	it('measures once for a change in a hidden item, and not for its menu item', async () => {
+		const toolbar = await mount(120) as HTMLElement & { _measureSteps: () => unknown };
+		const { tabs, action } = state();
+		expect([tabs.hidden, action.hidden]).toEqual([true, true]);
+		const measure = vi.spyOn(toolbar, '_measureSteps');
+		action.querySelector('nldd-menu-item')!.setAttribute('text', 'Zoek');
+		await frames(14);
+		expect(measure).not.toHaveBeenCalled();
+		action.querySelector('nldd-button')!.setAttribute('text', 'Zoeken in alles');
+		tabs.querySelector('nldd-tab-bar-item')!.setAttribute('text', 'Alle aanvragen en dossiers');
+		await frames(14);
+		const calls = measure.mock.calls.length;
+		expect(calls).toBeGreaterThan(0);
+		expect(calls).toBeLessThanOrEqual(2);
+		await frames(14);
+		expect(measure).toHaveBeenCalledTimes(calls);
 	});
 
 	it('haalt alles terug als er weer ruimte is', async () => {

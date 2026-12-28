@@ -241,10 +241,6 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 						// menu-item). The overflow menu holds a clone, so re-sync it —
 						// otherwise the clone freezes at its state when it was made.
 						needsMenuResync = true;
-					} else if (m.attributeName === 'text' && el.closest?.('nldd-toolbar-item[hidden]')) {
-						// An item in the menu has no width for the size observer to
-						// report, and with a shorter text it may fit again.
-						needsRebuild = true;
 					}
 					// Otherwise a visible control changed (e.g. nldd-segmented-control-item)
 					// — no toolbar work needed.
