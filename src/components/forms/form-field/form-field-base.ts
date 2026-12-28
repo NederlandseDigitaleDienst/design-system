@@ -8,7 +8,7 @@ import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { sameItems } from '../../../utilities/same-items.js';
 import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
-import { stripBold } from '../../../utilities/query-mark.js';
+import { stripBold } from '../../../utilities/markdown-bold.js';
 import { contributeInputDescribedBy, withdrawInputDescribedBy } from '../../../utilities/described-by-mixin.js';
 import { internalsOf, setState, styleValueState } from '../../../utilities/element-state.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';

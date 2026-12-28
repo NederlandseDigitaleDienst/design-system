@@ -1,6 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDRadioButtonField } from './radio-button-field.js';
-import { renderBold } from '../../../utilities/query-mark.js';
+import { renderBold } from '../../../utilities/markdown-bold.js';
 import '../radio-button/radio-button.js';
 
 export function radioButtonFieldTemplate(component: NLDDRadioButtonField): TemplateResult {

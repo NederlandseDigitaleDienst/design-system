@@ -1,7 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import type { NLDDCheckboxField } from './checkbox-field.js';
-import { renderBold, stripBold } from '../../../utilities/query-mark.js';
+import { renderBold, stripBold } from '../../../utilities/markdown-bold.js';
 import '../checkbox/checkbox.js';
 
 // The `<label>` names the control in every browser. The name is on it as well,

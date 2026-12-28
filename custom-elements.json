@@ -68349,6 +68349,66 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/markdown-bold.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "renderBold",
+          "return": {
+            "type": {
+              "text": "TemplateResult | string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string | null"
+              }
+            }
+          ],
+          "description": "Renders text with `**bold**` markdown segments as `<b>` elements.\nReturns the original string when no markers are present (cheap path)."
+        },
+        {
+          "kind": "function",
+          "name": "stripBold",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string | null"
+              }
+            }
+          ],
+          "description": "The text of `**bold**` markdown without its markers, for an accessible name."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "renderBold",
+          "declaration": {
+            "name": "renderBold",
+            "module": "src/utilities/markdown-bold.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "stripBold",
+          "declaration": {
+            "name": "stripBold",
+            "module": "src/utilities/markdown-bold.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/markdown-escape.ts",
       "declarations": [
         {
@@ -70527,42 +70587,6 @@
       "declarations": [
         {
           "kind": "function",
-          "name": "renderBold",
-          "return": {
-            "type": {
-              "text": "TemplateResult | string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "text",
-              "type": {
-                "text": "string | null"
-              }
-            }
-          ],
-          "description": "Renders text with `**bold**` markdown segments as `<b>` elements.\nReturns the original string when no markers are present (cheap path)."
-        },
-        {
-          "kind": "function",
-          "name": "stripBold",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "text",
-              "type": {
-                "text": "string | null"
-              }
-            }
-          ],
-          "description": "The text of `**bold**` markdown without its markers, for an accessible name."
-        },
-        {
-          "kind": "function",
           "name": "renderQueryMark",
           "return": {
             "type": {
@@ -70594,22 +70618,6 @@
         }
       ],
       "exports": [
-        {
-          "kind": "js",
-          "name": "renderBold",
-          "declaration": {
-            "name": "renderBold",
-            "module": "src/utilities/query-mark.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "stripBold",
-          "declaration": {
-            "name": "stripBold",
-            "module": "src/utilities/query-mark.ts"
-          }
-        },
         {
           "kind": "js",
           "name": "renderQueryMark",

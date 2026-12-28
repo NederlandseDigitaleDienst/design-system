@@ -38,7 +38,7 @@ import { FormAssociated, type FormValue } from '../../../utilities/form-associat
 import { radioButtonFieldStyles } from './radio-button-field.styles.js';
 import { radioButtonFieldTemplate } from './radio-button-field.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { stripBold } from '../../../utilities/query-mark.js';
+import { stripBold } from '../../../utilities/markdown-bold.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import type { RadioPosition } from '../../../utilities/radio-position.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';

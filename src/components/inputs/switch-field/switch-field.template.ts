@@ -1,6 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDSwitchField } from './switch-field.js';
-import { renderBold, stripBold } from '../../../utilities/query-mark.js';
+import { renderBold, stripBold } from '../../../utilities/markdown-bold.js';
 import '../switch/switch.js';
 
 // The `<label>` names the control in every browser. The name is on it as well,
