@@ -1,6 +1,9 @@
 # Adres
 
-Een postcode en een huisnummer wijzen samen één adres in Nederland aan. Vraag die 2, zoek de straat en de plaats erbij op en laat zien wat je vond. Kan iemand ook in een ander land wonen, vraag dan eerst het land. Weet je het adres al, omdat iemand is ingelogd, vraag het dan niet maar laat het zien. Het patroon is een deel van een [formulier](/patronen/form/), in welke vorm dat ook is.
+Met een postcode en een huisnummer vind je één adres in Nederland. Vraag die 2, zoek de straat en de plaats erbij op en laat zien wat je vond. Het patroon is een deel van een [formulier](/patronen/form/).
+
+- Weet je het adres al, [laat het dan zien](#adres-al-bekend) in plaats van het te vragen.
+- Kan het adres in het buitenland zijn, [vraag dan eerst het land](#adres-in-het-buitenland).
 
 ## Compositie
 
@@ -17,19 +20,17 @@ nldd-form-section
        └─ nldd-form-field              "Plaats", autocomplete="address-level2"
 ```
 
-Is het land niet Nederland, dan staan er onder het land 3 velden: "Straat en huisnummer", "Postcode", optioneel, en "Plaats".
-
 <!-- voorbeeld: Standaard -->
 
 ## Waarom zo
 
-**Vraag de postcode en het huisnummer, en zoek de rest op.** Iemand hoeft de straat en de plaats dan niet te typen. De 2 vakken staan in een [`nldd-form-field-row`](/componenten/form-field-row/), elk zo breed als het antwoord. De rij heeft geen label, want de kop erboven zegt al waar het over gaat.
+**Vraag alleen de postcode en het huisnummer.** Iemand hoeft de straat en de plaats dan niet te typen.
 
-**De toevoeging hoort bij het huisnummer.** "12a" en "12-2" passen in één vak, en de hulptekst zegt dat. Een apart vak voor de toevoeging blijft bij de meeste mensen leeg. Horen er bij een huisnummer zonder toevoeging meer adressen, zeg dat dan in de hulptekst: "Bij huisnummer 12 horen meer adressen. Vul de toevoeging in, zoals 12a."
+**Vraag de toevoeging in hetzelfde vak als het huisnummer.** "12a" en "12-2" passen er allebei in. Een apart vak blijft bij de meeste mensen leeg. Horen er bij een huisnummer meer adressen, zeg dat dan in de hulptekst: "Bij huisnummer 12 horen meer adressen. Vul de toevoeging in, zoals 12a."
 
-**Accepteer elke notatie van de postcode.** `1234ab`, `1234 AB` en `1234 ab` zijn dezelfde postcode, zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren). Het gevonden adres toont hem zoals hij hoort. Zo ziet iemand dat het goed is gekomen, zonder een melding over het formaat.
+**Accepteer elke notatie van de postcode.** `1234ab`, `1234 AB` en `1234 ab` zijn dezelfde postcode. Het gevonden adres toont hem zoals hij hoort, dus een melding is niet nodig. Zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren).
 
-**Het adres komt als één antwoord terug in de samenvatting.** Als "Voorbeeldstraat 12, 1234 AB Voorbeeldstad", en niet als een postcode en een huisnummer, zie de [samenvatting](/patronen/form-summary/). Zo controleert iemand het adres zelf, en niet de 2 gegevens waarmee het gevonden is.
+**Toon het adres in de [samenvatting](/patronen/form-summary/) als één antwoord.** Schrijf "Voorbeeldstraat 12, 1234 AB Voorbeeldstad". Iemand controleert dan het adres zelf, en niet de gegevens waarmee je het vond.
 
 ## Adres gevonden
 
@@ -37,11 +38,9 @@ Zijn de postcode en het huisnummer ingevuld, dan staat het adres eronder:
 
 <!-- voorbeeld: Gevonden -->
 
-**Laat zien wat je vond, onder de rij.** Zodra de postcode en het huisnummer allebei een waarde hebben die kan, neemt het gevonden adres de plaats van de hulptekst in. Iemand ziet dan of het klopt, op de plek waar die net typte. De focus blijft waar hij was. Zet het adres vet: het is een antwoord, geen uitleg.
+**Laat het adres zien op de plek van de hulptekst.** Iemand ziet dan of het klopt, op de plek waar die net typte. Verplaats de focus niet.
 
-**Geef achter het gevonden adres altijd een weg om het te wijzigen.** Meestal zit een fout in wat iemand typte, en dan helpt het om de invoer te verbeteren. Maar het register zegt niet altijd hetzelfde als de bewoner. Een dorp valt er onder de naam van een grotere plaats, of een straat heeft een nieuwe naam die er nog niet in staat.
-
-**Wijzigen is een knop, geen link.** Hij opent velden op dezelfde pagina en gaat nergens heen: een [`nldd-button`](/componenten/button/) achter het adres, `size="xs"` en `appearance="accent-transparent"`. Een klik zet Straat en Plaats onder de rij, ingevuld met wat er gevonden is, haalt de hulptekst weg en zet de focus op Straat. Iemand past dan alleen aan wat niet klopt.
+**Geef altijd een weg om het adres te wijzigen.** Een register klopt niet altijd: een straat kan een nieuwe naam hebben die er nog niet in staat. Een klik op "Wijzigen" toont de velden Straat en Plaats, ingevuld met wat je vond. Zet de focus dan op Straat.
 
 ## Niets gevonden
 
@@ -49,7 +48,7 @@ Hoort er bij de postcode en het huisnummer geen adres, dan komen er twee velden 
 
 <!-- voorbeeld: NietGevonden -->
 
-**Vindt de opzoeking niets, laat iemand dan de straat en de plaats zelf invullen.** Zeg in de hulptekst wat er gebeurde, en zet de velden Straat en Plaats onder de rij. Het is geen fout. Geen veld wordt `invalid`, en het formulier gaat door. Een register loopt soms achter op een nieuw huis, en een melding die het formulier tegenhoudt, houdt dan iemand tegen die gelijk heeft. Haal de 2 velden weer weg zodra een volgende opzoeking wel iets vindt. Werkt de opzoeking niet, door een storing, doe dan hetzelfde als wanneer hij niets vindt.
+**Laat iemand de straat en de plaats dan zelf invullen.** Zeg in de hulptekst wat er gebeurde, maar maak er geen fout van. Een register loopt soms achter op een nieuw huis, en een foutmelding houdt dan iemand tegen die gelijk heeft. Doe hetzelfde als de opzoeking door een storing niet werkt. Haal de 2 velden weer weg zodra een volgende opzoeking wel iets vindt.
 
 ## Adres in het buitenland
 
@@ -57,11 +56,11 @@ Met een ander land dan Nederland is er geen opzoeking, en staan er andere velden
 
 <!-- voorbeeld: Buitenland -->
 
-**Kan het adres in het buitenland zijn, vraag dan eerst het land.** Het land bepaalt welke velden er komen. Bij Nederland zijn dat de postcode en het huisnummer, met de opzoeking. Bij elk ander land zijn het de straat en het huisnummer in één veld, de postcode en de plaats, zonder opzoeking. Kent je dienst alleen een Nederlands adres, laat het land dan weg.
+**Vraag eerst het land.** Dat bepaalt welke velden er komen. Buiten Nederland zijn dat "Straat en huisnummer", "Postcode" en "Plaats". Kent je dienst alleen Nederlandse adressen, laat het land dan weg.
 
-**Zet het land in een [`nldd-combo-box`](/componenten/combo-box/), met Nederland als standaard.** Typen is sneller dan zoeken in een lange lijst, zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren). Nederland staat vooraf gekozen, want daar woont het grootste deel van de mensen die het formulier invullen.
+**Laat iemand het land typen, met Nederland als standaard.** Typen in een [`nldd-combo-box`](/componenten/combo-box/) is sneller dan zoeken in een lange lijst. Zijn maar een paar landen mogelijk, zet dan alleen die erin. Iemand hoort dan niet pas na het versturen dat het land niet kan.
 
-**Stel aan een buitenlands adres geen eisen aan het formaat.** Elk land schrijft de postcode anders, en niet elk land heeft er een. Daarom is de postcode optioneel en heeft hij geen validation list. Beperkt je dienst het adres tot een paar landen, zet dan alleen die landen in de lijst. Dan hoeft niemand pas na het versturen te horen dat het land niet kan.
+**Stel geen eisen aan de buitenlandse postcode.** Elk land schrijft hem anders, en niet elk land heeft er een. Maak het veld optioneel.
 
 ## Adres al bekend
 
@@ -69,10 +68,19 @@ Staat het adres al vast, dan is het tekst en geen vraag:
 
 <!-- voorbeeld: Bekend -->
 
-**Weet je het adres al, vraag het dan niet.** Na inloggen staat het adres vaak al in een basisregistratie. Laat het zien als tekst, met eronder wat iemand kan doen als het niet klopt, zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#invoer-en-formulieren). Mag iemand een ander adres opgeven, zoals een postadres, dan is dat een eigen vraag, met de rij van hierboven.
+**Zeg eronder wat iemand kan doen als het niet klopt.** Hoe dat werkt, staat bij [start](/patronen/form-start/). Mag iemand een ander adres opgeven, zoals een postadres, dan is dat een eigen vraag.
 
 ## Toegankelijkheid
 
-Wat de rij zelf regelt: de labels van de 2 vakken, en de hulptekst als beschrijving. Een rij zonder label geeft die beschrijving aan het eerste veld, dus een schermlezer leest het gevonden adres voor bij de postcode. Als het adres verschijnt, meldt hij het niet. Wie na het huisnummer verder gaat, hoort het pas terug in de samenvatting. De knop Wijzigen hoort bij de beschrijving, dus een schermlezer leest "Wijzigen" achter het adres voor.
+Zet de juiste `autocomplete` op de velden, zodat de browser ze kan invullen:
 
-Wat jij nog moet doen: `autocomplete="postal-code"` op de postcode en `autocomplete="address-level2"` op de plaats. Bij een buitenlands adres komt daar `autocomplete="country"` op het land en `autocomplete="address-line1"` op de straat en het huisnummer bij. Voor het huisnummer en de straat los bestaat geen waarde. `address-line1` is de straat en het huisnummer samen, dus laat het daar weg.
+| Veld | `autocomplete` |
+|---|---|
+| Postcode | `postal-code` |
+| Plaats | `address-level2` |
+| Land | `country` |
+| Straat en huisnummer in één veld | `address-line1` |
+
+Voor een huisnummer of een straat apart bestaat geen waarde. Laat `autocomplete` daar weg.
+
+Een schermlezer meldt het gevonden adres niet zodra het verschijnt. Hij leest het voor als beschrijving van het veld Postcode, en het staat later in de samenvatting.
