@@ -883,6 +883,10 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 * or a value was just committed.
 	 */
 	private _commitValue(value: string, refocus = true): void {
+		// Let go of the option before the choice hides it: Safari 27.3 crashes on
+		// a hidden active descendant while something reads its accessibility tree.
+		this._activeOption = null;
+		setActiveDescendant(this._input, null);
 		this._addValue(value);
 		this._resetInputText();
 		this._closeMenu();

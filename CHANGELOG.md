@@ -21,6 +21,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **Choosing an option in `nldd-token-field` with the mouse no longer crashes Safari.** Since 0.35.1 the page reloaded on a choice, and then stopped with "A problem repeatedly occurred", for people with software that reads the page, such as a screen reader. Choosing with the keyboard worked.
 - **The button in a small `nldd-text-field` stands in the middle.** With `size="sm"` it was 1.5px too low.
 
 ## [0.35.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.0...v0.35.1) (2026-12-28)
