@@ -16,7 +16,7 @@ import { basename, dirname, join } from 'node:path';
 import { breakingFor, reportedNames, tagsIn, withRead } from './breaking.js';
 import { IMPORT_EXTENSIONS, missingImports } from './imports.js';
 import { isInConflict, lockedFor, lockedVersions, lockfileCommand, runQuietly } from './lockfiles.js';
-import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, raisePins } from './pins.js';
+import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, escapeRegExp, raisePins } from './pins.js';
 import { countPlaces, placesPerRule } from './places.js';
 import { BUILT_IN_RULES } from './rule-data.js';
 import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, SCRIPT_EXTENSIONS, STRING_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS, applyBaseline, inBuildDirectory, isBuiltScript, openProject, readBaseline, relativePath } from './project.js';
@@ -61,7 +61,7 @@ function stillNaming(data, root, { stillNamed: places = [], oldNames = [] }) {
 		} catch {
 			return false;
 		}
-		return oldNames.some((name) => new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(text)) || (text.match(/nldd-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).some((tag) => !(tag in data.tags));
+		return oldNames.some((name) => new RegExp(`(?<![\\w-])${escapeRegExp(name)}(?![\\w-])`).test(text)) || (text.match(/nldd-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).some((tag) => !(tag in data.tags));
 	});
 }
 

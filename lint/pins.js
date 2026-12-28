@@ -68,7 +68,7 @@ export function rangeAllows(range, version) {
 	return { allows: sets.some((set) => set.every(([first, past]) => compareParts(first, wanted) <= 0 && compareParts(wanted, past) < 0)), ...(lowest.some((part) => part > 0) && { lowest: lowest.join('.') }) };
 }
 
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const lineOf = (source, offset) => source.slice(0, offset).split('\n').length;
 
