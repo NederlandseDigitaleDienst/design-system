@@ -6,7 +6,7 @@
 
 # Patroon: applicatie
 
-Een applicatie gebruik je als bezoekers tijdens een taak vaak tussen verschillende views moeten wisselen, bijvoorbeeld om gegevens te bekijken, vergelijken of bewerken. De applicatieopzet brengt die views samen in één omgeving. Daarmee kan ze verschillende soorten pagina’s vervangen; een [artikelpagina](article-page.md) toont juist de details op het laagste niveau van een website.
+Kies een applicatie als mensen tijdens een taak vaak tussen views wisselen, bijvoorbeeld om gegevens te bekijken, te vergelijken en te bewerken. Alle views staan dan in één omgeving naast elkaar. Komen bezoekers vooral om te lezen, bouw dan een website met losse pagina's op de [paginaopbouw](page-structure.md).
 
 ## Compositie
 
@@ -536,21 +536,13 @@ nldd-sheet                                    het detail van een rij, in de docu
 </nldd-sheet>
 ```
 
-Een rij opent het dossier in een sheet, want het detail hoeft hier niet altijd in beeld te staan. Zou dat wel zo zijn, dan was het een derde paneel: de inspector.
+## Navigatie
 
-## Waarom zo
+**Zet de secties in de hoofdwerkbalk.** Links staan ze in een [`nldd-tab-bar`](../../nldd-design/reference.md#nldd-tab-bar), zodat je kunt wisselen, hoe diep je ook in de structuur zit. Rechts staat het account, met een [menu](menu-from-a-button.md) voor profiel, instellingen en uitloggen.
 
-**De shell staat om alles heen, de split views zitten erin.** De [`nldd-shell`](../../nldd-design/reference.md#nldd-shell) zet de achtergrond en bepaalt wie er scrollt: het document, of elk paneel apart. Daarbinnen komen de split views, en elk paneel daarin is een pagina.
+**Toon in de zijbalk de structuur binnen de gekozen sectie.** Meestal is één niveau genoeg. Is er een tweede, zoals mappen met lijsten erin, gebruik dan ook de secundaire zijbalk. Zijn er nog meer niveaus, dan navigeer je verder in de hoofdinhoud.
 
-**Twee werkbalken, twee bereiken.** Wat voor het hele scherm geldt, hangt in de hoofdwerkbalk, een balk om de panelen heen: een [`nldd-bar-split-view`](../../nldd-design/reference.md#nldd-bar-split-view) met die balk in een eigen slot en de split view in `slot="main"`. Zet je de hoofdwerkbalk in een paneel, dan scrolt hij mee met de inhoud van dat ene paneel en geldt hij niet meer voor het scherm. Wat over de inhoud van één paneel gaat, zoals hier "Nieuw dossier" en het filter boven de lijst, krijgt juist wel een eigen [`nldd-toolbar`](../../nldd-design/reference.md#nldd-toolbar) in dat paneel. Zo blijft de hoofdwerkbalk hetzelfde terwijl je van scherm wisselt, en verhuist de andere mee met wat je aan het doen bent. Geef de hoofdwerkbalk een [`nldd-container`](../../nldd-design/reference.md#nldd-container) met padding, want de bar split view zet die zelf niet.
-
-**Op kleine schermen hoort de hoofdwerkbalk onderaan.** Dat is bijna altijd een telefoon, en daar ligt de bovenkant buiten het bereik van een duim. Geef de [`nldd-bar-split-view`](../../nldd-design/reference.md#nldd-bar-split-view) daarom een eigen balk met `hide-above="sm"`, op een plek ná `slot="main"` in de HTML. Die onderste krijgt ook `size="lg"`, waarmee de [`nldd-tab-bar`](../../nldd-design/reference.md#nldd-tab-bar) en de knoppen hun label onder het icoon zetten in plaats van ernaast. Een [`nldd-button`](../../nldd-design/reference.md#nldd-button) met tekst wordt daar een [`nldd-icon-button`](../../nldd-design/reference.md#nldd-icon-button) met dezelfde tekst als label: even groot om aan te raken, een stuk smaller, en je leest nog steeds wat de knop doet. Zo passen de secties en de acties naast elkaar op één rij. Dat is meteen de reden voor een eigen balk en niet één verschoven paneel: op zo’n scherm veranderen ook de knoppen.
-
-**Een statusmelding staat boven de hoofdwerkbalk.** Is er iets dat iedereen in de applicatie moet weten, zoals een storing, gepland onderhoud of dat dit een testomgeving is, zet dan een [`nldd-status-bar`](../../nldd-design/reference.md#nldd-status-bar) als eerste in de [`nldd-bar-split-view`](../../nldd-design/reference.md#nldd-bar-split-view), met `slot="status-bar"`. Hij gaat over de hele dienst en niet over één paneel, en staat daarom niet in de pagina van een paneel. Ook op een telefoon, waar de hoofdwerkbalk onderaan staat, blijft hij bovenaan.
-
-**Wat verborgen wordt, blijft bereikbaar met een terugknop.** Op een kleiner scherm valt het paneel weg waar je vandaan kwam, en zonder weg terug zit je vast in het paneel dat overblijft. Geef de titelbalk van een paneel daarom een `back-text` met de naam van dat vorige paneel. De split view bepaalt zelf wanneer de knop nodig is en verbergt hem anders. Gaat iemand terug naar een paneel dat er niet naast staat, zet dan `empty` op het paneel dat in beeld is, of ga naar een adres waar dat zo is.
-
-Wat je schrijft, hangt af van waar de knop heen gaat:
+**Geef elk paneel een weg terug.** Op een smal scherm valt het paneel weg waar je vandaan kwam. De split view toont de terugknop alleen als die nodig is. Waar de knop heen gaat, bepaalt wat je schrijft:
 
 | De knop gaat naar | Schrijf |
 |---|---|
@@ -558,35 +550,34 @@ Wat je schrijft, hangt af van waar de knop heen gaat:
 | een vorige pagina in dit paneel, met een eigen adres | `back-text` en `back-in-pane` |
 | een vorige stap in dit paneel, die ook in de HTML staat | `parent` op de [`nldd-page`](../../nldd-design/reference.md#nldd-page) |
 
-De laatste twee blijven staan, ook als het paneel ervoor in beeld is.
+**Zeg het als een paneel nog leeg is.** Staat er "Kies een dossier" in de hoofdinhoud, zet dan `empty` op dat paneel. Een telefoon toont dan de lijst. Doe hetzelfde als iemand teruggaat naar die lijst.
 
-**Links de secties, in het midden zoeken, rechts het account.** In de hoofdwerkbalk staat links een [`nldd-tab-bar`](../../nldd-design/reference.md#nldd-tab-bar) met de secties van de applicatie, zodat je daartussen kunt wisselen hoe diep je ook in de structuur zit. Rechts staat het account, met daarachter een [menu bij een knop](menu-from-a-button.md): profiel, instellingen, uitloggen, en wat er verder over de applicatie zelf gaat. De zijbalk eronder toont dan de structuur binnen de gekozen sectie, niet nog een keer de secties zelf. Wat er verder in de balk hoort en hoe hij overloopt, staat in [werkbalk met acties](toolbar-with-actions.md).
+**De naam van de applicatie hoeft niet in beeld.** Hij kost altijd ruimte, terwijl de browsertab hem al noemt. Wil je hem toch tonen, zet hem dan in de hoofdwerkbalk of de zijbalk.
 
-**Zoeken is een veld zodra het scherm breed genoeg is.** Een [`nldd-search-field`](../../nldd-design/reference.md#nldd-search-field) in `slot="center"` zegt zelf wat je ermee kunt en scheelt een klik, waar een knop eerst nog iets moet openen. Geef het veld mee hoe het mag meebewegen, `min-width="240px" width="33%" max-width="480px"`, dan houdt het in een brede balk maat en schuift het in een smallere mee. Daaronder gaat die ruimte ten koste van de inhoud, dus op md staat er een knop en op een klein scherm een icoonknop. Dat zijn drie balken die elkaar per breekpunt aflossen, elk met `hide-below` en `hide-above`, en verder gelijk: de secties links, het account rechts.
+## Werkbalken
 
-**De naam van de applicatie hoeft niet direct zichtbaar gemaakt te worden.** Een titel of een logo kost ruimte die continu in gebruik is, en zegt wat de tab, de URL en de bookmark al zeggen tegen iemand die hier elke dag komt. Wil je de naam toch tonen, dan kan dat zowel in de hoofdwerkbalk als in de zijbalk.
+**Scheid acties voor het hele scherm van acties voor één paneel.** De hoofdwerkbalk staat om de panelen heen, in een [`nldd-bar-split-view`](../../nldd-design/reference.md#nldd-bar-split-view), en blijft gelijk als je van view wisselt. Acties voor één paneel, zoals "Nieuw dossier" of een filter boven de lijst, staan in een eigen werkbalk in dat paneel. Hoe je een werkbalk vult, staat bij [werkbalk met acties](toolbar-with-actions.md).
 
-**Twee lagen navigatie: een primaire en een secundaire zijbalk.** Heeft de structuur binnen een sectie zelf weer een niveau, zoals mappen met daarin lijsten, dan zet je het bovenste niveau in `slot="primary-sidebar"` en het niveau eronder in `slot="secondary-sidebar"`. De navigation split view geeft zelf de juiste van de twee als eerste op zodra de ruimte krap wordt. Eén niveau is genoeg voor de meeste schermen, en dan gebruik je alleen de primaire. Daarboven komt er geen derde zijbalk bij: zijn er meer niveaus, dan navigeer je verder in de hoofdinhoud zelf, met `back-in-pane` op de titelbalk van dat paneel.
+**Zet de hoofdwerkbalk op een telefoon onderaan.** Daar kun je er met je duim bij. De knoppen zijn er ook anders: een icoon met het label eronder, zodat de secties en de acties op één rij passen. Maak er daarom een eigen balk voor.
 
-**Elk paneel is een gewone pagina met secties.** De [`nldd-page`](../../nldd-design/reference.md#nldd-page) staat zelf in het slot van de split view, met zijn `slot` erop. Wat in een pagina geldt, geldt hier ook: één sectie per inhoudsblok, een titel met `heading-level`. Moet de inhoud uitlijnen met de balk erboven, neem dan een [`nldd-container`](../../nldd-design/reference.md#nldd-container). Zegt een paneel nog niets, zoals "Kies een dossier" voordat er een gekozen is, zet er dan `empty` op: op een telefoon toont de split view dan de lijst ervoor.
+**Toon een zoekveld zodra er ruimte voor is.** Een veld laat zien dat je kunt zoeken en scheelt een klik. Op een middelgroot scherm wordt het een knop, en op een telefoon een knop met een icoon.
 
-**De titelbalk van een paneel wijst naar de kop in de inhoud.** Met `collapse-anchor` op de [`nldd-top-title-bar`](../../nldd-design/reference.md#nldd-top-title-bar) en dezelfde tekst op een [`nldd-title`](../../nldd-design/reference.md#nldd-title) in de sectie blijft de balk stil zolang de kop in beeld staat, en neemt die de titel over zodra je eroverheen scrolt. De balk verbergt zijn eigen titel dan voor een schermlezer, dus de woorden moeten gelijk zijn.
+**Zet een statusmelding boven alles.** Een storing of gepland onderhoud gaat over de hele dienst, niet over één paneel. De [`nldd-status-bar`](../../nldd-design/reference.md#nldd-status-bar) blijft ook op een telefoon bovenaan.
 
-**Een inspector staat er altijd, een sheet komt als je hem nodig hebt.** Hoort het detail bij het scherm en kijk je er de hele tijd naar, dan is dat een derde paneel, de inspector. Hoeft het er niet altijd te staan, zoals hier, dan open je het in een [`nldd-sheet`](../../nldd-design/reference.md#nldd-sheet): die schuift over de lijst en laat die staan. Zet hem in de document-root en niet in een paneel, zie [bewerken in een sheet](edit-in-a-sheet.md).
+## Panelen
 
-**Zeg welk paneel de hoofdinhoud draagt, met `landmarks="page"`.** Een document heeft één `main`, één banner en één contentinfo, dus een [`nldd-page`](../../nldd-design/reference.md#nldd-page) in een paneel houdt die niet vanzelf: die wordt een sectie zonder landmarks. Welk paneel de hoofdinhoud is, weet alleen de applicatie, dus dat zet je er zelf op. Geef de andere panelen een `accessible-label`, dan zijn het benoemde regio's waar een schermlezergebruiker naartoe kan springen, met een naam die zegt wat erin staat.
+**Kies tussen een inspector en een sheet.** Kijk je steeds naar het detail, zet het dan in een vast paneel: de inspector. Heb je het alleen af en toe nodig, open het dan in een [`nldd-sheet`](../../nldd-design/reference.md#nldd-sheet), zoals in dit voorbeeld. Zie ook [bewerken in een sheet](edit-in-a-sheet.md).
 
-**Elk paneel heeft een titelbalk, maar het scherm heeft één `h1`.** Een [`nldd-top-title-bar`](../../nldd-design/reference.md#nldd-top-title-bar) rendert standaard een `h1`. Geef de titelbalk van een paneel naast de hoofdinhoud daarom `heading-level="2"`.
+**Bouw elk paneel als een gewone pagina.** Het heeft een titelbalk, secties en koppen. Geef de titelbalk en de kop in de inhoud dezelfde tekst en verbind ze met `collapse-anchor`. De titel staat dan niet dubbel in beeld, en blijft staan als je scrolt.
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het verbergen van panelen die niet meer passen, de terugknop naar het paneel dat daarbij verdween, en de rollen en namen van de landmarks in de pagina die de hoofdinhoud draagt.
+De split view weet niet welk paneel de hoofdinhoud is. Zorg daarom zelf voor:
 
-Wat jij nog moet doen: `landmarks="page"` op dat ene paneel, een `accessible-label` op de andere, een `heading-level` op elke titelbalk naast de hoofdinhoud, en een [`nldd-skip-link`](../../nldd-design/reference.md#nldd-skip-link) bovenaan als er navigatie voor de inhoud staat.
-
-## Gezien in
-
-Elke applicatie op dit designsysteem begint zo. De twee dingen die het vaakst ontbreken zijn `landmarks="page"`, waardoor een scherm twee keer `main` aanbiedt of geen enkele keer, en het kopniveau van de titelbalk in het tweede paneel.
+- `landmarks="page"` op het paneel met de hoofdinhoud, en alleen daar. Zonder dat heeft het scherm geen `main`
+- een `accessible-label` op de andere panelen, zodat iemand met een schermlezer weet waar die heen springt
+- één `h1` per scherm: geef de titelbalk van de andere panelen `heading-level="2"`
+- een [`nldd-skip-link`](../../nldd-design/reference.md#nldd-skip-link) bovenaan, als er navigatie voor de inhoud staat
 
 ## Regels
 
