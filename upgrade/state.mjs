@@ -2,7 +2,7 @@
  * What a pull request of the action remembers between runs. It is a block at the end of its
  * text, hidden in a comment: the version the project came from and the one it goes to, the places an agent
  * went through, how the site builds, up to which version someone went through the breaking changes, the files
- * an agent added, the findings that wait for the design system, with their text, and a hash of what the
+ * an agent added, the values that gave way to the default branch, the findings that wait for the design system, with their text, and a hash of what the
  * action wrote, so a run that has nothing else to say leaves the text to the team.
  * A later release continues the pull request from there. Compressed, because the text of a pull
  * request has a limit and the list of a large project would take half of it.
@@ -22,6 +22,8 @@ const MARK = 'nldd-upgrade-state';
 const BLOCK = new RegExp(`<!-- ${MARK} ([A-Za-z0-9+/=]+) -->`, 'g');
 
 export const stateBlock = (state) => `<!-- ${MARK} ${gzipSync(JSON.stringify(state)).toString('base64')} -->`;
+
+const isText = (value) => typeof value === 'string';
 
 const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
@@ -57,7 +59,7 @@ export function readState(written) {
 	const block = [...body.matchAll(BLOCK)].at(-1)?.[1];
 	if (!block) return {};
 	try {
-		const { from, to, read, places, site, added, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		const { from, to, read, places, site, added, lost, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
 		return {
 			...(VERSION.test(from) && { from }),
 			...(RELEASE.test(to) && { to }),
@@ -65,6 +67,7 @@ export function readState(written) {
 			...(places && typeof places === 'object' && { places }),
 			...(typeof site?.build === 'string' && typeof site.site === 'string' && { site: { build: site.build, site: site.site } }),
 			...(Array.isArray(added) && { added: added.filter((file) => typeof file === 'string').slice(0, MAX_ADDED) }),
+			...(Array.isArray(lost) && { lost: lost.filter((one) => isText(one?.file) && Array.isArray(one.path) && one.path.every(isText)).map(({ file, path }) => ({ file, path })).slice(0, MAX_ADDED) }),
 			...(/^[0-9a-f]{16}$/.test(text) && { text }),
 			...(Array.isArray(pending) && { pending: pending.map(asFinding).filter(Boolean) }),
 		};
@@ -107,7 +110,6 @@ export const hasNew = (counts, before = {}) => Object.entries(countedAs(before, 
 /** Whether a breaking change waits that no rule finds and no one went through: the command holds it against `read`. */
 export const hasUnread = ({ breaking }) => breaking.touching.some(({ open }) => open);
 
-const isText = (value) => typeof value === 'string';
 const isPlaces = (value) => Array.isArray(value) && value.every(({ rule, places }) => isText(rule) && Array.isArray(places) && places.every(({ file }) => isText(file)));
 
 /** What the action reads of the result of the command, next to `format`. Without one of these it would go on and be wrong. */

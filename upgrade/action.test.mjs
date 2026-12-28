@@ -492,11 +492,19 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		}), 'Dependabot');
 		run();
 		assert.deepEqual(JSON.parse(show(BRANCH, 'package.json')), { name: 'app', scripts: { bouw: 'astro', nieuw: 'node nieuw.js' }, dependencies: { '@nldd/design-system': `^${version}`, lit: '^3.0.0' } });
-		assert.match(state().prs[0].body, /staat nu wat `main` heeft:\n> - `package\.json`: `scripts\.bouw`\n/);
+		const gaveWay = /staat er wat `main` heeft:\n> - `package\.json`: `scripts\.bouw`\n/;
+		assert.match(state().prs[0].body, gaveWay);
+		assert.doesNotMatch(state().prs[0].body, /De lockfile is die van/, 'there is none');
+		run();
+		assert.match(state().prs[0].body, gaveWay, 'a later run still says so');
+		assert.doesNotMatch(state().prs[0].body, /gaf een conflict/);
+		commit(BRANCH, 'package.json', manifest((parsed) => (parsed.scripts.bouw = 'vite')), 'Toch vite');
+		run();
+		assert.doesNotMatch(state().prs[0].body, /scripts\.bouw/, 'until the team put it back');
 	});
 
 	it('goes on where the default branch removed a lockfile that changed on the branch', () => {
-		const { run, commit, git } = world();
+		const { run, state, commit, git } = world();
 		commit('main', 'package-lock.json', () => '{}\n', 'Een lockfile');
 		run();
 		commit(BRANCH, 'package-lock.json', () => '{ "lockfileVersion": 3 }\n', 'Een nieuwe lockfile');
@@ -505,6 +513,8 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		run();
 		assert.throws(() => git('cat-file', '-e', `${BRANCH}:package-lock.json`));
 		assert.equal(git('cat-file', '-t', `${BRANCH}:pnpm-lock.yaml`), 'blob');
+		assert.match(state().prs[0].body, /weggehaald, en dat blijft zo:\n> - `package-lock\.json`/);
+		assert.doesNotMatch(state().prs[0].body, /De lockfile is die van/);
 		run();
 	});
 

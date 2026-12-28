@@ -92,12 +92,16 @@ if ! push; then
 	fi
 fi
 
+# What gave way to the default branch in this run, and in an earlier one as long as the team did not put it back.
+[ -f "$TOOLS/settled.json" ] || echo '{"lost": [], "removed": [], "relocked": false}' > "$TOOLS/settled.json"
+jq '.lost // []' "$TOOLS/state.json" | "$NODE" "$ACTION/manifest.mjs" standing "$PROJECT" "origin/$BASE" > "$TOOLS/lost.json"
+
 # The pull requests of Dependabot and Renovate that do the same as this one, without the fixes.
 duplicates="$(gh pr list --repo "$REPOSITORY" --state open --json number,title,author --jq '[.[] | select(.author.login | test("dependabot|renovate")) | select(.title | contains("@nldd/design-system")) | .number]')"
 jq --null-input --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDINGS" --argjson duplicates "$duplicates" \
 	--slurpfile added "$TOOLS/added.json" --slurpfile held "$TOOLS/held.json" \
-	--argjson lost "$(cat "$TOOLS/lost.json" 2> /dev/null || echo '[]')" --argjson stale "$(cat "$TOOLS/stale.json" 2> /dev/null || echo '[]')" \
-	'{lost: $lost, stale: $stale, added: $added[0], held: $held[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
+	--slurpfile settled "$TOOLS/settled.json" --slurpfile lost "$TOOLS/lost.json" --argjson stale "$(cat "$TOOLS/stale.json" 2> /dev/null || echo '[]')" \
+	'$settled[0] + {lost: ($settled[0].lost + $lost[0] | unique), stale: $stale, added: $added[0], held: $held[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
 # A run that changed nothing can still have something to say: the team worked the list, or merged the default
 # branch. When it has not, also after a push, the text stays as it is, with what the team ticked and wrote in it.
 if [ -n "$number" ] && [ "$BLOCKED" = "$was_blocked" ] && [ "$("$NODE" "$ACTION/body.mjs" "$TOOLS" same)" = true ]; then

@@ -53,11 +53,18 @@ export function lockfileCommand(directory, root, mode = 'lockfile') {
 	}
 }
 
+/** The line that says why a package manager stopped. npm ends with where its log is, and starts with a code. */
+export function causeIn(output) {
+	const lines = output.split('\n').map((line) => line.replace(/^\s*npm (?:error|ERR!)\s?/, 'error ').trim()).filter((line) => line && line !== 'error' && !/complete log of this run|^error (?:code|errno|syscall|path) |_logs|npm-debug/i.test(line));
+	const cause = lines.find((line) => /\berror\b|\berr_/i.test(line)) ?? lines.at(-1) ?? '';
+	return cause.replace(/^error:?\s+/i, '').slice(0, 300);
+}
+
 /** Runs a command and says how it went, in one line: a failed install is something to report, not to stop on. */
 export function runQuietly(command, args, cwd) {
 	try {
 		return { ok: true, output: execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }) };
 	} catch (error) {
-		return { ok: false, error: String(error.stderr || error.message).trim().split('\n').slice(-1)[0] };
+		return { ok: false, error: causeIn(`${error.stderr ?? ''}\n${error.stdout ?? ''}`) || causeIn(error.message) };
 	}
 }

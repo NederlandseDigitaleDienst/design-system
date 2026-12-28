@@ -62,6 +62,7 @@ describe('what a pull request of the action remembers', () => {
 		const { pending } = readState(stateBlock({ from: '0.16.0', pending: [written, { title: 3 }, null, 'tekst'] }));
 		assert.deepEqual(pending, [{ fingerprint: fingerprintOf(written.title), title: written.title, body: 'Tekst.', blocking: false, namesApp: false }]);
 		assert.deepEqual(readState(stateBlock({ pending: 'alles', site: { build: ['rm'], site: 'dist' }, places: null })), {});
+		assert.deepEqual(readState(stateBlock({ lost: [{ file: 'package.json', path: ['scripts', 'bouw'], meer: 1 }, { file: 3, path: [] }, null, { file: 'a', path: 'b' }] })), { lost: [{ file: 'package.json', path: ['scripts', 'bouw'] }] });
 		const bomb = gzipSync(Buffer.alloc(32 * 1024 * 1024)).toString('base64');
 		assert.deepEqual(readState(`<!-- nldd-upgrade-state ${bomb} -->`), {});
 	});

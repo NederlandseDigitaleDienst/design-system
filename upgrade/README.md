@@ -41,6 +41,7 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`
 - `site`: hoe de site bouwt
 - `added`: de bestanden die een agent toevoegde
+- `lost`: de waarden in een `package.json` waar de standaardbranch voorging, zolang het team ze niet terugzette
 - `text`: een hash van wat de action schreef. Verandert er niets en zegt een run hetzelfde, dan blijft de tekst staan, met wat het team erin afvinkte
 - `pending`: de bevindingen die wachten, met hun tekst en met `seen`, de datum van de versie waarin ze het laatst gevonden zijn
 

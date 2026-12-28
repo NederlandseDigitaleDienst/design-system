@@ -37,7 +37,7 @@ function versionSection({ notRaised, lockfiles }) {
 	return [
 		'## De versie',
 		'',
-		...stale.map(({ file, command, error, skipped }) => `- \`${file}\`: **niet bijgewerkt**. Draai \`${command}\`${error && !skipped ? ` (${error})` : ''}`),
+		...stale.map(({ file, command, error, skipped }) => `- \`${file}\`: **niet bijgewerkt**. Draai \`${command}\`${error && !skipped ? `. De fout: \`${error.replaceAll('`', '')}\`` : ''}`),
 		...notRaised.map(({ file, line, text, reason }) => `- \`${file}:${line}\`: \`${text}\` is niet aangepast, ${WHY_LEFT[reason]}`),
 	];
 }
@@ -190,13 +190,16 @@ function renderedSection({ rendered }) {
 
 const staleOf = ({ lockfiles }) => lockfiles.filter(({ ok }) => !ok).length;
 
+/** The versions someone still has to raise. A range such as `workspace:*` is what the project chose, so that one is done. */
+const heldBack = ({ notRaised }) => notRaised.filter(({ reason }) => reason !== 'range').length;
+
 /** The breaking changes no rule finds and no one went through yet. */
 const unreadChanges = ({ breaking }) => breaking.touching.filter(({ open }) => open).length;
 
 /** That this can be merged as it is, or nothing. Without the version it came from, no one knows which breaking changes it passed. */
 function readyLine(result) {
 	const { source, rendered } = choicesIn(result);
-	const left = source + rendered + countPlaces(result.undecided) + staleOf(result) + result.fixed.stillNamed.length + unreadChanges(result);
+	const left = source + rendered + countPlaces(result.undecided) + staleOf(result) + heldBack(result) + result.fixed.stillNamed.length + unreadChanges(result);
 	return left === 0 && result.from ? `- **Klaar om te mergen** als jullie checks slagen. De linter van ${result.to} vindt niets meer dat bij deze upgrade hoort.` : undefined;
 }
 
@@ -215,6 +218,8 @@ function summaryLines(result) {
 	if (ready) lines.push(ready);
 	if (!result.from) lines.push(`- **Het project stond al op ${result.to}.** Welke brekende wijzigingen het onderweg tegenkwam, staat hier dus niet. Met \`--from <oude versie>\` staan ze er wel.`);
 	if (stale > 0) lines.push(`- **${plural(stale, 'lockfile is', 'lockfiles zijn')} niet bijgewerkt.** Zie "De versie".`);
+	const held = heldBack(result);
+	if (held > 0) lines.push(`- **${plural(held, 'versie is', 'versies zijn')} niet opgehoogd.** Dat moet met de hand. Zie "De versie".`);
 	if (choices.source > 0) lines.push(`- **${plural(choices.source, 'plek vraagt', 'plekken vragen')} om een keuze.** Ze staan onder "Nog te doen".`);
 	if (choices.rendered > 0) lines.push(`- **${plural(choices.rendered, 'plek vraagt', 'plekken vragen')} om een keuze in de draaiende app.** Ze staan onder "Op de draaiende pagina".`);
 	if (open > 0) lines.push(`- **${plural(open, 'plek', 'plekken')} kan de linter niet beslissen in de bron.** Kijk dat na in de draaiende app.`);

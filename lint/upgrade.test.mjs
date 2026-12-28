@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createLinter } from './linter.js';
 import { loadData, resolveSeverities } from './rule-data.js';
 import { lintProject } from './session.js';
-import { lockfileCommand } from './lockfiles.js';
+import { causeIn, lockfileCommand } from './lockfiles.js';
 import { compareVersions, raisePins } from './pins.js';
 import { breakingFor, reportedNames, withRead } from './breaking.js';
 import { upgradeProject, withRendered } from './upgrade.js';
@@ -316,6 +316,25 @@ describe('nldd upgrade', () => {
 		assert.match(report, /`dist\/index\.html:1`: `0\.20\.0` is niet aangepast, want dit bestand komt uit een build/);
 	});
 
+	it('is not ready while a version has to be raised by hand', async () => {
+		const { result } = await upgrade(project({ ...files, 'page.html': '' }), { breaking: {} });
+		assert.match(formatReport(result), /Klaar om te mergen/);
+		const held = (...reasons) => formatReport({ ...result, notRaised: reasons.map((reason, line) => ({ file: 'a.html', line, text: '0.20.0', reason })) });
+		for (const reason of ['not-utf8', 'file-hash', 'other-hash', 'record-stays', 'ambiguous', 'built']) {
+			assert.doesNotMatch(held(reason), /Klaar om te mergen/, reason);
+			assert.match(held(reason), /^# [^\n]*\n\n- \*\*1 versie is niet opgehoogd\.\*\*/, reason);
+		}
+		assert.match(held('range'), /Klaar om te mergen/, 'a range such as workspace:* is what the project chose');
+	});
+
+	it('says why a package manager stopped, and not where its log is', () => {
+		const npm = 'npm error code ERESOLVE\nnpm error ERESOLVE unable to resolve dependency tree\nnpm error\nnpm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-debug-0.log\n';
+		assert.equal(causeIn(npm), 'ERESOLVE unable to resolve dependency tree');
+		assert.equal(causeIn(npm.replaceAll('npm error', 'npm ERR!')), 'ERESOLVE unable to resolve dependency tree');
+		assert.equal(causeIn(' ERR_PNPM_NO_MATCHING_VERSION  No matching version found for x@9\n\nThis error happened while installing\n'), 'ERR_PNPM_NO_MATCHING_VERSION  No matching version found for x@9');
+		assert.equal(causeIn('spawn pnpm ENOENT'), 'spawn pnpm ENOENT');
+	});
+
 	it('names the lockfile of the workspace above, and leaves it', async () => {
 		const top = project({ '.git/HEAD': '', 'package-lock.json': '{ "node_modules/@nldd/design-system": {} }', 'packages/app/package.json': files['package.json'] });
 		const { result, ran } = await upgrade(join(top, 'packages/app'));
@@ -518,7 +537,7 @@ describe('nldd upgrade', () => {
 		const { result } = await upgrade(root);
 		assert.match(formatReport(result), /- \*\*Klaar om te mergen\*\*/);
 		const behind = formatReport({ ...result, lockfiles: [{ file: 'package-lock.json', command: 'npm install', ok: false, error: 'geen netwerk' }] });
-		assert.match(behind, /- \*\*1 lockfile is niet bijgewerkt\.\*\*[^]*## De versie\n\n- `package-lock\.json`: \*\*niet bijgewerkt\*\*\. Draai `npm install` \(geen netwerk\)/);
+		assert.match(behind, /- \*\*1 lockfile is niet bijgewerkt\.\*\*[^]*## De versie\n\n- `package-lock\.json`: \*\*niet bijgewerkt\*\*\. Draai `npm install`\. De fout: `geen netwerk`/);
 		const named = formatReport({ ...result, fixed: { ...result.fixed, stillNamed: ['notes.css:1'] } });
 		assert.match(named, /## Nog te doen\n\n### Noemt nog een oude tag\n\n- \[ \] `notes\.css:1`/);
 		for (const report of [behind, named]) assert.doesNotMatch(report, /Klaar om te mergen/);

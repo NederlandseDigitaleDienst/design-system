@@ -163,7 +163,7 @@ if [ -n "$number" ]; then
 		conflicted="$(git -c core.quotePath=false diff --name-only --diff-filter=U)"
 		if ! grep --quiet --invert-match --extended-regexp '(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$' <<< "$conflicted"; then
 			echo "$conflicted" > "$TOOLS/settled"
-			"$NODE" "$ACTION/manifest.mjs" "$PROJECT" < "$TOOLS/settled" > "$TOOLS/lost.json"
+			"$NODE" "$ACTION/manifest.mjs" settle "$PROJECT" < "$TOOLS/settled" > "$TOOLS/settled.json"
 			git commit --quiet --no-edit
 			merge=resolved
 		else

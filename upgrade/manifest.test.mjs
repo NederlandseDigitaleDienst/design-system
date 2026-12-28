@@ -12,7 +12,7 @@ describe('a package.json that changed on both sides', () => {
 		const theirs = { ...base, scripts: { test: 'jest' }, dependencies: { a: '1', b: '3', c: '1', lit: '3' } };
 		const lost = [];
 		assert.deepEqual(JSON.parse(mergeManifests(text(base), text(ours), text(theirs), lost)), { name: 'app', scripts: { test: 'jest', extra: 'node x.js' }, dependencies: { a: '2', b: '3', nieuw: '1', lit: '3' } });
-		assert.deepEqual(lost, ['scripts.test']);
+		assert.deepEqual(lost, [['scripts', 'test']]);
 	});
 
 	it('takes an item both sides added to a list, and one that either removed is gone', () => {
@@ -30,6 +30,6 @@ describe('a package.json that changed on both sides', () => {
 	it('takes the one of the default branch whole where it cannot read them, and says so', () => {
 		const lost = [];
 		assert.equal(mergeManifests(text(base), '{ broken', text(base), lost), text(base));
-		assert.deepEqual(lost, ['']);
+		assert.deepEqual(lost, [[]]);
 	});
 });

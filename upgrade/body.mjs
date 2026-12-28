@@ -41,18 +41,21 @@ const code = (text) => `\`${text.replace(/[`\p{Cc}]/gu, '')}\``;
 const atMost = (lines, count = 20) => (lines.length > count ? [...lines.slice(0, count), `- en nog ${lines.length - count}`] : lines);
 
 /** What merging the default branch gave. `merge` is empty, `resolved`, or the files of a conflict that kept it out. */
-function mergeNote({ base, merge, lost = [], stale = [] }) {
-	if (!merge) return '';
+function mergeNote({ base, merge, lost = [], removed = [], relocked = false, stale = [] }) {
+	const gaveWay = lost.length > 0 ? [`In \`package.json\` was hier aan beide kanten iets anders veranderd. Nu staat er wat \`${base}\` heeft:`, ...atMost(lost.map(({ file, path }) => `- ${code(file)}${path.length > 0 ? `: ${code(path.join('.'))}` : ''}`))] : [];
+	if (!merge) return gaveWay.map((line) => `> ${line}`).join('\n');
 	const lines =
 		merge === 'resolved'
 			? [
-					`\`${base}\` gaf een conflict in \`package.json\` of een lockfile. Wat maar aan één kant veranderde, staat erin. De lockfile is die van \`${base}\`, opnieuw geschreven met wat er op deze branch bij kwam.`,
-					...(lost.length > 0 ? [`Hier was aan beide kanten iets anders veranderd, en staat nu wat \`${base}\` heeft:`, ...atMost(lost.map(({ file, key }) => `- ${code(file)}${key ? `: ${code(key)}` : ''}`))] : []),
-					...(stale.length > 0 ? ['**Niet opnieuw geschreven, doe dat zelf:**', ...atMost(stale.map((file) => `- ${code(file)}`))] : []),
+					`\`${base}\` gaf een conflict in \`package.json\` of een lockfile. Wat maar aan één kant veranderde, staat erin.${relocked ? ` De lockfile is die van \`${base}\`, opnieuw geschreven met wat er op deze branch bij kwam.` : ''}`,
+					...(removed.length > 0 ? ['Een van beide kanten had dit bestand weggehaald, en dat blijft zo:', ...atMost(removed.map((file) => `- ${code(file)}`))] : []),
+					...gaveWay,
+					...(stale.length > 0 ? ['**Deze lockfile kon niet opnieuw geschreven worden, doe dat zelf:**', ...atMost(stale.map(({ file, error }) => `- ${code(file)}${error ? `. De fout: ${code(error)}` : ''}`))] : []),
 				]
 			: [
 					`**Deze branch loopt achter op \`${base}\`.** Die erin mergen gaf een conflict buiten de lockfiles, en dat is aan jullie. Los het op bij het mergen van deze pull request, of sluit hem, dan begint de volgende run opnieuw. Het conflict zit in:`,
 					...atMost(merge.trim().split('\n').map((file) => `- \`${file}\``)),
+					...gaveWay,
 				];
 	return lines.map((line) => `> ${line}`).join('\n');
 }
@@ -121,7 +124,7 @@ export function bodyOf({ text: { title, ready, attention, background }, report, 
 	// What was done says these lines were raised.
 	const raised = held.map(({ file, line }) => `- \`${file}:${line}\`:`);
 	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
-	const state = { from: report.from, to: report.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), pending: findings.pending };
+	const state = { from: report.from, to: report.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), ...(run.lost?.length > 0 && { lost: run.lost }), pending: findings.pending };
 	const compose = ({ short = false, asks: shown = asks, done: background = done } = {}) => {
 		const sections = [title, mergeNote(run), shown, heldNote(run), addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background].map((part) => part.trimEnd()).filter(Boolean);
 		const text = createHash('sha256').update(JSON.stringify([sections, state, parts])).digest('hex').slice(0, 16);
