@@ -28,12 +28,12 @@ confine "$PROJECT" "$TOOLS/made" -- nldd upgrade --install full ${from:+--from "
 # The action is pinned and the command is the newest: what this reads of it, they have to agree on.
 format="$(jq --raw-output '.format // "none"' "$TOOLS/upgrade.json")"
 if [ "$format" != 1 ]; then
-	echo "::error::nldd $VERSION writes its result in format $format, and this action reads format 1. Raise the action to the release of $VERSION."
+	echo "::error::nldd $VERSION writes its result in format ${format//[$'\n\r']/ }, and this action reads format 1. Raise the action to the release of $VERSION."
 	exit 1
 fi
 missing="$("$NODE" "$ACTION/state.mjs" check "$TOOLS/upgrade.json")"
 if [ -n "$missing" ]; then
-	echo "::error::This action cannot read ${missing//$'\n'/, } in the result of nldd $VERSION. Raise the action to the release of $VERSION."
+	echo "::error::This action cannot read ${missing//[$'\n\r']/, } in the result of nldd $VERSION. Raise the action to the release of $VERSION."
 	exit 1
 fi
 take_report "$TOOLS/made" "$WORK"

@@ -17,6 +17,9 @@ const BACKGROUND = '## Achtergrond';
 
 const plural = (count, one, more) => `${count} ${count === 1 ? one : more}`;
 
+/** What the project writes itself, such as the name of a file, as code: a backtick or a line break in it would end that. */
+const code = (text) => `\`${text.replace(/[`\p{Cc}]/gu, '')}\``;
+
 const KINDS = { manifest: 'afhankelijkheid', record: 'vastgelegde versie', reference: 'verwijzing' };
 
 /** Why a pin stayed as it was. */
@@ -41,9 +44,9 @@ function versionSection({ notRaised, lockfiles }) {
 		'',
 		...stale.map(({ file, command, error, skipped, locked, notInstalled }) => {
 			const what = notInstalled ? '**kon niet geïnstalleerd worden**' : locked ? `**staat nog op ${locked.join(' en ')}**, want de afhankelijkheid laat die ook toe` : '**niet bijgewerkt**';
-			return `- \`${file}\`: ${what}. Draai \`${command}\`${error && !skipped ? `. De fout: \`${error.replaceAll('`', '')}\`` : ''}`;
+			return `- ${code(file)}: ${what}. Draai ${code(command)}${error && !skipped ? `. De fout: ${code(error)}` : ''}`;
 		}),
-		...notRaised.map(({ file, line, text, reason }) => `- \`${file}:${line}\`: \`${text}\` is niet aangepast, ${WHY_LEFT[reason]}`),
+		...notRaised.map(({ file, line, text, reason }) => `- ${code(`${file}:${line}`)}: ${code(text)} is niet aangepast, ${WHY_LEFT[reason]}`),
 	];
 }
 
@@ -53,15 +56,15 @@ const folded = (title, lines) => ['<details>', `<summary>${title}</summary>`, ''
 /** What needs no one: the versions that went up, the fixes, and per rule what was worked after them. */
 function doneBlock({ to, pinned, lockfiles, fixed, earlier, work, undecided }) {
 	const lines = [
-		...pinned.map(({ file, kind, from, line }) => `- \`${file}:${line}\`: ${KINDS[kind]}, van ${from} naar ${to}`),
-		...lockfiles.filter(({ ok }) => ok).map(({ file, command }) => `- \`${file}\`: bijgewerkt met \`${command}\``),
+		...pinned.map(({ file, kind, from, line }) => `- ${code(`${file}:${line}`)}: ${KINDS[kind]}, van ${from} naar ${to}`),
+		...lockfiles.filter(({ ok }) => ok).map(({ file, command }) => `- ${code(file)}: bijgewerkt met ${code(command)}`),
 	];
 	if (fixed.total > 0) {
 		lines.push(`- ${plural(fixed.total, 'plek', 'plekken')} in ${plural(fixed.files, 'bestand', 'bestanden')} aangepast met \`nldd lint --fix\`:`);
 		for (const [rule, count] of Object.entries(fixed.byRule).sort((a, b) => b[1] - a[1])) lines.push(`  - \`${rule}\`: ${count}`);
 	}
 	if (fixed.references > 0) lines.push(`- ${plural(fixed.references, 'import, klasse of selector', 'imports, klassen en selectors')} van een hernoemde tag aangepast`);
-	if (fixed.inFiles?.length > 0) lines.push('- De aangepaste bestanden:', ...fixed.inFiles.map(({ file, rules, references }) => `  - \`${file}\`: ${[...rules, ...(references ? ['de naam van een hernoemde tag'] : [])].join(', ')}`));
+	if (fixed.inFiles?.length > 0) lines.push('- De aangepaste bestanden:', ...fixed.inFiles.map(({ file, rules, references }) => `  - ${code(file)}: ${[...rules, ...(references ? ['de naam van een hernoemde tag'] : [])].join(', ')}`));
 	if (earlier) {
 		const now = new Map(work.map(({ rule, places }) => [rule, places.length]));
 		const worked = [
@@ -76,7 +79,7 @@ function doneBlock({ to, pinned, lockfiles, fixed, earlier, work, undecided }) {
 }
 
 /** A place says what stands there: the element, or the message where a rule words one per place, as for an event or a token. */
-const placeLine = ({ file, line, tag, message }) => `- [ ] \`${file}:${line}\`${message ? ` ${message}` : tag ? ` \`<${tag}>\`` : ''}`;
+const placeLine = ({ file, line, tag, message }) => `- [ ] ${code(`${file}:${line}`)}${message ? ` ${message}` : tag ? ` \`<${tag}>\`` : ''}`;
 
 /** `all` lists every place: for what no command can list again. */
 const placeLines = ({ rule, places }, all = false) => [
@@ -94,9 +97,9 @@ function workSection({ work, unread, fixed }) {
 	}
 	if (unread.length > 0) {
 		lines.push('', '### Niet gelezen', '', 'In deze bestanden staan componenten op een manier die de linter niet kan lezen. Loop ze zelf na.', '');
-		for (const file of unread) lines.push(`- [ ] \`${file}\``);
+		for (const file of unread) lines.push(`- [ ] ${code(file)}`);
 	}
-	if (stillNamed.length > 0) lines.push('', '### Noemt nog een oude naam', '', ...stillNamed.map((place) => `- [ ] \`${place}\``));
+	if (stillNamed.length > 0) lines.push('', '### Noemt nog een oude naam', '', ...stillNamed.map((place) => `- [ ] ${code(place)}`));
 	return lines;
 }
 
@@ -120,7 +123,7 @@ function workaroundSection({ workarounds = [], to }) {
 	const lines = ['## Workarounds', '', `${plural(workarounds.length, 'plek verwijst', 'plekken verwijzen')} naar een issue van het designsysteem.`];
 	if (solved.length > 0) {
 		lines.push(`${plural(solved.length, 'issue is', 'issues zijn')} opgelost in ${to} of eerder, dus de workaround daar kan weg: gebruik het component zoals het nu is, en kijk na of de oplossing dekt wat de workaround deed.`, '');
-		for (const { file, line, issue } of solved) lines.push(`- [ ] \`${file}:${line}\`: [#${issue}](https://github.com/NederlandseDigitaleDienst/design-system/issues/${issue}) is opgelost`);
+		for (const { file, line, issue } of solved) lines.push(`- [ ] ${code(`${file}:${line}`)}: [#${issue}](https://github.com/NederlandseDigitaleDienst/design-system/issues/${issue}) is opgelost`);
 	}
 	if (unknown.length > 0) lines.push('', `Van ${plural(unknown.length, 'plek', 'plekken')} kon de stand van het issue niet worden opgevraagd.`);
 	return lines;

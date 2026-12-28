@@ -67,6 +67,11 @@ describe('what a pull request of the action remembers', () => {
 		assert.deepEqual(readState(`<!-- nldd-upgrade-state ${bomb} -->`), {});
 	});
 
+	it('takes no date to come for when a finding was last there: its issue would open again each run', () => {
+		const pending = ['2999-01-01T00:00:00Z', '2026-11-20T00:00:00Z', 'gisteren'].map((seen, at) => ({ title: `Punt ${at}`, body: '', seen }));
+		assert.deepEqual(readState(stateBlock({ pending })).pending.map(({ seen }) => seen), [undefined, '2026-11-20T00:00:00.000Z', undefined]);
+	});
+
 	it('carries what an earlier pull request still had to report, without what names the app or is there already', () => {
 		const finding = (title, rest) => ({ fingerprint: fingerprintOf(title), title, body: '', blocking: true, namesApp: false, ...rest });
 		const { from, pending } = carry({ from: '0.20.0', pending: [finding('a')] }, { from: '0.10.0', pending: [finding('a'), finding('b'), finding('c', { namesApp: true })] });

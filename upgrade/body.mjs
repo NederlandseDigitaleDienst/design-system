@@ -55,7 +55,7 @@ function mergeNote({ base, merge, lost = [], removed = [], relocked = false, sta
 				]
 			: [
 					`**Deze branch loopt achter op \`${base}\`.** Die erin mergen gaf een conflict buiten de lockfiles, en dat is aan jullie. Merge \`${base}\` in deze branch en los het daar op, dan gaat de volgende run verder. Sluiten helpt niet: dan komt er pas bij de volgende minor weer een pull request. Het conflict zit in:`,
-					...atMost(merge.trim().split('\n').map((file) => `- \`${file}\``)),
+					...atMost(merge.trim().split('\n').map((file) => `- ${code(file)}`)),
 					...gaveWay,
 					...behind,
 				];
@@ -129,7 +129,7 @@ export function bodyOf({ text: { title, ready, attention, background }, report, 
 	const asks = first ? `${first}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
 	const places = seen ? placesBefore(placesOf(report), seen) : placesOf(report);
 	// What was done says these lines were raised.
-	const raised = held.map(({ file, line }) => `- \`${file}:${line}\`:`);
+	const raised = held.map(({ file, line }) => `- ${code(`${file}:${line}`)}:`);
 	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
 	const given = bots.filter(({ written }) => written).map(({ file }) => file);
 	const state = { from: report.from, to: report.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), ...(run.lost?.length > 0 && { lost: run.lost }), ...(run.stale?.length > 0 && { stale: run.stale.map(({ file }) => file) }), ...(run.unfinished && { unfinished: true }), ...(given.length > 0 && { bots: given }), pending: findings.pending };

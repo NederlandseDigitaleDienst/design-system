@@ -90,7 +90,7 @@ if ! push; then
 	if [ "$(jq length "$TOOLS/held.json")" -gt 0 ]; then
 		git checkout --quiet "$start" -- .github/workflows
 		if git diff --cached --quiet "$start"; then git reset --quiet --soft "$start"; else git commit --quiet --no-verify --amend --no-edit; fi
-		echo "::warning::This token may not change a workflow, so the version there stays as it was: $(jq --raw-output 'map("\(.file):\(.line)") | join(", ")' "$TOOLS/held.json"). Raise it by hand, or give the action an app or a token with the right to write workflows."
+		echo "::warning::This token may not change a workflow, so the version there stays as it was: $(jq --raw-output 'map("\(.file):\(.line)") | join(", ") | gsub("[\r\n]"; " ")' "$TOOLS/held.json"). Raise it by hand, or give the action an app or a token with the right to write workflows."
 		finish_empty "Alleen een versie in een workflow staat nog niet op $VERSION, en die mag het token van de action niet wijzigen: $(jq --raw-output 'map("`\(.file):\(.line)`") | join(", ")' "$TOOLS/held.json"). Hoog haar zelf op."
 	fi
 	if ! push; then

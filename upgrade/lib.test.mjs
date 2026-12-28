@@ -57,6 +57,22 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(stdout, `read ${files.length}\n`);
 	});
 
+	it('shows a credential as empty that is a link, and the settings of yarn', () => {
+		const { stdout, status, stderr } = run(`mkdir "$HOME/settings"; for file in npmrc yarnrc.yml; do echo secret > "$HOME/settings/$file"; ln -s "$HOME/settings/$file" "$HOME/.$file"; done
+			confine -- sh -ec 'cat "$HOME/.npmrc" "$HOME/.yarnrc.yml" "$HOME"/settings/*; echo read'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'read\n');
+	});
+
+	it('leaves out a variable whose name bash cannot hold, also for the agent, and keeps the others', () => {
+		const odd = { 'my-token': 'secret-1', 'npm_config_//registry.npmjs.org/:_authToken': 'secret-2', 'with line\nbreak': 'secret-3', PLAIN: 'kept' };
+		for (const command of ['confine', 'seal']) {
+			const { stdout, status, stderr } = run(`${command} -- sh -c 'cat /proc/1/environ; env' | grep --only-matching --text 'secret-.\\|PLAIN=kept' | sort --unique`, odd);
+			assert.equal(status, 0, stderr);
+			assert.equal(stdout, 'PLAIN=kept\n', command);
+		}
+	});
+
 	it('leaves no link behind for a step outside it to follow, also when the command fails', () => {
 		const { home, stdout, status, stderr } = run(`mkdir "$HOME/.docker"; echo secret > "$HOME/.docker/config.json"
 			leave() { confine "$PROJECT" "$WORK" -- sh -c '

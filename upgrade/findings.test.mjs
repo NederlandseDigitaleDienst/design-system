@@ -200,6 +200,11 @@ describe('the text of the pull request', () => {
 		assert.equal(pullText(once), once, 'a later run changes nothing more');
 	});
 
+	it('writes a file in a conflict as code, whatever its name holds', () => {
+		const body = bodyOf({ text: { title: '# Titel', ready: null, attention: '', background: '' }, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge: 'a` Closes #1 `.vue', inFleet: false, duplicates: [] }, findings: { judged: [], pending: [] }, bots: [], site: null });
+		assert.match(body, /^> - `a Closes #1 \.vue`$/m);
+	});
+
 	it('puts the sections of the action above the background, and is not ready while it waits or holds a conflict', () => {
 		const pieces = { title: '# Titel', ready: '- **Mag erin.**', attention: '- 2 brekende wijzigingen.\n\n## Keuzes\n\n- Een.', background: '## Achtergrond\n\n<details>\n</details>' };
 		const text = (judged, merge = '') => bodyOf({ text: pieces, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge, inFleet: true, duplicates: [] }, findings: { judged, pending: [] }, bots: [], site: null });

@@ -10,7 +10,7 @@ reset_git
 undone="$("$NODE" "$ACTION/workflows.mjs" "$PROJECT" "$VERSION")"
 [ ! -f "$WORK/keuzes.md" ] || sed --in-place '/^- Een wijziging in `\.github\/workflows` of/d' "$WORK/keuzes.md"
 if [ -n "$undone" ]; then
-	echo "::warning::A change in a workflow or an action was undone: ${undone//$'\n'/, }"
+	echo "::warning::A change in a workflow or an action was undone: ${undone//[$'\n\r']/, }"
 	printf '\n- Een wijziging in `.github/workflows` of `.github/actions` door de agent of door code van het project is teruggezet. Een workflow krijgt de geheimen van de repository, dus zo een wijziging is aan jullie.\n' >> "$WORK/keuzes.md"
 fi
 reports="$WORK"

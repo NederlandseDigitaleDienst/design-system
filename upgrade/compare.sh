@@ -18,7 +18,7 @@ fi
 git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
 for version in before after; do
 	if ! (cd "$TOOLS/$version" && confine "$TOOLS/$version" -- sh -c "$BUILD"); then
-		echo "::warning::The site did not build ($version the upgrade), so the pull request has no pictures. The command: ${BUILD//$'\n'/ }"
+		echo "::warning::The site did not build ($version the upgrade), so the pull request has no pictures. The command: ${BUILD//[$'\n\r']/ }"
 		exit 0
 	fi
 done

@@ -120,7 +120,8 @@ const MAX_DRAFTS = 20;
 export function asFinding(value) {
 	if (typeof value?.title !== 'string' || !value.title.trim()) return undefined;
 	const title = value.title.trim().replace(/\s+/g, ' ').slice(0, MAX_TITLE);
-	const seen = typeof value.seen === 'string' && !Number.isNaN(Date.parse(value.seen)) ? new Date(value.seen).toISOString() : undefined;
+	// A date to come is none: it would call every issue that was closed one that came back.
+	const seen = typeof value.seen === 'string' && Date.parse(value.seen) <= Date.now() ? new Date(value.seen).toISOString() : undefined;
 	return { fingerprint: fingerprintOf(title), title, body: String(value.body ?? '').slice(0, MAX_BODY), blocking: value.blocking === true, namesApp: value.namesApp !== false, ...(seen && { seen }), ...(value.carried === true && { carried: true }) };
 }
 

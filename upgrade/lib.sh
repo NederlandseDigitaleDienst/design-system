@@ -60,7 +60,8 @@ output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 credentials() {
 	[ ! -f "${GITHUB_WORKSPACE:-}/.git/config" ] || echo "$GITHUB_WORKSPACE/.git/config"
 	find "$HOME/actions-runner" "${RUNNER_TEMP%/*/*}" -maxdepth 2 -type f \( -name '.credentials*' -o -name .runner \) 2> /dev/null || true
-	find "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.npmrc" "$HOME/.gitconfig" "$HOME/.git-credentials" "$HOME/.config/git/credentials" "$HOME/.pypirc" "$HOME/.cargo/credentials.toml" -type f 2> /dev/null || true
+	# One can be a link, and what is mounted over it goes over the file itself.
+	find -L "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.npmrc" "$HOME/.yarnrc" "$HOME/.yarnrc.yml" "$HOME/.bunfig.toml" "$HOME/.gitconfig" "$HOME/.git-credentials" "$HOME/.config/git/credentials" "$HOME/.pypirc" "$HOME/.cargo/credentials.toml" -type f -exec readlink --canonicalize {} + 2> /dev/null || true
 }
 
 # Takes every variable whose name or value says it holds a secret out of the environment: the job of a team can
@@ -102,13 +103,14 @@ clean() {
 # steps in it, and the token of the app is one. /run is empty but for the name servers: it holds the
 # sockets of the machine, and who reaches the one of Docker is root outside.
 seal() {
-	local binds=() checkouts=() outputs=() caches="${CACHES:-$TOOLS/home}" resolv dir file status=0
+	local names=() binds=() checkouts=() outputs=() caches="${CACHES:-$TOOLS/home}" resolv dir file name status=0
 	resolv="$(readlink --canonicalize /etc/resolv.conf || true)"
 	for dir in "$PROJECT" "$WORK"; do binds+=(--ro-bind-try "$dir" "$dir"); done
 	for dir in .cache .npm .local; do
 		mkdir -p "$HOME/$dir" "$caches/$dir"
 		binds+=(--bind "$caches/$dir" "$HOME/$dir")
 	done
+	while IFS= read -r -d '' name; do names+=(-u "$name"); done < <(odd_names)
 	while read -r file; do binds+=(--ro-bind "$TOOLS/empty" "$file"); done < <(credentials | sort --unique)
 	while [ "$1" != -- ]; do
 		mkdir -p "$1"
@@ -122,7 +124,7 @@ seal() {
 		shift
 	done
 	shift
-	without_commands env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
+	without_commands env "${names[@]}" -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
 		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
 		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp YARN_GLOBAL_FOLDER="$HOME/.cache/yarn-berry" BUN_INSTALL_CACHE_DIR="$HOME/.cache/bun" \
 		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp --tmpfs /run --ro-bind-try "$resolv" "$resolv" \
@@ -131,6 +133,15 @@ seal() {
 	for dir in "${outputs[@]}"; do clean output "$dir" || touch "$TOOLS/unclean"; done
 	if [ -e "$TOOLS/unclean" ]; then return 1; fi
 	return "$status"
+}
+
+# unset cannot take a name that bash has no variable for, such as `my-token` or the one npm reads a token from,
+# and the command would still get it. So `seal` leaves all of those out: prints them, each ended by a zero byte.
+odd_names() {
+	local entry
+	while IFS= read -r -d '' entry; do
+		if [[ "$entry" = ?*=* && ! "${entry%%=*}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then printf '%s\0' "${entry%%=*}"; fi
+	done < <(env --null)
 }
 
 # The same for code of the project, which gets no key for the model either.
