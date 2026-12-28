@@ -532,6 +532,17 @@ describe('nldd-menu filter', () => {
 		expect(items[1].hasAttribute('query')).toBe(false);
 	});
 
+	it('filters without the spaces around the query', async () => {
+		el = await fixture<HTMLElement>('<nldd-menu><nldd-menu-item text="Nederland"></nldd-menu-item><nldd-menu-item text="Belgie"></nldd-menu-item></nldd-menu>');
+		await waitForUpdate(el);
+		const menu = el as unknown as { filter(q: string): void };
+		const shown = (): string[] => [...el.querySelectorAll('nldd-menu-item:not([hidden])')].map((item) => item.getAttribute('text')!);
+		menu.filter(' nederland ');
+		expect(shown()).toEqual(['Nederland']);
+		menu.filter('  ');
+		expect(shown()).toEqual(['Nederland', 'Belgie']);
+	});
+
 	it('clears all queries when query is empty', async () => {
 		el = await fixture(`
 			<nldd-menu>

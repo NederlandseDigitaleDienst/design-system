@@ -1460,6 +1460,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 */
 	public filter(query: string, { hide = true }: { hide?: boolean } = {}): void {
 		setState(this, 'filtered', true);
+		// A space after the last word is someone still typing.
+		query = query.trim();
 		const allItems = Array.from(this.querySelectorAll('nldd-menu-item')) as NLDDMenuItem[];
 		allItems.forEach(item => {
 			const matches = !hide || !query || this.filterFn(query, item);
@@ -1467,7 +1469,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			item.query = (matches && query) ? query : '';
 		});
 		this._updateGroupVisibility({ showAll: true });
-		this._rankedQuery = hide ? query.trim() : '';
+		this._rankedQuery = hide ? query : '';
 		this._rankItems();
 		this._setHighlight(null);
 		this._updateEmptyState();
