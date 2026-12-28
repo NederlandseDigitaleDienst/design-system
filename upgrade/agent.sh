@@ -126,6 +126,8 @@ if [ "$works" = true ] && ! agent 60m "$prompt"; then
 	printf '\n- De agent die de lijst afwerkt is niet klaar gekomen. Wat hij tot dan deed, staat in deze pull request.\n' >> "$WORK/keuzes.md"
 fi
 
+# The next run tries again, also where the list is empty by then: what it did half is not on it.
+if [ "$works" != true ] || [ "$finished" != true ]; then touch "$TOOLS/unfinished"; fi
 # It read the breaking changes, so the report does not ask the team to, and a later run asks only for newer ones.
 if [ "$works" = true ] && [ "$finished" = true ]; then
 	echo "$VERSION" > "$TOOLS/read"
@@ -151,6 +153,7 @@ if [ -f "$TOOLS/exclude.before" ]; then cp --remove-destination "$TOOLS/exclude.
 if [ "$works" = true ]; then
 	output ran true
 	touch "$WORK/keuzes.md"
-	sed --in-place '/^_Afgewerkt door een agent: /d' "$WORK/keuzes.md"
-	printf '\n_Afgewerkt door een agent: %s, met Claude Code %s._\n' "$MODEL" "$(env -u OAUTH_TOKEN -u API_KEY "$claude" --version | cut -d' ' -f1)" >> "$WORK/keuzes.md"
+	sed --in-place --regexp-extended '/^_(Afgewerkt|Deels afgewerkt) door een agent: /d' "$WORK/keuzes.md"
+	[ "$finished" = true ] && worked='Afgewerkt' || worked='Deels afgewerkt'
+	printf '\n_%s door een agent: %s, met Claude Code %s._\n' "$worked" "$MODEL" "$(env -u OAUTH_TOKEN -u API_KEY "$claude" --version | cut -d' ' -f1)" >> "$WORK/keuzes.md"
 fi

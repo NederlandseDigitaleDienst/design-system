@@ -15,7 +15,8 @@ cd "$TOOLS/comment"
 {
 	echo "$mark"
 	cat "$pictures/compare.md"
-	printf '\nAlle beelden: %s\n' "$ALL"
+	# A later run whose site does not build leaves this comment standing.
+	printf '\nGemaakt van commit %s. Alle beelden: %s\n' "$(git -C "$PROJECT" rev-parse --short HEAD)" "$ALL"
 } > comment.md
 # Only a name as `nldd compare` writes it: it goes into a path below, and the text holds words of the site.
 # None when every page is the same, and that is worth saying too.

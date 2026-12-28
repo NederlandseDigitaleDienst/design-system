@@ -10,6 +10,8 @@ source "${BASH_SOURCE[0]%/*}/lib.sh"
 # That copy also says what the whole pull request did. In one that is continued the version is raised and the
 # fixes are there, so this run finds nothing to do, and its report would leave out what earlier runs did.
 done=''
+# A command takes a version that is out, and the state can hold another.
+from="$(jq --raw-output '.from // "" | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$TOOLS/state.json")"
 if [ -n "$NUMBER" ]; then
 	cp -R "$TOOLS/before" "$TOOLS/from"
 	(cd "$TOOLS/from" && confine "$TOOLS/from" -- nldd upgrade --install full ${from:+--from "$from"} --format json) > "$TOOLS/done.json"
@@ -36,15 +38,26 @@ if [ -n "$missing" ]; then
 fi
 take_report "$TOOLS/made" "$WORK"
 # A lockfile that came from the default branch does not know what the branch added. The command wrote it
-# again only where it raised a version.
-if [ "$MERGE" = resolved ]; then
-	confine "$PROJECT" -- "$NODE" "$ACTION/relock.mjs" "$PROJECT" < "$TOOLS/settled" > "$TOOLS/stale.json"
+# again only where it holds the package. One that could not be written in an earlier run is tried once more.
+{ if [ "$MERGE" = resolved ]; then cat "$TOOLS/settled"; fi; jq --raw-output '.stale[]?' "$TOOLS/state.json"; } > "$TOOLS/relock"
+if [ -s "$TOOLS/relock" ]; then
+	confine "$PROJECT" -- "$NODE" "$ACTION/relock.mjs" "$PROJECT" < "$TOOLS/relock" > "$TOOLS/stale.json"
 fi
 # Dependabot and Renovate leave this package to the action: an exception in the configuration the
 # project has, in this pull request, for the team to see. The yaml library keeps the comments.
-confine "$PROJECT" -- "$NODE" "$ACTION/bots.mjs" "$PROJECT" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.json"
-# An earlier run put the exception in: the copy says where, as it did for the rest.
-[ -z "$NUMBER" ] || confine "$TOOLS/from" -- "$NODE" "$ACTION/bots.mjs" "$TOOLS/from" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.json"
+confine "$PROJECT" -- "$NODE" "$ACTION/bots.mjs" "$PROJECT" "$TOOLS/tools/node_modules/yaml" "$(jq --compact-output '.bots // []' "$TOOLS/state.json")" > "$TOOLS/bots.json"
+# An earlier run put the exception in: the copy says where, as it did for the rest. Where the team took it out since, this one does.
+if [ -n "$NUMBER" ]; then
+	confine "$TOOLS/from" -- "$NODE" "$ACTION/bots.mjs" "$TOOLS/from" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.before.json"
+	jq --slurpfile now "$TOOLS/bots.json" '($now[0] | map(select(.removed))) as $removed | map(select(.file as $file | $removed | all(.file != $file))) + $removed' "$TOOLS/bots.before.json" > "$TOOLS/bots.all.json"
+	mv "$TOOLS/bots.all.json" "$TOOLS/bots.json"
+fi
+
+# What did not get to the version, also in a run that opens no pull request: that one would look as if all is well.
+behind="$(jq --raw-output '[(.notRaised[]? | select(.reason != "range") | "\(.file):\(.line)"), (.lockfiles[]? | select(.ok | not) | .file)] | join(", ")' "$TOOLS/upgrade.json")"
+if [ -n "$behind" ]; then
+	printf '::warning::Not at %s yet, and to be done by hand: %s\n' "$VERSION" "${behind//[$'\n\r']/ }"
+fi
 
 # Changed: the upgrade wrote something, the default branch came in, or it can no longer come in.
 if git diff --quiet && { [ -z "$MERGE" ] || [ "$MERGE" = resolved ]; } && [ "$(git rev-parse HEAD)" = "$(git rev-parse "@{upstream}")" ]; then

@@ -2,12 +2,12 @@
  * What a pull request of the action remembers between runs. It is a block at the end of its
  * text, hidden in a comment: the version the project came from and the one it goes to, the places an agent
  * went through, how the site builds, up to which version someone went through the breaking changes, the files
- * an agent added, the values that gave way to the default branch, the findings that wait for the design system, with their text, and a hash of what the
+ * an agent added, where the exception for the bots was put, whether an agent stopped halfway, the lockfiles that could not be written, the values that gave way to the default branch, the findings that wait for the design system, with their text, and a hash of what the
  * action wrote, so a run that has nothing else to say leaves the text to the team.
  * A later release continues the pull request from there. Compressed, because the text of a pull
  * request has a limit and the list of a large project would take half of it.
  *
- *   node state.mjs read <body>                the state, as JSON ({} without one)
+ *   node state.mjs read <body> [<comments>]   the state, as JSON ({} without one)
  *   node state.mjs choices <body>             the section "Keuzes" of the text, without its heading
  *   node state.mjs carry <state> <body>      the state, with the findings of an earlier pull request that still wait
  *   node state.mjs new <upgrade.json> <state> "true" when there is work the state had not
@@ -41,10 +41,10 @@ const withoutReturns = (text) => text.replace(/\r\n?/g, '\n');
 
 /**
  * Whether the team ticked every breaking change it was asked to go through. Those are the only boxes under
- * the heading the report ends with; a report without that heading, or cut before it, has none ticked.
+ * the heading the report ends with, which is in a comment where the report is long; a report without that heading, or cut before it, has none ticked.
  */
-function isGoneThrough(body) {
-	const boxes = (body.split('\n## Achtergrond\n').slice(1).at(-1) ?? '').match(/^- \[[ xX]\] /gm) ?? [];
+function isGoneThrough(body, more) {
+	const boxes = (`${body}\n${more}`.split('\n## Achtergrond\n').slice(1).at(-1) ?? '').match(/^- \[[ xX]\] /gm) ?? [];
 	return boxes.length > 0 && !boxes.includes('- [ ] ');
 }
 
@@ -52,22 +52,27 @@ function isGoneThrough(body) {
  * The state in the text of a pull request. Who can edit that text can write this, so only what has
  * the form of a state gets in: a `from` that is a version, and findings by the fingerprint of their
  * title, which becomes the name of a file.
+ * @param {string} written - the text of the pull request
+ * @param {string} [more] - the comments the report goes on in, for the boxes there
  */
-export function readState(written) {
+export function readState(written, more = '') {
 	const body = withoutReturns(written);
 	// The last one is the action's: the text before it is of others.
 	const block = [...body.matchAll(BLOCK)].at(-1)?.[1];
 	if (!block) return {};
 	try {
-		const { from, to, read, places, site, added, lost, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		const { from, to, read, places, site, added, bots, lost, stale, unfinished, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
 		return {
 			...(VERSION.test(from) && { from }),
 			...(RELEASE.test(to) && { to }),
-			...(RELEASE.test(to) && isGoneThrough(body) ? { read: to } : RELEASE.test(read) && { read }),
+			...(RELEASE.test(to) && isGoneThrough(body, withoutReturns(more)) ? { read: to } : RELEASE.test(read) && { read }),
 			...(places && typeof places === 'object' && { places }),
 			...(typeof site?.build === 'string' && typeof site.site === 'string' && { site: { build: site.build, site: site.site } }),
 			...(Array.isArray(added) && { added: added.filter((file) => typeof file === 'string').slice(0, MAX_ADDED) }),
 			...(Array.isArray(lost) && { lost: lost.filter((one) => isText(one?.file) && Array.isArray(one.path) && one.path.every(isText)).map(({ file, path }) => ({ file, path })).slice(0, MAX_ADDED) }),
+			...(Array.isArray(bots) && { bots: bots.filter(isText).slice(0, MAX_ADDED) }),
+			...(Array.isArray(stale) && { stale: stale.filter(isText).slice(0, MAX_ADDED) }),
+			...(unfinished === true && { unfinished }),
 			...(/^[0-9a-f]{16}$/.test(text) && { text }),
 			...(Array.isArray(pending) && { pending: pending.map(asFinding).filter(Boolean) }),
 		};
@@ -135,19 +140,20 @@ export function carry(state, earlier) {
 }
 
 export function choicesOf(body) {
-	const section = /\n## Keuzes\n([^]*?)(?=\n## |\n<!-- |$)/.exec(withoutReturns(body));
+	const section = new RegExp(`\n## Keuzes\n([^]*?)(?=\n## |\n<!-- ${MARK} |$)`).exec(withoutReturns(body));
 	return section ? `${section[1].trim()}\n` : '';
 }
 
 if (import.meta.main) {
 	const [command, first, second] = process.argv.slice(2);
 	const text = (path) => readFileSync(path, 'utf8');
-	if (command === 'read') console.log(JSON.stringify(readState(text(first))));
+	if (command === 'read') console.log(JSON.stringify(readState(text(first), second && text(second))));
 	else if (command === 'carry') console.log(JSON.stringify(carry(JSON.parse(text(first)), readState(text(second)))));
 	else if (command === 'check') console.log(missingIn(JSON.parse(text(first))).join('\n'));
 	else if (command === 'choices') process.stdout.write(choicesOf(text(first)));
 	else if (command === 'new') {
 		const result = JSON.parse(text(first));
-		console.log(hasNew(placesOf(result), JSON.parse(text(second)).places) || hasUnread(result));
+		const state = JSON.parse(text(second));
+		console.log(Boolean(state.unfinished) || hasNew(placesOf(result), state.places) || hasUnread(result));
 	}
 }

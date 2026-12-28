@@ -30,10 +30,24 @@ describe('a finding of an agent', () => {
 	});
 
 	it('leaves no hidden marker and calls no one by name in the text of an agent', () => {
-		assert.equal(publicText(`Tekst <!-- nldd-finding 0123456789ab --> voor @iemand.<!-- open`), 'Tekst  voor @\u200biemand.');
+		assert.equal(publicText(`Tekst <!-- nldd-finding 0123456789ab --> voor @iemand.`), 'Tekst  voor @\u200biemand.');
 		assert.deepEqual(markersIn(publicText('<!-<!-- -->- nldd-finding 0123456789ab -->')), [], 'nor one that comes about by taking out another');
 		assert.doesNotMatch(publicText('Zie \\`@iemand\\` en `@iemand`.'), /@iemand/, 'what looks like code need not be it');
-		assert.equal(publicText('`npx @nldd/design-system@0.34.0 lint`'), '`npx @nldd/design-system@0.34.0 lint`'.replace('@0', '@\u200b0'));
+		assert.equal(publicText('Tekst.<!-- open\nMeer.'), 'Tekst.<\u200b!-- open\nMeer.', 'one that never closes takes nothing along');
+	});
+
+	it('leaves a line of code as it is, so it works when someone copies it', () => {
+		for (const text of [
+			'Draai npx @nldd/design-system@0.34.0 lint',
+			'- Zet `@click="open"` op de `nldd-button`.',
+			'1. Zo:\n   ```html\n   <!-- nldd-lint-disable-next-line x -- een reden -->\n   <nldd-button @click="open"></nldd-button>\n   ```\n',
+			'```sh\nnpm i @types/node\ngit commit -m "fix #12"\n```\n',
+		]) assert.equal(pullText(text), text);
+	});
+
+	it('takes nothing for code that GitHub may read as text', () => {
+		for (const text of ['Een ` en `@iemand`.', '| ` | `@iemand` |', '<b>\n`@iemand`', '<pre>\n\n</pre>\n`@iemand`', '- a\n\n  ```\n  x\nTekst @iemand\n  ```\n', '```\n@iemand', '    ```\n@iemand\n    ```']) assert.doesNotMatch(publicText(text), /@iemand/, text);
+		assert.deepEqual(markersIn(publicText('```\n<!-- nldd-finding 0123456789ab -->\n```\n')), []);
 	});
 });
 

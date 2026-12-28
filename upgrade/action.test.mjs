@@ -26,7 +26,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(pr.body, new RegExp(`^# Designsysteem van 0\\.20\\.0 naar ${version.replaceAll('.', '\\.')}\\n\\n- \\*\\*1 plek vraagt om een keuze`));
 		const { text, ...remembered } = readState(pr.body);
 		assert.ok(text);
-		assert.deepEqual(remembered, { from: '0.20.0', to: version, places: {}, pending: [] }, 'no agent went through a place');
+		assert.deepEqual(remembered, { from: '0.20.0', to: version, places: {}, bots: ['.github/dependabot.yml'], pending: [] }, 'no agent went through a place');
 		assert.doesNotMatch(readFileSync(join(tools, 'git-config'), 'utf8'), /promisor|partialclone/i, 'the history is whole: a build that is confined cannot fetch it');
 		assert.match(show(BRANCH, 'page.html'), /size="display-2"/);
 		assert.match(show(BRANCH, 'package.json'), new RegExp(`"\\^${version}"`));
@@ -125,6 +125,73 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.deepEqual(run({ drafts: {} }).agent, {}, 'and not once more');
 		run();
 		assert.deepEqual(run({ drafts: {} }).agent, {}, 'nor after a run without it');
+	});
+
+	it('calls nothing ready that an agent left half done, also when its list is empty, and has the next one go on', () => {
+		const { run, state, commit } = world();
+		run({ drafts: {} });
+		const body = () => state().prs[0].body;
+		commit('main', 'page.html', (text) => `${text}<nldd-title color="inherit" heading-level="2" text="Dossier D-319"></nldd-title>\n`, 'Nog een dossier');
+		run({ drafts: {}, script: "sed -i 's/ color=\"inherit\"//' page.html; exit 1" });
+		assert.match(body(), /Deels afgewerkt door een agent/);
+		run();
+		assert.match(body(), /De agent heeft de lijst niet afgewerkt/, 'a run without an agent says so too');
+		assert.doesNotMatch(body(), /Klaar om te mergen|vraagt om een keuze/);
+		const { upgrade, agent } = run({ drafts: {} });
+		assert.deepEqual([upgrade['new-places'], agent.ran], ['true', 'true']);
+		assert.match(body(), /Klaar om te mergen/);
+		assert.doesNotMatch(body(), /niet afgewerkt|Deels/);
+	});
+
+	it('keeps the breaking changes in the text when a bot raised the version on the default branch', () => {
+		const { run, state, commit } = world();
+		run();
+		const changes = () => /Brekende wijzigingen die jullie kunnen raken \(\d+\)/.exec(state().prs[0].body)?.[0];
+		const before = changes();
+		assert.ok(before);
+		commit('main', 'package.json', (text) => text.replace('^0.20.0', `^${version}`), 'Dependabot');
+		run();
+		assert.equal(changes(), before);
+		assert.match(state().prs[0].body, /^# Designsysteem van 0\.20\.0 naar/);
+	});
+
+	it('leaves the exception for a bot out once the team took it out, and says what that means', () => {
+		const { run, state, commit, show } = world();
+		const was = show('main', '.github/dependabot.yml');
+		run();
+		commit(BRANCH, '.github/dependabot.yml', () => `${was}\n`, 'Dependabot mag het doen');
+		for (const _ of [1, 2]) {
+			run();
+			assert.equal(show(BRANCH, '.github/dependabot.yml'), was);
+			assert.match(state().prs[0].body, /`\.github\/dependabot\.yml`: jullie haalden de uitzondering voor dit pakket weg/);
+		}
+	});
+
+	it('reads the boxes of a report that goes on in a comment', () => {
+		const { run, state, editState } = world();
+		run();
+		editState((now) => {
+			const [pr] = now.prs;
+			const at = pr.body.indexOf('## Achtergrond');
+			const end = pr.body.indexOf('<!-- nldd-upgrade-state');
+			pr.comments.push({ id: 50, user: { login: 'iemand' }, body: '<!-- nldd-upgrade -->\n\n## Achtergrond\n- [x] Van een ander' });
+			pr.comments.push({ id: 51, body: `<!-- nldd-upgrade -->\n# Titel (deel 2 van 2)\n\n${pr.body.slice(at, end)}` });
+			pr.body = pr.body.slice(0, at) + pr.body.slice(end);
+		});
+		run();
+		assert.equal(readState(state().prs[0].body).read, undefined, 'a comment of someone else says nothing');
+		editState((now) => (now.prs[0].comments[1].body = now.prs[0].comments[1].body.replaceAll('- [ ]', '- [x]')));
+		run();
+		assert.equal(readState(state().prs[0].body).read, version);
+	});
+
+	it('warns in the run about a version it could not raise', () => {
+		const { run, commit, state } = world();
+		commit('main', 'package.json', (text) => text.replace('^0.20.0', '0.20.x'), 'Een bereik');
+		run();
+		assert.match(state().prs[0].body, /1 versie is niet opgehoogd/);
+		assert.match(state().prs[0].body, /^# Designsysteem van 0\.20\.0 naar/);
+		assert.doesNotMatch(state().prs[0].body, /stond al op|Klaar om te mergen/);
 	});
 
 	it('starts no agent for a project that is there already with nothing open', () => {
@@ -356,7 +423,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 	it('says it under the pull request when every page is the same', () => {
 		const { run, state } = world();
 		run({ site: true, noPictures: true });
-		assert.match(state().prs[0].comments.at(-1).body, /pixel voor pixel gelijk/);
+		assert.match(state().prs[0].comments.at(-1).body, /Geen verschil gevonden/);
 	});
 
 	it('leaves a version in a workflow to the team where the token may not raise it, and delivers the rest', () => {

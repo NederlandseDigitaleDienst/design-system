@@ -43,19 +43,21 @@ const atMost = (lines, count = 20) => (lines.length > count ? [...lines.slice(0,
 /** What merging the default branch gave. `merge` is empty, `resolved`, or the files of a conflict that kept it out. */
 function mergeNote({ base, merge, lost = [], removed = [], relocked = false, stale = [] }) {
 	const gaveWay = lost.length > 0 ? [`In \`package.json\` was hier aan beide kanten iets anders veranderd. Nu staat er wat \`${base}\` heeft:`, ...atMost(lost.map(({ file, path }) => `- ${code(file)}${path.length > 0 ? `: ${code(path.join('.'))}` : ''}`))] : [];
-	if (!merge) return gaveWay.map((line) => `> ${line}`).join('\n');
+	const behind = stale.length > 0 ? ['**Deze lockfile kon niet opnieuw geschreven worden na een conflict, doe dat zelf:**', ...atMost(stale.map(({ file, error }) => `- ${code(file)}${error ? `. De fout: ${code(error)}` : ''}`))] : [];
+	if (!merge) return [...gaveWay, ...behind].map((line) => `> ${line}`).join('\n');
 	const lines =
 		merge === 'resolved'
 			? [
-					`\`${base}\` gaf een conflict in \`package.json\` of een lockfile. Wat maar aan één kant veranderde, staat erin.${relocked ? ` De lockfile is die van \`${base}\`, opnieuw geschreven met wat er op deze branch bij kwam.` : ''}`,
+					`\`${base}\` gaf een conflict in \`package.json\` of een lockfile. Wat maar aan één kant veranderde, staat erin.${relocked && stale.length === 0 ? ` De lockfile is die van \`${base}\`, opnieuw geschreven met wat er op deze branch bij kwam.` : ''}`,
 					...(removed.length > 0 ? ['Een van beide kanten had dit bestand weggehaald, en dat blijft zo:', ...atMost(removed.map((file) => `- ${code(file)}`))] : []),
 					...gaveWay,
-					...(stale.length > 0 ? ['**Deze lockfile kon niet opnieuw geschreven worden, doe dat zelf:**', ...atMost(stale.map(({ file, error }) => `- ${code(file)}${error ? `. De fout: ${code(error)}` : ''}`))] : []),
+					...behind,
 				]
 			: [
-					`**Deze branch loopt achter op \`${base}\`.** Die erin mergen gaf een conflict buiten de lockfiles, en dat is aan jullie. Los het op bij het mergen van deze pull request, of sluit hem, dan begint de volgende run opnieuw. Het conflict zit in:`,
+					`**Deze branch loopt achter op \`${base}\`.** Die erin mergen gaf een conflict buiten de lockfiles, en dat is aan jullie. Merge \`${base}\` in deze branch en los het daar op, dan gaat de volgende run verder. Sluiten helpt niet: dan komt er pas bij de volgende minor weer een pull request. Het conflict zit in:`,
 					...atMost(merge.trim().split('\n').map((file) => `- \`${file}\``)),
 					...gaveWay,
+					...behind,
 				];
 	return lines.map((line) => `> ${line}`).join('\n');
 }
@@ -77,6 +79,9 @@ function heldNote({ held = [] }) {
 /** The same at the top, where the reader sees what to do. */
 const heldLine = ({ length }) => (length === 0 ? '' : `- **${length === 1 ? 'Eén regel' : `${length} regels`} in een workflow moeten jullie zelf ophogen.** ${length === 1 ? 'Hij staat' : 'Ze staan'} onder "Zelf ophogen in een workflow".`);
 
+/** Where an agent did not start or stopped halfway, until one gets through the list. */
+const unfinishedLine = '- **De agent heeft de lijst niet afgewerkt.** Loop na wat hij deed en wat er nog ligt. De volgende run met een agent probeert het opnieuw.';
+
 /** The files the agent added: easy to miss in a long diff, so they are named. */
 function addedNote({ added = [] }) {
 	if (added.length === 0) return '';
@@ -90,8 +95,10 @@ function botsSection(bots, duplicates) {
 		'',
 		'Deze pull requests nemen `@nldd/design-system` over, met de fixes erbij. De andere afhankelijkheden houden Dependabot en Renovate gewoon bij. Stoppen jullie met deze pull requests, haal de uitzondering dan weer weg: anders hoogt niets het pakket nog op.',
 		'',
-		...bots.map(({ file, bot, written }) =>
-			written
+		...bots.map(({ file, bot, written, removed }) =>
+			removed
+				? `- \`${file}\`: jullie haalden de uitzondering voor dit pakket weg, dus ${bot} hoogt het ook op, zonder de fixes.`
+			: written
 				? `- \`${file}\`: een uitzondering voor dit pakket, zodat ${bot} het niet meer ophoogt.`
 				: `- \`${file}\` kon de action niet schrijven. Zet onder \`packageRules\`: \`{ "matchPackageNames": ["@nldd/design-system"], "enabled": false }\`.`,
 		),
@@ -117,14 +124,15 @@ function botsSection(bots, duplicates) {
 export function bodyOf({ text: { title, ready, attention, background }, report, run, findings, read, seen, parts = [], bots, site }) {
 	const held = run.held ?? [];
 	// One that waits for the design system, that holds a conflict or that leaves a workflow behind is not ready, whatever the linter says.
-	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0 && !run.stale?.length;
-	const first = isReady ? ready : heldLine(held);
+	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0 && !run.stale?.length && !run.unfinished;
+	const first = isReady ? ready : [heldLine(held), ...(run.unfinished ? [unfinishedLine] : [])].filter(Boolean).join('\n');
 	const asks = first ? `${first}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
 	const places = seen ? placesBefore(placesOf(report), seen) : placesOf(report);
 	// What was done says these lines were raised.
 	const raised = held.map(({ file, line }) => `- \`${file}:${line}\`:`);
 	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
-	const state = { from: report.from, to: report.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), ...(run.lost?.length > 0 && { lost: run.lost }), pending: findings.pending };
+	const given = bots.filter(({ written }) => written).map(({ file }) => file);
+	const state = { from: report.from, to: report.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), ...(run.lost?.length > 0 && { lost: run.lost }), ...(run.stale?.length > 0 && { stale: run.stale.map(({ file }) => file) }), ...(run.unfinished && { unfinished: true }), ...(given.length > 0 && { bots: given }), pending: findings.pending };
 	const compose = ({ short = false, asks: shown = asks, done: background = done } = {}) => {
 		const sections = [title, mergeNote(run), shown, heldNote(run), addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background].map((part) => part.trimEnd()).filter(Boolean);
 		const text = createHash('sha256').update(JSON.stringify([sections, state, parts])).digest('hex').slice(0, 16);

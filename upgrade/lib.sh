@@ -94,7 +94,7 @@ clean() {
 # seal <directory>... -- <command>
 #
 # Everything is read-only except the directories named. The caches in the home directory are others
-# than those of the runner, so nothing left there reaches a later step. The history of the project
+# than those of the runner, so nothing left there reaches a later step; yarn and bun keep theirs elsewhere and are pointed there. The history of the project
 # stays as it is, the files through which a step reaches the next are out of reach, and no token of
 # GitHub is in the environment. The credentials of the runner read as empty. The network stays,
 # because a build installs what it needs. RUNNER_TEMP is /tmp there, empty and gone afterwards. Of the
@@ -124,7 +124,7 @@ seal() {
 	shift
 	without_commands env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
 		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
-		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp \
+		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp YARN_GLOBAL_FOLDER="$HOME/.cache/yarn-berry" BUN_INSTALL_CACHE_DIR="$HOME/.cache/bun" \
 		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp --tmpfs /run --ro-bind-try "$resolv" "$resolv" \
 		--tmpfs "$RUNNER_TEMP" --ro-bind "$TOOLS" "$TOOLS" "${binds[@]}" --unshare-pid --unshare-ipc --new-session --die-with-parent -- "$@" || status=$?
 	for dir in "${checkouts[@]}"; do clean checkout "$dir" || touch "$TOOLS/unclean"; done

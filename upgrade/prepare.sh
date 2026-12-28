@@ -82,7 +82,10 @@ output go true
 echo '{}' > "$TOOLS/state.json"
 if [ -n "$number" ]; then
 	jq --raw-output '.body // ""' "$TOOLS/pull.json" > "$TOOLS/previous.md"
-	"$NODE" "$ACTION/state.mjs" read "$TOOLS/previous.md" > "$TOOLS/state.json"
+	# A long report goes on in comments, and then the boxes the team ticks are there.
+	gh api --paginate "repos/$REPOSITORY/issues/$number/comments" |
+		jq --raw-output --arg marker '<!-- nldd-upgrade -->' --arg name "$NAME" '.[] | select(.user.login == $name and (.body | startswith($marker))) | .body' > "$TOOLS/previous.parts.md"
+	"$NODE" "$ACTION/state.mjs" read "$TOOLS/previous.md" "$TOOLS/previous.parts.md" > "$TOOLS/state.json"
 	# What an earlier run said about its own agent is no choice about the project.
 	"$NODE" "$ACTION/state.mjs" choices "$TOOLS/previous.md" | sed '/^- De agent die de lijst afwerkt is niet /d' > "$WORK/keuzes.md"
 	grep --quiet '[^[:space:]]' "$WORK/keuzes.md" || rm "$WORK/keuzes.md"

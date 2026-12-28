@@ -68,4 +68,17 @@ updates:
 		]);
 		assert.match(readFileSync(join(project, 'renovate.json'), 'utf8'), /^\{\n {2}"extends"/, 'the indentation stays');
 	});
+
+	it('adds it to the updates of bun too', () => {
+		const next = dependabotWithout(dependabot.replace('package-ecosystem: npm', 'package-ecosystem: bun'), YAML);
+		assert.deepEqual(YAML.parse(next).updates[0].ignore.at(-1), { 'dependency-name': '@nldd/design-system' });
+	});
+
+	it('leaves it out where an earlier run put it and it is gone', () => {
+		const project = mkdtempSync(join(tmpdir(), 'nldd-bots-'));
+		mkdirSync(join(project, '.github'));
+		writeFileSync(join(project, '.github/dependabot.yml'), dependabot);
+		assert.deepEqual(leaveToAction(project, YAML, ['.github/dependabot.yml']), [{ file: '.github/dependabot.yml', bot: 'Dependabot', written: true, removed: true }]);
+		assert.equal(readFileSync(join(project, '.github/dependabot.yml'), 'utf8'), dependabot);
+	});
 });

@@ -58,7 +58,14 @@ finish_empty() {
 	exit 0
 }
 # The project got to the version without this pull request.
-[ -z "$number" ] || finish_empty "Het project staat al op $VERSION. Deze pull request is niet meer nodig."
+if [ -n "$number" ]; then
+	# Not raised, or a lockfile that stayed behind: then there is work left, and only not in this pull request.
+	if jq --exit-status '(.was // "current") != "unknown" and all(.notRaised[]?; .reason == "range") and all(.lockfiles[]?; .ok)' "$TOOLS/report.json" > /dev/null; then
+		finish_empty "Het project staat al op $VERSION. Deze pull request is niet meer nodig."
+	else
+		finish_empty "Deze pull request verandert niets meer, en gaat daarom dicht. Het project staat nog niet overal op $VERSION: het log van de run noemt de plekken."
+	fi
+fi
 
 # Without force where a pull request is open: it keeps every commit on it. A branch left by one
 # that was closed is no one's work any more, and starts again: that one, and not what someone pushed
@@ -96,12 +103,17 @@ fi
 [ -f "$TOOLS/settled.json" ] || echo '{"lost": [], "removed": [], "relocked": false}' > "$TOOLS/settled.json"
 jq '.lost // []' "$TOOLS/state.json" | "$NODE" "$ACTION/manifest.mjs" standing "$PROJECT" "origin/$BASE" > "$TOOLS/lost.json"
 
+# An agent that stopped halfway, in this run or in an earlier one, until one gets through the list.
+unfinished="$(jq '.unfinished // false' "$TOOLS/state.json")"
+[ ! -e "$TOOLS/worked" ] || unfinished=false
+[ ! -e "$TOOLS/unfinished" ] || unfinished=true
+
 # The pull requests of Dependabot and Renovate that do the same as this one, without the fixes.
 duplicates="$(gh pr list --repo "$REPOSITORY" --state open --json number,title,author --jq '[.[] | select(.author.login | test("dependabot|renovate")) | select(.title | contains("@nldd/design-system")) | .number]')"
-jq --null-input --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDINGS" --argjson duplicates "$duplicates" \
+jq --null-input --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDINGS" --argjson duplicates "$duplicates" --argjson unfinished "$unfinished" \
 	--slurpfile added "$TOOLS/added.json" --slurpfile held "$TOOLS/held.json" \
 	--slurpfile settled "$TOOLS/settled.json" --slurpfile lost "$TOOLS/lost.json" --argjson stale "$(cat "$TOOLS/stale.json" 2> /dev/null || echo '[]')" \
-	'$settled[0] + {lost: ($settled[0].lost + $lost[0] | unique), stale: $stale, added: $added[0], held: $held[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
+	'$settled[0] + {lost: ($settled[0].lost + $lost[0] | unique), stale: $stale, unfinished: $unfinished, added: $added[0], held: $held[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
 # A run that changed nothing can still have something to say: the team worked the list, or merged the default
 # branch. When it has not, also after a push, the text stays as it is, with what the team ticked and wrote in it.
 if [ -n "$number" ] && [ "$BLOCKED" = "$was_blocked" ] && [ "$("$NODE" "$ACTION/body.mjs" "$TOOLS" same)" = true ]; then

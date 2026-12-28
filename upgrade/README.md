@@ -25,7 +25,7 @@ De tekst van de pull request zegt wat de linter na de agent nog vindt, niet wat 
 
 ## Wie de pull request opent
 
-Dat volgt uit wat de aanroeper meegeeft: een GitHub App (per repository een eigen token, dus één app voor elke organisatie die hem installeert), een token van een botaccount, of niets. In dat laatste geval is het `github-actions[bot]`, en draait de CI van de app niet.
+Dat volgt uit wat de aanroeper meegeeft: een GitHub App (per repository een eigen token, dus één app voor elke organisatie die hem installeert), een token van een botaccount, of niets. In dat laatste geval is het `github-actions[bot]`, en draait de CI van de app niet. Het token van een GitHub App geldt een uur en de agent mag zo lang werken, dus na `report.sh` maakt `action.yml` een nieuw.
 
 ## Een pull request die openstaat
 
@@ -38,9 +38,12 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `from`: de versie waar het project vandaan kwam
 - `places`: de plekken op de lijst die een agent naliep en liet staan. Is de lijst te lang voor de tekst van een pull request, dan alleen het aantal per regel
 - `to`: de versie waar de pull request heen gaat
-- `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`
+- `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`. Loopt het verslag door in reacties, dan telt hij de vakjes daar mee
 - `site`: hoe de site bouwt
 - `added`: de bestanden die een agent toevoegde
+- `bots`: waar de uitzondering voor Dependabot of Renovate in kwam. Is ze daar weg, dan haalde het team haar weg, en komt ze niet terug
+- `stale`: de lockfiles die na een conflict niet opnieuw geschreven konden worden. Elke run probeert het weer, en tot het lukt is de pull request niet klaar
+- `unfinished`: een agent startte niet of kwam niet klaar met de lijst. De pull request zegt dat, ook in een run zonder agent, tot er een de lijst afwerkt
 - `lost`: de waarden in een `package.json` waar de standaardbranch voorging, zolang het team ze niet terugzette
 - `text`: een hash van wat de action schreef. Verandert er niets en zegt een run hetzelfde, dan blijft de tekst staan, met wat het team erin afvinkte
 - `pending`: de bevindingen die wachten, met hun tekst en met `seen`, de datum van de versie waarin ze het laatst gevonden zijn
@@ -48,6 +51,8 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet, kwam hij niet klaar of staat hij uit, dan onthoudt de stand de lijst niet als gezien. De volgende run met een agent pakt haar dan op, ook als er verder niets veranderde en ook als een team de agent pas later aanzet. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat. Loopt alleen een workflow achter, dan draait hij niet.
 
 Een vervolgrun vindt de versie opgehoogd en de fixes gedaan. Daarom doet `upgrade.sh` dezelfde upgrade ook op een kopie van het project van voor de pull request, en vertelt het verslag daarmee (`--done`) wat de hele pull request deed.
+
+Wat het team in de pull request terugdraait, doet de volgende run opnieuw als `--fix` er weer iets vindt. Wil het team een plek anders houden, dan hoort er een onderdrukking met een reden bij (`<!-- nldd-lint-disable-next-line <regel> -- <reden> -->`).
 
 Mag het token geen workflow wijzigen, dan weigert GitHub de push. `deliver.sh` zet de workflows dan terug, levert de rest en noemt de regels in de pull request. Het token van een workflow mag dat nooit.
 
@@ -69,7 +74,7 @@ De uitzondering blijft staan als een team stopt, en dan hoogt niets het pakket n
 
 ## Beelden
 
-Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare` onder de pull request. Hoe het bouwt, geeft de aanroeper mee of schrijft de agent op; de action voert het uit in een stap zonder token. Het token van een app mag geen bestand bijvoegen. De beelden staan dan in een commit op `refs/nldd/pictures`, een ref die geen branch is.
+Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare` onder de pull request. Hoe het bouwt, geeft de aanroeper mee of schrijft de agent op; de action voert het uit in een stap zonder token. Laadt een pagina niet of niet helemaal, dan staat dat erbij, en telt ze niet als gelijk. Het token van een app mag geen bestand bijvoegen. De beelden staan dan in een commit op `refs/nldd/pictures`, een ref die geen branch is.
 
 ## Bevindingen
 
@@ -89,7 +94,7 @@ Een team pint de action op een release, en zij installeert de nieuwste `nldd`. D
 
 - de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--notes`, `--report` en `--format json`
 - de bestandsnamen van het verslag: `upgrade.md`, `upgrade.2.md` en verder
-- in de JSON: `format`, `from`, `pinned`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
+- in de JSON: `format`, `from`, `pinned`, `notRaised`, `lockfiles`, `was`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
 
 Ontbreekt een veld, dan stopt `upgrade.sh` en noemt het (`missingIn` in `state.mjs`).
 

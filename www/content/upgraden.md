@@ -65,13 +65,15 @@ De linter ziet niet alles. `nldd compare` fotografeert twee versies van je site 
 npx @nldd/design-system@latest compare oud/dist nieuw/dist --out vergelijking
 ```
 
-Een versie is een map met een gebouwde site, of het adres van een draaiende app. Hiervoor moet Playwright in je project staan.
+Een versie is een map met een gebouwde site, of het adres van een draaiende app. Een pagina die niet laadde of niet helemaal op het beeld past, noemt het verslag apart: daar kan een verschil gemist zijn. Hiervoor moet Playwright in je project staan.
 
 ## Een pull request bij elke release
 
 De action `upgrade` draait de opdracht in je repository en opent een pull request met het verslag als tekst. Staat die pull request nog open bij een nieuwere release, dan gaat de action erop verder: `main` gaat erin, de nieuwe versie komt erbovenop, en wat jij of de agent er al deed blijft staan. Botst `main` met de branch in `package.json` of een lockfile, dan voegt hij samen wat elke kant veranderde, en noemt hij de waarden waar die van `main` voorging. Botst er iets anders, dan gaat hij verder zonder `main` en zegt hij waar het conflict zit. Staat je project er al zonder deze pull request, dan sluit hij hem. Sluit je hem zelf zonder te mergen, dan vraagt hij het pas weer bij de volgende minor.
 
-Gebruik je Dependabot of Renovate, dan zet de eerste pull request in hun configuratie een uitzondering voor `@nldd/design-system`. Zij zouden alleen de versie ophogen, zonder de fixes, en een release die iets breekt zou je build breken. De andere afhankelijkheden houden ze gewoon bij. Stop je met de action, haal die uitzondering dan weer weg: anders hoogt niets het pakket nog op.
+Een recente Yarn 4 en pnpm 11 weigeren standaard een versie die nog geen dag oud is. Op de dag van een release noemt de pull request de lockfile dan als niet bijgewerkt, en een run een dag later schrijft hem alsnog.
+
+Gebruik je Dependabot of Renovate, dan zet de eerste pull request in hun configuratie een uitzondering voor `@nldd/design-system`. Zij zouden alleen de versie ophogen, zonder de fixes, en een release die iets breekt zou je build breken. De andere afhankelijkheden houden ze gewoon bij. Haal je de uitzondering in de pull request weer weg, dan zet de action haar niet terug. Stop je met de action, haal die uitzondering dan weer weg: anders hoogt niets het pakket nog op.
 
 Zet dit in `.github/workflows/nldd-upgrade.yml`:
 

@@ -109,7 +109,7 @@ export function world(extra = {}) {
 		const deliver = step('deliver.sh', { ...token, CHANGED: String(upgrade.changed === 'true' || agent.ran === 'true'), BLOCKED: blocked, FINDINGS: findings, SITE: '' });
 		if (site) {
 			// In place of the browser: what stands on each side, and one picture.
-			const found = noPictures ? 'Alles is pixel voor pixel gelijk.' : '![Start](./start.png)';
+			const found = noPictures ? 'Geen verschil gevonden.' : '![Start](./start.png)';
 			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "${found}"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n`);
 			assert.equal(step('compare.sh', { BUILD: 'true', SITE: '.' }).made, 'true');
 			step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });

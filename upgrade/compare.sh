@@ -23,5 +23,7 @@ for version in before after; do
 	fi
 done
 PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/compare" -- \
-	nldd compare "$TOOLS/before/$SITE" "$TOOLS/after/$SITE" --out "$TOOLS/compare" --report "$TOOLS/compare/compare.md" --playwright "$TOOLS/tools/node_modules/playwright"
+	nldd compare "$TOOLS/before/$SITE" "$TOOLS/after/$SITE" --out "$TOOLS/compare" --report "$TOOLS/compare/compare.md" --playwright "$TOOLS/tools/node_modules/playwright" ||
+	# Where no page could be opened, the report says so, and that is what the pull request has to show.
+	[ -s "$TOOLS/compare/compare.md" ]
 output made true

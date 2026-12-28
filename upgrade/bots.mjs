@@ -4,7 +4,8 @@
  * and a release that breaks something would break the build. So the configuration the project
  * already has gets an exception for this one package, in the pull request the team reviews.
  *
- *   node bots.mjs <project> <yaml module>    prints what changed, a line per file, as JSON
+ *   node bots.mjs <project> <yaml module> [<given>]   prints what changed, a line per file, as JSON. `given` is
+ *                a JSON list of the files an earlier run put the exception in: where it is gone, the team took it out
  *
  * The configuration is read as data and written back with its comments: YAML through the `yaml`
  * library, which the action installs next to it, and JSON with the indentation it had. A JSON5
@@ -30,14 +31,14 @@ const ignoresAll = (entry) => covers(entry.get('dependency-name')) && !entry.has
 /** The same for a rule of Renovate, which holds only where everything it matches on applies. */
 const turnsOff = (rule) => rule.enabled === false && (rule.matchPackageNames ?? []).some(covers) && Object.keys(rule).every((key) => !/^(match|exclude)/.test(key) || key === 'matchPackageNames');
 
-/** Dependabot: an `ignore` for the package in each update of npm, the ecosystem of npm, yarn and pnpm. */
+/** Dependabot: an `ignore` for the package in each update of npm, the ecosystem of npm, yarn and pnpm, and in those of bun. */
 export function dependabotWithout(source, YAML) {
 	const document = YAML.parseDocument(source);
 	const updates = document.get('updates');
 	if (!YAML.isSeq(updates)) return source;
 	let changed = false;
 	for (const update of updates.items) {
-		if (!YAML.isMap(update) || update.get('package-ecosystem') !== 'npm') continue;
+		if (!YAML.isMap(update) || !['npm', 'bun'].includes(update.get('package-ecosystem'))) continue;
 		const ignore = update.get('ignore');
 		if (YAML.isSeq(ignore) && ignore.items.some((entry) => YAML.isMap(entry) && ignoresAll(entry))) continue;
 		const entry = document.createNode({ 'dependency-name': PACKAGE });
@@ -61,16 +62,21 @@ const indentOf = (source) => /^\{\s*\n([ \t]+)"/.exec(source)?.[1] ?? '\t';
 /**
  * @param {string} project - the clone
  * @param {object} YAML - the `yaml` library
- * @returns {{ file: string, bot: string, written: boolean }[]}
+ * @param {string[]} [given] - the files that had the exception before: one that is gone there stays out
+ * @returns {{ file: string, bot: string, written: boolean, removed?: boolean }[]}
  */
-export function leaveToAction(project, YAML) {
+export function leaveToAction(project, YAML, given = []) {
 	const done = [];
+	const write = (file, bot, source) => {
+		const removed = given.includes(file);
+		if (!removed) writeFileSync(join(project, file), source);
+		done.push({ file, bot, written: true, ...(removed && { removed }) });
+	};
 	for (const file of DEPENDABOT.filter((name) => existsSync(join(project, name)))) {
 		const source = readFileSync(join(project, file), 'utf8');
 		const next = dependabotWithout(source, YAML);
 		if (next !== source) {
-			writeFileSync(join(project, file), next);
-			done.push({ file, bot: 'Dependabot', written: true });
+			write(file, 'Dependabot', next);
 		}
 	}
 	for (const file of RENOVATE.filter((name) => existsSync(join(project, name)))) {
@@ -84,8 +90,7 @@ export function leaveToAction(project, YAML) {
 		}
 		const next = renovateWithout(config);
 		if (next) {
-			writeFileSync(join(project, file), `${JSON.stringify(next, null, indentOf(source))}\n`);
-			done.push({ file, bot: 'Renovate', written: true });
+			write(file, 'Renovate', `${JSON.stringify(next, null, indentOf(source))}\n`);
 		}
 	}
 	for (const file of RENOVATE_JSON5.filter((name) => existsSync(join(project, name)))) {
@@ -99,15 +104,14 @@ export function leaveToAction(project, YAML) {
 		const parsed = JSON.parse(source);
 		const next = parsed.renovate && renovateWithout(parsed.renovate);
 		if (next) {
-			writeFileSync(manifest, `${JSON.stringify({ ...parsed, renovate: next }, null, indentOf(source))}\n`);
-			done.push({ file: 'package.json', bot: 'Renovate', written: true });
+			write('package.json', 'Renovate', `${JSON.stringify({ ...parsed, renovate: next }, null, indentOf(source))}\n`);
 		}
 	}
 	return done;
 }
 
 if (import.meta.main) {
-	const [project, yamlModule] = process.argv.slice(2);
+	const [project, yamlModule, given] = process.argv.slice(2);
 	const YAML = createRequire(join(yamlModule, 'package.json'))(yamlModule);
-	console.log(JSON.stringify(leaveToAction(project, YAML)));
+	console.log(JSON.stringify(leaveToAction(project, YAML, given && JSON.parse(given))));
 }

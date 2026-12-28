@@ -46,21 +46,70 @@ export function namesApp(text, repository, tracked) {
 }
 
 /**
+ * The text in pieces, each with whether it is code on GitHub. Only what is certain counts: a fence at the margin
+ * or in a list, and a span between two backticks on one line. HTML around it, a table, a backslash or an odd
+ * backtick can make GitHub read it in another way, and then it is no code here.
+ */
+function piecesOf(text) {
+	const pieces = [];
+	const add = (part, isCode) => pieces.push({ part, isCode });
+	let fence;
+	let inHtml = false;
+	for (const line of text.split(/(?<=\n)/)) {
+		const [, indent, mark, rest] = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(line.trimEnd()) ?? [];
+		if (fence) {
+			// The end of its list item ends a fence too, and what is a fence after that is not to say.
+			if (line.trim() && /^ */.exec(line)[0].length < fence.indent) return [{ part: text, isCode: false }];
+			add(line, true);
+			if (mark?.startsWith(fence.mark) && !rest) fence = undefined;
+			continue;
+		}
+		inHtml = line.trim() !== '' && (inHtml || /^\s*(?:>\s*)*</.test(line));
+		if (mark && !inHtml && !(mark[0] === '`' && rest.includes('`'))) {
+			fence = { mark, indent: indent.length };
+			add(line, true);
+			continue;
+		}
+		const outside = line.replace(/`[^`]*`/g, '');
+		if (inHtml || /[`\\|<]/.test(outside) || line.includes('``') || line.includes('\\')) add(line, false);
+		else for (const part of line.split(/(`[^`]*`)/)) add(part, part.startsWith('`'));
+	}
+	const outside = pieces.filter(({ isCode }) => !isCode).map(({ part }) => part).join('');
+	// These hold on past an empty line, and an open fence may not be one.
+	return fence || /<(?:pre|script|style|textarea|!|\?)/i.test(outside) ? [{ part: text, isCode: false }] : pieces;
+}
+
+/** Without the comments that start outside code. */
+function withoutComments(text) {
+	const code = [];
+	let at = 0;
+	for (const { part, isCode } of piecesOf(text)) {
+		if (isCode) code.push([at, at + part.length]);
+		at += part.length;
+	}
+	return text.replace(/<!--[^]*?-->/g, (comment, start) => (code.some(([from, to]) => start >= from && start < to) ? comment : ''));
+}
+
+const changePieces = (text, inText, inCode) => piecesOf(text).map(({ part, isCode }) => (isCode ? inCode : inText)(part)).join('');
+
+/**
  * A text of an agent as it may stand in public: no hidden comment, which could be the marker of another
- * finding, and no mention, which sends mail to whoever has that name. A character without a width
- * breaks both, in code as well: what counts as code is GitHub's to say. Only the name of the package stays whole.
+ * finding, and no mention, which sends mail to whoever has that name. A character without a width breaks
+ * both. An `@` behind a letter or a digit, as in a version, mentions no one, and a line of code has to work
+ * when someone copies it: there only a marker of ours is broken.
  */
 export const publicText = (text) =>
-	text
-		.replace(/<!--[^]*?(?:-->|$)/g, '')
-		.replaceAll('<!--', '<\u200b!--')
-		.replace(/@(?=[\w-])(?!nldd\/design-system\b)/g, '@\u200b');
+	changePieces(
+		withoutComments(text),
+		(part) => part.replaceAll('<!--', '<\u200b!--').replace(/(?<![A-Za-z0-9])@(?=[\w-])(?!nldd\/design-system\b)/g, '@\u200b'),
+		(part) => part.replace(/<!--(?=\s*nldd-(?!lint-))/g, '<\u200b!--'),
+	);
 
 /** The words that make GitHub close an issue when a pull request is merged, before anything that names one. */
 const CLOSES = /\b(clos|fix|resolv)(e[sd]?|ed|es)?(?=:?\s+[*_[(]*(?:#\d|gh-\d|[\w.-]+\/[\w.-]+#\d|https?:))/gi;
 
 /** A text of an agent as it goes in the pull request: also without a word that closes an issue of someone when it is merged. */
-export const pullText = (text) => publicText(text).replace(CLOSES, (word) => `${word[0]}\u200b${word.slice(1)}`);
+export const pullText = (text) => changePieces(publicText(text), (part) => part.replace(CLOSES, (word) => `${word[0]}\u200b${word.slice(1)}`), (part) => part);
 
 /** What a title and a text may take: GitHub refuses a longer title, and all of them go in the text of one pull request. */
 const MAX_TITLE = 200;
