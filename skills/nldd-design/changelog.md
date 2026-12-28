@@ -51,6 +51,23 @@ here; consult the commit history if you need that level of detail.
 - **`nldd lint` knows the design system's own scripts wherever a build puts them.** A chunk with the styles of the components was skipped only in a directory named `dist` or `build`. Linted from inside the build, or in a directory with another name, each variable a component sets on itself was reported as `local-variable-no-override`: 1508 warnings on one site. A script that reads a component's own variable is now taken for that component. An `exclude` for the bundle in `.nldd-lint.json` is no longer needed.
 - **`<nldd-*>` in running text is no unknown element.** A name with a character a tag cannot have names a family of tags, and `unknown-element` reported it.
 
+## [0.35.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.1...v0.35.2) (2026-12-28)
+
+### Highlights
+
+- **A long number in readable groups.** `format` on `nldd-text-field` shows an IBAN as `NL91 ABNA 0417 1643 00` and submits it without the spaces. See Added.
+- **Icons for an app on the home screen.** Every theme now has them for a web app manifest, with one of its own for the round icons of Android. See Added.
+
+### Added
+
+- **`format` on `nldd-text-field`.** `format="#### ##"` shows a postcode as `1234 AB`, with a `#` for each character, as on `nldd-one-time-code-field`. For an IBAN, write out the 34 characters the longest one has: a shorter one fills the first groups. The field takes every notation and groups the text when the focus leaves it, so nothing moves while someone types. The value, the events and the form get it without spaces and separators, and `pattern`, `minlength` and `maxlength` check that value. `nldd lint` reports a `format` without a `#` (`text-field-format-invalid`), and the browser console in development one with a letter or a digit (`text-field-format-separator-invalid`).
+- **`app-icon-192.png`, `app-icon-512.png` and `app-icon-maskable-512.png`**, next to the favicon and the touch icon: `@nldd/design-system/app-icon-192.png` for the default, `@nldd/design-system/favicon/geel/app-icon-192.png` for a theme. They are the sizes Android and Chrome ask for in a web app manifest. Android may cut 10% off every side of a `maskable` icon, so the ribbon and the coat of arms are smaller in that one. The [themes page](https://design.digitaledienst.overheid.nl/handleidingen/themas/) has a manifest to copy.
+
+### Fixed
+
+- **Choosing an option in `nldd-token-field` with the mouse no longer crashes Safari.** Since 0.35.1 the page reloaded on a choice, and then stopped with "A problem repeatedly occurred", for people with software that reads the page, such as a screen reader. Choosing with the keyboard worked.
+- **The button in a small `nldd-text-field` stands in the middle.** With `size="sm"` it was 1.5px too low.
+
 ## [0.35.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.0...v0.35.1) (2026-12-28)
 
 ### Highlights

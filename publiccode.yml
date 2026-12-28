@@ -10,7 +10,7 @@ name: NLDD Designsysteem
 url: "https://github.com/NederlandseDigitaleDienst/design-system"
 landingURL: "https://design.digitaledienst.overheid.nl/"
 
-softwareVersion: "0.35.1"
+softwareVersion: "0.35.2"
 releaseDate: "2026-12-28"
 
 softwareType: library

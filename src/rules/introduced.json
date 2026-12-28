@@ -294,6 +294,8 @@
 	"text-custom-size-invalid": {"after":"0.16.2"},
 	"text-custom-size-no-effect": {"after":"0.16.2"},
 	"text-field-button-size-no-effect": {"after":"0.16.2"},
+	"text-field-format-invalid": {"after":"0.35.1"},
+	"text-field-format-separator-invalid": {"after":"0.35.1"},
 	"text-field-needs-type": {"after":"0.13.2"},
 	"text-field-no-keyboard-with-type": {"after":"0.13.2"},
 	"text-line-height-no-effect": {"after":"0.16.2"},

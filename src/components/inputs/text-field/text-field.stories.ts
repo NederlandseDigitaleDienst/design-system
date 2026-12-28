@@ -111,6 +111,10 @@ export default {
 			control: 'text',
 			description: 'Reguliere expressie waar de waarde aan moet voldoen, als het native `pattern`.',
 		},
+		format: {
+			control: 'text',
+			description: 'Toont een lang nummer of een code in groepen, met een `#` per teken, zoals `#### ##`. Telt niet mee in de waarde',
+		},
 		required: {
 			control: 'boolean',
 			description: 'Verplicht veld',
@@ -153,6 +157,7 @@ export default {
 		minlength: null,
 		maxlength: null,
 		pattern: '',
+		format: '',
 		required: false,
 		autocomplete: '',
 		noSpellcheck: false,
@@ -161,7 +166,7 @@ export default {
 	},
 };
 
-const Template = ({ size, width, placeholder, accessibleDescription, valid, invalid, name, value, type, keyboard, enterKey, minlength, maxlength, pattern, required, autocomplete, noSpellcheck, readonly, disabled }: Record<string, any>) => html`
+const Template = ({ size, width, placeholder, accessibleDescription, valid, invalid, name, value, type, keyboard, enterKey, minlength, maxlength, pattern, format, required, autocomplete, noSpellcheck, readonly, disabled }: Record<string, any>) => html`
 	<nldd-text-field
 		size=${size}
 		width=${width}
@@ -177,6 +182,7 @@ const Template = ({ size, width, placeholder, accessibleDescription, valid, inva
 		minlength=${minlength ?? nothing}
 		maxlength=${maxlength ?? nothing}
 		pattern=${pattern || nothing}
+		format=${format || nothing}
 		?required=${required}
 		autocomplete=${autocomplete}
 		?no-spellcheck=${noSpellcheck}
@@ -279,6 +285,44 @@ export const MetKnop = {
 		docs: {
 			description: {
 				story: 'The one action of a form that is only this field sits inside it, in the `button` slot. The field sizes the button itself.',
+			},
+		},
+	},
+};
+
+export const InGroepen = {
+	render: () => html`
+	<nldd-container gap="24">
+		<nldd-form-field
+			label="IBAN"
+			help-text="Bijvoorbeeld NL91 ABNA 0417 1643 00"
+		>
+			<nldd-text-field
+				name="iban"
+				width="280px"
+				format="#### #### #### #### #### #### #### #### ##"
+				value="NL91ABNA0417164300"
+				no-spellcheck
+			></nldd-text-field>
+		</nldd-form-field>
+		<nldd-form-field
+			label="Postcode"
+			help-text="Bijvoorbeeld 1234 AB"
+		>
+			<nldd-text-field
+				name="postcode"
+				width="128px"
+				format="#### ##"
+				autocomplete="postal-code"
+			></nldd-text-field>
+		</nldd-form-field>
+	</nldd-container>
+`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'With `format` the field shows a long number or a code in groups once the focus leaves it. Any notation is fine, and the value never holds the spaces.',
 			},
 		},
 	},

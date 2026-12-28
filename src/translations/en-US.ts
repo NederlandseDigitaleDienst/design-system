@@ -228,6 +228,8 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.multi-line-text-field.over-text': '{count} characters too many',
 	'components.multi-line-text-field.maximum-text': 'Up to {max} characters',
 	'components.multi-line-text-field.too-long-error-text': 'Use up to {max} characters',
+	'components.text-field.too-short-error-text': 'Use at least {min} characters',
+	'components.text-field.too-long-error-text': 'Use up to {max} characters',
 	'components.message-composer.send-action': 'Send',
 	'components.message-composer.stop-action': 'Stop',
 	'components.message-composer.to-add-file-action': 'Add file',

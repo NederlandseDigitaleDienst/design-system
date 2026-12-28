@@ -30,14 +30,14 @@ export function textFieldTemplate(component: NLDDTextField): TemplateResult {
 	return html`
 		<div class="text-field">
 			<input class="text-field__input"
-				pattern=${component.pattern || nothing}
-				minlength=${component.minlength ?? nothing}
-				maxlength=${component.maxlength ?? nothing}
+				pattern=${(component._nativeConstraints && component.pattern) || nothing}
+				minlength=${(component._nativeConstraints ? component.minlength : null) ?? nothing}
+				maxlength=${(component._nativeConstraints ? component.maxlength : null) ?? nothing}
 				id=${component.inputId || nothing}
 				type=${component.type}
 				inputmode=${component.keyboard || nothing}
 				enterkeyhint=${component.enterKey || nothing}
-				.value=${component.value}
+				.value=${component._shownText}
 				placeholder=${component.placeholder || nothing}
 				?disabled=${component.disabled}
 				?readonly=${component.readonly}
@@ -50,6 +50,7 @@ export function textFieldTemplate(component: NLDDTextField): TemplateResult {
 				@keydown=${component._handleKeydown}
 				@input=${component._handleInput}
 				@change=${component._handleChange}
+				@blur=${component._handleBlur}
 			/>
 			<div class="text-field__input-fade"></div>
 			${renderValidationIcon(component)}

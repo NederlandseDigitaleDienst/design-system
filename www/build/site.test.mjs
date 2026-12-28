@@ -54,7 +54,7 @@ test('every link to a page of the site leads to a page that exists', () => {
 	const broken = [];
 	for (const [path, html] of Object.entries(pages)) {
 		for (const [, target] of html.matchAll(/href="(\/[^"#?]*)(?:[#?][^"]*)?"/g)) {
-			if (/\.(svg|png|css)$/.test(target)) continue;
+			if (/\.(svg|png|css|json)$/.test(target)) continue;
 			if (!pages[`${target.slice(1)}index.html`]) broken.push(`${path} -> ${target}`);
 		}
 	}
@@ -294,6 +294,9 @@ test('a page under a deploy base links within that base', () => {
 	// Vite adds the base to the entry script and the icons itself.
 	assert.match(based['index.html'], /src="\/home\.ts"/);
 	assert.match(based['index.html'], /<link rel="icon"[^>]*href="\/favicon\.svg"/);
+	assert.match(based['index.html'], /<link rel="apple-touch-icon" href="\/touch-icon\.png"/);
+	// Vite leaves the manifest alone: it names its icons by their place next to it.
+	assert.match(based['index.html'], /<link vite-ignore rel="manifest" href="\/design-system\/manifest\.json"/);
 	assert.doesNotMatch(based['index.html'], /href="\/componenten\//);
 });
 

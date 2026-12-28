@@ -1,0 +1,4 @@
+severity: warn
+runtime: true
+context: 'nldd-text-field:state(format-with-letter-or-digit)'
+message: '`format` has a letter or a digit, which could be part of the value, so the field ignores it. Write a `#` for each character of the value, also for one that is always the same.'
