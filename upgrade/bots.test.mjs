@@ -69,6 +69,12 @@ updates:
 		assert.match(readFileSync(join(project, 'renovate.json'), 'utf8'), /^\{\n {2}"extends"/, 'the indentation stays');
 	});
 
+	it('writes nothing else in the file: not a long line, and not a list on one line', () => {
+		const own = dependabot.replace('directory: /frontend', `directories: ["/", "/frontend"]\n    commit-message:\n      prefix: "${'Een lange tekst van het team '.repeat(5)}"`);
+		const kept = dependabotWithout(own, YAML).split('\n');
+		assert.deepEqual(own.split('\n').filter((line) => !kept.includes(line)), []);
+	});
+
 	it('adds it to the updates of bun too', () => {
 		const next = dependabotWithout(dependabot.replace('package-ecosystem: npm', 'package-ecosystem: bun'), YAML);
 		assert.deepEqual(YAML.parse(next).updates[0].ignore.at(-1), { 'dependency-name': '@nldd/design-system' });

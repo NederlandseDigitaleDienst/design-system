@@ -47,7 +47,7 @@ export function dependabotWithout(source, YAML) {
 		else update.set('ignore', document.createNode([entry]));
 		changed = true;
 	}
-	return changed ? document.toString() : source;
+	return changed ? document.toString({ lineWidth: 0, flowCollectionPadding: false }) : source;
 }
 
 /** Renovate: a rule that turns the package off, at the end of `packageRules`, where it wins. */
