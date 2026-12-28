@@ -2020,7 +2020,14 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	};
 
 	private _handleBeforeToggle = (event: Event): void => {
-		if ((event as ToggleEvent).newState !== 'open') return;
+		if ((event as ToggleEvent).newState !== 'open') {
+			// WebKit keeps counting a closed menu in the scroll height of the
+			// scroller it stands in, unless it was laid out as fixed last.
+			this.style.position = 'fixed';
+			void this.offsetHeight;
+			return;
+		}
+		this.style.removeProperty('position');
 		this.removeAttribute('positioned');
 		// A listbox leaves focus on its control, and a submenu hands it to its
 		// parent item, so only a root menu that takes focus gives it back.
@@ -2045,7 +2052,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _handleToggle = async (event: Event): Promise<void> => {
 		const toggleEvent = event as ToggleEvent;
 		this._isOpen = toggleEvent.newState === 'open';
-		if (!this._isOpen) this._forgetPress();
+		if (!this._isOpen) {
+			this._forgetPress();
+			this.style.removeProperty('position');
+		}
 
 		// Sync the anchor's "is-expanded" state so an anchor button (or any
 		// element exposing an `expanded` property) shows the active visual

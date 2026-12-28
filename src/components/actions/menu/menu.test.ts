@@ -5055,3 +5055,54 @@ describe('nldd-menu-item – accessible-label', () => {
 		expect(labels[3]).toBeNull();
 	});
 });
+
+// WebKit can keep a closed menu in the scroll height of the scroller around it,
+// so the close lays it out as fixed for a moment. Chromium has no such error:
+// what is tested here is that nothing of the workaround stays behind.
+describe('nldd-menu in a scroller', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const nextToggle = (menu: Element) => new Promise((resolve) => { menu.addEventListener('toggle', resolve, { once: true }); });
+
+	async function menuInScroller(): Promise<HTMLElement> {
+		el = await fixture(`
+			<div style="overflow-x: auto; height: 90px">
+				<nldd-button expandable text="Bewerken">
+					<nldd-menu slot="popup">
+						${'<nldd-menu-item text="Kopieer"></nldd-menu-item>'.repeat(8)}
+					</nldd-menu>
+				</nldd-button>
+			</div>
+		`);
+		await waitForUpdate(el);
+		return el.querySelector<HTMLElement>('nldd-menu')!;
+	}
+
+	it('leaves no position and no scroll height behind after closing', async () => {
+		const menu = await menuInScroller();
+		const before = el.scrollHeight;
+		let toggled = nextToggle(menu);
+		menu.showPopover();
+		await toggled;
+		toggled = nextToggle(menu);
+		menu.hidePopover();
+		await toggled;
+		expect(el.scrollHeight).toBe(before);
+		expect(menu.style.position).toBe('');
+	});
+
+	it('opens in its own position when it opens again before the close is reported', async () => {
+		const menu = await menuInScroller();
+		const toggled = nextToggle(menu);
+		menu.showPopover();
+		await toggled;
+		menu.hidePopover();
+		menu.showPopover();
+		expect(menu.style.position).toBe('');
+		expect(getComputedStyle(menu).position).toBe('absolute');
+	});
+});
